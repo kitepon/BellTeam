@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T08:29:55Z",
-  "expiresAt": "2026-12-06T08:29:55Z",
+  "publishedAt": "2026-11-29T10:02:43Z",
+  "expiresAt": "2026-12-06T10:02:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "00c1f1a6490a42a1da939074af58d206442015d6",
-      "versionId": "b441c824c7cc5d6424a316cee6eb9247f5caaebce7dd37d759b5919f77480c1a",
+      "sourceCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7",
+      "versionId": "bb7317ed92755734bf52c80fb855e0a841f06ba0d2b993aa10b6eb089a1b38da",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-amd64.tar.gz",
-          "bytes": 3888207,
-          "sha256": "b441c824c7cc5d6424a316cee6eb9247f5caaebce7dd37d759b5919f77480c1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-amd64.tar.gz",
+          "bytes": 3888356,
+          "sha256": "bb7317ed92755734bf52c80fb855e0a841f06ba0d2b993aa10b6eb089a1b38da"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10942,
-          "sha256": "aeebda6641f93b01a0aacca62840d86ac029b96b72da1cef1b8f589a75a94f7f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "3e78f317b9f33acd5ac50a7aaafaea6e11420a992f299259c55fbc0dd59dbb2f"
         },
-        "signerCommit": "00c1f1a6490a42a1da939074af58d206442015d6"
+        "signerCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "組み込みの席で、常駐実行環境の証拠を機能情報に反映します。"
+        "登録済みの Fox 試験席の初回起動だけで Codex 機械モードを選べます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "00c1f1a6490a42a1da939074af58d206442015d6",
-      "versionId": "e39e72cd6a07f8d1e15e9a8d0e2c9ac4e8d03732cbdc0f73b64009c89792b254",
+      "sourceCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7",
+      "versionId": "5f9a740408f629a20698fead105b0abd1e29e57795c36c83d38e10b22cbc8045",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-arm64.tar.gz",
-          "bytes": 3888207,
-          "sha256": "e39e72cd6a07f8d1e15e9a8d0e2c9ac4e8d03732cbdc0f73b64009c89792b254"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-arm64.tar.gz",
+          "bytes": 3888356,
+          "sha256": "5f9a740408f629a20698fead105b0abd1e29e57795c36c83d38e10b22cbc8045"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11040,
-          "sha256": "883e851b9fb0f5d8b0b38b8932ecde7050b07da14fd57eeda8195d0ac57211a5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "5d61e926b2f0dc912ac156fd00339f4cc42eb87d894976f19e1ceb4ae78a04be"
         },
-        "signerCommit": "00c1f1a6490a42a1da939074af58d206442015d6"
+        "signerCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "組み込みの席で、常駐実行環境の証拠を機能情報に反映します。"
+        "登録済みの Fox 試験席の初回起動だけで Codex 機械モードを選べます。"
       ]
     },
     {
