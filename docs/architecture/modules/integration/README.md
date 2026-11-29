@@ -39,6 +39,10 @@ flowchart TD
   HTTP --> Delete["members.createMemberDeletionApi"]
   HTTP --> Bot["http-bot-api"]
   Bot --> Profiles["members.createMemberProfileApi"]
+  Bot --> SeatCapabilities["Owner GET /api/bots/:id/seat-capabilities"]
+  SeatCapabilities --> MemberRead["members.readMember / fresh target"]
+  MemberRead --> CapabilityRead["execution transport.seatCapabilities(bot)"]
+  CapabilityRead --> CapabilityReply["Unchanged bellteam.seat-capabilities.v1 / no-store"]
   Bot --> Conversation["http-conversation-api"]
   HTTP --> Schedules["members.createScheduleApi"]
   HTTP --> WorkGraph["work-graph.createWorkGraphApi / Owner GET snapshot・SSE"]
@@ -68,6 +72,21 @@ flowchart TD
 共通MCP全体説明は対象範囲と、設定された設置のSEC所見をBugHubへ記録する案内を持つ。道具の引数・既定値・効果・返却は各description、道具を持ち出す場面・順序はcommon-agents.mdへ置く。v4の共通規範を先に採用してから説明の重複を除き、schema/handler/保存と公開接続は変えない。
 
 内部の実装・図は各moduleだけに置き、この図は接続に限る。公開Updateの現行APIと耐久ledgerの接続は本書のmodule/all更新節、画面はWeb、Host受付と実行はruntimeの正本を参照する。正式配布・製品確認・本番の成立は各工程の実原本で判断する。
+
+## Seat capabilities HTTP contract
+
+`GET /api/bots/{botId}/seat-capabilities` uses the existing app session authorization. The member lookup uses the fresh member read and the path identifies the sole target. Execution owns the capability facts, liveness, and resident proof in [`bellteam.seat-capabilities.v1`](../execution/seat-capabilities.md). HTTP returns that record directly with `Cache-Control: no-store`.
+
+| Result | App behavior |
+| --- | --- |
+| 200 with `bellteam.seat-capabilities.v1` | Read liveness and each operation's support independently. |
+| 401 `UNAUTHORIZED` | Use the app's existing session recovery. |
+| 403 `SEAT_CAPABILITIES_OWNER_REQUIRED` | Internal seat ingress lacks the Owner app authority. |
+| 404 `BOT_NOT_FOUND` or `NOT_FOUND` | Handle a missing member or an older body without this route. |
+| 405 `METHOD_NOT_ALLOWED` | The endpoint accepts GET. |
+| 503 `SEAT_CAPABILITIES_UNAVAILABLE` | The selected execution generation lacks the method or cannot supply its result. |
+
+Clients keep their existing seat interface when the route or contract is unavailable. Existing member, history and action responses retain their shapes. A new body and older adopted execution can coexist while the application updates the selected components.
 
 ## 遠隔席のLAN入口と端末の組立て（C4）
 
