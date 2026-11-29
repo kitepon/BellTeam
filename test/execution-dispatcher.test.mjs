@@ -5,6 +5,7 @@ import { createExecutionDispatcher, EXECUTION_METHODS, EXECUTION_NATIVE_METHODS,
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
@@ -108,6 +109,41 @@ test('seat capabilities use only a pinned resident schema with matching observed
   hasSchemas = false
   assert.equal((await read(bot)).capabilities.stream_read.status, 'unavailable')
   assert.deepEqual(calls, ['pty_observe', 'release'])
+})
+
+test('the initial pinned native client proves built-in seat capabilities without a generation hash', async t => {
+  const launch_id = 'a'.repeat(32), harness = 'claude-machine', session_id = bot.session
+  const row = { launch_id, harness, session_id }
+  const calls = []
+  const string = { type: 'string' }, integer = { type: 'integer' }
+  const tools = [
+    { name: 'stream_read', inputSchema: { type: 'object', properties: {
+      session_id: string, cursor: string, max_lines: integer, wait_ms: integer,
+    } } },
+    { name: 'claude_approval', inputSchema: { type: 'object', properties: {
+      session_id: string, observed_prompt_digest: string, action: { enum: ['inspect', 'respond'] },
+      approval_choice: { enum: ['approve_once', 'deny'] },
+    } } },
+  ]
+  const client = {
+    async call(name) {
+      calls.push(name)
+      if (name === 'pty_observe') return { structuredContent: {
+        schema: 'aiterm.pty-observe-result.v1', ...row, exists: true, state: 'idle',
+      } }
+      assert.equal(name, 'pty_list')
+      return { structuredContent: { schema: 'aiterm.pty-list-result.v1', sessions: [row] } }
+    },
+    async readToolSchemas() { calls.push('tools/list'); return tools },
+  }
+  const native = new AitermGenerationClient({ client, runtimeCapture: null })
+  const f = await fixture(t, null, { nativePin: () => native.pin() })
+  const result = await f.engine.dispatch(request('transport.seatCapabilities', bot))
+  assert.deepEqual(result.evidence.runtime, { ok: true, reason: null, route: 'local', generation: null, scope: 'resident' })
+  assert.equal(result.capabilities.stream_read.status, 'supported')
+  assert.equal(result.capabilities.approval_inspect_respond.status, 'supported')
+  assert.deepEqual(calls, ['pty_observe', 'pty_list', 'tools/list'])
+  assert.equal(native.references()[0].references, 0)
 })
 
 test('the dedicated bound send advertises the fence and will not strip or omit the launch ID', async t => {

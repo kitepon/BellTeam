@@ -1157,12 +1157,12 @@ export class AitermTransport {
     const target = this.resolveBot?.(bot.id) ?? bot
     const lease = operationLease(this.client)
     const session_id = this.session(target)
-    const generation = lease.generation ?? null
+    const generation = lease.generation
     const runtime = { route: isRemoteBot(target) ? 'remote' : 'local', generation }
     let observe = null
     try {
       observe = (await lease.client.call('pty_observe', { session_id })).structuredContent
-      if (generation && observe?.schema === OBSERVE_RESULT_SCHEMA && observe.session_id === session_id && observe.launch_id
+      if (generation !== undefined && observe?.schema === OBSERVE_RESULT_SCHEMA && observe.session_id === session_id && observe.launch_id
         && runtime.route === 'local' && typeof lease.client.readToolSchemas === 'function') {
         const list = (await lease.client.call('pty_list')).structuredContent
         const sameLaunch = list?.schema === 'aiterm.pty-list-result.v1' && Array.isArray(list.sessions)
