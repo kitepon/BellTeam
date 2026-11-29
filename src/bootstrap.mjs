@@ -38,7 +38,6 @@ for (const result of await seatRuntime.migrateThroughlineStorage().catch(error =
 // Scope resolution belongs to the seat too: resolving under UID1001 would
 // select a different native state root/socket from the UID1000 CLI hooks.
 export const aiterm = await seatRuntime.aitermRegistration()
-export const models = new LiveModelCatalog({ cwd: root, client: () => new AitermClient({ ...aiterm, seatProject: root }) })
 export const callBridgeHeaders = join(root, 'state/call-bridge/headers')
 let usageServices = {}
 export const attachUsageServices = services => { usageServices = services }
@@ -55,6 +54,11 @@ export const usageAssembly = createUsageAssembly({ root, seatRuntime, exchangeMu
     ...process.env, BELLTEAM_CALL_BRIDGE_MCP_URL: process.env.BELLTEAM_CALL_BRIDGE_MCP_URL || defaultCallBridgeMcpUrl || '',
   } })
 await usageAssembly.initializeSettings()
+export const models = new LiveModelCatalog({
+  cwd: root,
+  client: () => new AitermClient({ ...aiterm, seatProject: root }),
+  harnessCli: () => usageAssembly.harnessCli,
+})
 export const settings = usageAssembly.facade.settings
 const configure = bots => seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge'))
 
