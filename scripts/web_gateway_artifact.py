@@ -277,6 +277,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/execution-dispatcher.mjs',
     'src/execution-error.mjs',
     'src/execution-failure-report.mjs',
+    'src/execution-seat-capabilities.mjs',
     'src/execution-transport.mjs',
     'src/global-instructions.mjs',
     'src/harness-accounts.mjs',

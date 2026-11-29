@@ -68,6 +68,8 @@ export class AitermGenerationClient {
       get connecting() { return record.client.connecting },
       call: (...args) => invoke('call', args),
       connect: (...args) => invoke('connect', args),
+      ...(typeof record.client.readToolSchemas === 'function'
+        ? { readToolSchemas: () => record.client.readToolSchemas() } : {}),
       runtime: (...args) => invoke('runtime', args),
       prepareAuthConnection: (...args) => invoke('prepareAuthConnection', args),
       authOptions: (...args) => invoke('authOptions', args),
