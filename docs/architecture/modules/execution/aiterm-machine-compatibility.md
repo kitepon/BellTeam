@@ -12,13 +12,20 @@ Execution owns the BellTeam consumer. Baseline: container Aiterm 0.70.123. Candi
 | Fork | A fork uses the native parent session and a separate, write-banned seat. | Preserve the parent and write-ban proof on both modes. Lack of a supported fork field is a pre-input refusal. A recorded machine Codex main can fork in its own mode. A confirmed unsupported mode can use the TUI with the same fork parameters. An unknown fork launch is never issued again. |
 | Resume | Strict active-seat recovery is promptless and selects the recorded runtime. Normal wake keeps a valid conversation via the public resume recipe. Existing Claude long-idle policy is unchanged. | Existing TUI and machine seats keep the recorded mode for strict resume. A new launch/cursor remains distinct from the vendor conversation ID. If strict resume cannot be issued or the saved thread is unavailable, use the existing recovery result. Do not infer missing state or replay original input. The two published state-compat manifests declare the same v1 state-root, with no reset. A body update still needs a live proof on its existing state volume. |
 | Stream relay and owner answer | Existing Claude-only envelope and caller stay compatible. | The relay opts in through `seatStream.harnessIdentity` with the engine capability `EXECUTION_SEAT_STREAM_HARNESS_IDENTITY` and adds optional `harness`: exact segment's `claude-machine` or `codex-machine`, explicit null when unknown. The published read carries session, returned launch, current launch and cursor, with no harness field. Only a known identity for that exact returned launch can supply it. 0.70.124 has no conditional expected launch for `stream_send`. Release 0.70.125 adds returned-launch harness and a fenced answer. The execution port preserves the exact native request and verifies the returned binding. The MCP relay and receiving terminal both need the new contract. A successful enqueue and reader consumption are distinct from request resolution. |
-| Cursor, Grok, Antigravity ACP | Existing public TUI behavior. | ACP machine launch, fork, completion, answer and resume are accepted separately after publication. No capabilities inferred from an open PR. |
+| ACP (published 0.70.126) | Cursor and Grok use their existing TUI launch selection. | An admitted Antigravity member selects `antigravity-machine` through the normal launch port. Forwarded ACP requires a receiving MCP at 0.70.126 or newer. Antigravity has no TUI fallback, `fast`, or `fork_from`. The strict resume contract keeps the saved vendor conversation with new launch identity. A missing saved conversation remains a resume failure. Delivery uses the receipt's `event_cursor` and the existing completion waiter. The screen status port uses `pty_observe` for Antigravity machine liveness and returns no screen text. The relay recognizes exact Cursor, Grok, and Antigravity machine identities. |
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-  Member[Member and saved seat] --> Native[Public Aiterm launch and observation]
+  Member[Member and saved seat] --> Select[Select harness from the member and launch record]
+  Select --> Native[Public Aiterm launch and observation]
+  Select -->|Antigravity member| ACP[Antigravity machine only]
+  ACP -->|confirmed machine receipt| State
+  ACP -->|unsupported or unconfirmed| Refused
+  Select -->|fresh normal Fox fixture wake with no recorded launch| Fox[Codex machine launch on its existing terminal route]
+  Fox -->|ready receipt| State
+  Fox -->|typed refusal| Refused[Return the refusal]
   Native -->|confirmed no effect on unsupported mode| Legacy[Same target and operation via TUI]
   Native -->|accepted| Queue[Same delivery and pinned completion]
   Native -->|unknown| Reconcile[Existing status and observation reconciliation]
@@ -27,5 +34,11 @@ flowchart LR
   State -->|matching launch identity only| Relay
   Relay -->|unchanged lines and optional harness| Conversation[Conversation storage and projection]
 ```
+
+Before exposing Antigravity registration or provider changes, install the Antigravity execution source and a conversation receiver that projects ACP. An older receiver can store the raw segment but cannot display ACP words or handle pending cards. The registered live trial remains part of the five-harness adoption gate.
+
+## Registered Fox Codex fixture
+
+For the pre-switch trial, `wakeNow` selects `codex-machine` on a fresh normal wake of main session `bot-dbd98e1a` for the registered Codex member of the same ID, terminal `fox-windows`, and project `C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`. A saved launch uses the existing recorded-mode selection, and setup tests use the ordinary setup launch path. The existing terminal target and BellTeam-issued MCP bindings go through `RemoteSeats.prepare` and the usual `agent_launch` port. The receiving MCP must support `codex-machine` (Aiterm 0.70.125 or newer for this trial). A typed unsupported-mode refusal is returned to the caller. Verify the actual machine harness from the launch or observation before counting the trial as successful. Other seats retain the compatibility map above.
 
 Evidence: Claude container and macbook/rabbit/fox at Z142 (Lattice `a471-all-container`, `a471-remotes`); Codex Linux registered fixture `bot-e3aa1952` with Aiterm 0.70.124/Codex 0.170.0 passed real MCP identity and same-launch wait (Lattice `cm-verify-registered-mcp`). Those field results do not prove a body swap, mixed-version fork, or the subsequent fleet activation. Consumer tests cover fallback effect, observation mode and strict resume. Full machine-switch and load acceptance stay in their existing tasks.

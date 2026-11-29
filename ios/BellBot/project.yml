@@ -28,11 +28,11 @@ packages:
     revision: 9f7204661671717ef90c701a23c8cba9ed54c613
   LoginBilling:
     url: https://github.com/kitepon/login-billing.git
-    exactVersion: 0.26.0
+    exactVersion: 0.29.3
   ApprovalBoxClient:
-    # client-v0.9.1 (device carry: a child with no registry copy offers itself, the parent admits it with no QR) is this revision (login-billing exact 0.26.0, peer-channel a5e47a3); SwiftPM cannot read the client-v<semver> tag.
+    # SwiftPM requires the commit for the client-v0.10.0 tag.
     url: https://github.com/kitepon/approval-box-apps.git
-    revision: 696c4607ff2da9d5cbe6dd806bb837b3c31256ac
+    revision: 77604fa82626b4194fca0efb33edc962ea9f3739
 targets:
   BellTeam:
     type: application
@@ -50,7 +50,7 @@ targets:
         CFBundleDisplayName: BellTeam
         CFBundleName: BellTeam
         CFBundleShortVersionString: '1.0.8'
-        CFBundleVersion: '208'
+        CFBundleVersion: '210'
         UIUserInterfaceStyle: Light
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.productivity
@@ -164,7 +164,7 @@ targets:
       properties:
         CFBundleDisplayName: BellTeam
         CFBundleShortVersionString: '1.0.8'
-        CFBundleVersion: '208'
+        CFBundleVersion: '210'
         BellTeamAppGroupIdentifier: group.$(BELLTEAM_APP_BUNDLE_IDENTIFIER)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
@@ -208,7 +208,7 @@ targets:
       properties:
         CFBundleDisplayName: BellTeam
         CFBundleShortVersionString: '1.0.8'
-        CFBundleVersion: '208'
+        CFBundleVersion: '210'
         BellTeamKeychainGroup: $(AppIdentifierPrefix)$(BELLTEAM_APP_BUNDLE_IDENTIFIER).share
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services

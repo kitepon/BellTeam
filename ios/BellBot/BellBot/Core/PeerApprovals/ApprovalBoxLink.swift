@@ -78,6 +78,11 @@ final class ApprovalBoxLink: ObservableObject, ChildJoinSource {
     // MARK: ChildJoinSource (the port: join / cancelJoin / leave)
 
     func requestJoin(provider: String) async { client?.requestJoin(provider: provider); sync() }
+    func boundCode() async throws -> String {
+        guard let client else { throw LoginBillingError(code: "request_gone") }
+        return try await client.boundCode()
+    }
+
     func cancelJoin() async { client?.cancelJoin(); sync() }
     func leave() async { await client?.leave(); sync() }
     /// The library says whose link it is (qr_invalid, request_gone) and whether this device joined (its outcome, which the join state shows).

@@ -53,12 +53,19 @@ internal sealed partial class ApprovalsWindow
 
     // ---- the window
     internal static string NotAvailable  => LinuxStrings.ApprovalsViews_NotAvailable_1;
+    private ChildJoinState? renderedWaitingRequest;
+
     private void Render()
     {
+        var join = Join;
         // A phone's detail view gives the whole page to the detail: no tabs and counters above it.
-        toolbarHost.Content = Device is null || JoinScreenOpen || Compact && Selected is not null && !linkOpen ? null : Toolbar();
+        toolbarHost.Content = Device is null || join is { Phase: not JoinPhase.Joined } || Compact && Selected is not null && !linkOpen ? null : Toolbar();
+        // Replacing the waiting view cancels its lookup and discards its displayed code.
+        var waiting = join is { Phase: JoinPhase.Waiting, QrLink.Length: > 0 } ? join : null;
+        if (waiting is not null && waiting == renderedWaitingRequest) return;
+        renderedWaitingRequest = waiting;
         // The list is the device's book; the device's own states (sign-in, approval, reconnect) are the note above it (DeviceStrip). No device on this machine: the plain state, no failure and no retry.
-        body.Content = JoinScreenOpen ? JoinScreen(Join!) : Strip(linkOpen ? LinkPanel() : Device is null ? NotUsable() : Columns());
+        body.Content = join is { Phase: not JoinPhase.Joined } ? JoinScreen(join) : Strip(linkOpen ? LinkPanel() : Device is null ? NotUsable() : Columns());
     }
     private Control NotUsable() => Gate(Globe, NotAvailable, [(LinuxStrings.ApprovalsViews_NotUsable_1, false, Close)]);
 

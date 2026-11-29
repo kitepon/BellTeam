@@ -6,6 +6,8 @@
 
 接続の正本は[module.json](module.json)。全体の[機能図](../../feature-map.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
+[Device roles and parent recovery](device-roles.md) defines the public keyhole port mounted in the BellTeam body.
+
 Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw-auth.md)。Rootからの固定参照注入専用で、通常HTTP/MCPの認証権限は拡張しない。
 
 ## 機能内の正本

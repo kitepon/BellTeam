@@ -1,30 +1,4 @@
-import { constants } from 'node:fs'
-import { access, open, readFile, writeFile, rename } from 'node:fs/promises'
-
-export async function readLabAuthEnrollment({
-  marker = '/app/.private-lab-auth',
-  path = '/run/bellteam-maintenance/auth-mediation-lab-admin.json',
-} = {}) {
-  try { await access(marker) }
-  catch (error) { if (error.code === 'ENOENT') return undefined; throw error }
-
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(error => {
-    if (error.code === 'ENOENT') return null
-    throw error
-  })
-  if (!file) return null
-  try {
-    const info = await file.stat()
-    if (!info.isFile() || info.uid !== 0 || (info.mode & 0o022) || info.size > 1024)
-      throw new Error('AUTH_LAB_ENROLLMENT_INVALID')
-    const value = JSON.parse(await file.readFile('utf8'))
-    if (!value || Object.keys(value).sort().join(',') !== 'botId,vault'
-      || typeof value.botId !== 'string' || !/^bot-[a-f0-9]{8}$/u.test(value.botId)
-      || typeof value.vault !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/u.test(value.vault))
-      throw new Error('AUTH_LAB_ENROLLMENT_INVALID')
-    return value
-  } finally { await file.close() }
-}
+import { readFile, writeFile, rename } from 'node:fs/promises'
 
 export const emptyPolicy = () => ({ version: 2, vault: '', cache_seconds: 3600, admins: [], bots: {}, units: {}, stopped: [] })
 
@@ -60,15 +34,11 @@ export function importV1(policy, v1, host) {
 }
 
 // firstAdmins: Bot IDs from the body's environment (seats cannot edit it). They are always administrators, so a new install can run token.set and import.
-export function createPolicyStore(path, firstAdmins = [], labEnrollment) {
+export function createPolicyStore(path, firstAdmins = []) {
   return {
     read: async () => {
       const policy = { ...emptyPolicy(), ...JSON.parse(await readFile(path, 'utf8').catch(error => error.code === 'ENOENT' ? '{}' : Promise.reject(error))) }
-      if (labEnrollment === undefined) policy.admins = [...new Set([...policy.admins, ...firstAdmins])]
-      else {
-        policy.admins = labEnrollment ? [labEnrollment.botId] : []
-        policy.vault = labEnrollment?.vault ?? ''
-      }
+      policy.admins = [...new Set([...policy.admins, ...firstAdmins])]
       return policy
     },
     write: async policy => { const tmp = path + '.tmp'; await writeFile(tmp, JSON.stringify(policy, null, 2), { mode: 0o600 }); await rename(tmp, path) },

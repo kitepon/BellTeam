@@ -9,8 +9,6 @@ import { seatCommandSpec } from './seat-command.mjs'
 // The relay (scripts/auth-mediation/relay.py, Rai) runs as the seat uid, because only that uid owns host.sock for the main-server user and can read a seat's cwd.
 // It frames one client line per connection, adds the peer's identity and asks this endpoint over ONE unix socket the body owns; the reply line is the child's answer, unchanged.
 export const RELAY_SOCKET = 'auth-mediation-relay.sock'
-export const LAB_AUTH_DIRECTORY = '/run/bellteam-server/auth-mediation'
-export const LAB_AUTH_BODY_SOCKET = join(LAB_AUTH_DIRECTORY, 'relay/callers/bellteam-body/bellteam-body.sock')
 export const RELAY_SCRIPT = '/app/scripts/auth-mediation/relay.py'
 export const SEAT_UID = 1000
 const MAX_FRAME = 13 * 1024 * 1024, // an http line may carry a 9 MiB body as base64
@@ -104,15 +102,9 @@ export async function relayAnswer(frame, facade) {
   return bad()
 }
 
-async function assertBodyDirectory(path) {
-  const entry = await lstat(path)
-  if (!entry.isDirectory() || entry.uid !== process.getuid() || (entry.mode & 0o777) !== 0o700)
-    throw Object.assign(new Error('LAB_AUTH_DIRECTORY_INVALID'), { code: 'LAB_AUTH_DIRECTORY_INVALID' })
-}
-
-export function createAuthMediationRelay({ root, facade, privateDirectory = null, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
+export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
   setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
-  const path = join(privateDirectory ?? join(root, 'state'), RELAY_SOCKET)
+  const path = join(root, 'state', RELAY_SOCKET)
   let server = null, opening = null, child = null, closed = false, started = false
   const open = new Set()
 
@@ -159,11 +151,7 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
   function listen() {
     if (server || closed) return Promise.resolve()
     opening ??= (async () => {
-      if (privateDirectory) {
-        await assertBodyDirectory(dirname(privateDirectory))
-        await mkdir(privateDirectory, { mode: 0o700, recursive: true })
-        await assertBodyDirectory(privateDirectory)
-      } else await mkdir(dirname(path), { recursive: true })
+      await mkdir(dirname(path), { recursive: true })
       if (closed) return
       const previous = await lstat(path).catch(error => {
         if (error.code !== 'ENOENT') throw error
@@ -181,7 +169,7 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
         next.listen(path, () => { next.removeListener('error', reject); resolve() })
       })
       try {
-        await chmod(path, privateDirectory ? 0o600 : 0o666)
+        await chmod(path, 0o666)
       } catch (error) {
         await new Promise(resolve => next.close(resolve))
         throw error
@@ -193,10 +181,7 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
 
   async function launch() {
     if (closed) return
-    const spec = privateDirectory
-      ? { command: '/usr/bin/python3', args: [relayScript],
-          env: { PATH: '/usr/local/bin:/usr/bin:/bin', AUTH_RELAY_DIR: join(privateDirectory, 'relay'), AUTH_RELAY_BODY: path } }
-      : specFor('/usr/bin/python3', [relayScript], { project: root, environment: 'base' })
+    const spec = specFor('/usr/bin/python3', [relayScript], { project: root, environment: 'base' })
     const target = spawn(spec.command, spec.args, { env: spec.env, stdio: ['ignore', 'pipe', 'ignore'] })
     child = target
     let readyTimer

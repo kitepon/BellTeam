@@ -68,7 +68,11 @@ internal static partial class Launcher
         MainWindow? main = null;
         instance = new SingleInstance(() => Dispatcher.UIThread.Post(() => main?.Raise()));
         if (!instance.IsPrimary) { desktop.Shutdown(0); return; }
-        SettingsWindow.AccountEntry = token => new LinuxAccountCard(token);
+        SettingsWindow.AccountEntry = (origin, token) => new StackPanel
+        {
+            Spacing = 12,
+            Children = { new LinuxAccountCard(token), LinuxAccountStore.CreateRoleCard(origin, token) },
+        };
         ISessionTokenStore tokens = new FileSessionTokenStore(SettingsStore.UserDirectory);
         var workspace = new LinuxWorkspace(origin => new BellApi(origin) { SessionToken = tokens.Load(origin) });
         // Desktop notifications: default off, only while the app runs; a click opens the conversation (or the Update sheet) in the window.

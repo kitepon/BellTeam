@@ -62,6 +62,7 @@ flowchart LR
   m_integration -->|"messages"| m_conversation
   m_integration -->|"registry"| m_members
   m_integration -->|"settings"| m_usage
+  m_integration -->|"deviceRoles"| m_usage
   m_integration -->|"memory"| m_memory
   m_integration -->|"lifecycle"| m_runtime
   m_integration -->|"update"| m_runtime
@@ -208,7 +209,7 @@ flowchart LR
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
-| [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) |
+| [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
 | [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway |
 | [Windowsアプリ](modules/windows/README.md) | アニス | public |
 | [相関図](modules/work-graph/README.md) | アークレンジャー・ブラック | work-graph |

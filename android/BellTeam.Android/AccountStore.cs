@@ -20,9 +20,28 @@ public static class AccountStore
 #endif
     internal static string? Product(string key) { using var product = JsonDocument.Parse(EmbeddedAsset.Text("product.json")); return product.RootElement.TryGetProperty(key, out var value) ? value.GetString() : null; }
     public static LbLocalForm? Local => local ??= !LocalFormIds.AndroidReady ? null : new LbLocalForm(MainActivity.Current, ServerClientId,
-        new LocalConfig([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId], Apple: new LocalAppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], LocalFormIds.AppleAcceptsSandbox),
-            Play: new LocalPlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey), FreeAccounts: ReviewFreeAccounts, AppleWeb: new LocalAppleWeb(LocalFormIds.AppleServicesId, LocalFormIds.AppleReturnUrl), AppId: LocalFormIds.AppleBundleId),
-        log: AppleReturnLine);
+        Config(), log: AppleReturnLine);
+
+    private static LocalConfig Config() => new([.. LocalFormIds.GoogleClientIds, LocalFormIds.AppleBundleId, LocalFormIds.AppleServicesId],
+        Apple: new LocalAppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], LocalFormIds.AppleAcceptsSandbox),
+        Play: new LocalPlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey), FreeAccounts: ReviewFreeAccounts,
+        AppleWeb: new LocalAppleWeb(LocalFormIds.AppleServicesId, LocalFormIds.AppleReturnUrl), AppId: LocalFormIds.AppleBundleId);
+
+    internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token) => new(() =>
+    {
+        if (origin.Scheme != Uri.UriSchemeHttps) return null;
+        const string storage = "bellteam_device_roles";
+        var activity = MainActivity.Current;
+        var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage);
+        if (keys.PublicKey() is null) return null;
+        var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
+        return new DeviceRoleOperations(
+            async () => (await keys.MeAsync().WaitAsync(token)).Role,
+            async provider => (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role,
+            (code, confirm) => form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token));
+    }, error => error is LoginBillingException billing
+        ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
+        : DeviceRoleCard.Unexpected, token);
     // One line per Apple return (the library builds it: time, fields, Apple's error code; never a token, code or subject) goes to the app's own log file in its private files folder, and nowhere else.
     internal static string AppleReturnLogPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "apple-return.log");
     private static void AppleReturnLine(string line) => AppleReturnLog.Append(AppleReturnLogPath, line);

@@ -23,7 +23,8 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 # npm itself too (t20 CVEs): the npm bundled with the Node image carries older undici / brace-expansion / glob / minimatch.
-RUN npm install --global npm@latest corepack@latest throughline@latest aiterm-mcp@latest \
+ARG AITERM_MCP_VERSION=latest
+RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-mcp@${AITERM_MCP_VERSION}" \
   && npm --version && corepack --version && throughline --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)'
@@ -101,13 +102,6 @@ RUN /usr/sbin/groupadd -g 1001 bellteam-server \
   && chmod 0440 /etc/sudoers.d/bellteam-server \
   && chown -R root:root /app
 
-
-ARG BELLTEAM_PRIVATE_LAB_AUTH=0
-RUN case "$BELLTEAM_PRIVATE_LAB_AUTH" in \
-    0) ;; \
-    1) unlink /etc/sudoers.d/bell && install -o root -g root -m 0444 /dev/null /app/.private-lab-auth ;; \
-    *) exit 1 ;; \
-  esac
 
 USER bellteam-server
 ENV HOME=/run/bellteam-server \

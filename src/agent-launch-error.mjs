@@ -6,7 +6,13 @@ export const authenticationPreflightCodes = [
 ]
 
 // Machine and terminal variants share vendor contracts. Keep the original value when routing a launch or stream.
-const MACHINE_HARNESSES = new Map([['claude-machine', 'claude-code'], ['codex-machine', 'codex-cli']])
+const MACHINE_HARNESSES = new Map([
+  ['claude-machine', 'claude-code'],
+  ['codex-machine', 'codex-cli'],
+  ['antigravity-machine', 'antigravity-machine'],
+  ['cursor-machine', 'cursor-cli'],
+  ['grok-machine', 'grok-cli'],
+])
 export const isMachineHarness = harness => MACHINE_HARNESSES.has(harness)
 export const baseHarness = harness => MACHINE_HARNESSES.get(harness) ?? harness
 

@@ -1,9 +1,6 @@
 import { join } from 'node:path'
 import { authHttpStream } from './auth-http-stream.mjs'
-import { createLabAuthOperator } from './auth-mediation-lab-operator.mjs'
-import { readLabAuthEnrollment } from './auth-mediation/policy.mjs'
-import { LAB_AUTH_BODY_SOCKET, LAB_AUTH_DIRECTORY } from './auth-mediation-relay.mjs'
-import { access, mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { createHttpGatewayProcess } from './http-gateway-process.mjs'
 import { prepareGatewayRelease } from './web-gateway-release.mjs'
@@ -11,6 +8,7 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
+import { createDeviceRoleApi } from './usage/device-roles.mjs'
 import { createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
@@ -26,14 +24,8 @@ const AFTER_LISTEN_READY_MS = 60_000, SHUTDOWN_SIGNAL_MS = 10_000
 export async function createApplicationRuntime({ root, appRoot, bootstrap, environment = process.env, home = runtimeHome(), client, quiesceSocket = null }) {
   let socketDirectory = null, gateway = null, quiesceEndpoint = null, server
   const builtinSourceCommit = await readServerSourceCommit()
-  const privateAuthRelay = await access(new URL('../.private-lab-auth', import.meta.url)).then(() => LAB_AUTH_DIRECTORY, error => {
-    if (error.code !== 'ENOENT') throw error
-    return null
-  })
-  const enrollment = privateAuthRelay && !bootstrap.authMediationLabAdmin ? await readLabAuthEnrollment() : null
-  const authMediationLabAdmin = bootstrap.authMediationLabAdmin ?? (enrollment ? createLabAuthOperator(enrollment) : null)
   const models = bootstrap.models ?? new LiveModelCatalog({ cwd: root, harnessCli: () => bootstrap.usageAssembly?.harnessCli ?? null })
-  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, privateAuthRelay, authMediationLabAdmin, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change) })
+  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change) })
   const {
     aiControl, subscriptions, settings, onboarding, harnessAuth, notifications,
     secretRequests, ownerQuestions, machineStream, bots, rooms, roomMessenger, messenger,
@@ -86,14 +78,15 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const internalPort = Number(environment.BELLTEAM_INTERNAL_PORT ?? 4181)
   const callBridgeHeaders = bootstrap.callBridgeHeaders ?? join(root, 'state/call-bridge/headers') // only to remove a leftover file: the bearer is the auth module's
   // The bridge's bearer is added inside the auth module (item http call-bridge-mcp-bellteam); this body only holds the URL.
-  const callBridgeOpen = bootstrap.callBridgeOpen ?? authHttpStream({ name: 'call-bridge-mcp-bellteam', socket: privateAuthRelay ? LAB_AUTH_BODY_SOCKET : undefined })
+  const callBridgeOpen = bootstrap.callBridgeOpen ?? authHttpStream({ name: 'call-bridge-mcp-bellteam' })
   const features = createApplicationFeatures({ services: services.conversationAssembly ? { ...services, messenger: { ...messenger, receiveCallBridge: (...args) => services.conversationAssembly.run({ kind: 'bridge' }, () => messenger.receiveCallBridge(...args)) } } : services, aiterm, home, callBridgeHeaders, environment, notify: data => server.notify(data),
     ...(services.usageAssembly ? { usageContext: method => services.usageAssembly.systemContext(method) } : {}),
     ...(bootstrap.seatRuntime ? { configureHarnessConfig: (bots, _home, { callBridge }) =>
       services.members ? transport.membersAdmission.withLease(membersLease =>
         bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm,
           () => settings.configuration('callBridge'))) : bootstrap.seatRuntime.writeHarnessConfig(bots, aiterm, callBridge) } : {}) })
-  server = createBellTeamServer({ ...serverOptions, authMode: features.authMode, authorize: features.authorize })
+  const deviceRoles = createDeviceRoleApi({ root, publicUrl: () => settings.configuration('cloudflare')?.publicUrl })
+  server = createBellTeamServer({ ...serverOptions, authMode: features.authMode, authorize: features.authorize, deviceRoles })
   // Remote seats reach this only through Aiterm's SSH reverse forward (remote-seat-ingress.md RS05); never via 4180/18891.
   const remoteSeatServer = createRemoteSeatServer(createRemoteSeatIngress({ credentials: services.seatCredentials, bots, seatMcp: () => seatMcp, userTools: services.userToolRelay ?? null }))
   const seatMcp = createSeatMcp({
@@ -225,7 +218,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
-        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.closeLabAuthAdmin?.(), () => services.authMediationRelay?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
+        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
       ]) {
         try { await stop() } catch (error) { errors.push(error) }
