@@ -21,7 +21,7 @@ flowchart TD
   Read --> JSON["Claude/Cursor JSON: writeAtomicで完成fileをrename"]
   Read --> TOML["Codex/Grok: 既存の管理節更新"]
   Read --> AGY["Antigravity global JSON: Aiterm stdio only"]
-  AGY --> Hooks
+  AGY -->|Success or redacted diagnostic| Hooks
   JSON --> Hooks["configure時だけ公開install / hook登録"]
   TOML --> Hooks
   Hooks --> Done["子の完了 / 元の例外を呼出元へ"]
@@ -111,7 +111,7 @@ flowchart TD
 
 実装：[application-runtime.mjs](../../../../src/application-runtime.mjs)、[bootstrap.mjs](../../../../src/bootstrap.mjs)、[seat-runtime.mjs](../../../../src/seat-runtime.mjs)、[harness-config.mjs](../../../../src/harness-config.mjs)、[rtk-hooks.mjs](../../../../src/rtk-hooks.mjs)、[aiterm-hooks.mjs](../../../../src/aiterm-hooks.mjs)。参照する確認先はapplication-runtime、seat-command/process/stream/stdio/memory、character-sheets、harness-config、bot-environment、runtime-home、rtk-hooks、aiterm-hooks。native長命実行は[配送詳細](../../delivery-details.md)、通常installer/backupは[供給詳細](../../distribution-details.md)へ接続する。
 
-Antigravity reads its documented global MCP file at `~/.gemini/config/mcp_config.json`. The seat runtime replaces its managed `aiterm` stdio entry with the existing Aiterm setup registration and preserves the other entries and document keys. The companion Execution launch port supplies the local seat-bound `bellteam` and enabled `call-bridge` HTTP connections through the public launch request. Aiterm resolves the seat and launch headers for each launch. Those connections are outside the shared home writer.
+Antigravity reads its documented global MCP file at `~/.gemini/config/mcp_config.json`. The seat runtime replaces its managed `aiterm` stdio entry with the existing Aiterm setup registration and preserves the other entries and document keys. A read, parse, or write failure leaves the existing file in place, reports through the redacted registration diagnostic, and lets startup and the other registrations continue. The companion Execution launch port supplies the local seat-bound `bellteam` and enabled `call-bridge` HTTP connections through the public launch request. Aiterm resolves the seat and launch headers for each launch. Those connections are outside the shared home writer.
 
 ```mermaid
 flowchart LR
