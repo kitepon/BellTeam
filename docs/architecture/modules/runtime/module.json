@@ -81,6 +81,8 @@
     "src/seat-process.mjs",
     "src/seat-command.mjs",
     "src/harness-config.mjs",
+    "src/user-tools.mjs",
+    "src/run-user-tool.mjs",
     "src/run-aiterm-mcp.mjs",
     "src/harness-entries.mjs",
     "src/run-seat-aiterm-launch.mjs",

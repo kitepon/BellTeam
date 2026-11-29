@@ -121,6 +121,7 @@
     "src/seat-mcp.mjs",
     "src/auth-http-stream.mjs",
     "src/remote-seat-port.mjs",
+    "src/remote-user-tools.mjs",
     "src/http-errors.mjs",
     "src/http-gateway.mjs",
     "src/http-gateway-entry.mjs",

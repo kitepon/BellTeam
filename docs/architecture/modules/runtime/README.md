@@ -52,6 +52,15 @@ runtime-detailsとdistribution-detailsのruntime所有章はここへ移管し�
 
 CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移行/復旧図は実装の意味を変えず、正本の場所と責任を明示した。公開窓口/接続先は変わらず、全体図の生成結果は不変。Throughline DB/WALのmtimeを読む旧席窓口は除去し、N102の公開observer-check consumerと同時に採用する。機能全体のsource分離や本番反映を完了扱いにしない。
 
+## Seat-local user MCP discovery and execution
+
+| Function | Runtime contract |
+| --- | --- |
+| U1 [`src/user-tools.mjs`](../../../../src/user-tools.mjs) | Resolves harness aliases, reads the selected seat user's MCP configuration and filters the shared managed IDs. Discovery returns only `{name, kind}` records in the `bellteam.user-tools.v1` envelope. |
+| U2 [`src/run-user-tool.mjs`](../../../../src/run-user-tool.mjs) | Resolves one tool by harness and name as the seat user (UID 1000). Reads its full spec in that process and uses its stdio command or HTTP upstream there. |
+
+[Integration's seat ingress diagram](../integration/remote-seat-ingress.md#function-diagram) shows the parent discovery hop and HTTP relay. [Execution's remote launch contract](../execution/remote-user-tools.md) defines how the returned names are forwarded.
+
 ## 全module共通runnerとの境界
 
 共通交換runner/controller・排他・世代とclose-drain/実OS子終端はruntimeのmodule-runner窓口が持つ。既各controllerをこの公開機構へ揃え、業務writer/factory/DTOは各moduleへ残す。親のplan/同UUID step ledgerとcomponent adapterの組立はintegration、配布資材/source検証はdistribution。未提供factory/runnerを組立てただけで交換成功や耐久完了へ投影しない。
