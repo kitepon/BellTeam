@@ -15,6 +15,7 @@ const VENDORS = Object.freeze({
   codex: { bin: 'codex', install: place => ['npm', ['install', '--global', '--prefix', place, '@openai/codex@latest']] },
   grok: { bin: 'grok', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://x.ai/cli/install.sh | bash; install -d "$HOME/.local/bin"; install -m 0755 "$HOME/.grok/bin/grok" "$HOME/.local/bin/grok"']] },
   cursor: { bin: 'cursor-agent', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://cursor.com/install | bash']] },
+  antigravity: { bin: 'agy', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://antigravity.google/cli/install.sh | bash']] },
 })
 export const CLI_HARNESSES = Object.freeze(Object.keys(VENDORS))
 
