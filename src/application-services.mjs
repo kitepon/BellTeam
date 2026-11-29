@@ -291,8 +291,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (cursorLabExecution && client) throw Object.assign(new Error('CURSOR_LAB_EXECUTION_UNAVAILABLE'), { code: 'CURSOR_LAB_EXECUTION_UNAVAILABLE' })
   const cursorFixture = cursorLabExecution && await createCursorLabExecution({ privateDirectory: privateAuthRelay,
     selection: cursorLabExecution, bots, keyReader: terminalKeyReader, environment })
-  const initialClient = client ?? new AitermClient({ ...aiterm,
-    ...(cursorFixture?.nativeOptions ?? (seatRuntime ? { seatProject: root } : {})), environmentReady: botEnvironments?.ready })
+  const initialClient = client ?? cursorFixture?.createNative(aiterm, botEnvironments?.ready)
+    ?? new AitermClient({ ...aiterm, ...(seatRuntime ? { seatProject: root } : {}), environmentReady: botEnvironments?.ready })
   executionClient = new AitermGenerationClient({ client: initialClient, runtimeCapture: null })
   const seatPorts = seatRuntime ? {
     writeTemporaryImage: (path, bytes) => seatRuntime.writeTemporaryImage(path, bytes),

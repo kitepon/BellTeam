@@ -1,5 +1,6 @@
 import { lstat, mkdir } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
+import { AitermClient, runtimeLaunchEnv } from './aiterm-client.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 
 const unavailable = () => Object.assign(new Error('CURSOR_LAB_EXECUTION_UNAVAILABLE'),
@@ -32,8 +33,29 @@ export async function createCursorLabExecution({ privateDirectory, selection, bo
         && keyReader.agentSocket(terminalId) === socket
     } catch { return false }
   }
+  const env = runtimeEnvironment({ ...environment, AITERM_STATE_BASE: join(home, 'aiterm-state') }, home)
+  const launchEnvironment = runtime => runtime ? { ...env, ...runtimeLaunchEnv(runtime, env.PATH) } : env
+
   return {
-    nativeOptions: { seatProject: null, env: runtimeEnvironment({ ...environment, AITERM_STATE_BASE: join(home, 'aiterm-state') }, home) },
+    createNative(aiterm, environmentReady) {
+      class CursorLabNativeClient extends AitermClient {
+        async launchOptions(project, runtime = null) {
+          const current = () => matches() && bots.get(memberId).project === project
+          if (!current()) throw unavailable()
+          await this.environmentReady?.(project)
+          if (!current()) throw unavailable()
+          return { env: launchEnvironment(runtime), ...(runtime ? { runtime } : {}) }
+        }
+
+        call(name, args = {}, options = {}) {
+          if (name !== 'agent_launch') return super.call(name, args, options)
+          if (!matches() || args.harness !== 'cursor-machine' || args.session_name !== memberId || args.cwd !== projectRoot
+            || args.terminal || args.remote?.ssh?.identity_agent !== socket || !options.privateEnv) throw unavailable()
+          return super.call(name, args, { ...options, env: launchEnvironment(options.runtime) })
+        }
+      }
+      return new CursorLabNativeClient({ ...aiterm, seatProject: null, env, environmentReady })
+    },
     requireMember(candidate) { if (candidate !== memberId || !matches()) throw unavailable() },
     requireRoute(candidate, terminal, session = memberId) {
       if (candidate !== memberId || terminal !== terminalId || session !== memberId || !matches()) throw unavailable()
