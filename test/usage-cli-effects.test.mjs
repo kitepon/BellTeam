@@ -15,8 +15,8 @@ const fake = replies => {
 }
 const found = (path, version) => ({ stdout: `${path}\n${version}\n`, stderr: '', code: 0, signal: null })
 
-test('the vendor table is closed: only the four harnesses, unknown names are refused before any process starts', async () => {
-  assert.deepEqual([...CLI_HARNESSES], ['claude', 'codex', 'grok', 'cursor'])
+test('the vendor table refuses unknown harnesses before any process starts', async () => {
+  assert.deepEqual([...CLI_HARNESSES], ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
   const { run, calls } = fake([])
   const cli = createCliEffects({ run, place })
   for (const name of ['sh', '../x', 'claude; id', undefined, 'retired']) {
@@ -56,6 +56,16 @@ test('install: grok and cursor use the vendors\' own install scripts; nothing th
   assert.match(calls[0].args[1], /curl -fsSL https:\/\/x\.ai\/cli\/install\.sh \| bash/u)
   assert.match(calls[0].args[1], /install -m 0755 "\$HOME\/\.grok\/bin\/grok" "\$HOME\/\.local\/bin\/grok"/u)
   assert.match(calls[2].args[1], /curl -fsSL https:\/\/cursor\.com\/install \| bash/u)
+})
+
+test('Antigravity installs the official user CLI and probes agy before returning its version', async () => {
+  const { run, calls } = fake([{ stdout: '', stderr: '', code: 0, signal: null }, found(`${place}/bin/agy`, 'agy 1.5.8')])
+  const cli = createCliEffects({ run, place })
+  assert.deepEqual(await cli.install('antigravity'), { version: '1.5.8' })
+  assert.equal(calls[0].command, 'bash')
+  assert.deepEqual(calls[0].args, ['-c', 'set -euo pipefail; curl -fsSL https://antigravity.google/cli/install.sh | bash'])
+  assert.equal(calls[1].command, 'sh')
+  assert.deepEqual(calls[1].args.slice(-2), ['probe', 'agy'])
 })
 
 test('install errors: network, other failure, timeout, and an image copy that did not become a user copy', async () => {

@@ -16,7 +16,7 @@
 2. **書き手**：インストール操作だけ（usageが依頼し、親が実行する）。席は入れない（`DISABLE_AUTOUPDATER=1`のまま、席のnpm導入先は席ごとのまま）。「最新版を入れる」が唯一の更新。
 3. **席ごとの写しの掃除**：起動時の `removeSeatClaudeCopies` は `<bot.project>/.local` の中のClaude Codeの写しだけを消す。置き場の中を指す対象は消さない（解決後に `/home/bell/.local` の下なら拒否）。
 4. **実行**：親が `createUserPlaceRunner()` を持つ。席の短命処理と同じ入口で、`project` を `BELLTEAM_HOME`（`/home/bell`）にして `base` 環境で動かす。結果の環境は置き場そのもの（PATH先頭 `/home/bell/.local/bin`、`npm_config_prefix=/home/bell/.local`、`npm_config_cache=/home/bell/.cache/npm`）。特権入口は変えない。
-5. **窓口（親のeffect、usage子が呼ぶ）**：`cli.probe {harness}`、`cli.install {harness}`。harnessは `claude|codex|grok|cursor` の閉集合。installerの表（vendorごとの公式コマンド）は**親だけ**が持ち、子は名前しか送らない（子が文字列やURLを送ると、席の利用者の権限で任意の実行になるため）。
+5. **窓口（親のeffect、usage子が呼ぶ）**：`cli.probe {harness}`、`cli.install {harness}`。harnessは `claude|codex|grok|cursor|antigravity` の閉集合。installerの表（vendorごとの公式コマンド）は**親だけ**が持ち、子は名前しか送らない（子が文字列やURLを送ると、席の利用者の権限で任意の実行になるため）。
 6. **決して**しない：トークンを預かる・中継する、インストーラーを包む・改変する・版を固定する、出力や経路を子へ返す。
 
 ## 機能図
@@ -26,7 +26,7 @@ flowchart LR
   Button["AIの認証のボタン（Web・Mac・Windows・Linux）"] --> UsageApi[usage: 公開窓 / HarnessAuth]
   UsageApi --> Child[usage子]
   Child -->|"effect cli.probe / cli.install {harness}"| Effects["親: usage-cli-effects"]
-  Effects --> Table["vendor表（親だけ）: harness → 公式コマンド"]
+  Effects --> Table["vendor表（親だけ）: harness → 公式コマンド（AntigravityはGoogleのLinux installer）"]
   Effects --> Runner["createUserPlaceRunner: sudo -n seat-exec → run-seat-command(project=/home/bell, base)"]
   Runner --> Place[("/home/bell/.local（volume cursor-cli）")]
   Place --> Seats["全席・Aiterm起動: PATH先頭 /home/bell/.local/bin"]
@@ -47,9 +47,9 @@ sequenceDiagram
   P->>P: harness閉集合・同時1件・10分
   P->>R: vendor表のコマンド（固定）
   R->>S: sudo -n seat-exec -- run-seat-command /home/bell --base-environment -- sh -c
-  S->>H: 公式インストーラー（HOME=/home/bell）
+  S->>H: 公式インストーラー（HOME=/home/bell、Antigravityは ~/.local/bin/agy）
   S-->>R: 終了コード（出力は返さない）
-  P->>R: cli.probe（command -v・--version）
+  P->>R: cli.probe（command -v・--version、Antigravityは agy）
   R-->>P: 置き場の下か・版
   P-->>U: {version} か CLI_INSTALL_FAILED/NETWORK/TIMEOUT/UNSUPPORTED
 ```
@@ -61,7 +61,7 @@ sequenceDiagram
 | `cli.probe` | `{harness}` | `{installed, version|null, source:'user'|'image'|null}` | 置き場の環境で `command -v`、次に `<cli> --version`（10秒、ネットワークなし）。解決した場所が `/home/bell/.local` の下なら`user`、そうでなければ`image`。経路や生の出力は返さない。 |
 | `cli.install` | `{harness}` | `{version}` かコード | 10分。親が同時に1件だけ受ける。出力は返さない。成功後に親が再probeして版を返す。 |
 
-vendor表（親だけ）：`claude` / `codex` は `npm install --global --prefix /home/bell/.local [--allow-scripts=@anthropic-ai/claude-code] @anthropic-ai/claude-code@latest` / `@openai/codex@latest`（npm 12は許可のないinstallスクリプトを飛ばし、claude-codeのpostinstallが入れる本体が無いまま終了コード0になるため、claudeだけ許可を付ける。a451x、Rapiの実機）。installが終了コード0でも再probeで動かなければ、置き場の `bin/<cli>` を消す（置き場がPATH先頭なので、動かない物が動く同梱CLIを隠さないため）。`grok` はx.aiの公式installスクリプトを実行し、できた `~/.grok/bin/grok` を `~/.local/bin/grok` へ写す。`cursor` はcursor.comの公式installスクリプト（`~/.local/bin/cursor-agent`）。vendorの変更はこの表の1行。
+vendor表（親だけ）：`claude` / `codex` は `npm install --global --prefix /home/bell/.local [--allow-scripts=@anthropic-ai/claude-code] @anthropic-ai/claude-code@latest` / `@openai/codex@latest`（npm 12は許可のないinstallスクリプトを飛ばし、claude-codeのpostinstallが入れる本体が無いまま終了コード0になるため、claudeだけ許可を付ける。a451x、Rapiの実機）。installが終了コード0でも再probeで動かなければ、置き場の `bin/<cli>` を消す（置き場がPATH先頭なので、動かない物が動く同梱CLIを隠さないため）。`grok` はx.aiの公式installスクリプトを実行し、できた `~/.grok/bin/grok` を `~/.local/bin/grok` へ写す。`cursor` はcursor.comの公式installスクリプト（`~/.local/bin/cursor-agent`）。`antigravity` は[Googleの公式Linuxインストーラー](https://antigravity.google/docs/getting-started?tab=cli)で `~/.local/bin/agy` に導入し、同じユーザー環境で `agy --version` を再確認する。vendorの変更はこの表の1行。
 
 ## 第2列車：imageからCLIを外す（a451-image-without-cli、2026-11-19）
 
