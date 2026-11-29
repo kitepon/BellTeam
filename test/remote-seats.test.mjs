@@ -765,3 +765,46 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   assert.equal(ingested.length, 0)
   assert.ok(logs.some(line => line.includes('transcript not read') && line.includes('NO_LAUNCH_ID')))
 })
+
+test('the fresh registered Fox fixture uses machine mode while other bindings keep the normal Codex launch', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'fox-machine-fixture-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const member = { id: 'bot-dbd98e1a', harness: 'codex', project: root, terminalId: 'fox-windows',
+    projectRoot: String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129` }
+  const results = [
+    [member, 'codex-machine'],
+    [{ ...member, id: 'bot-aaaabbbb' }, 'codex-cli'],
+    [{ ...member, terminalId: 'another-terminal' }, 'codex-cli'],
+    [{ ...member, projectRoot: String.raw`C:\Users\kite_\Developer\BellTeam` }, 'codex-cli'],
+    [{ ...member, session: member.id + '-other' }, 'codex-cli'],
+  ]
+  for (const [input, harness] of results) {
+    const f = fixture({ os: 'windows' }), launches = []
+    const transport = new AitermTransport({ remoteSeats: f.seats, captureRuntime: async () => ({ generation: null }),
+      client: { async launchOptions() { return {} }, async call(name, args) {
+        assert.equal(name, 'agent_launch')
+        launches.push(args)
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+      } } })
+    t.after(() => transport.close())
+    await transport.wake(input)
+    assert.equal(launches.length, 1)
+    assert.equal(launches[0].harness, harness)
+    assert.equal(launches[0].cwd, input.projectRoot)
+    assert.equal('prompt' in launches[0], false)
+    assert.deepEqual(Object.keys(launches[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+  }
+
+  const f = fixture({ os: 'windows' }), harnesses = []
+  const declined = new AitermTransport({ remoteSeats: f.seats, captureRuntime: async () => ({ generation: null }),
+    client: { async launchOptions() { return {} }, async call(name, args) {
+      assert.equal(name, 'agent_launch')
+      harnesses.push(args.harness)
+      throw Object.assign(code('REMOTE_AITERM_TOO_OLD'), { effect: 'not_started' })
+    } } })
+  t.after(() => declined.close())
+  await assert.rejects(declined.wake(member), { code: 'REMOTE_AITERM_TOO_OLD' })
+  assert.deepEqual(harnesses, ['codex-machine'])
+  assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id }])
+})
