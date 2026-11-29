@@ -8,6 +8,7 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
+import { createDeviceRoleApi } from './usage/device-roles.mjs'
 import { createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
@@ -84,7 +85,8 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       services.members ? transport.membersAdmission.withLease(membersLease =>
         bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm,
           () => settings.configuration('callBridge'))) : bootstrap.seatRuntime.writeHarnessConfig(bots, aiterm, callBridge) } : {}) })
-  server = createBellTeamServer({ ...serverOptions, authMode: features.authMode, authorize: features.authorize })
+  const deviceRoles = createDeviceRoleApi({ root, publicUrl: () => settings.configuration('cloudflare')?.publicUrl })
+  server = createBellTeamServer({ ...serverOptions, authMode: features.authMode, authorize: features.authorize, deviceRoles })
   // Remote seats reach this only through Aiterm's SSH reverse forward (remote-seat-ingress.md RS05); never via 4180/18891.
   const remoteSeatServer = createRemoteSeatServer(createRemoteSeatIngress({ credentials: services.seatCredentials, bots, seatMcp: () => seatMcp, userTools: services.userToolRelay ?? null }))
   const seatMcp = createSeatMcp({

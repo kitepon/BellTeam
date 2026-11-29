@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict'
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
+import { once } from 'node:events'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { request as httpRequest } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { createHttpGateway } from '../src/http-gateway.mjs'
+import { createBellTeamServer } from '../src/http-server.mjs'
+import { createDeviceRoleApi } from '../src/usage/device-roles.mjs'
+
+const APP = 'dev.kitepon.bellbot'
+const BASE = '/api/device-roles'
+const ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n
+
+function device() {
+  const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
+  const { x, y } = publicKey.export({ format: 'jwk' })
+  return { key: Buffer.concat([Buffer.from([4]), Buffer.from(x, 'base64url'), Buffer.from(y, 'base64url')]).toString('base64url'), privateKey }
+}
+
+function signature(device, fields) {
+  const bytes = sign('sha256', Buffer.from(fields.join('\n')), { key: device.privateKey, dsaEncoding: 'ieee-p1363' })
+  const s = BigInt('0x' + bytes.subarray(32).toString('hex'))
+  if (s > ORDER / 2n) bytes.write((ORDER - s).toString(16).padStart(64, '0'), 32, 'hex')
+  return bytes.toString('base64url')
+}
+
+function signed(device, origin, path, value = {}) {
+  const body = JSON.stringify(value), time = Date.now(), nonce = randomBytes(16).toString('base64url')
+  const hash = createHash('sha256').update(body).digest('base64url')
+  const sig = signature(device, ['lbk1', 'req', APP, device.key, 'POST', path, hash, origin, time, nonce])
+  return { method: 'POST', body, headers: { 'login-billing-key': `v1 k=${device.key} t=${time} n=${nonce} s=${sig}` } }
+}
+
+function addChild(parent, child) {
+  const issued = Date.now()
+  const s = signature(parent, ['lbk1', 'add', APP, child.key, 'child', issued, parent.key])
+  return { key: child.key, role: 'child', issued, signer: parent.key, s }
+}
+
+const options = { bots: new Map(), rooms: new Map(), store: {}, messenger: {}, transport: {}, authorize: () => false, writeLog: () => {} }
+const close = server => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+
+test('the public gateway preserves keyhole signatures and the original entry across body restart', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-device-roles-'))
+  const socketPath = join(root, 'body.sock')
+  const gateway = createHttpGateway({ socketPath })
+  let body
+  const startBody = async () => {
+    body = createBellTeamServer({ ...options, deviceRoles: createDeviceRoleApi({ root, publicUrl: () => 'https://bellteam.example' }) })
+    body.listen(socketPath)
+    await once(body, 'listening')
+  }
+  t.after(async () => {
+    await gateway.close()
+    if (body?.listening) await close(body)
+    await rm(root, { recursive: true, force: true })
+  })
+  await startBody()
+  gateway.server.listen(0, '127.0.0.1')
+  await once(gateway.server, 'listening')
+  const origin = `http://127.0.0.1:${gateway.server.address().port}`
+  const api = async (name, options) => {
+    const response = await fetch(`${origin}${BASE}/keys/${name}`, options)
+    return { status: response.status, body: await response.json() }
+  }
+  const request = (device, name, value, audience = origin) => signed(device, audience, `${BASE}/keys/${name}`, value)
+  const parent = device(), child = device(), replacement = device()
+  assert.deepEqual(await api('me', { method: 'POST' }), { status: 401, body: { error: 'key_invalid' } })
+  assert.deepEqual(await api('me', request(parent, 'me', {}, 'http://other.local')), { status: 401, body: { error: 'key_invalid' } })
+  const secure = request(parent, 'me', {}, 'https://bellteam.example')
+  const proxyRequest = httpRequest(`${origin}${BASE}/keys/me`, {
+    method: secure.method, headers: { ...secure.headers, host: 'bellteam.example' },
+  })
+  const proxyResponse = once(proxyRequest, 'response')
+  proxyRequest.end(secure.body)
+  const [upstream] = await proxyResponse
+  assert.equal(upstream.statusCode, 401)
+  const chunks = []
+  for await (const chunk of upstream) chunks.push(chunk)
+  assert.deepEqual(JSON.parse(Buffer.concat(chunks)), { error: 'not_signed_in' })
+  const largeBody = new ReadableStream({
+    start(controller) { controller.enqueue(Buffer.alloc(4097)); controller.close() },
+  })
+  assert.deepEqual(await api('me', { method: 'POST', body: largeBody, duplex: 'half', headers: { 'login-billing-key': 'test' } }),
+    { status: 413, body: { error: 'payload_too_large' } })
+  const start = request(parent, 'start', { role: 'parent' })
+  const entry = await api('start', start)
+  assert.equal(entry.status, 200)
+  assert.equal(entry.body.role, 'parent')
+  const expected = role => ({ status: 200, body: { entry: entry.body.entry, role } })
+  assert.deepEqual(await api('accept', request(child, 'accept', { add: addChild(parent, child) })), expected('child'))
+  await close(body)
+  await startBody()
+  assert.deepEqual(await api('start', start), { status: 401, body: { error: 'key_replayed' } })
+  assert.deepEqual(await api('me', request(child, 'me')), expected('child'))
+  const snapshot = await api('recovery', request(child, 'recovery'))
+  assert.deepEqual(snapshot, { status: 200, body: { ...expected('child').body, parent: parent.key } })
+  assert.deepEqual(await api('recover', request(child, 'recover', { entry: entry.body.entry, parent: parent.key })), expected('parent'))
+  assert.deepEqual(await api('me', request(parent, 'me')), { status: 401, body: { error: 'not_signed_in' } })
+  assert.deepEqual(await api('accept', request(replacement, 'accept', { add: addChild(child, replacement) })), expected('child'))
+})
+
+test('lookalike public paths and the internal listener keep ordinary body authorization', async t => {
+  const deviceRoles = () => assert.fail('request escaped its listener or namespace')
+  const publicServer = createBellTeamServer({ ...options, deviceRoles })
+  const internalServer = createBellTeamServer({ ...options, internal: true, deviceRoles })
+  for (const [server, path] of [[publicServer, BASE + '-other/keys/me'], [internalServer, BASE + '/keys/me']]) {
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => close(server))
+    const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`, { method: 'POST' })
+    assert.equal(response.status, 401)
+    assert.deepEqual(await response.json(), { error: 'UNAUTHORIZED' })
+  }
+})
