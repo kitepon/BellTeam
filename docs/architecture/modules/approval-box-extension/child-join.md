@@ -84,14 +84,15 @@ flowchart TD
   Port --> Comp["Approval Box client component (Swift / .NET form): child join, /v1 reads, answers"]
   Comp -- "offer, device-signed /v1" --> Server
   Comp -- "waiting(qrPayload, expiresAt) / live / needsApproval(note)" --> Win
-  Win -- "Linux / Android: user requests a bound join code" --> Port
+  Win -- "Linux / Android: keep the waiting view for the same request" --> Wait["Waiting view: QR, pending code lookup, displayed code"]
+  Wait -- "User requests a bound join code" --> Port
   Comp -- "BoundCodeAsync on the waiting request" --> Form["login-billing child form"]
-  Comp -- "code for copy / open in Approval Box" --> Win
+  Comp -- "code for copy / open in Approval Box" --> Wait
   Comp --> Store[("IPeerStorage: Keychain / DPAPI / owner-only files; never read by BellTeam code")]
   Win -- "decisions, answers (origin rule, link line stay BellTeam's)" --> Comp
 ```
 
-On Linux and Android the waiting view offers the existing copy and open actions for a bound code requested by the user. The component generates it on the current child request through the platform form. Cancelling code retrieval leaves that request and its QR active. BellTeam purchase QR requests use their own local form.
+On Linux and Android the waiting view offers the existing copy and open actions for a bound code requested by the user. The component generates it on the current child request through the platform form. Hub updates keep the waiting view, its pending lookup and its displayed code while the request is the same. Replacing the request, leaving the waiting state or closing the window discards its code and cancels an outstanding lookup. Cancelling code retrieval leaves the provider request and its QR active. BellTeam purchase QR requests use their own local form.
 
 Data: the child credential lives only in the component's storage (and the server's keyhole, removed by `leave`). BellTeam holds no pass and no account for the 決裁箱 window (the child's own sign-in belongs to the library and the component); the login-billing library is no longer asked for a 決裁箱 sign-in on this window (it stays for BellTeam's own account and for Approval Box's own apps).
 

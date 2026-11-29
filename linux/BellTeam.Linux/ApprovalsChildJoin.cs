@@ -19,8 +19,6 @@ internal sealed partial class ApprovalsWindow
     private void Request(string provider) { lastProvider = provider; Device?.RequestJoin(provider); }
 
     private ChildJoinState? Join => Device?.Join;
-    /// <summary>The not-joined screen (and the waiting one) takes the whole window.</summary>
-    private bool JoinScreenOpen => Join is { Phase: not JoinPhase.Joined };
 
     private Control JoinScreen(ChildJoinState join)
     {
