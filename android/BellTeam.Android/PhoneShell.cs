@@ -402,7 +402,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         if (!model.Connected) { ShowStartup(StartupPhase.Setup); return; }
         EndSettings();
         settingsLife = CancellationTokenSource.CreateLinkedTokenSource(model.ConnectionToken);
-        settingsBody = new PhoneSettingsPage(model, () => ShowStartup(StartupPhase.Setup), async () => { var end = HomeSessionEnd.Begin(model, tokens); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } }, ShowDetailedSettings, settingsLife.Token); Grid.SetRow(settingsBody, 1); settingsPage.Children.Add(settingsBody);
+        settingsBody = new PhoneSettingsPage(model, access, tokens, () => ShowStartup(StartupPhase.Setup), async () => { var end = HomeSessionEnd.Begin(model, tokens); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } }, ShowDetailedSettings, settingsLife.Token); Grid.SetRow(settingsBody, 1); settingsPage.Children.Add(settingsBody);
         listPage.IsVisible = false; conversationPage.IsVisible = false; settingsPage.IsVisible = true;
     }
     // The page's reads end when it is left.

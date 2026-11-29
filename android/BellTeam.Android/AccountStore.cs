@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 using BellTeam.Core;
 using BellTeam.Linux;
@@ -27,12 +28,13 @@ public static class AccountStore
         Play: new LocalPlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey), FreeAccounts: ReviewFreeAccounts,
         AppleWeb: new LocalAppleWeb(LocalFormIds.AppleServicesId, LocalFormIds.AppleReturnUrl), AppId: LocalFormIds.AppleBundleId);
 
-    internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token) => new(() =>
+    internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() =>
     {
         if (origin.Scheme != Uri.UriSchemeHttps) return null;
         const string storage = "bellteam_device_roles";
         var activity = MainActivity.Current;
-        var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage);
+        var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
+            authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
         return new DeviceRoleOperations(
