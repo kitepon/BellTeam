@@ -1,9 +1,9 @@
 #!/bin/sh
-# Puts Kitepon.ApprovalBox.Client 0.8.0 (.NET form of the Approval Box client component, release client-dotnet-v0.8.0) in linux/packages-approval-box, checked against the sha256 of the release. A mismatch removes the file and fails.
+# Fetch the pinned .NET child client and check its digest against the published release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.8.0
-SHA256=fd8b155f9027eabb3b0c8fa16e6c2a05d10a025836f9ea800783a1e168d1784d
+VERSION=0.8.1
+SHA256=e50a33fc638016f75f02ac4d6f020c17737f06ea113d94088c248a764cca9c73
 FILE=Kitepon.ApprovalBox.Client.$VERSION.nupkg
 mkdir -p packages-approval-box
 gh release download "client-dotnet-v$VERSION" -R kitepon/approval-box-apps -p "$FILE" -D packages-approval-box --clobber
