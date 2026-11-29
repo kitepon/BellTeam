@@ -112,8 +112,10 @@ const isMachineLaunch = args => isMachineHarness(args.harness)
 const machineRefusal = error => refusalName(error, ['REMOTE_AITERM_TOO_OLD', 'AGENT_MACHINE_UNAVAILABLE', 'AGENT_HARNESS_UNAVAILABLE'])
 const machineReceipt = (launch, args) => launch?.structuredContent?.harness === args.harness
 function requireAcpReceipt(receipt, session, harness) {
+  // Published agent_launch confirms readiness and session. The dispatch and stream receipts separately bind the launch.
   if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.harness !== harness
-    || receipt.session_id !== session || receipt.startup?.status !== 'ready' || !/^[a-f0-9]{32}$/u.test(receipt.launch_id ?? ''))
+    || receipt.session_id !== session || receipt.startup?.status !== 'ready' || receipt.initial_prompt?.status !== 'not_requested'
+    || (receipt.launch_id != null && (typeof receipt.launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(receipt.launch_id))))
     throw Object.assign(new Error(`AITERM_LAUNCH_RECEIPT_INVALID: ${harness}`), { effect: 'possible' })
 }
 // One more launch with the member's own harness (the TUI), never a loop; `machineSkipped(name)` tells the caller which refusal it was.
@@ -861,7 +863,7 @@ export class AitermTransport {
         await this.recordDeliveryFailure(bot.id, reference.launchId, 'RESTART_RESUME_UNCONFIRMED')
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
-        { machine: true, botId: bot.id, launchId: receipt.launch_id })
+        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
       if ((!acp || launchHarness === 'cursor-machine') && !codexAccountSession(bot.id, reference.sessionId)
         && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)

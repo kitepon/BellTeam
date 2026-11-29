@@ -28,7 +28,7 @@ test('Antigravity relays retained completion and repeats only current pending ev
       async ingest(envelope) { ingested.push(envelope); if (ingested.length === 4) resolveDone(); return { status: 'stored' } } },
     gone: async () => { resolveDone(); return true },
   })
-  readers.start(bot, bot.session, { harness, launchId: current })
+  readers.start(bot, bot.session, { harness })
   await done
   readers.stopAll()
   assert.deepEqual(calls.map(args => args.cursor ?? null), ['previous:0', null, 'current:1', 'current:1'])
