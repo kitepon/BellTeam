@@ -148,13 +148,29 @@ test('a fenced answer requires 0.70.125 on the caller and preserves typed native
   await assert.rejects(answer(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
   assert.deepEqual(calls.splice(0), [args])
 
-  reply = { content: [], structuredContent: { schema: 'aiterm.stream-send.v1',
-    session_id: bot.session, launch_id: launch, accepted: 1, consumed: false, items: [{ request_id: 'different' }] } }
-  await assert.rejects(answer(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+  const receipt = { schema: 'aiterm.stream-send.v1', session_id: bot.session, launch_id: launch,
+    accepted: 1, consumed: false, items: [{ type: 'response', request_id: lines[0].request_id, input_cursor: 81 }] }
+  for (const invalid of [
+    { ...receipt, accepted: 0 },
+    { ...receipt, items: [{ ...receipt.items[0], type: 'control' }] },
+    { ...receipt, items: [{ ...receipt.items[0], request_id: 'different' }] },
+    { ...receipt, items: [...receipt.items, receipt.items[0]] },
+  ]) {
+    reply = { content: [], structuredContent: invalid }
+    await assert.rejects(answer(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+    assert.deepEqual(calls.splice(0), [args])
+  }
+  reply = { content: [], structuredContent: receipt }
+  assert.deepEqual(await answer(), receipt)
   assert.deepEqual(calls.splice(0), [args])
-  reply.structuredContent.items[0].request_id = lines[0].request_id
-  assert.deepEqual(await answer(), reply.structuredContent)
-  assert.deepEqual(calls.splice(0), [args])
+
+  const second = { type: 'response', request_id: 'another-request', result: {} }
+  const both = { ...args, lines: [lines[0], second] }
+  reply.structuredContent = { ...receipt, accepted: 2, items: [
+    { ...receipt.items[0], request_id: second.request_id }, receipt.items[0],
+  ] }
+  await assert.rejects(transport.streamSend(bot, both), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+  assert.deepEqual(calls.splice(0), [both])
 
   version = '0.70.124'
   await transport.streamSend(bot, { lines })

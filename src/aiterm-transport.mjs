@@ -408,11 +408,17 @@ export class AitermTransport {
     let receipt
     try { receipt = (await this.client.call('stream_send', { session_id, lines, expected_launch_id })).structuredContent }
     catch (error) { if (error?.effect === 'not_started') throw error; throw unknown(error) }
-    const requestIds = lines.filter(line => ['response', 'control_response'].includes(line.type))
-      .map(line => line.type === 'response' ? line.request_id : line.response?.request_id)
     if (receipt?.schema !== 'aiterm.stream-send.v1' || receipt.session_id !== session_id || receipt.launch_id !== expected_launch_id
-      || !Array.isArray(receipt.items) || requestIds.some(id => typeof id !== 'string' || !id
-        || !receipt.items.some(item => item?.request_id === id)))
+      || receipt.accepted !== lines.length || !Array.isArray(receipt.items) || receipt.items.length !== lines.length
+      || lines.some((line, index) => {
+        const item = receipt.items[index]
+        if (!item || typeof item.type !== 'string' || item.type !== line.type) return true
+        if (line.type === 'user') return typeof line.uuid === 'string' && item.uuid !== line.uuid
+        const id = line.type === 'control_response' ? line.response?.request_id : line.request_id
+        const response = line.type === 'response' || line.type === 'control_response'
+        return response ? (typeof id !== 'string' || !id || item.request_id !== id)
+          : typeof id === 'string' && item.request_id !== id
+      }))
       throw unknown()
     return receipt
   }
