@@ -396,10 +396,25 @@ export class AitermTransport {
   }
 
   // machine-stream.md: the Owner's answer lines (conversation builds them) go to the seat unchanged; Aiterm's result or error comes back as is.
-  async streamSend(bot, { lines } = {}) {
+  async streamSend(bot, { lines, expected_launch_id } = {}) {
     if (!Array.isArray(lines) || lines.length < 1 || lines.length > 20 || lines.some(line => !line || typeof line !== 'object' || Array.isArray(line)))
       throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400 })
-    return (await this.client.call('stream_send', { session_id: this.session(bot), lines })).structuredContent
+    const session_id = this.session(bot)
+    if (expected_launch_id === undefined) return (await this.client.call('stream_send', { session_id, lines })).structuredContent
+    if (typeof expected_launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(expected_launch_id))
+      throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400, effect: 'not_started' })
+    const unknown = cause => Object.assign(new Error('STREAM_SEND_OUTCOME_UNKNOWN', { cause }),
+      { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible', status: 502 })
+    let receipt
+    try { receipt = (await this.client.call('stream_send', { session_id, lines, expected_launch_id })).structuredContent }
+    catch (error) { if (error?.effect === 'not_started') throw error; throw unknown(error) }
+    const requestIds = lines.filter(line => ['response', 'control_response'].includes(line.type))
+      .map(line => line.type === 'response' ? line.request_id : line.response?.request_id)
+    if (receipt?.schema !== 'aiterm.stream-send.v1' || receipt.session_id !== session_id || receipt.launch_id !== expected_launch_id
+      || !Array.isArray(receipt.items) || requestIds.some(id => typeof id !== 'string' || !id
+        || !receipt.items.some(item => item?.request_id === id)))
+      throw unknown()
+    return receipt
   }
 
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
