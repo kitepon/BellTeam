@@ -206,10 +206,10 @@ const seqOfId = id => Number(id.split('-')[1])
 const newBot = () => ({ seq: 0, cursor: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
-  constructor({ root, bots, streamSend, streamSendBound, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
+  constructor({ root, bots, streamSend, getStreamSendBound, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
     this.directory = join(root, 'state/machine-stream')
     this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window
-    this.streamSendBound = streamSendBound
+    this.getStreamSendBound = getStreamSendBound
     this.state = new Map() // botId -> { seq, cursor, requests, sources, floor, rows, shown, quiet, shownQuiet, folds, history, chain }
     this.busy = new Set()
     this.settledDuringSend = new Map()
@@ -397,7 +397,7 @@ export class MachineStream {
     // state.pending does not list was answered by the seat itself (or the seat is gone): the line record carries `auto`, and it stays a folded line.
     // A later state that does list it (the state file can trail the stream line) turns it back into a waiting request (local `listed`).
     // No state in the envelope: it waits, as before.
-    if (harness === 'codex-machine' && current_launch_id === launch_id && this.streamSendBound) this.bindCodexRequests(records, state)
+    if (harness === 'codex-machine' && current_launch_id === launch_id && typeof this.getStreamSendBound?.() === 'function') this.bindCodexRequests(records, state)
     const codexLocals = typeof current_launch_id === 'string' ? this.closeCodexRequests(bot, { session, launch_id, current_launch_id, state, harness }) : []
     if (harness !== undefined && harness !== 'claude-machine') state = undefined
     const waiting = state && Array.isArray(state.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
@@ -660,8 +660,9 @@ export class MachineStream {
   async answerCodex(bot, request, answer) {
     const { id, botId, binding } = request
     try {
-      if (!this.streamSendBound) throw fail('STREAM_LAUNCH_FENCE_UNAVAILABLE')
-      const result = await this.streamSendBound(botId, { lines: [answer.line], expected_launch_id: binding.launch })
+      const send = this.getStreamSendBound?.()
+      if (typeof send !== 'function') throw fail('STREAM_LAUNCH_FENCE_UNAVAILABLE')
+      const result = await send(botId, { lines: [answer.line], expected_launch_id: binding.launch })
       if (result?.schema !== 'aiterm.stream-send.v1' || result.session_id !== binding.session || result.launch_id !== binding.launch || result.accepted !== 1
           || !Array.isArray(result.items) || result.items.length !== 1 || result.items[0]?.type !== 'response' || result.items[0]?.request_id !== binding.nativeId) {
         throw fail('STREAM_SEND_OUTCOME_UNKNOWN')

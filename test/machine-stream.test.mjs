@@ -29,7 +29,7 @@ async function service(t, streamSend = async () => ({ accepted: true }), rules =
   const root = await mkdtemp(join(tmpdir(), 'bellteam-machine-stream-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const requested = [], changes = [], sent = []
-  const make = (bound = streamSendBound) => new MachineStream({ root, bots, rules, streamSendBound: bound, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
+  const make = (getStreamSendBound = () => streamSendBound) => new MachineStream({ root, bots, rules, getStreamSendBound, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
   const ms = make(); await ms.initialize(); ms.watch(change => changes.push(change))
   return { ms, root, requested, changes, sent, make }
 }
@@ -96,17 +96,24 @@ test('Codex question preserves native IDs, accepts existing free text, and close
   await ms.ingest(codex([question], null, 'a:10', pending('7')))
   const id = requested[0], body = { answers: [{ indexes: [], other: 'free text' }] }
   assert.match(id, /^codex-[a-f0-9]{64}$/)
-  const withoutFence = make(null)
-  await withoutFence.initialize()
-  await assert.rejects(() => withoutFence.answer(id, body), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE' })
-  assert.equal((await ms.answer(id, body)).status, 'pending')
+  let activeSend = bound
+  const exchanged = make(() => activeSend)
+  await exchanged.initialize()
+  activeSend = undefined
+  await assert.rejects(() => exchanged.answer(id, body), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE' })
+  const olderEngineLine = question.replace('"id":7', '"id":8')
+  await exchanged.ingest(codex([olderEngineLine], 'a:10', 'a:20', pending('7', '8')))
+  assert.deepEqual(requested, [id])
+  assert.deepEqual(sent, [])
+  activeSend = bound
+  assert.equal((await exchanged.answer(id, body)).status, 'pending')
   assert.deepEqual(sent, [{ botId: 'bot-d', expected_launch_id: launch, lines: [
     { type: 'response', request_id: '7', result: { answers: { q: { answers: ['free text'] } } } }
   ] }])
   const reopened = make()
   await reopened.initialize()
   await assert.rejects(() => reopened.answer(id, body), { code: 'SEAT_REQUEST_CLOSED' })
-  await reopened.ingest(codex([], 'a:10', 'a:10', pending()))
+  await reopened.ingest(codex([], 'a:20', 'a:20', pending()))
   assert.equal(reopened.get(id).status, 'answered')
   assert.deepEqual(reopened.get(id).answers, body.answers)
   assert.equal(sent.length, 1)
