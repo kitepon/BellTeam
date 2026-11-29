@@ -250,7 +250,36 @@ Production 2026-11-24 04:11 JST: the body died of "JavaScript heap out of memory
 
 **The file index (lazy, first older read of a Bot in a process).** One pass over the file builds checkpoints (`seq`, byte offset, `at` for every 512th record) so that `seq` and a time are found without reading the file from the start, and rebuilds the table of *closed* requests below the window (an answered card keeps its answers when the Owner scrolls back; a card pending in that range is told `expired`: the live seat re-lists a request it still waits for, and the first envelope closes the others). A later read extends the index from where it stopped. The pass parses only the lines that mention `control_` and the `local` records. It costs one read of the file once per process and Bot, and only when an older page, `line(seq)` or `rowSource` of an old row is asked for; the load never waits for it.
 
-**The file may be replaced under the body** (history put back after a cut, mstream-archive-20261124). The index remembers the file's inode and size; when the inode differs or the file is shorter than what was scanned, the index and the closed-request table of that Bot start again on the next older read (the window in memory is the same records, so it stays). The restore itself is `scripts/restore-machine-stream.mjs <archiveDir> <liveDir> [--apply]`: per file the archive's whole content plus the live file's records with `seq` greater than the archive's last, only after checks (the records both files have are byte-identical, the first record after the join is the archive's last `seq` + 1, `seq` grows by one); it writes the new file beside the live one, copies what the body appended meanwhile, links the replaced file as `<botId>.jsonl.cut-<stamp>` and renames over the live path (the body opens the path for each append, so it writes to the new file from then on); a record written to the replaced file in that instant is put back in its place by a second pass. A plan without `--apply` writes nothing.
+**The file may be replaced under the body.** The history index remembers the file's inode and size. A new inode or shorter file causes the next older read to rebuild the index and closed-request table. The current in-memory window stays valid because restore preserves every live record.
+
+### Format-specific history restore
+
+Conversation owns `scripts/restore-machine-stream.mjs <archiveDir> <liveDir> [--apply] [--only bot-a,bot-b]`, the live JSONL writer, and the stored sequences and cursors. Runtime owns invoking maintenance and generic update/restore orchestration.
+
+```mermaid
+flowchart LR
+  Stream["MachineStream: assign seq and cursor on the Bot chain"]
+  Runtime["Runtime maintenance: invoke conversation restore CLI"]
+  Archive["Archived JSONL"]
+  Lock["Per-file SQLite write lock on stable sibling path"]
+  Live["Live JSONL"]
+  Backup["Replaced inode kept as .cut-<stamp>"]
+  Stream -->|append one batch under lock| Lock --> Live
+  Runtime -->|apply: hold same lock across plan and replace| Lock
+  Archive -->|checked prefix + live tail| Live
+  Live -->|link before atomic rename| Backup
+  Live -->|inode change| Index["Rebuild history read index on demand"]
+```
+
+| Function | Contract |
+| --- | --- |
+| `withMachineStreamWriteLock(path, work)` | The stable sibling `<file>.write-lock` uses a SQLite `BEGIN IMMEDIATE` transaction solely for cross-process exclusion. A waiter retries while the lock is held. The database closes after the operation or process exit, releasing the lock. |
+| `MachineStream.write` | Append one complete batch under that lock before updating the in-memory cursor and publishing timeline changes. |
+| restore CLI plan | Check the archive/overlap and the first added sequence. In report mode, write nothing. |
+| restore CLI apply | Under the same lock, plan again and write the archive prefix followed by each live record after the archive boundary. Keep the replaced inode and atomically replace the live path. The existing recovery pass retains a racing write using an already opened inode. Byte offsets for the checked boundary come from the last complete record, so an append after that observation cannot be mistaken for archive overlap. |
+
+The shared lock prevents a cooperative live writer from permanently outrunning restore's inode catch-up. The lock is per Bot, so other Bots continue writing during maintenance. Live history reads continue across the atomic replacement.
+
 
 **`line(botId, seq)` and `rowSource(botId, rowId)`** read the file (through the index) and are asynchronous; `GET /api/bots/:id/machine-events/:seq` and the `machine.rowSource` effect await them. Same results and codes (`MACHINE_EVENT_NOT_FOUND`, a `null` source).
 
