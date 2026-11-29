@@ -88,6 +88,20 @@ flowchart TD
 
 Clients keep their existing seat interface when the route or contract is unavailable. Existing member, history and action responses retain their shapes. A new body and older adopted execution can coexist while the application updates the selected components.
 
+## Machine stream history identity
+
+```mermaid
+flowchart LR
+  Engine[Selected execution factory history capability] --> Parent[Parent builds the seatStream port]
+  Receiver[Bundled MachineStream history capability] --> Parent
+  Parent -->|both support identity| Exact[Relay exact segment harness and launch identity]
+  Parent -->|either lacks support| LegacyEnvelope[Use the existing history envelope]
+  Exact --> Project[Conversation history projection]
+  LegacyEnvelope --> Project
+```
+
+When both the selected factory and the bundled receiver explicitly advertise history identity support, the parent adds `seatStream.harnessIdentity: true` to cursor and ingest. Factory selection is repeated for each execution generation, including rollback. The absence of either declaration omits the identity key and keeps the legacy relay envelope. Launch-bound answers have their own capability and contract.
+
 ## Launch-bound machine answers
 
 ```mermaid

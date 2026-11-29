@@ -15,6 +15,7 @@ flowchart LR
   Import --> Factory
   Factory --> Generation[Kiro execution-generation / 旧actual0・export/retire・復元]
   Factory --> BoundSend[Selected namespace fenced-send capability]
+  Factory --> HistoryIdentity[Selected namespace history-identity capability]
   Ports[同親live SDK / 同opaque gate / 保存ACK] --> Generation
 ```
 
@@ -23,6 +24,8 @@ flowchart LR
 signed版は既root installer receipt/manifest SHA/完全inventory/0555・0444を確認し、固定`/run/bellteam-maintenance/execution/releases/SHA/payload/src/execution-dispatcher.mjs`だけをimportする。Node26/P1とruntime.stateCompatibilityはbuiltinの`EXECUTION_STATE_COMPATIBILITY`実export文字列へ完全一致。新しいbusiness保存schemaは足さない。catalogは同source/platform/archiveと5key compatibility（stateSchema/containerUpdateはnull）を照合し、選択bundle自身のexportも照合する。importしたfactory関数をKiroへ返し、任意namespaceやSDK instanceをwireへ出さない。
 
 The immutable factory descriptor includes `supportsSeatStreamFencedSend`. It is true only when the selected namespace exports `EXECUTION_SEAT_STREAM_FENCED_SEND === true`. The parent uses its active execution version and readiness to interpret the descriptor during exchange and rollback. See [the parent answer port](../integration/README.md#launch-bound-machine-answers).
+
+The independent `supportsSeatStreamHarnessIdentity` descriptor field is true only for a selected namespace exporting `EXECUTION_SEAT_STREAM_HARNESS_IDENTITY === true`. The parent reads that field and the receiver capability when composing the [history relay port](../integration/README.md#machine-stream-history-identity).
 
 Kiroの`createExecutionGeneration({ports,loadFactory,onAdopt,currentVersionId,previousVersionId,exchangeMutex,onState})`へこの関数を注入する。同bundleの相対engine closureを使い、旧actual0→export→retire→new initialize→親onAdopt実ACK後にだけ新rootを公開する。Failed candidate cleanup or adoption persistence enters shared lifecycle backoff with the retained handle/handoff; no shared SDK/PTY is closed. 具体transactionと同期project fenceはKiro正本へ接続し、共通loaderで二重実装しない。
 

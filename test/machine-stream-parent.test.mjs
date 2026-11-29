@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createBoundStreamSender } from '../src/application-services.mjs'
+import { createBoundStreamSender, createExecutionSeatStreamPort } from '../src/application-services.mjs'
+import { MachineStream } from '../src/machine-stream.mjs'
 
 test('the parent offers and dispatches launch-bound answers only on a supporting active engine', async () => {
   const bot = { id: 'bot-fixture' }
@@ -41,4 +42,25 @@ test('the parent offers and dispatches launch-bound answers only on a supporting
   await assert.rejects(getSend()(bot.id, input), unavailable)
   dispatchError = Object.assign(new Error(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
   await assert.rejects(getSend()(bot.id, input), error => error === dispatchError)
+})
+
+test('history identity is opt-in at both ends of the parent port', () => {
+  class LegacyReceiver {
+    cursor(botId) { return botId }
+    ingest(envelope) { return envelope }
+  }
+  const identityReceiver = new MachineStream({ root: '/unused', bots: new Map() })
+  const legacyReceiver = new LegacyReceiver()
+  const oldFactory = { supportsSeatStream: true, supportsSeatStreamDisplay: true }
+  const currentFactory = { ...oldFactory, supportsSeatStreamHarnessIdentity: true }
+  assert.deepEqual(createExecutionSeatStreamPort({}, identityReceiver), {})
+  const portKeys = (factory, receiver) => Object.keys(createExecutionSeatStreamPort(factory, receiver).seatStream)
+  const legacyKeys = ['cursor', 'ingest', 'displayFromStream']
+  assert.deepEqual(portKeys(oldFactory, legacyReceiver), legacyKeys)
+  assert.deepEqual(portKeys(oldFactory, identityReceiver), legacyKeys)
+  assert.deepEqual(portKeys(currentFactory, legacyReceiver), legacyKeys)
+  const { seatStream } = createExecutionSeatStreamPort(currentFactory, identityReceiver)
+  assert.deepEqual(Object.keys(seatStream), [...legacyKeys, 'harnessIdentity'])
+  assert.equal(seatStream.harnessIdentity, true)
+  assert.equal(seatStream.cursor('bot-fixture'), null)
 })
