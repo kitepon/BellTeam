@@ -52,13 +52,18 @@ const autoPart = (requests, record, part) => {
 
 // project() of a stored record, once.
 const parts = new WeakMap()
-const partsOf = record => { if (!parts.has(record)) parts.set(record, project(record.line)); return parts.get(record) }
+const partsOf = record => { if (!parts.has(record)) parts.set(record, project(record.line, record.harness)); return parts.get(record) }
 
 // raw line -> list of entry parts. Unknown or unreadable input becomes the 'unknown' view, never nothing.
-export function project(line) {
+export function project(line, harness) {
   let value
   try { value = JSON.parse(line) } catch { return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }] }
   if (!plain(value)) return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }]
+  if (harness === 'codex-machine') return [projectCodex(value, line)]
+  if (harness !== undefined && harness !== 'claude-machine') {
+    const type = str(value.method) ?? str(value.type) ?? 'unknown'
+    return [{ type, subtype: null, view: 'unknown', title: type, text: line, summary: '' }]
+  }
   const { type } = value, subtype = str(value.subtype) ?? str(value.request?.subtype)
   const part = fields => ({ type: str(type) ?? 'unknown', subtype, ...fields })
   // summary: a short plain word for the one-line label, so the label never carries the raw JSON (it stays in text, opened, and by seq)
@@ -106,6 +111,50 @@ export function project(line) {
   }
 }
 
+const CODEX_TOOLS = { commandExecution: 'Command', fileChange: 'File change', mcpToolCall: 'MCP' }
+
+function projectCodex({ method, params, aiterm }, line) {
+  const item = params?.item
+  const type = str(method) ?? str(aiterm) ?? 'unknown'
+  const part = (view, title, text = '', extra = {}) => ({
+    type, subtype: str(item?.type), view, title, text, ...extra
+  })
+  if (method === 'item/completed') {
+    switch (item?.type) {
+      case 'agentMessage':
+      case 'plan':
+        if (typeof item.text === 'string') return part('words', null, item.text, {
+          shown_elsewhere: true, subtype: str(item.phase) ?? item.type
+        })
+        break
+      case 'reasoning':
+        return part('thinking', 'thinking', resultText(item.summary ?? []))
+    }
+  }
+  if (method === 'item/started' || method === 'item/completed') {
+    const itemType = str(item?.type)
+    const name = Object.hasOwn(CODEX_TOOLS, itemType) ? CODEX_TOOLS[itemType] : null
+    if (name) {
+      const paths = Array.isArray(item.changes) ? item.changes.map(change => change?.path).join(', ') : ''
+      const tool = { name, id: str(item.id), summary: toolSummary(item.command ?? item.tool ?? paths) }
+      return method === 'item/started'
+        ? part('tool_use', name, '', { tool })
+        : part('tool_result', name, resultText(item.aggregatedOutput ?? item.result ?? item.error ?? ''), {
+          tool, is_error: item.status === 'failed'
+        })
+    }
+  }
+  if (method === 'turn/started' || method === 'thread/status/changed') return part('system', type)
+  if (method === 'turn/completed') {
+    const status = str(params?.turn?.status)
+    return part('result', status ?? type, str(params?.turn?.error?.message) ?? '', { is_error: status === 'failed' })
+  }
+  if (method === 'error' || aiterm === 'thread_open_failed' || aiterm === 'turn_start_failed') {
+    return part('system', type, str(params?.error?.message) ?? type, { is_error: true })
+  }
+  return part('unknown', type, line, { summary: '' })
+}
+
 const ruleMatches = (r, part) => r.view === part.view && (r.empty === undefined || r.empty === !part.text.trim())
   && (r.is_error === undefined || r.is_error === (part.is_error === true)) && (r.title === undefined || r.title === part.title)
   && (r.status === undefined || r.status === part.status)
@@ -129,6 +178,8 @@ const seqOfId = id => Number(id.split('-')[1])
 const newBot = () => ({ seq: 0, cursor: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
+  static supportsHarnessIdentity = true
+
   constructor({ root, bots, streamSend, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
     this.directory = join(root, 'state/machine-stream')
     this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window
@@ -297,22 +348,24 @@ export class MachineStream {
     return this.chained(bot, () => this.ingestOne(bot, envelope))
   }
 
-  async ingestOne(bot, { botId, session, launch_id, cursor_from, cursor_after, lines, state }) {
+  async ingestOne(bot, { botId, session, launch_id, cursor_from, cursor_after, lines, state, harness }) {
     const stored = bot.cursor
     const next = stored === null ? cursor_from === null
       : cursor_from === null ? stored.launch_id !== launch_id : cursor_from === stored.cursor && launch_id === stored.launch_id
     if (!next) return { status: 'resync', cursor: stored?.cursor ?? null }
     const at = this.now(), records = []
     let seq = bot.seq
-    lines.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === lines.length - 1 ? cursor_after : null, line }))
+    lines.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === lines.length - 1 ? cursor_after : null, line, ...(harness === undefined ? {} : { harness }) }))
     if (!lines.length && stored?.cursor !== cursor_after) records.push({ seq: ++seq, type: 'cursor', at, session, launch_id, cursor_after })
     // a471-auto-approval-noise: only a request the supplier lists as waiting reaches the Owner (push and card). A request line of this envelope that
     // state.pending does not list was answered by the seat itself (or the seat is gone): the line record carries `auto`, and it stays a folded line.
     // A later state that does list it (the state file can trail the stream line) turns it back into a waiting request (local `listed`).
     // No state in the envelope: it waits, as before.
+    // Only the Claude adapter owns cards today. Codex and unknown replay state cannot close or relist them.
+    if (harness !== undefined && harness !== 'claude-machine') state = undefined
     const waiting = state && Array.isArray(state.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
     if (waiting && state.state !== 'exited') for (const record of records) if (record.type === 'line') {
-      const ids = project(record.line).filter(p => p.request_id && (p.view === 'question' || p.view === 'approval')).map(p => p.request_id).filter(id => !waiting.has(id))
+      const ids = partsOf(record).filter(p => p.request_id && (p.view === 'question' || p.view === 'approval')).map(p => p.request_id).filter(id => !waiting.has(id))
       if (ids.length) record.auto = ids
     }
     const closing = []
@@ -321,7 +374,7 @@ export class MachineStream {
       // Requests this envelope itself opens are checked after it is applied. One whose answer is in flight is left to answer(): the seat stops listing it once it took the answer.
       for (const request of bot.requests.values()) if (request.status === 'pending' && !this.busy.has(request.id) && (state.state === 'exited' || !pending.has(request.id))) closing.push(request.id)
     }
-    const fresh = new Set(lines.flatMap(line => project(line).map(p => p.request_id).filter(Boolean)))
+    const fresh = new Set(records.filter(record => record.type === 'line').flatMap(record => partsOf(record).map(p => p.request_id).filter(Boolean)))
     const locals = closing.filter(id => !fresh.has(id)).map(id => ({ seq: ++seq, type: 'local', at, local: 'expired', request_id: id }))
     if (records.length + locals.length) await this.write(botId, [...records, ...locals])
     const changed = []
