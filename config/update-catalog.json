@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T19:11:43Z",
-  "expiresAt": "2026-12-06T19:11:43Z",
+  "publishedAt": "2026-11-29T21:26:10Z",
+  "expiresAt": "2026-12-06T21:26:10Z",
   "releases": [
     {
       "componentId": "usage",
