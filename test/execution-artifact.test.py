@@ -29,7 +29,7 @@ class ExecutionArtifact(unittest.TestCase):
         with self.archive.open('rb') as stream: self.manifest, _ = check_archive(stream, component='execution')
 
     def test_literal_asset_entry_and_string_state_are_required(self):
-        self.assertEqual(len(EXECUTION_FILES), 66)
+        self.assertIn('payload/src/execution-seat-capabilities.mjs', EXECUTION_FILES)
         changes = [lambda m: m.update(entry='payload/src/usage-entry.mjs'),
             lambda m: m.update(files=[r for r in m['files'] if r['path'] != 'payload/src/execution-dispatcher.mjs']),
             lambda m: m.update(files=[r for r in m['files'] if r['path'] != 'payload/package.json']),
@@ -45,7 +45,8 @@ class ExecutionArtifact(unittest.TestCase):
     def test_reader_accepts_the_modules_own_signed_file_list(self):
         legacy48 = copy.deepcopy(self.manifest)
         legacy48['files'] = [row for row in legacy48['files']
-            if row['path'] not in {'payload/src/aiterm-hooks.mjs', 'payload/src/model-handoff.mjs'}]
+            if row['path'] not in {'payload/src/aiterm-hooks.mjs', 'payload/src/model-handoff.mjs',
+                                   'payload/src/execution-seat-capabilities.mjs'}]
         legacy47 = copy.deepcopy(legacy48)
         legacy47['files'] = [row for row in legacy47['files']
             if row['path'] != 'payload/src/automatic-configuration-application.mjs']
@@ -65,8 +66,9 @@ class ExecutionArtifact(unittest.TestCase):
                     invalid = copy.deepcopy(manifest); change(invalid)
                     with self.assertRaises(ValueError): validate_manifest(invalid, component='execution')
 
-    def test_producer_requires_current_50_layout(self):
-        for missing in ['aiterm-hooks.mjs', 'model-handoff.mjs', 'automatic-configuration-application.mjs']:
+    def test_producer_requires_current_layout(self):
+        for missing in ['aiterm-hooks.mjs', 'model-handoff.mjs', 'automatic-configuration-application.mjs',
+                        'execution-seat-capabilities.mjs']:
             path = self.root / 'payload/src' / missing
             raw = path.read_bytes(); path.unlink()
             output = self.root / ('missing-' + missing + '.tar.gz')

@@ -69,6 +69,31 @@ test('ordinary calls return the original promise and hold a reference through co
   assert.equal(facade.references()[0].references, 0)
 })
 
+test('pinned schema reads use the observation client across generation changes', async () => {
+  const older = fake('older'), newer = fake('newer')
+  const schemas = Promise.resolve([{ name: 'pty_observe' }])
+  newer.client.readToolSchemas = function () {
+    assert.equal(this, newer.client)
+    return schemas
+  }
+  const facade = new AitermGenerationClient(older)
+  const olderLease = facade.pin()
+  facade.publishGeneration(newer)
+  const newerLease = facade.pin()
+  try {
+    assert.equal(olderLease.readToolSchemas, undefined)
+    assert.equal(facade.readToolSchemas, undefined)
+    facade.publishGeneration(older)
+    assert.equal(newerLease.call('pty_observe').id, 'newer-call')
+    assert.equal(newerLease.readToolSchemas(), schemas)
+    await schemas
+    assert.equal(older.client.calls.length, 0)
+  } finally {
+    olderLease.release()
+    newerLease.release()
+  }
+})
+
 test('retirement waits for the last lease and duplicate release is harmless', async () => {
   const old = fake('old'), next = fake('next'), facade = new AitermGenerationClient(old)
   const pin = facade.pin()
