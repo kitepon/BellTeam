@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createExecutionDispatcher, EXECUTION_METHODS, EXECUTION_NATIVE_METHODS } from '../src/execution-dispatcher.mjs'
+import { createExecutionDispatcher, EXECUTION_METHODS, EXECUTION_NATIVE_METHODS, EXECUTION_SEAT_STREAM_FENCED_SEND } from '../src/execution-dispatcher.mjs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -108,6 +108,24 @@ test('seat capabilities use only a pinned resident schema with matching observed
   hasSchemas = false
   assert.equal((await read(bot)).capabilities.stream_read.status, 'unavailable')
   assert.deepEqual(calls, ['pty_observe', 'release'])
+})
+
+test('the dedicated bound send advertises the fence and will not strip or omit the launch ID', async t => {
+  const launch_id = 'a'.repeat(32)
+  const lines = [{ type: 'response', request_id: 'r', result: {} }]
+  const writes = []
+  const f = await fixture(t, (name, args) => {
+    if (name !== 'stream_send') return
+    writes.push(args)
+    return { structuredContent: { schema: 'aiterm.stream-send.v1', session_id: bot.session, launch_id,
+      accepted: 1, consumed: true, items: [{ type: 'response', request_id: 'r', input_cursor: 17 }] } }
+  })
+  assert.equal(EXECUTION_SEAT_STREAM_FENCED_SEND, true)
+  const send = input => f.engine.dispatch(request('transport.streamSendBound', bot, input))
+  await assert.rejects(send({ lines }), { code: 'STREAM_SEND_INVALID', effect: 'not_started' })
+  assert.deepEqual(writes, [])
+  assert.equal((await send({ lines, expected_launch_id: launch_id })).accepted, 1)
+  assert.deepEqual(writes, [{ session_id: bot.session, lines, expected_launch_id: launch_id }])
 })
 
 test('a521: the engine dispatches readSeatImage and image_read passes its native allowlist', async t => {
