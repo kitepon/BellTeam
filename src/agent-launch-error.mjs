@@ -5,8 +5,10 @@ export const authenticationPreflightCodes = [
   'CLAUDE_AUTH_STATUS_TIMEOUT',
 ]
 
-// a471-switch-harness: Aiterm's machine harness is the member's claude-code to every validator of an Aiterm value (remote-seat.md "Claude machine mode").
-export const baseHarness = harness => harness === 'claude-machine' ? 'claude-code' : harness
+// Machine and terminal variants share vendor contracts. Keep the original value when routing a launch or stream.
+const MACHINE_HARNESSES = new Map([['claude-machine', 'claude-code'], ['codex-machine', 'codex-cli']])
+export const isMachineHarness = harness => MACHINE_HARNESSES.has(harness)
+export const baseHarness = harness => MACHINE_HARNESSES.get(harness) ?? harness
 
 export function authenticationPreflightFailure(value) {
   if (value?.schema !== 'aiterm.agent-launch-error.v1' || baseHarness(value.harness) !== 'claude-code'

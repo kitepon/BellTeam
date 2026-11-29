@@ -29,6 +29,7 @@
 - [Target screen reads](screen-observation.md)
 - [Runtime capture at native launch (Z-b2)](runtime-capture.md)
 - [Body update hold (Z-c)](update-hold.md)
+- [Current-to-candidate Aiterm machine-mode compatibility](aiterm-machine-compatibility.md)
 - [Aiterm generation pin per operation](aiterm-generation-pin.md)
 - [Harness accounts: 1st/2nd slots, limit failover and return](harness-accounts.md)
 - [AI CLI not installed: wait, notice, continue (a451)](cli-not-installed.md)

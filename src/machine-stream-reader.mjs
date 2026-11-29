@@ -1,3 +1,4 @@
+import { isMachineHarness } from './agent-launch-error.mjs'
 // a471 (execution machine-stream.md): ONE reader per machine seat relays Aiterm's stream_read lines to conversation, unchanged.
 // Execution routes and interprets nothing; conversation stores the events and owns the cursor.
 const WAIT_MS = 30_000, MAX_LINES = 1000, BACKOFF_FIRST_MS = 2000, BACKOFF_MAX_MS = 30_000
@@ -11,17 +12,23 @@ export class MachineStreamReaders {
     this.readers = new Map()
   }
 
-  start(bot, session) {
-    // A reader a quiesce stopped may still be draining its last poll: it does not count, a resumed engine gets a fresh one.
-    if (!this.port || this.readers.get(session)?.stopped === false) return
-    const reader = { stopped: false }
+  start(bot, session, identity = null) {
+    // The legacy conversation reader consumes Claude only; Codex keeps the normal words path until the relay opts in.
+    if (!this.port || identity?.harness === 'codex-machine' && this.port.harnessIdentity !== true) return
+    const existing = this.readers.get(session)
+    const binding = isMachineHarness(identity?.harness) && /^[a-f0-9]{32}$/u.test(identity.launchId ?? '') ? identity : null
+    if (existing?.stopped === false) {
+      if (binding) existing.binding = binding
+      return
+    }
+    const reader = { stopped: false, binding }
     this.readers.set(session, reader)
     this.#run(bot.id, session, reader).catch(error => process.stderr.write(`BellTeam machine stream: ${session}: ${error?.stack ?? error}\n`))
       .finally(() => { if (this.readers.get(session) === reader) this.readers.delete(session) })
   }
 
   // chat-from-stream: conversation draws this seat's words from the stream, so execution need not relay them (only while a reader runs; a fork or a TUI seat has none).
-  displays(session) { return this.port?.displayFromStream === true && this.readers.has(session) }
+  displays(session) { return this.port?.displayFromStream === true && this.readers.get(session)?.stopped === false }
 
   // How long this seat's own stream has said "idle, nothing pending", or null when it does not say so now (anr: the wait of a delivery ends on it).
   // Only a read taken within two long polls counts: a reader in backoff proves nothing about the seat.
@@ -42,11 +49,15 @@ export class MachineStreamReaders {
       let read
       try {
         read = (await this.client.call('stream_read', { session_id: session, ...(cursor ? { cursor } : {}), max_lines: MAX_LINES, wait_ms: WAIT_MS })).structuredContent
-        if (!Array.isArray(read?.lines) || typeof read.cursor !== 'string') throw new Error('STREAM_READ_INVALID')
+        if (!Array.isArray(read?.lines) || typeof read.cursor !== 'string' || (read.session_id && read.session_id !== session))
+          throw new Error('STREAM_READ_INVALID')
         if (reader.stopped) return // stopped while the long poll ran: the lines stay in Aiterm's stream and the next reader reads them from the stored cursor
-        const state = JSON.stringify(read.state ?? null)
+        const state = JSON.stringify([read.launch_id, read.state ?? null])
         if (read.lines.length || state !== sentState) {
-          const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor, cursor_after: read.cursor, lines: read.lines, state: read.state })
+          const identity = this.port.harnessIdentity === true
+            ? { harness: reader.binding?.launchId === read.launch_id ? reader.binding?.harness ?? null : null } : {}
+          const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor,
+            cursor_after: read.cursor, lines: read.lines, state: read.state, ...identity })
           if (answer?.status === 'resync') { cursor = answer.cursor ?? null; await this.sleep(BACKOFF_FIRST_MS); continue }
           if (answer?.status !== 'stored') throw new Error('SEAT_STREAM_INGEST_INVALID')
           sentState = state

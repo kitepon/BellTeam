@@ -1,3 +1,4 @@
+import { baseHarness } from './agent-launch-error.mjs'
 // a532b2 stage 3 (docs/architecture/modules/execution/seat-view-shadow.md): the generic turn / own_work of `pty_list` rows
 // (Aiterm >= 0.70.108, argument `include`) compared with Aiterm's seat_turns rows from the same call. The comparison is
 // read-only: a failure here only counts as unavailable. genericSeatData below is the switch that uses the generic rows.
@@ -45,7 +46,7 @@ export function genericSeatData(data, sessions) {
   const generic = viewRows(readable), raw = new Map(readable.map(row => [row.session_id, row]))
   const old = new Map((Array.isArray(data?.seats) ? data.seats : []).map(seat => [seat?.session_id, seat]))
   const seats = generic.rows.map(row => {
-    const before = old.get(row.session_id), codex = row.harness === 'codex-cli'
+    const before = old.get(row.session_id), codex = baseHarness(row.harness) === 'codex-cli'
     // A Codex turn keeps its own fields once the generic one carries wait_process; before that Aiterm's row is the only source.
     const turn = !codex ? row.turn : raw.get(row.session_id).turn?.wait_process ? raw.get(row.session_id).turn : before?.turn ?? row.turn
     return { ...before, session_id: row.session_id, harness: row.harness, launch_id: row.launch_id, turn, own_work: row.own_work ?? before?.own_work }
