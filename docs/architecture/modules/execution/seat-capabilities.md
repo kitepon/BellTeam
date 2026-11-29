@@ -8,19 +8,20 @@ This document defines the additive, read-only seat capabilities contract produce
 
 ```mermaid
 flowchart LR
-  Bind["Binding<br/>session_id, launch_id, generation"] --> Norm["normalizeSeatCapabilities<br/>(pure, no I/O)"]
+  Bind["Binding<br/>session_id, launch_id, generation (required)"] --> Norm["normalizeSeatCapabilities<br/>(pure, no I/O)"]
   Obs["Seat evidence<br/>pty_observe.structuredContent<br/>schema: aiterm.pty-observe-result.v1"] --> Norm
-  Tools["Runtime evidence<br/>selected resident MCP tools/list<br/>(tool names + inputSchema, generation, scope)"] --> Norm
+  Tools["Runtime evidence<br/>selected resident MCP tools/list<br/>(tool names + inputSchema, explicit generation, scope=resident)"] --> Norm
   Norm --> Out["bellteam.seat-capabilities.v1<br/>session_id, launch_id, harness, seat, evidence, capabilities"]
 ```
 
 ## Non-goals and boundaries
 
 - No I/O, no MCP calls, no HTTP routes, no timeline projection, no action dispatch, and no ordinary-seat probing.
+- Seat liveness (`seat`) is kept strictly separate from contract capabilities (`capabilities`). Generic seat liveness never proves per-operation readiness (for example, an `idle` seat need not have a pending approval request, and a retained stream can remain readable after the pane exits). Per-operation readiness is omitted until operation-specific evidence exists.
 - Non-proof hints are never accepted as capability proof:
-  - Generic tool names without `inputSchema` (for example `{ name: "stream_send" }` alone) cannot prove an operation.
+  - Generic tool names without `inputSchema` (for example `{ name: "stream_read" }` alone) cannot prove an operation.
   - Member settings (configured harness, machine-mode preference), package version numbers, and wait receipts cannot prove an operation.
-  - Unpublished operations stay `unavailable` (`operation_unpublished`) regardless of harness, tool names, settings, package versions, or receipts.
+  - Unpublished operations stay `unavailable` (`operation_unpublished`) regardless of harness, synthetic tool schema properties, settings, package versions, or receipts.
 
 ## Input contract
 
@@ -28,9 +29,9 @@ flowchart LR
 
 | Field | Required proof rules |
 | --- | --- |
-| `binding` | `{ session_id, launch_id, generation? }`. `session_id` and `launch_id` must be non-empty strings. When `binding.generation` is set, runtime evidence must match it exactly. |
-| `observe` | Released `pty_observe.structuredContent`: `schema === "aiterm.pty-observe-result.v1"`, exact `session_id === binding.session_id`, non-null `launch_id === binding.launch_id`, and non-empty observed `harness`. `exists`, `state`, `pane_alive`, and `harness_alive` are used **only** to report current seat state and temporary availability (`available_now`), never to infer or guess capability support. |
-| `runtime` | `{ route?: "local" \| "remote", routed?: boolean, generation?: string \| null, toolsList?: { ok: boolean, scope?: "resident" \| "gateway", generation?: string \| null, tools?: Array<{ name: string, inputSchema?: object }> } }`. Must come from a successful `tools/list` probe (`ok === true`, array `tools`) of the **selected resident MCP** on the matching runtime generation. Routed/remote seats with only `gateway` tool evidence (or missing `scope: "resident"`) yield `unavailable`. |
+| `binding` | `{ session_id, launch_id, generation }`. All three must be non-empty strings. Missing `binding.generation` makes runtime identity unproved (`binding_generation_missing` -> `unavailable`). |
+| `observe` | Released `pty_observe.structuredContent`: `schema === "aiterm.pty-observe-result.v1"`, exact `session_id === binding.session_id`, non-null `launch_id === binding.launch_id`, and non-empty observed `harness`. `exists`, `state`, `pane_alive`, and `harness_alive` are used **only** to populate the separate `seat` snapshot (`temporary_availability`), never to infer capability support or per-operation readiness. |
+| `runtime` | `{ route?: "local" \| "remote", routed?: boolean, generation?: string \| null, toolsList?: { ok: boolean, scope: "resident" \| "gateway", generation: string, tools: Array<{ name: string, inputSchema?: object }> } }`. Must come from a successful `tools/list` probe (`ok === true`, array `tools`) with **both** an explicit `toolsList.generation === binding.generation` (never copied from outer `runtime.generation`) and explicit `toolsList.scope === "resident"` (never assumed from `route: "local"`). Missing/mismatched generation or non-resident/gateway scope yields `unavailable`. |
 
 ## Output contract (`bellteam.seat-capabilities.v1`)
 
@@ -40,31 +41,30 @@ flowchart LR
 | `session_id` | `string \| null` | Bound Aiterm `session_id`. |
 | `launch_id` | `string \| null` | Bound non-null Aiterm `launch_id`. |
 | `harness` | `string \| null` | Observed harness from validated `pty_observe.structuredContent`; `null` if seat evidence failed validation. |
-| `seat` | `{ exists, state, pane_alive, harness_alive, temporary_availability, availability_reason }` | Current state snapshot derived exclusively from `observe.{exists, state, pane_alive, harness_alive}`. `temporary_availability` is `"available" \| "temporarily_unavailable" \| "unknown"`. |
+| `seat` | `{ exists, state, pane_alive, harness_alive, temporary_availability, availability_reason }` | Separate current seat state snapshot derived exclusively from `observe.{exists, state, pane_alive, harness_alive}`. `temporary_availability` is `"available" \| "temporarily_unavailable" \| "unknown"`. |
 | `evidence` | `{ seat: { ok, reason }, runtime: { ok, reason, route, generation, scope } }` | Audit summary of seat and runtime evidence validation. |
-| `capabilities` | `Record<OperationKey, CapabilityEntry>` | Per-operation status entries (see below). |
+| `capabilities` | `Record<OperationKey, CapabilityEntry>` | Per-operation contract status entries (no generic liveness readiness flag). |
 
 ### `CapabilityEntry`
 
 | Field | Type / Values | Meaning |
 | --- | --- | --- |
-| `status` | `"supported" \| "unsupported" \| "unavailable"` | `"supported"`: proved by valid bound seat evidence + explicit released harness support + matching-generation resident `tools/list` tool and `inputSchema`. `"unsupported"`: valid seat and resident runtime evidence positively identifies an older contract or an unsupported released harness. `"unavailable"`: missing/mismatched/failed evidence, generation mismatch, gateway-only evidence on a routed seat, missing tool `inputSchema`, unreleased harness, or unpublished operation. |
-| `available_now` | `boolean` | `true` only when `status === "supported"` and `seat.temporary_availability === "available"`. |
-| `reason` | `string \| null` | Machine-readable explanation when `status !== "supported"` or `available_now === false`; `null` when supported and currently available. |
+| `status` | `"supported" \| "unsupported" \| "unavailable"` | `"supported"`: proved by valid bound seat evidence + explicit released harness support + matching-generation `scope: "resident"` `tools/list` tool and `inputSchema`. `"unsupported"`: valid seat and resident runtime evidence positively identifies an older contract or an unsupported released harness. `"unavailable"`: missing/mismatched/failed evidence, missing/mismatched generation, missing/non-resident/gateway probe scope, missing tool `inputSchema`, unreleased harness, or unpublished operation. |
+| `reason` | `string \| null` | Machine-readable explanation when `status !== "supported"`; `null` when supported. |
 | `proof` | `{ tool: string \| null, harness: string \| null }` | Populated only when `status === "supported"`; `null` fields otherwise. |
 
-## Operations matrix
+## Operations matrix (Aiterm `0.70.124` released baseline)
 
 ### Published operations (proved by resident `tools/list` `inputSchema` + released harness support)
 
 | Operation key | Released harnesses | Required resident tool & `inputSchema.properties` | Positively older / incompatible contract (`unsupported`) |
 | --- | --- | --- | --- |
 | `stream_read` | `claude-machine`, `codex-machine` | `stream_read`: `session_id` (string), `cursor` (string), `max_lines` (integer/number), `wait_ms` (integer/number) | TUI harnesses (`claude-code`, `codex-cli`, `grok-cli`, `cursor-cli`, `antigravity-cli`); `stream_read` absent; schema missing required fields |
-| `stream_answer` | `claude-machine`, `codex-machine` | `stream_send`: `session_id` (string), `lines` (array), `expected_launch_id` (string) | TUI harnesses; `stream_send` absent; older `stream_send` schema without `expected_launch_id` (`contract_missing_expected_launch_id`) |
-| `approval_inspect_respond` | `claude-code`, `claude-machine` (`claude_approval`); `codex-cli`, `codex-machine` (`agent_approval`) | `action` (enum `inspect`, `respond`), `session_id` (string), `approval_choice` (enum `approve_once`, `deny`), `observed_prompt_digest` (string) | `grok-cli`, `cursor-cli`, `antigravity-cli` (`harness_unsupported`); tool absent; schema missing `observed_prompt_digest` or required enum values |
+| `approval_inspect_respond` | `claude-code`, `claude-machine` (`claude_approval` — released `0.70.124` `runClaudeApproval` / `claudeMachineApproval`); `codex-cli` (`agent_approval` — released `0.70.124` tmux pane capture) | `action` (enum `inspect`, `respond`), `session_id` (string), `approval_choice` (enum `approve_once`, `deny`), `observed_prompt_digest` (string) | `codex-machine` (`agent_approval` is TUI-screen-only; machine requests arrive on the stream), `grok-cli`, `cursor-cli`, `antigravity-cli` (`harness_unsupported`); tool absent; schema missing `observed_prompt_digest` or required enum values |
 
 ### Unpublished operations (always `unavailable` with `reason: "operation_unpublished"`)
 
+- `stream_answer` (launch-bound + pending-request-fenced stream answer; published `0.70.124` has only `stream_send { session_id, lines }`, and a synthetic property alone does not prove the atomic fence contract — pending `cm-stream-launch-fence-elegg`)
 - `mode_selection`
 - `inspection`
 - `compact`
