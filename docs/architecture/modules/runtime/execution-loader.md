@@ -14,12 +14,15 @@ flowchart LR
   Builtin --> Factory[凍結版descriptor＋createExecutionDispatcher]
   Import --> Factory
   Factory --> Generation[Kiro execution-generation / 旧actual0・export/retire・復元]
+  Factory --> BoundSend[Selected namespace fenced-send capability]
   Ports[同親live SDK / 同opaque gate / 保存ACK] --> Generation
 ```
 
 `loadExecutionFactory(versionId=null,{expectedRelease}={})`は`Object.freeze({versionId,sourceCommit,createExecutionDispatcher,supportsModelHandoff,supportsUpdateHold,supportsRemoteSeats})`を返す。3つの真偽値は、engineが公開するexport（`EXECUTION_METHODS.dispatch`の`administration.configureFromMcp`、`EXECUTION_UPDATE_HOLD_GATE === true`、`EXECUTION_REMOTE_SEATS === true`）だけから決める。親はこれが真の時だけ、対応する口を渡す（古いengineは知らない口のキーを拒むため）。`supportsRemoteSeats`は[遠隔席の入口](../integration/remote-seat-ingress.md)の`ports.terminals`/`ports.ingress`に当たる。nullは/appの固定builtin、他は64桁SHAだけ。任意URL/path/entryは受けない。builtin sourceCommitは/app/distribution.jsonのroot0/no-follow/regular/nlink1/no-group-other-write/4KiB/schema/sourceCommit検査で取得し、未供給を推測しない。ロードはfactory関数の取得までで、engineを生成せず親portも渡さない。
 
 signed版は既root installer receipt/manifest SHA/完全inventory/0555・0444を確認し、固定`/run/bellteam-maintenance/execution/releases/SHA/payload/src/execution-dispatcher.mjs`だけをimportする。Node26/P1とruntime.stateCompatibilityはbuiltinの`EXECUTION_STATE_COMPATIBILITY`実export文字列へ完全一致。新しいbusiness保存schemaは足さない。catalogは同source/platform/archiveと5key compatibility（stateSchema/containerUpdateはnull）を照合し、選択bundle自身のexportも照合する。importしたfactory関数をKiroへ返し、任意namespaceやSDK instanceをwireへ出さない。
+
+The immutable factory descriptor includes `supportsSeatStreamFencedSend`. It is true only when the selected namespace exports `EXECUTION_SEAT_STREAM_FENCED_SEND === true`. The parent uses its active execution version and readiness to interpret the descriptor during exchange and rollback. See [the parent answer port](../integration/README.md#launch-bound-machine-answers).
 
 Kiroの`createExecutionGeneration({ports,loadFactory,onAdopt,currentVersionId,previousVersionId,exchangeMutex,onState})`へこの関数を注入する。同bundleの相対engine closureを使い、旧actual0→export→retire→new initialize→親onAdopt実ACK後にだけ新rootを公開する。Failed candidate cleanup or adoption persistence enters shared lifecycle backoff with the retained handle/handoff; no shared SDK/PTY is closed. 具体transactionと同期project fenceはKiro正本へ接続し、共通loaderで二重実装しない。
 
