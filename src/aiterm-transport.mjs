@@ -27,6 +27,7 @@ import { returnedMcpError } from './returned-mcp-error.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
+import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
 import { MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
@@ -1123,6 +1124,30 @@ export class AitermTransport {
       const result = await lease.client.call('pty_observe', { session_id: this.session(bot), ...(cursor ? { cursor } : {}) })
       return { observation: result.structuredContent, generation }
     } finally { lease.release() }
+  }
+
+  async seatCapabilities(bot) {
+    const target = this.resolveBot?.(bot.id) ?? bot
+    const lease = operationLease(this.client)
+    const session_id = this.session(target)
+    const generation = lease.generation ?? null
+    const runtime = { route: isRemoteBot(target) ? 'remote' : 'local', generation }
+    let observe = null
+    try {
+      observe = (await lease.client.call('pty_observe', { session_id })).structuredContent
+      if (generation && observe?.schema === OBSERVE_RESULT_SCHEMA && observe.session_id === session_id && observe.launch_id
+        && runtime.route === 'local' && typeof lease.client.readToolSchemas === 'function') {
+        const list = (await lease.client.call('pty_list')).structuredContent
+        const sameLaunch = list?.schema === 'aiterm.pty-list-result.v1' && Array.isArray(list.sessions)
+          && list.sessions.some(row => row?.session_id === session_id && row.launch_id === observe.launch_id && row.harness === observe.harness)
+        if (sameLaunch) {
+          const tools = await lease.client.readToolSchemas()
+          if (Array.isArray(tools)) runtime.toolsList = { ok: true, scope: 'resident', generation, tools }
+        }
+      }
+    } catch { /* Keep the observed seat even when schema evidence cannot be obtained. */ }
+    finally { lease.release() }
+    return normalizeSeatCapabilities({ binding: { session_id, launch_id: observe?.launch_id, generation }, observe, runtime })
   }
 
   // Goal一覧の対象だけをまとめて読む。Goal本体と変更権限は、このsnapshotから作らない。

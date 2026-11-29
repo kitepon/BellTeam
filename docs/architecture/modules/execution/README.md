@@ -26,6 +26,7 @@
 - [control-details.md](../../control-details.md)
 - [delivery-details.md](../../delivery-details.md)
 - [observation-details.md](../../observation-details.md)
+- [Seat capability observation](seat-capabilities.md)
 - [Target screen reads](screen-observation.md)
 - [Runtime capture at native launch (Z-b2)](runtime-capture.md)
 - [Body update hold (Z-c)](update-hold.md)
