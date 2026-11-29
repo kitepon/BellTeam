@@ -20,7 +20,7 @@ Execution owns the BellTeam consumer. Baseline: container Aiterm 0.70.123. Candi
 flowchart LR
   Member[Member and saved seat] --> Select[Select harness from the member and launch record]
   Select --> Native[Public Aiterm launch and observation]
-  Select -->|registered Fox fixture only| Fox[Fresh codex-machine launch on its existing terminal route]
+  Select -->|fresh normal Fox fixture wake with no recorded launch| Fox[Codex machine launch on its existing terminal route]
   Fox -->|ready receipt| State
   Fox -->|typed refusal| Refused[Return the refusal]
   Native -->|confirmed no effect on unsupported mode| Legacy[Same target and operation via TUI]
@@ -34,6 +34,6 @@ flowchart LR
 
 ## Registered Fox Codex fixture
 
-For the pre-switch trial, `wakeNow` selects `codex-machine` on a fresh normal wake of main session `bot-dbd98e1a` for the registered Codex member of the same ID, terminal `fox-windows`, and project `C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`. The existing terminal target and BellTeam-issued MCP bindings go through `RemoteSeats.prepare` and the usual `agent_launch` port. The receiving MCP must support `codex-machine` (Aiterm 0.70.125 or newer for this trial). A typed unsupported-mode refusal is returned to the caller. Verify the actual machine harness from the launch or observation before counting the trial as successful. Other seats retain the compatibility map above.
+For the pre-switch trial, `wakeNow` selects `codex-machine` on a fresh normal wake of main session `bot-dbd98e1a` for the registered Codex member of the same ID, terminal `fox-windows`, and project `C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`. A saved launch uses the existing recorded-mode selection, and setup tests use the ordinary setup launch path. The existing terminal target and BellTeam-issued MCP bindings go through `RemoteSeats.prepare` and the usual `agent_launch` port. The receiving MCP must support `codex-machine` (Aiterm 0.70.125 or newer for this trial). A typed unsupported-mode refusal is returned to the caller. Verify the actual machine harness from the launch or observation before counting the trial as successful. Other seats retain the compatibility map above.
 
 Evidence: Claude container and macbook/rabbit/fox at Z142 (Lattice `a471-all-container`, `a471-remotes`); Codex Linux registered fixture `bot-e3aa1952` with Aiterm 0.70.124/Codex 0.170.0 passed real MCP identity and same-launch wait (Lattice `cm-verify-registered-mcp`). Those field results do not prove a body swap, mixed-version fork, or the subsequent fleet activation. Consumer tests cover fallback effect, observation mode and strict resume. Full machine-switch and load acceptance stay in their existing tasks.

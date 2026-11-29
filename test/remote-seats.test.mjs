@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { RemoteSeats, pieces, remoteSeatNotStarted } from '../src/remote-seats.mjs'
@@ -771,29 +771,38 @@ test('the fresh registered Fox fixture uses machine mode while other bindings ke
   t.after(() => rm(root, { recursive: true, force: true }))
   const member = { id: 'bot-dbd98e1a', harness: 'codex', project: root, terminalId: 'fox-windows',
     projectRoot: String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129` }
-  const results = [
-    [member, 'codex-machine'],
-    [{ ...member, id: 'bot-aaaabbbb' }, 'codex-cli'],
-    [{ ...member, terminalId: 'another-terminal' }, 'codex-cli'],
-    [{ ...member, projectRoot: String.raw`C:\Users\kite_\Developer\BellTeam` }, 'codex-cli'],
-    [{ ...member, session: member.id + '-other' }, 'codex-cli'],
+  const cases = [
+    ['fresh', member, 'codex-machine'],
+    ['different member', { ...member, id: 'bot-aaaabbbb' }, 'codex-cli'],
+    ['different terminal', { ...member, terminalId: 'another-terminal' }, 'codex-cli'],
+    ['different project', { ...member, projectRoot: String.raw`C:\Users\kite_\Developer\BellTeam` }, 'codex-cli'],
+    ['different session', { ...member, session: member.id + '-other' }, 'codex-cli'],
+    ['recorded CLI', member, 'codex-cli', { harness: 'codex-cli' }],
+    ['recorded machine', member, 'codex-machine', { harness: 'codex-cli', machine: true }],
+    ['setup test', member, 'codex-cli', null, { setupTest: true }],
   ]
-  for (const [input, harness] of results) {
-    const f = fixture({ os: 'windows' }), launches = []
-    const transport = new AitermTransport({ remoteSeats: f.seats, captureRuntime: async () => ({ generation: null }),
-      client: { async launchOptions() { return {} }, async call(name, args) {
-        assert.equal(name, 'agent_launch')
-        launches.push(args)
-        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
-          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
-      } } })
-    t.after(() => transport.close())
-    await transport.wake(input)
-    assert.equal(launches.length, 1)
-    assert.equal(launches[0].harness, harness)
-    assert.equal(launches[0].cwd, input.projectRoot)
-    assert.equal('prompt' in launches[0], false)
-    assert.deepEqual(Object.keys(launches[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+  for (const [label, input, harness, activeRecord, wakeOptions] of cases) {
+    await t.test(label, async subtest => {
+      const f = fixture({ os: 'windows' }), launches = []
+      const runtimeLaunchesPath = activeRecord ? join(root, label + '.json') : null
+      if (activeRecord)
+        await writeFile(runtimeLaunchesPath, JSON.stringify({ launches: { [member.id]: activeRecord } }))
+      const transport = new AitermTransport({ remoteSeats: f.seats, runtimeLaunchesPath,
+        captureRuntime: async () => ({ generation: null }),
+        client: { async launchOptions() { return {} }, async call(name, args) {
+          assert.equal(name, 'agent_launch')
+          launches.push(args)
+          return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+            harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+        } } })
+      subtest.after(() => transport.close())
+      await transport.wake(input, wakeOptions)
+      assert.equal(launches.length, 1)
+      assert.equal(launches[0].harness, harness)
+      assert.equal(launches[0].cwd, input.projectRoot)
+      assert.equal('prompt' in launches[0], false)
+      assert.deepEqual(Object.keys(launches[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+    })
   }
 
   const f = fixture({ os: 'windows' }), harnesses = []
