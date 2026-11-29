@@ -50,6 +50,37 @@ test('project: every kind has a view; unknown and non-JSON are shown, never drop
   assert.deepEqual(views(ask('r', [{ question: '', options: [] }])), ['unknown'])
 })
 
+test('Codex segment projection survives reload, shares history actions and never turns unbound requests into cards', async t => {
+  const { ms, changes, requested, sent, make } = await service(t)
+  const item = (type, data) => J({ method: 'item/completed', params: { item: { type, ...data } } })
+  const lines = [
+    J({ method: 'item/agentMessage/delta', params: { itemId: 'm1', delta: 'Working' } }),
+    item('agentMessage', { id: 'm1', text: 'Working', phase: 'commentary' }),
+    item('reasoning', { summary: ['Reading the result'] }),
+    J({ method: 'item/started', params: { item: { type: 'commandExecution', id: 't1', command: 'pwd' } } }),
+    item('commandExecution', { id: 't1', aggregatedOutput: '/workspace', status: 'completed' }),
+    J({ id: 1, method: 'item/tool/requestUserInput', params: { questions: Q } }),
+    ask('claude-shaped', Q),
+    item('agentMessage', { id: 'm2', text: 'Done', phase: 'final_answer' }),
+  ]
+  await ms.ingest({ ...env(lines, null, 'codex:120', pending('1', 'claude-shaped'), 'codex'), harness: 'codex-machine' })
+  const rows = (await ms.page('bot-d', { limit: 20 })).rows
+  assert.deepEqual(rows.map(row => row.machine_event.view), ['words', 'thinking', 'tool_use', 'tool_result', 'words'])
+  assert.deepEqual(rows.filter(row => row.machine_event.bubble).map(row => row.machine_event.subtype), ['commentary', 'final_answer'])
+  assert.equal(rows[2].machine_event.tool.id, rows[3].machine_event.tool.id)
+  assert.deepEqual(await ms.line('bot-d', 6), { seq: 6, line: lines[5] })
+  assert.equal((await ms.rowSource('bot-d', rows[0].id)).text, 'Working')
+  assert.deepEqual(changes.at(-1), { all: false, topics: ['timeline'], botIds: ['bot-d'], roomIds: [] })
+  assert.deepEqual(requested, [])
+  await assert.rejects(() => ms.answer('1', { decision: 'allow' }), { code: 'SEAT_REQUEST_NOT_FOUND' })
+  assert.deepEqual(sent, [])
+
+  await ms.ingest({ ...env([ask('unknown', Q)], null, 'unknown:20', pending('unknown'), 'unknown'), harness: null })
+  const restored = make()
+  await restored.initialize()
+  assert.deepEqual((await restored.page('bot-d', { limit: 20 })).rows, rows)
+})
+
 test('ingest: stores raw lines, advances the cursor, resyncs on a gap or replay, starts a new segment on a new launch', async t => {
   const { ms, root, changes, make } = await service(t, undefined, keepAll)
   assert.equal(ms.cursor('bot-d'), null)
