@@ -83,7 +83,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
         let entry: KeyholeEntry?
         do {
             entry = try await client.me()
-        } catch let error as LoginBillingError where error.code == "not_signed_in" {
+        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" {
             entry = nil
         }
         pendingAdd = nil

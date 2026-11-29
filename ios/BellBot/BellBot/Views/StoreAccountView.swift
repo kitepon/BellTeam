@@ -355,13 +355,17 @@ struct RegisteredDeviceRecoveryCard: View {
 
     private func readRole() async {
         do {
-            entry = try await recovery.client.me()
-            canEnroll = false
-        } catch let error as LoginBillingError where error.code == "no_key" || error.code == "not_signed_in" {
-            entry = nil
-            canEnroll = true
+            (entry, canEnroll) = try await Self.readRole(using: recovery.client)
         } catch {
             errorText = LocalAccount.words(error)
+        }
+    }
+
+    static func readRole(using client: KeyholeClient) async throws -> (entry: KeyholeEntry?, canEnroll: Bool) {
+        do {
+            return (try await client.me(), false)
+        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "no_key" || error.code == "not_signed_in" {
+            return (nil, true)
         }
     }
 
