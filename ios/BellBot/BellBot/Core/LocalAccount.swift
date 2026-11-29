@@ -21,6 +21,12 @@ enum JoinLinks {
     }
 }
 
+struct RegisteredDeviceRecovery {
+    let base: URL
+    let form: LocalForm
+    let client: KeyholeClient
+}
+
 /// 課金の確認（a540、契約1.36 10章「ローカルの形」）。ライブラリのLocalFormをそのまま使う。サーバーも運営も入らない。
 /// 払っているこの端末は自分のStoreで確かめて開き、払っていない端末はQRを出して、払っているスマホの返事を同じLANの中で直接受ける。
 @MainActor
@@ -114,6 +120,25 @@ final class LocalAccount: ObservableObject {
     /// 画面確認用: QRの待ち画面を、ライブラリへ触れずに出す。
     func setPreviewRequest(_ qr: String, code: String? = nil) { request = Request(qr: qr, expiresAt: Date().addingTimeInterval(600), code: code) }
     #endif
+
+    func makeRegisteredDeviceRecovery(for body: URL, cookieStorage: HTTPCookieStorage) throws -> RegisteredDeviceRecovery {
+        guard let origin = ServerOrigin.url(body.absoluteString) else { throw BellAPIError.notConfigured }
+        let base = origin.appendingPathComponent("api").appendingPathComponent("device-roles")
+        let appId = "dev.kitepon.bellbot"
+        let keys = DeviceKeys(store: KeychainPassStore(service: "dev.kitepon.loginbilling.keyholes.bellteam"))
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = cookieStorage
+        let session = URLSession(configuration: configuration, delegate: SecretRedirectDelegate(), delegateQueue: nil)
+        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
+        let keyholes = try LocalKeyholes(appId: appId, keys: keys, leave: { try await client.leave() })
+        let form = LocalForm(
+            rules: rules,
+            anchor: Self.anchor,
+            store: KeychainPassStore(service: "dev.kitepon.loginbilling.local.roles.bellteam"),
+            keyholes: keyholes
+        )
+        return RegisteredDeviceRecovery(base: base, form: form, client: client)
+    }
 
     /// 起動時と前面に戻る時: この端末のStoreの購入と、受け取った返事の期限を読み直す。
     func start() async {

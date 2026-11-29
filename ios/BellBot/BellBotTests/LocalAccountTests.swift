@@ -1,3 +1,4 @@
+import AuthenticationServices
 import LoginBilling
 import XCTest
 @testable import BellBot
@@ -14,6 +15,53 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "signin_required")).contains("サインイン"))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "signin_failed")).contains("サインインできませんでした"))
         XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "zzz")), "処理できませんでした（zzz）。")
+    }
+
+    func testDeviceRoleBaseFollowsTheConfiguredBody() throws {
+        let account = LocalAccount(productId: "p")
+        let paid = LocalAccount.Paid(productId: "p", until: nil, store: "apple")
+        account.setPaid(paid)
+
+        let lan = try account.makeRegisteredDeviceRecovery(
+            for: XCTUnwrap(URL(string: "http://192.168.0.23:18891/")), cookieStorage: .shared
+        )
+        let remote = try account.makeRegisteredDeviceRecovery(
+            for: XCTUnwrap(URL(string: "https://bell.example:8443/")), cookieStorage: .shared
+        )
+        XCTAssertEqual(lan.base.absoluteString, "http://192.168.0.23:18891/api/device-roles")
+        XCTAssertEqual(remote.base.absoluteString, "https://bell.example:8443/api/device-roles")
+        XCTAssertEqual(account.paid, paid)
+    }
+
+    func testRegisteredChildCanReachRecoveryWithoutKeptSignIn() async throws {
+        let keys = DeviceKeys(store: InMemoryPassStore())
+        _ = try await keys.use(provider: "apple", subject: "registered-child") {}
+        let appId = "dev.kitepon.bellbot"
+        let account = LocalAccount(productId: "p")
+        let form = LocalForm(
+            rules: account.rules,
+            anchor: {
+                XCTFail("An already completed promotion should not reopen sign-in.")
+                return ASPresentationAnchor()
+            },
+            store: InMemoryPassStore(),
+            keyholes: try LocalKeyholes(appId: appId, keys: keys)
+        )
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DeviceRoleRecoveryProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let base = try XCTUnwrap(URL(string: "https://bell.test.invalid/api/device-roles"))
+        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+
+        let keptSignIn = await form.keptSignIn()
+        XCTAssertNil(keptSignIn)
+        let child = try await client.me()
+        XCTAssertEqual(child.role, .child)
+        let parent = try await RegisteredDeviceRecoveryCard.recoverRegisteredChild(recovery, provider: "apple")
+        XCTAssertEqual(parent.entry, child.entry)
+        XCTAssertEqual(parent.role, .parent)
     }
 
     func testAPaidDeviceChecksItsOwnStoreAndTheQRIsOnlyForAnUnpaidOne() {
@@ -82,4 +130,34 @@ final class LocalAccountTests: XCTestCase {
         let schemes = types?.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] } ?? []
         XCTAssertTrue(schemes.contains("com.googleusercontent.apps.316260984663-ld7o5f8j3smgqu2h1va43lt4au031s3i"))
     }
+}
+
+private final class DeviceRoleRecoveryProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "bell.test.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url, request.httpMethod == "POST",
+              request.value(forHTTPHeaderField: "Login-Billing-Key") != nil else {
+            client?.urlProtocol(self, didFailWithError: URLError(.userAuthenticationRequired))
+            return
+        }
+        let body: String
+        switch url.path {
+        case "/api/device-roles/keys/me":
+            body = #"{"entry":"same-entry","role":"child"}"#
+        case "/api/device-roles/keys/recovery":
+            // A retry can find that this same key is already the parent.
+            body = #"{"entry":"same-entry","role":"parent","parent":null}"#
+        default:
+            client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
+            return
+        }
+        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }
