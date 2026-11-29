@@ -1,6 +1,7 @@
 // Pure read-only seat capabilities normalizer for execution observation (cm-t3-capabilities-kiro).
 // Contract and field definitions: docs/architecture/modules/execution/seat-capabilities.md.
 // No I/O, no MCP calls, no HTTP assembly, no timeline projection, no action dispatch.
+import { isMachineHarness } from './agent-launch-error.mjs'
 
 export const SEAT_CAPABILITIES_SCHEMA = 'bellteam.seat-capabilities.v1'
 export const OBSERVE_RESULT_SCHEMA = 'aiterm.pty-observe-result.v1'
@@ -11,11 +12,9 @@ export const CAPABILITY_STATUS = Object.freeze({
   UNAVAILABLE: 'unavailable',
 })
 
-const RELEASED_HARNESS_SET = new Set([
+const RELEASED_TUI_HARNESSES = new Set([
   'claude-code',
-  'claude-machine',
   'codex-cli',
-  'codex-machine',
   'grok-cli',
   'cursor-cli',
   'antigravity-cli',
@@ -45,8 +44,6 @@ export const UNPUBLISHED_OPERATIONS = Object.freeze([
   'mcp_controls',
   'revert',
 ])
-
-const MACHINE_STREAM_HARNESSES = new Set(['claude-machine', 'codex-machine'])
 
 // Released 0.70.124:
 // - claude_approval explicitly handles both claude-code (screen) and claude-machine (claudeMachineApproval).
@@ -205,7 +202,7 @@ function inspectToolSchema(toolsByName, toolName, harness, checkProperties) {
 
 function evaluatePublishedOperation(operation, harness, toolsByName) {
   if (operation === 'stream_read') {
-    if (!MACHINE_STREAM_HARNESSES.has(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    if (!isMachineHarness(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
     return inspectToolSchema(toolsByName, 'stream_read', harness, props => (
       schemaHasType(props.session_id, 'string')
       && schemaHasType(props.cursor, 'string')
@@ -246,7 +243,7 @@ export function normalizeSeatCapabilities({ binding, observe, runtime } = {}) {
   const capabilities = {}
   const blocker = !seatCheck.ok
     ? seatCheck.reason
-    : !RELEASED_HARNESS_SET.has(seatCheck.harness)
+    : !isMachineHarness(seatCheck.harness) && !RELEASED_TUI_HARNESSES.has(seatCheck.harness)
       ? 'harness_unreleased'
       : !runtimeCheck.ok
         ? runtimeCheck.reason

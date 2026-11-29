@@ -12,7 +12,7 @@ flowchart LR
   Lease --> Bind["Binding<br/>session_id, launch_id, generation"]
   Lease --> Obs
   Lease --> Tools
-  Bind --> Norm["normalizeSeatCapabilities<br/>(pure, no I/O)"]
+  Bind --> Norm["normalizeSeatCapabilities<br/>evaluate observed harness and resident schema"]
   Obs["Seat evidence<br/>pty_observe.structuredContent<br/>schema: aiterm.pty-observe-result.v1"] --> Norm
   Tools["Runtime evidence<br/>selected resident MCP tools/list<br/>(tool names + inputSchema, explicit generation, scope=resident)"] --> Norm
   Norm --> Out["bellteam.seat-capabilities.v1<br/>session_id, launch_id, harness, seat, evidence, capabilities"]
@@ -59,18 +59,18 @@ The execution observation method `transport.seatCapabilities(bot)` returns the D
 | `reason` | `string \| null` | Machine-readable explanation when `status !== "supported"`; `null` when supported. |
 | `proof` | `{ tool: string \| null, harness: string \| null }` | Populated only when `status === "supported"`; `null` fields otherwise. |
 
-## Operations matrix (Aiterm `0.70.124` released baseline)
+## Operations matrix
 
 ### Published operations (proved by resident `tools/list` `inputSchema` + released harness support)
 
 | Operation key | Released harnesses | Required resident tool & `inputSchema.properties` | Positively older / incompatible contract (`unsupported`) |
 | --- | --- | --- | --- |
-| `stream_read` | `claude-machine`, `codex-machine` | `stream_read`: `session_id` (string), `cursor` (string), `max_lines` (integer/number), `wait_ms` (integer/number) | TUI harnesses (`claude-code`, `codex-cli`, `grok-cli`, `cursor-cli`, `antigravity-cli`); `stream_read` absent; schema missing required fields |
-| `approval_inspect_respond` | `claude-code`, `claude-machine` (`claude_approval` — released `0.70.124` `runClaudeApproval` / `claudeMachineApproval`); `codex-cli` (`agent_approval` — released `0.70.124` tmux pane capture) | `action` (enum `inspect`, `respond`), `session_id` (string), `approval_choice` (enum `approve_once`, `deny`), `observed_prompt_digest` (string) | `codex-machine` (`agent_approval` is TUI-screen-only; machine requests arrive on the stream), `grok-cli`, `cursor-cli`, `antigravity-cli` (`harness_unsupported`); tool absent; schema missing `observed_prompt_digest` or required enum values |
+| `stream_read` | `claude-machine`, `codex-machine`, `antigravity-machine`, `grok-machine`, `cursor-machine` (ACP published in Aiterm `0.70.126`) | `stream_read`: `session_id` (string), `cursor` (string), `max_lines` (integer/number), `wait_ms` (integer/number) | TUI harnesses (`claude-code`, `codex-cli`, `grok-cli`, `cursor-cli`, `antigravity-cli`); `stream_read` absent; schema missing required fields |
+| `approval_inspect_respond` | `claude-code`, `claude-machine` (`claude_approval`); `codex-cli` (`agent_approval` for the TUI screen) | `action` (enum `inspect`, `respond`), `session_id` (string), `approval_choice` (enum `approve_once`, `deny`), `observed_prompt_digest` (string) | Codex machine, ACP machine and other TUI harnesses (`harness_unsupported`); tool absent; schema missing `observed_prompt_digest` or required enum values |
 
-### Unpublished operations (always `unavailable` with `reason: "operation_unpublished"`)
+### Operations outside the capability contract (always `unavailable` with `reason: "operation_unpublished"`)
 
-- `stream_answer` (launch-bound + pending-request-fenced stream answer; published `0.70.124` has only `stream_send { session_id, lines }`, and a synthetic property alone does not prove the atomic fence contract — pending `cm-stream-launch-fence-elegg`)
+- `stream_answer` (launch-bound native answers use the separate [Conversation-to-Execution contract](machine-stream.md). A resident tool listing alone does not prove that an exact pending request can be answered.)
 - `mode_selection`
 - `inspection`
 - `compact`
