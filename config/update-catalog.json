@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T17:27:49Z",
-  "expiresAt": "2026-12-06T17:27:49Z",
+  "publishedAt": "2026-11-29T17:55:47Z",
+  "expiresAt": "2026-12-06T17:55:47Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "8334e3d833f031d681dac189545288e63e1ad05d",
-      "versionId": "5fb256ea882aa70a059e9e36898551c69caf536bb9f41de40065435b95376ecd",
+      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
+      "versionId": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T154413Z/usage-8334e3d833f031d681dac189545288e63e1ad05d-linux-amd64.tar.gz",
-          "bytes": 89167,
-          "sha256": "5fb256ea882aa70a059e9e36898551c69caf536bb9f41de40065435b95376ecd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz",
+          "bytes": 89326,
+          "sha256": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T154413Z/usage-8334e3d833f031d681dac189545288e63e1ad05d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10956,
-          "sha256": "dd1c86be19b212231a95db7e0d181f384102786c2ca382bdd93b7cb56896793b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10717,
+          "sha256": "8c12362d3ddc5b05ce4a2812c8003abf64f06a79bed1ae8c1d64492aa72ada8e"
         },
-        "signerCommit": "8334e3d833f031d681dac189545288e63e1ad05d"
+        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "AI の認証に Antigravity の導入、版確認、公式ログインを追加します。"
+        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "8334e3d833f031d681dac189545288e63e1ad05d",
-      "versionId": "37940fdd89545be5db430ce5a4c9da29f3ee39f587ebdb5a65529fe48a9434ac",
+      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
+      "versionId": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T154413Z/usage-8334e3d833f031d681dac189545288e63e1ad05d-linux-arm64.tar.gz",
-          "bytes": 89167,
-          "sha256": "37940fdd89545be5db430ce5a4c9da29f3ee39f587ebdb5a65529fe48a9434ac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz",
+          "bytes": 89326,
+          "sha256": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T154413Z/usage-8334e3d833f031d681dac189545288e63e1ad05d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11097,
-          "sha256": "fce62153fb324ceefe30c6ece5aac5d82c5714ae824216145d68e5fa5fd2ca76"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10588,
+          "sha256": "bb5cf557e5df834cf1716c6f61c590287134619582a59727d8818a1daee2639d"
         },
-        "signerCommit": "8334e3d833f031d681dac189545288e63e1ad05d"
+        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "AI の認証に Antigravity の導入、版確認、公式ログインを追加します。"
+        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
-      "versionId": "sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c",
+      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
+      "versionId": "sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity のローカル席に Aiterm の MCP を登録し、席ごとの接続を実行モジュールへ渡します。"
+        "Aiterm 0.70.128 を同梱し、Antigravity の MCP、会話の再開、対応環境での Turbo と公式再ログインを利用できるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
-      "versionId": "sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c",
+      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
+      "versionId": "sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity のローカル席に Aiterm の MCP を登録し、席ごとの接続を実行モジュールへ渡します。"
+        "Aiterm 0.70.128 を同梱し、Antigravity の MCP、会話の再開、対応環境での Turbo と公式再ログインを利用できるようにします。"
       ]
     },
     {
