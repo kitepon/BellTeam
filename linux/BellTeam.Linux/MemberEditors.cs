@@ -31,7 +31,11 @@ public sealed class ModelPicker : Border
     public ModelPicker(BotSettings initial)
     {
         selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
-        var harnesses = new List<FormOption> { new("codex", "Codex"), new("claude", "Claude"), new("grok", "Grok"), new("cursor", "Cursor") };
+        var harnesses = new List<FormOption>
+        {
+            new("codex", "Codex"), new("claude", "Claude"), new("grok", "Grok"), new("cursor", "Cursor"),
+            new("antigravity", LinuxStrings.MemberHarness_Antigravity)
+        };
         if (!harnesses.Any(option => option.Id == initial.Harness)) harnesses.Add(new(initial.Harness, LinuxStrings.MemberEditors_ModelPicker_1(initial.Harness)));
         harness = Combo("CLI", harnesses); model = Combo(LinuxStrings.MemberEditors_ModelPicker_2, []); effort = Combo(LinuxStrings.MemberEditors_ModelPicker_3, []);
         var customField = Field(LinuxStrings.MemberEditors_ModelPicker_4, ""); custom = customField.Box;
@@ -40,8 +44,8 @@ public sealed class ModelPicker : Border
         var fastRow = Row(fast); var noteRow = Row(Text(EditorText.FastModeNote, 12, Muted)); reasonRow = Row(reason); configRow = Row(configLine);
         // a318: the Owner's switch for the AI settings; absent on a BellTeam that predates configurationLocked.
         var lockRow = Row(locked); var lockNote = Row(Text(EditorText.LockNote, 12, Muted));
-        // a366: the server's plain text for a member whose stored AI is the retired Antigravity; the picker still offers the four AIs to switch to.
-        if (initial.HarnessNotice is { } retired) card.Add(Row(Text(retired, 13, Orange)));
+        // Older servers can still send a read-only member notice.
+        if (initial.HarnessNotice is { } notice) card.Add(Row(Text(notice, 13, Orange)));
         installRow = Row(installLine);
         foreach (var row in new Control[] { loadingRow, cliRow, installRow, modelRow, customRow, effortRow, fastRow, noteRow, reasonRow, lockRow, lockNote, configRow }) card.Add(row);
         card.SetVisible(configRow, false); card.SetVisible(installRow, false); card.SetVisible(lockRow, initial.ConfigurationLocked is not null); card.SetVisible(lockNote, initial.ConfigurationLocked is not null);

@@ -12,7 +12,7 @@ namespace BellTeam.Linux;
 // The machine seat's question card (conversation machine-stream.md), over an in-memory server that records what was posted.
 public sealed class MachineCardTests
 {
-    private sealed class Server : HttpMessageHandler
+    private sealed class Server(string harness = "claude") : HttpMessageHandler
     {
         public readonly List<string> Sent = [];
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -23,7 +23,8 @@ public sealed class MachineCardTests
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true}]}""",
+                "/api/bots?avatar=omit" => $$"""{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true,"harness":"{{harness}}"}]}""",
+                "/api/bots/b1/messages?limit=10" or "/api/bots/b1/messages?limit=1000" => """{"items":[{"id":"me-1-0","kind":"machine_event","direction":"incoming","at":"2026-11-20T11:00:00Z","message":"Finished","machine_event":{"view":"words","display":"show","text":"Finished","bubble":true}}],"has_more":false}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"利用者"}}""",
@@ -146,5 +147,26 @@ public sealed class MachineCardTests
         // One call: the line is the tool's name; a run cut off from its tool_use counts 0 and says how many members it has.
         Assert.Equal("Bash", Timeline.FoldLabel(Timeline.VisibleMachine(run.Take(3))[0].MachineEvent!.Folded.Prepend(run[0]).ToArray()));
         Assert.Equal("tools ×2", Timeline.FoldLabel([run[1], run[2]]));
+    });
+
+    [Theory]
+    [InlineData("claude")]
+    [InlineData("codex")]
+    [InlineData("cursor")]
+    [InlineData("grok")]
+    [InlineData("antigravity")]
+    public Task MachineWordsUseTheSameConversationViewForEveryHarness(string harness) => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new Server(harness)));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var entry = Assert.Single(workspace.Entries);
+        Assert.Equal(harness, entry.Bot!.Harness);
+        await workspace.SelectAsync(entry);
+        var item = Assert.Single(workspace.Messages);
+        Assert.Equal("Finished", item.Message.MachineEvent!.Text);
+        var card = new MessageCard(item, workspace);
+        var window = new Window { Content = card }; window.Show();
+        Assert.Single(card.GetVisualDescendants().OfType<MarkdownView>(), view => view.Source == "Finished");
+        window.Close();
     });
 }
