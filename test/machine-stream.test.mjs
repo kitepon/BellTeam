@@ -51,6 +51,7 @@ test('project: every kind has a view; unknown and non-JSON are shown, never drop
 })
 
 test('Codex segment projection survives reload, shares history actions and never turns unbound requests into cards', async t => {
+  assert.equal(MachineStream.supportsHarnessIdentity, true)
   const { ms, changes, requested, sent, make } = await service(t)
   const item = (type, data) => J({ method: 'item/completed', params: { item: { type, ...data } } })
   const lines = [

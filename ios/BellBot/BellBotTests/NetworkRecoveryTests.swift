@@ -714,6 +714,7 @@ final class NetworkRecoveryTests: XCTestCase {
             try? await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertEqual(store.eventRevision, 1)
+        XCTAssertEqual(store.eventConnectionRevision, 1)
         XCTAssertEqual(scenario.count("/api/bots"), 1)
         XCTAssertEqual(scenario.count("/api/rooms"), 1)
         XCTAssertEqual(scenario.count("/api/owner"), 1)
@@ -805,6 +806,7 @@ final class NetworkRecoveryTests: XCTestCase {
             try? await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertEqual(store.eventRevision, 1)
+        XCTAssertEqual(store.eventConnectionRevision, 0)
         XCTAssertEqual(scenario.count("/api/bots"), 1)
         XCTAssertEqual(scenario.count("/api/rooms"), 1)
         XCTAssertEqual(scenario.count("/api/owner"), 1)

@@ -206,6 +206,8 @@ const seqOfId = id => Number(id.split('-')[1])
 const newBot = () => ({ seq: 0, cursor: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
+  static supportsHarnessIdentity = true
+
   constructor({ root, bots, streamSend, getStreamSendBound, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
     this.directory = join(root, 'state/machine-stream')
     this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window

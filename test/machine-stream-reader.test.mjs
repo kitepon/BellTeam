@@ -108,6 +108,7 @@ test('opt-in relay identifies only the exact bound launch and keeps legacy envel
   legacy.start()
   await legacy.done
   assert.equal(Object.hasOwn(legacy.sent[0], 'harness'), false)
+  assert.equal(Object.hasOwn(legacy.sent[0], 'current_launch_id'), false)
 })
 
 test('released stream identity identifies replay instead of the current launch', async () => {
@@ -119,4 +120,17 @@ test('released stream identity identifies replay instead of the current launch',
   r.start()
   await r.done
   assert.deepEqual(r.sent.map(({ launch_id, harness }) => [launch_id, harness]), [[old, 'claude-machine'], [current, 'codex-machine']])
+})
+
+test('opt-in relay publishes current launch changes even when a replay has no new lines', async () => {
+  const returned = 'a'.repeat(32), current = 'b'.repeat(32)
+  const state = { state: 'blocked', pending: [{ request_id: 'same-request' }] }
+  const snapshot = { ...read([], `${returned}:3`, state, returned), vendor: 'codex', harness: 'codex-machine' }
+  const r = rig([snapshot, { ...snapshot, current_launch_id: returned }, { ...snapshot, current_launch_id: current },
+    { ...snapshot, current_launch_id: current }], { harnessIdentity: true })
+  r.start()
+  await r.done
+  assert.deepEqual(r.sent.map(({ launch_id, current_launch_id }) => [launch_id, current_launch_id]),
+    [[returned, null], [returned, returned], [returned, current]])
+  assert.ok(r.sent.every(envelope => envelope.lines.length === 0 && envelope.state === state))
 })

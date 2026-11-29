@@ -1,6 +1,6 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import { createServer } from 'node:net'
-import { chmod, mkdir, rm } from 'node:fs/promises'
+import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createModuleChildRestart } from './module-child-restart.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
@@ -9,6 +9,8 @@ import { seatCommandSpec } from './seat-command.mjs'
 // The relay (scripts/auth-mediation/relay.py, Rai) runs as the seat uid, because only that uid owns host.sock for the main-server user and can read a seat's cwd.
 // It frames one client line per connection, adds the peer's identity and asks this endpoint over ONE unix socket the body owns; the reply line is the child's answer, unchanged.
 export const RELAY_SOCKET = 'auth-mediation-relay.sock'
+export const LAB_AUTH_DIRECTORY = '/run/bellteam-server/auth-mediation'
+export const LAB_AUTH_BODY_SOCKET = join(LAB_AUTH_DIRECTORY, 'relay/callers/bellteam-body/bellteam-body.sock')
 export const RELAY_SCRIPT = '/app/scripts/auth-mediation/relay.py'
 export const SEAT_UID = 1000
 const MAX_FRAME = 13 * 1024 * 1024, // an http line may carry a 9 MiB body as base64
@@ -102,10 +104,16 @@ export async function relayAnswer(frame, facade) {
   return bad()
 }
 
-export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
+async function assertBodyDirectory(path) {
+  const entry = await lstat(path)
+  if (!entry.isDirectory() || entry.uid !== process.getuid() || (entry.mode & 0o777) !== 0o700)
+    throw Object.assign(new Error('LAB_AUTH_DIRECTORY_INVALID'), { code: 'LAB_AUTH_DIRECTORY_INVALID' })
+}
+
+export function createAuthMediationRelay({ root, facade, privateDirectory = null, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
   setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
-  const path = join(root, 'state', RELAY_SOCKET)
-  let server = null, child = null, closed = false, started = false
+  const path = join(privateDirectory ?? join(root, 'state'), RELAY_SOCKET)
+  let server = null, opening = null, child = null, closed = false, started = false
   const open = new Set()
 
   const serve = connection => {
@@ -141,12 +149,54 @@ export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCR
     try { target.kill('SIGTERM') } catch { clearTimer(timer); resolve() }
   })
 
-  // The relay runs as the seat uid through the privileged entry (sudo, fixed wrapper); a lost relay is restarted with the shared 1-30 s backoff, no attempt limit.
-  const recovery = createModuleChildRestart(() => launch(), 'auth-mediation-relay', onModuleRestartLimit)
+  // Endpoint creation and child startup share the same recovery path.
+  const recovery = createModuleChildRestart(async () => {
+    recovery.restarting()
+    await listen()
+    if (!closed) await launch()
+  }, 'auth-mediation-relay', onModuleRestartLimit)
+
+  function listen() {
+    if (server || closed) return Promise.resolve()
+    opening ??= (async () => {
+      if (privateDirectory) {
+        await assertBodyDirectory(dirname(privateDirectory))
+        await mkdir(privateDirectory, { mode: 0o700, recursive: true })
+        await assertBodyDirectory(privateDirectory)
+      } else await mkdir(dirname(path), { recursive: true })
+      if (closed) return
+      const previous = await lstat(path).catch(error => {
+        if (error.code !== 'ENOENT') throw error
+        return null
+      })
+      if (previous) {
+        if (!previous.isSocket() || previous.uid !== process.getuid())
+          throw Object.assign(new Error('AUTH_MEDIATION_RELAY_PATH_OCCUPIED'), { code: 'AUTH_MEDIATION_RELAY_PATH_OCCUPIED' })
+        await rm(path)
+      }
+      if (closed) return
+      const next = createServer(serve)
+      await new Promise((resolve, reject) => {
+        next.once('error', reject)
+        next.listen(path, () => { next.removeListener('error', reject); resolve() })
+      })
+      try {
+        await chmod(path, privateDirectory ? 0o600 : 0o666)
+      } catch (error) {
+        await new Promise(resolve => next.close(resolve))
+        throw error
+      }
+      server = next
+    })().finally(() => { opening = null })
+    return opening
+  }
+
   async function launch() {
     if (closed) return
-    recovery.restarting()
-    const spec = specFor('/usr/bin/python3', [relayScript], { project: root, environment: 'base' })
+    const spec = privateDirectory
+      ? { command: '/usr/bin/python3', args: [relayScript],
+          env: { PATH: '/usr/local/bin:/usr/bin:/bin', AUTH_RELAY_DIR: join(privateDirectory, 'relay'), AUTH_RELAY_BODY: path } }
+      : specFor('/usr/bin/python3', [relayScript], { project: root, environment: 'base' })
     const target = spawn(spec.command, spec.args, { env: spec.env, stdio: ['ignore', 'pipe', 'ignore'] })
     child = target
     let readyTimer
@@ -166,7 +216,7 @@ export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCR
     })
     try { await ready } catch (error) { clearTimer(readyTimer); await stopChild(target); throw error }
     clearTimer(readyTimer)
-    recovery.running()
+    if (!closed) recovery.running()
   }
 
   return {
@@ -175,23 +225,18 @@ export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCR
     async start() {
       if (started || closed) return
       started = true
-      await mkdir(dirname(path), { recursive: true })
-      await rm(path, { force: true })
-      const next = createServer(serve)
-      await new Promise((resolve, reject) => { next.once('error', reject); next.listen(path, resolve) })
-      // The relay is the seat uid and must write to this socket; the body's 0711 state folder keeps the rest of the folder closed.
-      await chmod(path, 0o666)
-      server = next
-      launch().catch(() => { if (!closed) recovery.lost() })
+      try { await listen() }
+      catch (error) { recovery.lost(error); throw error }
+      launch().catch(error => recovery.lost(error))
     },
     status: () => ({ listening: server !== null, relay: child !== null }),
     async close() {
       closed = true
       recovery.close()
+      await opening?.catch(() => {})
       for (const connection of open) connection.destroy()
       const current = server; server = null
       if (current) await new Promise(resolve => current.close(resolve))
-      await rm(path, { force: true })
       await stopChild(child)
     },
   }

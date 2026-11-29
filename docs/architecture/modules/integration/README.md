@@ -88,6 +88,34 @@ flowchart TD
 
 Clients keep their existing seat interface when the route or contract is unavailable. Existing member, history and action responses retain their shapes. A new body and older adopted execution can coexist while the application updates the selected components.
 
+## Machine stream history identity
+
+```mermaid
+flowchart LR
+  Engine[Selected execution factory history capability] --> Parent[Parent builds the seatStream port]
+  Receiver[Bundled MachineStream history capability] --> Parent
+  Parent -->|both support identity| Exact[Relay exact segment harness and launch identity]
+  Parent -->|either lacks support| LegacyEnvelope[Use the existing history envelope]
+  Exact --> Project[Conversation history projection]
+  LegacyEnvelope --> Project
+```
+
+When both the selected factory and the bundled receiver explicitly advertise history identity support, the parent adds `seatStream.harnessIdentity: true` to cursor and ingest. Factory selection is repeated for each execution generation, including rollback. The absence of either declaration omits the identity key and keeps the legacy relay envelope. Launch-bound answers have their own capability and contract.
+
+## Launch-bound machine answers
+
+```mermaid
+flowchart LR
+  Factory[Selected execution factory capability] --> Active[Parent checks the active ready generation]
+  Conversation[Conversation binds or submits a launch-bound answer] --> Active
+  Active -->|explicit fenced-send support| Bound[Distinct transport.streamSendBound]
+  Active -->|older or unavailable generation| Unavailable[No callback / typed 503 for a stale callback]
+  Bound -->|engine changes before dispatch| Unavailable
+  Legacy[Existing unbound answer] --> Ordinary[Existing transport.streamSend]
+```
+
+Conversation reads the optional answer callback through the parent's `getStreamSendBound()` accessor. The accessor returns it only while the active execution generation advertises fenced send. It checks the active generation again when a previously acquired callback is called. The callback dispatches the distinct execution method with the conversation's exact launch binding. If a rollback leaves the selected engine without that method, the parent reports `STREAM_LAUNCH_FENCE_UNAVAILABLE` before sending. Other execution outcomes retain their existing meaning. History identity and legacy unbound sends use their own contracts.
+
 ## 遠隔席のLAN入口と端末の組立て（C4）
 
 LANの端末で動く席は、公開入口の`/api/seat-mcp`へ席ごとの合言葉で直接つなぐ。内部入口:4181はloopbackのまま。合言葉の発行・確認・失効、端末coreの親への組立て、Owner HTTPとMCP道具の窓口は[remote-seat-ingress](remote-seat-ingress.md)が正本。
@@ -1011,3 +1039,21 @@ Application services reuse `directMessages.receipts.store` for direct timeline/t
 ## Durable updater jobs and restart-limit visibility
 
 Canonical common function/data-flow and API contract: [update-jobs.md](update-jobs.md). Runtime owns disk jobs/client/probe/detector; Signal owns the closed problem projection and existing diagnostics writer; common assembly forwards their stored values.
+
+### Private lab auth operator
+
+```mermaid
+flowchart LR
+  Launcher[Trusted lab launcher] -->|Immutable lab marker and read-only enrollment| Runtime[Application runtime]
+  Runtime -->|Enrollment reader| Auth[Auth-mediation public ports]
+  Runtime -->|Explicit binding or enrolled operator binder| Services[Application services]
+  Services -->|Member registry check| Members[Lab members]
+  Services -->|Approved operator to existing admin facade| Child[Matching auth-mediation child]
+```
+
+When the private lab marker is present, application runtime joins the auth-mediation
+[lab enrollment and operator ports](../auth-mediation/README.md#isolated-lab-first-admin)
+to application services. An explicit bootstrap binding takes precedence. With no
+binding or enrollment, the operator socket stays closed. A populated enrollment
+requires the corresponding auth-mediation child. The private operator channel,
+body HTTP relay, and seat ingress have separate sockets and principals.

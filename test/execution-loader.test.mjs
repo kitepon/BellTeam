@@ -42,6 +42,17 @@ test('signed factory imports only the authenticated fixed root after catalog and
   assert.equal(f.imports[1], `file:///run/bellteam-maintenance/execution/releases/${sha}/payload/src/execution-dispatcher.mjs`)
   assert.equal(result.createExecutionDispatcher, signedFactory)
 })
+
+test('launch-bound send and history identity capabilities come from the selected execution namespace', async () => {
+  const f = fixture({ importFactory: async url => url.startsWith('file:///app/')
+    ? { ...namespace(builtinFactory), EXECUTION_SEAT_STREAM_FENCED_SEND: true }
+    : { ...namespace(signedFactory), EXECUTION_SEAT_STREAM_HARNESS_IDENTITY: true } })
+  const builtin = await f.load(), installed = await f.load(sha)
+  assert.equal(builtin.supportsSeatStreamFencedSend, true)
+  assert.equal(builtin.supportsSeatStreamHarnessIdentity, false)
+  assert.equal(installed.supportsSeatStreamFencedSend, false)
+  assert.equal(installed.supportsSeatStreamHarnessIdentity, true)
+})
 test('arbitrary paths, foreign roots and incompatible content never reach the selected factory import', async () => {
   for (const versionId of ['builtin', '../x', 'https://example.com/engine.mjs', 'A'.repeat(64)]) {
     const f = fixture(); await assert.rejects(f.load(versionId), /VERSION_INVALID/)

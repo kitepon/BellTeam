@@ -120,6 +120,7 @@ final class AppStore: ObservableObject {
     @Published var rooms: [Room] = []
     @Published var owner: Owner?
     @Published var eventRevision = 0
+    @Published private(set) var eventConnectionRevision = 0
     let conversationChanges = PassthroughSubject<ChatTarget, Never>()
     let scheduleChanges = PassthroughSubject<Set<ChatTarget>, Never>()
     @Published private(set) var aiControl: AIControl?
@@ -867,6 +868,7 @@ final class AppStore: ObservableObject {
                         case "ready":
                             if self.usesServerSessions { await self.serverSessions.refresh() }
                             self.eventRevision += 1
+                            self.eventConnectionRevision += 1
                             self.requestRefreshFromEvent()
                             self.requestSideRefresh([.updates, .seatApprovals])
                         case "login.requested", "session.created", "session.ended": await self.serverSessions.refresh()

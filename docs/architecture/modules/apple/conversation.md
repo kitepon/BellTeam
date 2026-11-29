@@ -20,6 +20,29 @@
 
 入力部品は`Views/ConversationInput.swift`（`ConversationInput:5`、privateな`MessageInput:69`とそのcoordinator、internalの`MessageTextView:135`）に置く。添付値`PendingImage`は`Core/ConversationDraft.swift:51`にあり、二つのinitializerは同`:56,63`。画像は`Views/ConversationImages.swift`の`ConversationGallery:5`、`MessageImages:11`、`MessageImageGallery:59`、privateな`AuthenticatedImage:146`・`conversationImageOrigin:186`・`ConversationImageCache:198`に置く。`ConversationContent`、reader、カード状態、sheet、履歴page、`MessageRow`、`PeerMessageSheet`と送信失敗の観測型は`ConversationView.swift`に残す。
 
+## Machine-seat status in conversation details
+
+The iPhone detail sheet and the Mac profile column share the “AI and controls” section. The section shows the observed seat state and availability in one row, followed by a disclosure for operation support. Both views use the same labels and render the same response. No other conversation entry point is added.
+
+```mermaid
+flowchart LR
+  Phone["iPhone conversation details"] --> Profile["Shared AI and controls section"]
+  Mac["Mac conversation profile"] --> Profile
+  Execution["Execution capability observation"] --> Integration["Owner GET /api/bots/:id/seat-capabilities"]
+  Integration --> DTO["Apple seat-capability DTO"]
+  DTO --> Profile
+  Profile --> Seat["Observed seat state and availability"]
+  Profile --> Operations["Per-operation support, disclosure"]
+```
+
+| Input | Display and ownership |
+| --- | --- |
+| [`bellteam.seat-capabilities.v1`](../execution/seat-capabilities.md) `seat` | The seat row shows the reported current state and temporary availability. Capability entries never determine seat liveness. |
+| DTO `capabilities` | Operations show supported, unsupported, or unavailable. Unrecognized statuses are unavailable. The response does not carry per-operation readiness and the section exposes no new command from it. |
+| Older body (404) or older execution generation (503 `SEAT_CAPABILITIES_UNAVAILABLE`) | The existing profile, terminal and restart controls remain available. The capability section is hidden. |
+| Failure reading the capability response | Authentication uses the existing sign-in recovery. Other failures show the reason and offer immediate retry while the section retries with a bounded backoff. |
+| Target or connection changes | Capability data belongs to the requested member and connection and is cleared when either changes. Reopening the details, foregrounding, reconnecting, or a change in the member’s work or online status triggers a fresh read. The reader uses the SSE connection revision (`ready`). Broad message and unknown events leave the active read and its backoff running. |
+
 ## 初回・更新・過去の取得
 
 ```mermaid

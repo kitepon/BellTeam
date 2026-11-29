@@ -55,8 +55,9 @@ export class MachineStreamReaders {
         const harness = read.harness !== undefined
           ? (isMachineHarness(read.harness) && (read.vendor === undefined || read.harness === `${read.vendor}-machine`) ? read.harness : null)
           : (reader.binding?.launchId === read.launch_id ? reader.binding?.harness ?? null : null)
-        const identity = this.port.harnessIdentity === true ? { harness } : {}
-        const state = JSON.stringify([read.launch_id, read.state ?? null, identity.harness])
+        const currentLaunchId = typeof read.current_launch_id === 'string' && read.current_launch_id ? read.current_launch_id : null
+        const identity = this.port.harnessIdentity === true ? { harness, current_launch_id: currentLaunchId } : {}
+        const state = JSON.stringify([read.launch_id, read.state ?? null, identity])
         if (read.lines.length || state !== sentState) {
           const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor,
             cursor_after: read.cursor, lines: read.lines, state: read.state, ...identity })
@@ -65,7 +66,7 @@ export class MachineStreamReaders {
           sentState = state
         }
         // A previous launch stays readable after a wake or restart (its launch_id differs from current_launch_id): once it is drained, read the current launch from its start.
-        const old = read.current_launch_id && read.current_launch_id !== read.launch_id
+        const old = currentLaunchId && currentLaunchId !== read.launch_id
         cursor = old && read.at_end ? null : read.cursor
         if (!old) {
           const now = Date.now()

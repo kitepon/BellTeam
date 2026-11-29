@@ -15,6 +15,29 @@ Owner of this page: Molly (parent side: process, assembly, effects, sockets' mou
 | Seat registration | harness-entries E2 | Rai's `auth_exec` is a **body MCP tool** (the seat's existing BellTeam MCP entry already lists the shared tool list), so no new seat entry is needed unless Rai publishes a separate MCP entry; then it is an E2 item with a module E1 file at `/srv/bellteam/state/auth-mediation/harness-entries.json` (the boot pass runs before any module child, so a file, as for approval-box-extension) |
 | Runner port O2 | `src/seat-process.mjs` + `src/run-seat-command.mjs` | below |
 
+## Isolated Cursor lab Bridge caller
+
+```mermaid
+flowchart LR
+  Seat[Unprivileged lab seat] -->|Denied by private runtime directory| Private[Body runtime directory]
+  Body[Lab body UID] --> Caller[Private bellteam-body caller socket]
+  Caller --> Relay[Relay with body UID]
+  Relay --> Endpoint[Private parent relay socket]
+  Endpoint --> Child[Lab auth-mediation child]
+  Child -->|Approved fixed HTTP item| Bridge[Bridge service on the lab Compose network]
+```
+
+The lab build selects the body-owned relay with an image marker. That build omits the seat's passwordless sudo rule. The existing body-to-seat privileged entry remains available to the body. The lab runtime directory is owned by the body and has mode 0700. Both the caller and the parent endpoint live beneath it. The relay uses the body UID, the parent endpoint is mode 0600, and relay-created stream sockets remain behind the same private directory. A seat gets no path to either end of the relay. The lab starts one relay in this mode. If the directory or endpoint cannot be opened at startup, the same controller retries with the shared lifecycle backoff. On shutdown it closes only the listener it opened. On the standard build the existing seat-UID relay and paths apply.
+
+| Step | Contract |
+| --- | --- |
+| Lab image to parent | Immutable lab marker selects the relay directory under `/run/bellteam-server`; the runtime validates its ownership and permissions before listening. |
+| Body to lab relay | The existing HTTP stream protocol and logical item `call-bridge-mcp-bellteam` use the private caller socket. The module derives the caller unit from that socket. |
+| Relay to auth child | The existing private stream returns the authorized origin response. Missing item or grant returns the existing authorization failure. |
+| Child to lab Bridge | The authorized item is pinned to the lab Compose service `http://call-bridge:18910/mcp`. Rabbit loopback publishes the same service for lab administration. The item and grant come from the lab admin and intake contract. |
+
+A trusted lab launcher may supply `authMediationLabAdmin: { botId, bind }` to the parent. In the private lab build the parent checks that the exact Bot is registered before accepting a transport. The supplied transport authenticates the operator's Unix peer and seals any grant-entry program provenance. Its handler accepts a verb and arguments and always sends the configured Bot identity to the existing child admin port. The operator socket is separate from the Bridge and relay sockets. The child starter must independently configure the same approved first admin. With no trusted transport or enrollment, the lab Bridge has no live grant.
+
 ## O2: the seat runner takes a secret environment without argv or files
 
 Today `createSeatProcessRunner` refuses `options.env` (`SEAT_DYNAMIC_ENV_UNWIRED`); the command's environment is built inside the seat by `run-seat-command.mjs` (`baseBotEnvironment` / env.sh), and `/usr/bin/env NAME=value` would put the value in argv (ps, /proc cmdline). `seat-exec.c` clears its own environment, `closefrom(3)` and leaves fds 0-2 alone, so stdin reaches the seat command untouched. New contract:

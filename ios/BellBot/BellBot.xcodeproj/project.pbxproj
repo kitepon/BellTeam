@@ -147,6 +147,7 @@
 		A0A459458B879425F7033290 /* AvatarImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3AB6A1FD4893701341E2055 /* AvatarImageTests.swift */; };
 		A13B98D604ACC4745C9C02AD /* SecretRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A705FBAB6CC825EC30D4D015 /* SecretRequestView.swift */; };
 		A1D52684ED7706BBBF0599FD /* LatticeChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C73BE39705A7CEA2EA39465 /* LatticeChartView.swift */; };
+		A3EBBF8CD2AEFAF4B68D9430 /* SeatCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EDA70709C779B0E57B0F2D /* SeatCapabilities.swift */; };
 		A41265D127DA205D62D0F239 /* ShareClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7B65BE00BB8FB2518E5666 /* ShareClientTests.swift */; };
 		A45B8D3EAE0E36A000548D59 /* ConversationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3899063BEB68B3C806D39EC8 /* ConversationDetailView.swift */; };
 		A5300355DA897C634FFB0DE8 /* AuthenticationInstructions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18B998FC06A5BE8997CC48B /* AuthenticationInstructions.swift */; };
@@ -170,6 +171,7 @@
 		BD188B8DE15063A2C2D55A20 /* ServerLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE002F5E1ABB4E7844215158 /* ServerLoginView.swift */; };
 		BFE1F6E88171899973826082 /* SeatApprovals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56707FD3194296636352CA03 /* SeatApprovals.swift */; };
 		C23530D8DE7BBE5CC1EB7275 /* AuthSetupOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66A26CF8840BC42D2E270C99 /* AuthSetupOrderingTests.swift */; };
+		C27DE2E3C7E6722B3A76410F /* SeatCapabilitiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824DA4A358A9F1FE76F3D7C9 /* SeatCapabilitiesTests.swift */; };
 		C32A8CE873AB6D12E4DBA8DE /* ServerSessionsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96EE84C095F2EAC3E6817E97 /* ServerSessionsViews.swift */; };
 		C33433720EA2B721543318E3 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F743BF106AD6FA6C36E1FB /* ShareView.swift */; };
 		C44EFE3CB2B841A23DC06E6D /* BotTerminalTextViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1059C273C08DFFD40999AB9A /* BotTerminalTextViewTests.swift */; };
@@ -214,6 +216,7 @@
 		F14A03F182409BC47F82A13A /* NetworkLifecycleProbeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2B380C11C4A08661841A96 /* NetworkLifecycleProbeUITests.swift */; };
 		F26ECC124135C0421E970DA4 /* SettingsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A113AE7E3F745B4DD64764EB /* SettingsNavigation.swift */; };
 		F30ED3800A3A5C3EA05D379F /* WorkGraphTapUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBC8C5C4354549F8CDE70F2 /* WorkGraphTapUITests.swift */; };
+		F40B349B3CD35547C901ED91 /* SeatCapabilitiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6BA6A9A0A1D76A0C96EFFF /* SeatCapabilitiesView.swift */; };
 		F4168A23679901FBCD893B9E /* LatticeChartUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6D57EF59E97FCE6C1EA9805 /* LatticeChartUITests.swift */; };
 		F4DE428FC58C42684BD79050 /* UserRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = C575D107F7787F699274D3E1 /* UserRules.swift */; };
 		F4E28EAECE529EA885542A2D /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AF152E2DF0BD72789A33E8 /* OnboardingTests.swift */; };
@@ -321,6 +324,7 @@
 		29A5A1F43425BC7EE92C7740 /* SubscriptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionView.swift; sourceTree = "<group>"; };
 		2A9EFE8F6BBB4199572FA56B /* ForwardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardTests.swift; sourceTree = "<group>"; };
 		2B2A8FB3518CD560089CC23F /* HarnessAuthenticationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAuthenticationView.swift; sourceTree = "<group>"; };
+		2D6BA6A9A0A1D76A0C96EFFF /* SeatCapabilitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatCapabilitiesView.swift; sourceTree = "<group>"; };
 		2DA4E9B64A2516F75A7E8655 /* ConversationDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationDraft.swift; sourceTree = "<group>"; };
 		2F48C4A7EAAA1CFDBE5B1F39 /* ConversationDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationDraftTests.swift; sourceTree = "<group>"; };
 		2F728A7015A79BCBDB3264B6 /* MemoryKnowledgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryKnowledgeTests.swift; sourceTree = "<group>"; };
@@ -371,6 +375,7 @@
 		66A26CF8840BC42D2E270C99 /* AuthSetupOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSetupOrderingTests.swift; sourceTree = "<group>"; };
 		6781B9CADD0605237013A956 /* TerminalsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalsView.swift; sourceTree = "<group>"; };
 		67DDD3A5EEA55B3EB2537B92 /* SettingsHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHome.swift; sourceTree = "<group>"; };
+		67EDA70709C779B0E57B0F2D /* SeatCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatCapabilities.swift; sourceTree = "<group>"; };
 		6A2F000635CD2024008345A3 /* ServerInstallationGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerInstallationGuide.swift; sourceTree = "<group>"; };
 		6BF2159F5902850520F32BCE /* SecretTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretTransportTests.swift; sourceTree = "<group>"; };
 		6CCAEDB62892A74233BDFCB0 /* BellAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellAPI.swift; sourceTree = "<group>"; };
@@ -391,6 +396,7 @@
 		7EF588B2C4A45B1C56AF12E3 /* ConversationFreezeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationFreezeUITests.swift; sourceTree = "<group>"; };
 		80B1EA5240E89312F64F9402 /* SelectableText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectableText.swift; sourceTree = "<group>"; };
 		81451EFF842934E5694C6329 /* HarnessAccountsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAccountsTests.swift; sourceTree = "<group>"; };
+		824DA4A358A9F1FE76F3D7C9 /* SeatCapabilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatCapabilitiesTests.swift; sourceTree = "<group>"; };
 		82FA18958963479A339A70F4 /* RoomDeletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomDeletionTests.swift; sourceTree = "<group>"; };
 		847040873E4AA72CFA437663 /* StoreKitTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKitTest.framework; path = System/Library/Frameworks/StoreKitTest.framework; sourceTree = SDKROOT; };
 		85C81E947834BDF63F27C14D /* BellDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellDiagnosticsTests.swift; sourceTree = "<group>"; };
@@ -597,6 +603,7 @@
 				F6E74214060867B1A516455F /* RunningExclusionsTests.swift */,
 				A16B891C02B4DF8B097EF304 /* ScreenKeyBarTests.swift */,
 				E08851CA0AF6311BF484DCB8 /* SeatApprovalsTests.swift */,
+				824DA4A358A9F1FE76F3D7C9 /* SeatCapabilitiesTests.swift */,
 				6BF2159F5902850520F32BCE /* SecretTransportTests.swift */,
 				C03043D84E81301281D2DAF1 /* SelectableTextLayoutTests.swift */,
 				A3281E543C1A6DA34F67CC1A /* ServerLoginTests.swift */,
@@ -667,6 +674,7 @@
 				E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */,
 				98C9F91EAD929BE2C4EBB70F /* RunningExclusions.swift */,
 				56707FD3194296636352CA03 /* SeatApprovals.swift */,
+				67EDA70709C779B0E57B0F2D /* SeatCapabilities.swift */,
 				54F3C994CE6911399B2DDC8E /* ServerLogin.swift */,
 				E054635E82AFF40C54FA96A0 /* SettingsStatus.swift */,
 				6105A5B0589F52BE5CD1EC05 /* SSHHostKey.swift */,
@@ -765,6 +773,7 @@
 				44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */,
 				AA28AC7BFD35A51CF55B3E60 /* SchedulesView.swift */,
 				FA367D54D9014A613EE32150 /* SeatApprovalCard.swift */,
+				2D6BA6A9A0A1D76A0C96EFFF /* SeatCapabilitiesView.swift */,
 				A705FBAB6CC825EC30D4D015 /* SecretRequestView.swift */,
 				80B1EA5240E89312F64F9402 /* SelectableText.swift */,
 				6A2F000635CD2024008345A3 /* ServerInstallationGuide.swift */,
@@ -1280,6 +1289,8 @@
 				29BBEC95063DB1095C1879E5 /* SchedulesView.swift in Sources */,
 				22F9CF0DEE06825F201F1EAF /* SeatApprovalCard.swift in Sources */,
 				BFE1F6E88171899973826082 /* SeatApprovals.swift in Sources */,
+				A3EBBF8CD2AEFAF4B68D9430 /* SeatCapabilities.swift in Sources */,
+				F40B349B3CD35547C901ED91 /* SeatCapabilitiesView.swift in Sources */,
 				A13B98D604ACC4745C9C02AD /* SecretRequestView.swift in Sources */,
 				21C4821CBBDC41B35155B78F /* SelectableText.swift in Sources */,
 				1E6DD3E2ACCFBF357038583A /* ServerInstallationGuide.swift in Sources */,
@@ -1363,6 +1374,7 @@
 				B37D9581E8D6AD0ABBFBA814 /* SSHHostKeyVector.swift in Sources */,
 				D95AC4FE64F4F64A16F11000 /* ScreenKeyBarTests.swift in Sources */,
 				6E804F7E04F5C90254FDD1BE /* SeatApprovalsTests.swift in Sources */,
+				C27DE2E3C7E6722B3A76410F /* SeatCapabilitiesTests.swift in Sources */,
 				C7EDF928F89B111580BAEB5B /* SecretTransportTests.swift in Sources */,
 				025B957E795ADEEBC3666BC7 /* SelectableTextLayoutTests.swift in Sources */,
 				03E1BF0F00EBA70FAF1BE74B /* ServerLoginTests.swift in Sources */,

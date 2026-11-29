@@ -54,6 +54,7 @@ flowchart TD
   Event --> Simple["settings / setup / ai-control / updates<br/>requestSideRefreshへ積むだけ（受信は待たない）"]
   Event --> All["ready / bots / 非対象messages / その他<br/>共通一覧再取得"]
   All --> Revision["ready / 非対象messages / その他は<br/>eventRevisionも増加"]
+  Event -->|"ready"| Connection["eventConnectionRevision<br/>Refresh the active seat capability reader"]
   Event --> Target["messagesの対象topicとID<br/>applyTargetedEvent"]
   Target --> View["conversationChanges / scheduleChanges<br/>対象画面が自分の状態をGET"]
   Target --> Resources["bots / rooms / owner / queue<br/>資源をまとめて再取得"]
@@ -63,7 +64,7 @@ flowchart TD
 
 | 入力 | 適用先とHTTP再取得 |
 | --- | --- |
-| `ready` | eventRevision増加、共通一覧の全取得。SSE開始までの変化を再取得する |
+| `ready` | Advance both `eventRevision` and `eventConnectionRevision`. Refresh common lists and the open seat capability section after the connection becomes ready. Broad message and unknown events advance only `eventRevision`. |
 | イベント名/type `settings`・`setup`・`ai-control` | `requestSideRefresh`へ積み、受信ループは取得を待たない。別の1本の作業が`refreshSettings`・`refreshSetup`・`refreshAIControl`を順に行い、実行中に届いた分は終了後の1回にまとめる。settings/setupの失敗は診断へ報告し、認証失敗はrequireLogin。この分岐でeventRevisionは増やさない |
 | イベント名/type `updates` | `requestSideRefresh([.updates])`で`UpdateStore.refresh`（`GET /api/updates`と保存requestIdの照会）を積むだけ。`all:true`でも共通一覧とeventRevisionは動かさない。通知が毎秒何件届いても、取得は実行中の1本と次の1回だけ。会話の`messages`は受信ループで先に処理される。`ready`でも同じ取り直しを積む。詳細は[Update画面](update.md) |
 | イベント名/type `bots` | 共通一覧全取得。この分岐でeventRevisionは増やさない |
