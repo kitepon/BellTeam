@@ -778,8 +778,8 @@ test('Cursor #110 fixture takes the normal terminal binding path and keeps other
   } }
   const transport = new AitermTransport({ client, remoteSeats: remote.seats, captureRuntime: async () => ({ generation: null }) })
   t.after(() => transport.close())
-  const member = { id: 'bot-641bbcc8', harness: 'cursor', project: root, terminalId: 'macbook',
-    projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
+  const member = { id: 'bot-b3a126ba', harness: 'cursor', project: root, terminalId: 'macbook',
+    projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba' }
   assert.equal(await transport.wake(member), member.id)
   assert.equal(issued[0].args.harness, 'cursor-machine')
   assert.equal(issued[0].args.cwd, member.projectRoot)
@@ -789,7 +789,11 @@ test('Cursor #110 fixture takes the normal terminal binding path and keeps other
     { botId: member.id, sessionName: member.id, terminalId: member.terminalId })
   assert.equal(remote.log.some(row => row.op === 'reveal'), false)
 
-  const other = { ...member, id: 'bot-aaaa1111' }
-  assert.equal(await transport.wake(other), other.id)
+  const previousFixture = { ...member, id: 'bot-641bbcc8' }
+  assert.equal(await transport.wake(previousFixture), previousFixture.id)
   assert.equal(issued[1].args.harness, 'cursor-cli')
+
+  const wrongFolder = { ...member, projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
+  assert.equal(await transport.wake(wrongFolder), member.id)
+  assert.equal(issued[2].args.harness, 'cursor-cli')
 })

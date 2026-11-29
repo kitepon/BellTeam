@@ -384,7 +384,7 @@ Test: `test/remote-seats.test.mjs`; `_meta` reading: `test/auth-launch-diagnosti
 
 ## Cursor #110 registered-seat fixture
 
-This isolated candidate selects `cursor-machine` only for Cursor member `bot-641bbcc8`, session `bot-641bbcc8`, terminal `macbook`, and project `/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb`. The test runtime uses the normal member launch, with the existing terminal target, seat launcher and BellTeam-issued bindings.
+This isolated candidate selects `cursor-machine` only for Cursor member `bot-b3a126ba`, session `bot-b3a126ba`, terminal `macbook`, and project `/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba`. The test runtime uses the normal member launch, with the existing terminal target, seat launcher and BellTeam-issued bindings.
 
 ```mermaid
 flowchart LR
