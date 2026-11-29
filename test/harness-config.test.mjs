@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test, { before, after } from 'node:test'
@@ -12,6 +12,29 @@ before(() => { delete process.env.AITERM_STATE_BASE })
 after(() => {
   if (inheritedStateBase === undefined) delete process.env.AITERM_STATE_BASE
   else process.env.AITERM_STATE_BASE = inheritedStateBase
+})
+
+test('normal configure preserves malformed Antigravity JSON, redacts the report and continues', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'bellteam-antigravity-config-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  await mkdir(join(home, '.gemini/config'), { recursive: true })
+  const path = join(home, '.gemini/config/mcp_config.json')
+  const malformed = 'synthetic-private-content'
+  await writeFile(path, malformed)
+  const reports = [], continued = []
+  await configureHarnesses(new Map(), home, {
+    aiterm: async () => null, relay: async () => null,
+    run: async () => {}, cursorInstructions: async () => {},
+    productEntries: async () => { continued.push('products') },
+    aitermHooks: async () => { continued.push('hooks') },
+    report: message => reports.push(message),
+  })
+  assert.equal(await readFile(path, 'utf8'), malformed)
+  assert.ok(JSON.parse(await readFile(join(home, '.claude.json'), 'utf8')).mcpServers.bellteam)
+  assert.deepEqual(continued, ['products', 'hooks'])
+  assert.equal(reports.length, 1)
+  assert.match(reports[0], /BellTeam Antigravity/u)
+  assert.doesNotMatch(reports[0], /synthetic-private-content/u)
 })
 
 test('四つのCLIと親hookへ同一native登録を渡し旧lazy wakeを起こさない', async () => {

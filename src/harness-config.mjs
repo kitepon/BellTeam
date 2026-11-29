@@ -19,7 +19,7 @@ const execFileAsync = promisify(execFile)
 
 export async function configureHarnesses(bots, home = runtimeHome(), { run = execFileAsync, aitermHooks = configureAitermHooks, entryVars = aitermEntryVars, aiterm = aitermRegistration, relay = aitermRelay, cursorInstructions = configureCursorInstructions, productEntries = configureHarnessEntries, callBridge, report = message => process.stderr.write(`${message}\n`) } = {}) {
   const registration = await aiterm().catch(() => null)
-  await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay })
+  await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, report })
   // bd14 step 3 (Throughline >= 0.21.0): install places only Throughline's own files (commands, codex skill); its hooks come from its E1 below.
   await run('throughline', ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
   // Cursor CLIは ~/.cursor/AGENTS.md を読まないので、起動時指示はsessionStartのhookで渡す。
@@ -73,7 +73,7 @@ const AITERM_RUNTIME_ENV_VARS = ['AITERM_SESSION_ID', 'AITERM_AGENT_SESSION_ID',
 const AITERM_TEMP_ENV_VARS = ['TMPDIR', 'XDG_RUNTIME_DIR', 'TEMP', 'TMP']
 const UNUSABLE_CODEX_MCPS = ['[mcp_servers.xcodebuildmcp]', '[mcp_servers.openai-api-key-local-confirmation]']
 
-export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridge, aiterm = aitermRegistration, relay = aitermRelay, platform = process.platform, internalPort = Number(process.env.BELLTEAM_INTERNAL_PORT ?? 4181), environment = process.env } = {}) {
+export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridge, aiterm = aitermRegistration, relay = aitermRelay, platform = process.platform, internalPort = Number(process.env.BELLTEAM_INTERNAL_PORT ?? 4181), environment = process.env, report = message => process.stderr.write(`${message}\n`) } = {}) {
   await Promise.all([
     mkdir(join(home, '.claude'), { recursive: true }),
     mkdir(join(home, '.codex'), { recursive: true }),
@@ -135,6 +135,8 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     mergeMcpConfig(join(home, '.claude.json'), claudeMcp, [...bots.values()].map(bot => bot.project)),
     acceptBypassPrompt(join(home, '.claude/settings.json')),
     mergeMcpConfig(join(home, '.cursor/mcp.json'), cursorMcp),
+    writeAntigravityMcp(join(home, '.gemini/config/mcp_config.json'), aitermFor('antigravity'))
+      .catch(error => report(`BellTeam Antigravity: MCP登録を適用できませんでした（${safeMessage(error)}）`)),
   ])
 }
 
@@ -259,4 +261,15 @@ async function mergeMcpConfig(path, servers, trustedProjects = []) {
     mcpServers: { ...Object.fromEntries(Object.entries(current.mcpServers ?? {}).filter(([id]) => !MANAGED_MCP_IDS.includes(id))), ...servers },
     ...(trustedProjects.length ? { projects } : {}),
   })
+}
+
+async function writeAntigravityMcp(path, aiterm) {
+  let current = {}
+  try {
+    current = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/u, ''))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, { ...current, mcpServers: { ...current.mcpServers, aiterm } })
 }

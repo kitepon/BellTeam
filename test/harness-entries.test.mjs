@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, realpath, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import { configureHarnessEntries } from '../src/harness-entries.mjs'
@@ -53,6 +53,27 @@ async function fixture({ products = { xarticle: e1('xarticle', xarticle), typesa
   return { dir, home, calls, requests, reports, apply, claude, files: () => Promise.all(['.claude.json', '.cursor/mcp.json'].map(name => readFile(join(home, name), 'utf8'))) }
 }
 const writes = calls => calls.filter(call => !(call[0] === 'grok' && call[2] === 'list'))
+
+test('Antigravity and legacy Gemini product targets share the documented global MCP file', async t => {
+  const f = await fixture({ products: {
+    lattice: e1('lattice', { gemini: { command: '/bin/lattice-mcp' } }),
+    product: e1('product', {
+      gemini: { serverUrl: 'https://legacy.invalid/mcp' },
+      antigravity: { command: '/bin/product' },
+    }),
+  } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const path = join(f.home, '.gemini/config/mcp_config.json')
+  await mkdir(dirname(path), { recursive: true })
+  const aiterm = { command: '/bin/aiterm' }
+  await writeFile(path, JSON.stringify({ mcpServers: { aiterm } }))
+  await f.apply()
+  assert.deepEqual(JSON.parse(await readFile(path, 'utf8')).mcpServers, {
+    aiterm, lattice: { command: '/bin/lattice-mcp' }, product: { command: '/bin/product' },
+  })
+  assert.deepEqual(f.reports, [])
+  assert.deepEqual(f.calls, [])
+})
 
 test('entries identical to the seat files run no write command and change no file', async () => {
   const f = await fixture()
