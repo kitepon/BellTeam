@@ -14,6 +14,7 @@ public sealed class ApprovalSourceJoinTests
     {
         public readonly TaskCompletionSource SignedIn = new(), ParentAdds = new();
         public readonly List<string> Calls = [];
+        public readonly TaskCompletionSource<string> BoundCode = new();
         public bool HasKey { get; private set; }
         public string? Header(string method, Uri url, byte[] body) => HasKey ? "k" : null;
         public void UseServerTime(long nowMs) { }
@@ -29,6 +30,7 @@ public sealed class ApprovalSourceJoinTests
         {
             public string Qr => "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:test";
             public DateTimeOffset ExpiresAt { get; } = DateTimeOffset.UtcNow.AddMinutes(5);
+            public Task<string> BoundCodeAsync(CancellationToken ct) => form.BoundCode.Task.WaitAsync(ct);
             public Task AcceptAsync(CancellationToken ct) => form.ParentAdds.Task.WaitAsync(ct);
             public void Dispose() { }
         }
@@ -94,6 +96,30 @@ public sealed class ApprovalSourceJoinTests
             var type = uri.AbsolutePath == "/v1/events" ? "text/event-stream" : "application/json";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, type) });
         }
+    }
+
+    [Fact]
+    public async Task ACancelledBoundCodeLeavesTheSameQrWaiting()
+    {
+        var (source, form, client) = Make();
+        await using var _ = client;
+        source.RequestJoin("google");
+        form.SignedIn.SetResult();
+        await WaitAsync(() => source.Join!.Phase == JoinPhase.Waiting);
+        var waiting = source.Join!;
+        Assert.Null(waiting.JoinCode);
+
+        using var codeRequest = new CancellationTokenSource();
+        var pending = source.BoundCode(codeRequest.Token);
+        Assert.False(pending.IsCompleted);
+        codeRequest.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.Equal(waiting, source.Join);
+
+        form.BoundCode.SetResult("fixture-bound-code");
+        Assert.Equal("fixture-bound-code", await source.BoundCode(default));
+        Assert.Equal(waiting, source.Join);
+        source.CancelJoin();
     }
 
     [Fact]

@@ -54,6 +54,11 @@ internal sealed class AndroidChildJoinForm : IChildJoinForm
         public Request(LocalRequest request, Keyholes keys, Kitepon.LoginBilling.LocalForm local) { this.request = request; this.keys = keys; JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); }
         public string Qr => request.Qr;
         public string? Code => request.Code;
+        public async Task<string> BoundCodeAsync(CancellationToken ct)
+        {
+            try { return await request.BoundCodeAsync(MainActivity.Current).WaitAsync(ct); }
+            catch (LoginBillingException error) { throw new ChildJoinException(error.Code, error); }
+        }
         public DateTimeOffset ExpiresAt => request.ExpiresAt;
         public async Task AcceptAsync(CancellationToken ct)
         {

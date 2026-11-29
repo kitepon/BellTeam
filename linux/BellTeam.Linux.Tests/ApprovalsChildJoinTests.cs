@@ -13,17 +13,18 @@ public sealed class ApprovalsChildJoinTests
         public IReadOnlyList<ViewDecision> Decisions => [];
         public ClientState State { get; set; } = new(ClientStatus.Live);
         public event Action? Changed;
+        public Func<CancellationToken, Task<string>>? BoundCode { get; init; }
         public Task<AnswerResult> AnswerAsync(string decisionId, string? optionId, string? text, long version) => Task.FromResult<AnswerResult>(new AnswerResult.Accepted(null));
         public Task<AnswerResult> HoldAsync(string decisionId, bool held) => Task.FromResult<AnswerResult>(new AnswerResult.Accepted(null));
         public void Refresh() => Changed?.Invoke();
         public Task<byte[]?> AttachmentAsync(string decisionId, string attachmentId) => Task.FromResult<byte[]?>(null);
     }
 
-    private static async Task<(ApprovalsWindow Window, JoinFixtureSource Source, Device Device)> OpenAsync(ChildJoinState join, ClientState? state = null)
+    private static async Task<(ApprovalsWindow Window, JoinFixtureSource Source, Device Device)> OpenAsync(ChildJoinState join, ClientState? state = null, Func<CancellationToken, Task<string>>? boundCode = null)
     {
         var workspace = new LinuxWorkspace(origin => new BellApi(origin, new ApprovalsFixture("connected")));
         await workspace.ConnectAsync("http://localhost", listen: false);
-        var device = new Device(); if (state is { } s) device.State = s;
+        var device = new Device { BoundCode = boundCode }; if (state is { } s) device.State = s;
         var source = new JoinFixtureSource(device, join);
         var window = new ApprovalsWindow(new ApprovalsHub(workspace, source), workspace, (_, _) => { }, _ => { });
         window.Show(); for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
@@ -68,6 +69,62 @@ public sealed class ApprovalsChildJoinTests
         }
         finally { window.Close(); }
     });
+    [Fact]
+    public Task WaitingCanShowTheBoundCodeWithoutReplacingTheQr() => Ui.Run(async () =>
+    {
+        const string firstCode = "fixture-bound-code";
+        const string staleCode = "fixture-stale-code";
+        var first = new TaskCompletionSource<string>();
+        var second = new TaskCompletionSource<string>();
+        var tokens = new List<CancellationToken>();
+        var waiting = new ChildJoinState(JoinPhase.Waiting,
+            "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:fixture", DateTimeOffset.UtcNow.AddMinutes(5));
+        var (window, source, device) = await OpenAsync(waiting, boundCode: token =>
+        {
+            tokens.Add(token);
+            return tokens.Count == 1 ? first.Task : second.Task;
+        });
+        try
+        {
+            Assert.True(Has(window, ChildJoinText.WaitingTitle));
+            Assert.Empty(tokens);
+            Click(Find(window, ChildJoinText.CodeLabel)!);
+
+            source.Current = waiting with { };
+            device.Refresh();
+            Assert.True(Has(window, ChildJoinText.WaitingTitle));
+            Assert.False(Assert.Single(tokens).IsCancellationRequested);
+            Assert.False(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+
+            first.SetResult(firstCode);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.True(Has(window, firstCode));
+            Assert.NotNull(Find(window, LocalFormText.CodeCopy));
+
+            device.Refresh();
+            Assert.True(Has(window, firstCode));
+            Assert.NotNull(Find(window, LocalFormText.CodeCopy));
+
+            source.Current = waiting with { QrLink = waiting.QrLink + "-new" };
+            device.Refresh();
+            Assert.False(Has(window, firstCode));
+            Assert.Null(Find(window, LocalFormText.CodeCopy));
+            Click(Find(window, ChildJoinText.CodeLabel)!);
+            Assert.Equal(2, tokens.Count);
+
+            source.Current = waiting with { QrLink = waiting.QrLink + "-replacement" };
+            device.Refresh();
+            Assert.True(Has(window, ChildJoinText.WaitingTitle));
+            Assert.True(tokens[1].IsCancellationRequested);
+            second.SetResult(staleCode);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.False(Has(window, staleCode));
+            Assert.Null(Find(window, LocalFormText.CodeCopy));
+            Assert.True(Find(window, ChildJoinText.CodeLabel)!.IsEnabled);
+        }
+        finally { window.Close(); }
+    });
+
     // On a phone the parent is usually this same phone: the first action opens the code in 決裁箱, the hint covers both cases and the PC's QR sentence is gone (Tronie 11/27); a PC has no open button.
     [Fact]
     public Task OnAPhoneTheCodeOpensInTheParentFirst() => Ui.Run(async () =>
