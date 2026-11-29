@@ -177,6 +177,28 @@ export function refuseRemoteSeatLaunch({ native, bots, botsRoot, versionId = nul
   return wrapped
 }
 
+export function createBoundStreamSender({ getExecution, support, bots }) {
+  const activeTransport = () => {
+    const execution = getExecution()
+    const current = execution?.controller.snapshot()
+    if (current?.available && support.get(current.currentVersionId) === true
+      && typeof execution.transport?.streamSendBound === 'function') return execution.transport
+  }
+  const unavailable = () => Object.assign(new Error('STREAM_LAUNCH_FENCE_UNAVAILABLE'),
+    { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', status: 503, effect: 'not_started' })
+  const send = async (botId, input) => {
+    const bot = bots.get(botId)
+    const transport = activeTransport()
+    if (!transport) throw unavailable()
+    try { return await transport.streamSendBound(bot, input) }
+    catch (error) {
+      if (error?.code === 'EXECUTION_REQUEST_INVALID') throw unavailable()
+      throw error
+    }
+  }
+  return () => activeTransport() ? send : undefined
+}
+
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null
@@ -184,6 +206,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   let scheduler = null
   const membersAdmission = new MembersAdmission()
   const executionHandoffSupport = new Map()
+  const executionBoundStreamSupport = new Map()
   const modelHandoffGeneration = () => {
     const current = execution?.controller.snapshot()
     return current?.available && executionHandoffSupport.get(current.currentVersionId) === true ? current.generation : null
@@ -275,10 +298,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const frames = String(error.stack ?? '').split('\n').slice(1).filter(line => /^\s*at\s/u.test(line)).slice(0, 12)
     await diagnostics.record({ code: 'GOAL_OPERATION_UNCONFIRMED', module: 'goals', diagnostic_log: `${error.constructor.name}\n${JSON.stringify(goalFailureCause(error))}\n${frames.join('\n')}` })
   }
-  // conversation/machine-stream.md: execution hands envelopes to seatStream (ingest/cursor); the Owner's answer goes back through transport.streamSend.
+  // conversation/machine-stream.md: ingest/cursor and the legacy and launch-bound answer ports.
   const machineStream = new MachineStream({
     root, bots, onRequest: item => notifications.question(item),
     showThinking: () => settings.configuration('thinkingDisplay').enabled,
+    getStreamSendBound: createBoundStreamSender({ getExecution: () => execution, support: executionBoundStreamSupport, bots }),
     streamSend: (botId, input) => typeof transport.streamSend === 'function' ? transport.streamSend(bots.get(botId), input)
       : Promise.reject(Object.assign(new Error('EXECUTION_REQUEST_INVALID'), { code: 'EXECUTION_REQUEST_INVALID' })),
   })
@@ -384,6 +408,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const factory = await loadExecution(...args)
       const supported = factory.supportsModelHandoff === true
       executionHandoffSupport.set(factory.versionId, supported)
+      executionBoundStreamSupport.set(factory.versionId, factory.supportsSeatStreamFencedSend === true)
       // Older engines reject unknown port keys; remote-seat ports go only to engines that declare them.
       const cli = usageAssembly?.harnessCli
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'

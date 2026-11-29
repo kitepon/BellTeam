@@ -88,6 +88,20 @@ flowchart TD
 
 Clients keep their existing seat interface when the route or contract is unavailable. Existing member, history and action responses retain their shapes. A new body and older adopted execution can coexist while the application updates the selected components.
 
+## Launch-bound machine answers
+
+```mermaid
+flowchart LR
+  Factory[Selected execution factory capability] --> Active[Parent checks the active ready generation]
+  Conversation[Conversation binds or submits a launch-bound answer] --> Active
+  Active -->|explicit fenced-send support| Bound[Distinct transport.streamSendBound]
+  Active -->|older or unavailable generation| Unavailable[No callback / typed 503 for a stale callback]
+  Bound -->|engine changes before dispatch| Unavailable
+  Legacy[Existing unbound answer] --> Ordinary[Existing transport.streamSend]
+```
+
+Conversation reads the optional answer callback through the parent's `getStreamSendBound()` accessor. The accessor returns it only while the active execution generation advertises fenced send. It checks the active generation again when a previously acquired callback is called. The callback dispatches the distinct execution method with the conversation's exact launch binding. If a rollback leaves the selected engine without that method, the parent reports `STREAM_LAUNCH_FENCE_UNAVAILABLE` before sending. Other execution outcomes retain their existing meaning. History identity and legacy unbound sends use their own contracts.
+
 ## 遠隔席のLAN入口と端末の組立て（C4）
 
 LANの端末で動く席は、公開入口の`/api/seat-mcp`へ席ごとの合言葉で直接つなぐ。内部入口:4181はloopbackのまま。合言葉の発行・確認・失効、端末coreの親への組立て、Owner HTTPとMCP道具の窓口は[remote-seat-ingress](remote-seat-ingress.md)が正本。
