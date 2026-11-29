@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T04:56:50Z",
-  "expiresAt": "2026-12-06T04:56:50Z",
+  "publishedAt": "2026-11-29T05:12:40Z",
+  "expiresAt": "2026-12-06T05:12:40Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fa379e515a21f4d3bc4818688916c4e0d21fc74e",
-      "versionId": "a38184413d914a7a44e9acf261c4368658e0b52b676bf517b85c69053c69d649",
+      "sourceCommit": "00c1f1a6490a42a1da939074af58d206442015d6",
+      "versionId": "b441c824c7cc5d6424a316cee6eb9247f5caaebce7dd37d759b5919f77480c1a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T045125Z/execution-fa379e515a21f4d3bc4818688916c4e0d21fc74e-linux-amd64.tar.gz",
-          "bytes": 3887151,
-          "sha256": "a38184413d914a7a44e9acf261c4368658e0b52b676bf517b85c69053c69d649"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-amd64.tar.gz",
+          "bytes": 3888207,
+          "sha256": "b441c824c7cc5d6424a316cee6eb9247f5caaebce7dd37d759b5919f77480c1a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T045125Z/execution-fa379e515a21f4d3bc4818688916c4e0d21fc74e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10926,
-          "sha256": "78cb6739013552def67418bc28c8c9a7c91481089d9138a44f9effa8181d470f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10942,
+          "sha256": "aeebda6641f93b01a0aacca62840d86ac029b96b72da1cef1b8f589a75a94f7f"
         },
-        "signerCommit": "fa379e515a21f4d3bc4818688916c4e0d21fc74e"
+        "signerCommit": "00c1f1a6490a42a1da939074af58d206442015d6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の観測と実行環境の証拠から、操作ごとの対応状況を返します。"
+        "組み込みの席で、常駐実行環境の証拠を機能情報に反映します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "fa379e515a21f4d3bc4818688916c4e0d21fc74e",
-      "versionId": "6a445c8f8a7daa63f5666757c33920ede41248d107a583d351d11271bf63cf7d",
+      "sourceCommit": "00c1f1a6490a42a1da939074af58d206442015d6",
+      "versionId": "e39e72cd6a07f8d1e15e9a8d0e2c9ac4e8d03732cbdc0f73b64009c89792b254",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T045125Z/execution-fa379e515a21f4d3bc4818688916c4e0d21fc74e-linux-arm64.tar.gz",
-          "bytes": 3887151,
-          "sha256": "6a445c8f8a7daa63f5666757c33920ede41248d107a583d351d11271bf63cf7d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-arm64.tar.gz",
+          "bytes": 3888207,
+          "sha256": "e39e72cd6a07f8d1e15e9a8d0e2c9ac4e8d03732cbdc0f73b64009c89792b254"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T045125Z/execution-fa379e515a21f4d3bc4818688916c4e0d21fc74e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10832,
-          "sha256": "9694eeddd44f0514f56ef838aa707453fc93efaffbf3001f52f00c4f16df877f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T051210Z/execution-00c1f1a6490a42a1da939074af58d206442015d6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11040,
+          "sha256": "883e851b9fb0f5d8b0b38b8932ecde7050b07da14fd57eeda8195d0ac57211a5"
         },
-        "signerCommit": "fa379e515a21f4d3bc4818688916c4e0d21fc74e"
+        "signerCommit": "00c1f1a6490a42a1da939074af58d206442015d6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の観測と実行環境の証拠から、操作ごとの対応状況を返します。"
+        "組み込みの席で、常駐実行環境の証拠を機能情報に反映します。"
       ]
     },
     {
