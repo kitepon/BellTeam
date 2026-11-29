@@ -59,6 +59,8 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const plain = async run => {
         try { return await run() } catch (error) {
           if (error?.code === 'HARNESS_NOT_INSTALLED') error.publicMessage = cliNotice(harness, harnessAuth.list().harnesses.find(item => item.id === harness)?.install?.state) ?? error.message
+          if (error?.code === 'HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED')
+            error.publicMessage = '再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。'
           throw error
         }
       }

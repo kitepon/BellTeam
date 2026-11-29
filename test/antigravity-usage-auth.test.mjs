@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { AitermClient } from '../src/aiterm-client.mjs'
+import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
+import { authTool } from './helpers/auth-capability.mjs'
 import { HarnessAuth } from '../src/harness-auth.mjs'
 import { HarnessCli } from '../src/harness-cli.mjs'
 import { Onboarding } from '../src/onboarding.mjs'
@@ -38,7 +41,9 @@ test('Antigravity Settings supports first sign-in and offers account switching o
   const bots = Object.assign(new Map(), { refresh: async () => {} })
   const services = { bots, transport: { client: { async connect() {},
     sdk: { getServerVersion: () => ({ name: 'aiterm', version }) },
-    async call(name, request) {
+    async prepareAuthConnection() { return this.sdk },
+    async call(name, request, options) {
+    if (request.relogin) assert.deepEqual(options, { expectedAuthConnection: this.sdk })
     native.push([name, request])
     const { action, relogin, session_id } = request
     const switching = action === 'start' && relogin === true
@@ -183,4 +188,40 @@ test('a supporting body can query Antigravity without breaking the list on a leg
   assert.deepEqual(received, CLI_HARNESSES.includes(harness)
     ? [['harnessCli.recheck', params, 'harnessCli.recheck']] : [])
   await assert.rejects(http(api, 'GET', '/api/harness-auth/antigravity/install'), { code: 'CLI_INSTALL_UNSUPPORTED' })
+})
+
+test('an Antigravity relogin uses the checked Aiterm connection and sends nothing after replacement', async () => {
+  const client = new AitermClient({ command: 'must-not-spawn', env: {} })
+  const expected = { harness: 'antigravity-cli', action: 'start', relogin: true }
+  const receipt = { schema: 'aiterm.agent-auth-result.v1', status: 'waiting', session_id: 'fresh-session' }
+  const connection = (version, pid) => {
+    const transport = { pid }, requests = []
+    const sdk = { transport, getServerVersion: () => ({ name: 'aiterm', version }),
+      request: async () => ({ tools: [authTool()] }),
+      async callTool(request) { requests.push(request); return { content: [], structuredContent: receipt } } }
+    return { sdk, transport, requests }
+  }
+  const supported = connection('0.70.128', 111)
+  const replacement = connection('0.70.127', 222)
+  const attach = ({ sdk, transport }) => { client.client = sdk; client.transport = transport }
+  let connects = 0
+  client.connect = async () => { connects++ }
+  client.authOptions = () => ({})
+  attach(supported)
+  const generation = new AitermGenerationClient({ client, runtimeCapture: null })
+  const bots = Object.assign(new Map(), { refresh: async () => {} })
+  const effect = createUsageParentEffects({ getServices: () => ({ bots, transport: { client: generation } }) })
+  const start = () => effect('auth.call', expected, context('auth.start'))
+
+  assert.deepEqual(await start(), { structuredContent: receipt })
+  assert.deepEqual(supported.requests, [{ name: 'agent_auth', arguments: expected }])
+
+  const call = client.call.bind(client)
+  client.call = (...args) => { attach(replacement); return call(...args) }
+  const connectsBeforeReplacement = connects
+  await assert.rejects(start(), { code: 'HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED', status: 409 })
+  assert.equal(connects, connectsBeforeReplacement + 1)
+  assert.equal(supported.requests.length, 1)
+  assert.deepEqual(replacement.requests, [])
+  assert.equal(generation.references()[0].references, 0)
 })
