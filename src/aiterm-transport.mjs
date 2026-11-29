@@ -381,10 +381,10 @@ export class AitermTransport {
   async screen(bot, { history = false } = {}) {
     let result
     try {
-      if (await this.seatUsesAcp(bot)) {
-        const observation = await this.observe(bot)
-        const machine = observation?.schema === OBSERVE_RESULT_SCHEMA
-          && ACP_HARNESSES.has(observation.harness) && observation.session_id === this.session(bot)
+      const acp = await this.seatAcpEvidence(bot, { observe: true })
+      if (acp) {
+        const { observation } = acp
+        const machine = observation?.harness === acp.harness
         return { online: machine && observation.exists === true && observation.pane_alive === true && observation.harness_alive !== false, screen: '', machine }
       }
       result = await this.client.call('pty_read', {
@@ -1809,10 +1809,15 @@ export class AitermTransport {
       : this.claudeAccountBot(bot) && codexAccountSession(bot.id, session) ? 'codex-cli' : HARNESS.get(bot.harness)
   }
 
-  async seatUsesAcp(bot) {
-    if (bot.harness === 'antigravity') return true
+  async seatAcpEvidence(bot, { observe = false } = {}) {
     const record = (await this.readRuntimeLaunches())[this.session(bot)]
-    return OPTIONAL_ACP.has(record?.harness) && record.machine === true
+    const recorded = bot.harness === 'antigravity' ? 'antigravity-machine'
+      : record?.machine === true ? OPTIONAL_ACP.get(record.harness) : null
+    if (recorded) return { harness: recorded, observation: observe ? await this.observeForDispatch(bot) : null }
+    const harness = OPTIONAL_ACP.get(HARNESS.get(bot.harness))
+    if (record || !harness) return null
+    const observation = await this.observeForDispatch(bot)
+    return observation?.exists === true && observation.harness === harness ? { harness, observation } : null
   }
 
   async #seatTurns(bots, client) {
@@ -2133,7 +2138,7 @@ export class AitermTransport {
     conversationDelivery = null, membersLease = null, admissionCheck = null } = {}) {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
-    if (await this.seatUsesAcp(bot))
+    if (await this.seatAcpEvidence(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -2272,7 +2277,7 @@ export class AitermTransport {
     } catch { /* Diagnostic failure never changes admission. */ }
   }
 
-  async observeForDispatch(bot, check) {
+  async observeForDispatch(bot, check = () => {}) {
     let observed
     try { observed = await this.observe(bot) }
     catch { check(); return null }

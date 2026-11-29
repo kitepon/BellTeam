@@ -189,6 +189,41 @@ test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved m
   })
 })
 
+test('observed-only ACP seats use observation for screen and refuse forks before dispatch', async t => {
+  for (const provider of ['grok', 'cursor']) await t.test(provider, async t => {
+    const bot = { id: `bot-${provider}`, session: `bot-${provider}`, harness: provider, project: '/tmp' }
+    const observed = { schema: 'aiterm.pty-observe-result.v1', session_id: bot.session, exists: true, state: 'idle',
+      harness: `${provider}-machine`, launch_id: 'a'.repeat(32), pane_alive: true, harness_alive: true }
+    let observation = observed
+    const calls = []
+    const transport = new AitermTransport({ captureRuntime: async () => ({ generation: null }),
+      client: { launchOptions: async () => ({}), async call(name, args) {
+        calls.push([name, args])
+        if (name === 'pty_observe') return { structuredContent: observation }
+        if (name === 'pty_read') return { content: [{ type: 'text', text: 'TUI screen' }] }
+        assert.equal(name, 'agent_launch')
+        throw Object.assign(new Error('legacy fork unavailable'), { code: 'FORK_UNSUPPORTED', effect: 'not_started' })
+      } } })
+    t.after(() => transport.close())
+    assert.deepEqual(await transport.readRuntimeLaunches(), {})
+    assert.deepEqual(await transport.screen(bot), { online: true, screen: '', machine: true })
+    await assert.rejects(transport.forkInquiry(bot, 'fork', { forkId: 'one' }),
+      { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
+    assert.deepEqual(calls.splice(0), [['pty_observe', { session_id: bot.session }], ['pty_observe', { session_id: bot.session }]])
+
+    for (const ambiguous of [{ session_id: 'different-seat' }, { launch_id: null }, { harness: 'antigravity-machine' }]) {
+      observation = { ...observed, ...ambiguous }
+      assert.deepEqual(await transport.screen(bot), { online: true, screen: 'TUI screen', machine: false })
+      await assert.rejects(transport.forkInquiry(bot, 'fork', { forkId: 'fallback' }), { code: 'FORK_UNSUPPORTED' })
+      assert.deepEqual(calls.map(([name]) => name), ['pty_observe', 'pty_read', 'pty_observe', 'agent_launch'])
+      const args = calls.pop()[1]
+      assert.equal(args.harness, `${provider}-cli`)
+      assert.equal(args.fork_from.session_id, bot.session)
+      calls.length = 0
+    }
+  })
+})
+
 test('an unconfirmed old-runtime delivery never retries even if a subsequent pane read could be missing', async () => {
   const error = Object.assign(Error('result unknown'), { effect: 'possible' })
   const calls = []
