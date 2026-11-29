@@ -135,6 +135,7 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     mergeMcpConfig(join(home, '.claude.json'), claudeMcp, [...bots.values()].map(bot => bot.project)),
     acceptBypassPrompt(join(home, '.claude/settings.json')),
     mergeMcpConfig(join(home, '.cursor/mcp.json'), cursorMcp),
+    writeAntigravityMcp(join(home, '.gemini/config/mcp_config.json'), aitermFor('antigravity')),
   ])
 }
 
@@ -259,4 +260,15 @@ async function mergeMcpConfig(path, servers, trustedProjects = []) {
     mcpServers: { ...Object.fromEntries(Object.entries(current.mcpServers ?? {}).filter(([id]) => !MANAGED_MCP_IDS.includes(id))), ...servers },
     ...(trustedProjects.length ? { projects } : {}),
   })
+}
+
+async function writeAntigravityMcp(path, aiterm) {
+  let current = {}
+  try {
+    current = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/u, ''))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, { ...current, mcpServers: { ...current.mcpServers, aiterm } })
 }

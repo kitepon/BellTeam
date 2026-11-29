@@ -9,7 +9,7 @@ import { writeAtomic } from './json-file.mjs'
 import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 
-const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini']
+const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini', 'antigravity']
 const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok']
 // Hook files no CLI writes. claude/codex hold native groups {matcher?, hooks:[item]} per event, cursor holds native items; grok is one whole file per product.
 const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json' }
@@ -71,6 +71,7 @@ export function parseEntries(product, value) {
     for (const [harness, entry] of Object.entries(byHarness)) {
       if (!HARNESSES.includes(harness)) throw new Error(`mcpServers.${name}.${harness}: unknown harness`)
       if (!isObject(entry)) throw new Error(`mcpServers.${name}.${harness} is not an object`)
+      if (harness === 'gemini' && Object.hasOwn(byHarness, 'antigravity')) continue
       servers.push({ name, harness, entry })
     }
   }
@@ -133,6 +134,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   }
 
   let grokList
+  const syncAntigravity = item => mergeJson(join(home, '.gemini/config/mcp_config.json'), item)
   const sync = {
     async claude({ name, entry }) {
       const current = (await readJson(join(home, '.claude.json')))?.mcpServers?.[name]
@@ -160,14 +162,15 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       await replaceOrRestore(() => add({ url, command, args, headers, env: serverEnv }), current ? () => add(native) : null)
     },
     cursor: item => mergeJson(join(home, '.cursor/mcp.json'), item),
-    gemini: item => mergeJson(join(home, '.gemini/config/mcp_config.json'), item),
+    gemini: syncAntigravity,
+    antigravity: syncAntigravity,
   }
   // No Codex binary in this home is normal (users install their own CLIs): the Codex step is reported as skipped, never as a failure, and the next pass after Codex is installed does it (a532b2s5f).
   const noCodex = error => error?.code === 'ENOENT' && error?.syscall === 'spawn codex'
   const done = item => applied[item.product].entries.push(`${item.harness}:${item.name}`)
   const failed = (item, error) => report(`BellTeam MCP ${item.product}: ${item.harness} の ${item.name} を適用できませんでした（${safeMessage(error)}${error?.restoreFailure ?? ''}）`)
 
-  for (const harness of ['claude', 'grok', 'cursor', 'gemini']) {
+  for (const harness of ['claude', 'grok', 'cursor', 'gemini', 'antigravity']) {
     for (const item of items.filter(entry => entry.harness === harness)) {
       try { await sync[harness](item); done(item) } catch (error) { failed(item, error) }
     }

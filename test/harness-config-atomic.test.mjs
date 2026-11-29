@@ -22,6 +22,7 @@ test('3共有JSONは旧読者へ完成文書を保ち、管理外項目を保持
     readers.push({ path, reader })
   }
   await writeHarnessConfig(new Map([['bot', { id: 'bot', project: '/synthetic/bot' }]]), home, {
+    environment: {},
     aiterm: async () => ({ command: '/synthetic/node', args: ['/synthetic/native.js'] }), relay: async () => null,
   })
   for (const { path, reader } of readers) {
@@ -29,7 +30,14 @@ test('3共有JSONは旧読者へ完成文書を保ち、管理外項目を保持
     const current = JSON.parse(await readFile(path, 'utf8'))
     assert.equal(current.custom, initial.custom)
     assert.deepEqual(current.mcpServers.custom, initial.mcpServers.custom)
-    assert.ok(current.mcpServers.bellteam.url || current.mcpServers.bellteam.args)
+    if (path.endsWith('/.gemini/config/mcp_config.json')) {
+      assert.deepEqual(current.mcpServers, {
+        ...initial.mcpServers, aiterm: { command: '/synthetic/node', args: ['/synthetic/native.js'] },
+      })
+      assert.equal(current.hasCompletedOnboarding, undefined)
+    } else {
+      assert.ok(current.mcpServers.bellteam.url || current.mcpServers.bellteam.args)
+    }
     assert.deepEqual(current.projects['/synthetic/bot'].allowedTools, ['keep'])
     assert.equal((await stat(path)).mode & 0o777, 0o600)
     if (path.endsWith('.claude.json')) assert.equal(current.projects['/synthetic/bot'].hasTrustDialogAccepted, true)
