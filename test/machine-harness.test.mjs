@@ -176,3 +176,33 @@ test('a fenced answer requires 0.70.125 on the caller and preserves typed native
   await transport.streamSend(bot, { lines })
   assert.deepEqual(calls, [{ session_id: bot.session, lines }])
 })
+
+test('the isolated Codex switch uses the fixture only and falls back only after no effect', async t => {
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const project = await mkdtemp(join(tmpdir(), 'codex-switch-fixture-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const calls = []
+  let rejectMachine = false
+  const transport = new AitermTransport({ captureRuntime: async () => ({ generation: null }), client: {
+    async launchOptions() { return {} },
+    async call(tool, args) {
+      assert.equal(tool, 'agent_launch')
+      calls.push([args.session_name, args.harness])
+      if (rejectMachine && args.harness === 'codex-machine')
+        throw Object.assign(new Error('unsupported'), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
+      return { structuredContent: { session_id: args.session_name, harness: args.harness,
+        launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+    },
+  } })
+  t.after(() => transport.close())
+  const seat = { id: 'bot-e3aa1952', project, harness: 'codex' }
+  assert.equal(await transport.wake(seat), seat.id)
+  rejectMachine = true
+  assert.equal(await transport.wake(seat), seat.id)
+  const ordinary = { ...seat, id: 'bot-bbbbbbbb' }
+  assert.equal(await transport.wake(ordinary), ordinary.id)
+  assert.deepEqual(calls, [[seat.id, 'codex-machine'], [seat.id, 'codex-machine'],
+    [seat.id, 'codex-cli'], [ordinary.id, 'codex-cli']])
+})

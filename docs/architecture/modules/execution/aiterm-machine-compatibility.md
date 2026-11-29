@@ -29,3 +29,16 @@ flowchart LR
 ```
 
 Evidence: Claude container and macbook/rabbit/fox at Z142 (Lattice `a471-all-container`, `a471-remotes`); Codex Linux registered fixture `bot-e3aa1952` with Aiterm 0.70.124/Codex 0.170.0 passed real MCP identity and same-launch wait (Lattice `cm-verify-registered-mcp`). Those field results do not prove a body swap, mixed-version fork, or the subsequent fleet activation. Consumer tests cover fallback effect, observation mode and strict resume. Full machine-switch and load acceptance stay in their existing tasks.
+
+## Isolated Codex switch exercise
+
+This test candidate selects `codex-machine` for the registered disposable Codex member `bot-e3aa1952`. The normal launch and fork paths keep the selected host, session and member bindings; the existing machine fallback handles confirmed pre-effect refusals. Keep the production image and ordinary seats outside the exercise. Use the installed pre-switch candidate with Aiterm 0.70.125 and verify its actual MCP schema. Use the same registered fixture in the container first; a routed test requires a separately verified, isolated terminal binding for that fixture.
+
+```mermaid
+flowchart LR
+  Fixture[Registered Codex test member] --> Wake[Normal member wake]
+  Wake --> Choose[Codex machine for the test member]
+  Choose --> Native[Public agent_launch and observe]
+  Native --> Same[Deliver once and resume the same conversation]
+  Native -->|confirmed no effect| TUI[Existing Codex TUI path]
+```
