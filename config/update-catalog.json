@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T17:55:47Z",
-  "expiresAt": "2026-12-06T17:55:47Z",
+  "publishedAt": "2026-11-29T19:11:43Z",
+  "expiresAt": "2026-12-06T19:11:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a",
+      "sourceCommit": "b99014e2ab193a5ec40cda19744573ffde9767fd",
+      "versionId": "sha256:e7a89b10b036cc2a16587e2fc56d59f4a2399f54a6f7a7cad725fdbfbc03afa3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a89b10b036cc2a16587e2fc56d59f4a2399f54a6f7a7cad725fdbfbc03afa3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm 0.70.128 を同梱し、Antigravity の MCP、会話の再開、対応環境での Turbo と公式再ログインを利用できるようにします。"
+        "Aiterm 0.70.129 を同梱し、本体更新後に Antigravity の会話を再開できるようにします。設定からの再認証では、フォルダの信頼確認とログアウト確認を操作できます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a",
+      "sourceCommit": "b99014e2ab193a5ec40cda19744573ffde9767fd",
+      "versionId": "sha256:e7a89b10b036cc2a16587e2fc56d59f4a2399f54a6f7a7cad725fdbfbc03afa3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:802affa29a68c05d487f2ced6281c7c7313383ab59502fe8333a7c755aec8c6a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e7a89b10b036cc2a16587e2fc56d59f4a2399f54a6f7a7cad725fdbfbc03afa3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm 0.70.128 を同梱し、Antigravity の MCP、会話の再開、対応環境での Turbo と公式再ログインを利用できるようにします。"
+        "Aiterm 0.70.129 を同梱し、本体更新後に Antigravity の会話を再開できるようにします。設定からの再認証では、フォルダの信頼確認とログアウト確認を操作できます。"
       ]
     },
     {
