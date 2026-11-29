@@ -2,8 +2,8 @@
 # Fetch the pinned Android package and check its digest against the published release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.29.1
-SHA256=44c0518401fa26ce0cb131e39813c611f5ee24d88ae8c3510af1828297346cb0
+VERSION=0.29.2
+SHA256=49a3c1e1b34cc3d8385190ca5a2efe454b9a78f39950006e996df9d69ecf8036
 FILE=Kitepon.LoginBilling.Android.$VERSION.nupkg
 mkdir -p packages-local
 gh release download "v$VERSION" -R kitepon/login-billing -p "$FILE" -D packages-local --clobber
