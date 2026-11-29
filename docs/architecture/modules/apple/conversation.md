@@ -41,7 +41,7 @@ flowchart LR
 | DTO `capabilities` | Operations show supported, unsupported, or unavailable. Unrecognized statuses are unavailable. The response does not carry per-operation readiness and the section exposes no new command from it. |
 | Older body (404) or older execution generation (503 `SEAT_CAPABILITIES_UNAVAILABLE`) | The existing profile, terminal and restart controls remain available. The capability section is hidden. |
 | Failure reading the capability response | Authentication uses the existing sign-in recovery. Other failures show the reason and offer immediate retry while the section retries with a bounded backoff. |
-| Target or connection changes | Capability data belongs to the requested member and connection and is cleared when either changes. Reopening the details, foregrounding, reconnecting, or a change in the member’s work or online status triggers a fresh read. |
+| Target or connection changes | Capability data belongs to the requested member and connection and is cleared when either changes. Reopening the details, foregrounding, reconnecting, or a change in the member’s work or online status triggers a fresh read. The reader uses the SSE connection revision (`ready`). Broad message and unknown events leave the active read and its backoff running. |
 
 ## 初回・更新・過去の取得
 

@@ -35,7 +35,7 @@ private struct MachineSeatStatusReader: View {
             }
         }
         .task(id: ReadTrigger(active: scenePhase == .active, online: bot.online,
-                              workState: bot.currentWork?.state, eventRevision: store.eventRevision, retry: retry)) {
+                              workState: bot.currentWork?.state, connectionRevision: store.eventConnectionRevision, retry: retry)) {
             if scenePhase == .active { await read() }
         }
     }
@@ -44,7 +44,7 @@ private struct MachineSeatStatusReader: View {
         let active: Bool
         let online: Bool
         let workState: String?
-        let eventRevision: Int
+        let connectionRevision: Int
         let retry: Int
     }
 
