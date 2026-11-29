@@ -13,8 +13,8 @@ export class MachineStreamReaders {
   }
 
   start(bot, session, identity = null) {
-    // The legacy conversation reader consumes Claude only; Codex keeps the normal words path until the relay opts in.
-    if (!this.port || identity?.harness === 'codex-machine' && this.port.harnessIdentity !== true) return
+    // The legacy conversation reader consumes Claude only; other machine seats keep the normal words path until opt-in.
+    if (!this.port || isMachineHarness(identity?.harness) && identity.harness !== 'claude-machine' && this.port.harnessIdentity !== true) return
     const existing = this.readers.get(session)
     const binding = isMachineHarness(identity?.harness) && /^[a-f0-9]{32}$/u.test(identity.launchId ?? '') ? identity : null
     if (existing?.stopped === false) {
@@ -58,7 +58,10 @@ export class MachineStreamReaders {
         const currentLaunchId = typeof read.current_launch_id === 'string' && read.current_launch_id ? read.current_launch_id : null
         const identity = this.port.harnessIdentity === true ? { harness, current_launch_id: currentLaunchId } : {}
         const state = JSON.stringify([read.launch_id, read.state ?? null, identity])
-        if (read.lines.length || state !== sentState) {
+        const currentPending = this.port.harnessIdentity === true && harness && harness !== 'claude-machine'
+          && /^[a-f0-9]{32}$/u.test(currentLaunchId ?? '') && currentLaunchId === read.launch_id
+          && Array.isArray(read.state?.pending) && read.state.pending.length > 0
+        if (read.lines.length || state !== sentState || currentPending) {
           const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor,
             cursor_after: read.cursor, lines: read.lines, state: read.state, ...identity })
           if (answer?.status === 'resync') { cursor = answer.cursor ?? null; await this.sleep(BACKOFF_FIRST_MS); continue }

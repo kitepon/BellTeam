@@ -234,26 +234,27 @@ test('端末を作る前に失敗した起動は、端末を閉じず、理由�
   assert.deepEqual(calls.map(call => call[0]), ['pty_send', 'pty_observe', 'agent_launch'])
 })
 
-test('BotのCLI名を四つのAiterm harnessへ変換する。Antigravityは起動しない（a353）', async () => {
+test('BotのCLI名を対応するAiterm harnessへ変換する', async () => {
   const launches = []
   const client = {
     async call(name, args) {
       if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }
-      if (name === 'agent_launch') { launches.push(args); return { structuredContent: { session_id: `${args.harness}-new` } } }
+      if (name === 'agent_launch') {
+        launches.push(args)
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+      }
       throw new Error(`unexpected ${name}`)
     },
   }
   const transport = new AitermTransport({ client, handoffContext: noMemory })
   const root = await mkdtemp(join(tmpdir(), 'bellteam-harnesses-'))
   for (const [harness, expected] of [
-    ['claude', 'claude-machine'], ['codex', 'codex-cli'], ['grok', 'grok-cli'], ['cursor', 'cursor-cli'],
+    ['claude', 'claude-machine'], ['codex', 'codex-cli'], ['grok', 'grok-cli'], ['cursor', 'cursor-cli'], ['antigravity', 'antigravity-machine'],
   ]) {
     await transport.ensure({ id: harness, session: harness, harness, project: join(root, harness) })
     assert.equal(launches.at(-1).harness, expected)
   }
-  const before = launches.length
-  await assert.rejects(transport.ensure({ id: 'antigravity', session: 'antigravity', harness: 'antigravity', project: join(root, 'antigravity') }), { code: 'HARNESS_RETIRED' })
-  assert.equal(launches.length, before)
 })
 
 test('起動時にBot固有のモデルとエフォートをAitermへ渡す', async () => {

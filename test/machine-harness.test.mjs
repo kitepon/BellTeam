@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { AitermClient } from '../src/aiterm-client.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
@@ -58,9 +61,6 @@ test('a restart resumes a machine seat with the machine harness and a TUI seat w
 })
 
 test('recorded Codex machine wake falls back only on a no-seat refusal and preserves the session', async t => {
-  const { mkdtemp, rm } = await import('node:fs/promises')
-  const { tmpdir } = await import('node:os')
-  const { join } = await import('node:path')
   const project = await mkdtemp(join(tmpdir(), 'machine-compat-'))
   t.after(() => rm(project, { recursive: true, force: true }))
   const bot = { id: 'bot-m', session: 'bot-m', harness: 'codex', project }
@@ -84,6 +84,58 @@ test('recorded Codex machine wake falls back only on a no-seat refusal and prese
     assert.deepEqual(calls, [['agent_launch', 'codex-machine', bot.session], ...(fallback ? [['agent_launch', 'codex-cli', bot.session]] : [])])
     await transport.close()
   }
+})
+
+test('Antigravity wakes, observes, dispatches and strictly resumes through one machine harness', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'antigravity-seat-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const bot = { id: 'bot-agy', session: 'bot-agy', harness: 'antigravity', project, reasoningEffort: 'medium', fastMode: true }
+  const launch = 'a'.repeat(32), resumed = 'b'.repeat(32), wait = { executable: 'aiterm-wait', args: ['--cursor', '17'] }
+  const calls = [], waited = []
+  const transport = new AitermTransport({ runtimeLaunchesPath: join(project, 'launches.json'), handoffContext: async () => '',
+    captureRuntime: async () => ({ generation: 'g' }), waitProcess: async request => { waited.push(request); return { outcome: 'done' } },
+    client: { launchOptions: async () => ({}), async call(name, args) {
+      calls.push([name, args])
+      if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+        harness: 'antigravity-machine', launch_id: args.require_existing_resume ? resumed : launch,
+        startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+      if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: bot.session,
+        harness: 'antigravity-machine', exists: true, pane_alive: true, launch_id: launch } }
+      assert.equal(name, 'pty_send')
+      return { structuredContent: { mode: 'agent_dispatch', session_id: bot.session, launch_id: launch,
+        event_cursor: 17, wait_process: wait, harness: 'antigravity-machine' } }
+    } } })
+  t.after(() => transport.close())
+  assert.equal(await transport.wake(bot), bot.session)
+  assert.deepEqual(await transport.screen(bot), { online: true, screen: '', machine: true })
+  const delivery = await transport.dispatch(bot, 'once', [])
+  assert.equal(delivery.receipt.event_cursor, 17)
+  assert.equal((await transport.waitUntilDone(delivery.receipt)).outcome, 'done')
+  assert.deepEqual(waited, [wait])
+  await transport.resumePreviouslyActive(bot, { harness: 'antigravity-machine', sessionId: bot.session, launchId: launch })
+  assert.equal((await transport.readRuntimeLaunches())[bot.session].launchId, resumed)
+  await assert.rejects(transport.forkInquiry(bot, 'read-only inquiry', { forkId: 'fork1' }), { code: 'FORK_UNAVAILABLE', effect: 'not_started' })
+  const launchArgs = calls.filter(([name]) => name === 'agent_launch').map(([, args]) => args)
+  assert.deepEqual(launchArgs.map(args => [args.harness, args.session_name, args.require_existing_resume, args.fast]), [
+    ['antigravity-machine', bot.session, undefined, undefined], ['antigravity-machine', bot.session, true, undefined],
+  ])
+  assert.equal(launchArgs[0].reasoning_effort, 'medium')
+  assert.equal(calls.filter(([name]) => name === 'pty_send').length, 1)
+})
+
+test('Antigravity does not fall back or replace a saved seat after a pre-launch refusal', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'antigravity-refusal-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const bot = { id: 'bot-agy', session: 'bot-agy', harness: 'antigravity', project }
+  const calls = []
+  let code = 'AGENT_HARNESS_UNAVAILABLE'
+  const transport = new AitermTransport({ handoffContext: async () => '',
+    client: { async call(name, args) { calls.push([name, args.harness]); throw Object.assign(new Error(code), { code, effect: 'not_started' }) } } })
+  t.after(() => transport.close())
+  await assert.rejects(transport.wake(bot), { code, effect: 'not_started' })
+  code = 'AGENT_RESUME_CONFLICT'
+  await assert.rejects(transport.wake(bot), { code, effect: 'not_started' })
+  assert.deepEqual(calls, [['agent_launch', 'antigravity-machine'], ['agent_launch', 'antigravity-machine']])
 })
 
 test('an unconfirmed old-runtime delivery never retries even if a subsequent pane read could be missing', async () => {
