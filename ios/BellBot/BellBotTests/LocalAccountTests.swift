@@ -33,6 +33,23 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(account.paid, paid)
     }
 
+    func testRoleLookupAllowsEnrollmentWithoutADeviceKey() async throws {
+        let base = try XCTUnwrap(URL(string: "https://bell.test.invalid/api/device-roles"))
+        let keys = DeviceKeys(store: InMemoryPassStore())
+        let client = try KeyholeClient(origin: base, appId: "dev.kitepon.bellbot", keys: keys)
+
+        do {
+            _ = try await client.me()
+            XCTFail("An empty key store cannot sign keys/me.")
+        } catch let error as LoginBillingError {
+            XCTAssertEqual(error.code, "key_missing")
+        }
+
+        let role = try await RegisteredDeviceRecoveryCard.readRole(using: client)
+        XCTAssertNil(role.entry)
+        XCTAssertTrue(role.canEnroll)
+    }
+
     func testRegisteredChildCanReachRecoveryWithoutKeptSignIn() async throws {
         let keys = DeviceKeys(store: InMemoryPassStore())
         _ = try await keys.use(provider: "apple", subject: "registered-child") {}
