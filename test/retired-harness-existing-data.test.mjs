@@ -11,12 +11,13 @@ import { loadBots } from '../src/bots.mjs'
 import { Onboarding } from '../src/onboarding.mjs'
 import { BackgroundAgentSettings, backgroundRecordValid, backgroundInputValid } from '../src/usage/background-agent-settings.mjs'
 import { readRunningExclusions } from '../src/running-exclusions.mjs'
-import { validateMembersProjection, validateMembersRequest } from '../src/members/protocol.mjs'
+import { validateMembersEffect, validateMembersEffectResult, validateMembersProjection, validateMembersRequest } from '../src/members/protocol.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { RETIRED_HARNESS_NOTICE } from '../src/retired-harness.mjs'
 import { usageEffectResultValid } from '../src/usage/channel-protocol.mjs'
 import { createUsageRegistryPorts } from '../src/usage/registry-ports.mjs'
 import { createMemberProfileApi } from '../src/members/profiles-http.mjs'
+import { createControlApi } from '../src/http-application-api.mjs'
 import { usageEffectValid } from '../src/usage/channel-protocol.mjs'
 import { usageResultValid } from '../src/usage/process-results.mjs'
 import { createUsageParentEffects } from '../src/usage-parent-effects.mjs'
@@ -36,10 +37,17 @@ async function dataDir(t) {
 
 test('Antigravity member records survive reopening, profile edits and switching harnesses', async function preservesMemberData(t) {
   const { root, seedPath } = await dataDir(t)
-  assert.equal((await loadBots(seedPath)).get('bot-old').harness, 'antigravity')
+  const seed = (await loadBots(seedPath)).get('bot-old')
+  assert.equal(seed.harness, 'antigravity')
+  assert.equal(seed.session, 'bot-old')
+  assert.equal(seed.project, '/old')
   const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models, botId: () => 'bot-new' })
   await registry.initialize()
   assert.equal(registry.get('bot-old').harness, 'antigravity')
+  const saved = await registry.updateSession('bot-old', 'bot-old-prior-session')
+  const reopened = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models })
+  await reopened.initialize()
+  assert.equal(reopened.get('bot-old').session, saved.session)
   // Older bodies accept the same stored and projected member fields.
   assert.equal(Object.hasOwn(registry.get('bot-old'), 'harnessNotice'), false)
   assert.equal(Object.hasOwn((await registry.listForClient()).find(bot => bot.id === 'bot-old'), 'harnessNotice'), false)
@@ -53,7 +61,7 @@ test('Antigravity member records survive reopening, profile edits and switching 
   assert.equal(switched.harness, 'claude')
   const switchedBack = await registry.update('bot-old', { harness: 'antigravity' })
   assert.equal(switchedBack.harness, 'antigravity')
-  assert.equal(switchedBack.session, 'bot-old')
+  assert.equal(switchedBack.session, 'bot-old-prior-session')
   assert.equal(switchedBack.name, '改名')
   const context = { generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false }
   validateMembersRequest('profile.create', { input: { name: 'Machine member', harness: 'antigravity' } }, context)
@@ -124,24 +132,47 @@ test('Antigravityのメンバーを含む一覧を、本体の結果検査とusa
 
 test('public member HTTP creates, edits and lists Antigravity without a retirement notice', async function projectsMemberWithoutRetirementNotice(t) {
   const { root, seedPath } = await dataDir(t)
-  const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models })
+  const offerings = { efforts: ['quick', 'deep'], models: [{ id: 'picker-model', efforts: ['quick', 'deep'] }] }
+  const reads = []
+  const pickerCatalog = {
+    async forHarness(harness) { reads.push(harness); return offerings },
+    async list(harness) { return { [harness]: await this.forHarness(harness) } },
+  }
+  const context = { generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false }
+  const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models: { async forHarness(harness) {
+    validateMembersEffect('models.read', { harness }, context)
+    const catalog = await pickerCatalog.forHarness(harness)
+    validateMembersEffectResult('models.read', catalog)
+    return catalog
+  } } })
   await registry.initialize()
   const administration = { update: async (id, changes) => ({ bot: await registry.update(id, changes) }) }
   const api = createMemberProfileApi({ bots: registry, administration, sources: async () => [], transport: { runningBots: async () => new Set() }, store: { recentViews: async () => new Map() } })
+  const picker = createControlApi({ models: pickerCatalog })
   const request = async (method, path, input) => {
     const body = Readable.from(input === undefined ? [] : [Buffer.from(JSON.stringify(input))])
     body.method = method
     const response = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
-    await api(body, response, new URL(path, 'http://fixture'))
+    const url = new URL(path, 'http://fixture')
+    await (url.pathname === '/api/models' ? picker : api)(body, response, url)
     return response
   }
-  const created = await request('POST', '/api/bots', { name: 'Machine member', harness: 'antigravity' })
+  const options = await request('GET', '/api/models?harness=antigravity')
+  assert.equal(options.status, 200)
+  const [model] = options.body.models.antigravity.models
+  const [firstEffort, secondEffort] = model.efforts
+  const created = await request('POST', '/api/bots', { name: 'Machine member', harness: 'antigravity', model: model.id, reasoningEffort: firstEffort })
   assert.equal(created.status, 201)
   assert.equal(created.body.bot.harness, 'antigravity')
   const path = `/api/bots/${created.body.bot.id}`
-  const edited = await request('PATCH', path, { name: 'Renamed machine member', harness: 'antigravity' })
+  const edited = await request('PATCH', path, { name: 'Renamed machine member', harness: 'antigravity', model: model.id, reasoningEffort: secondEffort })
   assert.equal(edited.status, 200)
   assert.equal(edited.body.bot.name, 'Renamed machine member')
+  assert.equal(edited.body.bot.model, model.id)
+  assert.equal(edited.body.bot.reasoningEffort, secondEffort)
+  await assert.rejects(request('PATCH', path, { reasoningEffort: 'missing' }), /BOT_REASONING_EFFORT_INVALID/u)
+  assert.ok(reads.length >= 4)
+  assert.ok(reads.every(harness => harness === 'antigravity'))
   const detail = await request('GET', path)
   const list = await request('GET', '/api/bots')
   assert.equal(detail.status, 200)
