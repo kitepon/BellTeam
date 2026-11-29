@@ -201,9 +201,12 @@ struct StoreAccountCard: View {
 }
 
 struct RegisteredDeviceRecoveryCard: View {
-    let recovery: RegisteredDeviceRecovery
+    @ObservedObject var recovery: RegisteredDeviceRecovery
     let offersGoogle: Bool
     @State private var entry: KeyholeEntry?
+    @State private var canEnroll = false
+    @State private var enrollmentRole: KeyholeRole?
+    @State private var enrollmentLink = ""
     @State private var confirmingRecovery = false
     @State private var code = ""
     @State private var busy = false
@@ -214,10 +217,12 @@ struct RegisteredDeviceRecoveryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let entry {
+            if entry != nil || canEnroll {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("この端末の役割").font(.headline)
-                    if entry.role == .child {
+                    if entry == nil {
+                        enrollmentControls
+                    } else if entry?.role == .child {
                         Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
                             .buttonStyle(.borderedProminent)
                             .disabled(busy)
@@ -257,6 +262,21 @@ struct RegisteredDeviceRecoveryCard: View {
         } message: {
             Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
         }
+        .confirmationDialog("この端末を登録しますか？",
+                            isPresented: Binding(get: { enrollmentRole != nil }, set: { if !$0 { enrollmentRole = nil } }),
+                            titleVisibility: .visible, presenting: enrollmentRole) { role in
+            Button("Appleで登録する") { Task { await enroll(role, provider: "apple") } }
+            if offersGoogle {
+                Button("Googleで登録する") { Task { await enroll(role, provider: "google") } }
+            }
+            Button("やめる", role: .cancel) {}
+        } message: { role in
+            if role == .parent {
+                Text("現在の本体に、新しい端末の登録を開始します。")
+            } else {
+                Text("既存の親端末と同じアカウントでサインインします。")
+            }
+        }
         .sheet(isPresented: Binding(get: { addition != nil }, set: { if !$0 { answer(false) } })) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("別の端末を承認しますか").font(.title2.bold())
@@ -276,11 +296,60 @@ struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
+    @ViewBuilder private var enrollmentControls: some View {
+        if recovery.pendingAdd != nil {
+            Button("子端末の登録を再試行する") {
+                Task { await perform { entry = try await recovery.finishEnrollment() } }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(busy)
+        } else if let enrollmentCode = recovery.enrollmentCode {
+            JoinCodeBlock(code: enrollmentCode, hint: String(localized: "親端末の「別の端末を承認する」に参加コードを貼り付けてください。"))
+            if let expiresAt = recovery.enrollmentExpiresAt {
+                Text(ChildJoinWords.until(expiresAt))
+            }
+            TextField("親端末が返したリンク", text: $enrollmentLink)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .textFieldStyle(.roundedBorder)
+            Button("子端末の登録を完了する") {
+                let text = enrollmentLink.trimmingCharacters(in: .whitespacesAndNewlines)
+                Task { await perform { entry = try await recovery.takeEnrollment(text); enrollmentLink = "" } }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(busy || enrollmentLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("やめる") {
+                recovery.cancelEnrollment()
+                enrollmentLink = ""
+            }
+            .disabled(busy)
+        } else {
+            Button("この端末から親として始める") { enrollmentRole = .parent }
+                .buttonStyle(.bordered)
+                .disabled(busy)
+            Button("子端末として登録する") { enrollmentRole = .child }
+                .buttonStyle(.borderedProminent)
+                .disabled(busy)
+        }
+    }
+
+    private func enroll(_ role: KeyholeRole, provider: String) async {
+        await perform {
+            if role == .parent {
+                entry = try await recovery.startParent(provider: provider)
+            } else {
+                try await recovery.requestChildCode(provider: provider)
+            }
+        }
+    }
+
     private func readRole() async {
         do {
             entry = try await recovery.client.me()
+            canEnroll = false
         } catch let error as LoginBillingError where error.code == "no_key" || error.code == "not_signed_in" {
             entry = nil
+            canEnroll = true
         } catch {
             errorText = LocalAccount.words(error)
         }

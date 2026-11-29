@@ -109,8 +109,15 @@ flowchart TD
   Role -->|Registered parent| Parent
   Parent --> Check["LocalForm.answerReplacementCode verifies the same account and asks for approval"]
   Check -->|Approved| Return["Show the sealed return link to the requesting device"]
-  Role -->|No registered key or entry| NoRole["No promotion action"]
+  Role -->|No registered key or entry| Enroll["Choose initial parent or join as a child"]
+  Enroll -->|Initial parent| Start["Fresh LocalForm sign-in → signed keys/start"]
+  Enroll -->|Child| Request["Role form makeRequest → boundCode"]
+  Request -->|Parent approves child code| Paste["Paste sealed return link into the role card"]
+  Paste --> Take["Role form take → keep signed add until accepted"]
+  Take --> Accept["KeyholeClient.sendAdd → signed keys/accept"]
+  Start --> Parent
+  Accept -->|Registered child| Confirm
   Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
 ```
 
-The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. A keyless BellTeam device has no registered entry to recover.
+The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Joining a child uses an existing parent’s signed add, with a retry for an add already taken from its link. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.

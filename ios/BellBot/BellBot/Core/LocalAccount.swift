@@ -21,10 +21,63 @@ enum JoinLinks {
     }
 }
 
-struct RegisteredDeviceRecovery {
+@MainActor
+final class RegisteredDeviceRecovery: ObservableObject {
     let base: URL
     let form: LocalForm
     let client: KeyholeClient
+    @Published private(set) var enrollmentCode: String?
+    @Published private(set) var pendingAdd: Add?
+    private var enrollment: LocalRequest?
+
+    init(base: URL, form: LocalForm, client: KeyholeClient) {
+        self.base = base
+        self.form = form
+        self.client = client
+    }
+
+    var enrollmentExpiresAt: Date? { enrollment?.expiresAt }
+
+    func startParent(provider: String) async throws -> KeyholeEntry {
+        try await form.signInLocal(provider)
+        return try await client.start()
+    }
+
+    func requestChildCode(provider: String) async throws {
+        let request = try await form.makeRequest(provider: provider, handOver: false)
+        do {
+            let code = try await request.boundCode()
+            try Task.checkCancellation()
+            enrollment = request
+            enrollmentCode = code
+        } catch {
+            request.close()
+            throw error
+        }
+    }
+
+    func cancelEnrollment() {
+        enrollment?.close()
+        enrollment = nil
+        enrollmentCode = nil
+    }
+
+    func takeEnrollment(_ link: String) async throws -> KeyholeEntry {
+        guard enrollment != nil else { throw LoginBillingError(code: "request_gone") }
+        let outcome = try await form.take(link)
+        enrollment = nil
+        enrollmentCode = nil
+        guard let add = outcome.add else { throw LoginBillingError(code: "request_invalid") }
+        return try await finishEnrollment(add)
+    }
+
+    func finishEnrollment(_ add: Add? = nil) async throws -> KeyholeEntry {
+        if let add { pendingAdd = add }
+        guard let pendingAdd else { throw LoginBillingError(code: "request_gone") }
+        let entry = try await client.sendAdd(pendingAdd)
+        self.pendingAdd = nil
+        return entry
+    }
 }
 
 /// 課金の確認（a540、契約1.36 10章「ローカルの形」）。ライブラリのLocalFormをそのまま使う。サーバーも運営も入らない。
@@ -55,6 +108,7 @@ final class LocalAccount: ObservableObject {
     private var decision: CheckedContinuation<Bool, Never>?
     private var open: LocalRequest?
     private let form: LocalForm
+    private var registeredRecovery: RegisteredDeviceRecovery?
     let rules: LocalRules
     private var updates: Task<Void, Never>?
     private static let log = Logger(subsystem: "app.bellteam.bellbot", category: "billing")
@@ -124,6 +178,9 @@ final class LocalAccount: ObservableObject {
     func makeRegisteredDeviceRecovery(for body: URL, cookieStorage: HTTPCookieStorage) throws -> RegisteredDeviceRecovery {
         guard let origin = ServerOrigin.url(body.absoluteString) else { throw BellAPIError.notConfigured }
         let base = origin.appendingPathComponent("api").appendingPathComponent("device-roles")
+        if let registeredRecovery, registeredRecovery.base == base { return registeredRecovery }
+        registeredRecovery?.cancelEnrollment()
+        registeredRecovery = nil
         let appId = "dev.kitepon.bellbot"
         let keys = DeviceKeys(store: KeychainPassStore(service: "dev.kitepon.loginbilling.keyholes.bellteam"))
         let configuration = URLSessionConfiguration.ephemeral
@@ -137,7 +194,9 @@ final class LocalAccount: ObservableObject {
             store: KeychainPassStore(service: "dev.kitepon.loginbilling.local.roles.bellteam"),
             keyholes: keyholes
         )
-        return RegisteredDeviceRecovery(base: base, form: form, client: client)
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+        registeredRecovery = recovery
+        return recovery
     }
 
     /// 起動時と前面に戻る時: この端末のStoreの購入と、受け取った返事の期限を読み直す。

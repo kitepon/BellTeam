@@ -64,6 +64,31 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(parent.role, .parent)
     }
 
+    func testRoleEnrollmentRetainsAnAddForRetry() async throws {
+        let appId = "dev.kitepon.bellbot"
+        let keys = DeviceKeys(store: InMemoryPassStore())
+        let child = try await keys.use(provider: "apple", subject: "test-account") {}
+        let parent = DeviceKeys(store: InMemoryPassStore())
+        _ = try await parent.use(provider: "apple", subject: "test-account") {}
+        let add = try Keyholes.signAdd(appId: appId, key: child, role: .child, keys: parent)
+        let base = try XCTUnwrap(URL(string: "https://bell.test.invalid/api/device-roles"))
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DeviceRoleRecoveryProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
+        let form = LocalForm(rules: LocalAccount(productId: "p").rules, anchor: { ASPresentationAnchor() }, store: InMemoryPassStore())
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+
+        do {
+            _ = try await recovery.finishEnrollment(add)
+            XCTFail("The fixture rejects the first request.")
+        } catch let error as LoginBillingError {
+            XCTAssertEqual(error.code, "temporarily_unavailable")
+        }
+        XCTAssertEqual(recovery.pendingAdd, add)
+    }
+
     func testAPaidDeviceChecksItsOwnStoreAndTheQRIsOnlyForAnUnpaidOne() {
         let account = LocalAccount(productId: "p")
         XCTAssertFalse(account.checked)
@@ -143,17 +168,23 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
             return
         }
         let body: String
+        let status: Int
         switch url.path {
         case "/api/device-roles/keys/me":
+            status = 200
             body = #"{"entry":"same-entry","role":"child"}"#
         case "/api/device-roles/keys/recovery":
             // A retry can find that this same key is already the parent.
+            status = 200
             body = #"{"entry":"same-entry","role":"parent","parent":null}"#
+        case "/api/device-roles/keys/accept":
+            status = 503
+            body = #"{"error":"temporarily_unavailable"}"#
         default:
             client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
             return
         }
-        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: nil)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)
