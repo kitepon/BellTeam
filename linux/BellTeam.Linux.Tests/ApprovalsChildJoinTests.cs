@@ -68,6 +68,30 @@ public sealed class ApprovalsChildJoinTests
         }
         finally { window.Close(); }
     });
+    [Fact]
+    public Task WaitingCanShowTheBoundCodeWithoutReplacingTheQr() => Ui.Run(() =>
+    {
+        const string link = "https://login-billing.kitepon.dev/join/dev.kitepon.approvalbox#lbq4:test";
+        var column = new StackPanel();
+        var calls = 0;
+        ApprovalsWindow.AddWaiting(column, new(JoinPhase.Waiting, link, DateTimeOffset.Now.AddMinutes(5)),
+            link, () => { }, _ => { calls++; return Task.FromResult("fixture-bound-code"); });
+        var window = new Window { Content = column };
+        window.Show();
+        try
+        {
+            var qr = Assert.Single(column.Children.OfType<QrView>());
+            Assert.Equal(0, calls);
+            Click(Find(window, ChildJoinText.CodeLabel)!);
+            Assert.Equal(1, calls);
+            Assert.True(Has(window, "fixture-bound-code"));
+            Assert.NotNull(Find(window, LocalFormText.CodeCopy));
+            Assert.Same(qr, Assert.Single(column.Children.OfType<QrView>()));
+        }
+        finally { window.Close(); }
+        return Task.CompletedTask;
+    });
+
     // On a phone the parent is usually this same phone: the first action opens the code in 決裁箱, the hint covers both cases and the PC's QR sentence is gone (Tronie 11/27); a PC has no open button.
     [Fact]
     public Task OnAPhoneTheCodeOpensInTheParentFirst() => Ui.Run(async () =>

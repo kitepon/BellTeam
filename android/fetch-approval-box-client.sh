@@ -1,9 +1,9 @@
 #!/bin/sh
-# Puts Kitepon.ApprovalBox.Client 0.8.0 (.NET form of the Approval Box client component, release client-dotnet-v0.8.0) in android/packages-approval-box, checked against the sha256 of the release. A mismatch removes the file and fails.
+# Fetch the pinned .NET child client and check its digest against the published release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.8.0
-SHA256=fd8b155f9027eabb3b0c8fa16e6c2a05d10a025836f9ea800783a1e168d1784d
+VERSION=0.8.2
+SHA256=de7b32234ad5b437b8dd401c86c3fb50b0008ff493e0f32559efa30730eb4104
 FILE=Kitepon.ApprovalBox.Client.$VERSION.nupkg
 mkdir -p packages-approval-box
 gh release download "client-dotnet-v$VERSION" -R kitepon/approval-box-apps -p "$FILE" -D packages-approval-box --clobber

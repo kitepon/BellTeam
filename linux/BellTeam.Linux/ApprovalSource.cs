@@ -26,6 +26,7 @@ internal interface IApprovalSource
     /// <summary>provider "apple" | "google" (the component's requestJoin(provider), child-join.md): the button the person pressed.</summary>
     void RequestJoin(string provider) { }
     void CancelJoin() { }
+    Func<CancellationToken, Task<string>>? BoundCode => null;
     Task LeaveAsync() => Task.CompletedTask;
 }
 
@@ -56,5 +57,6 @@ internal sealed class ClientApprovalSource(ApprovalBoxClient client, Func<IReadO
     };
     public void RequestJoin(string provider) => client.RequestJoin(provider);
     public void CancelJoin() => client.CancelJoin();
+    public Func<CancellationToken, Task<string>> BoundCode => client.BoundCodeAsync;
     public Task LeaveAsync() => client.LeaveAsync();
 }

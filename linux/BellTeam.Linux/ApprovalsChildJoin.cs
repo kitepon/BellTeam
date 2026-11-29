@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BellTeam.Core;
+using Kitepon.ApprovalBox.Client;
 using static BellTeam.Linux.LatticeLook;
 
 namespace BellTeam.Linux;
@@ -24,7 +25,8 @@ internal sealed partial class ApprovalsWindow
     private Control JoinScreen(ChildJoinState join)
     {
         var column = new StackPanel { Spacing = 10 };
-        if (join.Phase == JoinPhase.Waiting && join.QrLink is { Length: > 0 } link) AddWaiting(column, join, link, () => Device?.CancelJoin());
+        if (join.Phase == JoinPhase.Waiting && join.QrLink is { Length: > 0 } link)
+            AddWaiting(column, join, link, () => Device?.CancelJoin(), Device?.BoundCode);
         else
         {
             column.Children.Add(new Border { Child = Icon(Globe, 26, Violet), HorizontalAlignment = HorizontalAlignment.Center });
@@ -51,7 +53,7 @@ internal sealed partial class ApprovalsWindow
     }
 
     // The waiting screen: the QR, how long it holds, and the code. On a phone the parent is usually this same phone, so the first action opens the code in 決裁箱 and the hint covers both cases; a PC keeps the QR sentence.
-    internal static void AddWaiting(StackPanel column, ChildJoinState join, string link, System.Action cancel)
+    internal static void AddWaiting(StackPanel column, ChildJoinState join, string link, System.Action cancel, Func<CancellationToken, Task<string>>? boundCode = null)
     {
         var phone = JoinCodeView.OpenOnThisPhone is not null;
         column.Children.Add(Text(ChildJoinText.WaitingTitle, 18, Ink, FontWeight.Bold));
@@ -60,9 +62,52 @@ internal sealed partial class ApprovalsWindow
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 8 };
         valid.Children.Add(Spinner(14)); if (join.ExpiresAt is { } until) valid.Children.Add(Text(LocalFormText.ValidUntil(until), 13, Muted));
         column.Children.Add(valid);
-        if (JoinCodeView.Create(join.JoinCode, phone ? ChildJoinText.CodeHintPhone : ChildJoinText.CodeHint, ChildJoinText.CodeOpen) is { } joinCode) column.Children.Add(joinCode);
-        else if (!phone) column.Children.Add(Text(LocalFormText.Qr, 14, Ink, wrap: true));
+        var hint = phone ? ChildJoinText.CodeHintPhone : ChildJoinText.CodeHint;
+        if (JoinCodeView.Create(join.JoinCode, hint, ChildJoinText.CodeOpen) is { } joinCode) column.Children.Add(joinCode);
+        else
+        {
+            if (!phone) column.Children.Add(Text(LocalFormText.Qr, 14, Ink, wrap: true));
+            if (boundCode is not null) column.Children.Add(BoundJoinCode(boundCode, hint));
+        }
         column.Children.Add(Wide(Action(ChildJoinText.LeaveNo, null), cancel));
+    }
+
+    private static Control BoundJoinCode(Func<CancellationToken, Task<string>> boundCode, string hint)
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        var show = Action(ChildJoinText.CodeLabel, null);
+        var error = Text(ChildJoinText.FailedLine(null), 13, Red, wrap: true);
+        error.IsVisible = false;
+        panel.Children.Add(show);
+        panel.Children.Add(error);
+        show.Click += async (_, _) =>
+        {
+            using var request = new CancellationTokenSource();
+            void Detached(object? sender, VisualTreeAttachmentEventArgs args) => request.Cancel();
+            panel.DetachedFromVisualTree += Detached;
+            show.IsEnabled = false;
+            error.IsVisible = false;
+            try
+            {
+                var code = await boundCode(request.Token);
+                if (!request.IsCancellationRequested && JoinCodeView.Create(code, hint, ChildJoinText.CodeOpen) is { } view)
+                {
+                    panel.Children.Clear();
+                    panel.Children.Add(view);
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is ChildJoinException or InvalidOperationException)
+            {
+                error.IsVisible = !request.IsCancellationRequested;
+            }
+            finally
+            {
+                panel.DetachedFromVisualTree -= Detached;
+                show.IsEnabled = true;
+            }
+        };
+        return panel;
     }
 
     private static Button Wide(Button button, System.Action click) { button.HorizontalAlignment = HorizontalAlignment.Stretch; button.HorizontalContentAlignment = HorizontalAlignment.Center; button.Click += (_, _) => click(); return button; }
