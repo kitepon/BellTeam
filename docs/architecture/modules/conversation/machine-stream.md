@@ -276,7 +276,7 @@ flowchart LR
 | `withMachineStreamWriteLock(path, work)` | The stable sibling `<file>.write-lock` uses a SQLite `BEGIN IMMEDIATE` transaction solely for cross-process exclusion. A waiter retries while the lock is held. The database closes after the operation or process exit, releasing the lock. |
 | `MachineStream.write` | Append one complete batch under that lock before updating the in-memory cursor and publishing timeline changes. |
 | restore CLI plan | Check the archive/overlap and the first added sequence. In report mode, write nothing. |
-| restore CLI apply | Under the same lock, plan again and write the archive prefix followed by each live record after the archive boundary. Keep the replaced inode and atomically replace the live path. The existing recovery pass retains a racing write using an already opened inode. Byte offsets for the checked boundary come from the last complete record, so an append after that observation cannot be mistaken for archive overlap. |
+| restore CLI apply | After a read-only preflight succeeds, take the same lock, plan again and write the archive prefix followed by each live record after the archive boundary. Keep the replaced inode and atomically replace the live path. The existing recovery pass retains a racing write using an already opened inode. Byte offsets for the checked boundary come from the last complete record, so an append after that observation cannot be mistaken for archive overlap. |
 
 The shared lock prevents a cooperative live writer from permanently outrunning restore's inode catch-up. The lock is per Bot, so other Bots continue writing during maintenance. Live history reads continue across the atomic replacement.
 

@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import { chmod, chown, link, open, readdir, rename, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { withMachineStreamWriteLock } from '../src/machine-stream-file.mjs'
 
 const BLOCK = 1 << 20
 const [archiveDir, liveDir, ...flags] = process.argv.slice(2)
@@ -55,17 +56,18 @@ async function plan(botId) {
   if (first > last + 1) return { botId, fail: `live starts at seq ${first}, after the archive's last ${last} + 1: history between them is missing` }
   const known = new Map()
   for await (const line of lines(archive)) { const seq = seqOf(line.text); if (seq >= first) known.set(seq, sha(line.text)) }
-  let joinAt = null, overlap = 0, added = 0, previous = null
+  let joinAt = null, overlap = 0, added = 0, previous = null, liveSize = 0
   for await (const line of lines(live)) {
     const seq = seqOf(line.text)
     if (seq === null) { if (previous === null) continue; return { botId, fail: `live: unreadable line at byte ${line.offset}` } } // only a first line cut in two is skipped
     if (previous !== null && seq !== previous + 1) return { botId, fail: `live: seq ${seq} after ${previous}` }
     previous = seq
+    liveSize = line.end
     if (seq <= last) { if (known.get(seq) !== sha(line.text)) return { botId, fail: `seq ${seq} differs between archive and live` }; overlap++; continue }
     if (joinAt === null) { if (seq !== last + 1) return { botId, fail: `after the join seq is ${seq}, expected ${last + 1}` }; joinAt = line.offset }
     added++
   }
-  return { botId, archive, live, archiveEnd, last, first, overlap, added, joinAt, liveSize: (await stat(live)).size }
+  return { botId, archive, live, archiveEnd, last, first, overlap, added, joinAt, liveSize }
 }
 
 async function copy(from, to, start, end) {
@@ -128,9 +130,9 @@ async function restore(item) {
 
 const names = (await readdir(archiveDir)).filter(name => name.endsWith('.jsonl')).map(name => name.slice(0, -6)).filter(botId => !only || only.has(botId)).sort()
 let failed = 0
-for (const botId of names) {
-  const item = await plan(botId).catch(error => ({ botId, fail: error.message }))
-  if (item.fail) { failed++; process.stdout.write(`FAIL ${botId}: ${item.fail}\n`); continue }
+async function report(item) {
+  const { botId } = item
+  if (item.fail) throw new Error(item.fail)
   let done = ''
   if (apply) {
     const { kept, strayed } = await restore(item)
@@ -138,6 +140,17 @@ for (const botId of names) {
     if (strayed > 0) failed++
   }
   process.stdout.write(`${apply ? '' : 'plan '}OK ${botId}: archive ${item.last} records, live from seq ${item.first}, ${item.overlap} identical, ${item.added} new after the cut${done}\n`)
+}
+
+for (const botId of names) {
+  try {
+    const item = await plan(botId)
+    if (!apply || item.fail) await report(item)
+    else await withMachineStreamWriteLock(item.live, async () => report(await plan(botId)))
+  } catch (error) {
+    failed++
+    process.stdout.write(`FAIL ${botId}: ${error.message}\n`)
+  }
 }
 process.stdout.write(`${names.length - failed}/${names.length} ${apply ? 'applied' : 'can be restored'}\n`)
 process.exit(failed ? 1 : 0)

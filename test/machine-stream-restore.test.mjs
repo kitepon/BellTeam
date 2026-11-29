@@ -87,10 +87,11 @@ test('restore while the body appends: no record is lost', async t => {
   let cursor = cursors['bot-d'], next = 300, stop = false
   const writer = (async () => { while (!stop) { cursor = await fill(reborn, 'bot-d', 1, next++, cursor) } })()
   await new Promise(done => setTimeout(done, 100))
-  const applied = await run('node', [script, archive, live, '--apply', '--only', 'bot-d']).catch(error => error)
+  const applied = await run('node', [script, archive, live, '--apply', '--only', 'bot-d'])
   await new Promise(done => setTimeout(done, 300))
   stop = true; await writer
   assert.match(applied.stdout, /applied/)
+  assert.doesNotMatch(applied.stdout, /BUT/)
   const seqs = (await readFile(join(live, 'bot-d.jsonl'), 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line).seq)
   assert.deepEqual(seqs, Array.from({ length: seqs.length }, (_, i) => i + 1), `seq 1..${seqs.length}, no gap`)
   assert.ok(seqs.length > 640, `${seqs.length} records`)
