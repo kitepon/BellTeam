@@ -242,7 +242,7 @@ test('BotのCLI名を対応するAiterm harnessへ変換する', async () => {
       if (name === 'agent_launch') {
         launches.push(args)
         return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
-          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
       }
       throw new Error(`unexpected ${name}`)
     },

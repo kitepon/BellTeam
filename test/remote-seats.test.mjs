@@ -842,7 +842,7 @@ test('Cursor fixture is read-only and preserves recorded mode on its exact regis
         calls.push(args)
         if (refusal) throw Object.assign(code(refusal), { effect: 'not_started' })
         return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
-          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+          harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
       } } })
     t.after(() => transport.close())
     if (saved) transport.runtimeLaunches = { [input.id]: saved }
