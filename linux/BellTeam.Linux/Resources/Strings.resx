@@ -452,6 +452,7 @@
   <data name="MemberFolderView_Render_5" xml:space="preserve"><value>このBellTeamの中で動きます（これまでどおり）。</value><comment> | sites: MemberFolderView.cs:124 Render: Footer.Text = ...;  | ja chars: 27</comment></data>
   <data name="MemberFolderView_Render_6" xml:space="preserve"><value>選んだ端末の、このフォルダで席が起動します。フォルダは端末の上の絶対パスです。そこにBellTeamのファイルは作りません。</value><comment> | sites: MemberFolderView.cs:124 Render: Footer.Text = ...;  | ja chars: 62</comment></data>
   <data name="MemberFolderView_picker_1" xml:space="preserve"><value>動かす場所</value><comment> | sites: MemberFolderView.cs:21 picker: Popup() ; MemberFolderView.cs:45 MemberTerminalSection: Labeled() | ja chars: 5</comment></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity（機械モード専用）</value></data>
   <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>分身</value><comment> | sites: MessageCard.cs:74 ForkBadge: Text = ...; {FontSize = 14} | ja chars: 2</comment></data>
   <data name="MessageCard_Render_2" xml:space="preserve"><value>{0}との連絡</value><comment>{0} = message.PeerName ?? "メンバー";  | sites: MessageCard.cs:143 Render: peerLabel.Text = ...;  ; MessageCard.cs:149 BuildPeer: Text = ...; {FontSize = 14} | ja chars: 7</comment></data>
   <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>引用して返信</value><comment> | sites: MessageCard.cs:232 ReplyMenu: Header = ...; {} | ja chars: 6</comment></data>

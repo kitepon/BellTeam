@@ -56,7 +56,7 @@ public sealed class SettingsTests
         return Task.CompletedTask;
     });
 
-    // a357b (a365/a366 contract): a member that still names the retired Antigravity shows the server's notice in its AI settings and never sends it back.
+    // A read-only notice from an older server remains visible and is never sent back.
     [Fact]
     public Task ARetiredAiShowsItsNoticeAndIsNeverSent() => Ui.Run(() =>
     {
@@ -65,7 +65,25 @@ public sealed class SettingsTests
         var picker = new ModelPicker(retired); var window = new Window { Content = picker }; window.Show();
         Assert.Contains(picker.GetVisualDescendants().OfType<TextBlock>(), line => line.Text == text);
         Assert.DoesNotContain("harnessNotice", picker.Apply(retired).Fields().Keys);
-        Assert.DoesNotContain(picker.GetVisualDescendants().OfType<TextBlock>(), line => line.Text == "Antigravity");
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Theory]
+    [InlineData("codex")]
+    [InlineData("antigravity")]
+    public Task AntigravityCanBeSelectedForANewOrExistingMember(string savedHarness) => Ui.Run(() =>
+    {
+        var initial = new BotSettings { Name = "Seat", Harness = savedHarness };
+        var picker = new ModelPicker(initial);
+        var window = new Window { Content = picker }; window.Show();
+        var combo = picker.GetVisualDescendants().OfType<ComboBox>().First();
+        Assert.Equal(savedHarness, FormUi.SelectedId(combo));
+        var options = Assert.IsAssignableFrom<IEnumerable<FormOption>>(combo.ItemsSource);
+        Assert.Equal(["codex", "claude", "grok", "cursor", "antigravity"], options.Select(option => option.Id));
+        FormUi.SelectId(combo, "antigravity");
+        Assert.Equal(LinuxStrings.MemberHarness_Antigravity, Assert.IsType<FormOption>(combo.SelectedItem).Label);
+        Assert.Equal("antigravity", picker.Apply(initial).Fields()["harness"]);
         window.Close();
         return Task.CompletedTask;
     });
