@@ -1,7 +1,6 @@
 import { validateAvatar } from '../avatar-value.mjs'
 import { normalizeSchedule, validateScheduleTurn, validConnect } from '../schedule-definition.mjs'
 import { normalizeMembersError } from './errors.mjs'
-import { retiredHarness } from '../retired-harness.mjs'
 
 const fail = () => { throw Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', outcome: 'not_accepted', status: 400 }) }
 const string = (value, max = 16 * 1024 * 1024) => { if (typeof value !== 'string' || value.length > max || value.includes('\0')) fail() }
@@ -17,8 +16,7 @@ const empty = value => object(value, {})
 const text = value => string(value)
 const body = value => { string(value); if (Buffer.byteLength(value) > 16 * 1024 * 1024) fail() }
 const ids = value => { if (!Array.isArray(value)) fail(); value.forEach(id) }
-// a365: a stored retired harness stays valid here (shape only); registry create/update refuse to choose one.
-const harness = value => { if (!['claude', 'codex', 'grok', 'cursor'].includes(value) && !retiredHarness(value)) fail() }
+const harness = value => { if (!['claude', 'codex', 'grok', 'cursor', 'antigravity'].includes(value)) fail() }
 const crop = value => {
   if (value === null) return
   object(value, Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number => { if (!Number.isFinite(number)) fail() }])))

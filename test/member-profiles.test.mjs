@@ -47,6 +47,14 @@ test('Bot作成後の記憶領域失敗を隠さず、既に保存したBotを�
   assert.equal(registry.get(bot.id), bot)
 })
 
+test('member MCP advertises Antigravity on create and both edit tools', function assertMemberAntigravity() {
+  for (const name of ['create_bot', 'update_bot', 'update_self']) {
+    const harness = bellTeamTools.find(tool => tool.name === name).inputSchema.properties.harness
+    assert.equal(harness.enum.includes('antigravity'), true, name)
+    assert.equal(harness.enum.includes('antigravity-cli'), false, name)
+  }
+})
+
 function response() {
   return { status: null, body: null, writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
 }
