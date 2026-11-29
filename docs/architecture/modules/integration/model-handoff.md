@@ -104,3 +104,16 @@ storage viewは関数の形状を選ぶが、呼出し時には次の既host値�
 この修理では親options/会話IPCの変更、新cancel wire、lease早期解放を追加しない。新しい取消能力が必要ならRoot採否へ具体契約差を返す。
 
 数値のRPC残budgetは元fullExtraから取得しておらずbudget=null。現caller窓はconfigureFromMcpが開始時に一回作る5秒deadlineと元signal/window.signalであり、RPC残時間への厳密な束縛や全HTTP上限とはしない。
+
+## 公開モデル一覧とCLI導入状態
+
+```mermaid
+flowchart LR
+  HTTP["Owner HTTP /api/models"] --> Catalog["bootstrap の共有 LiveModelCatalog"]
+  Members["Members models.read"] --> Catalog
+  Catalog -->|"読み取り時の CLI 状態"| Usage["既存 Usage harnessCli window"]
+  Catalog -->|"未導入以外・旧Usageに結果なし"| MCP["席と同じ登録で Aiterm agent_models"]
+  Usage -->|"既知の未導入"| Wait["HARNESS_NOT_INSTALLED"]
+```
+
+通常起動では Usage の組立後に共有カタログを作り、読み取り時に同じ Usage の CLI 状態を参照する。既知の未導入は HTTP のモデル行と Members のモデル照会で同じ理由を返す。導入後は既存の席権限の Aiterm で公式モデル一覧を読む。旧 Usage から対象の状態が得られない場合は既存の Aiterm 照会を続ける。公開 API、状態の書き手、IPC は同じ。
