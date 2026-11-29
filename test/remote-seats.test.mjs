@@ -782,6 +782,7 @@ test('Cursor #110 fixture takes the normal terminal binding path and keeps other
     projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
   assert.equal(await transport.wake(member), member.id)
   assert.equal(issued[0].args.harness, 'cursor-machine')
+  assert.equal(issued[0].args.write_scope, 'read-only')
   assert.equal(issued[0].args.cwd, member.projectRoot)
   assert.deepEqual(Object.keys(issued[0].args.mcp_config.mcpServers), ['bellteam', 'call-bridge'])
   assert.ok(issued[0].options.privateEnv.names.includes('BELLTEAM_MCP_TOKEN'))
@@ -792,4 +793,5 @@ test('Cursor #110 fixture takes the normal terminal binding path and keeps other
   const other = { ...member, id: 'bot-aaaa1111' }
   assert.equal(await transport.wake(other), other.id)
   assert.equal(issued[1].args.harness, 'cursor-cli')
+  assert.equal('write_scope' in issued[1].args, false)
 })

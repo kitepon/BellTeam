@@ -592,7 +592,7 @@ export class AitermTransport {
         fast: bot.fastMode === true,
         ...claudeLaunch(harness),
         ...(keepCodexMachine ? { harness: 'codex-machine' } : {}),
-        ...(cursorMachineFixture ? { harness: 'cursor-machine' } : {}),
+        ...(cursorMachineFixture ? { harness: 'cursor-machine', write_scope: 'read-only' } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
