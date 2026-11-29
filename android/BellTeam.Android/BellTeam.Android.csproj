@@ -37,7 +37,7 @@
     <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
     <PackageReference Include="Xamarin.Firebase.Messaging" Version="125.1.3" />
     <!-- Use the published Android local form for account, Play and QR authorization. -->
-    <PackageReference Include="Kitepon.LoginBilling.Android" Version="0.29.0" />
+    <PackageReference Include="Kitepon.LoginBilling.Android" Version="0.29.1" />
     <!-- Approving another device: Google's code scanner reads the QR (Play services, no camera permission of ours). -->
     <PackageReference Include="Xamarin.GooglePlayServices.Code.Scanner" Version="116.1.0.17" />
     <!-- The binding gives the QR text only (LocalRequest.Qr); this pure managed encoder (MIT) draws it. -->
