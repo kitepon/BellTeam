@@ -1,6 +1,6 @@
 // a451 (docs/architecture/modules/execution/cli-not-installed.md): is the AI CLI a launch needs there? Usage owns the fact
 // (harnessCli.installed(), cached probe); execution never probes the filesystem. Not installed is a wait, never a failure.
-const NAMES = { claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor' }
+const NAMES = { claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor', antigravity: 'Antigravity' }
 // Mika's sentences (2026-11-19), the same ones HarnessAuth refuses with. 'checking' ends by itself, so it has no notice.
 const NOTICES = {
   not_installed: name => `${name}がまだ入っていません。AIの認証から入れてください`,
