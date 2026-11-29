@@ -123,7 +123,7 @@ flowchart LR
   Dispatcher -->|local Antigravity launch MCP| Aiterm
 ```
 
-The Runtime loader reads `EXECUTION_LOCAL_SEAT_MCP === true` from the selected execution factory. Integration then passes `ports.localSeatMcp = { internalPort, callBridgeEnabled() }` at dispatcher creation. The port comes from the same environment and default as the internal listener. The callback reads the current configuration at use time. Selecting an older engine, including during rollback, omits the port.
+The Runtime loader reads `EXECUTION_LOCAL_SEAT_MCP === true` from the selected execution factory. Integration then passes `ports.localSeatMcp = { internalPort, callBridgeEnabled() }` at dispatcher creation. The port comes from the same environment and default as the internal listener. An ephemeral listener setting does not advertise a fixed local MCP endpoint. The bundled direct transport receives the same settings when a fixed port is configured. The callback reads the current configuration at use time. Selecting an older engine, including during rollback, omits the port.
 
 ## One writer per CLI file: product harness entries (bd14, Trony GO 2026-11-14)
 

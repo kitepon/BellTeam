@@ -4,6 +4,8 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { createServer } from 'node:net'
 import { createApplicationRuntime } from '../src/application-runtime.mjs'
 import { createExecutionAssembly } from '../src/execution-assembly.mjs'
 import { createExecutionFactoryLoader } from '../src/execution-loader.mjs'
@@ -53,8 +55,13 @@ test('normal parent callers and durable Update use one execution engine without 
           artifact: { kind: 'archive', archive: { url, sha256: version, bytes: 1000 }, bundle: { url: url + '.sigstore.json', sha256: 'e'.repeat(64), bytes: 100 }, signerCommit: source },
         } }
     } }
+  const portProbe = createServer().listen(0, '127.0.0.1')
+  await once(portProbe, 'listening')
+  const { port: internalPort } = portProbe.address()
+  portProbe.close()
+  await once(portProbe, 'close')
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' }, client,
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: String(internalPort) }, client,
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic-aiterm', args: ['/synthetic/aiterm.js'] },
       createNotificationsProcess: createSyntheticNotificationsProcess, hostUpdateClient, loadExecutionFactory, prepareExecutionRelease: descriptor,
       createExecutionAssembly: options => {
@@ -96,7 +103,7 @@ test('normal parent callers and durable Update use one execution engine without 
   assert.equal(localMcpPorts.at(-1), undefined)
   await exchange(); assert.equal(assembly.controller.snapshot().currentVersionId, version)
   const localSeatMcp = localMcpPorts.at(-1)
-  assert.equal(localSeatMcp.internalPort, 0)
+  assert.equal(localSeatMcp.internalPort, internalPort)
   assert.equal(localSeatMcp.callBridgeEnabled(), false)
   await settings.update('callBridge', { enabled: true, values: { url: 'http://127.0.0.1:18910/mcp' } })
   assert.equal(localSeatMcp.callBridgeEnabled(), true)
