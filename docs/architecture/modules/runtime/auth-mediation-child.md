@@ -27,7 +27,7 @@ flowchart LR
   Child -->|Approved fixed HTTP item| Bridge[Bridge service on the lab Compose network]
 ```
 
-The lab build selects the body-owned relay with an image marker. That build omits the seat's passwordless sudo rule. The existing body-to-seat privileged entry remains available to the body. The lab runtime directory is owned by the body and has mode 0700. Both the caller and the parent endpoint live beneath it. The relay uses the body UID, the parent endpoint is mode 0600, and relay-created stream sockets remain behind the same private directory. A seat gets no path to either end of the relay. The lab starts one relay in this mode. On the standard build the existing seat-UID relay and paths apply.
+The lab build selects the body-owned relay with an image marker. That build omits the seat's passwordless sudo rule. The existing body-to-seat privileged entry remains available to the body. The lab runtime directory is owned by the body and has mode 0700. Both the caller and the parent endpoint live beneath it. The relay uses the body UID, the parent endpoint is mode 0600, and relay-created stream sockets remain behind the same private directory. A seat gets no path to either end of the relay. The lab starts one relay in this mode. If the directory or endpoint cannot be opened at startup, the same controller retries with the shared lifecycle backoff. On shutdown it closes only the listener it opened. On the standard build the existing seat-UID relay and paths apply.
 
 | Step | Contract |
 | --- | --- |

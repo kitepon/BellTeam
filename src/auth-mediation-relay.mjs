@@ -113,7 +113,7 @@ async function assertBodyDirectory(path) {
 export function createAuthMediationRelay({ root, facade, privateDirectory = null, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
   setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
   const path = join(privateDirectory ?? join(root, 'state'), RELAY_SOCKET)
-  let server = null, child = null, closed = false, started = false
+  let server = null, opening = null, child = null, closed = false, started = false
   const open = new Set()
 
   const serve = connection => {
@@ -149,11 +149,50 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
     try { target.kill('SIGTERM') } catch { clearTimer(timer); resolve() }
   })
 
-  // The relay runs as the seat uid through the privileged entry (sudo, fixed wrapper); a lost relay is restarted with the shared 1-30 s backoff, no attempt limit.
-  const recovery = createModuleChildRestart(() => launch(), 'auth-mediation-relay', onModuleRestartLimit)
+  // Endpoint creation and child startup share the same recovery path.
+  const recovery = createModuleChildRestart(async () => {
+    recovery.restarting()
+    await listen()
+    if (!closed) await launch()
+  }, 'auth-mediation-relay', onModuleRestartLimit)
+
+  function listen() {
+    if (server || closed) return Promise.resolve()
+    opening ??= (async () => {
+      if (privateDirectory) {
+        await assertBodyDirectory(dirname(privateDirectory))
+        await mkdir(privateDirectory, { mode: 0o700, recursive: true })
+        await assertBodyDirectory(privateDirectory)
+      } else await mkdir(dirname(path), { recursive: true })
+      if (closed) return
+      const previous = await lstat(path).catch(error => {
+        if (error.code !== 'ENOENT') throw error
+        return null
+      })
+      if (previous) {
+        if (!previous.isSocket() || previous.uid !== process.getuid())
+          throw Object.assign(new Error('AUTH_MEDIATION_RELAY_PATH_OCCUPIED'), { code: 'AUTH_MEDIATION_RELAY_PATH_OCCUPIED' })
+        await rm(path)
+      }
+      if (closed) return
+      const next = createServer(serve)
+      await new Promise((resolve, reject) => {
+        next.once('error', reject)
+        next.listen(path, () => { next.removeListener('error', reject); resolve() })
+      })
+      try {
+        await chmod(path, privateDirectory ? 0o600 : 0o666)
+      } catch (error) {
+        await new Promise(resolve => next.close(resolve))
+        throw error
+      }
+      server = next
+    })().finally(() => { opening = null })
+    return opening
+  }
+
   async function launch() {
     if (closed) return
-    recovery.restarting()
     const spec = privateDirectory
       ? { command: '/usr/bin/python3', args: [relayScript],
           env: { PATH: '/usr/local/bin:/usr/bin:/bin', AUTH_RELAY_DIR: join(privateDirectory, 'relay'), AUTH_RELAY_BODY: path } }
@@ -177,7 +216,7 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
     })
     try { await ready } catch (error) { clearTimer(readyTimer); await stopChild(target); throw error }
     clearTimer(readyTimer)
-    recovery.running()
+    if (!closed) recovery.running()
   }
 
   return {
@@ -186,28 +225,18 @@ export function createAuthMediationRelay({ root, facade, privateDirectory = null
     async start() {
       if (started || closed) return
       started = true
-      if (privateDirectory) {
-        await assertBodyDirectory(dirname(privateDirectory))
-        await mkdir(privateDirectory, { mode: 0o700, recursive: true })
-        await assertBodyDirectory(privateDirectory)
-        // The relay preserves the shared root's mode 0711; its private parent stays 0700.
-      } else await mkdir(dirname(path), { recursive: true })
-      await rm(path, { force: true })
-      const next = createServer(serve)
-      await new Promise((resolve, reject) => { next.once('error', reject); next.listen(path, resolve) })
-      // The standard relay runs as the seat UID. The lab relay uses the body UID.
-      await chmod(path, privateDirectory ? 0o600 : 0o666)
-      server = next
-      launch().catch(() => { if (!closed) recovery.lost() })
+      try { await listen() }
+      catch (error) { recovery.lost(error); throw error }
+      launch().catch(error => recovery.lost(error))
     },
     status: () => ({ listening: server !== null, relay: child !== null }),
     async close() {
       closed = true
       recovery.close()
+      await opening?.catch(() => {})
       for (const connection of open) connection.destroy()
       const current = server; server = null
       if (current) await new Promise(resolve => current.close(resolve))
-      await rm(path, { force: true })
       await stopChild(child)
     },
   }

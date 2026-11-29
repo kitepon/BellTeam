@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { createConnection } from 'node:net'
-import { chmod, mkdtemp, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { authHttpStream } from '../src/auth-http-stream.mjs'
@@ -88,7 +88,7 @@ test('supervision: the relay is started as the seat uid through the privileged e
   assert.deepEqual(relay.status(), { listening: false, relay: false })
 })
 
-test('the lab owns both relay endpoints and delivers the fixed Bridge item to the module', async t => {
+test('the same lab relay recovers its endpoint and delivers the fixed Bridge item to the module', async t => {
   const root = await mkdtemp(join(tmpdir(), 'lab-auth-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const privateDirectory = join(root, 'private')
@@ -100,14 +100,10 @@ test('the lab owns both relay endpoints and delivers the fixed Bridge item to th
   t.after(async () => { await relay.close() })
   await chmod(root, 0o755)
   await assert.rejects(relay.start(), { code: 'LAB_AUTH_DIRECTORY_INVALID' })
+  assert.deepEqual(relay.status(), { listening: false, relay: false })
   await chmod(root, 0o700)
-  const active = createAuthMediationRelay({ root, privateDirectory,
-    relayScript: new URL('../scripts/auth-mediation/relay.py', import.meta.url).pathname,
-    facade: { http: async request => { seen.push(request); return { outcome: 'denied' } } } })
-  t.after(async () => { await active.close() })
-  await active.start()
   await new Promise((resolve, reject) => {
-    const deadline = Date.now() + 3000
+    const deadline = Date.now() + 5000
     const check = () => stat(unit).then(resolve, error => {
       if (error.code !== 'ENOENT' || Date.now() >= deadline) reject(error)
       else setTimeout(check, 10)
@@ -115,11 +111,27 @@ test('the lab owns both relay endpoints and delivers the fixed Bridge item to th
     void check()
   })
   assert.equal((await stat(privateDirectory)).mode & 0o777, 0o700)
-  assert.equal((await stat(active.path)).mode & 0o777, 0o600)
+  assert.equal((await stat(relay.path)).mode & 0o777, 0o600)
   await assert.rejects(authHttpStream({ socket: unit, name: 'call-bridge-mcp-bellteam' })({ method: 'POST', path: '/mcp' }),
     { code: 'CALL_BRIDGE_AUTH_FAILED' })
   assert.deepEqual(seen.map(({ name, path, via, unit }) => ({ name, path, via, unit })),
     [{ name: 'call-bridge-mcp-bellteam', path: '/mcp', via: 'caller-socket', unit }])
+  await relay.close()
+  await assert.rejects(stat(relay.path), { code: 'ENOENT' })
+})
+
+test('closing a relay whose first start failed preserves a foreign endpoint path', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lab-auth-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const privateDirectory = join(root, 'private')
+  await mkdir(privateDirectory, { mode: 0o700 })
+  const path = join(privateDirectory, RELAY_SOCKET)
+  await writeFile(path, 'other owner data')
+  const relay = createAuthMediationRelay({ root, privateDirectory, facade: {} })
+  t.after(async () => { await relay.close() })
+  await assert.rejects(relay.start(), { code: 'AUTH_MEDIATION_RELAY_PATH_OCCUPIED' })
+  await relay.close()
+  assert.equal(await readFile(path, 'utf8'), 'other owner data')
 })
 
 test('the lab admin seam binds a registered Bot and trusts provenance from its transport', async () => {
