@@ -71,11 +71,30 @@ The execution observation method `transport.seatCapabilities(bot)` returns the D
 ### Unpublished operations (always `unavailable` with `reason: "operation_unpublished"`)
 
 - `stream_answer` (launch-bound + pending-request-fenced stream answer; published `0.70.124` has only `stream_send { session_id, lines }`, and a synthetic property alone does not prove the atomic fence contract — pending `cm-stream-launch-fence-elegg`)
-- `mode_selection`
-- `inspection`
 - `compact`
 - `review`
 - `mcp_controls`
 - `revert` (will additionally require exact checkpoint / file-impact proof and explicit destructive-action confirmation before promotion)
 
 No operation in this group may be promoted until its published Aiterm runtime contract and explicit harness support are released and verified.
+
+## Codex mode and inspection (Aiterm 0.70.125)
+
+```mermaid
+flowchart LR
+  Owner[Authenticated Owner app] --> Port[Execution seatAction]
+  Port --> Observe[Bound Codex machine observation]
+  Observe -->|session and launch match| Send[One fenced stream_send]
+  Send --> Receipt[Typed intake receipt and request ID]
+  Owner --> Lookup[Execution seatActionResult]
+  Lookup --> Read[Read exact launch stream by cursor]
+  Read --> Reply[Only the matching native control response]
+```
+
+| Execution operation | Input | Supplier behavior |
+| --- | --- | --- |
+| `seatAction` mode | `{ launch_id, operation: "mode_selection", mode: "default" \| "plan" }` | Codex machine `control:set_overrides`. Applies from the next turn. |
+| `seatAction` inspect | `{ launch_id, operation: "inspection", inspect: "modes" \| "mcp_status" }` | Codex machine `control:query` with the fixed `collaborationMode/list` or `mcpServerStatus/list` method. |
+| `seatActionResult` | `{ launch_id, request_id, cursor? }` | Reads one page of the launch stream. Returns the matching host response or a cursor for continued observation. |
+
+Capabilities for these two operations require the 0.70.125 fenced input on the resident schema and the observed Codex machine harness. Older seats and routed seats with only gateway evidence have no new operation claim. The write still checks the current launch through the native fence; a stale request has no effect. The returned submission includes the exact native request identity, and host intake remains distinct from completion. A missing reply is reported as pending or unconfirmed, with no automatic retry. The lookup reads without advancing the conversation receiver's stored cursor. Compact, review, reconnect and revert have their own operation contracts.

@@ -34,12 +34,12 @@ const OBSERVED_STATES = new Set([
 const PUBLISHED_OPERATIONS = Object.freeze([
   'stream_read',
   'approval_inspect_respond',
+  'mode_selection',
+  'inspection',
 ])
 
 export const UNPUBLISHED_OPERATIONS = Object.freeze([
   'stream_answer',
-  'mode_selection',
-  'inspection',
   'compact',
   'review',
   'mcp_controls',
@@ -211,6 +211,16 @@ function evaluatePublishedOperation(operation, harness, toolsByName) {
       && schemaHasType(props.wait_ms, ['integer', 'number'])
         ? null
         : 'contract_schema_unsupported'
+    ))
+  }
+
+  if (operation === 'mode_selection' || operation === 'inspection') {
+    if (harness !== 'codex-machine') return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    const stream = evaluatePublishedOperation('stream_read', harness, toolsByName)
+    if (stream.status !== CAPABILITY_STATUS.SUPPORTED) return stream
+    return inspectToolSchema(toolsByName, 'stream_send', harness, props => (
+      schemaHasType(props.session_id, 'string') && schemaHasType(props.lines, 'array')
+      && schemaHasType(props.expected_launch_id, 'string') ? null : 'contract_schema_unsupported'
     ))
   }
 
