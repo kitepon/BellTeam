@@ -62,3 +62,27 @@ flowchart LR
   Probe -->|ok| Swap[Swap]
   Probe -->|missing import / fail| Keep[Old version keeps serving]
 ```
+
+### Rabbit Cursor fixture image
+
+```mermaid
+flowchart LR
+  Runtime[Reviewed BellTeam runtime revision] --> Build[GitHub-hosted lab image build]
+  Review[Protected environment reviewer] --> Push[Private registry publication job]
+  Build --> Push
+  Push --> Package[Private Cursor lab OCI package]
+  Push --> Proof[GitHub OCI provenance]
+  Package --> Verify[Centi's isolated Rabbit verifier]
+  Proof --> Verify
+```
+
+The manually dispatched Cursor fixture workflow pins the reviewed runtime revision
+separately from the workflow revision. It packages linux/amd64 with the private
+lab flag enabled. The build and image checks complete before registry login.
+The lab package is private with no repository-level access. A separately
+provisioned writer credential is delivered by the protected environment to the
+publication step. Sigstore provenance binds the resulting OCI manifest digest,
+runtime source and private build flag. Rabbit verifies this provenance using
+the established trust root and the exact lab workflow and run before using its
+own separate reader credential to install by digest in the isolated project.
+The ordinary release catalog and Docker publishing workflows are separate.
