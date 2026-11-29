@@ -47,6 +47,7 @@
   ],
   "source": [
     "src/auth-mediation/core.mjs",
+    "src/auth-mediation-lab-operator.mjs",
     "src/auth-mediation/policy.mjs",
     "src/auth-mediation/items.mjs",
     "src/auth-mediation/env.mjs",
