@@ -73,6 +73,7 @@
     "src/members/schedules-mcp.mjs",
     "src/members/schedules-http.mjs",
     "src/http-schedule-api.mjs",
+    "src/bots.mjs",
     "src/bot-registry.mjs",
     "src/project-files.mjs",
     "src/project-instructions.mjs",

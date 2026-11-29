@@ -11,6 +11,8 @@ flowchart TB
   Edit -->|"MCPのプロフィールだけ"| Registry["台帳の検証・保存<br/>BotRegistry"]
   Create["HTTP POST / MCP create_bot"] -->|"harness: antigravity is a member value"| Registry
   Admin --> Registry
+  Seed["config/bots.json"] --> Loader["Members loadBots: validate saved member IDs and harness values"]
+  Loader -->|"original profile, session and project"| Registry
   Registry --> State["state/bots/id<br/>bot.json・schedule.json"]
   Registry --> Files["ProjectFiles / 席proxy<br/>AGENTS・短期記憶"]
   Files --> Project["bots/id<br/>Bot自身のproject"]
@@ -22,6 +24,8 @@ flowchart TB
 ```
 
 通常構成の`state/bots`は本体の状態、`bots`は席のprojectである。席分離なし構成では同一rootを使う互換経路がある。`config/bots.json`は未初期化時のseedであり、毎回のrefreshで現在のプロフィールを上書きする物ではない。
+
+Members owns `src/bots.mjs` (`loadBots`) and its validation of the saved member harness. The member value `antigravity` is valid for seed and profile reads. The seed loader carries the original session and project fields into registry initialization. Historical provider IDs such as `antigravity-cli` are governed by [Execution](../execution/README.md).
 
 | 責務 | caller → 実関数 | 保存/失敗/副作用 |
 | --- | --- | --- |
