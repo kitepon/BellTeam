@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T10:02:43Z",
-  "expiresAt": "2026-12-06T10:02:43Z",
+  "publishedAt": "2026-11-29T10:23:46Z",
+  "expiresAt": "2026-12-06T10:23:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5c3c5c58cc05564ff33296779ad25e702875f758",
-      "versionId": "sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4",
+      "sourceCommit": "a7cffb9eacc5242bf167aa0a4d4d598949cb54d3",
+      "versionId": "sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Rabbit の Cursor 受入試験用に公開 Aiterm 0.70.126 を同梱します。"
+        "登録済みの子端末が、既存アカウントの親端末へ復旧するための署名付き API を本体の公開入口に追加します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5c3c5c58cc05564ff33296779ad25e702875f758",
-      "versionId": "sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4",
+      "sourceCommit": "a7cffb9eacc5242bf167aa0a4d4d598949cb54d3",
+      "versionId": "sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Rabbit の Cursor 受入試験用に公開 Aiterm 0.70.126 を同梱します。"
+        "登録済みの子端末が、既存アカウントの親端末へ復旧するための署名付き API を本体の公開入口に追加します。"
       ]
     },
     {
