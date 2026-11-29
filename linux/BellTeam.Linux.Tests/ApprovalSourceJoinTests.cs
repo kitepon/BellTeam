@@ -1,4 +1,8 @@
+using System.Net;
+using System.Runtime.Versioning;
+using System.Text;
 using Kitepon.ApprovalBox.Client;
+using Kitepon.LoginBilling.Desktop;
 
 namespace BellTeam.Linux;
 
@@ -38,6 +42,59 @@ public sealed class ApprovalSourceJoinTests
         return (new ClientApprovalSource(client, () => []), form, client);
     }
     private static async Task WaitAsync(Func<bool> done) { for (var wait = 0; wait < 200 && !done(); wait++) await Task.Delay(20); }
+
+    [Fact]
+    [SupportedOSPlatform("linux")]
+    public Task ARegisteredLinuxChildReadsDecisionsWithItsExistingDeviceKey() => Ui.Run(async () =>
+    {
+        var directory = Directory.CreateTempSubdirectory("bellteam-linux-child-");
+        try
+        {
+            var join = LinuxApprovalBoxDevice.ChildJoin(directory.FullName);
+            Directory.CreateDirectory(join.StateDirectory);
+            var keyStore = new FileDeviceKeyStore(Path.Combine(join.StateDirectory, "device-key"));
+            var keys = new DeviceKeys(keyStore);
+            await keys.ForAccountAsync("google", "linux-child-fixture", () => Task.CompletedTask, default);
+            File.WriteAllBytes(Path.Combine(join.StateDirectory, "joined"), []);
+            var origin = new Uri("https://approval-box.example/");
+            using var workspace = new LinuxWorkspace();
+            await using var device = new LinuxApprovalBoxDevice(join, null, () => [], origin, new JoinedChildServer());
+            using var hub = new ApprovalsHub(workspace, device.Source);
+
+            Assert.Equal(JoinPhase.Joined, device.Source.Join!.Phase);
+            device.Attach(hub);
+            await WaitAsync(() => device.Source.Decisions.Count != 0);
+
+            Assert.Equal("K-registered-child", Assert.Single(device.Source.Decisions).Id);
+            Assert.Equal(JoinPhase.Joined, device.Source.Join!.Phase);
+            Assert.NotNull(keys.Pub);
+            Assert.Equal(keys.Pub, new DeviceKeys(keyStore).Pub);
+        }
+        finally { directory.Delete(recursive: true); }
+    });
+
+    private sealed class JoinedChildServer : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var uri = request.RequestUri!;
+            if (uri.AbsolutePath != "/v1/auth/config")
+                Assert.True(request.Headers.Contains("Login-Billing-Key"), "Existing child requests must be signed.");
+
+            var json = uri.AbsolutePath switch
+            {
+                "/v1/auth/config" => """{"peer_channel":false}""",
+                "/v1/me" => """{"user_id":"child-fixture","plan":"active"}""",
+                "/v1/decisions" when uri.Query.Contains("pending", StringComparison.Ordinal) =>
+                    """{"items":[{"id":"K-registered-child","title":"Fixture decision","status":"pending","version":1}]}""",
+                "/v1/decisions" => """{"items":[]}""",
+                "/v1/events" => "",
+                _ => throw new InvalidOperationException("Unexpected URL " + uri.AbsolutePath)
+            };
+            var type = uri.AbsolutePath == "/v1/events" ? "text/event-stream" : "application/json";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, type) });
+        }
+    }
 
     [Fact]
     public async Task ASignInThenAParentsAddWalksNotJoinedSigningInWaitingJoinedAndLeaveGoesBack()
