@@ -350,6 +350,18 @@ flowchart LR
 - Windows SDK（makeappx・signtool）が要る。無い端末では、登録スクリプトが入れ方を言って止まり、導入スクリプトは登録を行わず入れ方を警告する（アプリの導入は成功のまま）。
 - Coreの追加は`ShareContent`・`BellApi.SendAsync(share)`・`Workspace.ShareAsync`・`Timeline.ShareRefusal`。LinuxにWindowsの共有先に当たるものは無い（a284は別の方式）。
 
+## Shared seat capability read
+
+```mermaid
+flowchart LR
+  Inspector["Conversation inspector for one member"] --> Client["BellTeam.Core SeatCapabilitiesApi"]
+  Client -->|Authenticated GET /api/bots/:id/seat-capabilities| Body["BellTeam public member API"]
+  Body -->|DTO or typed compatibility result| Client
+  Client -->|Independent seat and operation facts| Inspector
+```
+
+`SeatCapabilitiesApi` uses the current app's `BellApi` and connection lifetime. It returns the snapshot or a typed compatibility result to the inspector. Existing app-session recovery handles authentication failures. The inspector uses the [public HTTP contract](architecture/modules/integration/README.md#seat-capabilities-http-contract) without inferring capabilities from a configured harness or seat liveness.
+
 ## 席のツール承認（seat-approval-clients。Kiroの契約 [seat-approvals.md](architecture/modules/execution/seat-approvals.md)、オーナー2026-11-24）
 
 ツールの承認プロンプトで止まった席（Claude Code・Codex）の承認は、BellTeamの中で答えられる。全クライアントで同じ項目・同じ2つのボタン・コマンドは逐語。Core（Linuxと共有）が読み・答え・言葉を持ち、Windowsは描くだけ。
