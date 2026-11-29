@@ -25,11 +25,11 @@ const env = (lines, from, after, state = { state: 'busy', reason: null, pending:
 const defaults = (await import('../src/machine-display-rules.json', { with: { type: 'json' } })).default
 const keepAll = { ...defaults, omit: [] } // a table that omits nothing: the projection tests read the rows the default table leaves out of the page
 
-async function service(t, streamSend = async () => ({ accepted: true }), rules = defaults) {
+async function service(t, streamSend = async () => ({ accepted: true }), rules = defaults, streamSendBound) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-machine-stream-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const requested = [], changes = [], sent = []
-  const make = () => new MachineStream({ root, bots, rules, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
+  const make = (bound = streamSendBound) => new MachineStream({ root, bots, rules, streamSendBound: bound, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
   const ms = make(); await ms.initialize(); ms.watch(change => changes.push(change))
   return { ms, root, requested, changes, sent, make }
 }
@@ -79,6 +79,79 @@ test('Codex segment projection survives reload, shares history actions and never
   const restored = make()
   await restored.initialize()
   assert.deepEqual((await restored.page('bot-d', { limit: 20 })).rows, rows)
+})
+
+test('Codex question preserves native IDs, accepts existing free text, and closes only on matching pending state', async t => {
+  const launch = 'a'.repeat(32), sent = []
+  const bound = async (botId, input) => {
+    sent.push({ botId, ...input })
+    return { schema: 'aiterm.stream-send.v1', session_id: 's1', launch_id: launch, accepted: 1, items: [{ type: 'response', request_id: '7' }] }
+  }
+  const { ms, make, requested } = await service(t, undefined, defaults, bound)
+  const question = J({ id: 7, method: 'item/tool/requestUserInput', params: { questions: [{ id: 'q', question: 'How should I proceed?', isOther: true, options: null }] } })
+  const codex = (lines, from, after, state) => ({ ...env(lines, from, after, state, launch), harness: 'codex-machine', current_launch_id: launch })
+  const retained = { ...codex([question], null, 'r:10', pending('7')), launch_id: 'c'.repeat(32) }
+  await ms.ingest(retained)
+  assert.deepEqual(requested, [])
+  await ms.ingest(codex([question], null, 'a:10', pending('7')))
+  const id = requested[0], body = { answers: [{ indexes: [], other: 'free text' }] }
+  assert.match(id, /^codex-[a-f0-9]{64}$/)
+  const withoutFence = make(null)
+  await withoutFence.initialize()
+  await assert.rejects(() => withoutFence.answer(id, body), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE' })
+  assert.equal((await ms.answer(id, body)).status, 'pending')
+  assert.deepEqual(sent, [{ botId: 'bot-d', expected_launch_id: launch, lines: [
+    { type: 'response', request_id: '7', result: { answers: { q: { answers: ['free text'] } } } }
+  ] }])
+  const reopened = make()
+  await reopened.initialize()
+  await assert.rejects(() => reopened.answer(id, body), { code: 'SEAT_REQUEST_CLOSED' })
+  await reopened.ingest(codex([], 'a:10', 'a:10', pending()))
+  assert.equal(reopened.get(id).status, 'answered')
+  assert.deepEqual(reopened.get(id).answers, body.answers)
+  assert.equal(sent.length, 1)
+})
+
+test('Codex approval preserves launch identity when a native request ID is reused', async t => {
+  const first = 'a'.repeat(32), second = 'b'.repeat(32), sent = []
+  let failCode = 'STREAM_SEND_OUTCOME_UNKNOWN'
+  const bound = async (botId, input) => {
+    sent.push(input)
+    throw Object.assign(new Error(failCode), { code: failCode })
+  }
+  const { ms, requested } = await service(t, undefined, defaults, bound)
+  const approval = J({ id: 7, method: 'item/commandExecution/requestApproval', params: { itemId: 'tool', command: 'pwd' } })
+  const codex = (launch, after) => ({ ...env([approval], null, after, pending('7'), launch), harness: 'codex-machine', current_launch_id: launch })
+  await ms.ingest(codex(first, 'a:10'))
+  const old = requested[0]
+  await assert.rejects(() => ms.answer(old, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(ms.get(old).status, 'pending')
+  await ms.ingest(codex(second, 'b:10'))
+  assert.equal(ms.get(old).status, 'expired')
+  assert.notEqual(requested[1], old)
+  failCode = 'STREAM_LAUNCH_MISMATCH'
+  await assert.rejects(() => ms.answer(requested[1], { decision: 'allow' }), { code: 'REQUEST_NOT_PENDING' })
+  assert.deepEqual(sent, [
+    { expected_launch_id: first, lines: [{ type: 'response', request_id: '7', result: { decision: 'decline' } }] },
+    { expected_launch_id: second, lines: [{ type: 'response', request_id: '7', result: { decision: 'accept' } }] },
+  ])
+  assert.deepEqual(ms.pendingApprovals('bot-d'), [])
+})
+
+test('Codex does not attribute an ambiguous receipt to a card that closes while sending', async t => {
+  const launch = 'a'.repeat(32)
+  let supply
+  const receipt = new Promise(resolve => { supply = resolve })
+  const { ms, requested } = await service(t, undefined, defaults, () => receipt)
+  const approval = J({ id: 7, method: 'item/fileChange/requestApproval', params: { itemId: 'tool' } })
+  const codex = (lines, from, state) => ({ ...env(lines, from, 'a:10', state, launch), harness: 'codex-machine', current_launch_id: launch })
+  await ms.ingest(codex([approval], null, pending('7')))
+  const answer = ms.answer(requested[0], { decision: 'allow' })
+  await ms.ingest(codex([], 'a:10', pending()))
+  supply({ schema: 'aiterm.stream-send.v1', session_id: 's1', launch_id: launch, accepted: 1, items: [{ type: 'response', request_id: '8' }] })
+  await assert.rejects(answer, { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(ms.get(requested[0]).status, 'expired')
+  assert.equal(ms.get(requested[0]).decision, null)
 })
 
 test('ingest: stores raw lines, advances the cursor, resyncs on a gap or replay, starts a new segment on a new launch', async t => {
