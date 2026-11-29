@@ -8,7 +8,11 @@ This document defines the additive, read-only seat capabilities contract produce
 
 ```mermaid
 flowchart LR
-  Bind["Binding<br/>session_id, launch_id, generation (required)"] --> Norm["normalizeSeatCapabilities<br/>(pure, no I/O)"]
+  Seam["transport.seatCapabilities(bot)"] --> Lease["Pin native generation"]
+  Lease --> Bind["Binding<br/>session_id, launch_id, generation"]
+  Lease --> Obs
+  Lease --> Tools
+  Bind --> Norm["normalizeSeatCapabilities<br/>(pure, no I/O)"]
   Obs["Seat evidence<br/>pty_observe.structuredContent<br/>schema: aiterm.pty-observe-result.v1"] --> Norm
   Tools["Runtime evidence<br/>selected resident MCP tools/list<br/>(tool names + inputSchema, explicit generation, scope=resident)"] --> Norm
   Norm --> Out["bellteam.seat-capabilities.v1<br/>session_id, launch_id, harness, seat, evidence, capabilities"]
@@ -16,7 +20,9 @@ flowchart LR
 
 ## Non-goals and boundaries
 
-- No I/O, no MCP calls, no HTTP routes, no timeline projection, no action dispatch, and no ordinary-seat probing.
+The execution observation method `transport.seatCapabilities(bot)` returns the DTO for the selected member. It pins the native lease for all reads. It gets the current session and launch from the public `pty_observe` result, verifies the same session, launch and harness in the local `pty_list`, and reads the complete `tools/list` from the resident lease. The local list confirms the target of the schema probe. A routed seat receives its observation but gateway schemas supply no resident proof. Old runtimes that lack the new lease method and read failures return unavailable capabilities. Parents with an older engine treat an unsupported method as unavailable.
+
+- The normalizer does no I/O. The observation port has no action dispatch, HTTP assembly, timeline projection or background polling.
 - Seat liveness (`seat`) is kept strictly separate from contract capabilities (`capabilities`). Generic seat liveness never proves per-operation readiness (for example, an `idle` seat need not have a pending approval request, and a retained stream can remain readable after the pane exits). Per-operation readiness is omitted until operation-specific evidence exists.
 - Non-proof hints are never accepted as capability proof:
   - Generic tool names without `inputSchema` (for example `{ name: "stream_read" }` alone) cannot prove an operation.

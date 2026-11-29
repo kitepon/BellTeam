@@ -99,6 +99,27 @@ export class AitermClient {
     }
   }
 
+  async readToolSchemas() {
+    await this.connect()
+    const sdk = this.client
+    const tools = new Map()
+    const cursors = new Set()
+    let cursor
+    for (let page = 0; page < 16; page++) {
+      const result = await listTools(sdk, cursor ? { cursor } : null)
+      if (this.client !== sdk) return null
+      for (const tool of result.tools) {
+        if (tools.has(tool.name)) return null
+        tools.set(tool.name, tool)
+      }
+      cursor = result.nextCursor
+      if (!cursor) return [...tools.values()]
+      if (cursors.has(cursor)) return null
+      cursors.add(cursor)
+    }
+    return null
+  }
+
   async launchOptions(project, runtime = null) {
     // 席の起動は全てここを通る。そのBotのsetup.shが終わるまで待つ（終了は成功も失敗も）。
     await this.environmentReady?.(project)

@@ -11,7 +11,7 @@ const deferred = () => { let resolve, reject; const promise = new Promise((yes, 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const bot = { id: 'bot-synthetic', session: 'bot-synthetic', harness: 'codex', project: '/synthetic' }
 const request = (method, ...args) => ({ method, args })
-async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, initialize = true } = {}) {
+async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true } = {}) {
   const storageRoot = await mkdtemp(join(tmpdir(), 'execution-factory-'))
   t.after(() => rm(storageRoot, { recursive: true, force: true }))
   const bots = new Map([[bot.id, bot]]), calls = []
@@ -26,7 +26,7 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
       vendor: 'codex', launch_id: 'a'.repeat(32), event_cursor: 1, wait_process: { executable: 'stub', args: [] } } }
     if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: 'synthetic answer', turn_id: 'turn' } }
     throw Error(`unexpected ${name}`)
-  }, async close() { closes++ } }, bots, rooms: {}, membersAdmission: new MembersAdmission(),
+  }, ...(nativePin ? { pin: nativePin } : {}), async close() { closes++ } }, bots, rooms: {}, membersAdmission: new MembersAdmission(),
     configurationStorage: { root: join(storageRoot, 'intents'), ownerUid: process.getuid() }, access: { assertWorkAllowed() {} },
     seat: { waitProcess },
     observer: { report() {} }, diagnostics: { record() {} }, ...(continuation ? { continuation } : {}), ...(harnessCli ? { harnessCli } : {}) }
@@ -59,6 +59,55 @@ test('the engine native allowlist lets the machine seat stream_send through (a47
   const f = await fixture(t, name => name === 'stream_send' ? { structuredContent: { accepted: 1 } } : undefined)
   assert.deepEqual(await f.engine.dispatch(request('transport.streamSend', bot, { lines: [{ type: 'control_response' }] })), { accepted: 1 })
   assert.ok(f.calls.includes('stream_send'))
+})
+
+test('seat capabilities use only a pinned resident schema with matching observed identity', async t => {
+  const session_id = bot.session
+  const launch_id = 'a'.repeat(32)
+  const harness = 'codex-machine'
+  const calls = []
+  let listedLaunch = launch_id
+  let hasSchemas = true
+  const f = await fixture(t, null, { nativePin: () => ({
+    generation: 'resident-1',
+    async call(tool) {
+      calls.push(tool)
+      if (tool === 'pty_observe') {
+        return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id, launch_id, harness, exists: true, state: 'idle' } }
+      }
+      assert.equal(tool, 'pty_list')
+      return { structuredContent: { schema: 'aiterm.pty-list-result.v1', sessions: [{ session_id, launch_id: listedLaunch, harness }] } }
+    },
+    ...(hasSchemas ? { readToolSchemas: async () => {
+      calls.push('tools/list')
+      return [{ name: 'stream_read', inputSchema: { type: 'object', properties: {
+        session_id: { type: 'string' }, cursor: { type: 'string' }, max_lines: { type: 'integer' }, wait_ms: { type: 'integer' },
+      } } }]
+    } } : {}),
+    release() { calls.push('release') },
+  }) })
+  const read = target => f.engine.dispatch(request('transport.seatCapabilities', target))
+  const local = await read(bot)
+  assert.equal(local.launch_id, launch_id)
+  assert.equal(local.evidence.runtime.generation, 'resident-1')
+  assert.equal(local.capabilities.stream_read.status, 'supported')
+  assert.equal(local.capabilities.stream_answer.status, 'unavailable')
+  assert.deepEqual(calls.splice(0), ['pty_observe', 'pty_list', 'tools/list', 'release'])
+
+  listedLaunch = 'b'.repeat(32)
+  assert.equal((await read(bot)).capabilities.stream_read.status, 'unavailable')
+  assert.deepEqual(calls.splice(0), ['pty_observe', 'pty_list', 'release'])
+  const remoteBot = { ...bot, terminalId: 'remote-host', projectRoot: '/workspace' }
+  f.bots.set(bot.id, remoteBot)
+  listedLaunch = launch_id
+  const remote = await read(remoteBot)
+  assert.equal(remote.evidence.runtime.route, 'remote')
+  assert.equal(remote.capabilities.stream_read.status, 'unavailable')
+  assert.deepEqual(calls.splice(0), ['pty_observe', 'release'])
+  f.bots.set(bot.id, bot)
+  hasSchemas = false
+  assert.equal((await read(bot)).capabilities.stream_read.status, 'unavailable')
+  assert.deepEqual(calls, ['pty_observe', 'release'])
 })
 
 test('a521: the engine dispatches readSeatImage and image_read passes its native allowlist', async t => {
