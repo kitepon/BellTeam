@@ -28,6 +28,16 @@ internal static partial class Launcher
     {
         var (model, window) = await OpenForRenderAsync(address, id);
         using var _ = model;
+        if (scene == "seat-details")
+        {
+            var details = new SeatCapabilitiesWindow(model, id);
+            details.ShowFor(window);
+            await details.InitialRead.WaitAsync(TimeSpan.FromSeconds(15));
+            WriteSettledPng(details, output);
+            details.Close();
+            window.Close();
+            return;
+        }
         // 「charts」: the member's chart buttons in 「AIと操作」 once the chart list has been read (a93).
         if (scene == "charts") await window.ProfilePanel.ChartsTask;
         if (scene is "restart-busy" or "restart-success") window.ProfilePanel.SetRestartForRender(id, scene == "restart-busy");

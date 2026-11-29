@@ -61,6 +61,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private readonly Button send = new() { Classes = { "plain" }, Content = AndroidStrings.PhoneShell_send_1, Background = BellTheme.Violet, Foreground = Brushes.White, Padding = new Thickness(18, 10) };
     private readonly TextBlock sendError = new() { Foreground = BellTheme.Red, FontSize = 14, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly Button edit;
+    private readonly Button seatDetails;
     private readonly Button attach = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.Paperclip, 22, BellTheme.Violet), Background = Brushes.Transparent, Width = 44, Height = 44, Padding = default, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly StackPanel attachments = new() { Orientation = Orientation.Horizontal };
     private readonly ScrollViewer attachmentScroll = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, IsVisible = false };
@@ -86,8 +87,15 @@ public sealed class PhoneShell : UserControl, IMessageHost
         // A member's conversation has its edit form (profile, AI, schedules) as a page of the linked Linux screen.
         edit = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         edit.Click += (_, _) => ShowMemberEditor();
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Background = BellTheme.BandFill, Children = { back, title, edit } };
-        Grid.SetColumn(title, 1); Grid.SetColumn(edit, 2);
+        seatDetails = new Button { Classes = { "plain" }, Content = Icons.Draw(InspectorIcons.Info, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(seatDetails, SeatCapabilitiesWindow.Label);
+        seatDetails.Click += (_, _) =>
+        {
+            if (model.Connected && model.Selected is { IsMember: true } member)
+                new SeatCapabilitiesWindow(model, member.Target.Id).ShowFor(seatDetails);
+        };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, seatDetails, edit } };
+        Grid.SetColumn(title, 1); Grid.SetColumn(seatDetails, 2); Grid.SetColumn(edit, 3);
         Grid.SetRow(header, 0);
         var settingsButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 48, Height = 48 };
         settingsButton.Click += (_, _) => ShowSettings();
@@ -462,7 +470,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         switch (name)
         {
             case nameof(LinuxWorkspace.Connected): UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; edit.IsVisible = model.Selected is { IsMember: true }; UpdateViewing(); break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; edit.IsVisible = seatDetails.IsVisible = model.Selected is { IsMember: true }; UpdateViewing(); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
             case nameof(LinuxWorkspace.NeedsLogin):

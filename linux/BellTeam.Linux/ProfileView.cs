@@ -238,6 +238,14 @@ public sealed class ProfileView : StackPanel
             AutomationProperties.SetName(row, LinuxStrings.ProfileView_AiCard_6(label, value)); card.Children.Add(row);
         }
         var screen = InspectorUi.Bordered(LinuxStrings.ProfileView_AiCard_7, InspectorIcons.Terminal); screen.Margin = new Thickness(0, 12, 0, 0); screen.Click += async (_, _) => await workspace.OpenScreenAsync(); card.Children.Add(screen);
+        var seatDetails = InspectorUi.Bordered(SeatCapabilitiesWindow.Label, InspectorIcons.Info);
+        seatDetails.Margin = new Thickness(0, 12, 0, 0);
+        seatDetails.Click += (_, _) =>
+        {
+            if (workspace.Connected && workspace.Selected?.Target == entry.Target)
+                new SeatCapabilitiesWindow(workspace, bot.Id).ShowFor(seatDetails);
+        };
+        card.Children.Add(seatDetails);
         chartButtons = new StackPanel(); card.Children.Add(chartButtons); RenderCharts();
         restartButton = InspectorUi.Bordered(LinuxStrings.ProfileView_AiCard_8); restartButton.Margin = new Thickness(0, 12, 0, 0); card.Children.Add(restartButton);
         restartNote = InspectorUi.Note("", BellTheme.Muted); restartNote.Margin = new Thickness(0, 12, 0, 0); card.Children.Add(restartNote);
