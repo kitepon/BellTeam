@@ -765,3 +765,31 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   assert.equal(ingested.length, 0)
   assert.ok(logs.some(line => line.includes('transcript not read') && line.includes('NO_LAUNCH_ID')))
 })
+
+test('Cursor #110 fixture takes the normal terminal binding path and keeps other Cursor launches unchanged', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cursor-fixture-route-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const remote = fixture(), issued = []
+  const client = { async launchOptions() { return {} }, async call(tool, args, options) {
+    assert.equal(tool, 'agent_launch')
+    issued.push({ args, options })
+    return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+      launch_id: 'a'.repeat(32), harness: args.harness, startup: { status: 'ready' } } }
+  } }
+  const transport = new AitermTransport({ client, remoteSeats: remote.seats, captureRuntime: async () => ({ generation: null }) })
+  t.after(() => transport.close())
+  const member = { id: 'bot-641bbcc8', harness: 'cursor', project: root, terminalId: 'macbook',
+    projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
+  assert.equal(await transport.wake(member), member.id)
+  assert.equal(issued[0].args.harness, 'cursor-machine')
+  assert.equal(issued[0].args.cwd, member.projectRoot)
+  assert.deepEqual(Object.keys(issued[0].args.mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+  assert.ok(issued[0].options.privateEnv.names.includes('BELLTEAM_MCP_TOKEN'))
+  assert.deepEqual(remote.log.find(row => row.op === 'issue').request,
+    { botId: member.id, sessionName: member.id, terminalId: member.terminalId })
+  assert.equal(remote.log.some(row => row.op === 'reveal'), false)
+
+  const other = { ...member, id: 'bot-aaaa1111' }
+  assert.equal(await transport.wake(other), other.id)
+  assert.equal(issued[1].args.harness, 'cursor-cli')
+})

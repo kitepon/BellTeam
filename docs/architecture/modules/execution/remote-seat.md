@@ -381,3 +381,20 @@ Test: `test/remote-seats.test.mjs`; `_meta` reading: `test/auth-launch-diagnosti
 1. Deploy a body image from adopted #765 main (or a successor) first. It must contain the parent `AitermClient.privateEnv`, #793 seat launcher, #792 `connection.target`, #804 `connection.observe`, and the signed execution-manifest closure reader.
 2. Then install the execution module containing `src/remote-seats.mjs`.
 3. Live remote seats additionally require the next Aiterm release with `agent_launch`'s `terminal` argument and the `aiterm-transcript-read` CLI. Adoption or installation before that release is not a live Mac result.
+
+## Cursor #110 registered-seat fixture
+
+This isolated candidate selects `cursor-machine` only for Cursor member `bot-641bbcc8`, session `bot-641bbcc8`, terminal `macbook`, and project `/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb`. The test runtime uses the normal member launch, with the existing terminal target, seat launcher and BellTeam-issued bindings.
+
+```mermaid
+flowchart LR
+  Fixture[Registered fixture and exact Mac target] --> Wake[Normal execution wake]
+  Wake --> Select[Cursor machine harness for the fixture]
+  Select --> Prepare[RemoteSeats.prepare]
+  Prepare --> Bind[Issue seat ingress and both MCP bindings]
+  Bind --> Launch[Public agent_launch through the candidate relay]
+  Launch --> Mac[Side-by-side Mac candidate]
+  Mac --> Verify[Read-only get_self and designated call_info]
+```
+
+The relay and receiving Mac MCP must advertise `cursor-machine`. The receiving MCP must report at least 0.70.126, the floor declared by #110. The installed Mac runtime and subscription stay in place. Use only the fixture's issued binding. On completion, close the fixture session through the same runtime. Kiro closes the reserved call, and member retirement goes through Bellota.

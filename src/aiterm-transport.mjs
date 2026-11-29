@@ -567,6 +567,9 @@ export class AitermTransport {
     let launch
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
+    const cursorMachineFixture = harness === 'cursor-cli' && bot.id === 'bot-641bbcc8'
+      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
+      && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
@@ -589,6 +592,7 @@ export class AitermTransport {
         fast: bot.fastMode === true,
         ...claudeLaunch(harness),
         ...(keepCodexMachine ? { harness: 'codex-machine' } : {}),
+        ...(cursorMachineFixture ? { harness: 'cursor-machine' } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
