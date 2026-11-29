@@ -134,3 +134,21 @@ test('opt-in relay publishes current launch changes even when a replay has no ne
     [[returned, null], [returned, returned], [returned, current]])
   assert.ok(r.sent.every(envelope => envelope.lines.length === 0 && envelope.state === state))
 })
+
+test('ACP relay refreshes an unchanged pending request only for the confirmed current launch', async () => {
+  const previous = 'a'.repeat(32), current = 'b'.repeat(32)
+  const pending = { state: 'blocked', pending: [{ request_id: '7', method: 'session/request_permission' }] }
+  const snapshot = (launch, vendor) => ({ ...read([], `${launch}:3`, pending, launch), vendor, harness: `${vendor}-machine`, current_launch_id: current })
+  const replay = snapshot(previous, 'cursor'), active = snapshot(current, 'antigravity')
+  const r = rig([replay, replay, active, active, { ...active, state: idle }],
+    { harnessIdentity: true, identity: { harness: 'antigravity-machine', launchId: current } })
+  r.start(); await r.done
+  assert.deepEqual(r.sent.map(e => [e.harness, e.launch_id, e.current_launch_id, e.state.pending.length]), [
+    ['cursor-machine', previous, current, 1], ['antigravity-machine', current, current, 1],
+    ['antigravity-machine', current, current, 1], ['antigravity-machine', current, current, 0],
+  ])
+  assert.equal(r.sent[2].cursor_from, r.sent[2].cursor_after)
+  const legacy = rig([], { identity: { harness: 'antigravity-machine', launchId: current } })
+  legacy.start()
+  assert.equal(legacy.readers.readers.size, 0)
+})
