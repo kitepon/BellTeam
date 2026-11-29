@@ -15,6 +15,15 @@ const complete = async attempt => {
 }
 const unavailable = () => { throw usageError('USAGE_EFFECT_UNAVAILABLE') }
 
+export async function antigravityReloginAvailable(client) {
+  if (!['linux', 'darwin'].includes(process.platform) || typeof client?.connect !== 'function') return false
+  try { await client.connect() } catch { return false }
+  const server = client.sdk?.getServerVersion?.() ?? client.client?.getServerVersion?.()
+  if (server?.name !== 'aiterm') return false
+  const version = /^(\d+)\.(\d+)\.(\d+)(?:\+[a-zA-Z0-9.-]+)?$/u.exec(server.version)
+  return Boolean(version && (+version[1] > 0 || +version[2] > 70 || +version[2] === 70 && +version[3] >= 128))
+}
+
 // The caller owns validated channel context, actor authority and callback lifetime.
 export function createUsageParentEffects({ getServices, getFeatures, seatRuntime, cli = null }) {
   // a451: the parent runs the vendor installers for the usage child (runtime/user-cli-place.md). Built on first use.
@@ -100,8 +109,14 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         if (bot && !cwd) unavailable()
         const client = transport?.client
         if (!client?.call) unavailable()
-        const value = await complete(client.call('agent_auth', { ...params, ...(cwd ? { cwd } : {}) }, client.authOptions?.() ?? { env: runtimeEnvironment() }))
-        result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}) }
+        const relogin = harness === 'antigravity' && params.relogin === true
+        const lease = relogin ? client.pin?.() : null
+        const receiver = lease ?? client
+        try {
+          if (relogin && !await antigravityReloginAvailable(receiver)) throw usageError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409)
+          const value = await complete(receiver.call('agent_auth', { ...params, ...(cwd ? { cwd } : {}) }, receiver.authOptions?.() ?? { env: runtimeEnvironment() }))
+          result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}) }
+        } finally { lease?.release() }
         break
       }
       case 'members.read':

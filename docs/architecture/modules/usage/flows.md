@@ -109,6 +109,8 @@ flowchart TD
 | native応答 | `call/callAuth` → `authReceipt` → typed失敗/schema/status判定 | Aiterm結果を検証してからauth/receiptsへ保存。schema/statusの同順判定はauth-uiが所有し、各serviceは状態を保存する |
 | 画面 | `openOnboarding` / `harnessAuthItem` → `renderAuthFlow` | UI部品は既に共通。pollは3秒、非表示・終了・errorで止め、revisionで古い取得結果を捨てる。入力エラー後は同入力を自動再送しない |
 
+For Antigravity Settings, the body reads the local Aiterm MCP handshake and passes the capability to Usage for listing and starting auth. Usage checks the official login status, requests relogin for an already authenticated account, and keeps the new session for polling, confirmation, completion and cancellation. Confirmation uses the existing typed input binding. See [the Antigravity Settings contract](harness-cli.md#antigravity-machine-seats).
+
 コードは[onboarding.mjs](../../../../src/onboarding.mjs)、[harness-auth.mjs](../../../../src/harness-auth.mjs)、[auth-ui.mjs](../../../../src/auth-ui.mjs)、[Web認証部品](../../../../web/auth-flow.js)。GETの状態取得でも、認証完了した旧認証端末を閉じる副作用がある。単なるDB読取りとして扱わない。
 
 CLIのログインは、この認証カード（各CLIが公開するログイン方法）だけで行う。ホストの`~/.codex/auth.json`・`~/.grok/auth.json`・`agent_id`をコンテナへ写す経路は持たない（`scripts/seed-auth.sh`は2026-11-14 bd17で削除。製品の境界の決まり、洗い出し53行目）。

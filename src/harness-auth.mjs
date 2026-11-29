@@ -49,12 +49,12 @@ export class HarnessAuth {
     this.pending = Promise.resolve()
   }
 
-  list() {
+  list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
     return { harnesses: SETTINGS_HARNESSES.flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
       if (id === 'antigravity' && !install) return []
-      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity',
+      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity' || antigravityRelogin,
         ...(install ? { install } : {}) }]
     }) }
   }
@@ -76,7 +76,8 @@ export class HarnessAuth {
       const previous = this.receipts.get(key)
       if (this.sessions.has(key)) await this.end(harness, slot)
       // 認証済みに見える時も公式ログインを始める。
-      const relogin = harness !== 'antigravity'
+      const relogin = harness !== 'antigravity' || selected.antigravityRelogin === true
+        && (await this.call(harness, 'status', {}, slot)).status === 'authenticated'
       const receipt = await this.call(harness, 'start', relogin ? { relogin: true } : {}, slot, previous)
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
       if (relogin && receipt.status === 'authenticated' && !receipt.session_id)

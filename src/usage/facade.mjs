@@ -48,8 +48,12 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
           if (error?.code !== 'USAGE_INPUT_INVALID' || error.outcome !== 'not_accepted') throw error
         }
       },
-      list: () => projection.auth(), status: (harness, context, options = {}) => call('auth.status', authTarget(harness, options), context),
-      start: (harness, context, options = {}) => call('auth.start', authTarget(harness, options), context),
+      list: () => projection.auth(),
+      listWithAntigravityRelogin: context => call('auth.list', { antigravityRelogin: true }, context),
+      status: (harness, context, options = {}) => call('auth.status', authTarget(harness, options), context),
+      start: (harness, context, options = {}) => call('auth.start', {
+        ...authTarget(harness, options), ...(options.antigravityRelogin === true ? { antigravityRelogin: true } : {}),
+      }, context),
       input: (harness, input, context, options = {}) => call('auth.input', { ...authTarget(harness, options), input }, context),
       cancel: (harness, context, options = {}) => call('auth.cancel', authTarget(harness, options), context),
       install: (harness, context) => call('harnessCli.install', { harness }, context),

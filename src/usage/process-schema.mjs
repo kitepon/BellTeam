@@ -37,8 +37,9 @@ export const usageMethods = {
   'onboarding.start': spec(none),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
-  'auth.list': spec(none), 'auth.status': spec(shape({ harness: settingsHarness }, { slot: accountSlot })),
-  'auth.start': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'auth.list': spec(shape({}, { antigravityRelogin: value => value === true })), 'auth.status': spec(shape({ harness: settingsHarness }, { slot: accountSlot })),
+  'auth.start': spec(value => shape({ harness: settingsHarness }, { slot: accountSlot, antigravityRelogin: enabled => enabled === true })(value)
+    && (!value.antigravityRelogin || value.harness === 'antigravity'), kinds.owner),
   'auth.input': spec(shape({ harness: settingsHarness, input: object }, { slot: accountSlot }), kinds.owner),
   'auth.cancel': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
