@@ -32,7 +32,7 @@ Evidence: Claude container and macbook/rabbit/fox at Z142 (Lattice `a471-all-con
 
 ## Isolated Codex switch exercise
 
-This test candidate selects `codex-machine` for the registered disposable Codex member `bot-e3aa1952`. The normal launch and fork paths keep the selected host, session and member bindings; the existing machine fallback handles confirmed pre-effect refusals. Keep the production image and ordinary seats outside the exercise. Use the installed pre-switch candidate with Aiterm 0.70.125 and verify its actual MCP schema. Use the same registered fixture in the container first; a routed test requires a separately verified, isolated terminal binding for that fixture.
+This test candidate selects `codex-machine` for the registered disposable Rabbit Codex member `bot-0e7c8dd3`. The normal launch and fork paths keep the selected host, session and member bindings; the existing machine fallback handles confirmed pre-effect refusals. Keep the production image and ordinary seats outside the exercise. Use the installed pre-switch candidate with Aiterm 0.70.125 and verify its actual MCP schema. Use the same registered fixture in the container first; a routed test requires a separately verified, isolated terminal binding for that fixture.
 
 ```mermaid
 flowchart LR

@@ -197,7 +197,7 @@ test('the isolated Codex switch uses the fixture only and falls back only after 
     },
   } })
   t.after(() => transport.close())
-  const seat = { id: 'bot-e3aa1952', project, harness: 'codex' }
+  const seat = { id: 'bot-0e7c8dd3', project, harness: 'codex' }
   assert.equal(await transport.wake(seat), seat.id)
   rejectMachine = true
   assert.equal(await transport.wake(seat), seat.id)

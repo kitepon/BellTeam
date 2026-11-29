@@ -567,7 +567,7 @@ export class AitermTransport {
     let launch
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const useCodexMachine = harness === 'codex-cli' && !crossedProvider
-      && (bot.id === 'bot-e3aa1952' || (activeRecord?.harness === harness && activeRecord.machine === true))
+      && (bot.id === 'bot-0e7c8dd3' || (activeRecord?.harness === harness && activeRecord.machine === true))
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
