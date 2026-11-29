@@ -93,6 +93,8 @@
     "src/remote-seats.mjs",
     "src/remote-route.mjs",
     "src/current-work.mjs",
+    "src/machine-stream-reader.mjs",
+    "src/seat-view-shadow.mjs",
     "src/running-exclusions.mjs",
     "src/retired-harness.mjs",
     "src/running-exclusions-mcp.mjs",
