@@ -100,7 +100,10 @@ async function launchWithCodeMode(args, call, skipped = () => {}) {
 // a471-switch-harness (Elegg a471-harness-split): machine mode is Aiterm's own harness. The member's harness stays claude (HARNESS maps it to claude-code);
 // only the harness of the launch call changes. settings_env's Code Mode stays in the args (kept in the resume recipe for a later TUI wake).
 const MACHINE_HARNESS = 'claude-machine'
-const machineFor = harness => harness === 'codex-cli' ? 'codex-machine' : MACHINE_HARNESS
+const OPTIONAL_ACP = new Map([['grok-cli', 'grok-machine'], ['cursor-cli', 'cursor-machine']])
+const ACP_HARNESSES = new Set(['antigravity-machine', ...OPTIONAL_ACP.values()])
+const machineFor = harness => OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : MACHINE_HARNESS)
+const recordUsesMachine = (record, harness) => record?.machine === true && record.harness === harness
 // Every Claude launch (main, fork, local or remote) asks for the machine harness (a471-all-container); launchWithMachine falls back once to the TUI.
 const claudeLaunch = harness => ({ ...codeMode(harness), ...(harness === 'claude-code' ? { harness: MACHINE_HARNESS } : {}) })
 const isMachineLaunch = args => isMachineHarness(args.harness)
@@ -108,10 +111,10 @@ const isMachineLaunch = args => isMachineHarness(args.harness)
 // or AGENT_HARNESS_UNAVAILABLE (the container's Aiterm does not list the harness: AitermClient's probe, nothing was sent).
 const machineRefusal = error => refusalName(error, ['REMOTE_AITERM_TOO_OLD', 'AGENT_MACHINE_UNAVAILABLE', 'AGENT_HARNESS_UNAVAILABLE'])
 const machineReceipt = (launch, args) => launch?.structuredContent?.harness === args.harness
-function requireAntigravityReceipt(receipt, session) {
-  if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.harness !== 'antigravity-machine'
+function requireAcpReceipt(receipt, session, harness) {
+  if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.harness !== harness
     || receipt.session_id !== session || receipt.startup?.status !== 'ready' || !/^[a-f0-9]{32}$/u.test(receipt.launch_id ?? ''))
-    throw Object.assign(new Error('AITERM_LAUNCH_RECEIPT_INVALID: antigravity-machine'), { effect: 'possible' })
+    throw Object.assign(new Error(`AITERM_LAUNCH_RECEIPT_INVALID: ${harness}`), { effect: 'possible' })
 }
 // One more launch with the member's own harness (the TUI), never a loop; `machineSkipped(name)` tells the caller which refusal it was.
 // The second launch keeps its own single Code Mode fallback.
@@ -378,10 +381,10 @@ export class AitermTransport {
   async screen(bot, { history = false } = {}) {
     let result
     try {
-      if (this.seatHarness(bot) === 'antigravity-machine') {
+      if (await this.seatUsesAcp(bot)) {
         const observation = await this.observe(bot)
         const machine = observation?.schema === OBSERVE_RESULT_SCHEMA
-          && observation.harness === 'antigravity-machine' && observation.session_id === this.session(bot)
+          && ACP_HARNESSES.has(observation.harness) && observation.session_id === this.session(bot)
         return { online: machine && observation.exists === true && observation.pane_alive === true && observation.harness_alive !== false, screen: '', machine }
       }
       result = await this.client.call('pty_read', {
@@ -548,8 +551,8 @@ export class AitermTransport {
       executionError: { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_BUSY', effect: 'not_started', follow_up: 'none' } })
   }
 
-  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null } = {}) {
-    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job }))
+  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true } = {}) {
+    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp }))
     this.membersAdmission.assertLease(membersLease)
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
@@ -582,6 +585,17 @@ export class AitermTransport {
     let launch
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
+    const acp = OPTIONAL_ACP.get(harness)
+    const firstWake = allowFreshAcp && !setupTest && !activeRecord && currentSession === bot.id && (!boundSession || boundSession === bot.id)
+    const cursorFixture = !setupTest && acp === 'cursor-machine' && bot.id === 'bot-641bbcc8'
+      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
+      && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
+    const observed = acp && allowFreshAcp && !activeRecord && !setupTest && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
+      ? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)) : null
+    const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
+    const freshAcp = acp && firstWake && (cursorFixture || observed?.exists === false && observed.state === 'missing')
+    const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
+    const strictAcp = antigravity || keepAcp || cursorFixture && freshAcp
     const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
@@ -604,9 +618,11 @@ export class AitermTransport {
         ...(bot.model ? { model: bot.model } : {}),
         ...(bot.reasoningEffort ? { reasoning_effort: bot.reasoningEffort } : {}),
         // 既定はファストモードを使わない（オーナー裁定 2026-10-12）。共有の設定に残った値で起きないよう、必ず真偽で渡す。
-        ...(!antigravity ? { fast: bot.fastMode === true } : {}),
+        ...(!antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
         ...claudeLaunch(harness),
         ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
+        ...(selectedAcp ? { harness: selectedAcp } : {}),
+        ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
@@ -631,13 +647,13 @@ export class AitermTransport {
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
             ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
         }
-        return foxCodexFixture ? call(args)
+        return foxCodexFixture || strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
         // delivery-details.md (a67): a launch that met a hibernated record of the same name whose resume Aiterm refused
         // (it answered) closes that record and starts fresh once; reached by every wake, also when the record was not observed.
-        if (!execution && !antigravity && resumeRefusal(error)) {
+        if (!execution && !selectedAcp && resumeRefusal(error)) {
           // A stop or admission change seen before the close keeps the hibernated record (its conversation) untouched.
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
@@ -671,7 +687,7 @@ export class AitermTransport {
         launch = await launchWith({ ...launchArgs, terminal })
         }
       }
-      if (antigravity) requireAntigravityReceipt(launch?.structuredContent, launchArgs.session_name)
+      if (selectedAcp && !machineSkipped) requireAcpReceipt(launch?.structuredContent, launchArgs.session_name, selectedAcp)
       if (remote) this.remoteSeats.launched(bot, launch?.structuredContent)
       if (remote && codeModeSkipped) this.remoteSeats.codeModeSkipped(bot, codeModeSkipped)
       // remote-seat.md "Claude machine mode": the fallback shows the plain notice; the next machine launch clears it.
@@ -805,8 +821,8 @@ export class AitermTransport {
     // A working seat that cannot be resumed here is not left down: the typed refusal sends it the fresh continuation.
     const notResumable = () => Object.assign(new Error('RESUME_CAPABILITY_UNAVAILABLE'), { code: 'RESUME_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
     const harness = baseHarness(reference.harness)
-    const antigravity = harness === 'antigravity-machine'
-    if (!['claude-code', 'codex-cli', 'antigravity-machine'].includes(harness) || this.seatHarness(bot) !== harness
+    const supported = ['claude-code', 'codex-cli', 'antigravity-machine'].includes(harness) || OPTIONAL_ACP.has(harness)
+    if (!supported || this.seatHarness(bot) !== harness
       || this.session(bot) !== reference.sessionId) throw notResumable()
     await this.client.environmentReady?.(bot.project)
     return this.memberOperation(bot, async membersLease => {
@@ -824,28 +840,31 @@ export class AitermTransport {
       const stamp = claudeLogin ? await this.accounts.stamp('claude', claudeLogin) : null
       // remote-seat.md "Claude machine mode": a restart never changes a seat's mode; the launch record says which harness it woke with.
       const machine = isMachineHarness(reference.harness) || (await this.readRuntimeLaunches())[reference.sessionId]?.machine === true
+      const launchHarness = machine && harness !== 'antigravity-machine' ? machineFor(harness) : harness
+      const acp = ACP_HARNESSES.has(launchHarness)
       let result
       try {
-        result = await this.changeSession(bot, 'agent_launch', { harness: machine && !antigravity ? machineFor(harness) : harness, cwd: bot.project,
+        result = await this.changeSession(bot, 'agent_launch', { harness: launchHarness, cwd: bot.project,
           session_name: reference.sessionId, require_existing_resume: true }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
       } catch (error) {
         // An Aiterm without the machine harness cannot resume this seat: the same typed refusal as any resume it cannot do (the fresh continuation then falls back once).
-        if (!antigravity && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()
+        if (!acp && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()
         throw error
       }
       if (claudeLogin) await this.accounts.setSeat(bot.id, claudeLogin, stamp).catch(() => {})
       this.membersAdmission.assertLease(membersLease)
       this.requireStopVersion(bot.id, version)
       const receipt = result?.structuredContent
-      if (antigravity) requireAntigravityReceipt(receipt, reference.sessionId)
+      if (acp) requireAcpReceipt(receipt, reference.sessionId, launchHarness)
       if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.session_id !== reference.sessionId
         || receipt.startup?.status !== 'ready' || receipt.initial_prompt?.status !== 'not_requested')
         await this.recordDeliveryFailure(bot.id, reference.launchId, 'RESTART_RESUME_UNCONFIRMED')
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
-      if (antigravity) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
+      if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
         { machine: true, botId: bot.id, launchId: receipt.launch_id })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
-      if (!antigravity && !codexAccountSession(bot.id, reference.sessionId) && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
+      if ((!acp || launchHarness === 'cursor-machine') && !codexAccountSession(bot.id, reference.sessionId)
+        && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
       if ((this.resolveBot?.(bot.id) ?? bot).configurationLocked === true) await this.setConfigurationLock(bot, true)
       return { sessionId: receipt.session_id, resumedAt: this.now() }
     })
@@ -1373,7 +1392,7 @@ export class AitermTransport {
     await this.removeRetainedImages(bot.id)
     this.requireStopVersion(bot.id, version)
     admissionCheck?.()
-    return this.wake(bot, { membersLease, ...(admissionCheck ? { admissionCheck } : {}) })
+    return this.wake(bot, { membersLease, allowFreshAcp: false, ...(admissionCheck ? { admissionCheck } : {}) })
   }
 
   // 一回の配送。受付（Aitermの受理）までと、受理したターンの終わりまでを一つのjobとして進める。
@@ -1790,6 +1809,12 @@ export class AitermTransport {
       : this.claudeAccountBot(bot) && codexAccountSession(bot.id, session) ? 'codex-cli' : HARNESS.get(bot.harness)
   }
 
+  async seatUsesAcp(bot) {
+    if (bot.harness === 'antigravity') return true
+    const record = (await this.readRuntimeLaunches())[this.session(bot)]
+    return OPTIONAL_ACP.has(record?.harness) && record.machine === true
+  }
+
   async #seatTurns(bots, client) {
     await this.readRuntimeLaunches()
     const read = this.workState.beginRead(bots.map(bot => {
@@ -2108,7 +2133,7 @@ export class AitermTransport {
     conversationDelivery = null, membersLease = null, admissionCheck = null } = {}) {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
-    if (bot.harness === 'antigravity')
+    if (await this.seatUsesAcp(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -2562,7 +2587,7 @@ export class AitermTransport {
 
   // remote-seat.md "Claude machine mode": the seat started the old way; the one step is Aiterm's, named plainly. Cleared by the next machine launch.
   machineNotice(bot, code) {
-    const cli = bot.harness === 'codex' ? 'Codex' : 'Claude'
+    const cli = { codex: 'Codex', cursor: 'Cursor', grok: 'Grok' }[bot.harness] ?? 'Claude'
     const action = code === 'REMOTE_AITERM_TOO_OLD'
       ? `${bot.terminalId ? `端末 ${bot.terminalId} の` : ''}Aitermを更新すると機械の口で起動します`
       : `${bot.terminalId ? `端末 ${bot.terminalId} の` : ''}${cli}が機械の口で起動できませんでした。従来の画面で動いています`
