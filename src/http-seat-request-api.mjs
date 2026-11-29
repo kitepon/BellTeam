@@ -4,7 +4,8 @@ import { json, readJson } from './http-response.mjs'
 const answerRoute = /^\/api\/seat-requests\/([A-Za-z0-9_-]{1,200})\/answer$/u
 const lineRoute = /^\/api\/bots\/([a-z0-9-]+)\/machine-events\/(\d{1,12})$/u
 const status = { SEAT_REQUEST_NOT_FOUND: 404, SEAT_REQUEST_ANSWER_INVALID: 400, SEAT_REQUEST_CLOSED: 409, REQUEST_NOT_PENDING: 409,
-  SEAT_REQUEST_ANSWER_FAILED: 502, MACHINE_EVENT_NOT_FOUND: 404 }
+  SEAT_REQUEST_ANSWER_FAILED: 502, MACHINE_EVENT_NOT_FOUND: 404,
+  STREAM_LAUNCH_FENCE_UNAVAILABLE: 503, STREAM_SEND_OUTCOME_UNKNOWN: 502 }
 
 export function createSeatRequestApi({ machineStream, internal }) {
   return async (request, response, url) => {

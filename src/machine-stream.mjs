@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { appendFile, mkdir, readdir, stat } from 'node:fs/promises'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
@@ -25,14 +26,16 @@ const plain = value => value !== null && typeof value === 'object' && !Array.isA
 const str = value => typeof value === 'string' && value.length > 0 ? value : null
 const text = (value, max) => typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : null
 
-function questionsOf(input) {
+function questionsOf(input, codex = false) {
   const raw = Array.isArray(input?.questions) ? input.questions : []
   if (raw.length < 1 || raw.length > 4) return null
   const questions = raw.map(entry => {
     const options = Array.isArray(entry?.options) ? entry.options.map((option, i) => ({ index: i + 1, label: text(option?.label, 500), description: text(option?.description, 2000) })) : []
     const question = text(entry?.question, 2000)
-    return question && options.length >= 1 && options.length <= 12 && options.every(o => o.label)
-      ? { header: text(entry?.header, 200), question, multiSelect: entry?.multiSelect === true, allowOther: true, options } : null
+    const allowOther = !codex || entry?.isOther === true
+    const minOptions = codex && allowOther ? 0 : 1
+    return question && options.length >= minOptions && options.length <= 12 && options.every(o => o.label)
+      ? { header: text(entry?.header, 200), question, multiSelect: entry?.multiSelect === true, allowOther, options } : null
   })
   return questions.every(Boolean) ? questions : null
 }
@@ -52,14 +55,15 @@ const autoPart = (requests, record, part) => {
 
 // project() of a stored record, once.
 const parts = new WeakMap()
-const partsOf = record => { if (!parts.has(record)) parts.set(record, project(record.line, record.harness)); return parts.get(record) }
+const partsOf = record => { if (!parts.has(record)) parts.set(record, project(record.line, record.harness, record)); return parts.get(record) }
 
 // raw line -> list of entry parts. Unknown or unreadable input becomes the 'unknown' view, never nothing.
-export function project(line, harness) {
+export function project(line, harness, record) {
   let value
   try { value = JSON.parse(line) } catch { return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }] }
   if (!plain(value)) return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }]
-  if (harness === 'codex-machine') return [projectCodex(value, line)]
+  if (harness === 'codex-machine') return [projectCodex(value, line, record)]
+  if (ACP_HARNESSES.has(harness)) return projectAcp(value, line, record)
   if (harness !== undefined && harness !== 'claude-machine') {
     const type = str(value.method) ?? str(value.type) ?? 'unknown'
     return [{ type, subtype: null, view: 'unknown', title: type, text: line, summary: '' }]
@@ -113,12 +117,120 @@ export function project(line, harness) {
 
 const CODEX_TOOLS = { commandExecution: 'Command', fileChange: 'File change', mcpToolCall: 'MCP' }
 
-function projectCodex({ method, params, aiterm }, line) {
+const nativeIdOf = value => Number.isSafeInteger(value) ? String(value) : str(value)
+const scopedRequestId = (protocol, record, nativeId) =>
+  protocol + '-' + createHash('sha256').update(JSON.stringify([record.session, record.launch_id, nativeId])).digest('hex')
+
+const ACP_HARNESSES = new Set(['cursor-machine', 'grok-machine', 'antigravity-machine'])
+const ACP_TEXT = new Map([['agent_message_chunk', 'words'], ['agent_thought_chunk', 'thinking']])
+
+// Record the projected text once, on a meaningful boundary. Restore rebuilds only the last unfinished run.
+function advanceAcp(previous, record, stage = false) {
+  const state = previous && previous.session === record.session && previous.launch === record.launch_id
+    ? previous : { session: record.session, launch: record.launch_id, view: null, text: '', open: false }
+  let event
+  try { event = JSON.parse(record.line) } catch { return state }
+  if (record.acp_live || event?.aiterm === 'session_opened') state.open = true
+  if (!state.open) return state
+  if (!stage && (record.acp_text || record.acp_tail)) {
+    state.view = record.acp_tail?.view ?? null
+    state.text = record.acp_tail?.text ?? ''
+    return state
+  }
+  if (stage) record.acp_live = true
+  if (stage && event?.aiterm === 'response_not_pending') record.acp_rejected = nativeIdOf(event.request_id)
+  const update = event?.method === 'session/update' ? event.params?.update : null
+  const view = ACP_TEXT.get(update?.sessionUpdate)
+  const chunk = view && update.content?.type === 'text' ? str(update.content.text) : null
+  const emit = (kind, text) => { if (stage) (record.acp_text ??= []).push({ view: kind, text }) }
+  const boundary = event?.method === 'session/request_permission' || update?.sessionUpdate === 'tool_call'
+    || update?.sessionUpdate === 'tool_call_update' || event?.aiterm === 'prompt_completed'
+  if (state.text && (boundary || (chunk && view !== state.view))) {
+    emit(state.view, state.text)
+    state.text = ''
+  }
+  if (chunk) {
+    state.view = view
+    state.text += chunk
+    while (state.text.length > ROW_TEXT_MAX) {
+      // Keep surrogate pairs in the same bubble.
+      const end = /^[\uDC00-\uDFFF]/u.test(state.text[ROW_TEXT_MAX]) ? ROW_TEXT_MAX - 1 : ROW_TEXT_MAX
+      emit(view, state.text.slice(0, end))
+      state.text = state.text.slice(end)
+    }
+  }
+  if (stage && (record.acp_text || record.seq % CHECKPOINT_EVERY === 0) && state.text) record.acp_tail = { view: state.view, text: state.text }
+  return state
+}
+
+function projectAcp(value, line, record) {
+  const { method, params, aiterm } = value
+  const type = str(method) ?? str(aiterm) ?? 'unknown'
+  const update = method === 'session/update' ? params?.update : null
+  const subtype = str(update?.sessionUpdate)
+  const part = (view, title, text = '', fields = {}) => ({ type, subtype, view, title, text, ...fields })
+  const parts = (record?.acp_text ?? []).map(({ view, text }) =>
+    part(view, view === 'thinking' ? 'thinking' : null, text, { shown_elsewhere: view === 'words' }))
+  const nativeId = nativeIdOf(value.id)
+  if (method === 'session/request_permission' && nativeId !== null && (record?.bound_pending ?? record?.codex_pending) === nativeId && record.acp_live) {
+    const options = Array.isArray(params?.options) ? params.options : []
+    const allow = options.filter(option => option?.kind === 'allow_once' && str(option.optionId))
+    const deny = options.filter(option => option?.kind === 'reject_once' && str(option.optionId))
+    if (allow.length === 1 && deny.length === 1 && new Set(options.map(option => option?.optionId)).size === options.length) {
+      const tool = params?.toolCall, title = str(tool?.title) ?? 'Tool permission'
+      parts.push(part('approval', title, '', {
+        request_id: scopedRequestId('acp', record, nativeId), nativeId,
+        permission: { allow: allow[0].optionId, deny: deny[0].optionId },
+        tool: { name: title, id: str(tool?.toolCallId), summary: '' }
+      }))
+      return parts
+    }
+  }
+  if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
+    const name = str(update.title) ?? 'Tool'
+    const tool = { name, id: str(update.toolCallId), summary: str(update.kind) ?? '' }
+    const content = Array.isArray(update.content) ? update.content : []
+    const output = content.flatMap(value => value?.type === 'content' && value.content?.type === 'text' ? [value.content.text] : []).join('\n')
+    parts.push(part(subtype === 'tool_call' ? 'tool_use' : 'tool_result', name, output, { tool, is_error: update.status === 'failed' }))
+  } else if (aiterm === 'prompt_completed') {
+    parts.push(part('result', str(value.stop_reason) ?? type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: value.is_error === true || value.transport_error === true }))
+  } else if (aiterm === 'session_open_failed') {
+    parts.push(part('system', type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: true }))
+  } else if (!parts.length) {
+    parts.push(part('unknown', type, line, { summary: '' }))
+  }
+  return parts
+}
+
+function projectCodex({ method, params, aiterm, id }, line, record) {
   const item = params?.item
   const type = str(method) ?? str(aiterm) ?? 'unknown'
   const part = (view, title, text = '', extra = {}) => ({
     type, subtype: str(item?.type), view, title, text, ...extra
   })
+  const nativeId = nativeIdOf(id)
+  if (nativeId !== null && (record?.bound_pending ?? record?.codex_pending) === nativeId) {
+    const requestId = scopedRequestId('codex', record, nativeId)
+    if (method === 'item/tool/requestUserInput') {
+      const supplied = Array.isArray(params?.questions) ? params.questions : []
+      const questionIds = supplied.map(q => str(q?.id))
+      const questions = questionsOf({ questions: supplied }, true)
+      if (questions && questionIds.every(Boolean) && new Set(questionIds).size === questionIds.length) {
+        return part('question', 'Question', questions[0].question, {
+          request_id: requestId, nativeId, questions, questionIds, tool: { name: 'Question', id: null, summary: '' }
+        })
+      }
+    }
+    const decisions = params?.availableDecisions
+    const binary = decisions == null || (Array.isArray(decisions) && decisions.includes('accept') && decisions.includes('decline'))
+    if (binary && (method === 'item/commandExecution/requestApproval' || method === 'item/fileChange/requestApproval')) {
+      const name = method === 'item/commandExecution/requestApproval' ? 'Command' : 'File change'
+      return part('approval', name, '', {
+        request_id: requestId, nativeId, tool: { name, id: str(params?.itemId), summary: toolSummary(params?.command ?? params?.reason ?? '') },
+        decision_reason: str(params?.reason)
+      })
+    }
+  }
   if (method === 'item/completed') {
     switch (item?.type) {
       case 'agentMessage':
@@ -175,16 +287,18 @@ export const WINDOW_RECORDS = 2000
 const CHECKPOINT_EVERY = 512 // one (seq, offset, at) per this many records of the file index
 const LOOKBACK_MAX = 20000 // shortcut: a run of tool lines with no shown line or result this long is read as starting at its first record, when a window needs the run state before it
 const seqOfId = id => Number(id.split('-')[1])
-const newBot = () => ({ seq: 0, cursor: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
+const newBot = () => ({ seq: 0, cursor: null, acp: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
   static supportsHarnessIdentity = true
 
-  constructor({ root, bots, streamSend, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
+  constructor({ root, bots, streamSend, getStreamSendBound, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
     this.directory = join(root, 'state/machine-stream')
     this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window
+    this.getStreamSendBound = getStreamSendBound
     this.state = new Map() // botId -> { seq, cursor, requests, sources, floor, rows, shown, quiet, shownQuiet, folds, history, chain }
     this.busy = new Set()
+    this.settledDuringSend = new Map()
     this.events = new EventEmitter()
   }
 
@@ -196,11 +310,12 @@ export class MachineStream {
       if (!file.endsWith('.jsonl')) continue
       const botId = file.slice(0, -6), path = join(this.directory, file)
       // Only the newest records are read (the file is never read whole); a torn last line is dropped by parseRecord.
-      const { records, toolRun, floor } = await this.back(path, (await stat(path)).size, () => 1, this.window)
+      const { records, toolRun, floor, anchor } = await this.back(path, (await stat(path)).size, () => 1, this.window)
       // A trailing batch without its cursor was torn: cut it so the cursor and the events never disagree.
       while (records.length && records.at(-1).type === 'line' && records.at(-1).cursor_after === null) records.pop()
       const bot = this.bot(botId)
       bot.floor = bot.initFloor = floor; bot.seq = floor; bot.toolRun = toolRun
+      if (ACP_HARNESSES.has(anchor?.harness)) bot.acp = advanceAcp(null, anchor)
       for (const record of records) this.apply(bot, botId, record)
     }
   }
@@ -216,7 +331,7 @@ export class MachineStream {
       const found = batches.flat()
       let after = 0
       for (let at = found.length - 1; at >= 0; at--) {
-        if (after >= want && this.resets(found[at])) return { records: found.slice(at + 1), toolRun: this.toolRunAfter(found[at]), floor: found[at].seq }
+        if (after >= want && this.resets(found[at])) return { records: found.slice(at + 1), toolRun: this.toolRunAfter(found[at]), floor: found[at].seq, anchor: found[at] }
         after += weigh(found[at])
       }
       if (total > LOOKBACK_MAX && after >= want) return { records: found, toolRun: false, floor: found[0].seq - 1 }
@@ -248,6 +363,7 @@ export class MachineStream {
     }
     const changed = []
     if (record.type === 'line') {
+      if (ACP_HARNESSES.has(record.harness)) bot.acp = advanceAcp(bot.acp, record)
       partsOf(record).forEach((part, n) => {
         this.track(bot, botId, record, n, part, changed)
         this.render(bot, botId, record, n, part, changed)
@@ -261,6 +377,7 @@ export class MachineStream {
     if (part.request_id && part.view === 'control' && part.type === 'control_cancel_request') this.setRequest(bot, part.request_id, 'expired', record.at, null, changed)
     if (isCard(part) && !bot.requests.has(part.request_id)) {
       bot.requests.set(part.request_id, { id: part.request_id, botId, seq: record.seq, part: n, tool: part.tool.name, input: part.input, reason: part.decision_reason ?? null, questions: part.questions,
+        ...(part.nativeId ? { binding: { session: record.session, launch: record.launch_id, nativeId: part.nativeId, questionIds: part.questionIds, permission: part.permission } } : {}),
         status: record.auto?.includes(part.request_id) ? 'auto' : 'pending', answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
       bot.sources.set(part.request_id, record) // the line of an open request: its row is drawn again when the status changes
     }
@@ -275,12 +392,26 @@ export class MachineStream {
   setRequest(bot, id, status, at, record, changed) {
     const request = bot.requests.get(id)
     // a471-auto-approval-noise: 'auto' = the seat answered it itself (the supplier does not list it as waiting); 'listed' = the supplier lists it after all, so it waits for the Owner.
-    if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
+    if (status === 'unconfirmed' || status === 'observed') {
+      if (request?.status === 'pending') request.awaitingObservation = status === 'unconfirmed'
+      return
+    }
+    if (status === 'submitted') {
+      if (request?.status === 'pending') request.submission = { answers: record.answers, decision: record.decision }
+      return
+    }
+    if (status === 'rejected' && request?.binding?.permission && request.status === 'answered') {
+      Object.assign(request, { status: 'expired', decision: null, answeredAt: null, expiredAt: at })
+    } else if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
     else if (!request || request.status !== 'pending') return
     else Object.assign(request, status === 'answered' ? { status, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : status === 'auto' ? { status } : { status: 'expired', expiredAt: at })
     const source = bot.sources.get(id)
     if (source && request.seq > bot.floor) changed.push(this.setRow(bot, request.botId, source, request.part, partsOf(source)[request.part]))
-    if (request.status === 'answered' || request.status === 'expired') bot.sources.delete(id)
+    if (request.status === 'answered' || request.status === 'expired') {
+      delete request.submission
+      delete request.awaitingObservation
+      if (request.status === 'expired' || !request.binding?.permission) bot.sources.delete(id)
+    }
   }
 
   row(bot, botId, record, n, original) {
@@ -348,7 +479,7 @@ export class MachineStream {
     return this.chained(bot, () => this.ingestOne(bot, envelope))
   }
 
-  async ingestOne(bot, { botId, session, launch_id, cursor_from, cursor_after, lines, state, harness }) {
+  async ingestOne(bot, { botId, session, launch_id, cursor_from, cursor_after, lines, state, harness, current_launch_id }) {
     const stored = bot.cursor
     const next = stored === null ? cursor_from === null
       : cursor_from === null ? stored.launch_id !== launch_id : cursor_from === stored.cursor && launch_id === stored.launch_id
@@ -357,11 +488,16 @@ export class MachineStream {
     let seq = bot.seq
     lines.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === lines.length - 1 ? cursor_after : null, line, ...(harness === undefined ? {} : { harness }) }))
     if (!lines.length && stored?.cursor !== cursor_after) records.push({ seq: ++seq, type: 'cursor', at, session, launch_id, cursor_after })
+    if (ACP_HARNESSES.has(harness)) {
+      let staged = bot.acp ? { ...bot.acp } : null
+      for (const record of records) if (record.type === 'line') staged = advanceAcp(staged, record, true)
+    }
     // a471-auto-approval-noise: only a request the supplier lists as waiting reaches the Owner (push and card). A request line of this envelope that
     // state.pending does not list was answered by the seat itself (or the seat is gone): the line record carries `auto`, and it stays a folded line.
     // A later state that does list it (the state file can trail the stream line) turns it back into a waiting request (local `listed`).
     // No state in the envelope: it waits, as before.
-    // Only the Claude adapter owns cards today. Codex and unknown replay state cannot close or relist them.
+    if ((harness === 'codex-machine' || ACP_HARNESSES.has(harness)) && current_launch_id === launch_id && typeof this.getStreamSendBound?.() === 'function') this.bindBoundRequests(records, state)
+    const boundLocals = typeof current_launch_id === 'string' ? this.closeBoundRequests(bot, { session, launch_id, current_launch_id, state, harness }, records) : []
     if (harness !== undefined && harness !== 'claude-machine') state = undefined
     const waiting = state && Array.isArray(state.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
     if (waiting && state.state !== 'exited') for (const record of records) if (record.type === 'line') {
@@ -372,10 +508,11 @@ export class MachineStream {
     if (state && Array.isArray(state.pending)) {
       const pending = new Set(state.pending.map(p => p?.request_id))
       // Requests this envelope itself opens are checked after it is applied. One whose answer is in flight is left to answer(): the seat stops listing it once it took the answer.
-      for (const request of bot.requests.values()) if (request.status === 'pending' && !this.busy.has(request.id) && (state.state === 'exited' || !pending.has(request.id))) closing.push(request.id)
+      for (const request of bot.requests.values()) if (!request.binding && request.status === 'pending' && !this.busy.has(request.id) && (state.state === 'exited' || !pending.has(request.id))) closing.push(request.id)
     }
     const fresh = new Set(records.filter(record => record.type === 'line').flatMap(record => partsOf(record).map(p => p.request_id).filter(Boolean)))
     const locals = closing.filter(id => !fresh.has(id)).map(id => ({ seq: ++seq, type: 'local', at, local: 'expired', request_id: id }))
+    locals.push(...boundLocals.map(local => ({ seq: ++seq, type: 'local', at, ...local })))
     if (records.length + locals.length) await this.write(botId, [...records, ...locals])
     const changed = []
     for (const record of [...records, ...locals]) changed.push(...this.apply(bot, botId, record))
@@ -388,6 +525,53 @@ export class MachineStream {
     const late = state?.state === 'exited' ? [...fresh].filter(id => bot.requests.get(id)?.status === 'pending') : []
     if (late.length) await this.expire(bot, botId, late)
     return { status: 'stored', cursor: cursor_after }
+  }
+
+  bindBoundRequests(records, state) {
+    if (state?.state === 'exited' || !Array.isArray(state?.pending) || !state.pending.length) return
+    const waiting = new Set(state.pending.map(p => p?.request_id))
+    for (const record of records) {
+      if (record.type !== 'line' || !/^[a-f0-9]{32}$/u.test(record.launch_id)) continue
+      let event
+      try { event = JSON.parse(record.line) } catch { continue }
+      const id = nativeIdOf(event?.id)
+      if (id !== null && waiting.has(id) && event.result === undefined && event.error === undefined) record.bound_pending = id
+    }
+  }
+
+  closeBoundRequests(bot, { session, launch_id, current_launch_id, state, harness }, records) {
+    const rejected = new Set(records.map(record => record.acp_rejected).filter(Boolean))
+    const pending = Array.isArray(state?.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
+    const locals = []
+    for (const request of bot.requests.values()) {
+      const binding = request.binding
+      if (!binding) continue
+      const sameStream = binding.session === session && binding.launch === launch_id
+      const refused = sameStream && binding.permission && rejected.has(binding.nativeId)
+      if (refused && request.status === 'answered') {
+        locals.push({ local: 'rejected', request_id: request.id })
+        continue
+      }
+      if (request.status !== 'pending') continue
+      const replaced = binding.session !== session || binding.launch !== current_launch_id
+      const supportedStream = (harness === 'codex-machine' || ACP_HARNESSES.has(harness)) && sameStream
+      const settled = supportedStream && (state?.state === 'exited' || (pending && !pending.has(binding.nativeId)))
+      if (!replaced && !settled && !refused) {
+        if (request.awaitingObservation && supportedStream && pending?.has(binding.nativeId)) {
+          locals.push({ local: 'observed', request_id: request.id })
+        }
+        continue
+      }
+      if (this.busy.has(request.id)) {
+        const accepted = !(replaced || refused) && this.settledDuringSend.get(request.id) !== false
+        this.settledDuringSend.set(request.id, accepted)
+        continue
+      }
+      locals.push(request.submission && !replaced && !refused
+        ? { local: 'answered', request_id: request.id, ...request.submission }
+        : { local: 'expired', request_id: request.id })
+    }
+    return locals
   }
 
   async expire(bot, botId, ids, local = 'expired') {
@@ -488,7 +672,7 @@ export class MachineStream {
       const found = head(line)
       if (!found) continue
       if (index.count++ % CHECKPOINT_EVERY === 0) index.checkpoints.push({ seq: found.seq, offset, at: found.at })
-      if (index.prefix && (found.type === 'local' || line.includes('control_'))) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
+      if (index.prefix && (found.type === 'local' || line.includes('control_') || line.includes('"codex_pending"') || line.includes('"bound_pending"'))) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
     }
     if (!index.prefix) return
     // A card still pending below the window was closed by the seat leaving it: the live one is re-listed by state, the rest expire at once.
@@ -542,7 +726,10 @@ export class MachineStream {
     for (const [id, request] of bot.requests) {
       if (request.seq > floor) continue
       if (request.status === 'auto') { bot.requests.delete(id); bot.sources.delete(id) } // its row is in no page
-      else if (request.status !== 'pending') delete request.input // a closed card keeps what its row shows
+      else if (request.status !== 'pending') {
+        delete request.input // a closed card keeps what its row shows
+        bot.sources.delete(id)
+      }
     }
     bot.floor = floor
   }
@@ -552,11 +739,14 @@ export class MachineStream {
     throw fail('SEAT_REQUEST_NOT_FOUND')
   }
 
-  get(requestId) { return structuredClone(this.find(requestId).request) }
+  get(requestId) {
+    const { binding, submission, awaitingObservation, ...request } = this.find(requestId).request
+    return structuredClone(request)
+  }
 
   // seat-approvals.md: a machine seat's open tool approvals, oldest first (Aiterm's claude_approval answers the first one). Read only.
   pendingApprovals(botId) {
-    return [...this.state.get(botId)?.requests.values() ?? []].filter(request => request.status === 'pending' && request.tool !== 'AskUserQuestion')
+    return [...this.state.get(botId)?.requests.values() ?? []].filter(request => !request.binding && request.status === 'pending' && request.tool !== 'AskUserQuestion')
       .sort((a, b) => a.seq - b.seq || a.part - b.part)
       .map(request => ({ id: request.id, tool: request.tool, command: toolSummary(request.input, 2000), reason: request.reason ?? null }))
   }
@@ -564,10 +754,12 @@ export class MachineStream {
   // Owner -> conversation -> execution -> Aiterm. 'answered' only after Aiterm took the line.
   async answer(requestId, body = {}) {
     const { botId, bot, request } = this.find(requestId)
-    if (request.status !== 'pending' || this.busy.has(requestId)) throw fail('SEAT_REQUEST_CLOSED')
+    if (request.status !== 'pending' || request.submission || this.busy.has(requestId)) throw fail('SEAT_REQUEST_CLOSED')
+    if (request.awaitingObservation) throw fail('STREAM_SEND_OUTCOME_UNKNOWN')
     const line = request.questions ? answerLine(request, body) : decisionLine(request, body)
     this.busy.add(requestId)
     try {
+      if (request.binding) return await this.answerBound(bot, request, line)
       let result
       try { result = await this.streamSend(botId, { lines: [line.line] }) }
       catch (error) {
@@ -585,6 +777,38 @@ export class MachineStream {
       return this.get(requestId)
     } finally { this.busy.delete(requestId) }
   }
+
+  async answerBound(bot, request, answer) {
+    const { id, botId, binding } = request
+    try {
+      const send = this.getStreamSendBound?.()
+      if (typeof send !== 'function') throw fail('STREAM_LAUNCH_FENCE_UNAVAILABLE')
+      const result = await send(botId, { lines: [answer.line], expected_launch_id: binding.launch })
+      if (result?.schema !== 'aiterm.stream-send.v1' || result.session_id !== binding.session || result.launch_id !== binding.launch || result.accepted !== 1
+          || !Array.isArray(result.items) || result.items.length !== 1 || result.items[0]?.type !== 'response' || result.items[0]?.request_id !== binding.nativeId) {
+        throw fail('STREAM_SEND_OUTCOME_UNKNOWN')
+      }
+      await this.chained(bot, async () => {
+        const settled = this.settledDuringSend.get(id)
+        if (settled === false) return this.expire(bot, botId, [id])
+        const record = { seq: bot.seq + 1, type: 'local', at: this.now(), local: settled ? 'answered' : 'submitted',
+          request_id: id, answers: answer.answers, decision: answer.decision }
+        await this.write(botId, [record])
+        this.apply(bot, botId, record)
+        this.trim(bot)
+        this.notify([botId])
+      })
+      return this.get(id)
+    } catch (error) {
+      const stale = error?.code === 'STREAM_LAUNCH_MISMATCH' || error?.code === 'STREAM_REQUEST_NOT_PENDING'
+      await this.chained(bot, async () => {
+        if (stale || this.settledDuringSend.has(id)) await this.expire(bot, botId, [id])
+        else if (error?.code === 'STREAM_SEND_OUTCOME_UNKNOWN') await this.expire(bot, botId, [id], 'unconfirmed')
+      })
+      if (stale) throw fail('REQUEST_NOT_PENDING')
+      throw error
+    } finally { this.settledDuringSend.delete(id) }
+  }
 }
 
 function envelope(request, response) {
@@ -598,17 +822,26 @@ function answerLine(request, { answers } = {}) {
     const q = request.questions[i]
     const indexes = Array.isArray(answer?.indexes) ? answer.indexes : []
     const other = answer?.other == null ? null : text(answer.other, 4000)
-    if (answer?.other != null && !other) throw fail('SEAT_REQUEST_ANSWER_INVALID')
+    if (answer?.other != null && (!other || !q.allowOther)) throw fail('SEAT_REQUEST_ANSWER_INVALID')
     const total = indexes.length + (other ? 1 : 0)
     if (!indexes.every(n => q.options.some(o => o.index === n)) || new Set(indexes).size !== indexes.length || total < 1 || (!q.multiSelect && total > 1)) throw fail('SEAT_REQUEST_ANSWER_INVALID')
     return { indexes, other }
   })
-  const map = Object.fromEntries(checked.map((a, i) => [request.questions[i].question,
-    [...a.indexes.map(n => request.questions[i].options.find(o => o.index === n).label), ...(a.other ? [a.other] : [])].join(', ')]))
+  const selections = checked.map((a, i) => [...a.indexes.map(n => request.questions[i].options.find(o => o.index === n).label), ...(a.other ? [a.other] : [])])
+  if (request.binding) {
+    const answers = Object.fromEntries(selections.map((answers, i) => [request.binding.questionIds[i], { answers }]))
+    return { answers: checked, line: { type: 'response', request_id: request.binding.nativeId, result: { answers } } }
+  }
+  const map = Object.fromEntries(selections.map((labels, i) => [request.questions[i].question, labels.join(', ')]))
   return { answers: checked, line: envelope(request, { behavior: 'allow', updatedInput: { ...request.input, answers: map } }) }
 }
 
 function decisionLine(request, { decision } = {}) {
   if (!['allow', 'deny'].includes(decision)) throw fail('SEAT_REQUEST_ANSWER_INVALID')
+  if (request.binding?.permission) {
+    const outcome = { outcome: 'selected', optionId: request.binding.permission[decision] }
+    return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { outcome } } }
+  }
+  if (request.binding) return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { decision: decision === 'allow' ? 'accept' : 'decline' } } }
   return { decision, line: envelope(request, decision === 'allow' ? { behavior: 'allow', updatedInput: request.input } : { behavior: 'deny', message: 'Denied by the Owner' }) }
 }

@@ -25,11 +25,11 @@ const env = (lines, from, after, state = { state: 'busy', reason: null, pending:
 const defaults = (await import('../src/machine-display-rules.json', { with: { type: 'json' } })).default
 const keepAll = { ...defaults, omit: [] } // a table that omits nothing: the projection tests read the rows the default table leaves out of the page
 
-async function service(t, streamSend = async () => ({ accepted: true }), rules = defaults) {
+async function service(t, streamSend = async () => ({ accepted: true }), rules = defaults, streamSendBound) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-machine-stream-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const requested = [], changes = [], sent = []
-  const make = () => new MachineStream({ root, bots, rules, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
+  const make = (getStreamSendBound = () => streamSendBound) => new MachineStream({ root, bots, rules, getStreamSendBound, streamSend: async (id, input) => { sent.push([id, input]); return streamSend(id, input) }, onRequest: item => requested.push(item.id), now: () => '2026-11-20T00:00:00.000Z' })
   const ms = make(); await ms.initialize(); ms.watch(change => changes.push(change))
   return { ms, root, requested, changes, sent, make }
 }
@@ -80,6 +80,180 @@ test('Codex segment projection survives reload, shares history actions and never
   const restored = make()
   await restored.initialize()
   assert.deepEqual((await restored.page('bot-d', { limit: 20 })).rows, rows)
+})
+
+test('Codex question preserves native IDs, accepts existing free text, and closes only on matching pending state', async t => {
+  const launch = 'a'.repeat(32), sent = []
+  const bound = async (botId, input) => {
+    sent.push({ botId, ...input })
+    return { schema: 'aiterm.stream-send.v1', session_id: 's1', launch_id: launch, accepted: 1, items: [{ type: 'response', request_id: '7' }] }
+  }
+  const { ms, make, requested } = await service(t, undefined, defaults, bound)
+  const question = J({ id: 7, method: 'item/tool/requestUserInput', params: { questions: [{ id: 'q', question: 'How should I proceed?', isOther: true, options: null }] } })
+  const codex = (lines, from, after, state) => ({ ...env(lines, from, after, state, launch), harness: 'codex-machine', current_launch_id: launch })
+  const retained = { ...codex([question], null, 'r:10', pending('7')), launch_id: 'c'.repeat(32) }
+  await ms.ingest(retained)
+  assert.deepEqual(requested, [])
+  await ms.ingest(codex([question], null, 'a:10', pending('7')))
+  const id = requested[0], body = { answers: [{ indexes: [], other: 'free text' }] }
+  assert.match(id, /^codex-[a-f0-9]{64}$/)
+  let activeSend = bound
+  const exchanged = make(() => activeSend)
+  await exchanged.initialize()
+  activeSend = undefined
+  await assert.rejects(() => exchanged.answer(id, body), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE' })
+  const olderEngineLine = question.replace('"id":7', '"id":8')
+  await exchanged.ingest(codex([olderEngineLine], 'a:10', 'a:20', pending('7', '8')))
+  assert.deepEqual(requested, [id])
+  assert.deepEqual(sent, [])
+  activeSend = bound
+  assert.equal((await exchanged.answer(id, body)).status, 'pending')
+  assert.deepEqual(sent, [{ botId: 'bot-d', expected_launch_id: launch, lines: [
+    { type: 'response', request_id: '7', result: { answers: { q: { answers: ['free text'] } } } }
+  ] }])
+  const reopened = make()
+  await reopened.initialize()
+  await assert.rejects(() => reopened.answer(id, body), { code: 'SEAT_REQUEST_CLOSED' })
+  await reopened.ingest(codex([], 'a:20', 'a:20', pending()))
+  assert.equal(reopened.get(id).status, 'answered')
+  assert.deepEqual(reopened.get(id).answers, body.answers)
+  assert.equal(sent.length, 1)
+})
+
+test('Codex approval preserves launch identity when a native request ID is reused', async t => {
+  const first = 'a'.repeat(32), second = 'b'.repeat(32), sent = []
+  let failCode = 'STREAM_SEND_OUTCOME_UNKNOWN'
+  const bound = async (botId, input) => {
+    sent.push(input)
+    throw Object.assign(new Error(failCode), { code: failCode })
+  }
+  const { ms, requested } = await service(t, undefined, defaults, bound)
+  const approval = J({ id: 7, method: 'item/commandExecution/requestApproval', params: { itemId: 'tool', command: 'pwd' } })
+  const codex = (launch, after) => ({ ...env([approval], null, after, pending('7'), launch), harness: 'codex-machine', current_launch_id: launch })
+  await ms.ingest(codex(first, 'a:10'))
+  const old = requested[0]
+  await assert.rejects(() => ms.answer(old, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(ms.get(old).status, 'pending')
+  await assert.rejects(() => ms.answer(old, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  await ms.ingest(codex(second, 'b:10'))
+  assert.equal(ms.get(old).status, 'expired')
+  assert.notEqual(requested[1], old)
+  failCode = 'STREAM_LAUNCH_MISMATCH'
+  await assert.rejects(() => ms.answer(requested[1], { decision: 'allow' }), { code: 'REQUEST_NOT_PENDING' })
+  assert.deepEqual(sent, [
+    { expected_launch_id: first, lines: [{ type: 'response', request_id: '7', result: { decision: 'decline' } }] },
+    { expected_launch_id: second, lines: [{ type: 'response', request_id: '7', result: { decision: 'accept' } }] },
+  ])
+  assert.deepEqual(ms.pendingApprovals('bot-d'), [])
+})
+
+test('Codex does not attribute an ambiguous receipt to a card that closes while sending', async t => {
+  const launch = 'a'.repeat(32)
+  let supply
+  const receipt = new Promise(resolve => { supply = resolve })
+  const { ms, requested } = await service(t, undefined, defaults, () => receipt)
+  const approval = J({ id: 7, method: 'item/fileChange/requestApproval', params: { itemId: 'tool' } })
+  const codex = (lines, from, state) => ({ ...env(lines, from, 'a:10', state, launch), harness: 'codex-machine', current_launch_id: launch })
+  await ms.ingest(codex([approval], null, pending('7')))
+  const answer = ms.answer(requested[0], { decision: 'allow' })
+  await ms.ingest(codex([], 'a:10', pending()))
+  supply({ schema: 'aiterm.stream-send.v1', session_id: 's1', launch_id: launch, accepted: 1, items: [{ type: 'response', request_id: '8' }] })
+  await assert.rejects(answer, { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(ms.get(requested[0]).status, 'expired')
+  assert.equal(ms.get(requested[0]).decision, null)
+})
+
+const acpUpdateLine = (sessionUpdate, update) => J({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: 'native', update: { sessionUpdate, ...update } } })
+const chunk = (kind, text) => acpUpdateLine(kind, { content: { type: 'text', text } })
+const opened = J({ aiterm: 'session_opened', session_id: 'native' })
+const promptDone = J({ aiterm: 'prompt_completed', stop_reason: 'end_turn', is_error: false })
+const acpPermission = J({ jsonrpc: '2.0', id: 7, method: 'session/request_permission', params: { sessionId: 'native',
+  toolCall: { toolCallId: 'call-1', title: 'Run tests' },
+  options: [{ kind: 'allow_once', name: 'Once', optionId: 'allow-7' }, { kind: 'reject_once', name: 'Reject', optionId: 'deny-7' }]
+} })
+
+for (const harness of ['cursor-machine', 'grok-machine', 'antigravity-machine']) {
+  test(`${harness}: preserves replay, combines live chunks across restart and submits exact native permission`, async t => {
+    const launch = 'c'.repeat(32), sent = []
+    const bound = async (_botId, input) => {
+      sent.push(input)
+      return { schema: 'aiterm.stream-send.v1', session_id: 's1', launch_id: launch, accepted: 1, items: [{ type: 'response', request_id: '7' }] }
+    }
+    const { ms, make, requested } = await service(t, undefined, defaults, bound)
+    const acp = (lines, from, after, state) => ({ ...env(lines, from, after, state, launch), harness, current_launch_id: launch })
+    const replay = chunk('agent_message_chunk', 'Saved answer')
+    await ms.ingest(acp([replay, opened, chunk('agent_message_chunk', 'I will ')], null, 'c:30', pending()))
+    assert.deepEqual(ms.timeline({ botId: 'bot-d' }), [])
+    const restored = make()
+    await restored.initialize()
+    await restored.ingest(acp([chunk('agent_message_chunk', 'run tests.'),
+      acpUpdateLine('tool_call', { toolCallId: 'call-1', title: 'Run tests', kind: 'execute', status: 'pending' }),
+      acpPermission], 'c:30', 'c:60', pending('7')))
+    const rows = restored.timeline({ botId: 'bot-d' })
+    assert.deepEqual(rows.map(row => row.machine_event.view), ['words', 'tool_use', 'approval'])
+    assert.equal((await restored.rowSource('bot-d', rows[0].id)).text, 'I will run tests.')
+    assert.equal((await restored.line('bot-d', 1)).line, replay)
+    assert.equal(requested.length, 1)
+    const requestId = requested[0]
+    assert.equal((await restored.answer(requestId, { decision: 'allow' })).status, 'pending')
+    assert.deepEqual(sent, [{ expected_launch_id: launch, lines: [{ type: 'response', request_id: '7',
+      result: { outcome: { outcome: 'selected', optionId: 'allow-7' } } }] }])
+    await restored.ingest(acp([chunk('agent_message_chunk', 'Finished.'),
+      acpUpdateLine('tool_call_update', { toolCallId: 'call-1', status: 'completed', content: [{ type: 'content', content: { type: 'text', text: '1 test passed' } }] }),
+      promptDone], 'c:60', 'c:90', pending()))
+    assert.equal(restored.get(requestId).status, 'answered')
+    assert.deepEqual(restored.timeline({ botId: 'bot-d' }).slice(-2).map(row => row.machine_event.text), ['Finished.', '1 test passed'])
+    await restored.ingest(acp([J({ aiterm: 'response_not_pending', request_id: '7' })], 'c:90', 'c:91', pending()))
+    assert.equal(restored.get(requestId).status, 'expired')
+    assert.equal(restored.timeline({ botId: 'bot-d' }).find(row => row.machine_event.request)?.machine_event.request.status, 'expired')
+  })
+}
+
+test('ACP recovery preserves a new unfinished chunk when the previous flush anchors the history window', async t => {
+  const launch = 'e'.repeat(32), { ms, root } = await service(t)
+  const acp = (lines, from, after) => ({ ...env(lines, from, after, pending(), launch),
+    harness: 'antigravity-machine', current_launch_id: launch })
+  await ms.ingest(acp([opened, chunk('agent_message_chunk', 'First'), chunk('agent_thought_chunk', 'Still'), chunk('agent_thought_chunk', ' thinking')], null, 'e:40'))
+  const restored = new MachineStream({ root, bots, window: 1 })
+  await restored.initialize()
+  await restored.ingest(acp([promptDone], 'e:40', 'e:50'))
+  const row = restored.timeline({ botId: 'bot-d' }).at(-1)
+  assert.equal(row.machine_event.view, 'thinking')
+  assert.equal(row.machine_event.text, 'Still thinking')
+})
+
+test('a live ACP card with unknown delivery waits for another snapshot before a fresh answer', async t => {
+  const launch = 'd'.repeat(32)
+  let sends = 0
+  const { ms, make, requested } = await service(t, undefined, defaults, async () => {
+    sends++
+    throw Object.assign(new Error(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  })
+  const acp = (lines, from, state, current = launch) => ({ ...env(lines, from, 'd:10', state, launch),
+    harness: 'grok-machine', current_launch_id: current })
+  await ms.ingest(acp([opened, acpPermission], null, pending('7')))
+  const id = requested[0], before = await readFile(ms.path('bot-d'), 'utf8')
+  await ms.ingest(acp([], 'd:10', pending('7')))
+  assert.equal(await readFile(ms.path('bot-d'), 'utf8'), before)
+  await assert.rejects(() => ms.answer(id, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  const restored = make()
+  await restored.initialize()
+  await restored.ingest(acp([], 'd:10', pending('7'), null))
+  await assert.rejects(() => restored.answer(id, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(sends, 1)
+  await restored.ingest(acp([], 'd:10', pending('7')))
+  await assert.rejects(() => restored.answer(id, { decision: 'deny' }), { code: 'STREAM_SEND_OUTCOME_UNKNOWN' })
+  assert.equal(sends, 2)
+})
+
+test('ACP permission with a replay launch or persistent-only choices stays in the raw history', async t => {
+  const launch = 'a'.repeat(32), { ms, requested } = await service(t, undefined, defaults, async () => { assert.fail('unexpected send') })
+  const permanent = acpPermission.replace('allow_once', 'allow_always')
+  await ms.ingest({ ...env([opened, acpPermission], null, 'a:20', pending('7'), launch), harness: 'cursor-machine', current_launch_id: 'b'.repeat(32) })
+  await ms.ingest({ ...env([opened, permanent], null, 'b:20', pending('7'), 'b'.repeat(32)), harness: 'cursor-machine', current_launch_id: 'b'.repeat(32) })
+  assert.deepEqual(requested, [])
+  assert.equal(ms.timeline({ botId: 'bot-d' }).length, 0)
+  assert.equal((await ms.line('bot-d', 4)).line, permanent)
 })
 
 test('ingest: stores raw lines, advances the cursor, resyncs on a gap or replay, starts a new segment on a new launch', async t => {

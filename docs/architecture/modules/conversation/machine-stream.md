@@ -67,7 +67,7 @@ flowchart LR
 `state/machine-stream/<botId>.jsonl`, one record per line, appended with one write per envelope:
 `{ seq, at, session, launch_id, cursor_after, line }` — `seq` counts per Bot from 1; `line` is the raw line string unchanged; only the last record of an envelope has `cursor_after` (the others `null`). The stored cursor is the last record that has one. On load a trailing run of records without `cursor_after` (a torn write) is cut off, so the cursor and the events never disagree. Open requests are derived from the log, not stored twice.
 
-## Codex machine stream (Aiterm 0.70.124)
+## Codex machine stream and answers
 
 The [published Aiterm stream contract](https://github.com/kitepon/aiterm-mcp/blob/v0.70.124/docs/architecture/codex-machine-stream.md) carries raw Codex app-server JSON-RPC through the same stream tools. [App-server notifications](https://learn.chatgpt.com/docs/app-server) identify streamed text by item and send the complete item at its end.
 
@@ -84,9 +84,27 @@ flowchart LR
 
 - `MachineStream.supportsHarnessIdentity === true` declares receiver support. The parent opts in only when the active execution factory advertises the same capability. Execution then supplies the envelope's optional `harness`. `claude-machine` and `codex-machine` identify the launch that owns the lines, including replay. Explicit `null` or an unrecognized value uses the plain unknown view. An absent field is the legacy Claude relay. The stored line carries this field when present so that paging and restart use the same projection. The log cursor and public row schema stay the same.
 - Codex completed assistant messages and plans use the existing words bubble. Commentary and final assistant items keep their native phase as the row subtype. Completed reasoning uses the existing thinking setting. Started tools and completed tool results use the existing tool grouping. Deltas follow the unknown/background display so text from the completed item appears once. Turn lifecycle and native errors use the existing background and result rules. Unknown or unsupported lines remain available by sequence.
-- Question and tool-approval lines are retained. A request must be proved pending on its own launch to become actionable. Aiterm 0.70.124 only accepts `stream_send {session_id, lines}`; the same session can wake under another launch and reuse Codex numeric request IDs. Exposing a card requires an atomic supplier-side check of expected launch and exact pending request before sending. A launch ID in the reply only describes what already happened. Codex request lines currently use the plain unknown view, with no card or push.
-- Once the conditional answer port is published, the existing Owner route can carry the same validated question/allow/deny input using a stable public card ID bound to the exact session, launch and native request. Codex uses `{type:"response", request_id, result}` with native question IDs and answer arrays, or `accept` / `decline` for supported approval methods. Match the acceptance receipt to the session, launch and request. Close pending controls on matching resolution evidence, including removal from that launch's pending state. Current clients continue using the existing route and request block.
-- Cursor, Grok and Antigravity require published Aiterm ACP runtime/event and answer contracts for their machine variants before adding their projection.
+- The receiving terminal needs [Aiterm 0.70.127](https://github.com/kitepon/aiterm-mcp/releases/tag/v0.70.127) or later for Codex pending cards. The public MCP receipt exposes the native method as `subtype` and a null `tool_name`, alongside the preserved method, request ID, offsets and raw line. Conversation matches the request ID in the pending snapshot and reads the method from the native line.
+- With the identity-aware relay and a callback returned by the parent-supplied `getStreamSendBound()` accessor at ingest time, a supported Codex question or command/file-change approval becomes a card only when the relay says `current_launch_id === launch_id` and that launch's pending snapshot lists its exact native request ID. The line persists the card eligibility for read-back. Unsupported requests use the plain unknown view. Card IDs are stable, URL-safe and scoped by session, launch and native ID; the native ID remains internal. The existing client card shape and Owner-only route are reused.
+- The answer route validates question indexes and free text, then sends `{type:"response", request_id, result}` with native question IDs and answer arrays, or `accept` / `decline` for command and file-change approvals. The app sends the existing allow/deny values. Claude's legacy payload stays intact.
+- Conversation calls `getStreamSendBound()` again at submission and passes the stored `expected_launch_id` to the returned callback. If the active generation stopped supporting the bound call, the accessor returns no callback. The parent calls the distinct dispatch method `transport.streamSendBound` only when the active generation exports `EXECUTION_SEAT_STREAM_FENCED_SEND === true`, including after an engine exchange. Conversation never uses the legacy send for a bounded card. The execution port performs the fence (BellTeam #2940, Aiterm 0.70.125). Execution checks the receipt; conversation also requires one matching response item for the card's stored session/launch/request. A stale launch expires the card with the existing 409 response. The fenced route can return 503 before submission on an older receiving terminal. An unknown outcome returns 502 and follows the same request's pending state with no automatic resend.
+- Acceptance records the submitted answer while the card is still pending. The card closes as answered when that request disappears from the matching launch's pending state after acceptance. If it disappears before a known acceptance, it expires. A newer launch also expires previous pending Codex cards belonging to that Bot. Codex approvals use this route because the Claude screen-approval relay is a different protocol.
+## ACP machine streams (Cursor, Grok and Antigravity)
+
+The [Aiterm 0.70.126 ACP stream contract](https://github.com/kitepon/aiterm-mcp/blob/v0.70.126/docs/architecture/acp-machine-stream.md) supplies native ACP v1 JSON-RPC and launch-local pending state. The receiving terminal needs 0.70.126 or later.
+
+```mermaid
+flowchart LR
+  Native["ACP session/update, permission, prompt_completed"] --> Ingest["Conversation ingest with returned session, launch and harness"]
+  Ingest --> JSONL["Raw lines + launch-local projection metadata"]
+  JSONL --> Timeline["Existing history views, quote/forward, timeline SSE"]
+  Native -->|exact pending request of the current launch| Card["Existing Owner approval card"]
+  Card -->|selected ACP option ID + exact launch/native request| Bound["Existing generation-gated bound send"]
+```
+
+- Aiterm emits `session_opened` after loading history. Earlier replay updates stay in the raw stream and produce no duplicate bubbles. From that event onward, consecutive agent message and thought chunks accumulate into the existing words/thinking views. Tool calls, permission requests and prompt completion flush a run, and a long run emits bounded chunks. The last unfinished run is rebuilt from the retained lines on restart. Tool completion and prompt terminal status use the existing tool-result/result views.
+- A named allow-once and reject-once option maps to the existing allow/deny button. The response is `{type:"response",request_id,result:{outcome:{outcome:"selected",optionId}}}`. The card and its push require the session's current launch, a listed pending request and a generation with the dedicated answer port. Permission options with persistent effects and requests with no published matching client shape remain plain raw events. A launch-bound send never falls back to the legacy port.
+- The request keeps the current closed/open status wire format. A matching accepted submission plus disappearance from pending closes it, while a correlated `response_not_pending` marks it expired. The store keeps the raw event and durable prompt failure evidence. A transport-uncertain submission is recorded locally. A new explicit answer can proceed after an authoritative later snapshot of that same launch shows the request still pending. Repeated pending snapshots do not create timeline rows.
 
 ## Input lines (conversation to Aiterm, through `streamSend`)
 
@@ -171,12 +189,14 @@ For an approval card the body is `{ "decision": "allow" | "deny" }`.
 
 | Result | Meaning |
 | --- | --- |
-| 200 `{ "request": <request above> }` | Aiterm accepted the answer; `answered` |
+| 200 `{ "request": <request above> }` | Aiterm accepted the answer. For Codex the returned card may remain `pending` until a matching stream snapshot settles it |
 | 400 `SEAT_REQUEST_ANSWER_INVALID` | does not match the request (count, index not in options, several indexes without `multiSelect`, `other` without `allowOther`, empty) |
 | 404 `SEAT_REQUEST_NOT_FOUND` | no such request |
 | 409 `SEAT_REQUEST_CLOSED` | already `answered` or `expired` |
 | 409 `REQUEST_NOT_PENDING` | Aiterm no longer waits for it (`STREAM_REQUEST_NOT_PENDING`); the request becomes `expired`, the response carries it |
 | 503 `SEAT_REQUEST_UNAVAILABLE` | old execution module (`EXECUTION_REQUEST_INVALID`) |
+| 503 `STREAM_LAUNCH_FENCE_UNAVAILABLE` | The engine or remote terminal cannot guarantee a launch-bound answer. Nothing was sent |
+| 502 `STREAM_SEND_OUTCOME_UNKNOWN` | Follow the same card in the stream. Conversation does not resend |
 | other Aiterm errors | request stays `pending`; the Owner may try again |
 
 ## State and exit
