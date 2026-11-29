@@ -109,3 +109,14 @@ test('opt-in relay identifies only the exact bound launch and keeps legacy envel
   await legacy.done
   assert.equal(Object.hasOwn(legacy.sent[0], 'harness'), false)
 })
+
+test('released stream identity identifies replay instead of the current launch', async () => {
+  const old = 'a'.repeat(32), current = 'b'.repeat(32)
+  const previous = { ...read(['old'], `${old}:3`, idle, old), current_launch_id: current, at_end: true,
+    vendor: 'claude', harness: 'claude-machine' }
+  const next = { ...read(['new'], `${current}:3`, idle, current), vendor: 'codex', harness: 'codex-machine' }
+  const r = rig([previous, next], { harnessIdentity: true, identity: { harness: 'codex-machine', launchId: current } })
+  r.start()
+  await r.done
+  assert.deepEqual(r.sent.map(({ launch_id, harness }) => [launch_id, harness]), [[old, 'claude-machine'], [current, 'codex-machine']])
+})

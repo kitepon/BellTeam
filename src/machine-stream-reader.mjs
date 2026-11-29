@@ -52,10 +52,12 @@ export class MachineStreamReaders {
         if (!Array.isArray(read?.lines) || typeof read.cursor !== 'string' || (read.session_id && read.session_id !== session))
           throw new Error('STREAM_READ_INVALID')
         if (reader.stopped) return // stopped while the long poll ran: the lines stay in Aiterm's stream and the next reader reads them from the stored cursor
-        const state = JSON.stringify([read.launch_id, read.state ?? null])
+        const harness = read.harness !== undefined
+          ? (isMachineHarness(read.harness) && (read.vendor === undefined || read.harness === `${read.vendor}-machine`) ? read.harness : null)
+          : (reader.binding?.launchId === read.launch_id ? reader.binding?.harness ?? null : null)
+        const identity = this.port.harnessIdentity === true ? { harness } : {}
+        const state = JSON.stringify([read.launch_id, read.state ?? null, identity.harness])
         if (read.lines.length || state !== sentState) {
-          const identity = this.port.harnessIdentity === true
-            ? { harness: reader.binding?.launchId === read.launch_id ? reader.binding?.harness ?? null : null } : {}
           const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor,
             cursor_after: read.cursor, lines: read.lines, state: read.state, ...identity })
           if (answer?.status === 'resync') { cursor = answer.cursor ?? null; await this.sleep(BACKOFF_FIRST_MS); continue }
