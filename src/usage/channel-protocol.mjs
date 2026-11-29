@@ -29,7 +29,7 @@ const metadata = value => object(value) && Object.hasOwn(value, 'harness') && ty
 const text = value => typeof value === 'string'
 const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const authActions = {
-  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel'], 'auth.input': ['respond', 'cancel'], 'auth.cancel': ['cancel'],
+  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'cancel'], 'auth.cancel': ['cancel'],
   'onboarding.status': ['status'], 'onboarding.select': ['start', 'cancel'], 'onboarding.input': ['respond'], 'onboarding.start': ['status', 'cancel'],
 }
 const allowed = {
@@ -65,8 +65,11 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && rootParams.harness === 'claude'
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
     && (Object.values(HARNESS).includes(params.harness) || retiredHarnessKind(params.harness)) && authActions[context.method]?.includes(params.action)
-    && (params.harness !== 'antigravity-cli' || !context.method.startsWith('auth.')
-      || rootParams.harness === 'antigravity' && !Object.hasOwn(params, 'relogin'))
+    && (context.method !== 'auth.start' || params.action !== 'status'
+      || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
+    && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')
+      && (!Object.hasOwn(params, 'relogin') || context.actor.kind === 'owner' && context.method === 'auth.start'
+        && params.action === 'start' && rootParams.antigravityRelogin === true && params.relogin === true))
     && (!params.session_id || text(params.session_id)) && (!Object.hasOwn(params, 'relogin') || typeof params.relogin === 'boolean')
     && (!Object.hasOwn(params, 'configuration_root') || rootParams.harness === 'claude' && params.harness === HARNESS.claude
       && typeof params.configuration_root === 'string' && isAbsolute(params.configuration_root) && !params.configuration_root.includes('\0'))

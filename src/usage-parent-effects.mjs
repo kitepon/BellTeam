@@ -15,6 +15,20 @@ const complete = async attempt => {
 }
 const unavailable = () => { throw usageError('USAGE_EFFECT_UNAVAILABLE') }
 
+const antigravityReloginPlatform = ['linux', 'darwin'].includes(process.platform)
+function supportsAntigravityRelogin(connection) {
+  const server = connection?.getServerVersion?.()
+  if (server?.name !== 'aiterm') return false
+  const version = /^(\d+)\.(\d+)\.(\d+)(?:\+[a-zA-Z0-9.-]+)?$/u.exec(server.version)
+  return Boolean(version && (+version[1] > 0 || +version[2] > 70 || +version[2] === 70 && +version[3] >= 128))
+}
+
+export async function antigravityReloginAvailable(client) {
+  if (!antigravityReloginPlatform || typeof client?.connect !== 'function') return false
+  try { await client.connect() } catch { return false }
+  return supportsAntigravityRelogin(client.sdk ?? client.client)
+}
+
 // The caller owns validated channel context, actor authority and callback lifetime.
 export function createUsageParentEffects({ getServices, getFeatures, seatRuntime, cli = null }) {
   // a451: the parent runs the vendor installers for the usage child (runtime/user-cli-place.md). Built on first use.
@@ -100,8 +114,29 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         if (bot && !cwd) unavailable()
         const client = transport?.client
         if (!client?.call) unavailable()
-        const value = await complete(client.call('agent_auth', { ...params, ...(cwd ? { cwd } : {}) }, client.authOptions?.() ?? { env: runtimeEnvironment() }))
-        result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}) }
+        const relogin = harness === 'antigravity' && params.relogin === true
+        const lease = relogin ? client.pin?.() : null
+        const receiver = lease ?? client
+        try {
+          let options
+          if (relogin) {
+            let connection
+            if (antigravityReloginPlatform) {
+              try { connection = await receiver.prepareAuthConnection?.() }
+              catch (error) {
+                if (error?.code === 'AITERM_AUTH_CONNECTION_UNCONFIRMED') throw error
+              }
+            }
+            if (!supportsAntigravityRelogin(connection)) throw usageError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409)
+            options = { expectedAuthConnection: connection }
+          } else options = receiver.authOptions?.() ?? { env: runtimeEnvironment() }
+          const value = await complete(receiver.call('agent_auth', { ...params, ...(cwd ? { cwd } : {}) }, options))
+          result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}) }
+        } catch (error) {
+          if (relogin && error?.code === 'AITERM_AUTH_CONNECTION_UNCONFIRMED' && error.effect === 'not_issued')
+            throw usageError('HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED', 409)
+          throw error
+        } finally { lease?.release() }
         break
       }
       case 'members.read':

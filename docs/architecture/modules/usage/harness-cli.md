@@ -65,10 +65,13 @@ flowchart LR
   Probe -->|cli.probe / agy --version| Runner[Runtime user-place runner]
   Probe -->|Compatible Usage reports install state| Row[Antigravity auth and install row]
   Row -->|Owner presses install| Runner
-  Row -->|Owner official auth operations| Native[Aiterm agent_auth: antigravity-cli]
+  API -->|Check connected MCP server version| Native[Aiterm agent_auth: antigravity-cli]
+  API -->|Optional relogin capability on auth.list and auth.start| Usage[Usage auth service]
+  Row -->|Owner official auth operations| Usage
+  Usage -->|Settings relogin uses the same prepared connection whose version was checked| Native
 ```
 
-Antigravity uses the existing Settings endpoints with harness ID `antigravity`. The auth request kind is the released `antigravity-cli`. Aiterm does not support forced relogin, so the row reports `reloginSupported: false` and starting auth leaves the relogin option absent. Execution owns the separate machine launch kind.
+Antigravity uses the existing Settings endpoints with harness ID `antigravity`. The auth request kind is the released `antigravity-cli`. On Linux and macOS, the body enables account switching only when the connected Aiterm MCP server identifies itself as Aiterm 0.70.128 or newer. The body passes the optional capability to Usage on `auth.list` and the Owner Settings `auth.start` operation. A Usage generation that refuses the optional input before accepting it falls back to its projected list or the original start request. Older bodies send the original requests. The Usage service reports `reloginSupported: true` with the capability and sends `relogin: true` only when the official status is authenticated. The parent effect prepares an auth connection, checks its handshake version, and binds the relogin request to that exact connection. If it is replaced before dispatch, the request ends before the native write. The next press checks the current connection again. Aiterm starts a fresh session and exposes a confirmation before signing out a shared Google account. Cancellation before confirmation leaves the current account signed in. After confirmation, cancellation closes the session and may leave the CLI signed out. Execution owns the separate machine launch kind.
 
 The parent checks its existing CLI runner inventory before requesting the optional Antigravity probe on the first Owner settings read. A Usage generation that does not support that root refuses it before execution, and the four existing entries remain available. A newer Usage child still starts with the previous four probes, so it can be used by an older parent without emitting the new provider effect during initialization. No bootstrap, on-disk record or handoff format changes. The successful optional probe supplies the install row and enables later auth operations. For a direct call when support is absent, the body returns `CLI_INSTALL_UNSUPPORTED`. First-run setup and background agent keep their existing provider choices and stored legacy retirement notices.
 

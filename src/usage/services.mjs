@@ -140,8 +140,8 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (!bot) throw usageError('BOT_NOT_FOUND', 404)
       return onboarding.prepareStartup(bot)
     },
-    'auth.list': () => harnessAuth.list(), 'auth.status': ({ harness, slot }) => harnessAuth.status(harness, { slot }),
-    'auth.start': ({ harness, slot }) => harnessAuth.start(harness, { slot }), 'auth.input': ({ harness, input, slot }) => harnessAuth.input(harness, input, { slot }),
+    'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot }) => harnessAuth.status(harness, { slot }),
+    'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot }) => harnessAuth.input(harness, input, { slot }),
     'auth.cancel': ({ harness, slot }) => harnessAuth.cancel(harness, { slot }),
     'secrets.create': (params, actor) => secretRequests.create({ ...params, botId: actor.botId }),
     'secrets.requestTerminalKey': params => secretRequests.requestTerminalKey(params),

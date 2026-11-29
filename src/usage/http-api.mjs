@@ -3,6 +3,7 @@ import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, HarnessAuthError } from '../harness-auth.mjs'
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
+import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE, harnessNoticeFor } from '../retired-harness.mjs'
 
 export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat }) {
@@ -58,10 +59,31 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const plain = async run => {
         try { return await run() } catch (error) {
           if (error?.code === 'HARNESS_NOT_INSTALLED') error.publicMessage = cliNotice(harness, harnessAuth.list().harnesses.find(item => item.id === harness)?.install?.state) ?? error.message
+          if (error?.code === 'HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED')
+            error.publicMessage = '再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。'
           throw error
         }
       }
-      if (request.method === 'GET' && !action) return json(response, 200, harness ? await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)) : harnessAuth.list())
+      const withRelogin = async (supported, run, fallback) => {
+        if (supported && await antigravityReloginAvailable(transport?.client)) {
+          try { return await run() }
+          catch (error) {
+            if (error?.code !== 'USAGE_INPUT_INVALID' || error.outcome !== 'not_accepted') throw error
+          }
+        }
+        return fallback()
+      }
+      if (request.method === 'GET' && !action) {
+        if (harness) return json(response, 200, await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)))
+        const list = harnessAuth.list()
+        return json(response, 200, await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
+          async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list))
+      }
+      if (request.method === 'POST' && action === 'start' && harness === 'antigravity') {
+        const start = async selected => harnessAuth.start(harness, await context('auth.start'), selected)
+        return json(response, 200, await plain(() => withRelogin(harnessAuth.listWithAntigravityRelogin,
+          () => start({ ...options, antigravityRelogin: true }), () => start(options))))
+      }
       if (request.method === 'POST' && action === 'input') return json(response, 200, await plain(async () => harnessAuth.input(harness, await readJson(request, 8192), await context('auth.input'), options)))
       if (request.method === 'POST' && action) return json(response, 200, await plain(async () => harnessAuth[action](harness, await context('auth.' + action), options)))
       return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
