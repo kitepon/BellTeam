@@ -2,6 +2,11 @@ name: 一般配布サーバーのDocker候補作成
 
 on:
   workflow_dispatch:
+    inputs:
+      rabbit_cursor_aiterm:
+        description: Rabbit の Cursor 受入前試験だけに Aiterm 0.70.126 を使う
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -108,7 +113,7 @@ on:
       - .github/workflows/publish-server-image.yml
 
 concurrency:
-  group: public-server-image-${{ github.ref }}
+  group: public-server-image-${{ github.ref }}${{ inputs.rabbit_cursor_aiterm && '-rabbit-cursor-070126' || '' }}
   # A running build finishes; only the newest push waits (adoptions in a row starved every train, 2026-11-14).
   cancel-in-progress: false
 
@@ -118,9 +123,12 @@ permissions:
 
 env:
   IMAGE: ghcr.io/kitepon/bellteam-server
+  IMAGE_TAG: ${{ github.sha }}${{ inputs.rabbit_cursor_aiterm && '-rabbit-cursor-070126' || '' }}
+  AITERM_MCP_VERSION: ${{ inputs.rabbit_cursor_aiterm && '0.70.126' || 'latest' }}
 
 jobs:
   build:
+    if: ${{ !inputs.rabbit_cursor_aiterm || github.ref == 'refs/heads/main' }}
     strategy:
       fail-fast: false
       matrix:
@@ -142,7 +150,7 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     env:
-      BELLTEAM_SERVER_IMAGE: ghcr.io/kitepon/bellteam-server:${{ github.sha }}-${{ matrix.arch }}
+      IMAGE_ARCH: ${{ matrix.arch }}
       COMPOSE_FILE: ${{ github.workspace }}/runtime/server-install/compose.yaml
       COMPOSE_PROJECT_NAME: server-smoke
       BELLTEAM_SERVER_STATE_VOLUME: server-smoke-state
@@ -157,13 +165,20 @@ jobs:
         run: |
           git merge-base --is-ancestor HEAD origin/main
           node scripts/package-server.mjs runtime/server-image
+          printf 'BELLTEAM_SERVER_IMAGE=%s:%s-%s\n' "$IMAGE" "$IMAGE_TAG" "$IMAGE_ARCH" >> "$GITHUB_ENV"
       - name: 公式の現行版からイメージを作成
         run: |
-          docker build --pull --no-cache --platform "linux/${{ matrix.arch }}" \
+          docker build --pull --no-cache --platform "linux/$IMAGE_ARCH" \
+            --build-arg "AITERM_MCP_VERSION=$AITERM_MCP_VERSION" \
             --label "org.opencontainers.image.source=https://github.com/kitepon/BellTeam" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label 'org.opencontainers.image.description=自分のマシンで動かすBellTeamの一般配布版' \
             -t "$BELLTEAM_SERVER_IMAGE" runtime/server-image
+          if [ "$AITERM_MCP_VERSION" != latest ]; then
+            installed=$(docker run --rm --network none --read-only --entrypoint node "$BELLTEAM_SERVER_IMAGE" \
+              -p 'require("/usr/local/lib/node_modules/aiterm-mcp/package.json").version')
+            test "$installed" = "$AITERM_MCP_VERSION"
+          fi
       - name: 製品imageのOSとNode CA原本を保存
         run: |
           mkdir -p runtime/image-ca
@@ -438,7 +453,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: 現行の安定版からこのimageへ実Dockerで本体を1回入れ替える
-        run: sh test/helpers/bundled-swap-real.sh "$IMAGE:latest" "$IMAGE:$GITHUB_SHA-amd64" "$GITHUB_SHA"
+        run: sh test/helpers/bundled-swap-real.sh "$IMAGE:latest" "$IMAGE:$IMAGE_TAG-amd64" "$GITHUB_SHA"
       - name: 失敗時の入れ替え記録
         if: failure()
         run: |
@@ -458,18 +473,18 @@ jobs:
       - name: 両アーキテクチャの候補を登録
         run: |
           docker buildx imagetools create \
-            -t "$IMAGE:$GITHUB_SHA" \
-            "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
-          docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA"
+            -t "$IMAGE:$IMAGE_TAG" \
+            "$IMAGE:$IMAGE_TAG-amd64" "$IMAGE:$IMAGE_TAG-arm64"
+          docker buildx imagetools inspect "$IMAGE:$IMAGE_TAG"
           mkdir -p runtime/image-index
-          docker buildx imagetools inspect --raw "$IMAGE:$GITHUB_SHA" > runtime/image-index/index.json
+          docker buildx imagetools inspect --raw "$IMAGE:$IMAGE_TAG" > runtime/image-index/index.json
           printf '%s\n' "$GITHUB_SHA" > runtime/image-index/source.txt
-          printf '%s\n' "$IMAGE:$GITHUB_SHA" > runtime/image-index/ref.txt
+          printf '%s\n' "$IMAGE:$IMAGE_TAG" > runtime/image-index/ref.txt
           {
             echo '## 内部先行利用する候補'
             echo "source: $GITHUB_SHA"
             echo '同じdigestで内部受入を終えてから、安定版反映workflowを実行してください。'
-            docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA"
+            docker buildx imagetools inspect "$IMAGE:$IMAGE_TAG"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()

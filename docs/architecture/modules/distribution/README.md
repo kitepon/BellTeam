@@ -86,3 +86,14 @@ runtime source and private build flag. Rabbit verifies this provenance using
 the established trust root and the exact lab workflow and run before using its
 own separate reader credential to install by digest in the isolated project.
 The ordinary release catalog and Docker publishing workflows are separate.
+
+### Rabbit pre-acceptance body candidate
+
+The ordinary main image jobs use the latest published Aiterm. The same build,
+install smoke test and OCI index jobs accept a manual `rabbit_cursor_aiterm`
+request on main for the Rabbit pre-acceptance body. That request supplies
+`AITERM_MCP_VERSION=0.70.126` and checks it inside each built image before
+publishing. Per-architecture tags and the OCI index for this request use the
+`-rabbit-cursor-070126` suffix, so the automatically built tags are independent.
+The usual candidate tag and signed prerelease catalog can carry the immutable
+index digest to the already authorized product lab.
