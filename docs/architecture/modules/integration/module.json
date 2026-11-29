@@ -112,6 +112,7 @@
     "src/http-request-log.mjs",
     "src/http-response.mjs",
     "src/http-server.mjs",
+    "src/http-bot-api.mjs",
     "src/mcp-tools.mjs",
     "src/seat-mcp.mjs",
     "src/auth-http-stream.mjs",
