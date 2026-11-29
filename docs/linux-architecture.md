@@ -6,6 +6,22 @@
 
 ## 機能図
 
+### BellTeam device roles
+
+```mermaid
+flowchart LR
+  Settings[Settings · Account] --> Role[Shared DeviceRoleCard]
+  Role --> Desktop[LoginBilling DesktopLocal and KeyholeClient]
+  Desktop --> Key[Registered BellTeam device key and role sign-in]
+  Desktop -->|Signed role read and recovery| Body[Selected BellTeam body · /api/device-roles]
+  Desktop -->|Sealed return link| Child[Device that issued the bound participation code]
+  Settings --> Billing[Existing purchase and receipt form]
+```
+
+The settings page fixes the selected body origin for this card's lifetime. A registered child can confirm promotion and verify the same provider account. The body retains the entry and its remaining children, and removes the previous parent key. A parent can verify a bound code, confirm adding the child, and copy or show the sealed return link. Key and role sign-in storage are separate from the existing purchase and receipt form. A keyless installation keeps its current access and purchase state. [Body contract](architecture/modules/usage/device-roles.md).
+
+The 0.29.3 transport supports HTTPS and HTTP on loopback. A regular LAN HTTP body requires transport support from the library.
+
 ```mermaid
 flowchart LR
   user[利用者] --> ui[Linux画面・操作<br/>linux/BellTeam.Linux<br/>Avalonia]
