@@ -423,6 +423,12 @@ export class AitermTransport {
     return receipt
   }
 
+  async streamSendBound(bot, input) {
+    if (input?.expected_launch_id === undefined)
+      throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400, effect: 'not_started' })
+    return this.streamSend(bot, input)
+  }
+
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
   async readSeatImage(bot, path, maxBytes) {
     const fail = code => Object.assign(new Error(code), { code })

@@ -47,6 +47,22 @@ test('shared mechanical ports and queue subscriptions keep their parent identity
   await assert.rejects(facade.administration.update('synthetic', {}), { code: 'EXECUTION_NOT_ACCEPTING' })
 })
 
+test('a captured bound send cannot reach the legacy stream send after rollback', async () => {
+  const seen = []
+  const current = { project() {}, close() {}, dispatch({ method }) { seen.push(method); return Promise.resolve('bound') } }
+  let selected = current
+  const { facade } = wiring(() => selected), send = facade.transport.streamSendBound
+  const bot = { id: 'synthetic' }, input = { lines: [{}], expected_launch_id: 'a'.repeat(32) }
+  assert.equal(await send(bot, input), 'bound')
+  selected = { ...current, dispatch({ method }) {
+    seen.push(method)
+    if (method === 'transport.streamSend') return Promise.resolve('legacy write')
+    throw Object.assign(new Error('EXECUTION_REQUEST_INVALID'), { code: 'EXECUTION_REQUEST_INVALID' })
+  } }
+  await assert.rejects(send(bot, input), { code: 'EXECUTION_REQUEST_INVALID' })
+  assert.deepEqual(seen, ['transport.streamSendBound', 'transport.streamSendBound'])
+})
+
 test('legacy close delegates only to the current controller and never closes the shared client', async () => {
   let closes = 0
   const current = { dispatch() {}, project() {}, close: async () => { closes++ } }
