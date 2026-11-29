@@ -2,7 +2,7 @@
 # Fetch the Android form and the child client's Desktop dependency from the same release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.29.2
+VERSION=0.29.3
 mkdir -p packages-local
 
 fetch() {
@@ -11,5 +11,5 @@ fetch() {
     echo "$2  packages-local/$FILE" | sha256sum -c - || { rm -f "packages-local/$FILE"; exit 1; }
 }
 
-fetch Android 49a3c1e1b34cc3d8385190ca5a2efe454b9a78f39950006e996df9d69ecf8036
-fetch Desktop 312cd37dc084faabbd45a64b0fd3bada1cc9069a3b6dbda6d292af59ed887053
+fetch Android 7b65eb2a703ab024df7bd7eca6b2692e0452374dd70849558c5d8e4f9aea8b35
+fetch Desktop f7ef28e327f23e43a160445c624a01ca6160af8e52b051c70e3b7b49152ad7eb
