@@ -335,11 +335,21 @@ jobs:
           docker compose exec -T bellteam node --input-type=module -e '
           import assert from "node:assert/strict";
           const base = "http://127.0.0.1:4180";
+          // The Settings read enables the lazy probe for Antigravity on this fresh installation.
+          const install = await fetch(base + "/api/harness-auth/antigravity/install");
+          assert.equal(install.status, 200);
+          assert.equal((await install.json()).install.state, "not_installed");
           const response = await fetch(base + "/api/models");
           assert.equal(response.status, 200);
           const { models } = await response.json();
-          assert.deepEqual(Object.keys(models).sort(), ["claude", "codex", "cursor", "grok"]);
+          assert.deepEqual(Object.keys(models).sort(), ["antigravity", "claude", "codex", "cursor", "grok"]);
           for (const [harness, entry] of Object.entries(models)) {
+            if (harness === "antigravity") {
+              assert.equal(entry.error.code, "HARNESS_NOT_INSTALLED");
+              assert.match(entry.error.message, /Antigravity/);
+              assert.deepEqual(entry.models, []);
+              continue;
+            }
             if (harness === "cursor") {
               assert.equal(entry.error.code, "MODEL_CATALOG_UNAVAILABLE");
               assert.match(entry.error.message, /Authentication required/);
