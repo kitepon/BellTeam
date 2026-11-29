@@ -603,7 +603,7 @@ export class AitermTransport {
     const cursorFixture = !setupTest && acp === 'cursor-machine' && bot.id === 'bot-641bbcc8'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
-    const observed = (acp && !activeRecord && !setupTest || antigravity && firstWake)
+    const observed = acp && !activeRecord && !setupTest
       && allowFreshAcp && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
       ? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)) : null
     const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
@@ -638,7 +638,7 @@ export class AitermTransport {
         ...(selectedAcp ? { harness: selectedAcp } : {}),
         ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
         ...this.localSeatMcpArgs(bot, selectedAcp),
-        ...(antigravity && firstWake && observed?.exists === false && observed.state === 'missing' ? { auto_approve: true } : {}),
+        ...(antigravity && !setupTest ? { auto_approve: true } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.

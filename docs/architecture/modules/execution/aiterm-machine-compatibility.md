@@ -16,7 +16,7 @@ Execution owns the BellTeam consumer. Baseline: container Aiterm 0.70.123. Candi
 | ACP boundaries | All three use the common relay and launch-bound response. | Cursor fixture launch uses read-only Ask. Grok relies on Aiterm's typed refusal for any explicit write scope. Screen and fork share the recorded machine classification or, when the record is absent, a public `pty_observe` for the exact session, launch and provider. Ambiguous observations preserve the TUI path. A machine seat uses `pty_observe` for liveness and returns no screen text. A machine fork is unavailable before dispatch. Strict resume keeps the saved vendor conversation with a new launch ID and cursor; a missing saved conversation remains a resume failure. Delivery uses `event_cursor` and the existing completion waiter. |
 | ACP launch receipt | Aiterm `0.70.127` publishes `aiterm.agent-launch-result.v1` without a top-level `launch_id`. | A matching session and machine harness with startup `ready` and `initial_prompt: not_requested` can proceed to ordinary delivery, or finish promptless strict resume. A missing ID stays unbound. Delivery and stream responses supply their own exact launch identity. A later observation is a current-seat read and does not amend the original receipt. A wrong session/harness, unready startup, unexpected initial input, or malformed supplied ID leaves the result unconfirmed. |
 | Local Antigravity MCP | The optional `localSeatMcp` port is accepted when the engine advertises `EXECUTION_LOCAL_SEAT_MCP`. | Ordinary wake and strict resume pass BellTeam HTTP and, when enabled, Call Bridge HTTP at the body's loopback seat listener. Aiterm substitutes seat and launch headers when materializing the recipe. Local launches without the parent port retain their prior payload. Routed launches use the existing terminal binding. On 0.70.127 strict resume restores the saved caller MCP template, so a recipe created before these entries were supplied needs provider support to add them while retaining the conversation. |
-| Antigravity auto approval | A fresh normal local launch with an exact missing-session observation can request `auto_approve: true`. | The actual launcher's `agent_launch` schema must advertise the Boolean. Strict resume omits it so the saved mode is inherited. Setup, read-only and routed launches omit it. Routed support needs evidence from the receiving terminal as well as the launcher. |
+| Antigravity auto approval | Ordinary writable `wakeNow` requests `auto_approve: true` for every Antigravity machine launch, including provider switches, suffixed session names, explicit restarts and terminal seats. | The launcher must advertise the Boolean. A local launcher without that field receives the existing compatible request with the field omitted. A registered receiving runtime below 0.70.128 returns the existing `REMOTE_AITERM_TOO_OLD` refusal before forwarding and the member queue keeps its existing exit on a later drain. Setup and read-only launches omit Turbo. Promptless strict recovery omits it and inherits the saved policy. Ordinary input to a saved seat reuses Aiterm’s retained recipe. |
 
 ## Data flow
 
@@ -30,10 +30,14 @@ flowchart LR
   CUR -->|confirmed machine receipt| State
   CUR -->|unsupported or unconfirmed| Refused
   LocalConfig[Parent loopback port and current Call Bridge setting] --> LocalMcp[Local wake and strict resume HTTP entries]
-  LocalMcp --> ACP
-  Capability[Exact missing seat and launcher auto-approval schema] --> ACP
-  ACP -->|confirmed machine receipt| State
-  ACP -->|unsupported or unconfirmed| Refused
+  LocalMcp --> AcpLaunch
+  ACP -->|Ordinary writable wake| Turbo[Request Turbo for the selected seat]
+  Turbo --> LaunchSchema[Actual launcher schema]
+  LaunchSchema -->|Boolean available| AcpLaunch[Public Antigravity agent_launch]
+  LaunchSchema -->|Boolean absent: omit field| AcpLaunch
+  ACP -->|Setup or strict recovery: omit field| AcpLaunch
+  AcpLaunch -->|Confirmed machine receipt| State
+  AcpLaunch -->|Unsupported, old registered receiver or unconfirmed| Refused
   Select -->|fresh normal Fox fixture wake with no recorded launch| Fox[Codex machine launch on its existing terminal route]
   Fox -->|ready receipt| State
   Fox -->|typed refusal| Refused[Return the refusal]

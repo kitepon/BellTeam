@@ -818,6 +818,35 @@ test('the fresh registered Fox fixture uses machine mode while other bindings ke
   assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id }])
 })
 
+test('Remote Antigravity requests Turbo and preserves the old receiver refusal', async t => {
+  const { root, transport, member, remote } = await transportFixture()
+  t.after(() => rm(root, { recursive: true, force: true }))
+  t.after(() => transport.close())
+  const input = { ...member, harness: 'antigravity' }
+  const launches = []
+  let oldReceiver = false
+  const action = '端末の Aiterm を更新してください。'
+  transport.client.launchOptions = async () => ({})
+  transport.client.call = async (name, args) => {
+    assert.equal(name, 'agent_launch')
+    launches.push(args)
+    if (oldReceiver) throw Object.assign(code('REMOTE_AITERM_TOO_OLD'), {
+      launchRefusal: { schema: 'aiterm.agent-launch-error.v1', harness: 'antigravity-machine', code: 'REMOTE_AITERM_TOO_OLD',
+        phase: 'terminal', effect: 'not_started', session_created: false, action },
+    })
+    return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+      harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+  }
+  assert.equal(await transport.wake(input), input.session)
+  oldReceiver = true
+  await assert.rejects(transport.wake(input), { code: 'REMOTE_AITERM_TOO_OLD', effect: 'not_started' })
+  assert.equal(remote.seats.launchNotice(input).action, action)
+  assert.deepEqual(launches.map(args => [args.harness, args.auto_approve]), [['antigravity-machine', true], ['antigravity-machine', true]])
+  assert.deepEqual(launches[0].terminal, terminal)
+  assert.equal(launches[0].cwd, input.projectRoot)
+  assert.deepEqual(Object.keys(launches[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+})
+
 test('Cursor fixture is read-only and preserves recorded mode on its exact registered route', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cursor-machine-fixture-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -849,6 +878,7 @@ test('Cursor fixture is read-only and preserves recorded mode on its exact regis
     if (refusal) await assert.rejects(transport.wake(input, options), { code: refusal, effect: 'not_started' })
     else await transport.wake(input, options)
     assert.deepEqual(calls.map(args => [args.harness, args.write_scope]), [[harness, harness === 'cursor-machine' ? 'read-only' : undefined]])
+    assert.equal(calls[0].auto_approve, undefined)
     assert.equal(calls[0].cwd, input.projectRoot)
     assert.deepEqual(Object.keys(calls[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
   })
