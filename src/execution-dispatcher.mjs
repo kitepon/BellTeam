@@ -34,6 +34,7 @@ export const EXECUTION_SEAT_STREAM = true
 export const EXECUTION_SEAT_STREAM_DISPLAY = true
 export const EXECUTION_SEAT_STREAM_HARNESS_IDENTITY = true
 export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
+export const EXECUTION_LOCAL_SEAT_MCP = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
@@ -55,7 +56,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'seatStream']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'seatStream', 'localSeatMcp']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval'])
@@ -65,6 +66,10 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (typeof generation !== 'string' || !generation || !ports || Object.keys(ports).some(key => !portNames.includes(key))
     || !ports.native || !ports.membersAdmission || !ports.bots || !ports.rooms || !ports.configurationStorage
     || typeof ports.access?.assertWorkAllowed !== 'function') throw failure('EXECUTION_PORTS_INVALID')
+  const localSeatMcp = ports.localSeatMcp ?? null
+  if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
+    || localSeatMcp.internalPort > 65535 || typeof localSeatMcp.callBridgeEnabled !== 'function'))
+    throw failure('EXECUTION_PORTS_INVALID')
   if (handoff && (handoff.stateCompatibility !== COMPATIBILITY || handoff.generation === generation
     || typeof handoff.generation !== 'string')) throw failure('EXECUTION_STATE_INCOMPATIBLE')
   const groups = {
@@ -75,6 +80,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger'],
     terminals: ['connection', 'watch'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
@@ -151,7 +157,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
   const transport = createManagedTransport({
-    memoryRecord, ...ports.seat, accounts, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null,
+    memoryRecord, ...ports.seat, accounts, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),

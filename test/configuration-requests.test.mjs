@@ -17,6 +17,19 @@ test('strict receipt rejects wrong binding and contradictory states', () => {
     assert.throws(() => configurationReceipt(receipt(binding, changed), binding), { code: 'CONFIGURATION_RESULT_UNCONFIRMED' })
 })
 
+test('applied Antigravity receipts accept the exact machine and legacy harnesses', () => {
+  const binding = { id: 'a1234567-1234-4123-8123-123456789abc', session_id: 'original', launch_id: '1'.repeat(32), digest: '2'.repeat(64) }
+  const value = applied(binding)
+  value.result.provider = 'antigravity'
+  for (const harness of ['antigravity-machine', 'antigravity-cli']) {
+    value.result.harness = harness
+    assert.deepEqual(configurationReceipt(value, binding), value)
+  }
+  value.result.provider = 'codex'
+  value.result.harness = 'antigravity-machine'
+  assert.throws(() => configurationReceipt(value, binding), { code: 'CONFIGURATION_RESULT_UNCONFIRMED' })
+})
+
 test('a returned refusal is read back by the same ID and reported as not applied with its reason', async t => {
   const { mkdtemp, rm } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
