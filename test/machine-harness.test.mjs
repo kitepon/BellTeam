@@ -107,3 +107,72 @@ test('Codex machine uses the native waiter and base identity even with a TUI wai
   assert.equal(baseHarness('codex-machine'), 'codex-cli')
   await transport.close()
 })
+
+test('a fenced answer requires 0.70.125 on the caller and preserves typed native no-effect refusals', async () => {
+  const client = new AitermClient()
+  const transport = new AitermTransport({ client })
+  const bot = { id: 'bot-stream', session: 'bot-stream', harness: 'codex' }
+  const launch = 'a'.repeat(32)
+  const lines = [{ type: 'response', request_id: 'request-on-seat', result: { answers: {} } }]
+  const args = { session_id: bot.session, expected_launch_id: launch, lines }
+  const calls = []
+  let version = '0.70.124', hasFence = true
+  let reply
+  client.client = {
+    getServerVersion: () => ({ version }),
+    request: async () => ({ tools: [{ name: 'stream_send', inputSchema: {
+      type: 'object', properties: hasFence ? { expected_launch_id: { type: 'string' } } : {},
+    } }] }),
+    callTool: async input => { calls.push(input.arguments); if (reply instanceof Error) throw reply; return reply },
+  }
+  const answer = () => transport.streamSend(bot, args)
+  await assert.rejects(answer(), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', effect: 'not_started' })
+  version = '0.70.125'
+  hasFence = false
+  await assert.rejects(answer(), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', effect: 'not_started' })
+  assert.deepEqual(calls, [])
+  hasFence = true
+
+  reply = { isError: true, content: [], _meta: { 'aiterm/stream_error': {
+    schema: 'aiterm.stream-error.v1', code: 'STREAM_LAUNCH_MISMATCH', effect: 'not_started',
+    session_id: bot.session, expected_launch_id: launch, current_launch_id: 'b'.repeat(32),
+  } } }
+  await assert.rejects(answer(), { code: 'STREAM_LAUNCH_MISMATCH', effect: 'not_started' })
+  assert.deepEqual(calls.splice(0), [args])
+
+  reply = { isError: true, content: [], _meta: { 'aiterm/error_code': { schema: 'aiterm.error-code.v1', code: 'REMOTE_AITERM_TOO_OLD' } } }
+  await assert.rejects(answer(), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', effect: 'not_started' })
+  assert.deepEqual(calls.splice(0), [args])
+
+  reply = new Error('native connection lost')
+  await assert.rejects(answer(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+  assert.deepEqual(calls.splice(0), [args])
+
+  const receipt = { schema: 'aiterm.stream-send.v1', session_id: bot.session, launch_id: launch,
+    accepted: 1, consumed: false, items: [{ type: 'response', request_id: lines[0].request_id, input_cursor: 81 }] }
+  for (const invalid of [
+    { ...receipt, accepted: 0 },
+    { ...receipt, items: [{ ...receipt.items[0], type: 'control' }] },
+    { ...receipt, items: [{ ...receipt.items[0], request_id: 'different' }] },
+    { ...receipt, items: [...receipt.items, receipt.items[0]] },
+  ]) {
+    reply = { content: [], structuredContent: invalid }
+    await assert.rejects(answer(), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+    assert.deepEqual(calls.splice(0), [args])
+  }
+  reply = { content: [], structuredContent: receipt }
+  assert.deepEqual(await answer(), receipt)
+  assert.deepEqual(calls.splice(0), [args])
+
+  const second = { type: 'response', request_id: 'another-request', result: {} }
+  const both = { ...args, lines: [lines[0], second] }
+  reply.structuredContent = { ...receipt, accepted: 2, items: [
+    { ...receipt.items[0], request_id: second.request_id }, receipt.items[0],
+  ] }
+  await assert.rejects(transport.streamSend(bot, both), { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+  assert.deepEqual(calls.splice(0), [both])
+
+  version = '0.70.124'
+  await transport.streamSend(bot, { lines })
+  assert.deepEqual(calls, [{ session_id: bot.session, lines }])
+})

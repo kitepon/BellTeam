@@ -396,10 +396,37 @@ export class AitermTransport {
   }
 
   // machine-stream.md: the Owner's answer lines (conversation builds them) go to the seat unchanged; Aiterm's result or error comes back as is.
-  async streamSend(bot, { lines } = {}) {
+  async streamSend(bot, { lines, expected_launch_id } = {}) {
     if (!Array.isArray(lines) || lines.length < 1 || lines.length > 20 || lines.some(line => !line || typeof line !== 'object' || Array.isArray(line)))
       throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400 })
-    return (await this.client.call('stream_send', { session_id: this.session(bot), lines })).structuredContent
+    const session_id = this.session(bot)
+    if (expected_launch_id === undefined) return (await this.client.call('stream_send', { session_id, lines })).structuredContent
+    if (typeof expected_launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(expected_launch_id))
+      throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400, effect: 'not_started' })
+    const unknown = cause => Object.assign(new Error('STREAM_SEND_OUTCOME_UNKNOWN', { cause }),
+      { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible', status: 502 })
+    let receipt
+    try { receipt = (await this.client.call('stream_send', { session_id, lines, expected_launch_id })).structuredContent }
+    catch (error) { if (error?.effect === 'not_started') throw error; throw unknown(error) }
+    if (receipt?.schema !== 'aiterm.stream-send.v1' || receipt.session_id !== session_id || receipt.launch_id !== expected_launch_id
+      || receipt.accepted !== lines.length || !Array.isArray(receipt.items) || receipt.items.length !== lines.length
+      || lines.some((line, index) => {
+        const item = receipt.items[index]
+        if (!item || typeof item.type !== 'string' || item.type !== line.type) return true
+        if (line.type === 'user') return typeof line.uuid === 'string' && item.uuid !== line.uuid
+        const id = line.type === 'control_response' ? line.response?.request_id : line.request_id
+        const response = line.type === 'response' || line.type === 'control_response'
+        return response ? (typeof id !== 'string' || !id || item.request_id !== id)
+          : typeof id === 'string' && item.request_id !== id
+      }))
+      throw unknown()
+    return receipt
+  }
+
+  async streamSendBound(bot, input) {
+    if (input?.expected_launch_id === undefined)
+      throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400, effect: 'not_started' })
+    return this.streamSend(bot, input)
   }
 
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
