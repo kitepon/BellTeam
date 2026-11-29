@@ -817,3 +817,39 @@ test('the fresh registered Fox fixture uses machine mode while other bindings ke
   assert.deepEqual(harnesses, ['codex-machine'])
   assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id }])
 })
+
+test('Cursor fixture is read-only and preserves recorded mode on its exact registered route', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cursor-machine-fixture-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const member = { id: 'bot-641bbcc8', harness: 'cursor', project: root, terminalId: 'macbook',
+    projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
+  const cases = [
+    ['exact fresh fixture', member, null, {}, 'cursor-machine'],
+    ['same binding and saved machine', member, { harness: 'cursor-cli', machine: true }, {}, 'cursor-machine'],
+    ['same binding and saved TUI', member, { harness: 'cursor-cli' }, {}, 'cursor-cli'],
+    ['another member', { ...member, id: 'bot-other' }, null, {}, 'cursor-cli'],
+    ['another session', { ...member, session: member.id + '-other' }, null, {}, 'cursor-cli'],
+    ['another terminal', { ...member, terminalId: 'other-terminal' }, null, {}, 'cursor-cli'],
+    ['another folder', { ...member, projectRoot: '/Users/kite/other' }, null, {}, 'cursor-cli'],
+    ['setup test', member, null, { setupTest: true }, 'cursor-cli'],
+    ['old receiver', member, null, {}, 'cursor-machine', 'REMOTE_AITERM_TOO_OLD'],
+  ]
+  for (const [label, input, saved, options, harness, refusal] of cases) await t.test(label, async t => {
+    const { seats } = fixture(), calls = []
+    const transport = new AitermTransport({ remoteSeats: seats, captureRuntime: async () => ({ generation: null }),
+      runtimeLaunchesPath: join(root, `${label}.json`), client: { launchOptions: async () => ({}), async call(name, args) {
+        assert.equal(name, 'agent_launch')
+        calls.push(args)
+        if (refusal) throw Object.assign(code(refusal), { effect: 'not_started' })
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
+      } } })
+    t.after(() => transport.close())
+    if (saved) transport.runtimeLaunches = { [input.id]: saved }
+    if (refusal) await assert.rejects(transport.wake(input, options), { code: refusal, effect: 'not_started' })
+    else await transport.wake(input, options)
+    assert.deepEqual(calls.map(args => [args.harness, args.write_scope]), [[harness, harness === 'cursor-machine' ? 'read-only' : undefined]])
+    assert.equal(calls[0].cwd, input.projectRoot)
+    assert.deepEqual(Object.keys(calls[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+  })
+})
