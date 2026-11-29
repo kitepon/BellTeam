@@ -425,6 +425,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
         ? { harnessCli: { installed: () => cli.installed(), watch: listener => cli.watch(listener), ...(typeof cli.recheck === 'function' ? { recheck: harness => cli.recheck(harness) } : {}) } } : {}
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
+      const localMcpPort = factory.supportsLocalSeatMcp === true ? {
+        localSeatMcp: {
+          internalPort: Number(environment.BELLTEAM_INTERNAL_PORT ?? 4181),
+          callBridgeEnabled: () => settings.configuration('callBridge').enabled === true,
+        },
+      } : {}
       const remote = factory.supportsRemoteSeats === true && terminals
         ? { terminals: { connection: terminals.connection, watch: listener => {
           const off = [terminals.watch(listener), remoteSeatListener.watch(listener)]
@@ -433,7 +439,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort, ...localMcpPort } }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
         if (supported) return factory.createExecutionDispatcher(input)

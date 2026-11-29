@@ -26,11 +26,22 @@ test('normal parent callers and durable Update use one execution engine without 
   for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
   const version = 'a'.repeat(64), source = 'b'.repeat(40), calls = []
   let clientCloses = 0, assembly, continuationPort
+  const localMcpPorts = []
   const client = { async connect() {}, async call(method) { calls.push(method); assert.equal(method, 'pty_list'); return { content: [{ type: 'text', text: '' }] } }, async close() { clientCloses++ } }
   const descriptor = async id => ({ versionId: id, sourceCommit: source, protocolVersion: 1, platform: { os: 'linux', arch: 'amd64' },
     stateCompatibility: engine.EXECUTION_STATE_COMPATIBILITY, appRoot: `/run/bellteam-maintenance/execution/releases/${id}/payload` })
   const loadExecutionFactory = createExecutionFactoryLoader({ prepareRelease: descriptor,
-    builtinIdentity: async () => 'f'.repeat(40), importFactory: async () => engine })
+    builtinIdentity: async () => 'f'.repeat(40),
+    importFactory: async url => ({
+      ...engine,
+      EXECUTION_LOCAL_SEAT_MCP: url.includes(version),
+      createExecutionDispatcher(input) {
+        const { localSeatMcp, ...ports } = input.ports
+        localMcpPorts.push(localSeatMcp)
+        return engine.createExecutionDispatcher({ ...input, ports })
+      },
+    }),
+  })
   // Durable update jobs (2026-11-06 contract): admission before 202, parent-reported activation, job reads.
   const hostUpdateClient = { ...createFixtureJobClient(root), jobs: async () => ({ jobs: [] }), capabilities: async () => ({ supported: false, reason: 'HOST_UPDATE_UNAVAILABLE', currentRequestId: null, previousRequestId: null }),
     catalog: async id => {
@@ -44,7 +55,7 @@ test('normal parent callers and durable Update use one execution engine without 
     } }
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
     environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' }, client,
-    bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic-aiterm', args: [] },
+    bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic-aiterm', args: ['/synthetic/aiterm.js'] },
       createNotificationsProcess: createSyntheticNotificationsProcess, hostUpdateClient, loadExecutionFactory, prepareExecutionRelease: descriptor,
       createExecutionAssembly: options => {
         // Test storage has the current fixture UID; production keeps the fixed 1001 contract.
@@ -82,10 +93,17 @@ test('normal parent callers and durable Update use one execution engine without 
     }
     assert.fail('execution operation did not finish')
   }
+  assert.equal(localMcpPorts.at(-1), undefined)
   await exchange(); assert.equal(assembly.controller.snapshot().currentVersionId, version)
+  const localSeatMcp = localMcpPorts.at(-1)
+  assert.equal(localSeatMcp.internalPort, 0)
+  assert.equal(localSeatMcp.callBridgeEnabled(), false)
+  await settings.update('callBridge', { enabled: true, values: { url: 'http://127.0.0.1:18910/mcp' } })
+  assert.equal(localSeatMcp.callBridgeEnabled(), true)
   const record = join(root, 'state/execution-release.json')
   assert.equal(JSON.parse(await readFile(record)).currentVersionId, version); assert.equal((await stat(record)).mode & 0o777, 0o600)
   await exchange('rollback')
+  assert.equal(localMcpPorts.at(-1), undefined)
   assert.equal(assembly.controller.snapshot().currentVersionId, null)
   assert.equal(JSON.parse(await readFile(record)).currentVersionId, null)
   assert.equal(runtime.services.transport, stableTransport); assert.equal(runtime.gateway.address.port, port)

@@ -113,6 +113,18 @@ flowchart TD
 
 Antigravity reads its documented global MCP file at `~/.gemini/config/mcp_config.json`. The seat runtime replaces its managed `aiterm` stdio entry with the existing Aiterm setup registration and preserves the other entries and document keys. The companion Execution launch port supplies the local seat-bound `bellteam` and enabled `call-bridge` HTTP connections through the public launch request. Aiterm resolves the seat and launch headers for each launch. Those connections are outside the shared home writer.
 
+```mermaid
+flowchart LR
+  Module[Selected execution module] -->|EXECUTION_LOCAL_SEAT_MCP| Loader[Runtime execution loader]
+  Loader --> Parent[Parent assembly]
+  Internal[Configured internal loopback port] --> Parent
+  Settings[Current Call Bridge settings] --> Parent
+  Parent -->|localSeatMcp when supported| Dispatcher[Execution dispatcher]
+  Dispatcher -->|local Antigravity launch MCP| Aiterm
+```
+
+The Runtime loader reads `EXECUTION_LOCAL_SEAT_MCP === true` from the selected execution factory. Integration then passes `ports.localSeatMcp = { internalPort, callBridgeEnabled() }` at dispatcher creation. The port comes from the same environment and default as the internal listener. The callback reads the current configuration at use time. Selecting an older engine, including during rollback, omits the port.
+
 ## One writer per CLI file: product harness entries (bd14, Trony GO 2026-11-14)
 
 Owner rule diagrams.product-boundary. The writer inventory (2026-11-14) found seven seat CLI files with four or more writers each: BellTeam, Throughline install, Approval Box setup, the Aiterm steer setup, typesafe/xarticle register-mcp, Caveat and its maintainer, the mcp-lazy wrap, and Peertable. They do unlocked read-modify-writes, several of them at container start in parallel with `configure(bots)`. Target:
