@@ -10,6 +10,8 @@
 flowchart LR
   user[利用者] --> shell[PhoneShell<br/>1画面ずつ：会話一覧 → 会話<br/>android/BellTeam.Android]
   shell --> views[画面部品<br/>ConversationRow・MessageCard・MarkdownView・起動の各画面ほか<br/>linux/BellTeam.Linux の .cs をリンク]
+  shell -->|Member conversation header| capabilities[Shared seat inspector<br/>Seat liveness and operation support]
+  capabilities --> ws
   views --> ws[会話の状態・一覧・送信・SSE・再接続・下書き<br/>Workspace&lt;TImage&gt; in BellTeam.Core]
   shell --> core[通信・モデル・設定<br/>windows/BellTeam.Core]
   ws --> core
@@ -43,11 +45,13 @@ flowchart LR
 flowchart TD
   input[タップ・文字入力・戻る] --> shell[PhoneShell]
   shell -->|ConnectAsync・SelectAsync・SendAsync・LoadOlderAsync| ws[Workspace]
+  shell -->|Open or refresh the selected member's seat inspector| ws
   ws -->|HTTP要求| api[BellApi ほか]
   api -->|JSON| server[(BellTeam本体)]
   server -->|SSE| sse[SseReader]
   sse --> ws
   ws -->|Entries・Messages・状態の更新| shell
+  ws -->|Seat liveness and independent operation statuses| shell
   shell --> rows[ConversationRow・MessageCard]
   settings[(settings.json<br/>アプリの私有領域 BellTeam/)] <--> local[SettingsStore]
   shell --> local
