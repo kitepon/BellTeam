@@ -11,7 +11,7 @@ export const CAPABILITY_STATUS = Object.freeze({
   UNAVAILABLE: 'unavailable',
 })
 
-export const RELEASED_HARNESSES = Object.freeze([
+const RELEASED_HARNESS_SET = new Set([
   'claude-code',
   'claude-machine',
   'codex-cli',
@@ -20,8 +20,6 @@ export const RELEASED_HARNESSES = Object.freeze([
   'cursor-cli',
   'antigravity-cli',
 ])
-
-const RELEASED_HARNESS_SET = new Set(RELEASED_HARNESSES)
 
 const OBSERVED_STATES = new Set([
   'busy',
@@ -33,13 +31,13 @@ const OBSERVED_STATES = new Set([
   'hibernated',
 ])
 
-export const PUBLISHED_OPERATIONS = Object.freeze([
+const PUBLISHED_OPERATIONS = Object.freeze([
   'stream_read',
-  'stream_answer',
   'approval_inspect_respond',
 ])
 
 export const UNPUBLISHED_OPERATIONS = Object.freeze([
+  'stream_answer',
   'mode_selection',
   'inspection',
   'compact',
@@ -48,18 +46,15 @@ export const UNPUBLISHED_OPERATIONS = Object.freeze([
   'revert',
 ])
 
-export const ALL_OPERATIONS = Object.freeze([
-  ...PUBLISHED_OPERATIONS,
-  ...UNPUBLISHED_OPERATIONS,
-])
-
 const MACHINE_STREAM_HARNESSES = new Set(['claude-machine', 'codex-machine'])
 
+// Released 0.70.124:
+// - claude_approval explicitly handles both claude-code (screen) and claude-machine (claudeMachineApproval).
+// - agent_approval captures a tmux TUI pane and presses keys (codex-cli only); codex-machine approvals arrive on the stream.
 const APPROVAL_TOOL_BY_HARNESS = Object.freeze({
   'claude-code': 'claude_approval',
   'claude-machine': 'claude_approval',
   'codex-cli': 'agent_approval',
-  'codex-machine': 'agent_approval',
 })
 
 const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -81,89 +76,48 @@ function schemaHasEnumValues(prop, requiredValues) {
   return false
 }
 
-function validateSeatEvidence(binding, observe) {
-  const sessionId = isNonEmptyString(binding?.session_id) ? binding.session_id : null
-  const launchId = isNonEmptyString(binding?.launch_id) ? binding.launch_id : null
+const capability = (status, reason, tool = null, harness = null) => ({
+  status,
+  reason,
+  proof: status === CAPABILITY_STATUS.SUPPORTED ? { tool, harness } : { tool: null, harness: null },
+})
 
-  const baseSeat = {
+const seatFail = (reason, sessionId, launchId) => ({
+  ok: false,
+  reason,
+  session_id: sessionId,
+  launch_id: launchId,
+  harness: null,
+  seat: {
     exists: null,
     state: null,
     pane_alive: null,
     harness_alive: null,
     temporary_availability: 'unknown',
-    availability_reason: null,
-  }
+    availability_reason: reason,
+  },
+})
 
-  if (!sessionId) {
-    return {
-      ok: false,
-      reason: 'binding_session_id_missing',
-      session_id: null,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'binding_session_id_missing' },
-    }
-  }
-  if (!launchId) {
-    return {
-      ok: false,
-      reason: 'binding_launch_id_missing',
-      session_id: sessionId,
-      launch_id: null,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'binding_launch_id_missing' },
-    }
-  }
-  if (!isRecord(observe)) {
-    return {
-      ok: false,
-      reason: 'seat_observe_missing',
-      session_id: sessionId,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'seat_observe_missing' },
-    }
-  }
-  if (observe.schema !== OBSERVE_RESULT_SCHEMA) {
-    return {
-      ok: false,
-      reason: 'seat_observe_schema_invalid',
-      session_id: sessionId,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'seat_observe_schema_invalid' },
-    }
-  }
-  if (observe.session_id !== sessionId) {
-    return {
-      ok: false,
-      reason: 'seat_observe_session_mismatch',
-      session_id: sessionId,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'seat_observe_session_mismatch' },
-    }
-  }
-  if (!isNonEmptyString(observe.launch_id) || observe.launch_id !== launchId) {
-    return {
-      ok: false,
-      reason: 'seat_observe_launch_mismatch',
-      session_id: sessionId,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'seat_observe_launch_mismatch' },
-    }
-  }
-  if (!isNonEmptyString(observe.harness)) {
-    return {
-      ok: false,
-      reason: 'seat_observe_harness_missing',
-      session_id: sessionId,
-      launch_id: launchId,
-      harness: null,
-      seat: { ...baseSeat, availability_reason: 'seat_observe_harness_missing' },
-    }
-  }
+const runtimeFail = (reason, route, generation, scope) => ({
+  ok: false,
+  reason,
+  route,
+  generation,
+  scope,
+  toolsByName: null,
+})
+
+function validateSeatEvidence(binding, observe) {
+  const sessionId = isNonEmptyString(binding?.session_id) ? binding.session_id : null
+  const launchId = isNonEmptyString(binding?.launch_id) ? binding.launch_id : null
+
+  if (!sessionId) return seatFail('binding_session_id_missing', null, launchId)
+  if (!launchId) return seatFail('binding_launch_id_missing', sessionId, null)
+  if (!isRecord(observe)) return seatFail('seat_observe_missing', sessionId, launchId)
+  if (observe.schema !== OBSERVE_RESULT_SCHEMA) return seatFail('seat_observe_schema_invalid', sessionId, launchId)
+  if (observe.session_id !== sessionId) return seatFail('seat_observe_session_mismatch', sessionId, launchId)
+  if (!isNonEmptyString(observe.launch_id) || observe.launch_id !== launchId) return seatFail('seat_observe_launch_mismatch', sessionId, launchId)
+  if (!isNonEmptyString(observe.harness)) return seatFail('seat_observe_harness_missing', sessionId, launchId)
 
   // exists, state, pane_alive, harness_alive describe current seat state and temporary availability only.
   const exists = typeof observe.exists === 'boolean' ? observe.exists : null
@@ -172,7 +126,7 @@ function validateSeatEvidence(binding, observe) {
   const harnessAlive = typeof observe.harness_alive === 'boolean' ? observe.harness_alive : null
 
   let temporaryAvailability = 'unknown'
-  let availabilityReason = null
+  let availabilityReason = 'seat_state_unknown'
   if (exists === false || state === 'missing' || state === 'dead') {
     temporaryAvailability = 'temporarily_unavailable'
     availabilityReason = 'seat_not_running'
@@ -185,9 +139,6 @@ function validateSeatEvidence(binding, observe) {
   } else if (exists === true && (state === 'idle' || state === 'busy' || state === 'blocked')) {
     temporaryAvailability = 'available'
     availabilityReason = null
-  } else {
-    temporaryAvailability = 'unknown'
-    availabilityReason = 'seat_state_unknown'
   }
 
   return {
@@ -212,226 +163,101 @@ function validateRuntimeEvidence(binding, runtime) {
   const expectedGeneration = isNonEmptyString(binding?.generation) ? binding.generation : null
   const runtimeGeneration = isNonEmptyString(runtime?.generation) ? runtime.generation : null
   const toolsList = runtime?.toolsList
+  const probeGeneration = isNonEmptyString(toolsList?.generation) ? toolsList.generation : null
+  const scope = isNonEmptyString(toolsList?.scope) ? toolsList.scope : null
 
+  if (!expectedGeneration) return runtimeFail('binding_generation_missing', route, probeGeneration ?? runtimeGeneration, scope)
   if (!isRecord(toolsList) || toolsList.ok !== true || !Array.isArray(toolsList.tools)) {
-    return {
-      ok: false,
-      reason: 'runtime_tools_list_unavailable',
-      route,
-      generation: runtimeGeneration,
-      scope: isNonEmptyString(toolsList?.scope) ? toolsList.scope : null,
-      toolsByName: null,
-    }
+    return runtimeFail('runtime_tools_list_unavailable', route, probeGeneration ?? runtimeGeneration, scope)
   }
-
-  const probeGeneration = isNonEmptyString(toolsList.generation) ? toolsList.generation : runtimeGeneration
-  if (expectedGeneration !== null) {
-    if (!probeGeneration || probeGeneration !== expectedGeneration) {
-      return {
-        ok: false,
-        reason: 'runtime_generation_mismatch',
-        route,
-        generation: probeGeneration ?? null,
-        scope: isNonEmptyString(toolsList.scope) ? toolsList.scope : null,
-        toolsByName: null,
-      }
-    }
-    if (runtimeGeneration !== null && runtimeGeneration !== expectedGeneration) {
-      return {
-        ok: false,
-        reason: 'runtime_generation_mismatch',
-        route,
-        generation: runtimeGeneration,
-        scope: isNonEmptyString(toolsList.scope) ? toolsList.scope : null,
-        toolsByName: null,
-      }
-    }
-  } else if (runtimeGeneration !== null && isNonEmptyString(toolsList.generation) && toolsList.generation !== runtimeGeneration) {
-    return {
-      ok: false,
-      reason: 'runtime_generation_mismatch',
-      route,
-      generation: toolsList.generation,
-      scope: isNonEmptyString(toolsList.scope) ? toolsList.scope : null,
-      toolsByName: null,
-    }
-  } else if (!probeGeneration) {
-    return {
-      ok: false,
-      reason: 'runtime_generation_missing',
-      route,
-      generation: null,
-      scope: isNonEmptyString(toolsList.scope) ? toolsList.scope : null,
-      toolsByName: null,
-    }
+  if (!probeGeneration) return runtimeFail('runtime_probe_generation_missing', route, null, scope)
+  if (probeGeneration !== expectedGeneration || (runtimeGeneration !== null && runtimeGeneration !== expectedGeneration)) {
+    return runtimeFail('runtime_generation_mismatch', route, probeGeneration, scope)
   }
-
-  const scope = isNonEmptyString(toolsList.scope) ? toolsList.scope : null
   if (scope === 'gateway') {
-    return {
-      ok: false,
-      reason: route === 'remote' ? 'routed_seat_gateway_evidence_only' : 'gateway_evidence_only',
-      route,
-      generation: probeGeneration,
-      scope,
-      toolsByName: null,
-    }
+    return runtimeFail(route === 'remote' ? 'routed_seat_gateway_evidence_only' : 'gateway_evidence_only', route, probeGeneration, scope)
   }
-  if (route === 'remote' && scope !== 'resident') {
-    return {
-      ok: false,
-      reason: 'routed_seat_resident_evidence_required',
-      route,
-      generation: probeGeneration,
-      scope,
-      toolsByName: null,
-    }
-  }
-  if (scope !== null && scope !== 'resident') {
-    return {
-      ok: false,
-      reason: 'runtime_probe_scope_invalid',
-      route,
-      generation: probeGeneration,
-      scope,
-      toolsByName: null,
-    }
+  if (scope !== 'resident') {
+    return runtimeFail(route === 'remote' ? 'routed_seat_resident_evidence_required' : 'runtime_probe_scope_missing', route, probeGeneration, scope)
   }
 
   const toolsByName = new Map()
   for (const entry of toolsList.tools) {
-    if (isRecord(entry) && isNonEmptyString(entry.name)) {
-      toolsByName.set(entry.name, entry)
-    }
+    if (isRecord(entry) && isNonEmptyString(entry.name)) toolsByName.set(entry.name, entry)
   }
 
-  return {
-    ok: true,
-    reason: null,
-    route,
-    generation: probeGeneration,
-    scope: scope ?? 'resident',
-    toolsByName,
-  }
+  return { ok: true, reason: null, route, generation: probeGeneration, scope, toolsByName }
 }
 
-function inspectToolSchema(toolsByName, toolName, checkProperties) {
+function inspectToolSchema(toolsByName, toolName, harness, checkProperties) {
   const tool = toolsByName.get(toolName)
-  if (!tool) {
-    return { status: CAPABILITY_STATUS.UNSUPPORTED, reason: 'tool_absent', tool: toolName }
-  }
+  if (!tool) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'tool_absent')
   const schema = tool.inputSchema
   if (!isRecord(schema) || schema.type !== 'object' || !isRecord(schema.properties)) {
-    return { status: CAPABILITY_STATUS.UNAVAILABLE, reason: 'tool_schema_missing', tool: toolName }
+    return capability(CAPABILITY_STATUS.UNAVAILABLE, 'tool_schema_missing')
   }
   const failureReason = checkProperties(schema.properties)
-  if (failureReason) {
-    return { status: CAPABILITY_STATUS.UNSUPPORTED, reason: failureReason, tool: toolName }
-  }
-  return { status: CAPABILITY_STATUS.SUPPORTED, reason: null, tool: toolName }
+  if (failureReason) return capability(CAPABILITY_STATUS.UNSUPPORTED, failureReason)
+  return capability(CAPABILITY_STATUS.SUPPORTED, null, toolName, harness)
 }
 
-function evaluatePublishedOperation(operation, harness, seat, runtimeCheck) {
+function evaluatePublishedOperation(operation, harness, toolsByName) {
   if (operation === 'stream_read') {
-    if (!MACHINE_STREAM_HARNESSES.has(harness)) {
-      return makeCapability(CAPABILITY_STATUS.UNSUPPORTED, false, 'harness_unsupported', null, harness)
-    }
-    const probe = inspectToolSchema(runtimeCheck.toolsByName, 'stream_read', props => {
-      if (!schemaHasType(props.session_id, 'string')) return 'contract_schema_unsupported'
-      if (!schemaHasType(props.cursor, 'string')) return 'contract_schema_unsupported'
-      if (!schemaHasType(props.max_lines, ['integer', 'number'])) return 'contract_schema_unsupported'
-      if (!schemaHasType(props.wait_ms, ['integer', 'number'])) return 'contract_schema_unsupported'
-      return null
-    })
-    return finishCapability(probe, seat, harness)
-  }
-
-  if (operation === 'stream_answer') {
-    if (!MACHINE_STREAM_HARNESSES.has(harness)) {
-      return makeCapability(CAPABILITY_STATUS.UNSUPPORTED, false, 'harness_unsupported', null, harness)
-    }
-    const probe = inspectToolSchema(runtimeCheck.toolsByName, 'stream_send', props => {
-      if (!schemaHasType(props.session_id, 'string')) return 'contract_schema_unsupported'
-      if (!schemaHasType(props.lines, 'array')) return 'contract_schema_unsupported'
-      if (!schemaHasType(props.expected_launch_id, 'string')) return 'contract_missing_expected_launch_id'
-      return null
-    })
-    return finishCapability(probe, seat, harness)
+    if (!MACHINE_STREAM_HARNESSES.has(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    return inspectToolSchema(toolsByName, 'stream_read', harness, props => (
+      schemaHasType(props.session_id, 'string')
+      && schemaHasType(props.cursor, 'string')
+      && schemaHasType(props.max_lines, ['integer', 'number'])
+      && schemaHasType(props.wait_ms, ['integer', 'number'])
+        ? null
+        : 'contract_schema_unsupported'
+    ))
   }
 
   if (operation === 'approval_inspect_respond') {
     const toolName = APPROVAL_TOOL_BY_HARNESS[harness] ?? null
-    if (!toolName) {
-      return makeCapability(CAPABILITY_STATUS.UNSUPPORTED, false, 'harness_unsupported', null, harness)
-    }
-    const probe = inspectToolSchema(runtimeCheck.toolsByName, toolName, props => {
+    if (!toolName) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    return inspectToolSchema(toolsByName, toolName, harness, props => {
       if (!schemaHasEnumValues(props.action, ['inspect', 'respond'])) return 'contract_schema_unsupported'
       if (!schemaHasType(props.session_id, 'string')) return 'contract_schema_unsupported'
       if (!schemaHasEnumValues(props.approval_choice, ['approve_once', 'deny'])) return 'contract_schema_unsupported'
       if (!schemaHasType(props.observed_prompt_digest, 'string')) return 'contract_missing_prompt_digest'
       return null
     })
-    return finishCapability(probe, seat, harness)
   }
 
-  return makeCapability(CAPABILITY_STATUS.UNAVAILABLE, false, 'operation_unpublished', null, harness)
-}
-
-function finishCapability(probe, seat, harness) {
-  if (probe.status !== CAPABILITY_STATUS.SUPPORTED) {
-    return makeCapability(probe.status, false, probe.reason, probe.tool, harness)
-  }
-  const availableNow = seat.temporary_availability === 'available'
-  return makeCapability(
-    CAPABILITY_STATUS.SUPPORTED,
-    availableNow,
-    availableNow ? null : seat.availability_reason,
-    probe.tool,
-    harness,
-  )
-}
-
-function makeCapability(status, availableNow, reason, tool, harness) {
-  return {
-    status,
-    available_now: availableNow,
-    reason,
-    proof: {
-      tool: status === CAPABILITY_STATUS.SUPPORTED ? tool : null,
-      harness: status === CAPABILITY_STATUS.SUPPORTED ? harness : null,
-    },
-  }
+  return capability(CAPABILITY_STATUS.UNAVAILABLE, 'operation_unpublished')
 }
 
 /**
  * Pure read-only normalizer for execution seat capabilities.
  *
- * Only `binding` (`session_id`, `launch_id`, optional `generation`),
- * released `observe` (`pty_observe.structuredContent`), and resident
- * `runtime` (`route`, `generation`, `toolsList`) are used as proof.
- * Non-proof hints such as member settings, package versions, generic tool
- * names without input schemas, or wait receipts are intentionally ignored.
+ * Seat snapshot liveness (`seat`) is reported separately from contract capability
+ * support (`capabilities`); per-operation readiness is not inferred from generic
+ * seat liveness. Non-proof hints (generic tool names without schemas, member
+ * settings, package numbers, wait receipts) are ignored.
  */
 export function normalizeSeatCapabilities({ binding, observe, runtime } = {}) {
   const seatCheck = validateSeatEvidence(binding, observe)
   const runtimeCheck = validateRuntimeEvidence(binding, runtime)
 
   const capabilities = {}
+  const blocker = !seatCheck.ok
+    ? seatCheck.reason
+    : !RELEASED_HARNESS_SET.has(seatCheck.harness)
+      ? 'harness_unreleased'
+      : !runtimeCheck.ok
+        ? runtimeCheck.reason
+        : null
 
   for (const op of PUBLISHED_OPERATIONS) {
-    if (!seatCheck.ok) {
-      capabilities[op] = makeCapability(CAPABILITY_STATUS.UNAVAILABLE, false, seatCheck.reason, null, null)
-    } else if (!RELEASED_HARNESS_SET.has(seatCheck.harness)) {
-      capabilities[op] = makeCapability(CAPABILITY_STATUS.UNAVAILABLE, false, 'harness_unreleased', null, null)
-    } else if (!runtimeCheck.ok) {
-      capabilities[op] = makeCapability(CAPABILITY_STATUS.UNAVAILABLE, false, runtimeCheck.reason, null, null)
-    } else {
-      capabilities[op] = evaluatePublishedOperation(op, seatCheck.harness, seatCheck.seat, runtimeCheck)
-    }
+    capabilities[op] = blocker
+      ? capability(CAPABILITY_STATUS.UNAVAILABLE, blocker)
+      : evaluatePublishedOperation(op, seatCheck.harness, runtimeCheck.toolsByName)
   }
 
   for (const op of UNPUBLISHED_OPERATIONS) {
-    capabilities[op] = makeCapability(CAPABILITY_STATUS.UNAVAILABLE, false, 'operation_unpublished', null, null)
+    capabilities[op] = capability(CAPABILITY_STATUS.UNAVAILABLE, 'operation_unpublished')
   }
 
   return {
