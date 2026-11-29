@@ -110,6 +110,49 @@ test('seat capabilities use only a pinned resident schema with matching observed
   assert.deepEqual(calls, ['pty_observe', 'release'])
 })
 
+test('Codex action intake is launch fenced and result reads use only the matching native response', async t => {
+  const session_id = bot.session, launch_id = 'a'.repeat(32)
+  const submissions = [], reads = []
+  let observedLaunch = launch_id, events = []
+  const f = await fixture(t, (tool, args) => {
+    if (tool === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1',
+      session_id, launch_id: observedLaunch, exists: true, harness: 'codex-machine' } }
+    if (tool === 'stream_send') {
+      submissions.push(args)
+      return { structuredContent: { schema: 'aiterm.stream-send.v1', session_id, launch_id, accepted: 1,
+        consumed: true, items: [{ type: 'control', request_id: args.lines[0].request_id, input_cursor: 19 }] } }
+    }
+    if (tool === 'stream_read') {
+      reads.push(args)
+      return { structuredContent: { schema: 'aiterm.stream-read.v1', session_id, launch_id, current_launch_id: launch_id,
+        vendor: 'codex', harness: 'codex-machine', cursor: `${launch_id}:30`, lines: events, at_end: true, state: { state: 'idle' } } }
+    }
+  })
+  const start = input => f.engine.dispatch(request('transport.seatAction', bot, { launch_id, ...input }))
+  const result = identity => f.engine.dispatch(request('transport.seatActionResult', bot, identity))
+  const mode = await start({ operation: 'mode_selection', mode: 'plan' })
+  assert.equal(mode.status, 'submitted')
+  assert.deepEqual(submissions[0], { session_id, expected_launch_id: launch_id,
+    lines: [{ type: 'control', request_id: mode.request_id, request: { subtype: 'set_overrides', mode: 'plan' } }] })
+
+  const inspected = await start({ operation: 'inspection', inspect: 'modes' })
+  assert.deepEqual(submissions[1].lines[0].request, { subtype: 'query', method: 'collaborationMode/list' })
+  assert.equal((await result(mode)).status, 'pending')
+  events = [JSON.stringify({ aiterm: 'control_response', request_id: inspected.request_id, ok: false, error: { message: 'unavailable' } }),
+    JSON.stringify({ aiterm: 'control_response', request_id: mode.request_id, ok: true, result: { applies_from: 'next_turn' } })]
+  const modeResult = await result({ ...mode, cursor: `${launch_id}:10` })
+  assert.equal(modeResult.status, 'completed')
+  assert.deepEqual(modeResult.result, { applies_from: 'next_turn' })
+  assert.equal(reads.at(-1).cursor, `${launch_id}:10`)
+  assert.equal((await result(inspected)).status, 'failed')
+
+  await assert.rejects(result({ ...mode, cursor: `${'b'.repeat(32)}:4` }), { code: 'SEAT_ACTION_INVALID' })
+  observedLaunch = 'b'.repeat(32)
+  await assert.rejects(start({ operation: 'inspection', inspect: 'modes' }), { code: 'STREAM_LAUNCH_MISMATCH', effect: 'not_started' })
+  await assert.rejects(start({ operation: 'inspection', inspect: 'thread/revert' }), { code: 'SEAT_ACTION_INVALID' })
+  assert.equal(submissions.length, 2)
+})
+
 test('a521: the engine dispatches readSeatImage and image_read passes its native allowlist', async t => {
   const data = Buffer.from('png-bytes')
   const f = await fixture(t, name => name === 'image_read' ? { structuredContent: { chunk_base64: data.toString('base64'), offset: 0, total_bytes: data.length,

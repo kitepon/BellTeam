@@ -396,17 +396,18 @@ export class AitermTransport {
   }
 
   // machine-stream.md: the Owner's answer lines (conversation builds them) go to the seat unchanged; Aiterm's result or error comes back as is.
-  async streamSend(bot, { lines, expected_launch_id } = {}) {
+  streamSend(bot, input) { return this.#sendMachineStream(this.client, this.session(bot), input) }
+
+  async #sendMachineStream(client, session_id, { lines, expected_launch_id } = {}) {
     if (!Array.isArray(lines) || lines.length < 1 || lines.length > 20 || lines.some(line => !line || typeof line !== 'object' || Array.isArray(line)))
       throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400 })
-    const session_id = this.session(bot)
-    if (expected_launch_id === undefined) return (await this.client.call('stream_send', { session_id, lines })).structuredContent
+    if (expected_launch_id === undefined) return (await client.call('stream_send', { session_id, lines })).structuredContent
     if (typeof expected_launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(expected_launch_id))
       throw Object.assign(new Error('STREAM_SEND_INVALID'), { code: 'STREAM_SEND_INVALID', status: 400, effect: 'not_started' })
     const unknown = cause => Object.assign(new Error('STREAM_SEND_OUTCOME_UNKNOWN', { cause }),
       { code: 'STREAM_SEND_OUTCOME_UNKNOWN', effect: 'possible', status: 502 })
     let receipt
-    try { receipt = (await this.client.call('stream_send', { session_id, lines, expected_launch_id })).structuredContent }
+    try { receipt = (await client.call('stream_send', { session_id, lines, expected_launch_id })).structuredContent }
     catch (error) { if (error?.effect === 'not_started') throw error; throw unknown(error) }
     if (receipt?.schema !== 'aiterm.stream-send.v1' || receipt.session_id !== session_id || receipt.launch_id !== expected_launch_id
       || receipt.accepted !== lines.length || !Array.isArray(receipt.items) || receipt.items.length !== lines.length
@@ -421,6 +422,55 @@ export class AitermTransport {
       }))
       throw unknown()
     return receipt
+  }
+
+  async seatAction(bot, { launch_id, operation, mode, inspect } = {}) {
+    const fail = (code, status) => Object.assign(new Error(code), { code, status, effect: 'not_started' })
+    const method = inspect === 'modes' ? 'collaborationMode/list' : inspect === 'mcp_status' ? 'mcpServerStatus/list' : null
+    const request = operation === 'mode_selection' && ['default', 'plan'].includes(mode)
+      ? { subtype: 'set_overrides', mode }
+      : operation === 'inspection' && method ? { subtype: 'query', method } : null
+    if (!request || typeof launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(launch_id)) throw fail('SEAT_ACTION_INVALID', 400)
+    const target = this.resolveBot?.(bot.id) ?? bot
+    const session_id = this.session(target)
+    const lease = operationLease(this.client)
+    const request_id = `aiterm-${randomUUID()}`
+    try {
+      const { structuredContent: seat } = await lease.client.call('pty_observe', { session_id })
+      if (seat?.schema !== OBSERVE_RESULT_SCHEMA || seat.session_id !== session_id || seat.exists !== true)
+        throw fail('SEAT_ACTION_UNAVAILABLE', 503)
+      if (seat.launch_id !== launch_id) throw fail('STREAM_LAUNCH_MISMATCH', 409)
+      if (seat.harness !== 'codex-machine') throw fail('SEAT_ACTION_UNAVAILABLE', 503)
+      const lines = [{ type: 'control', request_id, request }]
+      const receipt = await this.#sendMachineStream(lease.client, session_id, { lines, expected_launch_id: launch_id })
+      return { status: 'submitted', session_id, launch_id, request_id, consumed: receipt.consumed }
+    } catch (error) {
+      if (error?.code === 'STREAM_SEND_OUTCOME_UNKNOWN') Object.assign(error, { session_id, launch_id, request_id })
+      throw error
+    } finally { lease.release() }
+  }
+
+  async seatActionResult(bot, { launch_id, request_id, cursor = `${launch_id}:0` } = {}) {
+    if (typeof launch_id !== 'string' || !/^[a-f0-9]{32}$/u.test(launch_id) || typeof request_id !== 'string'
+      || !/^aiterm-[a-f0-9-]{36}$/u.test(request_id) || typeof cursor !== 'string' || !/^[a-f0-9]{32}:[0-9]+$/u.test(cursor)
+      || !cursor.startsWith(`${launch_id}:`))
+      throw Object.assign(new Error('SEAT_ACTION_INVALID'), { code: 'SEAT_ACTION_INVALID', status: 400 })
+    const target = this.resolveBot?.(bot.id) ?? bot
+    const session_id = this.session(target)
+    const { structuredContent: read } = await this.client.call('stream_read', { session_id, cursor, max_lines: 1000 })
+    if (read?.schema !== 'aiterm.stream-read.v1' || read.session_id !== session_id || read.launch_id !== launch_id
+      || read.harness !== 'codex-machine' || read.vendor !== 'codex' || !Array.isArray(read.lines) || typeof read.cursor !== 'string'
+      || !read.cursor.startsWith(`${launch_id}:`))
+      throw Object.assign(new Error('SEAT_ACTION_RESULT_UNAVAILABLE'), { code: 'SEAT_ACTION_RESULT_UNAVAILABLE', status: 503 })
+    const identity = { session_id, launch_id, request_id, cursor: read.cursor }
+    for (const line of read.lines) {
+      let event
+      try { event = JSON.parse(line) } catch { continue }
+      if (event?.aiterm !== 'control_response' || event.request_id !== request_id || typeof event.ok !== 'boolean') continue
+      return event.ok ? { ...identity, status: 'completed', result: event.result } : { ...identity, status: 'failed', error: event.error }
+    }
+    const ended = read.at_end === true && (read.state?.state === 'exited' || read.current_launch_id !== launch_id)
+    return { ...identity, status: ended ? 'unconfirmed' : 'pending' }
   }
 
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
