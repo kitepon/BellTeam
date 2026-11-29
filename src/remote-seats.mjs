@@ -4,7 +4,7 @@
 // queue edge, the seat credential and C7 (Throughline) for the transcript that stays on the terminal.
 import { authenticationPreflightCodes, authenticationPreflightFailure, launchRefusal } from './agent-launch-error.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
-import { RemoteRoutes } from './remote-route.mjs'
+import { RemoteRoutes, cursorFixture, ensureCursorFixtureForward } from './remote-route.mjs'
 import * as botEnvironment from './bot-environment.mjs'
 
 // SEC-111: a terminal seat commits as the same noreply identity as a container seat (env beats `git -c user.email`).
@@ -107,14 +107,18 @@ export class RemoteSeats {
   async prepare(bot, args, { shortTermMemory, context, slot, harness, kind = 'main' }) {
     const sessionName = args.session_name
     let issued = false
+    const fixedRoute = args.harness === 'cursor-machine' && sessionName === bot.id && cursorFixture(sessionName, seatTarget(bot))
     try {
       const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
+      if (fixedRoute && cwd !== bot.projectRoot)
+        throw Object.assign(new Error('Cursor lab fixture cwd changed'), { code: 'TARGET_MISMATCH' })
       const { text } = await this.launchContext(bot.id, { sessionName, shortTermMemory }, context)
       const { url, credentialRef } = await this.ingress.seatCredential.issue({ botId: bot.id, sessionName, terminalId: bot.terminalId, ...(kind === 'fork' ? { kind } : {}) })
       issued = true
-      // remote-route.md: a terminal switched to `remote` gets its forward ensured first; the seat URLs then name P. Any failure here
-      // launches this seat on `terminal` as before (same id, same keeper, same P).
-      const route = await this.ensureRoute(bot, { remote, forward, url })
+      // remote-route.md: ordinary seats retain the terminal fallback. The isolated fixture must prove its exact route.
+      const route = fixedRoute
+        ? { remote, forward, cursorFixture: true, ...await ensureCursorFixtureForward(this.routes.client, remote, url ?? null) }
+        : await this.ensureRoute(bot, { remote, forward, url })
       // A relaunch of the same name on `terminal` (fallback, or the terminal is not switched) ends an older route of that name.
       if (route) this.routes.add(sessionName, bot.terminalId, route); else this.routes.remove(sessionName)
       const seatUrl = route?.url ?? url
@@ -161,7 +165,11 @@ export class RemoteSeats {
       // terminals' C8 auth check (codex/grok) refuses in Aiterm's shape: notice only, no observer (exit = the member's next drain).
       const refusal = refused(error)
       if (kind !== 'fork' && refusal) this.notice(bot, refusal)
-      else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) { this.wait(bot); this.notice(bot, error) }
+      else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) {
+        this.wait(bot)
+        this.notice(bot, error)
+        if (fixedRoute && error?.code === 'SEAT_FORWARD_UNAVAILABLE') this.terminals.connection.observe?.(bot.terminalId)
+      }
       throw notStarted(error)
     }
   }
@@ -212,7 +220,7 @@ export class RemoteSeats {
   async warm(launches) {
     // remote-route.md: a seat launched on `remote` keeps its forward only while ensure_forward is called again; the table is
     // filled from the launch record so the keeper runs from the first tick. A seat that is gone is dropped by the first seat-view read.
-    for (const [session, record] of Object.entries(launches ?? {})) if (record?.route === 'remote' && typeof record.target === 'string') this.routes.sessions.set(session, record.target.split('\n')[0])
+    for (const [session, record] of Object.entries(launches ?? {})) this.routes.restore(session, record)
     const terminals = new Map()
     for (const { botId, target } of Object.values(launches ?? {})) {
       const [terminalId, projectRoot] = typeof target === 'string' ? target.split('\n') : []

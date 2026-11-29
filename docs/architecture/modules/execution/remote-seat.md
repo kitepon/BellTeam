@@ -384,7 +384,7 @@ Test: `test/remote-seats.test.mjs`; `_meta` reading: `test/auth-launch-diagnosti
 
 ## Cursor #110 registered-seat fixture
 
-This isolated candidate selects `cursor-machine` only for Cursor member `bot-b3a126ba`, session `bot-b3a126ba`, terminal `macbook`, and project `/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba`. The test runtime uses the normal member launch, with the existing terminal target, seat launcher and BellTeam-issued bindings.
+This isolated candidate selects `cursor-machine` only for Cursor member `bot-b3a126ba`, session `bot-b3a126ba`, terminal `macbook`, and project `/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba`. The test runtime uses the normal member launch and BellTeam-issued bindings. [The fixture route](remote-route.md#cursor-lab-fixture) requires the registered pinned Mac target and fixed loopback forward.
 
 ```mermaid
 flowchart LR
@@ -392,7 +392,10 @@ flowchart LR
   Wake --> Select[Cursor machine harness for the fixture]
   Select --> Prepare[RemoteSeats.prepare]
   Prepare --> Bind[Issue seat ingress and both MCP bindings]
-  Bind --> Launch[Public agent_launch through the candidate relay]
+  Bind --> Forward[Check Rabbit origin and ready fixed Mac forward]
+  Forward -->|44183 to 4183| Launch[Public agent_launch with pinned remote and cursor-machine]
+  Forward -->|missing route or mismatched receipt| Retry[Revoke issued credential and return not started]
+  Retry -->|next queued wake| Wake
   Launch --> Mac[Side-by-side Mac candidate]
   Mac --> Verify[Read-only get_self and designated call_info]
 ```

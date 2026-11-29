@@ -39,6 +39,29 @@ flowchart LR
   PREP -.->|ensure_forward failed: terminal alone, same id, same keeper, same P| LAUNCH
 ```
 
+## Cursor lab fixture
+
+The isolated branch uses the exact registered Cursor member, main session, terminal and project tuple in [remote-seat.md](remote-seat.md#cursor-110-registered-seat-fixture). The ordinary routes above still use their terminal forward IDs.
+
+```mermaid
+flowchart LR
+  Target[Terminals public pinned remote] --> Prepare[RemoteSeats.prepare]
+  Issue[Seat issuer: Rabbit loopback 4183] --> Prepare
+  Prepare --> Forward["ensure_forward: fixture member ID, to 127.0.0.1:4183, remote_port 44183"]
+  Forward -->|matching ready receipt| Launch["agent_launch: pinned remote, both MCP URLs on Mac loopback 44183"]
+  Forward -->|unavailable, retry on next wake| Prepare
+  Launch --> Record[Remote launch record with exact target and fixture marker]
+  Record -->|restart restores fixture by session and target| Keep[RemoteRoutes.keep: same forward request and receipt check]
+  Keep -->|next tick after failure| Keep
+```
+
+| Function | Fixture contract |
+| --- | --- |
+| `RemoteSeats.prepare` | Requires the pinned target and issued URL `http://127.0.0.1:4183/api/seat-mcp`. Aiterm must confirm the fixture forward ID, readiness and port 44183 before either URL is supplied. On failure, revoke the issued credential and return `SEAT_FORWARD_UNAVAILABLE` before launch. The next wake can retry preparation. |
+| `RemoteRoutes.restore`, `RemoteRoutes.keep` | The remote launch record restores the fixture's keeper selection only when it carries the fixture marker and exact target. The keeper uses the same member ID and fixed ports on each call, independently of ordinary seats on the terminal. A wrong or missing receipt clears fixture readiness and the next tick retries. Ordinary seats retain their existing readiness and fallback. |
+
+Port 44183 is the proposed Mac loopback listener for the isolated lab. Live use depends on its reservation and Mac route approval.
+
 ## Rules
 
 | Item | Contract |

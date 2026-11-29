@@ -33,6 +33,7 @@ import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE } from './retired-harness.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
+import { cursorFixture } from './remote-route.mjs'
 import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted } from './remote-seats.mjs'
 
 export { AitermClient } from './aiterm-client.mjs'
@@ -567,9 +568,8 @@ export class AitermTransport {
     let launch
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
-    const cursorMachineFixture = harness === 'cursor-cli' && bot.id === 'bot-b3a126ba'
-      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-      && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba'
+    const cursorMachineFixture = harness === 'cursor-cli' && currentSession === bot.id
+      && (!boundSession || boundSession === bot.id) && cursorFixture(currentSession, seatTarget(bot))
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
@@ -698,7 +698,9 @@ export class AitermTransport {
     this.sessions.set(bot.id, session)
     this.seatHarnesses.set(bot.id, { session, harness })
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(remote ? { target: seatTarget(bot), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
+      { ...(remote ? { target: seatTarget(bot), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}),
+        ...(remote?.route?.cursorFixture ? { cursorFixture: true } : {}),
+        ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })

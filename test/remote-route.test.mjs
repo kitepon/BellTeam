@@ -143,3 +143,31 @@ test('the transcript of a seat on remote is read over its pinned ssh', async () 
   assert.deepEqual(flags, ['--host', 'mac', '--user', 'quo', '--port', '22', '--known-hosts', '/tmp/k.known_hosts', '--host-key-alias', 'mac', '--identity-agent', '/tmp/a.sock'])
   assert.deepEqual(await seats.routes.transcriptFlags('local-seat'), [])
 })
+
+test('the restarted Cursor fixture keeper uses the exact fixed pair, rejects readiness from a different port and retries', async () => {
+  const id = 'bot-b3a126ba'
+  const target = 'macbook\n/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba'
+  const f = fixture()
+  await f.seats.warm({ [id]: { route: 'remote', target, cursorFixture: true }, ordinary: { route: 'remote', target } })
+  let clock = 61_000, port = 44183
+  f.seats.routes.now = () => clock
+  f.seats.routes.client = { async call(name, args) {
+    f.calls.push([name, args])
+    if (name === 'pty_list') return { structuredContent: { sessions: [id, 'ordinary'].map(session_id => ({ session_id, turn: { state: 'idle' } })) } }
+    return { structuredContent: { schema: 'aiterm.forward.v1', id: args.id, port, ready: true, ready_at: String(clock) } }
+  } }
+  const fixed = ['ensure_forward', { id, remote, to: { host: '127.0.0.1', port: 4183 }, remote_port: 44183 }]
+  await f.seats.routes.keep()
+  assert.deepEqual(f.calls, [fixed, ['ensure_forward', { id: forward.id, remote, to: { host: '127.0.0.1', port: 4183 } }]])
+  const readiness = async () => Object.fromEntries((await f.seats.routes.views()).rows.map(row => [row.session_id, row.route_since]))
+  assert.deepEqual(await readiness(), { [id]: '61000', ordinary: '61000' })
+
+  clock = 122_000; port = 44184
+  await f.seats.routes.keep()
+  assert.deepEqual(await readiness(), { [id]: undefined, ordinary: '122000' })
+
+  clock = 183_000; port = 44183
+  await f.seats.routes.keep()
+  assert.deepEqual(await readiness(), { [id]: '183000', ordinary: '183000' })
+  assert.deepEqual(f.calls.filter(([, params]) => params.id === id), [fixed, fixed, fixed])
+})

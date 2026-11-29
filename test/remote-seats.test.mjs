@@ -16,7 +16,7 @@ const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/
 const code = value => Object.assign(new Error(value), { code: value })
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
 
-function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os } = {}) {
+function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os, routedTarget = {}, seatUrl = 'http://127.0.0.1:4183/api/seat-mcp' } = {}) {
   const log = [], watchers = new Set(), queued = []
   const terminals = {
     connection: { async target(request) {
@@ -24,12 +24,12 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
       onTarget(request)
       const failure = targetErrors.shift()
       if (failure) throw Object.assign(code(failure), { effect: 'not_started' })
-      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}) }
+      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}), ...routedTarget }
     } },
     watch(listener) { watchers.add(listener); return () => watchers.delete(listener) },
   }
   const ingress = { seatCredential: {
-    async issue(request) { log.push({ op: 'issue', request }); return { url: 'http://127.0.0.1:4183/api/seat-mcp', credentialRef: { opaque: true } } },
+    async issue(request) { log.push({ op: 'issue', request }); return { url: seatUrl, credentialRef: { opaque: true } } },
     async revoke(request) { log.push({ op: 'revoke', request }) },
     async reveal(ref) { log.push({ op: 'reveal', ref }); return 'secret-token' },
   } }
@@ -766,34 +766,80 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   assert.ok(logs.some(line => line.includes('transcript not read') && line.includes('NO_LAUNCH_ID')))
 })
 
-test('Cursor #110 fixture takes the normal terminal binding path and keeps other Cursor launches unchanged', async t => {
+const cursorFixtureBot = { id: 'bot-b3a126ba', harness: 'cursor', terminalId: 'macbook',
+  projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba' }
+const pinnedMac = { ...terminal.target, ssh: { known_hosts_file: '/test/trust', identity_agent: '/test/signer', strict_host_key: true } }
+const readyForward = { schema: 'aiterm.forward.v1', id: cursorFixtureBot.id, port: 44183, ready: true, ready_at: 'ready' }
+
+test('Cursor #110 fixture launches through the fixed route with both MCP URLs and leaves other Cursor launches on their normal path', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cursor-fixture-route-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const remote = fixture(), issued = []
-  const client = { async launchOptions() { return {} }, async call(tool, args, options) {
+  const routed = fixture({ routedTarget: { remote: pinnedMac, forward: { id: 'module-macbook' } } })
+  const issued = [], forwarded = []
+  const client = routed.seats.route({ async launchOptions() { return {} }, async call(tool, args, options) {
+    if (tool === 'ensure_forward') {
+      forwarded.push(args)
+      return args.remote_port ? { structuredContent: readyForward } : { isError: true }
+    }
     assert.equal(tool, 'agent_launch')
     issued.push({ args, options })
     return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
       launch_id: 'a'.repeat(32), harness: args.harness, startup: { status: 'ready' } } }
-  } }
-  const transport = new AitermTransport({ client, remoteSeats: remote.seats, captureRuntime: async () => ({ generation: null }) })
+  } })
+  const transport = new AitermTransport({ client, remoteSeats: routed.seats, runtimeLaunchesPath: join(root, 'launches.json'),
+    captureRuntime: async () => ({ generation: null }) })
   t.after(() => transport.close())
-  const member = { id: 'bot-b3a126ba', harness: 'cursor', project: root, terminalId: 'macbook',
-    projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba' }
+  const member = { ...cursorFixtureBot, project: root }
   assert.equal(await transport.wake(member), member.id)
+  assert.deepEqual(forwarded[0], { id: member.id, remote: pinnedMac, to: { host: '127.0.0.1', port: 4183 }, remote_port: 44183 })
   assert.equal(issued[0].args.harness, 'cursor-machine')
   assert.equal(issued[0].args.cwd, member.projectRoot)
-  assert.deepEqual(Object.keys(issued[0].args.mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+  assert.deepEqual(issued[0].args.remote, pinnedMac)
+  assert.equal('terminal' in issued[0].args, false)
+  const servers = issued[0].args.mcp_config.mcpServers
+  assert.equal(servers.bellteam.url, 'http://127.0.0.1:44183/api/seat-mcp')
+  assert.equal(servers['call-bridge'].url, 'http://127.0.0.1:44183/api/seat-mcp/call-bridge')
   assert.ok(issued[0].options.privateEnv.names.includes('BELLTEAM_MCP_TOKEN'))
-  assert.deepEqual(remote.log.find(row => row.op === 'issue').request,
+  assert.deepEqual(routed.log.find(row => row.op === 'issue').request,
     { botId: member.id, sessionName: member.id, terminalId: member.terminalId })
-  assert.equal(remote.log.some(row => row.op === 'reveal'), false)
+  assert.equal(routed.log.some(row => row.op === 'reveal'), false)
+  const record = (await transport.readRuntimeLaunches())[member.id]
+  assert.equal(record.route, 'remote')
+  assert.equal(record.cursorFixture, true)
 
   const previousFixture = { ...member, id: 'bot-641bbcc8' }
   assert.equal(await transport.wake(previousFixture), previousFixture.id)
   assert.equal(issued[1].args.harness, 'cursor-cli')
+  assert.deepEqual(issued[1].args.terminal, terminal)
+  assert.equal('remote_port' in forwarded[1], false)
 
   const wrongFolder = { ...member, projectRoot: '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb' }
   assert.equal(await transport.wake(wrongFolder), member.id)
   assert.equal(issued[2].args.harness, 'cursor-cli')
+  assert.deepEqual(issued[2].args.terminal, terminal)
+})
+
+test('Cursor #110 fixture revokes the issued binding and never launches if the pinned route, ingress or forward receipt is wrong', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cursor-fixture-refused-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  for (const [options, receipt, calls] of [
+    [{}, readyForward, []],
+    [{ routedTarget: { remote: pinnedMac }, seatUrl: 'http://127.0.0.1:4184/api/seat-mcp' }, readyForward, []],
+    [{ routedTarget: { remote: pinnedMac } }, { ...readyForward, port: 44184 }, ['ensure_forward']],
+    [{ routedTarget: { remote: pinnedMac } }, { ...readyForward, ready: false }, ['ensure_forward']],
+    [{ routedTarget: { remote: pinnedMac } }, { ...readyForward, id: 'module-macbook' }, ['ensure_forward']],
+  ]) {
+    const f = fixture(options), called = []
+    f.seats.terminals.connection.observe = id => f.log.push({ op: 'observe', id })
+    const client = f.seats.route({ async launchOptions() { return {} }, async call(tool) {
+      called.push(tool)
+      return { structuredContent: receipt }
+    } })
+    const transport = new AitermTransport({ client, remoteSeats: f.seats, captureRuntime: async () => ({ generation: null }) })
+    t.after(() => transport.close())
+    await assert.rejects(transport.wake({ ...cursorFixtureBot, project: root }), { code: 'SEAT_FORWARD_UNAVAILABLE', effect: 'not_started' })
+    assert.deepEqual(called, calls)
+    assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: cursorFixtureBot.id }])
+    assert.equal(f.log.find(row => row.op === 'observe')?.id, 'macbook')
+  }
 })

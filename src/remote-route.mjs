@@ -10,6 +10,32 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 export const routeUnavailable = reason => Object.assign(new Error(`REMOTE_ROUTE_UNAVAILABLE: ${reason ?? 'UNKNOWN'}`), { code: 'REMOTE_ROUTE_UNAVAILABLE', reason })
 
+const CURSOR_FIXTURE_ID = 'bot-b3a126ba'
+const CURSOR_FIXTURE_TARGET = 'macbook\n/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb/lab-bot-b3a126ba'
+const CURSOR_FIXTURE_INGRESS_PORT = 4183
+const CURSOR_FIXTURE_INGRESS = `http://127.0.0.1:${CURSOR_FIXTURE_INGRESS_PORT}/api/seat-mcp`
+const CURSOR_FIXTURE_PORT = 44183
+const CURSOR_FIXTURE_KEEPER = Symbol('Cursor lab forward')
+
+export function cursorFixture(session, target) {
+  return session === CURSOR_FIXTURE_ID && target === CURSOR_FIXTURE_TARGET
+}
+
+export async function ensureCursorFixtureForward(client, remote, url = CURSOR_FIXTURE_INGRESS) {
+  const unavailable = () => Object.assign(new Error('Cursor lab fixed seat forward unavailable'), { code: 'SEAT_FORWARD_UNAVAILABLE' })
+  if (!client || remote?.ssh?.strict_host_key !== true || url !== CURSOR_FIXTURE_INGRESS) throw unavailable()
+  let result
+  try {
+    result = await client.call('ensure_forward', {
+      id: CURSOR_FIXTURE_ID, remote, to: { host: '127.0.0.1', port: CURSOR_FIXTURE_INGRESS_PORT }, remote_port: CURSOR_FIXTURE_PORT,
+    })
+  } catch (cause) { throw Object.assign(unavailable(), { cause }) }
+  const receipt = result?.structuredContent
+  if (result?.isError || receipt?.schema !== 'aiterm.forward.v1' || receipt.id !== CURSOR_FIXTURE_ID
+    || receipt.port !== CURSOR_FIXTURE_PORT || receipt.ready !== true) throw unavailable()
+  return { port: receipt.port, readyAt: receipt.ready_at, url: `http://127.0.0.1:${receipt.port}/api/seat-mcp` }
+}
+
 // pty_list rows of a machine -> seat_turns rows (current-work.md): a running turn carries wait_process null, event_cursor null.
 export function viewRows(sessions) {
   const rows = [], unread = []
@@ -36,23 +62,48 @@ export class RemoteRoutes {
     this.client = null // set by RemoteSeats.route(): the Aiterm client the calls go through
     this.routes = new Map() // terminalId -> {remote, forward, revision}
     this.sessions = new Map() // session -> terminalId
+    this.cursorFixtureSession = null
     this.addedAt = new Map() // session -> ms when add() registered it (launch grace against 5 s views() eviction)
     this.resolving = new Map() // terminalId -> promise (overlapping remoteFor calls share one)
-    this.kept = new Map() // terminalId -> ms of the last ensure_forward
+    this.kept = new Map() // terminalId or fixture keeper -> ms of the last ensure_forward
     this.viewing = new Map() // terminalId -> promise of the pty_list in flight (one reader per machine)
-    this.readyAt = new Map() // terminalId -> ready_at of the forward keeper, from the last ensure_forward answer (stage 3 step 2: route_since)
+    this.readyAt = new Map() // terminalId or fixture keeper -> ready_at of the forward keeper, from the last ensure_forward answer (stage 3 step 2: route_since)
     this.reported = new Set()
   }
 
   add(session, terminalId, route) {
+    if (session === this.cursorFixtureSession && !route.cursorFixture) this.remove(session)
     this.routes.set(terminalId, { remote: route.remote, forward: route.forward, revision: route.revision ?? null })
     this.sessions.set(session, terminalId)
     this.addedAt.set(session, this.now())
-    this.kept.set(terminalId, this.now())
-    if (route.readyAt) this.readyAt.set(terminalId, route.readyAt)
+    if (route.cursorFixture) this.cursorFixtureSession = session
+    const key = this.keeperKey(session, terminalId)
+    this.kept.set(key, this.now())
+    if (route.readyAt) this.readyAt.set(key, route.readyAt)
   }
 
-  remove(session) { this.sessions.delete(session); this.addedAt.delete(session) }
+  remove(session) {
+    this.sessions.delete(session)
+    this.addedAt.delete(session)
+    if (session === this.cursorFixtureSession) {
+      this.cursorFixtureSession = null
+      this.kept.delete(CURSOR_FIXTURE_KEEPER)
+      this.readyAt.delete(CURSOR_FIXTURE_KEEPER)
+      this.reported.delete(CURSOR_FIXTURE_KEEPER)
+    }
+  }
+
+  keeperKey(session, terminalId) {
+    return session === this.cursorFixtureSession ? CURSOR_FIXTURE_KEEPER : terminalId
+  }
+
+  restore(session, record) {
+    if (record?.route !== 'remote' || typeof record.target !== 'string') return null
+    const terminalId = record.target.split('\n')[0]
+    this.sessions.set(session, terminalId)
+    if (record.cursorFixture === true && cursorFixture(session, record.target)) this.cursorFixtureSession = session
+    return terminalId
+  }
 
   // terminals' remoteFor, one call per terminal at a time; AGENT_EMPTY (the key is being loaded again) is retried.
   resolve(terminalId) {
@@ -80,9 +131,8 @@ export class RemoteRoutes {
     let terminalId = this.sessions.get(session)
     if (!terminalId) {
       const record = await Promise.resolve(this.recorded(session)).catch(() => null)
-      if (record?.route !== 'remote' || typeof record.target !== 'string') return null
-      terminalId = record.target.split('\n')[0]
-      this.sessions.set(session, terminalId)
+      terminalId = this.restore(session, record)
+      if (!terminalId) return null
     }
     return { terminalId, ...(this.routes.get(terminalId) ?? await this.resolve(terminalId)) }
   }
@@ -115,19 +165,27 @@ export class RemoteRoutes {
   // replaces the entry. A failed round is reported once per terminal and retried on the next tick.
   async keep() {
     if (!this.client) return
-    const live = new Set(this.sessions.values())
-    await Promise.all([...live].map(async terminalId => {
-      if (this.now() - (this.kept.get(terminalId) ?? 0) < KEEP_MS) return
-      this.kept.set(terminalId, this.now())
+    const live = new Map()
+    for (const [session, terminalId] of this.sessions) live.set(this.keeperKey(session, terminalId), terminalId)
+    await Promise.all([...live].map(async ([key, terminalId]) => {
+      if (this.now() - (this.kept.get(key) ?? 0) < KEEP_MS) return
+      this.kept.set(key, this.now())
       try {
         const fresh = await this.resolve(terminalId)
-        const answer = await this.client.call('ensure_forward', { id: fresh.forward.id, remote: fresh.remote, to: { host: '127.0.0.1', port: this.port() } })
-        const ready = answer?.structuredContent?.ready_at
-        if (typeof ready === 'string' && ready) this.readyAt.set(terminalId, ready); else this.readyAt.delete(terminalId)
-        this.reported.delete(terminalId)
+        let ready
+        if (key === CURSOR_FIXTURE_KEEPER) {
+          ({ readyAt: ready } = await ensureCursorFixtureForward(this.client, fresh.remote))
+          if (this.cursorFixtureSession === null) return
+        } else {
+          const answer = await this.client.call('ensure_forward', { id: fresh.forward.id, remote: fresh.remote, to: { host: '127.0.0.1', port: this.port() } })
+          ready = answer?.structuredContent?.ready_at
+        }
+        if (typeof ready === 'string' && ready) this.readyAt.set(key, ready); else this.readyAt.delete(key)
+        this.reported.delete(key)
       } catch (error) {
-        if (this.reported.has(terminalId)) return
-        this.reported.add(terminalId)
+        if (key === CURSOR_FIXTURE_KEEPER) this.readyAt.delete(key)
+        if (this.reported.has(key)) return
+        this.reported.add(key)
         process.stderr.write(`BellTeam remote route: ${terminalId}: ${error?.code ?? 'KEEP_FAILED'}\n`)
       }
     }))
@@ -153,8 +211,11 @@ export class RemoteRoutes {
           const cutoff = this.now() - LAUNCH_GRACE_MS
           for (const session of sessions) if (!listed.has(session) && (this.addedAt.get(session) ?? 0) < cutoff) this.remove(session)
           // route_since = the keeper's ready_at (null/absent while not ready): the lost-route resume (remote-seat.md) reads it from the row.
-          const since = this.readyAt.get(terminalId)
-          return { rows: seen.rows.filter(row => sessions.includes(row.session_id)).map(row => since ? { ...row, route_since: since } : row), unread: seen.unread.filter(id => sessions.includes(id)) }
+          const rows = seen.rows.filter(row => sessions.includes(row.session_id)).map(row => {
+            const since = this.readyAt.get(this.keeperKey(row.session_id, terminalId))
+            return since ? { ...row, route_since: since } : row
+          })
+          return { rows, unread: seen.unread.filter(id => sessions.includes(id)) }
         } catch { return { rows: [], unread: sessions } }
       })().finally(() => this.viewing.delete(terminalId))
       this.viewing.set(terminalId, run)
