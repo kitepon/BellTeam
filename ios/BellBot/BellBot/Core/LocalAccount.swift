@@ -78,6 +78,17 @@ final class RegisteredDeviceRecovery: ObservableObject {
         self.pendingAdd = nil
         return entry
     }
+
+    func discardPendingAdd() async throws -> KeyholeEntry? {
+        let entry: KeyholeEntry?
+        do {
+            entry = try await client.me()
+        } catch let error as LoginBillingError where error.code == "not_signed_in" {
+            entry = nil
+        }
+        pendingAdd = nil
+        return entry
+    }
 }
 
 /// 課金の確認（a540、契約1.36 10章「ローカルの形」）。ライブラリのLocalFormをそのまま使う。サーバーも運営も入らない。

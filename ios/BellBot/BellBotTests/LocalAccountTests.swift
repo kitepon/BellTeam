@@ -65,21 +65,8 @@ final class LocalAccountTests: XCTestCase {
     }
 
     func testRoleEnrollmentRetainsAnAddForRetry() async throws {
-        let appId = "dev.kitepon.bellbot"
-        let keys = DeviceKeys(store: InMemoryPassStore())
-        let child = try await keys.use(provider: "apple", subject: "test-account") {}
-        let parent = DeviceKeys(store: InMemoryPassStore())
-        _ = try await parent.use(provider: "apple", subject: "test-account") {}
-        let add = try Keyholes.signAdd(appId: appId, key: child, role: .child, keys: parent)
-        let base = try XCTUnwrap(URL(string: "https://bell.test.invalid/api/device-roles"))
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [DeviceRoleRecoveryProtocol.self]
-        let session = URLSession(configuration: configuration)
+        let (recovery, add, session) = try await roleEnrollmentFixture()
         defer { session.invalidateAndCancel() }
-        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
-        let form = LocalForm(rules: LocalAccount(productId: "p").rules, anchor: { ASPresentationAnchor() }, store: InMemoryPassStore())
-        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
-
         do {
             _ = try await recovery.finishEnrollment(add)
             XCTFail("The fixture rejects the first request.")
@@ -87,6 +74,59 @@ final class LocalAccountTests: XCTestCase {
             XCTAssertEqual(error.code, "temporarily_unavailable")
         }
         XCTAssertEqual(recovery.pendingAdd, add)
+    }
+
+    func testExpiredAddCanBeDiscardedAfterConfirmingNoRegistration() async throws {
+        let (recovery, add, session) = try await roleEnrollmentFixture(
+            host: "expired.bell.test.invalid", issued: Date(timeIntervalSince1970: 0)
+        )
+        defer { session.invalidateAndCancel() }
+
+        do {
+            _ = try await recovery.finishEnrollment(add)
+            XCTFail("An expired signed add must be refused.")
+        } catch let error as LoginBillingError {
+            XCTAssertEqual(error.code, "time_off")
+        }
+        XCTAssertEqual(recovery.pendingAdd, add)
+        let registered = try await recovery.discardPendingAdd()
+        XCTAssertNil(registered)
+        XCTAssertNil(recovery.pendingAdd)
+    }
+
+    func testDiscardAfterLostAcceptReplyRecoversTheExistingRegistration() async throws {
+        let (recovery, add, session) = try await roleEnrollmentFixture(host: "lost-reply.bell.test.invalid")
+        defer { session.invalidateAndCancel() }
+
+        do {
+            _ = try await recovery.finishEnrollment(add)
+            XCTFail("The acceptance reply should be lost.")
+        } catch let error as LoginBillingError {
+            XCTAssertEqual(error.code, "network")
+        }
+        let registered = try await recovery.discardPendingAdd()
+        XCTAssertEqual(registered?.entry, "same-entry")
+        XCTAssertEqual(registered?.role, .child)
+        XCTAssertNil(recovery.pendingAdd)
+    }
+
+    private func roleEnrollmentFixture(host: String = "bell.test.invalid", issued: Date = Date()) async throws
+        -> (RegisteredDeviceRecovery, Add, URLSession) {
+        let appId = "dev.kitepon.bellbot"
+        let keys = DeviceKeys(store: InMemoryPassStore())
+        let child = try await keys.use(provider: "apple", subject: "test-account") {}
+        let parent = DeviceKeys(store: InMemoryPassStore())
+        _ = try await parent.use(provider: "apple", subject: "test-account") {}
+        let add = try Keyholes.signAdd(appId: appId, key: child, role: .child, issued: issued, keys: parent)
+        let base = try XCTUnwrap(URL(string: "https://\(host)/api/device-roles"))
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DeviceRoleRecoveryProtocol.self]
+        let session = URLSession(configuration: configuration)
+        let client = try KeyholeClient(origin: base, appId: appId, keys: keys, session: session)
+        let form = LocalForm(rules: LocalAccount(productId: "p").rules, anchor: { ASPresentationAnchor() }, store: InMemoryPassStore())
+        let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client)
+
+        return (recovery, add, session)
     }
 
     func testAPaidDeviceChecksItsOwnStoreAndTheQRIsOnlyForAnUnpaidOne() {
@@ -158,7 +198,10 @@ final class LocalAccountTests: XCTestCase {
 }
 
 private final class DeviceRoleRecoveryProtocol: URLProtocol {
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "bell.test.invalid" }
+    override class func canInit(with request: URLRequest) -> Bool {
+        guard let host = request.url?.host else { return false }
+        return host == "bell.test.invalid" || host.hasSuffix(".bell.test.invalid")
+    }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
@@ -171,15 +214,30 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
         let status: Int
         switch url.path {
         case "/api/device-roles/keys/me":
-            status = 200
-            body = #"{"entry":"same-entry","role":"child"}"#
+            if url.host == "expired.bell.test.invalid" {
+                status = 401
+                body = #"{"error":"not_signed_in"}"#
+            } else {
+                status = 200
+                body = #"{"entry":"same-entry","role":"child"}"#
+            }
         case "/api/device-roles/keys/recovery":
             // A retry can find that this same key is already the parent.
             status = 200
             body = #"{"entry":"same-entry","role":"parent","parent":null}"#
         case "/api/device-roles/keys/accept":
-            status = 503
-            body = #"{"error":"temporarily_unavailable"}"#
+            switch url.host {
+            case "expired.bell.test.invalid":
+                status = 401
+                let now = Int64(Date().timeIntervalSince1970 * 1_000)
+                body = #"{"error":"time_off","now":\#(now)}"#
+            case "lost-reply.bell.test.invalid":
+                client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                return
+            default:
+                status = 503
+                body = #"{"error":"temporarily_unavailable"}"#
+            }
         default:
             client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
             return

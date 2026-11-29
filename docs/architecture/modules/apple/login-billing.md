@@ -117,7 +117,14 @@ flowchart TD
   Take --> Accept["KeyholeClient.sendAdd → signed keys/accept"]
   Start --> Parent
   Accept -->|Registered child| Confirm
+  Accept -->|Failed| Pending["Keep the exact signed add"]
+  Pending -->|Retry| Accept
+  Pending -->|Discard and start over| Reconcile["Read keys/me with the same device key"]
+  Reconcile -->|Already a child| Confirm
+  Reconcile -->|Already a parent| Parent
+  Reconcile -->|not_signed_in and provider selected| Request
+  Reconcile -->|Lookup failed| Pending
   Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
 ```
 
-The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Joining a child uses an existing parent’s signed add, with a retry for an add already taken from its link. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.
+The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Joining a child uses an existing parent’s signed add, with a retry for the exact add already taken from its link. A fresh request signature does not renew the signed add. Discarding it first reads the device’s current role so a lost acceptance response does not start a second enrollment. The card clears the add only when that read confirms registration or returns `not_signed_in`. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.

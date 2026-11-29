@@ -303,6 +303,16 @@ struct RegisteredDeviceRecoveryCard: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(busy)
+            Button("参加コードを出し直す") {
+                Task {
+                    await perform {
+                        entry = try await recovery.discardPendingAdd()
+                        enrollmentLink = ""
+                        if entry == nil { enrollmentRole = .child }
+                    }
+                }
+            }
+            .disabled(busy)
         } else if let enrollmentCode = recovery.enrollmentCode {
             JoinCodeBlock(code: enrollmentCode, hint: String(localized: "親端末の「別の端末を承認する」に参加コードを貼り付けてください。"))
             if let expiresAt = recovery.enrollmentExpiresAt {
