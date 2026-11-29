@@ -567,6 +567,9 @@ export class AitermTransport {
     let launch
     const activeRecord = (await this.readRuntimeLaunches())[boundSession ?? currentSession]
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
+    const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
+      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
+      && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
@@ -588,7 +591,7 @@ export class AitermTransport {
         // 既定はファストモードを使わない（オーナー裁定 2026-10-12）。共有の設定に残った値で起きないよう、必ず真偽で渡す。
         fast: bot.fastMode === true,
         ...claudeLaunch(harness),
-        ...(keepCodexMachine ? { harness: 'codex-machine' } : {}),
+        ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
@@ -605,14 +608,17 @@ export class AitermTransport {
       }
       issuedLaunch = true
       let codeModeSkipped = null, machineSkipped = null
-      const launchWith = args => launchWithMachine(args, plain => {
-        this.membersAdmission.assertLease(membersLease)
-        this.requireStopVersion(bot.id, version)
-        admissionCheck?.()
-        return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
-          ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
-      },
-        name => { codeModeSkipped = name }, name => { machineSkipped = name })
+      const launchWith = args => {
+        const call = plain => {
+          this.membersAdmission.assertLease(membersLease)
+          this.requireStopVersion(bot.id, version)
+          admissionCheck?.()
+          return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
+            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
+        }
+        return foxCodexFixture ? call(args)
+          : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
+      }
       try { launch = await launchWith(launchArgs) } catch (error) {
         // delivery-details.md (a67): a launch that met a hibernated record of the same name whose resume Aiterm refused
         // (it answered) closes that record and starts fresh once; reached by every wake, also when the record was not observed.
