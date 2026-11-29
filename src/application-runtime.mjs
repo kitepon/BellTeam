@@ -1,5 +1,7 @@
 import { join } from 'node:path'
 import { authHttpStream } from './auth-http-stream.mjs'
+import { createLabAuthOperator } from './auth-mediation-lab-operator.mjs'
+import { readLabAuthEnrollment } from './auth-mediation/policy.mjs'
 import { LAB_AUTH_BODY_SOCKET, LAB_AUTH_DIRECTORY } from './auth-mediation-relay.mjs'
 import { access, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -28,8 +30,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     if (error.code !== 'ENOENT') throw error
     return null
   })
+  const enrollment = privateAuthRelay && !bootstrap.authMediationLabAdmin ? await readLabAuthEnrollment() : null
+  const authMediationLabAdmin = bootstrap.authMediationLabAdmin ?? (enrollment ? createLabAuthOperator(enrollment) : null)
   const models = bootstrap.models ?? new LiveModelCatalog({ cwd: root, harnessCli: () => bootstrap.usageAssembly?.harnessCli ?? null })
-  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, privateAuthRelay, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change) })
+  const services = await createApplicationServices({ root, ...bootstrap, models, environment, client, privateAuthRelay, authMediationLabAdmin, gateway: () => gateway, builtinSourceCommit, notify: change => server?.notify(change) })
   const {
     aiControl, subscriptions, settings, onboarding, harnessAuth, notifications,
     secretRequests, ownerQuestions, machineStream, bots, rooms, roomMessenger, messenger,
