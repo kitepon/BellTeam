@@ -4,6 +4,7 @@ import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
 import { retiredHarness, retiredHarnessKind } from '../retired-harness.mjs'
 import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid } from './background-agent-settings.mjs'
+import { CLI_IDS } from './harness-cli-notice.mjs'
 
 export const object = value => value && typeof value === 'object' && !Array.isArray(value)
 export const exact = (value, keys) => object(value) && Object.keys(value).sort().join(',') === keys.split(',').sort().join(',')
@@ -39,16 +40,16 @@ const allowed = {
   'secret.completed': ['secrets.submit', 'secrets.cancel'], 'question.answered': ['questions.answer'],
   'subscription.setupTest': ['subscriptions.runSetupTest'], 'rooms.read': ['secrets.create'],
 }
-const cliIds = ['claude', 'codex', 'grok', 'cursor']
 export function usageEffectValid(method, params, context, rootParams = {}) {
   if (!contextValid(context)) return false
   // a451 (usage/harness-cli.md): the child names only a harness; the parent owns every installer command.
   if (method === 'cli.probe' || method === 'cli.install') {
-    if (!exact(params, 'harness') || !cliIds.includes(params.harness)) return false
+    if (!exact(params, 'harness') || !CLI_IDS.includes(params.harness)) return false
     const probing = method === 'cli.probe'
-    if (probing && context.kind === 'control') return context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
+    if (probing && context.kind === 'control') return Object.hasOwn(HARNESS, params.harness)
+      && context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
     if (context.kind !== 'root') return false
-    if (context.method === 'onboarding.install') return true
+    if (context.method === 'onboarding.install') return Object.hasOwn(HARNESS, params.harness)
     return (probing ? ['harnessCli.install', 'harnessCli.recheck'] : ['harnessCli.install']).includes(context.method) && params.harness === rootParams.harness
   }
   if (method === 'members.read') return exact(params, '') && (context.kind === 'control' && context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
@@ -64,6 +65,8 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && rootParams.harness === 'claude'
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
     && (Object.values(HARNESS).includes(params.harness) || retiredHarnessKind(params.harness)) && authActions[context.method]?.includes(params.action)
+    && (params.harness !== 'antigravity-cli' || !context.method.startsWith('auth.')
+      || rootParams.harness === 'antigravity' && !Object.hasOwn(params, 'relogin'))
     && (!params.session_id || text(params.session_id)) && (!Object.hasOwn(params, 'relogin') || typeof params.relogin === 'boolean')
     && (!Object.hasOwn(params, 'configuration_root') || rootParams.harness === 'claude' && params.harness === HARNESS.claude
       && typeof params.configuration_root === 'string' && isAbsolute(params.configuration_root) && !params.configuration_root.includes('\0'))

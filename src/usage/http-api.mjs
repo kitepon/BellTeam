@@ -39,6 +39,10 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (!harnessAuth) return json(response, 404, { error: 'NOT_FOUND' })
       const [, harness, action] = harnessAuthMatch
       if (internal && request.method !== 'GET') return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
+      if (!internal && (harness === 'antigravity' || !harness && request.method === 'GET'))
+        await harnessAuth.prepareAntigravity?.(() => context('harnessCli.recheck'))
+      if (harness === 'antigravity' && !harnessAuth.list().harnesses.some(item => item.id === harness))
+        throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, 'このBellTeamの本体は、Antigravityの導入にまだ対応していません。')
       const slots = url.searchParams.getAll('slot')
       if (slots.length > 1 || slots.length && !harness) throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, '認証するアカウントを選んでください。')
       const options = slots.length ? { slot: harnessAuthSlot(harness, slots[0]) } : {}

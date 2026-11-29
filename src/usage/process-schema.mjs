@@ -1,12 +1,14 @@
 import { HARNESS } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
 import { credentialContextValid, credentialScopeValid } from './secret-credentials.mjs'
+import { CLI_IDS } from './harness-cli-notice.mjs'
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const text = value => typeof value === 'string' && value.length > 0 && !value.includes('\0')
 const id = value => text(value) && value.length <= 200
 const feature = value => ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay'].includes(value)
 const harness = value => Object.hasOwn(HARNESS, value)
+const settingsHarness = value => CLI_IDS.includes(value)
 const accountSlot = value => ['1st', '2nd'].includes(value)
 export const terminalOs = value => ['macos', 'linux', 'windows'].includes(value)
 const none = value => object(value) && Object.keys(value).length === 0
@@ -35,12 +37,12 @@ export const usageMethods = {
   'onboarding.start': spec(none),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
-  'auth.list': spec(none), 'auth.status': spec(shape({ harness }, { slot: accountSlot })),
-  'auth.start': spec(shape({ harness }, { slot: accountSlot }), kinds.owner),
-  'auth.input': spec(shape({ harness, input: object }, { slot: accountSlot }), kinds.owner),
-  'auth.cancel': spec(shape({ harness }, { slot: accountSlot }), kinds.owner),
-  'harnessCli.install': spec(shape({ harness }), kinds.owner),
-  'harnessCli.recheck': spec(shape({ harness }), ['owner', 'system']),
+  'auth.list': spec(none), 'auth.status': spec(shape({ harness: settingsHarness }, { slot: accountSlot })),
+  'auth.start': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'auth.input': spec(shape({ harness: settingsHarness, input: object }, { slot: accountSlot }), kinds.owner),
+  'auth.cancel': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
+  'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
   'onboarding.install': spec(none, kinds.owner),
   'secrets.create': spec(shape({ toolId: text, label: text, message: text }, { roomId: value => value === null || id(value), oneTime: value => typeof value === 'boolean' }), kinds.bot),
   'secrets.requestTerminalKey': spec(value => shape({ terminalId: id, purpose: text, label: text }, { os: terminalOs })(value)

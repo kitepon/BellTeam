@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { terminalOs } from './process-schema.mjs'
+import { CLI_HARNESSES } from '../usage-cli-effects.mjs'
+import { CLI_IDS } from './harness-cli-notice.mjs'
 
 // Request context is a parent-captured capability; caller fields never grant authority.
 export function createUsageFacade({ request, projection, toolsDirectory }) {
@@ -17,7 +19,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
     const install = projection.auth()?.harnesses?.find(item => item.id === id)?.install
     return install ? { harness: id, state: install.state, version: install.version, source: install.source, busy: install.busy } : null
   }
-  const cliList = () => Object.fromEntries(['claude', 'codex', 'grok', 'cursor'].map(id => [id, cliState(id)]))
+  const cliList = () => Object.fromEntries(CLI_IDS.filter(id => id !== 'antigravity' || cliState(id)).map(id => [id, cliState(id)]))
   const cliLast = new Map()
   const facade = {
     settings: {
@@ -39,6 +41,13 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       prepareStartup: (bot, context) => call('onboarding.prepareStartup', { botId: bot.id }, context),
     },
     harnessAuth: {
+      async prepareAntigravity(context) {
+        if (!CLI_HARNESSES.includes('antigravity') || cliState('antigravity')) return
+        try { await call('harnessCli.recheck', { harness: 'antigravity' }, await context()) }
+        catch (error) {
+          if (error?.code !== 'USAGE_INPUT_INVALID' || error.outcome !== 'not_accepted') throw error
+        }
+      },
       list: () => projection.auth(), status: (harness, context, options = {}) => call('auth.status', authTarget(harness, options), context),
       start: (harness, context, options = {}) => call('auth.start', authTarget(harness, options), context),
       input: (harness, input, context, options = {}) => call('auth.input', { ...authTarget(harness, options), input }, context),

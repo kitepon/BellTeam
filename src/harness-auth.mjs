@@ -7,6 +7,9 @@ import { runtimeEnvironment } from './runtime-home.mjs'
 import { HARNESS, HARNESSES } from './onboarding.mjs'
 import { authUi, authResponse, authReceipt } from './auth-ui.mjs'
 
+const SETTINGS_HARNESS = { ...HARNESS, antigravity: 'antigravity-cli' }
+const SETTINGS_HARNESSES = [...HARNESSES, { id: 'antigravity', name: 'Antigravity' }]
+
 // 認証し直しを始める前に、利用者へ知らせる事。公式CLIの動きで、Aiterm 0.53.1 で確かめた範囲（エレグ、2026-10-06）。
 // Codexの公式ログインは、始めた時点で今の資格情報を消す。ClaudeとCursorは、途中でやめれば残る。Grokは確かめられていない。
 const START_WARNING = {
@@ -32,7 +35,7 @@ export function harnessAuthSlot(harness, slot = '1st') {
   return slot
 }
 export const harnessAuthKey = (harness, slot) => slot === '2nd' ? `${harness}:2nd` : harness
-export const harnessAuthStateKeyValid = key => Object.hasOwn(HARNESS, key) || key === 'claude:2nd'
+export const harnessAuthStateKeyValid = key => Object.hasOwn(SETTINGS_HARNESS, key) || key === 'claude:2nd'
 
 export class HarnessAuth {
   constructor({ bots, client, accounts, cli = null }) {
@@ -48,8 +51,12 @@ export class HarnessAuth {
 
   list() {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    return { harnesses: HARNESSES.map(({ id, name }) => ({ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: true,
-      ...(this.cli?.view(id) ? { install: this.cli.view(id) } : {}) })) }
+    return { harnesses: SETTINGS_HARNESSES.flatMap(({ id, name }) => {
+      const install = this.cli?.view(id)
+      if (id === 'antigravity' && !install) return []
+      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity',
+        ...(install ? { install } : {}) }]
+    }) }
   }
 
   status(harness, options = {}, selected = options) {
@@ -69,9 +76,10 @@ export class HarnessAuth {
       const previous = this.receipts.get(key)
       if (this.sessions.has(key)) await this.end(harness, slot)
       // 認証済みに見える時も公式ログインを始める。
-      const receipt = await this.call(harness, 'start', { relogin: true }, slot, previous)
+      const relogin = harness !== 'antigravity'
+      const receipt = await this.call(harness, 'start', relogin ? { relogin: true } : {}, slot, previous)
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
-      if (receipt.status === 'authenticated' && !receipt.session_id)
+      if (relogin && receipt.status === 'authenticated' && !receipt.session_id)
         throw new HarnessAuthError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409, 'このサーバーのAitermは、認証済みのAIの認証のやり直しに対応していません。BellTeamを更新してください。')
       if (receipt.session_id) this.sessions.set(key, receipt.session_id)
       return this.snapshot(harness, receipt, slot)
@@ -114,7 +122,8 @@ export class HarnessAuth {
   }
 
   require(harness) {
-    if (!Object.hasOwn(HARNESS, harness)) throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, 'AIの種類を選んでください。')
+    if (!Object.hasOwn(SETTINGS_HARNESS, harness) || harness === 'antigravity' && !this.cli?.view(harness))
+      throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, 'AIの種類を選んでください。')
   }
 
   // 公式の状態を見る。進行中の認証が通っていたら、その端末を閉じる。
@@ -166,7 +175,7 @@ export class HarnessAuth {
     const session = this.sessions.get(key)
     const cwd = [...this.bots.values()].find(bot => bot.harness === harness)?.project
     const result = await this.client.call('agent_auth', {
-      harness: HARNESS[harness], action, ...options, ...tokenLogin,
+      harness: SETTINGS_HARNESS[harness], action, ...options, ...tokenLogin,
       ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
       ...(session ? { session_id: session } : {}),
       ...(cwd ? { cwd } : {}),
