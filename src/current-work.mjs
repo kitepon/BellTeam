@@ -227,7 +227,7 @@ export class CurrentWork {
       if (record.absent !== absent) { record.absent = absent; try { this.notify(record.botId) } catch {} }
       if (absent) record.settledSeq = read.seq
       const row = matches.length === 1 ? matches[0] : null, turn = row?.turn
-      const running = turn?.state === 'running' && text(turn.turn_id) && (row.harness === 'codex-cli'
+      const running = turn?.state === 'running' && text(turn.turn_id) && (baseHarness(row.harness) === 'codex-cli'
         || keys(turn, ['state', 'turn_id', 'started_at', 'event_cursor', 'interim_from', 'wait_process'])
           && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
           && turn.event_cursor === null && (turn.interim_from === null || interimStartCursor(turn.interim_from) !== null)

@@ -3,12 +3,29 @@ import { configurationUUID } from './configuration-request.mjs'
 import { json, readJson } from './http-response.mjs'
 import { createMemberProfileApi } from './members/profiles-http.mjs'
 import { createBotConversationApi } from './http-conversation-api.mjs'
+import { SEAT_CAPABILITIES_SCHEMA } from './execution-seat-capabilities.mjs'
 
 export function createBotApi(options) {
-  const { bots, transport, administration, memory, aiControl, notify, messagePage, messenger } = options
+  const { bots, transport, administration, memory, aiControl, notify, messagePage, messenger, internal = false } = options
   const profiles = createMemberProfileApi(options)
   const conversation = createBotConversationApi({ bots, transport, messagePage, messenger })
   return async (request, response, url) => {
+    const capabilitiesMatch = /^\/api\/bots\/([a-z0-9-]+)\/seat-capabilities$/u.exec(url.pathname)
+    if (capabilitiesMatch) {
+      if (internal) return json(response, 403, { error: 'SEAT_CAPABILITIES_OWNER_REQUIRED' })
+      if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const botId = capabilitiesMatch[1]
+      const bot = bots.readMember ? await bots.readMember(botId) : bots.get(botId)
+      if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
+      let result
+      try { result = await transport.seatCapabilities?.(bot) }
+      catch (error) {
+        if (!['EXECUTION_REQUEST_INVALID', 'EXECUTION_NOT_ACCEPTING', 'EXECUTION_GENERATION_RETIRED'].includes(error?.code)) throw error
+      }
+      if (result?.schema !== SEAT_CAPABILITIES_SCHEMA)
+        return json(response, 503, { error: 'SEAT_CAPABILITIES_UNAVAILABLE' })
+      return json(response, 200, result)
+    }
     const handled = await profiles(request, response, url)
     if (handled !== false) return handled
     const operationMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/configuration-operations\/([^/]+)$/u)

@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  Source[固定Git / 47 JSとcommon-agents / packageとlock] --> Package[50literalと同lock production依存]
+  Source[Fixed Git source / EXECUTION_FILES] --> Package[Source inventory and production dependencies from the lockfile]
   Package --> Probe[別tmpのUID1001 / 実factoryとasset / 人工native ports]
   Probe --> Sign[execution専用main OIDC]
   Sign --> Verify[公式検証 / sourceとarch / 実互換文字列 / 完全inventory]
@@ -20,7 +20,7 @@ bot-administrationが読むautomatic-configuration-application.mjsも同じ固�
 M consumerのmodel-handoff.mjsと、aiterm-client/configuration-intentsが読むaiterm-hooks.mjsを同source固定payloadへ収録する。producerはEXECUTION_FILESを収録する。readerは2026-11-08以降、署名manifest自身のfile一覧を受理し、entry/package/lockと状態互換だけを固定する（[README](README.md#module-contents-are-defined-by-the-modules-signed-manifest-2026-11-08)）。common-agents/package/lockは同source、追加npm依存は無い。Mのshared AitermClient.captureHandoffConnectionと元handler/actor anchorは同main親資材、対応native/Aitermは正式供給で合わせる。execution単独交換を全M成立としない。
 Claude 1st/2ndアカウント（[harness-accounts.md](../execution/harness-accounts.md)）でexecution-dispatcherが読むharness-accounts.mjsと、それが読むclaude-limit-text.mjsもEXECUTION_FILESへ収録する（計54）。readerは署名manifestのfile一覧を受理し、producerの既存51件は引き続き必須なので、追加はbody交換を要しない。
 One launch path (#765): remote-seats.mjs, imported by execution-dispatcher, is added (計54).
-web_gateway_artifact.pyの固定inventoryは同梱readerも使うため、その変更は通常push CIのimage供給対象に含める。新archiveは対応readerを含む正式imageへ公開導入してから単品更新する。
+The producer's `EXECUTION_FILES` includes `src/execution-seat-capabilities.mjs` from the same source as the factory. The archive reader uses the signed manifest and accepts older archives that omit the capability normalizer. `web_gateway_artifact.py` is bundled in the body and stays in the normal image build inputs.
 
 通常親DIのnative.call/connect/launchOptionsは親AitermClient receiver、waitProcess/handoffContext/write/removeも親application-servicesのclosureに束縛される。run-seat-command/run-seat-aiterm-launchは親/app側URL、run-seat-setupはbootstrapのみでengineから呼ばない。この3sidecarはpayloadに収録せず、private payloadのUID1000公開やfallbackを追加しない。任意custom/test portsの一般保証ではない。親assembly/generation/adoptionは通常imageに置き、engine literalへ増やさない。
 

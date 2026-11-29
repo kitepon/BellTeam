@@ -1,0 +1,31 @@
+# Aiterm machine-mode compatibility
+
+Execution owns the BellTeam consumer. Baseline: container Aiterm 0.70.123. Candidate contract: published [0.70.124](https://github.com/kitepon/aiterm-mcp/releases/tag/v0.70.124), d8ad5499. Terminal runs were checked at 0.70.124. Capability belongs to the selected/resident MCP and its public tool schema. A global installation or package publication does not change an existing seat.
+
+## Function and compatibility map
+
+| Public boundary | Current 0.70.123 | Candidate 0.70.124 and mixed runtimes |
+| --- | --- | --- |
+| Launch | Claude machine when advertised, Codex TUI. Saved Bot harness, session, model, effort, terminal and working folder stay with the member. | Claude machine requires remote 0.70.85, Codex machine remote 0.70.124. A new Codex seat stays on the existing default until the separate switch. A resident machine harness is checked against the actual launch schema. A typed pre-effect refusal or the older documented no-effect return can fall back once to the corresponding TUI, keeping target, fork binding and prompt. No alternate launch follows accepted input, a launch receipt with effects, or an unknown result. |
+| Delivery and wait | Normal and steered input use the existing `pty_send` receipt and pinned waiter. | Same operation, session, launch, vendor and input/turn boundary. The 0.70.124 Codex machine wait can say `codex-cli` (#102). This is never a launch mode change or a reason to replay. An unconfirmed send remains with the existing completion/reconciliation contract, including when its pane has already disappeared. |
+| Observation | Claude machine is projected as Claude for CurrentWork. Codex TUI uses its typed turn/wait fields. | Normalize `codex-machine` to Codex for vendor validation. Preserve the raw harness for launch/observe and keep the Codex watch/wait receipt when the row provides it, on either local or routed seats. Missing turn evidence stays unread. A new observation generation starts its own cursor chain. |
+| Fork | A fork uses the native parent session and a separate, write-banned seat. | Preserve the parent and write-ban proof on both modes. Lack of a supported fork field is a pre-input refusal. A recorded machine Codex main can fork in its own mode. A confirmed unsupported mode can use the TUI with the same fork parameters. An unknown fork launch is never issued again. |
+| Resume | Strict active-seat recovery is promptless and selects the recorded runtime. Normal wake keeps a valid conversation via the public resume recipe. Existing Claude long-idle policy is unchanged. | Existing TUI and machine seats keep the recorded mode for strict resume. A new launch/cursor remains distinct from the vendor conversation ID. If strict resume cannot be issued or the saved thread is unavailable, use the existing recovery result. Do not infer missing state or replay original input. The two published state-compat manifests declare the same v1 state-root, with no reset. A body update still needs a live proof on its existing state volume. |
+| Stream relay and owner answer | Existing Claude-only envelope and caller stay compatible. | The relay opts in through `seatStream.harnessIdentity` with the engine capability `EXECUTION_SEAT_STREAM_HARNESS_IDENTITY` and adds optional `harness`: exact segment's `claude-machine` or `codex-machine`, explicit null when unknown. The published read carries session, returned launch, current launch and cursor, with no harness field. Only a known identity for that exact returned launch can supply it. 0.70.124 has no conditional expected launch for `stream_send`. Release 0.70.125 adds returned-launch harness and a fenced answer. The execution port preserves the exact native request and verifies the returned binding. The MCP relay and receiving terminal both need the new contract. A successful enqueue and reader consumption are distinct from request resolution. |
+| Cursor, Grok, Antigravity ACP | Existing public TUI behavior. | ACP machine launch, fork, completion, answer and resume are accepted separately after publication. No capabilities inferred from an open PR. |
+
+## Data flow
+
+```mermaid
+flowchart LR
+  Member[Member and saved seat] --> Native[Public Aiterm launch and observation]
+  Native -->|confirmed no effect on unsupported mode| Legacy[Same target and operation via TUI]
+  Native -->|accepted| Queue[Same delivery and pinned completion]
+  Native -->|unknown| Reconcile[Existing status and observation reconciliation]
+  Native -->|session and actual launch mode| State[Execution activity and launch record]
+  Native -->|stream returned launch and cursor| Relay[Execution relay]
+  State -->|matching launch identity only| Relay
+  Relay -->|unchanged lines and optional harness| Conversation[Conversation storage and projection]
+```
+
+Evidence: Claude container and macbook/rabbit/fox at Z142 (Lattice `a471-all-container`, `a471-remotes`); Codex Linux registered fixture `bot-e3aa1952` with Aiterm 0.70.124/Codex 0.170.0 passed real MCP identity and same-launch wait (Lattice `cm-verify-registered-mcp`). Those field results do not prove a body swap, mixed-version fork, or the subsequent fleet activation. Consumer tests cover fallback effect, observation mode and strict resume. Full machine-switch and load acceptance stay in their existing tasks.

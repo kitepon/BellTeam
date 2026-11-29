@@ -12,7 +12,7 @@ import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from './runtime-home.mjs'
 import { returnedExecutionError, ERROR_META } from './execution-error.mjs'
-import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt } from './agent-launch-error.mjs'
+import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
 import { captureMcpRequest } from './mcp-request-context.mjs'
 import { captureMcpError } from './returned-mcp-error.mjs'
 import { configurationConnection, configurationError, markConfigurationNotIssued, CONFIGURATION_SCHEMA } from './configuration-request.mjs'
@@ -97,6 +97,27 @@ export class AitermClient {
     } finally {
       this.connecting = null
     }
+  }
+
+  async readToolSchemas() {
+    await this.connect()
+    const sdk = this.client
+    const tools = new Map()
+    const cursors = new Set()
+    let cursor
+    for (let page = 0; page < 16; page++) {
+      const result = await listTools(sdk, cursor ? { cursor } : null)
+      if (this.client !== sdk) return null
+      for (const tool of result.tools) {
+        if (tools.has(tool.name)) return null
+        tools.set(tool.name, tool)
+      }
+      cursor = result.nextCursor
+      if (!cursor) return [...tools.values()]
+      if (cursors.has(cursor)) return null
+      cursors.add(cursor)
+    }
+    return null
   }
 
   async launchOptions(project, runtime = null) {
@@ -215,13 +236,13 @@ export class AitermClient {
       if (!supported) { const { include: _include, ...rest } = args; args = rest }
     }
     // a471-switch-harness: an Aiterm that does not list the machine harness fails the call with a plain validation error; read its schema instead.
-    if (name === 'agent_launch' && args.harness === 'claude-machine') {
+    if (name === 'agent_launch' && isMachineHarness(args.harness)) {
       let supported = false
       try {
         const tools = await listTools(callClient)
-        supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.harness?.enum?.includes('claude-machine'))
+        supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.harness?.enum?.includes(args.harness))
       } catch { /* No launch was issued by the capability read. */ }
-      if (!supported) throw Object.assign(new Error('AGENT_HARNESS_UNAVAILABLE: claude-machine'), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
+      if (!supported) throw Object.assign(new Error(`AGENT_HARNESS_UNAVAILABLE: ${args.harness}`), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
     }
     if (name === 'agent_launch' && args.require_existing_resume === true) {
       let supported = false
@@ -230,6 +251,17 @@ export class AitermClient {
         supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.require_existing_resume?.type === 'boolean')
       } catch { /* No launch was issued by the capability read. */ }
       if (!supported) throw Object.assign(new Error('RESUME_CAPABILITY_UNAVAILABLE'), { code: 'RESUME_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
+    }
+    const fencedStreamSend = name === 'stream_send' && args.expected_launch_id !== undefined
+    if (fencedStreamSend) {
+      const version = /^(\d+)\.(\d+)\.(\d+)(?:\+[a-zA-Z0-9.-]+)?$/u.exec(callClient.getServerVersion?.()?.version ?? '')
+      const modern = version && (+version[1] > 0 || +version[2] > 70 || (+version[2] === 70 && +version[3] >= 125))
+      let tools = null
+      if (modern) {
+        try { tools = await this.readToolSchemas() } catch { /* No write has been issued. */ }
+      }
+      if (this.client !== callClient || !tools?.some(tool => tool.name === 'stream_send' && tool.inputSchema?.properties?.expected_launch_id?.type === 'string'))
+        throw Object.assign(new Error('STREAM_LAUNCH_FENCE_UNAVAILABLE'), { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', effect: 'not_started', status: 503 })
     }
     admissionCheck?.()
     const issue = async () => {
@@ -258,6 +290,14 @@ export class AitermClient {
       error.aitermResponseReturned = true
       const reason = errorCode(result._meta?.[ERROR_CODE_META])
       if (reason) error.aitermErrorCode = reason
+      if (fencedStreamSend) {
+        const refusal = result._meta?.['aiterm/stream_error']
+        if (refusal?.schema === 'aiterm.stream-error.v1' && refusal.code === 'STREAM_LAUNCH_MISMATCH'
+          && refusal.effect === 'not_started' && refusal.session_id === args.session_id && refusal.expected_launch_id === args.expected_launch_id)
+          Object.assign(error, { code: refusal.code, effect: refusal.effect, status: 409 })
+        if (reason === 'REMOTE_AITERM_TOO_OLD')
+          Object.assign(error, { code: 'STREAM_LAUNCH_FENCE_UNAVAILABLE', effect: 'not_started', status: 503 })
+      }
       // configuration-requests.md (a78): Aiterm's picker refusal; a running-turn refusal has none.
       const configure = result._meta?.['aiterm/configure_error']
       if (name === 'agent_configure' && typeof configure?.code === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/u.test(configure.code))

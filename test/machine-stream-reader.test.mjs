@@ -4,7 +4,7 @@ import { MachineStreamReaders } from '../src/machine-stream-reader.mjs'
 
 const idle = { state: 'idle', reason: null, pending: [] }
 // A scripted stream_read: each step is a result or an Error; after the script the reader is stopped.
-function rig(steps, { ingest = async () => ({ status: 'stored' }), saved = null } = {}) {
+function rig(steps, { ingest = async () => ({ status: 'stored' }), saved = null, identity = null, harnessIdentity = false } = {}) {
   const calls = [], sent = []
   let readers
   const client = { async call(name, args) {
@@ -15,10 +15,10 @@ function rig(steps, { ingest = async () => ({ status: 'stored' }), saved = null 
     if (step instanceof Error) throw step
     return { structuredContent: step }
   } }
-  const port = { cursor: async () => saved, ingest: async envelope => { sent.push(envelope); return ingest(envelope) } }
+  const port = { harnessIdentity, cursor: async () => saved, ingest: async envelope => { sent.push(envelope); return ingest(envelope) } }
   readers = new MachineStreamReaders({ client, port, sleep: async () => {} })
   const done = new Promise(resolve => { const finish = readers.readers.delete.bind(readers.readers); readers.readers.delete = key => { finish(key); resolve() } })
-  return { readers, calls, sent, done, start: () => readers.start({ id: 'bot-a' }, 's1') }
+  return { readers, calls, sent, done, start: () => readers.start({ id: 'bot-a' }, 's1', identity) }
 }
 const read = (lines, cursor, state = idle, launch_id = 'L') => ({ launch_id, lines, cursor, state })
 
@@ -94,4 +94,29 @@ test('a471 reader-resume: stopAll gives up a reader without ingesting the poll t
   readers.start({ id: 'bot-a' }, 's1') // the resumed engine: no stale entry blocks it
   done = finished(); readers.readers.get('s1') && await done
   assert.deepEqual(sent.map(e => e.lines), [['again']])
+})
+
+test('opt-in relay identifies only the exact bound launch and keeps legacy envelopes unchanged', async () => {
+  const old = 'a'.repeat(32), current = 'b'.repeat(32)
+  const previous = { ...read(['old'], `${old}:3`, idle, old), current_launch_id: current, at_end: true }
+  const newRead = read(['current'], `${current}:7`, idle, current)
+  const r = rig([previous, newRead], { harnessIdentity: true, identity: { harness: 'codex-machine', launchId: current } })
+  r.start()
+  await r.done
+  assert.deepEqual(r.sent.map(({ launch_id, harness }) => [launch_id, harness]), [[old, null], [current, 'codex-machine']])
+  const legacy = rig([newRead], { identity: { harness: 'claude-machine', launchId: current } })
+  legacy.start()
+  await legacy.done
+  assert.equal(Object.hasOwn(legacy.sent[0], 'harness'), false)
+})
+
+test('released stream identity identifies replay instead of the current launch', async () => {
+  const old = 'a'.repeat(32), current = 'b'.repeat(32)
+  const previous = { ...read(['old'], `${old}:3`, idle, old), current_launch_id: current, at_end: true,
+    vendor: 'claude', harness: 'claude-machine' }
+  const next = { ...read(['new'], `${current}:3`, idle, current), vendor: 'codex', harness: 'codex-machine' }
+  const r = rig([previous, next], { harnessIdentity: true, identity: { harness: 'codex-machine', launchId: current } })
+  r.start()
+  await r.done
+  assert.deepEqual(r.sent.map(({ launch_id, harness }) => [launch_id, harness]), [[old, 'claude-machine'], [current, 'codex-machine']])
 })
