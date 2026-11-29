@@ -12,7 +12,7 @@ namespace BellTeam.Android;
 // so the page is written here from the same SettingsUi parts, in the order of the Mac settings list; the other Mac items arrive as pages of their own.
 public sealed class PhoneSettingsPage : ScrollViewer
 {
-    public PhoneSettingsPage(LinuxWorkspace workspace, Action changeServer, Action signOut, Action openDetails, CancellationToken token)
+    public PhoneSettingsPage(LinuxWorkspace workspace, AccessSession access, ISessionTokenStore tokens, Action changeServer, Action signOut, Action openDetails, CancellationToken token)
     {
         var column = new StackPanel { Margin = new Thickness(16, 8, 16, 24), Spacing = 14 };
 
@@ -38,7 +38,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         column.Children.Add(Card(new StackPanel
         {
             Spacing = 12,
-            Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, token) },
+            Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, access, tokens, token) },
         }));
 
         var billing = new StackPanel();

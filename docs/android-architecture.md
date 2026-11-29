@@ -8,7 +8,7 @@
 
 ### BellTeam device roles
 
-Android links the [shared settings card and role flow](linux-architecture.md#bellteam-device-roles). Its adapter uses the current body's origin and the Android 0.29.3 `Keyholes` and `LocalForm` bindings. The Android Keystore holds the BellTeam role key under a separate storage name. The ordinary Play purchase form keeps its existing storage and lifecycle. Android 0.29.3 rejects regular LAN HTTP origins and does not expose the app's Cloudflare Access cookies to its role transport.
+Android links the [shared settings card and role flow](linux-architecture.md#bellteam-device-roles). Its adapter uses the selected body's HTTPS origin and the Android `Keyholes` and `LocalForm` bindings in the pinned package. The Android Keystore holds the BellTeam role key under a separate storage name. The ordinary Play purchase form keeps its existing storage and lifecycle. The role card requires HTTPS.
 
 ```mermaid
 flowchart LR
@@ -25,12 +25,14 @@ flowchart LR
   shell --> abx[決裁箱（Approval Boxのクライアント）<br/>ApprovalsHub・ApprovalsWindow・ClientApprovalSource（Kitepon.ApprovalBox.Client）<br/>linux/BellTeam.Linux の .cs をリンク]
   abx -->|IApprovalSource：ClientApprovalSource＝Kitepon.ApprovalBox.Client（部品がpeer_channelを読んで/v1か/pc/v1を選ぶ）| abxsrv[Approval Box<br/>/auth/v1・/v1・（/pc/v1）]
   abx -->|by-decision・by-task・connection（idと連携だけ）| core
-  account -->|サインイン・要求・返事の確認・Play購入| lib[login-billing 0.26.0 android部<br/>Kitepon.LoginBilling.Android LocalForm]
+  account -->|サインイン・要求・返事の確認・Play購入| lib[login-billing android部<br/>Kitepon.LoginBilling.Android LocalForm]
   approve -->|AnswerAsync・OwnPurchasesAsync| lib
   lib <-->|同じネットワーク（同じLAN）・直接・暗号化| peer[相手の端末<br/>QRを出す端末 / 購読しているスマホ]
   lib -->|Googleのサインインだけ| google[Google Credential Manager]
   shell --> access[Accessログイン<br/>WebView・CookieManager]
   access -->|CF_Authorization| core
+  shell --> roles[PhoneSettingsPage → AccountStore → Keyholes]
+  roles -->|Signed role requests over HTTPS| integration
   shell --> android[Android入口<br/>MainActivity・AvaloniaAndroidApplication<br/>戻る・安全領域・平文http許可]
   release[配布 apk/aab<br/>Google Play 内部テスト] --> device[Android端末]
   integration --> server[BellTeam本体の各機能]
@@ -56,6 +58,10 @@ flowchart TD
   settings[(settings.json<br/>アプリの私有領域 BellTeam/)] <--> local[SettingsStore]
   shell --> local
   local --> api
+  access[AccessSession CookieContainer] -->|CF_Authorization| keyholes[Android Keyholes HTTPS transport]
+  tokens[KeystoreSessionTokenStore] -->|Optional Bearer, read for the selected origin| keyholes
+  shell -->|Settings: selected body origin| keyholes
+  keyholes -->|Login-Billing-Key and existing session credentials| server
   back[戻るボタン] -->|会話 → 一覧| shell
 ```
 
