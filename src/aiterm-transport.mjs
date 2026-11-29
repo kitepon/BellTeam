@@ -33,7 +33,7 @@ import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE } from './retired-harness.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
-import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted } from './remote-seats.mjs'
+import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS } from './remote-seats.mjs'
 
 export { AitermClient } from './aiterm-client.mjs'
 export { runWaitProcess } from './aiterm-wait-process.mjs'
@@ -214,7 +214,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, refastRetry = 30_000, launchGate = null } = {}) {
+  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, refastRetry = 30_000, launchGate = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -258,6 +258,7 @@ export class AitermTransport {
     // Claude 1st/2nd accounts (harness-accounts.md). Null keeps every launch on the default root.
     this.accounts = accounts
     this.remoteSeats = remoteSeats
+    this.localSeatMcp = localSeatMcp
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
     this.harnessCli = harnessCli
     this.cliWaits = new Map()
@@ -553,6 +554,16 @@ export class AitermTransport {
       executionError: { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_BUSY', effect: 'not_started', follow_up: 'none' } })
   }
 
+  localSeatMcpArgs(bot, harness) {
+    if (harness !== 'antigravity-machine' || isRemoteBot(bot) || !this.localSeatMcp) return {}
+    const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
+    const entry = path => ({ type: 'http', url: origin + path, headers: SEAT_MCP_LAUNCH_HEADERS, replace: true })
+    return { mcp_config: { mcpServers: {
+      bellteam: entry('/mcp'),
+      ...(this.localSeatMcp.callBridgeEnabled() ? { 'call-bridge': entry('/mcp/call-bridge') } : {}),
+    } } }
+  }
+
   async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true } = {}) {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp }))
     this.membersAdmission.assertLease(membersLease)
@@ -592,7 +603,8 @@ export class AitermTransport {
     const cursorFixture = !setupTest && acp === 'cursor-machine' && bot.id === 'bot-641bbcc8'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
-    const observed = acp && allowFreshAcp && !activeRecord && !setupTest && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
+    const observed = (acp && !activeRecord && !setupTest || antigravity && firstWake)
+      && allowFreshAcp && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
       ? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)) : null
     const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
     const freshAcp = acp && firstWake && (cursorFixture || observed?.exists === false && observed.state === 'missing')
@@ -625,6 +637,8 @@ export class AitermTransport {
         ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
         ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
+        ...this.localSeatMcpArgs(bot, selectedAcp),
+        ...(antigravity && firstWake && observed?.exists === false && observed.state === 'missing' ? { auto_approve: true } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
@@ -847,7 +861,7 @@ export class AitermTransport {
       let result
       try {
         result = await this.changeSession(bot, 'agent_launch', { harness: launchHarness, cwd: bot.project,
-          session_name: reference.sessionId, require_existing_resume: true }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
+          session_name: reference.sessionId, require_existing_resume: true, ...this.localSeatMcpArgs(bot, launchHarness) }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
       } catch (error) {
         // An Aiterm without the machine harness cannot resume this seat: the same typed refusal as any resume it cannot do (the fresh continuation then falls back once).
         if (!acp && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()

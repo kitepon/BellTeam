@@ -32,6 +32,11 @@ const authNotReady = error => {
 // fixed plain action. Same exit as auth (common rule guards.give-up-is-a-guard): the member's next drain after the Owner's fix.
 const refused = error => { const value = launchRefusal(error?.launchRefusal); return value !== null && value.code === error.code ? value : null }
 // The Owner's plain next step for a terminal whose claude is not logged in (Trony's wording), named by terminals' target.os.
+export const SEAT_MCP_LAUNCH_HEADERS = Object.freeze({
+  'X-Bellteam-Seat': '${AITERM_SESSION_ID}',
+  'X-Bellteam-Launch-Id': '${AITERM_AGENT_LAUNCH_ID}',
+})
+
 const OS_NAMES = { macos: 'Mac', windows: 'Windows', linux: 'Linux' }
 export const loginAction = os => `${OS_NAMES[os] ?? 'Mac'}のclaudeにログインが必要`
 export const notStarted = error => {
@@ -118,7 +123,7 @@ export class RemoteSeats {
       // A relaunch of the same name on `terminal` (fallback, or the terminal is not switched) ends an older route of that name.
       if (route) this.routes.add(sessionName, bot.terminalId, route); else this.routes.remove(sessionName)
       const seatUrl = route?.url ?? url
-      const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', 'X-Bellteam-Seat': '${AITERM_SESSION_ID}', 'X-Bellteam-Launch-Id': '${AITERM_AGENT_LAUNCH_ID}' }
+      const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', ...SEAT_MCP_LAUNCH_HEADERS }
       // remote-user-tools.md U4: the Bot's user-global MCP servers of this harness, each through the same seat listener.
       // A list failure never stops the launch: the seat starts with bellteam and call-bridge only.
       // Only with the container Aiterm that keeps a terminal's own same-name server (a138, >= 0.70.62): there the managed

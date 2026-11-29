@@ -75,7 +75,9 @@ export function configurationReceipt(value, expected) {
     const harnesses = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', ...RETIRED_HARNESSES }
     if (!exact(result, 'schema,session_id,provider,harness,model,reasoning_effort,fast')
       || result.schema !== 'aiterm.agent-configure-result.v1' || result.session_id !== binding.session_id
-      || !Object.hasOwn(harnesses, result.provider) || harnesses[result.provider] !== baseHarness(result.harness)
+      || !Object.hasOwn(harnesses, result.provider)
+      || (harnesses[result.provider] !== baseHarness(result.harness)
+        && !(result.provider === 'antigravity' && result.harness === 'antigravity-machine'))
       || ![result.model, result.reasoning_effort].every(entry => entry === null || typeof entry === 'string')
       || !(result.fast === null || typeof result.fast === 'boolean') || value.outcome !== 'applied') invalid()
   } else if (value.outcome === 'applied') invalid()

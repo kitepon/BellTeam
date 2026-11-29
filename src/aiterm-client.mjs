@@ -240,7 +240,12 @@ export class AitermClient {
       let supported = false
       try {
         const tools = await listTools(callClient)
-        supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.harness?.enum?.includes(args.harness))
+        const schema = tools.tools.find(tool => tool.name === 'agent_launch')?.inputSchema
+        supported = schema?.properties?.harness?.enum?.includes(args.harness) === true
+        if (args.auto_approve === true && schema?.properties?.auto_approve?.type !== 'boolean') {
+          const { auto_approve: _autoApprove, ...compatible } = args
+          args = compatible
+        }
       } catch { /* No launch was issued by the capability read. */ }
       if (!supported) throw Object.assign(new Error(`AGENT_HARNESS_UNAVAILABLE: ${args.harness}`), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
     }
