@@ -36,7 +36,7 @@ flowchart LR
 - `BellTeam.Core`の所有者はアニス。Coreを変える時は小さなPRでアニスをレビューに入れ、Windowsの挙動を変えない（Linuxと同じ合意）。
 - アセンブリ名は `BellTeam`（WindowsとLinuxと同じ）。Coreの`InternalsVisibleTo("BellTeam")`と`avares://BellTeam/`の資源が同じ名前で届くため。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
-- On a compatible replacement, the existing account card reads Play purchases for the same account. The device then uses the local app authorization flow and connects to the same BellTeam body through the authentication that body advertises. A successful Play restore does not supply a BellTeam body session. The embedded Approval Box keeps its own published client contract.
+- On a compatible replacement, the existing account card reads Play purchases for the same account. The device then uses the local app authorization flow and connects to the same BellTeam body through the authentication that body advertises. The Play purchase and BellTeam body session are checked separately.
 
 ## データの流れ
 
