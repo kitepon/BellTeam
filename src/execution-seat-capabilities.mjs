@@ -160,18 +160,20 @@ function validateSeatEvidence(binding, observe) {
 
 function validateRuntimeEvidence(binding, runtime) {
   const route = runtime?.route === 'remote' || runtime?.routed === true ? 'remote' : 'local'
-  const expectedGeneration = isNonEmptyString(binding?.generation) ? binding.generation : null
-  const runtimeGeneration = isNonEmptyString(runtime?.generation) ? runtime.generation : null
+  // The native lease uses null for the initial built-in connection. An absent field is no binding.
+  const generation = value => value === null || isNonEmptyString(value) ? value : undefined
+  const expectedGeneration = generation(binding?.generation)
+  const runtimeGeneration = generation(runtime?.generation)
   const toolsList = runtime?.toolsList
-  const probeGeneration = isNonEmptyString(toolsList?.generation) ? toolsList.generation : null
+  const probeGeneration = generation(toolsList?.generation)
   const scope = isNonEmptyString(toolsList?.scope) ? toolsList.scope : null
 
-  if (!expectedGeneration) return runtimeFail('binding_generation_missing', route, probeGeneration ?? runtimeGeneration, scope)
+  if (expectedGeneration === undefined) return runtimeFail('binding_generation_missing', route, probeGeneration ?? runtimeGeneration ?? null, scope)
   if (!isRecord(toolsList) || toolsList.ok !== true || !Array.isArray(toolsList.tools)) {
-    return runtimeFail('runtime_tools_list_unavailable', route, probeGeneration ?? runtimeGeneration, scope)
+    return runtimeFail('runtime_tools_list_unavailable', route, probeGeneration ?? runtimeGeneration ?? null, scope)
   }
-  if (!probeGeneration) return runtimeFail('runtime_probe_generation_missing', route, null, scope)
-  if (probeGeneration !== expectedGeneration || (runtimeGeneration !== null && runtimeGeneration !== expectedGeneration)) {
+  if (probeGeneration === undefined) return runtimeFail('runtime_probe_generation_missing', route, null, scope)
+  if (probeGeneration !== expectedGeneration || (runtimeGeneration !== undefined && runtimeGeneration !== expectedGeneration)) {
     return runtimeFail('runtime_generation_mismatch', route, probeGeneration, scope)
   }
   if (scope === 'gateway') {
