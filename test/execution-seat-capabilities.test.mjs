@@ -185,6 +185,26 @@ test('stream_answer stays unavailable on released 0.70.124 and even when a synth
   })
 })
 
+test('released ACP machine seats support stream_read only with exact resident schema evidence', () => {
+  const binding = { session_id: SESSION_ID, launch_id: LAUNCH_ID, generation: GENERATION }
+  const runtime = makeRuntime()
+  for (const harness of ['antigravity-machine', 'grok-machine', 'cursor-machine']) {
+    const observe = makeObserve({ harness })
+    const result = normalizeSeatCapabilities({ binding, observe, runtime })
+    assert.deepEqual(result.capabilities.stream_read, {
+      status: 'supported', reason: null, proof: { tool: 'stream_read', harness },
+    })
+    assert.equal(result.capabilities.approval_inspect_respond.reason, 'harness_unsupported')
+    assert.equal(result.capabilities.stream_answer.reason, 'operation_unpublished')
+
+    const gateway = { ...runtime, route: 'remote', toolsList: { ...runtime.toolsList, scope: 'gateway' } }
+    const unproven = normalizeSeatCapabilities({ binding, observe, runtime: gateway })
+    assert.deepEqual(unproven.capabilities.stream_read, {
+      status: 'unavailable', reason: 'routed_seat_gateway_evidence_only', proof: { tool: null, harness: null },
+    })
+  }
+})
+
 test('seat liveness snapshot stays separate from contract capabilities and does not synthesize per-operation readiness', () => {
   const cases = [
     { overrides: { state: 'idle', pane_alive: null, harness_alive: true }, avail: 'available', reason: null },
@@ -407,7 +427,7 @@ test('failed probe, missing inputSchema, seat binding mismatches, and unreleased
     [{ session_id: 'other-seat' }, 'seat_observe_session_mismatch'],
     [{ launch_id: null }, 'seat_observe_launch_mismatch'],
     [{ launch_id: 'ffffffffffffffffffffffffffffffff' }, 'seat_observe_launch_mismatch'],
-    [{ harness: 'cursor-machine' }, 'harness_unreleased'],
+    [{ harness: 'unknown-machine' }, 'harness_unreleased'],
   ]) {
     const out = normalizeSeatCapabilities({
       binding: { session_id: SESSION_ID, launch_id: LAUNCH_ID, generation: GENERATION },
