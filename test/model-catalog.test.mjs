@@ -7,7 +7,7 @@ const response = (harness, id) => ({ structuredContent: {
   default_model: id, efforts: ['new-effort'], models: [{ id, efforts: ['new-effort'] }],
 } })
 
-test('4ハーネスを正規APIで取得し、次の取得では新モデルとエフォートが反映される', async () => {
+test('5ハーネスを正規APIで取得し、Antigravityの個別取得にも新しい候補が反映される', async () => {
   const calls = []
   let closed = 0
   let generation = 1
@@ -17,15 +17,19 @@ test('4ハーネスを正規APIで取得し、次の取得では新モデルと�
   }) })
   const first = await catalog.list()
   assert.equal(first.codex.models[0].id, 'model-1')
+  assert.deepEqual(first.antigravity.models, [{ id: 'model-1', efforts: ['new-effort'] }])
   assert.deepEqual(first.claude.efforts, ['new-effort'])
-  assert.deepEqual(calls.map(call => call.harness).sort(), ['claude-code', 'codex-cli', 'cursor-cli', 'grok-cli'])
+  assert.deepEqual(calls.map(call => call.harness).sort(), ['antigravity-cli', 'claude-code', 'codex-cli', 'cursor-cli', 'grok-cli'])
   assert.ok(calls.every(call => call.name === 'agent_models' && call.cwd === '/run/bellteam'))
   // a04: only the Claude list carries the slot name; other harnesses get no login option.
   assert.ok(calls.every(call => call.harness === 'claude-code' ? call.options.claudeLogin === '1st' : call.options.claudeLogin === undefined))
   generation = 2
-  assert.equal((await catalog.list('codex')).codex.models[0].id, 'model-2')
-  assert.equal(calls.length, 5)
-  assert.equal(closed, 5)
+  const selected = await catalog.list('antigravity')
+  assert.deepEqual(Object.keys(selected), ['antigravity'])
+  assert.deepEqual(selected.antigravity.models, [{ id: 'model-2', efforts: ['new-effort'] }])
+  assert.deepEqual(calls.at(-1), { name: 'agent_models', harness: 'antigravity-cli', cwd: '/run/bellteam', options: {} })
+  assert.equal(calls.length, 6)
+  assert.equal(closed, 6)
 })
 
 test('ファストモードの可否は、Aitermが返したモデルごとの項目とアカウントの理由をそのまま渡す', async () => {
@@ -68,10 +72,14 @@ test('不正なMCP応答と未知のハーネスを明示し、接続を閉じ�
   assert.equal(closed, 1)
 })
 
-test('選べなくなったAntigravityは一覧にも個別取得にも出ない（a353）', async () => {
-  const catalog = new LiveModelCatalog({ client: () => { throw new Error('Aitermへ問い合わせてはならない') } })
-  await assert.rejects(catalog.forHarness('antigravity'), { code: 'MODEL_HARNESS_INVALID' })
-  await assert.rejects(catalog.list('antigravity'), { code: 'MODEL_HARNESS_INVALID' })
+test('Antigravityが未導入のときは既存の一覧エラーで導入を案内する', async () => {
+  const catalog = new LiveModelCatalog({
+    harnessCli: { installed: () => ({ antigravity: { state: 'not_installed' } }) },
+    client: () => { throw new Error('Aitermへ問い合わせてはならない') },
+  })
+  assert.deepEqual((await catalog.list('antigravity')).antigravity, {
+    efforts: [], models: [], error: { code: 'HARNESS_NOT_INSTALLED', message: 'Antigravityがまだ入っていません。AIの認証から入れてください' },
+  })
 })
 
 // boundary-details.md (a04, 2026-11-12): the Claude list is read with the seat's slot login. Only the slot name crosses; an Aiterm

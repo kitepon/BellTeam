@@ -4,7 +4,7 @@ Owner: Kiro (execution). Requested by Trony 2026-11-19 (plan: bot-7b140b27 docs/
 
 ## Contact used (usage -> execution)
 
-`harnessCli.installed()` -> `{ claude, codex, grok, cursor }`, each `{ state, version, source }`; synchronous, answered from usage's cached probe. `harnessCli.watch(listener)` -> listener({ harness, state, version, source }) on every change, returns an unsubscribe. Keys are the Bot.harness ids. `state`: `installed` | `not_installed` | `installing` | `failed` | `checking` (before usage's first probe ends). Execution never probes the filesystem and never installs.
+`harnessCli.installed()` -> `{ claude, codex, grok, cursor, antigravity? }`, each `{ state, version, source }`; synchronous, answered from usage's cached probe. `harnessCli.watch(listener)` -> listener({ harness, state, version, source }) on every change, returns an unsubscribe. Keys are the Bot.harness ids. `state`: `installed` | `not_installed` | `installing` | `failed` | `checking` (before usage's first probe ends). Execution never probes the filesystem and never installs.
 
 How it reaches the code:
 - Engine: one more injected port key `harnessCli` ({ installed, watch }), passed only to engines that export `EXECUTION_HARNESS_CLI` (older engines reject unknown port keys), mounted by Molly's `application-services`. The seat gate lives in `AitermTransport`.
@@ -20,10 +20,10 @@ How it reaches the code:
 | N3 | Notice: `seatLaunch(botId)` returns `{ code: 'HARNESS_NOT_INSTALLED', action: notice, terminalId: null, at }` while a local Bot waits with a notice. Set by N2, cleared by a launch that passes N1 or by N4. Each set/clear emits `{topics:['bots'], botIds:[]}` like the remote notice. Bot DTO key stays `seatLaunch` | `AitermTransport.seatLaunch` |
 | N4 | `watch` change for a harness: a Bot waiting on that harness whose state is now ready (`installed`, or a value N1 does not know) -> notice cleared and `emitQueue({ bot: { id } })`, the existing queue edge that drains the saved IDs; a still-waiting change (`installing` -> `failed`) only rewrites the notice text | `AitermTransport.cliChanged` |
 | N5 | A local `agent_launch` that Aiterm answered with a failure while the window says `installed` (the user may have removed the CLI behind our back; Aiterm has no "CLI absent" token): `harnessCli.recheck(harness)` once; when it now says not installed, the same wait as N2; otherwise the failure is reported as today | `AitermTransport.wakeNow` catch |
-| N6 | Model catalog: `forHarness(harness)` waiting -> `ModelCatalogError('HARNESS_NOT_INSTALLED', harness, notice)`; `list()` returns that harness as `{ efforts: [], models: [], error: { code, message: notice } }` (the existing shape). Not a defect: no filing | `LiveModelCatalog` |
+| N6 | Parent model catalog: `GET /api/models` and `?harness=antigravity` use `list`, and Members `models.read {harness}` uses `forHarness`. Antigravity reads `agent_models` with `antigravity-cli` in the body's configured project root. The response preserves the supplier's model IDs and efforts. Waiting returns `HARNESS_NOT_INSTALLED`; `list` keeps the existing per-harness `{ efforts: [], models: [], error: { code, message } }` shape. | `src/model-catalog.mjs` |
 | N7 | Summary runner: waiting -> `BACKGROUND_SUMMARY_CLI_NOT_INSTALLED`, a summary failure is one stderr line and no summary yet (`team-background-summary.mjs` files nothing); a new input after the install enqueues it again (the owner never retries one attempt) | `createBackgroundSummaryRunner` |
 
-Notice sentences (Mika 2026-11-19; the AI name is Claude / Codex / Grok / Cursor):
+Notice sentences (Mika 2026-11-19; the AI name is Claude / Codex / Grok / Cursor / Antigravity):
 - `not_installed`: 「<AI名>がまだ入っていません。AIの認証から入れてください」
 - `installing`: 「<AI名>を入れています。終わるまでお待ちください」
 - `failed`: 「<AI名>を入れられませんでした。AIの認証からもう一度入れてください」
@@ -47,6 +47,9 @@ flowchart TD
   Launch -->|not_started, no cause code, state installed| Recheck[N5 recheck once]
   Recheck -->|not installed| Refuse
   Cache -->|installed()| Catalog[N6 model catalog]
+  Http[GET /api/models] --> Catalog
+  Members[Members models.read] --> Catalog
+  Catalog -->|ready, body cwd| Models[Aiterm agent_models]
   Cache -->|installed()| Summary[N7 summary runner]
 ```
 
@@ -61,3 +64,5 @@ A refused delivery is never a failure: it is queued (not_started), shown to the 
 ## Not covered
 
 Remote terminals (their CLI is on the user's machine; today's path and notice stay). Installing, version, login and the install button (usage, Mika; the place Molly). Aiterm has no "CLI absent" token; this design does not need one.
+
+The model request accepts a harness only and reads the body runtime. A remote-only catalog would need a registered terminal and its validated project folder on the public selection path, also used for Members validation. The member ID remains `antigravity`, the body catalog and legacy stored CLI values continue to use `antigravity-cli`, and member launch uses `antigravity-machine`. Execution owns the shared legacy classifier in `src/retired-harness.mjs`. Its consumers keep existing data readable. Usage owns which initial setup and background-agent choices are offered.
