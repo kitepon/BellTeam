@@ -579,6 +579,34 @@ final class TerminalsUITests: XCTestCase {
         shot(app, "update-waiting")
     }
 
+    func testAntigravityMemberUsesTheOrdinaryEditorAndSave() async throws {
+        let app = launch(["-bellbot-preview-terminals"])
+        defer { app.terminate() }
+        try openMemberEditor(app)
+
+        let cli = app.buttons["member-harness-picker"]
+        XCTAssertTrue(scrollTo(cli, in: app))
+        cli.tap()
+        for name in ["Codex", "Claude", "Grok", "Cursor", "Antigravity"] {
+            XCTAssertTrue(menuChoice(app, name).exists, name)
+        }
+        menuChoice(app, "Antigravity").tap()
+        app.buttons["save-member"].tap()
+        XCTAssertTrue(app.buttons["メンバーを編集"].waitForExistence(timeout: 10))
+
+        let proof = try await call("/test/proof")
+        let saves = try XCTUnwrap(proof["botSaves"] as? [[String: Any]])
+        XCTAssertEqual(saves.count, 1)
+        let body = try XCTUnwrap(saves.first?["body"] as? [String: Any])
+        XCTAssertEqual(body["harness"] as? String, "antigravity")
+        XCTAssertEqual(body["model"] as? String, "")
+
+        app.buttons["メンバーを編集"].tap()
+        XCTAssertTrue(scrollTo(cli, in: app))
+        XCTAssertTrue(waitLabel(app, "member-harness-picker", contains: "Antigravity"))
+        XCTAssertFalse(cli.label.contains("終了"))
+    }
+
     func testMemberEditorTerminalAndFolder() async throws {
         let app = launch(["-bellbot-preview-terminals"])
         defer { app.terminate() }
