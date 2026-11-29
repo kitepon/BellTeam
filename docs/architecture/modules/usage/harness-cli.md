@@ -56,6 +56,22 @@ Probe triggers (all inside a live usage operation, because effects only run ther
 
 ## Public contract: apps (HTTP, all additive)
 
+### Antigravity machine seats
+
+```mermaid
+flowchart LR
+  Owner[Owner AI authentication settings] --> API[Public harness-auth HTTP]
+  API -->|Ready parent offers antigravity| Probe[Existing harnessCli.recheck root]
+  Probe -->|cli.probe / agy --version| Runner[Runtime user-place runner]
+  Probe -->|Compatible Usage reports install state| Row[Antigravity auth and install row]
+  Row -->|Owner presses install| Runner
+  Row -->|Owner official auth operations| Native[Aiterm agent_auth: antigravity-cli]
+```
+
+Antigravity uses the existing Settings endpoints with harness ID `antigravity`. The auth request kind is the released `antigravity-cli`. Aiterm does not support forced relogin, so the row reports `reloginSupported: false` and starting auth leaves the relogin option absent. Execution owns the separate machine launch kind.
+
+The parent checks its existing CLI runner inventory before requesting the optional Antigravity probe on the first Owner settings read. A Usage generation that does not support that root refuses it before execution, and the four existing entries remain available. A newer Usage child still starts with the previous four probes, so it can be used by an older parent without emitting the new provider effect during initialization. No bootstrap, on-disk record or handoff format changes. The successful optional probe supplies the install row and enables later auth operations. For a direct call when support is absent, the body returns `CLI_INSTALL_UNSUPPORTED`. First-run setup and background agent keep their existing provider choices and stored legacy retirement notices.
+
 Released clients ignore unknown fields, so every change is a new field or a new route.
 
 `GET /api/harness-auth` (existing): each `harnesses[]` item gains

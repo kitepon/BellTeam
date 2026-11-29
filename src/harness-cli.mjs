@@ -47,13 +47,13 @@ export class HarnessCli {
     return { harness: id, state: this.state(id), version: fact?.version ?? null, source: fact?.source ?? null, busy: this.#busy.has(id) }
   }
 
-  list() { return Object.fromEntries(CLI_IDS.map(id => [id, this.get(id)])) }
+  list() { return Object.fromEntries(CLI_IDS.filter(id => id !== 'antigravity' || this.#facts.has(id)).map(id => [id, this.get(id)])) }
   notice(id) { return cliNotice(id, this.state(id)) }
   // Readiness for refusals: only a known absent CLI refuses; checking and a body that cannot tell let the old path run.
   absent(id) { return this.#supported && ['not_installed', 'installing', 'failed'].includes(this.state(id)) }
 
   // The `install` object of the app contract (every sentence is fixed here so the four apps say the same words).
-  view(id) { return !this.#supported && !this.#facts.has(id) ? null : this.#build(id) }
+  view(id) { return (!this.#supported || id === 'antigravity') && !this.#facts.has(id) ? null : this.#build(id) }
 
   #build(id) {
     const now = this.get(id), error = this.#errors.get(id) ?? null
@@ -94,7 +94,8 @@ export class HarnessCli {
     return this.get(id)
   }
 
-  probeAll() { return Promise.all(CLI_IDS.map(id => this.recheck(id))) }
+  // Older bodies cannot dispatch an Antigravity probe. The capable parent asks for it from Settings.
+  probeAll() { return Promise.all(CLI_IDS.filter(id => id !== 'antigravity').map(id => this.recheck(id))) }
 
   // The press: queued one at a time; the same press on the same AI while it runs returns the same work.
   install(id) {

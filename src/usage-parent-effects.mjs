@@ -77,7 +77,8 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       }
       case 'auth.call': {
         const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file']
-        const harness = Object.keys(HARNESS).find(key => HARNESS[key] === params.harness)
+        const harness = params.harness === 'antigravity-cli' && context.method.startsWith('auth.') ? 'antigravity'
+          : Object.keys(HARNESS).find(key => HARNESS[key] === params.harness)
         if (!harness && !retiredHarnessKind(params.harness) || Object.keys(params).some(key => !keys.includes(key))) throw usageError('USAGE_EFFECT_INVALID')
         if (!harness) {
           // a374: only an older usage child still asks for a retired harness (stored setup choice). Aiterm is not asked;
