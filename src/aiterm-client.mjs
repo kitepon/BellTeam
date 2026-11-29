@@ -12,7 +12,7 @@ import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from './runtime-home.mjs'
 import { returnedExecutionError, ERROR_META } from './execution-error.mjs'
-import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt } from './agent-launch-error.mjs'
+import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
 import { captureMcpRequest } from './mcp-request-context.mjs'
 import { captureMcpError } from './returned-mcp-error.mjs'
 import { configurationConnection, configurationError, markConfigurationNotIssued, CONFIGURATION_SCHEMA } from './configuration-request.mjs'
@@ -215,13 +215,13 @@ export class AitermClient {
       if (!supported) { const { include: _include, ...rest } = args; args = rest }
     }
     // a471-switch-harness: an Aiterm that does not list the machine harness fails the call with a plain validation error; read its schema instead.
-    if (name === 'agent_launch' && args.harness === 'claude-machine') {
+    if (name === 'agent_launch' && isMachineHarness(args.harness)) {
       let supported = false
       try {
         const tools = await listTools(callClient)
-        supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.harness?.enum?.includes('claude-machine'))
+        supported = tools.tools.some(tool => tool.name === 'agent_launch' && tool.inputSchema?.properties?.harness?.enum?.includes(args.harness))
       } catch { /* No launch was issued by the capability read. */ }
-      if (!supported) throw Object.assign(new Error('AGENT_HARNESS_UNAVAILABLE: claude-machine'), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
+      if (!supported) throw Object.assign(new Error(`AGENT_HARNESS_UNAVAILABLE: ${args.harness}`), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
     }
     if (name === 'agent_launch' && args.require_existing_resume === true) {
       let supported = false

@@ -11,6 +11,7 @@ test('the client asks the container Aiterm for the harness before it sends anyth
   let sent = 0
   client.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { harness: { enum: ['claude-code', 'codex-cli'] } } } }] }), callTool: async () => { sent++ } }
   await assert.rejects(client.call('agent_launch', { harness: 'claude-machine', session_name: 's' }), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
+  await assert.rejects(client.call('agent_launch', { harness: 'codex-machine', session_name: 's' }), { code: 'AGENT_HARNESS_UNAVAILABLE', effect: 'not_started' })
   assert.equal(sent, 0)
   client.client.request = async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { harness: { enum: ['claude-code', 'claude-machine'] } } } }] })
   client.client.callTool = async () => { sent++; return { content: [], structuredContent: { schema: 'aiterm.agent-launch-result.v1', harness: 'claude-machine' } } }
@@ -35,16 +36,16 @@ test('a model change of a machine seat: agent_configure answers harness claude-m
 })
 
 test('a restart resumes a machine seat with the machine harness and a TUI seat with its own', async () => {
-  for (const [machine, expected] of [[true, 'claude-machine'], [false, 'claude-code']]) {
+  for (const [provider, base, machine, expected] of [['claude', 'claude-code', true, 'claude-machine'], ['claude', 'claude-code', false, 'claude-code'], ['codex', 'codex-cli', true, 'codex-machine'], ['codex', 'codex-cli', false, 'codex-cli']]) {
     const launched = []
     const transport = new AitermTransport({ runtimeLaunchesPath: '/nowhere/runtime-launches.json', captureRuntime: async () => ({ generation: 'g' }),
       client: { launchOptions: async () => ({}), async call(name, args) {
         launched.push([name, args.harness])
         return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
       } } })
-    transport.runtimeLaunches = { 'bot-m': machine ? { machine: true, harness: 'claude-code' } : { harness: 'claude-code' } }
-    const bot = { id: 'bot-m', session: 'bot-m', harness: 'claude', project: '/tmp' }
-    await transport.resumePreviouslyActive(bot, { harness: 'claude-code', sessionId: 'bot-m', launchId: 'a'.repeat(32) })
+    transport.runtimeLaunches = { 'bot-m': { machine, harness: base } }
+    const bot = { id: 'bot-m', session: 'bot-m', harness: provider, project: '/tmp' }
+    await transport.resumePreviouslyActive(bot, { harness: base, sessionId: 'bot-m', launchId: 'a'.repeat(32) })
     assert.deepEqual(launched, [['agent_launch', expected]])
     await transport.close?.()
   }
@@ -54,4 +55,55 @@ test('a restart resumes a machine seat with the machine harness and a TUI seat w
   old.runtimeLaunches = { 'bot-m': { machine: true, harness: 'claude-code' } }
   await assert.rejects(old.resumePreviouslyActive({ id: 'bot-m', session: 'bot-m', harness: 'claude', project: '/tmp' }, { harness: 'claude-code', sessionId: 'bot-m', launchId: 'a'.repeat(32) }),
     { code: 'RESUME_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
+})
+
+test('recorded Codex machine wake falls back only on a no-seat refusal and preserves the session', async t => {
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const project = await mkdtemp(join(tmpdir(), 'machine-compat-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const bot = { id: 'bot-m', session: 'bot-m', harness: 'codex', project }
+  const proof = { schema: 'aiterm.agent-launch-error.v1', harness: 'codex-machine', code: 'REMOTE_AITERM_TOO_OLD',
+    phase: 'terminal', effect: 'not_started', session_created: false, action: 'Update Aiterm' }
+  for (const [error, fallback] of [
+    [Object.assign(Error('runtime'), { launchRefusal: proof }), true],
+    [Object.assign(Error('AGENT_RESUME_UNCONFIRMED: saved launch'), { aitermResponseReturned: true }), false],
+    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: effect unknown'), { code: proof.code, effect: 'possible', aitermResponseReturned: true }), false],
+    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: first input answered'), { code: proof.code, launch: { initial_prompt: { status: 'started' } }, aitermResponseReturned: true }), false],
+  ]) {
+    const calls = []
+    const transport = new AitermTransport({ runtimeLaunchesPath: join(project, 'launches.json'), handoffContext: async () => '',
+      captureRuntime: async () => ({ generation: 'g' }), client: { launchOptions: async () => ({}), async call(name, args) {
+        calls.push([name, args.harness, args.session_name])
+        if (args.harness === 'codex-machine') throw error
+        return { structuredContent: { session_id: args.session_name, harness: args.harness, startup: { status: 'ready' } } }
+      } } })
+    transport.runtimeLaunches = { [bot.session]: { machine: true, harness: 'codex-cli' } }
+    if (fallback) await transport.wake(bot); else await assert.rejects(transport.wake(bot), failure => failure === error)
+    assert.deepEqual(calls, [['agent_launch', 'codex-machine', bot.session], ...(fallback ? [['agent_launch', 'codex-cli', bot.session]] : [])])
+    await transport.close()
+  }
+})
+
+test('an unconfirmed old-runtime delivery never retries even if a subsequent pane read could be missing', async () => {
+  const error = Object.assign(Error('result unknown'), { effect: 'possible' })
+  const calls = []
+  const transport = new AitermTransport({ client: { async call(name) { calls.push(name); throw error } } })
+  await assert.rejects(transport.dispatch({ id: 'bot-m', harness: 'codex' }, 'once', []), failure => failure === error)
+  assert.deepEqual(calls, ['pty_send'])
+})
+
+test('Codex machine uses the native waiter and base identity even with a TUI wait label', async () => {
+  const launchId = 'a'.repeat(32)
+  const turn = { state: 'running', turn_id: 'vendor-turn', started_at: new Date().toISOString(),
+    event_cursor: 7, interim_from: null, wait_process: { executable: 'old-wait', args: [] } }
+  const transport = new AitermTransport({ client: { async call() {
+    return { structuredContent: { sessions: [{ session_id: 'bot-m', launch_id: launchId, harness: 'codex-machine', turn }] } }
+  } }, waitProcess: async () => ({ outcome: 'done', harness: 'codex-cli', vendor: 'codex', turn_id: 'vendor-turn' }) })
+  const view = await transport.seatTurns([{ id: 'bot-m', session: 'bot-m', harness: 'codex' }])
+  assert.equal(view.get('bot-m').wait_process.executable, 'old-wait')
+  assert.equal((await transport.waitUntilDone(view.get('bot-m'), null, 'bot-m')).outcome, 'done')
+  assert.equal(baseHarness('codex-machine'), 'codex-cli')
+  await transport.close()
 })
