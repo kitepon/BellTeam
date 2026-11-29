@@ -19,6 +19,7 @@ enum ChildJoinState: Equatable {
 protocol ChildJoinSource: ObservableObject {
     var joinState: ChildJoinState { get }
     func requestJoin(provider: String) async
+    func boundCode() async throws -> String
     func cancelJoin() async
     func leave() async
     /// The parent's return link (lbr1), opened in this app or pasted: the open request takes it. Throws when it is not this request's.
@@ -104,6 +105,53 @@ struct JoinCodeBlock: View {
     }
 }
 
+/// Code generation can stop while the component continues waiting for the parent's reply.
+private struct ChildBoundCodeView: View {
+    let initialCode: String?
+    let boundCode: () async throws -> String
+    @State private var generatedCode: String?
+    @State private var generating = false
+    @State private var errorText: String?
+
+    var body: some View {
+        let code = generatedCode ?? initialCode
+        if code == nil || !JoinCodeWords.onPhone {
+            Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("child-join-qr-guidance")
+        }
+        if let code {
+            JoinCodeBlock(code: code, hint: JoinCodeWords.onPhone ? JoinCodeWords.childHintPhone : JoinCodeWords.childHint,
+                          openLabel: JoinCodeWords.onPhone ? JoinCodeWords.open : nil)
+        }
+        if code == nil {
+            Button(generating ? String(localized: "コード作成を取り消す") : String(localized: "参加コードを作る")) {
+                errorText = nil
+                generating.toggle()
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("child-join-generate-code")
+            .task(id: generating) {
+                guard generating else { return }
+                do {
+                    let code = try await boundCode()
+                    try Task.checkCancellation()
+                    generatedCode = code
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    let code = (error as? LoginBillingError)?.code
+                    if code != "signin_cancelled" {
+                        errorText = ChildJoinWords.failure(code: code ?? "", words: code.flatMap(LocalWords.ja))
+                    }
+                }
+                generating = false
+            }
+            .onDisappear { generating = false }
+        }
+        if let errorText {
+            Text(errorText).foregroundStyle(.red)
+        }
+    }
+}
+
 /// The one screen: shown first by the window while this client is not joined. The same title, QR, validity, guidance and 「やめる」 as the first-screen approval view.
 struct ChildJoinView<Source: ChildJoinSource>: View {
     @ObservedObject var source: Source
@@ -161,14 +209,8 @@ struct ChildJoinView<Source: ChildJoinSource>: View {
                 .padding(10).background(.white, in: RoundedRectangle(cornerRadius: 8)).accessibilityLabel(ChildJoinWords.qrLabel)
         }
         HStack(spacing: 8) { ProgressView().controlSize(.small); Text(ChildJoinWords.until(until)).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted) }
-        if code == nil || !JoinCodeWords.onPhone {
-            Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("child-join-qr-guidance")
-        }
-        if let code {
-            JoinCodeBlock(code: code, hint: JoinCodeWords.onPhone ? JoinCodeWords.childHintPhone : JoinCodeWords.childHint,
-                          openLabel: JoinCodeWords.onPhone ? JoinCodeWords.open : nil)
-            if JoinCodeWords.onPhone { returnPaste }
-        }
+        ChildBoundCodeView(initialCode: code, boundCode: source.boundCode).id(qr)
+        if JoinCodeWords.onPhone { returnPaste }
         Button(ChildJoinWords.cancel) { Task { await source.cancelJoin() } }.buttonStyle(.bordered).accessibilityIdentifier("child-join-cancel")
     }
 
@@ -228,6 +270,7 @@ final class PreviewChildJoin: ChildJoinSource {
     @Published var joinState: ChildJoinState
     init(_ state: ChildJoinState) { joinState = state }
     func requestJoin(provider: String) async { joinState = .signingIn(provider: provider) }
+    func boundCode() async throws -> String { throw LoginBillingError(code: "request_gone") }
     func cancelJoin() async { joinState = .notJoined(reason: nil) }
     func leave() async { joinState = .notJoined(reason: nil) }
     func take(_ link: String) async throws { throw LoginBillingError(code: "qr_invalid") }

@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/kitepon/approval-box-apps.git",
       "state" : {
-        "revision" : "696c4607ff2da9d5cbe6dd806bb837b3c31256ac"
+        "revision" : "77604fa82626b4194fca0efb33edc962ea9f3739"
       }
     },
     {
@@ -30,8 +30,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/kitepon/login-billing.git",
       "state" : {
-        "revision" : "ebb5947aafa67c209ed80cd69942a5607716f21b",
-        "version" : "0.26.0"
+        "revision" : "3ec708a2f265223aaddc6ad3aaa88362dcb68734",
+        "version" : "0.29.3"
       }
     },
     {
