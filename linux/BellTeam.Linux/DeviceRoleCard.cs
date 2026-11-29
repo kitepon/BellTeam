@@ -10,7 +10,7 @@ namespace BellTeam.Linux;
 
 internal sealed record DeviceRoleOperations(
     Func<Task<string>> Read,
-    Func<Task<string>> Recover,
+    Func<string, Task<string>> Recover,
     Func<string, Func<string?, Task<bool>>, Task<string?>> Approve);
 
 internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exception, string> describe, CancellationToken token) : StackPanel
@@ -33,6 +33,12 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         operations = open();
         role = operations is null ? null : await operations.Read();
     });
+
+    private Task RecoverAsync(string provider)
+    {
+        confirmRecovery = false;
+        return RunAsync(async () => role = await operations!.Recover(provider));
+    }
 
     private async Task RunAsync(Func<Task> action)
     {
@@ -76,11 +82,8 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         else if (confirmRecovery)
         {
             Children.Add(Text("これまでの親端末の登録が外れます。この端末が親になり、ほかの子端末は残ります。", 14, Ink));
-            Children.Add(ActionButton("引き継ぐ", () =>
-            {
-                confirmRecovery = false;
-                return RunAsync(async () => role = await operations!.Recover());
-            }));
+            Children.Add(ActionButton("Appleで引き継ぐ", () => RecoverAsync("apple")));
+            Children.Add(ActionButton("Googleで引き継ぐ", () => RecoverAsync("google")));
             Children.Add(ActionButton("やめる", () => { confirmRecovery = false; Render(); return Task.CompletedTask; }));
         }
         else if (returnLink is { } link)

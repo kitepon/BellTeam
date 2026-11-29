@@ -15,21 +15,21 @@ internal static class LinuxAccountStore
             GoogleClientSecret: DesktopSecret, Apple: new AppleRules([LocalFormIds.AppleBundleId], [LocalFormIds.ProductId], Sandbox: LocalFormIds.AppleAcceptsSandbox), Play: new PlayRules(LocalFormIds.PlayPackage, [LocalFormIds.ProductId], LocalFormIds.PlayPublicKey),
             AppleServicesId: LocalFormIds.AppleServicesId, AppleReturnUrl: LocalFormIds.AppleReturnUrl, AppId: LocalFormIds.AppleBundleId);
 
-    internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token) => new(() =>
+    internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
+        string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>
     {
-        if (!LocalFormIds.DesktopReady) return null;
-        const string storage = "BellTeam.DeviceRoles";
+        if (origin.Scheme != Uri.UriSchemeHttps) return null;
         var keys = DeviceKeys.ForApp(storage);
+        if (keys.Pub is null) return null;
         var form = new DesktopLocal(Config(), LocalStore.ForApp(storage))
         {
             KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, keys),
             Log = AppleReturnLine,
         };
-        if (keys.Pub is null || form.KeptSignIn() is null) return null;
-        var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys);
+        var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);
         return new DeviceRoleOperations(
             async () => (await client.MeAsync(token)).Role,
-            async () => (await form.RecoverParentAsync(form.SignedInProvider ?? throw new LoginBillingException("signin_required"), client, ct: token)).Role,
+            async provider => (await form.RecoverParentAsync(provider, client, ct: token)).Role,
             (code, confirm) => form.AnswerReplacementCodeAsync(code, confirm, ct: token));
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)

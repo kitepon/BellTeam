@@ -29,15 +29,15 @@ public static class AccountStore
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token) => new(() =>
     {
-        if (!LocalFormIds.AndroidReady) return null;
+        if (origin.Scheme != Uri.UriSchemeHttps) return null;
         const string storage = "bellteam_device_roles";
         var activity = MainActivity.Current;
-        var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
-        if (form.KeptSignIn() is null) return null;
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage);
+        if (keys.PublicKey() is null) return null;
+        var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes("child"));
         return new DeviceRoleOperations(
             async () => (await keys.MeAsync().WaitAsync(token)).Role,
-            async () => (await form.RecoverParentAsync(activity, form.KeptSignIn()?.Provider ?? throw new LoginBillingException("signin_required", 0), keys).WaitAsync(token)).Role,
+            async provider => (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role,
             (code, confirm) => form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token));
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
