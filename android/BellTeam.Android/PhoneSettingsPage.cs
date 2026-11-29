@@ -35,7 +35,11 @@ public sealed class PhoneSettingsPage : ScrollViewer
         }
         column.Children.Add(Card(connection));
 
-        column.Children.Add(Card(new AccountCard(token)));
+        column.Children.Add(Card(new StackPanel
+        {
+            Spacing = 12,
+            Children = { new AccountCard(token), AccountStore.CreateRoleCard(workspace.Management.Api.Origin, token) },
+        }));
 
         var billing = new StackPanel();
         billing.Children.Add(CardTitle(SettingsIcons.Card, AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_6, 17));

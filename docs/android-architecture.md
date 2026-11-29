@@ -6,6 +6,10 @@
 
 ## 機能図
 
+### BellTeam device roles
+
+Android links the [shared settings card and role flow](linux-architecture.md#bellteam-device-roles). Its adapter uses the current body's origin and the Android 0.29.3 `Keyholes` and `LocalForm` bindings. The Android Keystore holds the BellTeam role key under a separate storage name. The ordinary Play purchase form keeps its existing storage and lifecycle. Android 0.29.3 rejects regular LAN HTTP origins and does not expose the app's Cloudflare Access cookies to its role transport.
+
 ```mermaid
 flowchart LR
   user[利用者] --> shell[PhoneShell<br/>1画面ずつ：会話一覧 → 会話<br/>android/BellTeam.Android]
