@@ -56,7 +56,30 @@ enum ApproveCodeWords {
 
 struct StoreAccountCard: View {
     @EnvironmentObject private var appStore: AppStore
-    var body: some View { Content(account: appStore.localAccount) }
+    @State private var recovery: RegisteredDeviceRecovery?
+    @State private var recoverySetupError: String?
+
+    var body: some View {
+        Group {
+            Content(account: appStore.localAccount)
+            if let recovery {
+                RegisteredDeviceRecoveryCard(recovery: recovery).id(recovery.base)
+            }
+            if let recoverySetupError {
+                Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(.red)
+            }
+        }
+        .task(id: appStore.serverURL) {
+            recovery = nil
+            recoverySetupError = nil
+            guard let body = appStore.serverURL else { return }
+            do {
+                recovery = try appStore.localAccount.makeRegisteredDeviceRecovery(for: body, cookieStorage: appStore.api.cookieStorage)
+            } catch {
+                recoverySetupError = LocalAccount.words(error)
+            }
+        }
+    }
 
     private struct Content: View {
         @ObservedObject var account: LocalAccount
@@ -174,6 +197,134 @@ struct StoreAccountCard: View {
         }
     }
 
+}
+
+private struct RegisteredDeviceRecoveryCard: View {
+    let recovery: RegisteredDeviceRecovery
+    @State private var entry: KeyholeEntry?
+    @State private var confirmingRecovery = false
+    @State private var code = ""
+    @State private var busy = false
+    @State private var errorText: String?
+    @State private var returnLink: LocalAccount.Return?
+    @State private var addition: CheckedContinuation<Bool, Never>?
+    @State private var submittedCode: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let entry {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("この端末の役割").font(.headline)
+                    if entry.role == .child {
+                        Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(busy)
+                    } else {
+                        Text("この端末は親端末です。")
+                        TextField("別の端末の参加コード", text: $code)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .textFieldStyle(.roundedBorder)
+                        Button("別の端末を承認する") {
+                            submittedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(busy || code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    if busy { ProgressView() }
+                }
+                .padding(20)
+                .bellCard()
+            }
+            if let errorText {
+                Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(.red)
+            }
+        }
+        .task { await readRole() }
+        .task(id: submittedCode) {
+            guard let submittedCode else { return }
+            await approve(submittedCode)
+            self.submittedCode = nil
+        }
+        .confirmationDialog("親端末の役割を引き継ぎますか？", isPresented: $confirmingRecovery, titleVisibility: .visible) {
+            Button("引き継ぐ") { Task { await recover() } }
+            Button("やめる", role: .cancel) {}
+        } message: {
+            Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
+        }
+        .sheet(isPresented: Binding(get: { addition != nil }, set: { if !$0 { answer(false) } })) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("別の端末を承認しますか").font(.title2.bold())
+                Text("参加コードを出した端末を子として登録します。")
+                HStack {
+                    Button("承認") { answer(true) }.buttonStyle(.bellPrimary)
+                    Button("やめる", role: .cancel) { answer(false) }.buttonStyle(.bordered)
+                }
+            }
+            .padding(24)
+            .presentationDetents([.medium])
+        }
+        .sheet(item: $returnLink) { back in LocalReturnSheet(back: back) { returnLink = nil } }
+        .onDisappear {
+            submittedCode = nil
+            answer(false)
+        }
+    }
+
+    private func readRole() async {
+        do {
+            entry = try await recovery.client.me()
+        } catch let error as LoginBillingError where error.code == "no_key" || error.code == "not_signed_in" {
+            entry = nil
+        } catch {
+            errorText = LocalAccount.words(error)
+        }
+    }
+
+    private func recover() async {
+        await perform {
+            guard let provider = await recovery.form.keptSignIn()?.provider else {
+                throw LoginBillingError(code: "signin_required")
+            }
+            entry = try await recovery.form.recoverParent(provider, using: recovery.client)
+        }
+    }
+
+    private func approve(_ text: String) async {
+        await perform {
+            if let link = try await recovery.form.answerReplacementCode(text, confirm: { role in
+                await confirmAddition(role)
+            }) {
+                returnLink = LocalAccount.Return(link: link, words: nil)
+                code = ""
+            }
+        }
+    }
+
+    @MainActor private func confirmAddition(_ role: KeyholeRole) async -> Bool {
+        guard !Task.isCancelled else { return false }
+        guard role == .child else {
+            errorText = String(localized: "子として登録する端末の参加コードを入力してください。")
+            return false
+        }
+        return await withCheckedContinuation { addition = $0 }
+    }
+
+    private func answer(_ accepted: Bool) {
+        let decision = addition
+        addition = nil
+        decision?.resume(returning: accepted)
+    }
+
+    private func perform(_ work: () async throws -> Void) async {
+        guard !busy else { return }
+        busy = true
+        errorText = nil
+        defer { busy = false }
+        do { try await work() }
+        catch let error as LoginBillingError where error.code == "signin_cancelled" {}
+        catch { errorText = LocalAccount.words(error) }
+    }
 }
 
 /// 1.60: the LAN did not take this phone's answer: the link goes back to the wanting device, opened (same phone) or copied (another). The camera's link can start an answer on any screen, so the root holds this too.

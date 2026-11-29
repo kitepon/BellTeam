@@ -16,6 +16,22 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "zzz")), "処理できませんでした（zzz）。")
     }
 
+    func testDeviceRoleBaseFollowsTheConfiguredBody() throws {
+        let account = LocalAccount(productId: "p")
+        let paid = LocalAccount.Paid(productId: "p", until: nil, store: "apple")
+        account.setPaid(paid)
+
+        let lan = try account.makeRegisteredDeviceRecovery(
+            for: XCTUnwrap(URL(string: "http://192.168.0.23:18891/")), cookieStorage: .shared
+        )
+        let remote = try account.makeRegisteredDeviceRecovery(
+            for: XCTUnwrap(URL(string: "https://bell.example:8443/")), cookieStorage: .shared
+        )
+        XCTAssertEqual(lan.base.absoluteString, "http://192.168.0.23:18891/api/device-roles")
+        XCTAssertEqual(remote.base.absoluteString, "https://bell.example:8443/api/device-roles")
+        XCTAssertEqual(account.paid, paid)
+    }
+
     func testAPaidDeviceChecksItsOwnStoreAndTheQRIsOnlyForAnUnpaidOne() {
         let account = LocalAccount(productId: "p")
         XCTAssertFalse(account.checked)

@@ -95,3 +95,22 @@ flowchart TD
 ## まだ実機で確かめていないこと（ライブラリの未実証と同じ）
 
 実際のSandbox取引を別の種類の端末が受け入れること、Googleのサインイン（iOSクライアントの設定の反映待ち）、ローカルネットワークの許可の初回の挙動、Macのサンドボックスでの待ち受け。カメラが無いシミュレーターではQRの読み取りは動かさない。
+
+## BellTeam device roles on Apple
+
+The account screen receives a role-enabled Swift `LocalForm` and `KeyholeClient` from the BellTeam device-role integration. Both use the same registered device key on the original BellTeam body. The keyhole base is that body’s origin plus `/api/device-roles`. Its protected session reuses the existing Access cookie store without forwarding redirects or attaching a BellTeam sign-in token. The account card checks `keys/me` before offering recovery. Ordinary BellTeam purchase checks and body sign-in stay in their existing paths.
+
+```mermaid
+flowchart TD
+  Screen["Account card with registered BellTeam role context"] --> Role["KeyholeClient.me"]
+  Role -->|Registered child| Confirm["Confirm that the previous parent devices will be signed out"]
+  Confirm -->|Confirm| Recover["LocalForm.recoverParent with kept provider"]
+  Recover -->|Same entry becomes parent| Parent["Approve another device by pasting its bound code"]
+  Role -->|Registered parent| Parent
+  Parent --> Check["LocalForm.answerReplacementCode verifies the same account and asks for approval"]
+  Check -->|Approved| Return["Show the sealed return link to the requesting device"]
+  Role -->|No registered key or entry| NoRole["No promotion action"]
+  Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
+```
+
+Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. A keyless BellTeam device has no registered entry to recover.
