@@ -80,6 +80,7 @@ import { Onboarding } from './onboarding.mjs'
 import { HarnessAuth } from './harness-auth.mjs'
 import { attachOlrwOwnerQuestion } from './olrw-management-caller.mjs'
 import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs'
+import { createCursorLabExecution } from './cursor-lab-execution.mjs'
 import { prepareOlrwManagement } from './olrw-management-loader.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
 import { createHomeFront } from './home-login-front.mjs'
@@ -216,7 +217,7 @@ export function bindLabAuthAdmin({ botId, bind }, { bots, facade }) {
   return bind(({ verb, args }, program) => facade.admin({ botId, verb, args, program }))
 }
 
-export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, privateAuthRelay = null, authMediationLabAdmin = null, seatRuntime = null, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
+export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, privateAuthRelay = null, authMediationLabAdmin = null, cursorLabExecution = null, seatRuntime = null, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, closeLabAuthAdmin = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null
   // a164: the members assembly reads the scheduler lazily; it is built after the members child starts.
@@ -287,16 +288,21 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     conversation: () => conversationAssembly, enabled: () => !aiControl.paused,
     notify: () => notify?.({ type: 'bots' }) })
   // Stable native port: one generation until the updater publishes an activated candidate.
-  const initialClient = client ?? new AitermClient({ ...aiterm, ...(seatRuntime ? { seatProject: root } : {}), environmentReady: botEnvironments?.ready })
+  if (cursorLabExecution && client) throw Object.assign(new Error('CURSOR_LAB_EXECUTION_UNAVAILABLE'), { code: 'CURSOR_LAB_EXECUTION_UNAVAILABLE' })
+  const cursorFixture = cursorLabExecution && await createCursorLabExecution({ privateDirectory: privateAuthRelay,
+    selection: cursorLabExecution, bots, keyReader: terminalKeyReader, environment })
+  const initialClient = client ?? cursorFixture?.createNative(aiterm, botEnvironments?.ready)
+    ?? new AitermClient({ ...aiterm, ...(seatRuntime ? { seatProject: root } : {}), environmentReady: botEnvironments?.ready })
   executionClient = new AitermGenerationClient({ client: initialClient, runtimeCapture: null })
   const seatPorts = seatRuntime ? {
     writeTemporaryImage: (path, bytes) => seatRuntime.writeTemporaryImage(path, bytes),
     removeTemporaryImage: path => seatRuntime.removeTemporaryImage(path),
     handoffContext: project => latestThroughlineHandoffContext(project, { seatCommands: true }),
     seatActivity: project => throughlineActivity(project, { seatCommands: true }),
-    waitProcess: (process, signal) => runWaitProcess(process, signal, { seatProject: root }),
+    waitProcess: (process, signal) => runWaitProcess(process, signal, { seatProject: cursorFixture ? null : root }),
   } : {}
   const requireMember = async (bot, context) => {
+    cursorFixture?.requireMember(bot.id)
     if (typeof bots.readMember === 'function') { await readMemberSummary(bots, bot.id, context); return }
     await bots.refresh(context)
     if (!bots.get(bot.id)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404, effect: 'not_started' })
@@ -331,7 +337,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // authMediation is built later in this function, so the loader reads it lazily.
   // The module's ssh agent holds the three terminal keys (terminal-keys-module-agent): started once, it needs the operator Bot's folder as its caller identity.
   const operatorProject = bots.get(TERMINAL_KEY_OPERATOR)?.project ?? null
-  terminalKeyLoader = operatorProject ? createTerminalKeyHolder({ run: createSeatProcessRunner(operatorProject, { environment: 'base' }),
+  terminalKeyLoader = !cursorFixture && operatorProject ? createTerminalKeyHolder({ run: createSeatProcessRunner(operatorProject, { environment: 'base' }),
     report: ({ code, reason }) => void Promise.resolve(diagnostics.record({ code, module: 'terminals', diagnostic_log: JSON.stringify({ reason }) })).catch(() => process.stderr.write(`BellTeam terminal key holder: ${code}: ${reason}\n`)) }) : null
   const seatCredentials = createSeatCredentials({ path: join(root, 'state/seat-credentials.json') })
   // remote-user-tools.md U1: names/kinds of the user-global MCP servers for a Bot's harness, read as the seat user.
@@ -351,7 +357,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     return spawn(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
   } })
   terminals = createTerminalsCore ? createTerminalsCore({ stateRoot: join(root, 'state'), credentials: usageAssembly?.credentials ?? null,
-    keyReader: terminalKeyReader ?? terminalKeyLoader ?? null, report: report => diagnostics.record(report) }) : null
+    keyReader: cursorFixture?.keyReader ?? terminalKeyReader ?? terminalKeyLoader ?? null, report: report => diagnostics.record(report) }) : null
   // RS11: native SSH credential status comes from Elegg's one-shot UID 1000 bin; usage validates the DTO.
   if (terminals && usageAssembly?.credentials?.setNativeProvider) usageAssembly.credentials.setNativeProvider({ status: ref => remoteTerminalStatus(root, ref) })
   // RS12: bind an Aiterm-held key ref to a registered terminal; the target comes from the record, never the caller.
@@ -373,6 +379,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const bindSeatMcpSeen = read => { seatMcpSeen = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
+      cursorFixture?.requireRoute(botId, terminalId, sessionName)
       // SK03: a fork's name is <mainSession>-fork-<12hex>; its main part must speak for botId.
       const named = kind === 'fork' ? /^(.+)-fork-[0-9a-f]{12}$/u.exec(sessionName)?.[1] : sessionName
       if (!seatCandidates(named).includes(botId)) throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
@@ -391,8 +398,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // RS03: only execution's seat launch call uses this, to put the value into the launcher's stdin privateEnv.
     reveal: credentialRef => seatCredentials.reveal(credentialRef),
     // RS13: execution calls this before launching on a secret-backed terminal (target.credential {handle, revision}).
-    loadTerminalKey: ({ terminalId, memberId = null, ref, handle, revision }) => loadTerminalKey({ credentials: usageAssembly?.credentials ?? null,
-      terminalId, memberId, ref, handle, revision, run: createSeatProcessRunner(root), reader: terminalKeyReader ?? terminalKeyLoader ?? null }),
+    loadTerminalKey: ({ terminalId, memberId = null, ref, handle, revision }) => {
+      cursorFixture?.requireRoute(memberId, terminalId)
+      return loadTerminalKey({ credentials: usageAssembly?.credentials ?? null, terminalId, memberId, ref, handle, revision,
+        run: createSeatProcessRunner(root), reader: cursorFixture?.keyReader ?? terminalKeyReader ?? terminalKeyLoader ?? null })
+    },
   })
   if (executionFactory) {
     const selection = adoptionFactory({ root }), selected = await selection.read()

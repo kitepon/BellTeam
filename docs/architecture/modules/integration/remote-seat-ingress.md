@@ -186,3 +186,20 @@ flowchart TD
 - Seat MCP traffic and its bearer travel only inside the SSH connection Aiterm already holds; nothing listens on the LAN for remote seats (the former P1 plain-HTTP-on-LAN limit is gone). Anyone on the terminal who can reach its loopback port P still needs a valid per-launch bearer.
 - The P1 Owner Mac key (`bot-c2adbe04/integrations/ssh/id_ed25519_macbook`) is a UID 1000 0600 file; the body and usage child run as UID 1001 and cannot read it. The parent does not copy or re-permission it. It stays with Aiterm (UID 1000, Elegg), which already uses it with its ssh config; the parent only asks its status (RS11) and never holds the key.
 - Claude Code's `${VAR}` expansion inside `--mcp-config` headers is the same mechanism local seats use in their config file; the first remote launch on the Mac confirms it.
+
+
+## Isolated Cursor execution principal
+
+```mermaid
+flowchart LR
+  Enrollment[Trusted lab startup, one registered member and folder] --> Reader[Runtime terminalKeyReader]
+  Reader --> Agent[Private signer agent socket, body UID]
+  Enrollment --> Process[Private native Aiterm process, body UID]
+  Process --> Agent
+  Seat[Ordinary seat UID] -->|Denied by private body directory| Agent
+  Process -->|Pinned private SSH transport| Remote[Restricted Mac fixture receiver]
+```
+
+The private Cursor lab launcher may supply `cursorLabExecution: { memberId, terminalId, projectRoot }` with a signer `terminalKeyReader`. The parent accepts this only on the private lab build, checks the member's current Cursor, terminal and project binding, and uses the existing native and waiter entry points under the body UID for this dedicated execution consumer. The native process uses its own private home and state root. The normal dispatch waits on the existing seat-UID setup gate and selects the same trusted environment for the short-lived remote launcher. Member-owned environment files never run in the body process. The launcher accepts only a pinned Cursor machine fixture and the dedicated agent. The standard seat process stays on the existing path on standard images.
+
+The dedicated reader owns only that terminal and returns a stable `signer.sock` under the body-owned mode-0700 runtime directory. It considers a signer available only after the supplied reader confirms availability and the installed agent socket matches the fixed private path and the body principal. The parent checks the exact member and main session before issuing the seat credentials or loading the key. A binding change makes the reader unavailable and stops subsequent use. The real restricted signer and pinned Mac receiver depend on separately authorized enrollment.
