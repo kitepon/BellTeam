@@ -3,7 +3,6 @@ import { readSeatAccount, readSeatLaunch } from '../http-accounts-api.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
 import { avatarVersion, sendAvatar } from '../http-assets.mjs'
-import { harnessNoticeFor } from '../retired-harness.mjs'
 
 // A machine seat's latest shown stream row is a message of the Bot for the list preview (apps read kind/direction/message/at; a471-preview-from-stream).
 export const listRecent = last => last.kind === 'machine_event'
@@ -37,7 +36,6 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           name: bot.name ?? bot.displayName ?? bot.id,
           displayName: bot.displayName ?? bot.id,
           harness: bot.harness,
-          ...harnessNoticeFor(bot),
           model: bot.model ?? '',
           reasoningEffort: bot.reasoningEffort ?? '',
           fastMode: bot.fastMode === true,
@@ -136,11 +134,11 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId)
-        return json(response, 200, { bot: { ...view, ...harnessNoticeFor(bot), ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }) } })
+        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }) } })
       }
       if (request.method === 'PATCH') {
         const updated = await administration.update(botId, await readJson(request))
-        return json(response, 200, updated?.bot ? { ...updated, bot: { ...updated.bot, ...harnessNoticeFor(updated.bot) } } : updated)
+        return json(response, 200, updated)
       }
     }
 

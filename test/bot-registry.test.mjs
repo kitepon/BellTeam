@@ -265,7 +265,7 @@ test('Bot作成後に共通設定を同期する', async () => {
   assert.deepEqual(changes, [['bot-new']])
 })
 
-test('ClaudeとCursorをBotのハーネスに選べる。Antigravityは選べない（a353）', async () => {
+test('Claude, Cursor and Antigravity can be selected as member harnesses', async function supportsMemberHarnesses() {
   const { registry } = await fixture()
   await registry.create({ name: 'Claude Bot', harness: 'claude' })
   assert.equal(registry.get('bot-b').harness, 'claude')
@@ -275,8 +275,10 @@ test('ClaudeとCursorをBotのハーネスに選べる。Antigravityは選べな
   assert.equal(registry.get('bot-b').harness, 'cursor')
   await registry.refresh()
   assert.equal(registry.get('bot-b').harness, 'cursor')
-  await assert.rejects(registry.update('bot-b', { harness: 'antigravity' }))
-  assert.equal(registry.get('bot-b').harness, 'cursor')
+  const switched = await registry.update('bot-b', { harness: 'antigravity' })
+  assert.equal(switched.harness, 'antigravity')
+  await assert.rejects(registry.update('bot-b', { harness: 'antigravity-cli' }), /BOT_HARNESS_INVALID/u)
+  assert.equal(registry.get('bot-b').harness, 'antigravity')
 })
 
 test('エフォートはCLIごとの候補で検証する', async () => {

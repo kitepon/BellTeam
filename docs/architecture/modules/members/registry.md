@@ -9,6 +9,7 @@ flowchart TB
   Owner["Owner HTTP PATCH<br/>configurationLocked"] --> Admin
   Edit["プロフィール・実行設定の変更"] --> Admin["稼働変更の判断<br/>BotAdministration"]
   Edit -->|"MCPのプロフィールだけ"| Registry["台帳の検証・保存<br/>BotRegistry"]
+  Create["HTTP POST / MCP create_bot"] -->|"harness: antigravity is a member value"| Registry
   Admin --> Registry
   Registry --> State["state/bots/id<br/>bot.json・schedule.json"]
   Registry --> Files["ProjectFiles / 席proxy<br/>AGENTS・短期記憶"]
@@ -28,6 +29,7 @@ flowchart TB
 | 台帳読取 | HTTP/MCP/実行前 → `refresh/#readProfiles/readProfile` | stateRootのmetadataでcacheを検証。Mapは投影、削除予定は実行用Mapへ戻さない |
 | 作成 | HTTP POST / MCP create_bot → `create` → memory.ensureScope | 入力/effort/fast検証→project新規取得→profile/空予定/指示生成→refresh→onChange。後段失敗でも前段保存は存在し得る |
 | プロフィール更新 | `update/previewUpdate/#mutateProfile` | Bot別に直列化。許可field、画像とcrop、model/effort/fastの契約を確認→profile保存→指示生成→通知 |
+| Antigravity member | Owner HTTP POST/PATCH and MCP create/update → existing `profile.create/preview/update` → registry and projection | The saved harness remains `antigravity`. Existing records, sessions and projects are read in their current format. Create saves the member without launching it. A switch on a running member can request the existing execution reconfiguration. Execution owns `antigravity-machine` selection, its runtime requirements and the absence of an Antigravity TUI fallback. Adopt the execution support before exposing these writes in production. |
 | 実行設定 | HTTP PATCH / MCP configure → `BotAdministration.update/apply` | preview、変更/再適用要否、wasRunningを確認して保存。稼働中は背景reconfigure、返却はpendingになり得る |
 | session対応 | transport callback → `updateSession` | profileのsessionだけ更新。通常編集fieldとして外部から受けない |
 | 起動指示 | `prepareStartupContext` → `ProjectFiles.prepareStartupContext/writeInstructions` | 引継ぎ文をprevious-sessionへ保存し、本人編集のAGENTS.local.mdを席writerで合成して指示を再生成。個別正本は上書きしない。[個別指示の契約](instructions.md#本人編集の個別指示と生成agents)を参照 |

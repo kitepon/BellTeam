@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -10,7 +11,7 @@ import { loadBots } from '../src/bots.mjs'
 import { Onboarding } from '../src/onboarding.mjs'
 import { BackgroundAgentSettings, backgroundRecordValid, backgroundInputValid } from '../src/usage/background-agent-settings.mjs'
 import { readRunningExclusions } from '../src/running-exclusions.mjs'
-import { validateMembersProjection } from '../src/members/protocol.mjs'
+import { validateMembersProjection, validateMembersRequest } from '../src/members/protocol.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { RETIRED_HARNESS_NOTICE } from '../src/retired-harness.mjs'
 import { usageEffectResultValid } from '../src/usage/channel-protocol.mjs'
@@ -23,7 +24,7 @@ import { createUsageAssembly } from '../src/usage-assembly.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
 import { authReceipt, authUi } from '../src/auth-ui.mjs'
 
-// a365: a data dir written while Antigravity was a harness still starts, shows and can be switched; nothing is deleted.
+// A data dir written before machine-only member admission still loads without changing its records.
 const models = { forHarness: async () => ({ efforts: ['low', 'high'], models: [] }) }
 async function dataDir(t) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-retired-'))
@@ -33,26 +34,32 @@ async function dataDir(t) {
   return { root, seedPath }
 }
 
-test('Antigravityのメンバーが残る保存領域でBot名簿が起動し、案内文が付き、他のAIへ切り替えられる', async t => {
+test('Antigravity member records survive reopening, profile edits and switching harnesses', async function preservesMemberData(t) {
   const { root, seedPath } = await dataDir(t)
   assert.equal((await loadBots(seedPath)).get('bot-old').harness, 'antigravity')
   const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models, botId: () => 'bot-new' })
   await registry.initialize()
   assert.equal(registry.get('bot-old').harness, 'antigravity')
-  // a368: the notice never rides inside module IPC records (an older body rejects unknown bot fields); HTTP adds it.
+  // Older bodies accept the same stored and projected member fields.
   assert.equal(Object.hasOwn(registry.get('bot-old'), 'harnessNotice'), false)
   assert.equal(Object.hasOwn((await registry.listForClient()).find(bot => bot.id === 'bot-old'), 'harnessNotice'), false)
   // Other fields can still be edited; the stored harness is kept (nothing is deleted).
   assert.equal((await registry.update('bot-old', { name: '改名', harness: 'antigravity' })).name, '改名')
   assert.equal(JSON.parse(await readFile(join(root, 'bots/bot-old/bot.json'), 'utf8')).harness, 'antigravity')
-  // Nothing new may choose it.
-  await assert.rejects(registry.create({ name: '新規', harness: 'antigravity' }), /BOT_HARNESS_INVALID/u)
+  const created = await registry.create({ name: '新規', harness: 'antigravity' })
+  assert.equal(created.harness, 'antigravity')
   await registry.refresh()
   const switched = await registry.update('bot-old', { harness: 'claude' })
   assert.equal(switched.harness, 'claude')
-  await assert.rejects(registry.update('bot-old', { harness: 'antigravity' }), /BOT_HARNESS_INVALID/u)
-  // The members worker projection accepts the stored value.
+  const switchedBack = await registry.update('bot-old', { harness: 'antigravity' })
+  assert.equal(switchedBack.harness, 'antigravity')
+  assert.equal(switchedBack.session, 'bot-old')
+  assert.equal(switchedBack.name, '改名')
   const context = { generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false }
+  validateMembersRequest('profile.create', { input: { name: 'Machine member', harness: 'antigravity' } }, context)
+  for (const method of ['profile.preview', 'profile.update']) {
+    validateMembersRequest(method, { botId: 'bot-old', changes: { harness: 'antigravity' } }, context)
+  }
   validateMembersProjection({ type: 'profile', revision: 1, bot: { id: 'bot-old', name: '旧', harness: 'antigravity', session: 'bot-old' } }, context)
 })
 
@@ -115,17 +122,34 @@ test('Antigravityのメンバーを含む一覧を、本体の結果検査とusa
   assert.throws(() => createUsageRegistryPorts({ effect: async () => [], initialMembers: [{ id: 'x', name: 'x', harness: 'gemini' }] }), { code: 'USAGE_MEMBERS_INVALID' })
 })
 
-test('案内文はHTTPで付き、モジュールの記録には載らない', async t => {
+test('public member HTTP creates, edits and lists Antigravity without a retirement notice', async function projectsMemberWithoutRetirementNotice(t) {
   const { root, seedPath } = await dataDir(t)
   const registry = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), models })
   await registry.initialize()
-  // An older body validates module records with exact bot fields; harnessNotice is not one of them.
-  const old = new Set(['id', 'name', 'harness', 'session', 'project', 'displayName', 'model', 'reasoningEffort', 'fastMode', 'configurationLocked', 'color', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'terminalId', 'projectRoot'])
-  for (const key of Object.keys(registry.get('bot-old'))) assert.equal(old.has(key), true, key)
-  const api = createMemberProfileApi({ bots: registry, administration: {}, sources: async () => [], transport: { runningBots: async () => new Set() }, store: { recentViews: async () => new Map() } })
-  const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-  await api({ method: 'GET' }, response, new URL('http://fixture/api/bots'))
-  assert.equal(response.body.bots.find(bot => bot.id === 'bot-old').harnessNotice, RETIRED_HARNESS_NOTICE)
+  const administration = { update: async (id, changes) => ({ bot: await registry.update(id, changes) }) }
+  const api = createMemberProfileApi({ bots: registry, administration, sources: async () => [], transport: { runningBots: async () => new Set() }, store: { recentViews: async () => new Map() } })
+  const request = async (method, path, input) => {
+    const body = Readable.from(input === undefined ? [] : [Buffer.from(JSON.stringify(input))])
+    body.method = method
+    const response = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
+    await api(body, response, new URL(path, 'http://fixture'))
+    return response
+  }
+  const created = await request('POST', '/api/bots', { name: 'Machine member', harness: 'antigravity' })
+  assert.equal(created.status, 201)
+  assert.equal(created.body.bot.harness, 'antigravity')
+  const path = `/api/bots/${created.body.bot.id}`
+  const edited = await request('PATCH', path, { name: 'Renamed machine member', harness: 'antigravity' })
+  assert.equal(edited.status, 200)
+  assert.equal(edited.body.bot.name, 'Renamed machine member')
+  const detail = await request('GET', path)
+  const list = await request('GET', '/api/bots')
+  assert.equal(detail.status, 200)
+  assert.equal(list.status, 200)
+  for (const bot of [edited.body.bot, detail.body.bot, ...list.body.bots]) {
+    assert.equal(bot.harness, 'antigravity')
+    assert.equal(Object.hasOwn(bot, 'harnessNotice'), false)
+  }
 })
 
 // a374: body and usage ship separately and each checks the other's records exactly, so these run the real pair.

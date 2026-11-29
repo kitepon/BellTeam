@@ -15,8 +15,8 @@ flowchart TD
   Admin -->|"botView: 同じoptional欄を保持"| Tools
   Tools -->|"画像path"| Image["conversation公開path解決"]
   Image -->|"MIME/data URL"| Registry
-  Tools -->|"作成"| Create["profile/project保存"]
-  Profile -->|"作成"| Create
+  Tools -->|"作成 (including antigravity)"| Create["profile/project保存"]
+  Profile -->|"作成 (including antigravity)"| Create
   Create --> Memory["memory.ensureScope<br/>保存後の部分失敗を保持"]
   Profile --> Sheet["CharacterSheets<br/>runtimeの画像stream"]
   Listing -->|"a480: pinned/pinnedAt、ピン済みを先頭へ並べ替え"| Wire
@@ -34,6 +34,7 @@ flowchart TD
 | --- | --- |
 | `profiles-mcp.mjs` | memberReadTools/memberWriteToolsとcallMemberTool。list_bots/get_bot/get_self/get_owner_profile/get_user_rules/update_user_rules/update_self/update_bot/set_avatar/create_botの説明/schema/handlerを所有。入力は`{name,args,from,registry,botView?,configure,memory,ownerProfile,userRules,store?,deliverMessage?}`（store/deliverMessageはupdate_user_rulesの直前Owner発言の引用と自動記録だけに使う） |
 | MCP通常更新 | プロフィールだけならregistry.update。model/harness/reasoningEffortのいずれかを指定したら、他の同時変更も含め既configureへ渡す。返ったpending/failed/unknownを変換せず、現在値だけで適用成功にしない。update_selfの対象はfrom |
+| Antigravity members | `create_bot`, `update_bot`, `update_self` and Owner HTTP accept `harness: antigravity`. Member list, profile and edit results use the ordinary member DTO. The existing execution boundary selects machine mode. |
 | AI設定の固定印 | `configurationLocked`（boolean）はOwnerの認証済みHTTP PATCH/GETと一覧項目で読み書きする。update_self/update_botの入力schemaに無く、含めた呼出しは共通のschema検査が`TOOL_ARGUMENT_INVALID`で断り、registryにもconfigureにも届かない（profiles-mcp.mjsは変えない）。get_self/get_botは台帳をそのまま返し、表示の契約は持たない（list_botsには出さない）。保存形式と既定falseは[registry](registry.md)。固定中のAI変更の拒否はexecution（a312）で、このfieldを読むだけ |
 | ピン留め（a480） | Ownerが「ピン留めしたBotをメンバー一覧の上に出す」ための状態。**書込**：認証済みHTTP `PATCH /api/bots/:id` の `{"pinned": true}`（ピン）/ `{"pinned": false}`（解除）。boolean以外は断る。既ピンへの `true` は何も動かさない（位置を保つ）。返却は既PATCHどおり `{bot,…}` で、`bot.pinnedAt` を含む。**読取**：`GET /api/bots` の各項目は `pinned`（boolean）と `pinnedAt`（ピンした時刻のISO文字列、未ピンは `null`）を常に持つ。`GET /api/bots/:id` と PATCH の `bot` は `pinnedAt` だけ（`!= null` がピン済み）。**順序**：一覧は本体が並べて返す。ピン済みが先頭で、`pinnedAt` の古い順（ピンした順、同時刻は `id` 順）。残りは従来の並びのまま。クライアントが自分で並べ替える場合も同じ規則（ピン済み先頭→`pinnedAt`昇順→従来の順）にする。`pinned` を送らない古い本体は未ピン扱い。**保存**：サーバー側のBot別 `pinnedAt`（[registry](registry.md)）だけなので、全端末で同じ。Botを削除すれば一緒に消える。update_self/update_botの入力schemaには無く、MCPからは変えられない（固定印と同じ）。ピンはAIの実行・設定へ何も届かない |
 | MCP読取 | get_bot/get_selfは既botViewを使い適用観測を保持。list_botsは従来どおりactive台帳のみ。avatar本文を外しURLへする共通整形と認証/引数keyの検証はintegrationが維持 |
