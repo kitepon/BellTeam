@@ -28,6 +28,10 @@
       "port": "settings"
     },
     {
+      "module": "usage",
+      "port": "deviceRoles"
+    },
+    {
       "module": "memory",
       "port": "memory"
     },

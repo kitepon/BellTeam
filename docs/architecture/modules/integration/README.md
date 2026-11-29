@@ -365,6 +365,18 @@ SSEは業務側からstreamで中継。受付停止時はSSE接続を切断し�
 
 影響範囲：application-runtimeと新HTTP gateway/entry/process、application-runtime直接試験とgateway process直接試験。HTTP handler、MCP schema、service、writer、各担当内部と保存形式は変更しない。packagerはsrc/web全体を収録するため新fileの個別追加不要。app factoryの既server戻り値は非公開listenerとなり、公開addressはgatewayが返すため、その唯一の直接callerである試験を合わせる。現行公開HTTP/MCPの利用者にはaddress形式を露出しない。
 
+## Public device-role port
+
+The [Usage device-role port](../usage/device-roles.md) runs in the body. The public gateway forwards its existing `/api/` traffic to the parent HTTP listener. `createApplicationRuntime` supplies the handler to the public listener only. `createBellTeamServer` dispatches the `/api/device-roles` namespace before ordinary body authorization. The Usage handler passes the original signed request to the library. The internal listener and adjacent public namespaces use their normal authentication and dispatch.
+
+```mermaid
+flowchart LR
+  GW[Existing public gateway] --> Public[Public body HTTP]
+  Public -->|Device-role namespace| Roles[Usage device-role port]
+  Public -->|Other requests| Auth[Existing body authorization]
+  Seat[Internal seat HTTP] --> Internal[Existing seat dispatch]
+```
+
 ## Web受付の固定版切替（親接続）
 
 Owner向け既認証のGET/POST `/api/web-gateway-release`はversionIdのSHA64又は固定literal `builtin`を受ける。内部HTTP/MCPは403、同時要求は409、応答finish後だけ同gateway.replaceを開始し、finish前断線はnot_started。受付202を交換成功へ置き換えず、GETの実結果を使う。この既個別入口のメモリ受付と、共通Updateの耐久plan/start/get/UUIDは別に保持する。

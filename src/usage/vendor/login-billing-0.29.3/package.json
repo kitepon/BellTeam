@@ -1,0 +1,46 @@
+{
+  "name": "@kitepon/login-billing",
+  "version": "0.29.3",
+  "private": true,
+  "type": "module",
+  "description": "Shared login and billing library: the server part of the keyholes (WebCrypto only) and the browser part.",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./web": {
+      "types": "./dist/web/index.d.ts",
+      "default": "./dist/web/index.js"
+    },
+    "./window-broker": {
+      "types": "./dist/window-broker/index.d.ts",
+      "default": "./dist/window-broker/index.js"
+    }
+  },
+  "files": [
+    "dist/crypto.*",
+    "dist/identity.*",
+    "dist/server",
+    "dist/web",
+    "dist/window-broker",
+    "!dist/**/*.test.*"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
+    "test": "npm run build && node --test 'dist/**/*.test.js'",
+    "test:workerd": "npm run build && node workerd/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260730.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  }
+}
