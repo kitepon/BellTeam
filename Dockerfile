@@ -23,7 +23,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 # npm itself too (t20 CVEs): the npm bundled with the Node image carries older undici / brace-expansion / glob / minimatch.
-RUN npm install --global npm@latest corepack@latest throughline@latest aiterm-mcp@latest \
+RUN npm install --global npm@latest corepack@latest throughline@latest aiterm-mcp@0.70.126 \
   && npm --version && corepack --version && throughline --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)'
