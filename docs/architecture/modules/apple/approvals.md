@@ -44,7 +44,7 @@ flowchart LR
 
 **状態**（child-join.md）：`join`＝つなぎ前（`joinState` が notJoined〔reason removed を含む〕・signingIn・waitingForParent〔QR・期限・参加コード〕・failed〔コードと、ある時は部品の文〕のどれかで、`ChildJoinView` が描く）。つないだ後は `joining`（まだ決裁を受け取っていない。部品は retryNow・引っ張る更新・待ち行列の再開のたびに `joining` へ戻るが、手元に決裁があるあいだ gate は `reconnecting` として最後の一覧を薄く出し続け、スピナーだけにはしない。カードが無い時だけ `loading`＝スピナー）・`live`・`reconnecting`（部品の再接続。待ち間隔は部品が持ち（1秒から2倍で60秒まで、ゆらぎ20%）、回数の上限は無い。「今すぐ試す」は `retryNow` で待っている次の1回を直ちに実行する）・`notEntitled`（「Approval Boxの契約が必要です。契約はApproval Boxのアプリで行います。」価格もボタンも無し、「確かめ直す」）・`updateRequired`（「この版では、決裁箱をまだ使えません。アプリを更新してください。」）。つなぎを外す（`leave`）と `join` に戻り、部品は stop する。BellTeam の host は子としてだけつながる：親の承認は決裁箱の親の端末が行い、この窓には承認の画面が無い（`ChildJoinView` の QR を親が読むか、参加コードを親へ貼る）。Approval Box が完成したとナユタが言うまで公開しない。
 
-**参加コード（login-billing 1.60、同じ電話が親の時）**：`waitingForParent` の QR の下に、ラベル「参加コード」・コードの文字（3行で省略）・「コードをコピー」（コピーは10分で消える）を出す。コードはサインインの証を含むので、打たせず、画面とクリップボードだけに置く。iPhone・iPad は先頭に「決裁箱で開く」（コードのリンクを開く）と電話向けの文、貼り付け欄「決裁箱でコピーしたリンクを、ここに貼り付けてください」＋「このリンクでつなぐ」を出し、QR の案内文は出さない（Android #2714 と同じ文）。Mac は QR の案内文を残し、開くボタンも貼り付け欄も無い。部品がコードを返さない時は、今まで通り QR の案内文だけ。戻りのリンク（lbr1）は、貼り付けたものも、このアプリで開いたものも `take` へ渡す（[login-billing.md](login-billing.md)「開いたリンク」）。貼ったリンクを受けない時は「このリンクではつなげませんでした。決裁箱でリンクをコピーし直して、貼り付けてください。」を出し、待ちは続く。`failed` は `other_account` が自分の文、部品の文（`local_network_denied`・`not_answering`・`unreachable_same_wifi`）があればそのまま、ほかは「つなげませんでした。もう一度つないでください。」。決裁箱の「開く」ボタンは戻りのリンクで BellTeam を開く（部品へ `hostAppId` を渡し、参加コードの戻り先をこのアプリにする。QR とコードの宛先は決裁箱のまま）。コピーと貼り付けでも戻せる。つながったかどうかは部品が返事の結果（login-billing 1.63 の `joined`＝親がこの端末を足したか）だけで決める。アプリはエラーコードから読み替えない（親の購入の証明が断られても、足されていればつながる）。
+**参加コード（同じ電話が親の時）**：`waitingForParent` の QR の下に、ラベル「参加コード」・コードの文字（3行で省略）・「コードをコピー」（コピーは10分で消える）を出す。コードはサインインの証を含むので、打たせず、画面とクリップボードだけに置く。iPhone・iPad は先頭に「決裁箱で開く」（コードのリンクを開く）と電話向けの文、貼り付け欄「決裁箱でコピーしたリンクを、ここに貼り付けてください」＋「このリンクでつなぐ」を出し、QR の案内文は出さない（Android #2714 と同じ文）。Mac は QR の案内文を残し、開くボタンも貼り付け欄も無い。部品がコードを先に返さない時は、QR の案内と「参加コードを作る」を表示する。押すと子クライアントの `boundCode()` が待機中の要求のコードを作る。生成待ちの取消や画面を離れる操作では、コードの待機だけを取り消す。元の QR と親からの返事待ちは部品が保持し、「やめる」で参加を取り消す。戻りのリンク（lbr1）は、貼り付けたものも、このアプリで開いたものも `take` へ渡す（[login-billing.md](login-billing.md)「開いたリンク」）。貼ったリンクを受けない時は「このリンクではつなげませんでした。決裁箱でリンクをコピーし直して、貼り付けてください。」を出し、待ちは続く。`failed` は `other_account` が自分の文、部品の文（`local_network_denied`・`not_answering`・`unreachable_same_wifi`）があればそのまま、ほかは「つなげませんでした。もう一度つないでください。」。決裁箱の「開く」ボタンは戻りのリンクで BellTeam を開く（部品へ `hostAppId` を渡し、参加コードの戻り先をこのアプリにする。QR とコードの宛先は決裁箱のまま）。コピーと貼り付けでも戻せる。つながったかどうかは部品が返事の結果（login-billing 1.63 の `joined`＝親がこの端末を足したか）だけで決める。アプリはエラーコードから読み替えない（親の購入の証明が断られても、足されていればつながる）。
 
 **区画「決裁箱につなぐ」（`SeatLinkSection`）は廃止する（Owner 2026-11-27、Delta の図の改め）**：つながった後の画面に、同じ名前の2つ目の欄を置かない。本体は席の接続も QR も持たない（Owner 2026-11-28、Tronie 経由：決裁箱は単体のまま、各ホストの決裁箱が自分でつながる。approval-box-extension/decision-port.md）。本体の `/api/approvals/seat-link` 系は外した。アプリは呼ばない。アプリのコード（`SeatLinkSection.swift`・`SeatLink.swift`・その試験・配線）は削除済み（Rapi、次の版から出る）。版 204 までは残るが、その区画は出ない。
 
@@ -57,3 +57,14 @@ flowchart LR
 プッシュ通知は無い（Nayuta 2026-11-23）：決裁箱の画面は、開いている間に部品が受ける決裁を描く。Approval Box のサーバーは BellTeam アプリの通知トークンを登録も起こしもしない（送り先の topic が Approval Box のアプリ1つに固定のため）ので、通知拡張（NSE）も共有 Keychain グループも作らない。通知は Approval Box 自身のアプリが出す。
 
 この版に入れていないもの：実機 iPhone での確認（TestFlight のビルドと Owner の Apple ID が要る）。
+
+```mermaid
+flowchart LR
+  Waiting["Waiting for parent: component retains request, QR and reply wait"] -->|Generate code| Bound["ApprovalBoxClient.boundCode()"]
+  Bound -->|Cancel code wait| Waiting
+  Bound -->|Code| Parent["Approval Box opens the code and answers"]
+  Parent -->|Normal return link| Host["BellBotApp → LocalAccount.open → ApprovalBoxLink.take"]
+  Host -->|Reply to the original request| Waiting
+  Waiting -->|Parent admits this device| Joined["Child joined"]
+  Waiting -->|Cancel join| Closed["ApprovalBoxClient.cancelJoin() closes the request"]
+```
