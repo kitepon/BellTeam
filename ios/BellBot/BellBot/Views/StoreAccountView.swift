@@ -63,7 +63,8 @@ struct StoreAccountCard: View {
         Group {
             Content(account: appStore.localAccount)
             if let recovery {
-                RegisteredDeviceRecoveryCard(recovery: recovery).id(recovery.base)
+                RegisteredDeviceRecoveryCard(recovery: recovery, offersGoogle: appStore.localAccount.offersGoogle)
+                    .id(recovery.base)
             }
             if let recoverySetupError {
                 Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(.red)
@@ -199,8 +200,9 @@ struct StoreAccountCard: View {
 
 }
 
-private struct RegisteredDeviceRecoveryCard: View {
+struct RegisteredDeviceRecoveryCard: View {
     let recovery: RegisteredDeviceRecovery
+    let offersGoogle: Bool
     @State private var entry: KeyholeEntry?
     @State private var confirmingRecovery = false
     @State private var code = ""
@@ -247,7 +249,10 @@ private struct RegisteredDeviceRecoveryCard: View {
             self.submittedCode = nil
         }
         .confirmationDialog("親端末の役割を引き継ぎますか？", isPresented: $confirmingRecovery, titleVisibility: .visible) {
-            Button("引き継ぐ") { Task { await recover() } }
+            Button("Appleで引き継ぐ") { Task { await recover(provider: "apple") } }
+            if offersGoogle {
+                Button("Googleで引き継ぐ") { Task { await recover(provider: "google") } }
+            }
             Button("やめる", role: .cancel) {}
         } message: {
             Text("これまでの親端末はサインアウトされます。この端末が親になり、登録済みの子端末は残ります。")
@@ -281,12 +286,13 @@ private struct RegisteredDeviceRecoveryCard: View {
         }
     }
 
-    private func recover() async {
+    static func recoverRegisteredChild(_ recovery: RegisteredDeviceRecovery, provider: String) async throws -> KeyholeEntry {
+        try await recovery.form.recoverParent(provider, using: recovery.client)
+    }
+
+    private func recover(provider: String) async {
         await perform {
-            guard let provider = await recovery.form.keptSignIn()?.provider else {
-                throw LoginBillingError(code: "signin_required")
-            }
-            entry = try await recovery.form.recoverParent(provider, using: recovery.client)
+            entry = try await Self.recoverRegisteredChild(recovery, provider: provider)
         }
     }
 

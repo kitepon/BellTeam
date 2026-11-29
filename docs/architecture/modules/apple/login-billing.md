@@ -104,7 +104,7 @@ The account screen receives a role-enabled Swift `LocalForm` and `KeyholeClient`
 flowchart TD
   Screen["Account card with registered BellTeam role context"] --> Role["KeyholeClient.me"]
   Role -->|Registered child| Confirm["Confirm that the previous parent devices will be signed out"]
-  Confirm -->|Confirm| Recover["LocalForm.recoverParent with kept provider"]
+  Confirm -->|Confirm| Recover["LocalForm.recoverParent with the selected provider"]
   Recover -->|Same entry becomes parent| Parent["Approve another device by pasting its bound code"]
   Role -->|Registered parent| Parent
   Parent --> Check["LocalForm.answerReplacementCode verifies the same account and asks for approval"]
@@ -113,4 +113,4 @@ flowchart TD
   Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
 ```
 
-Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. A keyless BellTeam device has no registered entry to recover.
+The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. A keyless BellTeam device has no registered entry to recover.
