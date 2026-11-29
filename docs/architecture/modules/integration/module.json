@@ -108,7 +108,6 @@
     "src/application-services.mjs",
     "src/home-login-front.mjs",
     "src/terminal-key-holder.mjs",
-    "src/cursor-lab-execution.mjs",
     "src/application-runtime.mjs",
     "src/http-request-log.mjs",
     "src/http-response.mjs",

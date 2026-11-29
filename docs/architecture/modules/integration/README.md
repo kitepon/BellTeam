@@ -1039,21 +1039,3 @@ Application services reuse `directMessages.receipts.store` for direct timeline/t
 ## Durable updater jobs and restart-limit visibility
 
 Canonical common function/data-flow and API contract: [update-jobs.md](update-jobs.md). Runtime owns disk jobs/client/probe/detector; Signal owns the closed problem projection and existing diagnostics writer; common assembly forwards their stored values.
-
-### Private lab auth operator
-
-```mermaid
-flowchart LR
-  Launcher[Trusted lab launcher] -->|Immutable lab marker and read-only enrollment| Runtime[Application runtime]
-  Runtime -->|Enrollment reader| Auth[Auth-mediation public ports]
-  Runtime -->|Explicit binding or enrolled operator binder| Services[Application services]
-  Services -->|Member registry check| Members[Lab members]
-  Services -->|Approved operator to existing admin facade| Child[Matching auth-mediation child]
-```
-
-When the private lab marker is present, application runtime joins the auth-mediation
-[lab enrollment and operator ports](../auth-mediation/README.md#isolated-lab-first-admin)
-to application services. An explicit bootstrap binding takes precedence. With no
-binding or enrollment, the operator socket stays closed. A populated enrollment
-requires the corresponding auth-mediation child. The private operator channel,
-body HTTP relay, and seat ingress have separate sockets and principals.

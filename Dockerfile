@@ -103,13 +103,6 @@ RUN /usr/sbin/groupadd -g 1001 bellteam-server \
   && chown -R root:root /app
 
 
-ARG BELLTEAM_PRIVATE_LAB_AUTH=0
-RUN case "$BELLTEAM_PRIVATE_LAB_AUTH" in \
-    0) ;; \
-    1) unlink /etc/sudoers.d/bell && install -o root -g root -m 0444 /dev/null /app/.private-lab-auth ;; \
-    *) exit 1 ;; \
-  esac
-
 USER bellteam-server
 ENV HOME=/run/bellteam-server \
   BELLTEAM_HOME=/home/bell \
