@@ -157,6 +157,30 @@ test('Antigravity dispatches after a published ready receipt without a launch ID
   assert.equal(accepted, 1)
 })
 
+test('Switching to Antigravity requests Turbo for the existing suffixed seat', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'antigravity-switch-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const current = { id: 'bot-agy', session: 'bot-agy-1st-switch', harness: 'codex', project }
+  const next = { ...current, harness: 'antigravity' }
+  const calls = []
+  const transport = new AitermTransport({ handoffContext: async () => '', captureRuntime: async () => ({ generation: null }),
+    client: { launchOptions: async () => ({}), async call(name, args) {
+      calls.push([name, args])
+      if (name === 'pty_close') return {}
+      assert.equal(name, 'agent_launch')
+      return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+        harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+    } } })
+  t.after(() => transport.close())
+  assert.deepEqual(await transport.reconfigure(current, next), { botId: next.id, session: next.session, mode: 'restart' })
+  assert.deepEqual(calls.map(([name]) => name), ['pty_close', 'agent_launch'])
+  assert.equal(calls[1][1].session_name, next.session)
+  assert.equal(calls[1][1].harness, 'antigravity-machine')
+  assert.equal(calls[1][1].auto_approve, true)
+  await transport.wake(next, { setupTest: true })
+  assert.equal(calls[2][1].auto_approve, undefined)
+})
+
 test('Antigravity does not fall back or replace a saved seat after a pre-launch refusal', async t => {
   const project = await mkdtemp(join(tmpdir(), 'antigravity-refusal-'))
   t.after(() => rm(project, { recursive: true, force: true }))
