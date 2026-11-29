@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T05:33:15Z",
-  "expiresAt": "2026-12-06T05:33:15Z",
+  "publishedAt": "2026-11-29T08:29:55Z",
+  "expiresAt": "2026-12-06T08:29:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "sha256:d863fe0204502794f4a116a6848806891a568fe5ede85a6472ea7cd1ce1bd7b2",
+      "sourceCommit": "5c3c5c58cc05564ff33296779ad25e702875f758",
+      "versionId": "sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d863fe0204502794f4a116a6848806891a568fe5ede85a6472ea7cd1ce1bd7b2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm の公開版 0.70.125 を同梱し、双方が対応したときに機械モードの履歴を表示します。"
+        "Rabbit の Cursor 受入試験用に公開 Aiterm 0.70.126 を同梱します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "sha256:d863fe0204502794f4a116a6848806891a568fe5ede85a6472ea7cd1ce1bd7b2",
+      "sourceCommit": "5c3c5c58cc05564ff33296779ad25e702875f758",
+      "versionId": "sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d863fe0204502794f4a116a6848806891a568fe5ede85a6472ea7cd1ce1bd7b2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a0186699dfc14e3d907153c881f04f1f024327c79469691d80d5754b34977bc4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm の公開版 0.70.125 を同梱し、双方が対応したときに機械モードの履歴を表示します。"
+        "Rabbit の Cursor 受入試験用に公開 Aiterm 0.70.126 を同梱します。"
       ]
     },
     {
