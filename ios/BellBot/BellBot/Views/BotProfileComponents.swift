@@ -559,6 +559,7 @@ struct BotProfileAISection: View {
                 }
                 if bot.fastMode { BellBadge(text: String(localized: "ファスト"), tone: .orange, symbol: "bolt.fill") }
             }
+            MachineSeatStatusSection(bot: bot)
             Button(action: onScreen) {
                 Label("Botの画面を見る", systemImage: "terminal").frame(maxWidth: .infinity)
             }
