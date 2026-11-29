@@ -512,6 +512,7 @@ struct BotProfileAISection: View {
         case "codex": ("Codex", "chevron.left.forwardslash.chevron.right", .indigo)
         case "grok": ("Grok", "bolt.fill", .gray)
         case "cursor": ("Cursor", "cursorarrow.rays", .teal)
+        case "antigravity": ("Antigravity", "cpu", BellTheme.violet)
         default: (bot.harness, "cpu", BellTheme.violet)
         }
     }
