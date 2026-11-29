@@ -73,6 +73,8 @@ The [published Aiterm stream contract](https://github.com/kitepon/aiterm-mcp/blo
 
 ```mermaid
 flowchart LR
+  Receiver["MachineStream.supportsHarnessIdentity"] --> Gate["Parent enables harness identity when both ends support it"]
+  Gate --> Exec
   Native["Aiterm stream_read: lines and segment launch"] --> Exec["Execution relay: exact session / launch / harness"]
   Exec --> Log["Conversation ingest: raw line and optional harness"]
   Log --> Projection["Conversation projection: existing machine_event views"]
@@ -80,7 +82,7 @@ flowchart LR
   Log --> Events["Existing timeline SSE invalidation"]
 ```
 
-- Execution supplies the envelope's optional `harness`. `claude-machine` and `codex-machine` identify the launch that owns the lines, including replay. Explicit `null` or an unrecognized value uses the plain unknown view. An absent field is the legacy Claude relay. The stored line carries this field when present so that paging and restart use the same projection. The log cursor and public row schema stay the same.
+- `MachineStream.supportsHarnessIdentity === true` declares receiver support. The parent opts in only when the active execution factory advertises the same capability. Execution then supplies the envelope's optional `harness`. `claude-machine` and `codex-machine` identify the launch that owns the lines, including replay. Explicit `null` or an unrecognized value uses the plain unknown view. An absent field is the legacy Claude relay. The stored line carries this field when present so that paging and restart use the same projection. The log cursor and public row schema stay the same.
 - Codex completed assistant messages and plans use the existing words bubble. Commentary and final assistant items keep their native phase as the row subtype. Completed reasoning uses the existing thinking setting. Started tools and completed tool results use the existing tool grouping. Deltas follow the unknown/background display so text from the completed item appears once. Turn lifecycle and native errors use the existing background and result rules. Unknown or unsupported lines remain available by sequence.
 - Question and tool-approval lines are retained. A request must be proved pending on its own launch to become actionable. Aiterm 0.70.124 only accepts `stream_send {session_id, lines}`; the same session can wake under another launch and reuse Codex numeric request IDs. Exposing a card requires an atomic supplier-side check of expected launch and exact pending request before sending. A launch ID in the reply only describes what already happened. Codex request lines currently use the plain unknown view, with no card or push.
 - Once the conditional answer port is published, the existing Owner route can carry the same validated question/allow/deny input using a stable public card ID bound to the exact session, launch and native request. Codex uses `{type:"response", request_id, result}` with native question IDs and answer arrays, or `accept` / `decline` for supported approval methods. Match the acceptance receipt to the session, launch and request. Close pending controls on matching resolution evidence, including removal from that launch's pending state. Current clients continue using the existing route and request block.
