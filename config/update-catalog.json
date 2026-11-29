@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T16:32:50Z",
-  "expiresAt": "2026-12-06T16:32:50Z",
+  "publishedAt": "2026-11-29T17:27:49Z",
+  "expiresAt": "2026-12-06T17:27:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ef2448dc6b57ea5900b03174e6875ab5c207e242",
-      "versionId": "313a7eec8e9aa4963750b874fac6a385f5bb4bc095eadb58af3c3bfc81f6603a",
+      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
+      "versionId": "33aef3d9ec471c3f3333e45b5c2e702e5c79929c70ef4a9f736a986bd6f0d6da",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T162402Z/execution-ef2448dc6b57ea5900b03174e6875ab5c207e242-linux-amd64.tar.gz",
-          "bytes": 3889630,
-          "sha256": "313a7eec8e9aa4963750b874fac6a385f5bb4bc095eadb58af3c3bfc81f6603a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T172033Z/execution-be46d4849ba1c99a149e23d062f565d2f550e91c-linux-amd64.tar.gz",
+          "bytes": 3890201,
+          "sha256": "33aef3d9ec471c3f3333e45b5c2e702e5c79929c70ef4a9f736a986bd6f0d6da"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T162402Z/execution-ef2448dc6b57ea5900b03174e6875ab5c207e242-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11275,
-          "sha256": "9999bb1d081b824bdf35295876f346c70d04aff0c7a77285080759d8185045e0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T172033Z/execution-be46d4849ba1c99a149e23d062f565d2f550e91c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "67d299ac17bbad50d2f99a31dd34d1f9e9c1f18ebface9c3db285a475f92bac2"
         },
-        "signerCommit": "ef2448dc6b57ea5900b03174e6875ab5c207e242"
+        "signerCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Antigravity などの機械モードで、公開仕様どおりの起動結果を受理できるようにします。"
+        "Antigravity の通常起動に BellTeam と有効な通話ブリッジの接続を渡します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ef2448dc6b57ea5900b03174e6875ab5c207e242",
-      "versionId": "258f8aab5b474d5714f971779be508ac1199c872d13fdc96ab7a67584d339f7d",
+      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
+      "versionId": "62f3013a45a5e97931b3f85305ea3d0072b89d2cfc066d18cd2532ba4709f947",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T162402Z/execution-ef2448dc6b57ea5900b03174e6875ab5c207e242-linux-arm64.tar.gz",
-          "bytes": 3889630,
-          "sha256": "258f8aab5b474d5714f971779be508ac1199c872d13fdc96ab7a67584d339f7d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T172033Z/execution-be46d4849ba1c99a149e23d062f565d2f550e91c-linux-arm64.tar.gz",
+          "bytes": 3890201,
+          "sha256": "62f3013a45a5e97931b3f85305ea3d0072b89d2cfc066d18cd2532ba4709f947"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T162402Z/execution-ef2448dc6b57ea5900b03174e6875ab5c207e242-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11224,
-          "sha256": "19f269a62bb6630b2ce407d3f199e0196b6931ba11331f990e9b6ccc3f81c993"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T172033Z/execution-be46d4849ba1c99a149e23d062f565d2f550e91c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11177,
+          "sha256": "e1765b1367d019aa68880cc4b9ffe2d76d1f31097a504bca58f152c7d33e3b0e"
         },
-        "signerCommit": "ef2448dc6b57ea5900b03174e6875ab5c207e242"
+        "signerCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Antigravity などの機械モードで、公開仕様どおりの起動結果を受理できるようにします。"
+        "Antigravity の通常起動に BellTeam と有効な通話ブリッジの接続を渡します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31",
-      "versionId": "sha256:45d7018901adf07bf8ac986d23e5b550c868b8884c591f1ea96fffe26e23dcdc",
+      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
+      "versionId": "sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45d7018901adf07bf8ac986d23e5b550c868b8884c591f1ea96fffe26e23dcdc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の公式 CLI 導入とモデル取得を本体の既存の公開入口に接続します。"
+        "Antigravity のローカル席に Aiterm の MCP を登録し、席ごとの接続を実行モジュールへ渡します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31",
-      "versionId": "sha256:45d7018901adf07bf8ac986d23e5b550c868b8884c591f1ea96fffe26e23dcdc",
+      "sourceCommit": "be46d4849ba1c99a149e23d062f565d2f550e91c",
+      "versionId": "sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45d7018901adf07bf8ac986d23e5b550c868b8884c591f1ea96fffe26e23dcdc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:88d5812e50a74ddb7910b5bd6ed9ff742afe36e1d40178136dbf07a2f101628c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の公式 CLI 導入とモデル取得を本体の既存の公開入口に接続します。"
+        "Antigravity のローカル席に Aiterm の MCP を登録し、席ごとの接続を実行モジュールへ渡します。"
       ]
     },
     {
