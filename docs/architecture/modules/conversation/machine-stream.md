@@ -88,7 +88,22 @@ flowchart LR
 - The answer route validates question indexes and free text, then sends `{type:"response", request_id, result}` with native question IDs and answer arrays, or `accept` / `decline` for command and file-change approvals. The app sends the existing allow/deny values. Claude's legacy payload stays intact.
 - Conversation calls `getStreamSendBound()` again at submission and passes the stored `expected_launch_id` to the returned callback. If the active generation stopped supporting the bound call, the accessor returns no callback. The parent calls the distinct dispatch method `transport.streamSendBound` only when the active generation exports `EXECUTION_SEAT_STREAM_FENCED_SEND === true`, including after an engine exchange. Conversation never uses the legacy send for a bounded card. The execution port performs the fence (BellTeam #2940, Aiterm 0.70.125). Execution checks the receipt; conversation also requires one matching response item for the card's stored session/launch/request. A stale launch expires the card with the existing 409 response. The fenced route can return 503 before submission on an older receiving terminal. An unknown outcome returns 502 and follows the same request's pending state with no automatic resend.
 - Acceptance records the submitted answer while the card is still pending. The card closes as answered when that request disappears from the matching launch's pending state after acceptance. If it disappears before a known acceptance, it expires. A newer launch also expires previous pending Codex cards belonging to that Bot. Codex approvals use this route because the Claude screen-approval relay is a different protocol.
-- Cursor, Grok and Antigravity require published Aiterm ACP runtime/event and answer contracts for their machine variants before adding their projection.
+## ACP machine streams (Cursor, Grok and Antigravity)
+
+The [Aiterm 0.70.126 ACP stream contract](https://github.com/kitepon/aiterm-mcp/blob/v0.70.126/docs/architecture/acp-machine-stream.md) supplies native ACP v1 JSON-RPC and launch-local pending state. The receiving terminal needs 0.70.126 or later.
+
+```mermaid
+flowchart LR
+  Native["ACP session/update, permission, prompt_completed"] --> Ingest["Conversation ingest with returned session, launch and harness"]
+  Ingest --> JSONL["Raw lines + launch-local projection metadata"]
+  JSONL --> Timeline["Existing history views, quote/forward, timeline SSE"]
+  Native -->|exact pending request of the current launch| Card["Existing Owner approval card"]
+  Card -->|selected ACP option ID + exact launch/native request| Bound["Existing generation-gated bound send"]
+```
+
+- Aiterm emits `session_opened` after loading history. Earlier replay updates stay in the raw stream and produce no duplicate bubbles. From that event onward, consecutive agent message and thought chunks accumulate into the existing words/thinking views. Tool calls, permission requests and prompt completion flush a run, and a long run emits bounded chunks. The last unfinished run is rebuilt from the retained lines on restart. Tool completion and prompt terminal status use the existing tool-result/result views.
+- A named allow-once and reject-once option maps to the existing allow/deny button. The response is `{type:"response",request_id,result:{outcome:{outcome:"selected",optionId}}}`. The card and its push require the session's current launch, a listed pending request and a generation with the dedicated answer port. Permission options with persistent effects and requests with no published matching client shape remain plain raw events. A launch-bound send never falls back to the legacy port.
+- The request keeps the current closed/open status wire format. A matching accepted submission plus disappearance from pending closes it, while a correlated `response_not_pending` marks it expired. The store keeps the raw event and durable prompt failure evidence. A transport-uncertain submission is recorded locally. A new explicit answer can proceed after an authoritative later snapshot of that same launch shows the request still pending. Repeated pending snapshots do not create timeline rows.
 
 ## Input lines (conversation to Aiterm, through `streamSend`)
 

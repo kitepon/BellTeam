@@ -63,6 +63,7 @@ export function project(line, harness, record) {
   try { value = JSON.parse(line) } catch { return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }] }
   if (!plain(value)) return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }]
   if (harness === 'codex-machine') return [projectCodex(value, line, record)]
+  if (ACP_HARNESSES.has(harness)) return projectAcp(value, line, record)
   if (harness !== undefined && harness !== 'claude-machine') {
     const type = str(value.method) ?? str(value.type) ?? 'unknown'
     return [{ type, subtype: null, view: 'unknown', title: type, text: line, summary: '' }]
@@ -117,6 +118,89 @@ export function project(line, harness, record) {
 const CODEX_TOOLS = { commandExecution: 'Command', fileChange: 'File change', mcpToolCall: 'MCP' }
 
 const nativeIdOf = value => Number.isSafeInteger(value) ? String(value) : str(value)
+const scopedRequestId = (protocol, record, nativeId) =>
+  protocol + '-' + createHash('sha256').update(JSON.stringify([record.session, record.launch_id, nativeId])).digest('hex')
+
+const ACP_HARNESSES = new Set(['cursor-machine', 'grok-machine', 'antigravity-machine'])
+const ACP_TEXT = new Map([['agent_message_chunk', 'words'], ['agent_thought_chunk', 'thinking']])
+
+// Record the projected text once, on a meaningful boundary. Restore rebuilds only the last unfinished run.
+function advanceAcp(previous, record, stage = false) {
+  const state = previous && previous.session === record.session && previous.launch === record.launch_id
+    ? previous : { session: record.session, launch: record.launch_id, view: null, text: '', open: false }
+  let event
+  try { event = JSON.parse(record.line) } catch { return state }
+  if (record.acp_live || event?.aiterm === 'session_opened') state.open = true
+  if (!state.open) return state
+  if (!stage && (record.acp_text || record.acp_tail)) {
+    state.view = record.acp_tail?.view ?? null
+    state.text = record.acp_tail?.text ?? ''
+    return state
+  }
+  if (stage) record.acp_live = true
+  if (stage && event?.aiterm === 'response_not_pending') record.acp_rejected = nativeIdOf(event.request_id)
+  const update = event?.method === 'session/update' ? event.params?.update : null
+  const view = ACP_TEXT.get(update?.sessionUpdate)
+  const chunk = view && update.content?.type === 'text' ? str(update.content.text) : null
+  const emit = (kind, text) => { if (stage) (record.acp_text ??= []).push({ view: kind, text }) }
+  const boundary = event?.method === 'session/request_permission' || update?.sessionUpdate === 'tool_call'
+    || update?.sessionUpdate === 'tool_call_update' || event?.aiterm === 'prompt_completed'
+  if (state.text && (boundary || (chunk && view !== state.view))) {
+    emit(state.view, state.text)
+    state.text = ''
+  }
+  if (chunk) {
+    state.view = view
+    state.text += chunk
+    while (state.text.length > ROW_TEXT_MAX) {
+      // Keep surrogate pairs in the same bubble.
+      const end = /^[\uDC00-\uDFFF]/u.test(state.text[ROW_TEXT_MAX]) ? ROW_TEXT_MAX - 1 : ROW_TEXT_MAX
+      emit(view, state.text.slice(0, end))
+      state.text = state.text.slice(end)
+    }
+  }
+  if (stage && (record.acp_text || record.seq % CHECKPOINT_EVERY === 0) && state.text) record.acp_tail = { view: state.view, text: state.text }
+  return state
+}
+
+function projectAcp(value, line, record) {
+  const { method, params, aiterm } = value
+  const type = str(method) ?? str(aiterm) ?? 'unknown'
+  const update = method === 'session/update' ? params?.update : null
+  const subtype = str(update?.sessionUpdate)
+  const part = (view, title, text = '', fields = {}) => ({ type, subtype, view, title, text, ...fields })
+  const parts = (record?.acp_text ?? []).map(({ view, text }) =>
+    part(view, view === 'thinking' ? 'thinking' : null, text, { shown_elsewhere: view === 'words' }))
+  const nativeId = nativeIdOf(value.id)
+  if (method === 'session/request_permission' && nativeId !== null && (record?.bound_pending ?? record?.codex_pending) === nativeId && record.acp_live) {
+    const options = Array.isArray(params?.options) ? params.options : []
+    const allow = options.filter(option => option?.kind === 'allow_once' && str(option.optionId))
+    const deny = options.filter(option => option?.kind === 'reject_once' && str(option.optionId))
+    if (allow.length === 1 && deny.length === 1 && new Set(options.map(option => option?.optionId)).size === options.length) {
+      const tool = params?.toolCall, title = str(tool?.title) ?? 'Tool permission'
+      parts.push(part('approval', title, '', {
+        request_id: scopedRequestId('acp', record, nativeId), nativeId,
+        permission: { allow: allow[0].optionId, deny: deny[0].optionId },
+        tool: { name: title, id: str(tool?.toolCallId), summary: '' }
+      }))
+      return parts
+    }
+  }
+  if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
+    const name = str(update.title) ?? 'Tool'
+    const tool = { name, id: str(update.toolCallId), summary: str(update.kind) ?? '' }
+    const content = Array.isArray(update.content) ? update.content : []
+    const output = content.flatMap(value => value?.type === 'content' && value.content?.type === 'text' ? [value.content.text] : []).join('\n')
+    parts.push(part(subtype === 'tool_call' ? 'tool_use' : 'tool_result', name, output, { tool, is_error: update.status === 'failed' }))
+  } else if (aiterm === 'prompt_completed') {
+    parts.push(part('result', str(value.stop_reason) ?? type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: value.is_error === true || value.transport_error === true }))
+  } else if (aiterm === 'session_open_failed') {
+    parts.push(part('system', type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: true }))
+  } else if (!parts.length) {
+    parts.push(part('unknown', type, line, { summary: '' }))
+  }
+  return parts
+}
 
 function projectCodex({ method, params, aiterm, id }, line, record) {
   const item = params?.item
@@ -125,8 +209,8 @@ function projectCodex({ method, params, aiterm, id }, line, record) {
     type, subtype: str(item?.type), view, title, text, ...extra
   })
   const nativeId = nativeIdOf(id)
-  if (nativeId !== null && record?.codex_pending === nativeId) {
-    const requestId = 'codex-' + createHash('sha256').update(JSON.stringify([record.session, record.launch_id, nativeId])).digest('hex')
+  if (nativeId !== null && (record?.bound_pending ?? record?.codex_pending) === nativeId) {
+    const requestId = scopedRequestId('codex', record, nativeId)
     if (method === 'item/tool/requestUserInput') {
       const supplied = Array.isArray(params?.questions) ? params.questions : []
       const questionIds = supplied.map(q => str(q?.id))
@@ -203,7 +287,7 @@ export const WINDOW_RECORDS = 2000
 const CHECKPOINT_EVERY = 512 // one (seq, offset, at) per this many records of the file index
 const LOOKBACK_MAX = 20000 // shortcut: a run of tool lines with no shown line or result this long is read as starting at its first record, when a window needs the run state before it
 const seqOfId = id => Number(id.split('-')[1])
-const newBot = () => ({ seq: 0, cursor: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
+const newBot = () => ({ seq: 0, cursor: null, acp: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
   static supportsHarnessIdentity = true
@@ -226,11 +310,12 @@ export class MachineStream {
       if (!file.endsWith('.jsonl')) continue
       const botId = file.slice(0, -6), path = join(this.directory, file)
       // Only the newest records are read (the file is never read whole); a torn last line is dropped by parseRecord.
-      const { records, toolRun, floor } = await this.back(path, (await stat(path)).size, () => 1, this.window)
+      const { records, toolRun, floor, anchor } = await this.back(path, (await stat(path)).size, () => 1, this.window)
       // A trailing batch without its cursor was torn: cut it so the cursor and the events never disagree.
       while (records.length && records.at(-1).type === 'line' && records.at(-1).cursor_after === null) records.pop()
       const bot = this.bot(botId)
       bot.floor = bot.initFloor = floor; bot.seq = floor; bot.toolRun = toolRun
+      if (ACP_HARNESSES.has(anchor?.harness)) bot.acp = advanceAcp(null, anchor)
       for (const record of records) this.apply(bot, botId, record)
     }
   }
@@ -246,7 +331,7 @@ export class MachineStream {
       const found = batches.flat()
       let after = 0
       for (let at = found.length - 1; at >= 0; at--) {
-        if (after >= want && this.resets(found[at])) return { records: found.slice(at + 1), toolRun: this.toolRunAfter(found[at]), floor: found[at].seq }
+        if (after >= want && this.resets(found[at])) return { records: found.slice(at + 1), toolRun: this.toolRunAfter(found[at]), floor: found[at].seq, anchor: found[at] }
         after += weigh(found[at])
       }
       if (total > LOOKBACK_MAX && after >= want) return { records: found, toolRun: false, floor: found[0].seq - 1 }
@@ -278,6 +363,7 @@ export class MachineStream {
     }
     const changed = []
     if (record.type === 'line') {
+      if (ACP_HARNESSES.has(record.harness)) bot.acp = advanceAcp(bot.acp, record)
       partsOf(record).forEach((part, n) => {
         this.track(bot, botId, record, n, part, changed)
         this.render(bot, botId, record, n, part, changed)
@@ -291,7 +377,7 @@ export class MachineStream {
     if (part.request_id && part.view === 'control' && part.type === 'control_cancel_request') this.setRequest(bot, part.request_id, 'expired', record.at, null, changed)
     if (isCard(part) && !bot.requests.has(part.request_id)) {
       bot.requests.set(part.request_id, { id: part.request_id, botId, seq: record.seq, part: n, tool: part.tool.name, input: part.input, reason: part.decision_reason ?? null, questions: part.questions,
-        ...(part.nativeId ? { binding: { session: record.session, launch: record.launch_id, nativeId: part.nativeId, questionIds: part.questionIds } } : {}),
+        ...(part.nativeId ? { binding: { session: record.session, launch: record.launch_id, nativeId: part.nativeId, questionIds: part.questionIds, permission: part.permission } } : {}),
         status: record.auto?.includes(part.request_id) ? 'auto' : 'pending', answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
       bot.sources.set(part.request_id, record) // the line of an open request: its row is drawn again when the status changes
     }
@@ -306,18 +392,25 @@ export class MachineStream {
   setRequest(bot, id, status, at, record, changed) {
     const request = bot.requests.get(id)
     // a471-auto-approval-noise: 'auto' = the seat answered it itself (the supplier does not list it as waiting); 'listed' = the supplier lists it after all, so it waits for the Owner.
+    if (status === 'unconfirmed' || status === 'observed') {
+      if (request?.status === 'pending') request.awaitingObservation = status === 'unconfirmed'
+      return
+    }
     if (status === 'submitted') {
       if (request?.status === 'pending') request.submission = { answers: record.answers, decision: record.decision }
       return
     }
-    if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
+    if (status === 'rejected' && request?.binding?.permission && request.status === 'answered') {
+      Object.assign(request, { status: 'expired', decision: null, answeredAt: null, expiredAt: at })
+    } else if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
     else if (!request || request.status !== 'pending') return
     else Object.assign(request, status === 'answered' ? { status, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : status === 'auto' ? { status } : { status: 'expired', expiredAt: at })
     const source = bot.sources.get(id)
     if (source && request.seq > bot.floor) changed.push(this.setRow(bot, request.botId, source, request.part, partsOf(source)[request.part]))
     if (request.status === 'answered' || request.status === 'expired') {
       delete request.submission
-      bot.sources.delete(id)
+      delete request.awaitingObservation
+      if (request.status === 'expired' || !request.binding?.permission) bot.sources.delete(id)
     }
   }
 
@@ -395,12 +488,16 @@ export class MachineStream {
     let seq = bot.seq
     lines.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === lines.length - 1 ? cursor_after : null, line, ...(harness === undefined ? {} : { harness }) }))
     if (!lines.length && stored?.cursor !== cursor_after) records.push({ seq: ++seq, type: 'cursor', at, session, launch_id, cursor_after })
+    if (ACP_HARNESSES.has(harness)) {
+      let staged = bot.acp ? { ...bot.acp } : null
+      for (const record of records) if (record.type === 'line') staged = advanceAcp(staged, record, true)
+    }
     // a471-auto-approval-noise: only a request the supplier lists as waiting reaches the Owner (push and card). A request line of this envelope that
     // state.pending does not list was answered by the seat itself (or the seat is gone): the line record carries `auto`, and it stays a folded line.
     // A later state that does list it (the state file can trail the stream line) turns it back into a waiting request (local `listed`).
     // No state in the envelope: it waits, as before.
-    if (harness === 'codex-machine' && current_launch_id === launch_id && typeof this.getStreamSendBound?.() === 'function') this.bindCodexRequests(records, state)
-    const codexLocals = typeof current_launch_id === 'string' ? this.closeCodexRequests(bot, { session, launch_id, current_launch_id, state, harness }) : []
+    if ((harness === 'codex-machine' || ACP_HARNESSES.has(harness)) && current_launch_id === launch_id && typeof this.getStreamSendBound?.() === 'function') this.bindBoundRequests(records, state)
+    const boundLocals = typeof current_launch_id === 'string' ? this.closeBoundRequests(bot, { session, launch_id, current_launch_id, state, harness }, records) : []
     if (harness !== undefined && harness !== 'claude-machine') state = undefined
     const waiting = state && Array.isArray(state.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
     if (waiting && state.state !== 'exited') for (const record of records) if (record.type === 'line') {
@@ -415,7 +512,7 @@ export class MachineStream {
     }
     const fresh = new Set(records.filter(record => record.type === 'line').flatMap(record => partsOf(record).map(p => p.request_id).filter(Boolean)))
     const locals = closing.filter(id => !fresh.has(id)).map(id => ({ seq: ++seq, type: 'local', at, local: 'expired', request_id: id }))
-    locals.push(...codexLocals.map(local => ({ seq: ++seq, type: 'local', at, ...local })))
+    locals.push(...boundLocals.map(local => ({ seq: ++seq, type: 'local', at, ...local })))
     if (records.length + locals.length) await this.write(botId, [...records, ...locals])
     const changed = []
     for (const record of [...records, ...locals]) changed.push(...this.apply(bot, botId, record))
@@ -430,7 +527,7 @@ export class MachineStream {
     return { status: 'stored', cursor: cursor_after }
   }
 
-  bindCodexRequests(records, state) {
+  bindBoundRequests(records, state) {
     if (state?.state === 'exited' || !Array.isArray(state?.pending) || !state.pending.length) return
     const waiting = new Set(state.pending.map(p => p?.request_id))
     for (const record of records) {
@@ -438,21 +535,39 @@ export class MachineStream {
       let event
       try { event = JSON.parse(record.line) } catch { continue }
       const id = nativeIdOf(event?.id)
-      if (id !== null && waiting.has(id) && event.result === undefined && event.error === undefined) record.codex_pending = id
+      if (id !== null && waiting.has(id) && event.result === undefined && event.error === undefined) record.bound_pending = id
     }
   }
 
-  closeCodexRequests(bot, { session, launch_id, current_launch_id, state, harness }) {
+  closeBoundRequests(bot, { session, launch_id, current_launch_id, state, harness }, records) {
+    const rejected = new Set(records.map(record => record.acp_rejected).filter(Boolean))
     const pending = Array.isArray(state?.pending) ? new Set(state.pending.map(p => p?.request_id)) : null
     const locals = []
     for (const request of bot.requests.values()) {
       const binding = request.binding
-      if (!binding || request.status !== 'pending') continue
+      if (!binding) continue
+      const sameStream = binding.session === session && binding.launch === launch_id
+      const refused = sameStream && binding.permission && rejected.has(binding.nativeId)
+      if (refused && request.status === 'answered') {
+        locals.push({ local: 'rejected', request_id: request.id })
+        continue
+      }
+      if (request.status !== 'pending') continue
       const replaced = binding.session !== session || binding.launch !== current_launch_id
-      const settled = harness === 'codex-machine' && launch_id === binding.launch && (state?.state === 'exited' || (pending && !pending.has(binding.nativeId)))
-      if (!replaced && !settled) continue
-      if (this.busy.has(request.id)) { this.settledDuringSend.set(request.id, !replaced); continue }
-      locals.push(request.submission && !replaced
+      const supportedStream = (harness === 'codex-machine' || ACP_HARNESSES.has(harness)) && sameStream
+      const settled = supportedStream && (state?.state === 'exited' || (pending && !pending.has(binding.nativeId)))
+      if (!replaced && !settled && !refused) {
+        if (request.awaitingObservation && supportedStream && pending?.has(binding.nativeId)) {
+          locals.push({ local: 'observed', request_id: request.id })
+        }
+        continue
+      }
+      if (this.busy.has(request.id)) {
+        const accepted = !(replaced || refused) && this.settledDuringSend.get(request.id) !== false
+        this.settledDuringSend.set(request.id, accepted)
+        continue
+      }
+      locals.push(request.submission && !replaced && !refused
         ? { local: 'answered', request_id: request.id, ...request.submission }
         : { local: 'expired', request_id: request.id })
     }
@@ -557,7 +672,7 @@ export class MachineStream {
       const found = head(line)
       if (!found) continue
       if (index.count++ % CHECKPOINT_EVERY === 0) index.checkpoints.push({ seq: found.seq, offset, at: found.at })
-      if (index.prefix && (found.type === 'local' || line.includes('control_') || line.includes('"codex_pending"'))) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
+      if (index.prefix && (found.type === 'local' || line.includes('control_') || line.includes('"codex_pending"') || line.includes('"bound_pending"'))) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
     }
     if (!index.prefix) return
     // A card still pending below the window was closed by the seat leaving it: the live one is re-listed by state, the rest expire at once.
@@ -611,7 +726,10 @@ export class MachineStream {
     for (const [id, request] of bot.requests) {
       if (request.seq > floor) continue
       if (request.status === 'auto') { bot.requests.delete(id); bot.sources.delete(id) } // its row is in no page
-      else if (request.status !== 'pending') delete request.input // a closed card keeps what its row shows
+      else if (request.status !== 'pending') {
+        delete request.input // a closed card keeps what its row shows
+        bot.sources.delete(id)
+      }
     }
     bot.floor = floor
   }
@@ -622,7 +740,7 @@ export class MachineStream {
   }
 
   get(requestId) {
-    const { binding, submission, ...request } = this.find(requestId).request
+    const { binding, submission, awaitingObservation, ...request } = this.find(requestId).request
     return structuredClone(request)
   }
 
@@ -637,10 +755,11 @@ export class MachineStream {
   async answer(requestId, body = {}) {
     const { botId, bot, request } = this.find(requestId)
     if (request.status !== 'pending' || request.submission || this.busy.has(requestId)) throw fail('SEAT_REQUEST_CLOSED')
+    if (request.awaitingObservation) throw fail('STREAM_SEND_OUTCOME_UNKNOWN')
     const line = request.questions ? answerLine(request, body) : decisionLine(request, body)
     this.busy.add(requestId)
     try {
-      if (request.binding) return await this.answerCodex(bot, request, line)
+      if (request.binding) return await this.answerBound(bot, request, line)
       let result
       try { result = await this.streamSend(botId, { lines: [line.line] }) }
       catch (error) {
@@ -659,7 +778,7 @@ export class MachineStream {
     } finally { this.busy.delete(requestId) }
   }
 
-  async answerCodex(bot, request, answer) {
+  async answerBound(bot, request, answer) {
     const { id, botId, binding } = request
     try {
       const send = this.getStreamSendBound?.()
@@ -684,6 +803,7 @@ export class MachineStream {
       const stale = error?.code === 'STREAM_LAUNCH_MISMATCH' || error?.code === 'STREAM_REQUEST_NOT_PENDING'
       await this.chained(bot, async () => {
         if (stale || this.settledDuringSend.has(id)) await this.expire(bot, botId, [id])
+        else if (error?.code === 'STREAM_SEND_OUTCOME_UNKNOWN') await this.expire(bot, botId, [id], 'unconfirmed')
       })
       if (stale) throw fail('REQUEST_NOT_PENDING')
       throw error
@@ -718,6 +838,10 @@ function answerLine(request, { answers } = {}) {
 
 function decisionLine(request, { decision } = {}) {
   if (!['allow', 'deny'].includes(decision)) throw fail('SEAT_REQUEST_ANSWER_INVALID')
+  if (request.binding?.permission) {
+    const outcome = { outcome: 'selected', optionId: request.binding.permission[decision] }
+    return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { outcome } } }
+  }
   if (request.binding) return { decision, line: { type: 'response', request_id: request.binding.nativeId, result: { decision: decision === 'allow' ? 'accept' : 'decline' } } }
   return { decision, line: envelope(request, decision === 'allow' ? { behavior: 'allow', updatedInput: request.input } : { behavior: 'deny', message: 'Denied by the Owner' }) }
 }
