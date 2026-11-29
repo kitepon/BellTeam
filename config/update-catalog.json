@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-29T11:53:38Z",
-  "expiresAt": "2026-12-06T11:53:38Z",
+  "publishedAt": "2026-11-29T14:49:55Z",
+  "expiresAt": "2026-12-06T14:49:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "981526f0b606f9470f34df41b20af7ad227d7f2364fe912a32a0188bc4671556",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "0fe0381dc00a7a587e0ad14a44cdc3fd81bf3b40e5efaabb0ccec4968384b8f9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052520Z/conversation-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-amd64.tar.gz",
-          "bytes": 3800996,
-          "sha256": "981526f0b606f9470f34df41b20af7ad227d7f2364fe912a32a0188bc4671556"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/conversation-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz",
+          "bytes": 3801032,
+          "sha256": "0fe0381dc00a7a587e0ad14a44cdc3fd81bf3b40e5efaabb0ccec4968384b8f9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052520Z/conversation-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11186,
-          "sha256": "59774c33424e54e3fe6dc49f760ee7f4586dbb7fd5e9208108cc2cc6369a95a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/conversation-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11237,
+          "sha256": "de4d2e63e92c85ce673574f5bcd1f9745fa4e49e304bd722e01aa881c6192dcd"
         },
-        "signerCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -230,13 +230,13 @@
         }
       },
       "changes": [
-        "Codex 機械モードの判定を共通の起動情報に揃えます。"
+        "対応する機械モードの履歴と、開始した席に結び付いた質問・承認を扱えるようにします。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "a0bd7b23a27e0119c639d6ef78d3d8c878c67ae740cc7624e98d801747677bcb",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "067658c57495297f92d27397ab7c44366f202b0d97d5c72bd8c8251f439d2aee",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -244,16 +244,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052520Z/conversation-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-arm64.tar.gz",
-          "bytes": 3800996,
-          "sha256": "a0bd7b23a27e0119c639d6ef78d3d8c878c67ae740cc7624e98d801747677bcb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/conversation-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz",
+          "bytes": 3801032,
+          "sha256": "067658c57495297f92d27397ab7c44366f202b0d97d5c72bd8c8251f439d2aee"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052520Z/conversation-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11045,
-          "sha256": "0469b288bd1de2cdb89f8fd3556515ea3a354d14887fd91521945f250493ad0b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/conversation-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11190,
+          "sha256": "b1cd9d161fc79d26557122444944eef60c228dde1a7b8bbd09138f5e1c94a4ea"
         },
-        "signerCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,7 +284,7 @@
         }
       },
       "changes": [
-        "Codex 機械モードの判定を共通の起動情報に揃えます。"
+        "対応する機械モードの履歴と、開始した席に結び付いた質問・承認を扱えるようにします。"
       ]
     },
     {
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7",
-      "versionId": "bb7317ed92755734bf52c80fb855e0a841f06ba0d2b993aa10b6eb089a1b38da",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "808eaa62ade6d86dea99efdb76f6ad557a8ff3bdf3f2c7f68f8c3c21f305c159",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-amd64.tar.gz",
-          "bytes": 3888356,
-          "sha256": "bb7317ed92755734bf52c80fb855e0a841f06ba0d2b993aa10b6eb089a1b38da"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/execution-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz",
+          "bytes": 3889503,
+          "sha256": "808eaa62ade6d86dea99efdb76f6ad557a8ff3bdf3f2c7f68f8c3c21f305c159"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11130,
-          "sha256": "3e78f317b9f33acd5ac50a7aaafaea6e11420a992f299259c55fbc0dd59dbb2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/execution-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11177,
+          "sha256": "28714fa66ac2de56cee871bcb20fd91af96044df0e9f31164b3ae7019ead09e0"
         },
-        "signerCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "登録済みの Fox 試験席の初回起動だけで Codex 機械モードを選べます。"
+        "公開済みの五つの機械モードを扱う実行部を更新します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7",
-      "versionId": "5f9a740408f629a20698fead105b0abd1e29e57795c36c83d38e10b22cbc8045",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "27483aa3ca6ed61d0c9d43418ef9b93d7a79b4833dfa8eb78efd6dbbbb55d99a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-arm64.tar.gz",
-          "bytes": 3888356,
-          "sha256": "5f9a740408f629a20698fead105b0abd1e29e57795c36c83d38e10b22cbc8045"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/execution-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz",
+          "bytes": 3889503,
+          "sha256": "27483aa3ca6ed61d0c9d43418ef9b93d7a79b4833dfa8eb78efd6dbbbb55d99a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T100009Z/execution-7d5022d27df3e6aa0d549fc1d9be11bf46e637b7-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "5d61e926b2f0dc912ac156fd00339f4cc42eb87d894976f19e1ceb4ae78a04be"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/execution-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11114,
+          "sha256": "8fa4d92ccd831ea832ecccb81780959fbe23f1c2d6e177f58f00daca5995a943"
         },
-        "signerCommit": "7d5022d27df3e6aa0d549fc1d9be11bf46e637b7"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,13 +550,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "登録済みの Fox 試験席の初回起動だけで Codex 機械モードを選べます。"
+        "公開済みの五つの機械モードを扱う実行部を更新します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "1a536bc42c197bd409f389493cf3e3a7863dce49ae8451dfbb52a24ae2beff1f",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "922dcada28d9d6d3c3469728cee86cdf2d8b0b4745bd4228aea47f18bd91cfd9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +564,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/members-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
-          "bytes": 4623985,
-          "sha256": "1a536bc42c197bd409f389493cf3e3a7863dce49ae8451dfbb52a24ae2beff1f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/members-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz",
+          "bytes": 4658543,
+          "sha256": "922dcada28d9d6d3c3469728cee86cdf2d8b0b4745bd4228aea47f18bd91cfd9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/members-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "03fc4a5c4c55094a427e4c7546fbbd49000d324bf710926303105b1462a511fa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/members-870e0b00404a63f53d5dc112071d763a029fb63a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11188,
+          "sha256": "d55c43dec786bd83895f3a328daeb24d1e57b671898ef41dfbccfb50f8e9bc87"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,13 +590,13 @@
         }
       },
       "changes": [
-        "メンバーと予定の接続を解除する処理を修正します。"
+        "Antigravity の登録情報を既存のメンバー管理で扱えるようにします。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "0defa7d6703f1619bd54db8fae8ab925ecd273f1c73f355095e9600626fdd121",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "4324a603c1960e8583cc42389a55c0fdebfc890f92f0ee995eb003dfb77fd5ce",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +604,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/members-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
-          "bytes": 4623986,
-          "sha256": "0defa7d6703f1619bd54db8fae8ab925ecd273f1c73f355095e9600626fdd121"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/members-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz",
+          "bytes": 4658544,
+          "sha256": "4324a603c1960e8583cc42389a55c0fdebfc890f92f0ee995eb003dfb77fd5ce"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/members-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10859,
-          "sha256": "78b3e9bb1aeda4cd6119ff9c7ff255f870cce3a4e4fee122dbed330fbaa6e65f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T144814Z/members-870e0b00404a63f53d5dc112071d763a029fb63a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11027,
+          "sha256": "86cd24a5165e99b1136355eab1b727a71337fa1f93361adbb9a1e36f570dabc3"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "870e0b00404a63f53d5dc112071d763a029fb63a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "メンバーと予定の接続を解除する処理を修正します。"
+        "Antigravity の登録情報を既存のメンバー管理で扱えるようにします。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a7cffb9eacc5242bf167aa0a4d4d598949cb54d3",
-      "versionId": "sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "sha256:5257320bcf435005c809d331f0c87b0519d93028d0dda2125e77d61b2f899652",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5257320bcf435005c809d331f0c87b0519d93028d0dda2125e77d61b2f899652"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "登録済みの子端末が、既存アカウントの親端末へ復旧するための署名付き API を本体の公開入口に追加します。"
+        "五つの機械モードの先行試験向けに Aiterm 0.70.127 と本体接続を収録します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a7cffb9eacc5242bf167aa0a4d4d598949cb54d3",
-      "versionId": "sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b",
+      "sourceCommit": "870e0b00404a63f53d5dc112071d763a029fb63a",
+      "versionId": "sha256:5257320bcf435005c809d331f0c87b0519d93028d0dda2125e77d61b2f899652",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1487f5f56d5d3fbba1729951f2fad1e3d11fe1ecc5149e51344b3b11a428c34b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5257320bcf435005c809d331f0c87b0519d93028d0dda2125e77d61b2f899652"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "登録済みの子端末が、既存アカウントの親端末へ復旧するための署名付き API を本体の公開入口に追加します。"
+        "五つの機械モードの先行試験向けに Aiterm 0.70.127 と本体接続を収録します。"
       ]
     },
     {
