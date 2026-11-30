@@ -137,8 +137,11 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
     agentSocket({ terminalId }) { return agent.socketPath(terminalId) },
     trustFile(request) { return trustFile.ensure(request) },
 
-    // Pre-MCP bootstrap of the Mac's Aiterm side over the trusted, keyed SSH (Elegg accepted contract, 2026-11-10).
-    async provision({ ref }) { return cli(['provision', '--ref', ref]) },
+    // Pre-MCP bootstrap of the terminal's Aiterm side over the trusted, keyed SSH (Elegg accepted contract, 2026-11-10; stage 5b install-aiterm).
+    async provision({ ref, remote = null }) {
+      if (remote) return cli(['install-aiterm', ...pinnedFlags(remote)], undefined, 'aiterm-remote')
+      return cli(['provision', '--ref', ref])
+    },
 
     // S4: one password-only attempt against the trusted host; the password is raw stdin only (never argv/env/logs).
     async authorizeKey({ ref, password }) {
