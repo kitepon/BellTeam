@@ -507,7 +507,9 @@ private struct ConversationContent: View {
         VStack(spacing: 8) {
             if let room { targetPicker(room) }
             if case .bot(let id) = target { ChatGoalBar(botId: id) }
-            if !target.isRoom, let bot { ChatSeatControlBar(bot: bot) }
+            if !target.isRoom, let bot {
+                ChatSeatControlBar(bot: bot).id(store.conversationGeneration)
+            }
             if let replyingTo { replyBar(replyingTo) }
             ConversationInput(draft: store.draft(for: target), sending: sending, hasAttachments: !attachments.isEmpty,
                               onSend: { Task { await send() } },

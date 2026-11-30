@@ -8,6 +8,11 @@ struct HarnessModels: Decodable {
     let defaultModel: String?
     let fastUnavailable: ModelCatalogFailure?
 
+    func effortChoices(harness: String, model: String) -> [String] {
+        if let listed = models.first(where: { $0.id == model }) { return listed.efforts }
+        return harness == "cursor" && model.isEmpty ? [] : efforts
+    }
+
     func fastModeUnavailableReason(model: String) -> String? {
         if let error { return error.message }
         if let fastUnavailable { return fastUnavailable.message }
@@ -117,9 +122,7 @@ struct BotEditor: View {
 
     private var modelChoices: [ModelChoice] { catalog[harness]?.models ?? [] }
     private var effortChoices: [String] {
-        if let listed = modelChoices.first(where: { $0.id == model }) { return listed.efforts }
-        if harness == "cursor" && model.isEmpty { return [] }
-        return catalog[harness]?.efforts ?? []
+        catalog[harness]?.effortChoices(harness: harness, model: model) ?? []
     }
     private var fastModeUnavailableReason: String? {
         if loadingModels { return String(localized: "モデル候補を読み込んでいます。") }

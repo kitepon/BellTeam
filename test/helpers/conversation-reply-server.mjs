@@ -26,6 +26,8 @@ history[58].reply_to = { id: 'gone-1', available: false }
 
 let messages = history.slice()
 let posts = []
+let seatBot
+let seatWrites = []
 const pageItems = url => {
   const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit')) || 10))
   const before = url.searchParams.get('before')
@@ -44,13 +46,53 @@ const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   const path = url.pathname
   const json = (value, status = 200) => { response.statusCode = status; response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(value)) }
-  if (path === '/test/reset') { messages = history.slice(); posts = []; return json({ ok: true }) }
-  if (path === '/test/proof') return json({ posts })
+  if (path === '/test/reset') {
+    messages = history.slice()
+    posts = []
+    seatBot = undefined
+    seatWrites = []
+    return json({ ok: true })
+  }
+  if (path === '/test/machine-seat') {
+    seatBot = { ...fixture.bots[0], fastMode: false, interactionMode: 'default', runtimeMode: 'turbo' }
+    return json({ ok: true })
+  }
+  if (path === '/test/proof') return json({ posts, seatWrites })
   if (path === '/api/events') { response.writeHead(200, { 'Content-Type': 'text/event-stream' }); response.write(': open\n\n'); return }
   if (path === '/api/subscription') return json({ subscription: { productId: 'dev.kitepon.bellbot.monthly', environment: 'Production', accessMode: 'developer', setupComplete: true, entitled: false, canUseAI: true, state: 'none', autoRenewing: false } })
   if (path === '/api/settings') return json({ settings: [] })
   if (path === '/api/harness-auth') return json({ harnesses: [] })
-  if (path === '/api/bots') return json({ bots: fixture.bots })
+  if (path === '/api/bots') return json({ bots: seatBot ? [seatBot, ...fixture.bots.slice(1)] : fixture.bots })
+  if (seatBot && path === '/api/models') return json({ models: { claude: {
+    efforts: ['medium', 'high'], defaultModel: 'sonnet',
+    models: [{ id: 'opus', efforts: ['high'], fast: true }, { id: 'sonnet', efforts: ['medium'], fast: false }],
+  } } })
+  if (seatBot && path === '/api/bots/bot-one/seat-capabilities') return json({
+    schema: 'bellteam.seat-capabilities.v1', seat: { state: 'idle', temporaryAvailability: 'available' },
+    capabilities: { mode_selection: { status: 'supported' }, inspection: { status: 'supported' } },
+  })
+  if (seatBot && path === '/api/bots/bot-one/seat-inspection') return json({
+    schema: 'bellteam.seat-inspection.v1', harness: 'claude-machine', state: 'idle',
+    interactionMode: seatBot.interactionMode, runtimeMode: seatBot.runtimeMode,
+    effective: { model: 'live-model', mode: 'standard', auto_approve: false },
+  })
+  if (seatBot && (path === '/api/bots/bot-one/seat-control' && request.method === 'POST'
+    || path === '/api/bots/bot-one' && request.method === 'PATCH')) {
+    let body = ''
+    request.on('data', chunk => { body += chunk })
+    request.on('end', () => {
+      const fields = JSON.parse(body)
+      seatWrites.push(fields)
+      if (fields.type === 'set_modes') {
+        const { interactionMode, runtimeMode } = fields
+        Object.assign(seatBot, { interactionMode, runtimeMode })
+        return json({ ok: true, interactionMode, runtimeMode, appliedLive: false, effective: null })
+      }
+      Object.assign(seatBot, fields)
+      json({ ok: true })
+    })
+    return
+  }
   if (path === '/api/rooms') return json({ rooms: fixture.rooms })
   if (path === '/api/owner') return json({ owner: fixture.owner })
   if (path.includes('/queue')) return json({ items: [] })

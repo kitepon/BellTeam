@@ -43,6 +43,27 @@ flowchart LR
 | Failure reading the capability response | Authentication uses the existing sign-in recovery. Other failures show the reason and offer immediate retry while the section retries with a bounded backoff. |
 | Target or connection changes | Capability data belongs to the requested member and connection and is cleared when either changes. Reopening the details, foregrounding, reconnecting, or a change in the member’s work or online status triggers a fresh read. The reader uses the SSE connection revision (`ready`). Broad message and unknown events leave the active read and its backoff running. |
 
+## Machine-seat controls in direct conversations
+
+```mermaid
+flowchart LR
+  Direct["iPhone / iPad / Mac direct conversation"] --> Composer["Shared seat control bar"]
+  Roster["GET /api/bots: saved preferences"] --> Composer
+  Capabilities["GET T/seat-capabilities: observed availability and operations"] --> Composer
+  Composer --> Modes["POST T/seat-control: requested saved modes"]
+  Modes --> Roster
+  Composer --> Inspect["GET T/seat-inspection: observed live values"]
+  Composer --> Picker["Shared member model, effort and Fast rules"]
+  Catalog["GET /api/models"] --> Picker
+  Picker --> Profile["PATCH T: saved model, effort and changed Fast"]
+  Profile --> Roster
+```
+
+- The composer labels the roster values as saved preferences. The mode write shows that saved preferences were refreshed and directs the user to inspection for the observed result. A send acknowledgement is not an observation of the live state.
+- Capability support and observed availability together determine if the mode/inspection controls are usable. An older route, unsupported operation, stopped seat, or read error shows a reason beside the controls. A known unsupported route leaves chat and the existing profile editor available. Grok Plan has an explicit visible reason. Only a Claude seat with the reported MCP operation can reconnect.
+- Inspection displays saved preferences and observed model, effort, provider mode, and approval policy in separate sections. A missing live field remains unverified. Refresh failure clears the old observation. On an old screen response without a machine marker, the ordinary terminal screen still polls.
+- The inline editor takes the same catalog as the member editor, shares effort choices and labels and the Fast availability rule, and clears incompatible effort on a model change. Its PATCH uses the existing profile acknowledgement contract and refreshes the roster after saving. The main profile editor and its CLI reset behavior remain available on older bodies.
+
 ## 初回・更新・過去の取得
 
 ```mermaid
