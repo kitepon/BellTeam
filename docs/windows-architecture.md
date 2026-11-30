@@ -41,6 +41,8 @@ The bar distinguishes saved preferences from observed effective values. A live
 submission receipt is displayed separately from a later inspection. Asynchronous
 results belong to the selected conversation and are discarded when it changes.
 
+The shared capability DTO includes seat liveness. Linux and Android use the typed read on that same API to distinguish legacy routes, missing members, and unavailable observations. The Windows bar uses the existing snapshot read.
+
 The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
 

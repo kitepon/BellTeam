@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http;
 using System.Text.Json.Serialization;
 
@@ -37,12 +38,21 @@ public sealed record SeatInspectionSnapshot
 
 public sealed record SeatCapabilityEntry(string Status, string? Reason = null);
 
+public sealed record SeatCapabilityState(
+    string? State,
+    [property: JsonPropertyName("temporary_availability")] string? TemporaryAvailability);
+
 public sealed record SeatCapabilitiesSnapshot
 {
     public string? Schema { get; init; }
     public string? Harness { get; init; }
+    public SeatCapabilityState? Seat { get; init; }
     public Dictionary<string, SeatCapabilityEntry>? Capabilities { get; init; }
 }
+
+public enum SeatCapabilitiesReadStatus { Received, RouteUnavailable, MemberMissing, ObservationUnavailable }
+
+public sealed record SeatCapabilitiesRead(SeatCapabilitiesReadStatus Status, SeatCapabilitiesSnapshot? Snapshot = null);
 
 public sealed record SeatControlResult
 {
@@ -94,6 +104,29 @@ public static class SeatControlApi
 
     public static Task<SeatCapabilitiesSnapshot> GetSeatCapabilitiesAsync(this BellApi api, string botId, CancellationToken token = default) =>
         api.GetAsync<SeatCapabilitiesSnapshot>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-capabilities", token);
+
+    public static async Task<SeatCapabilitiesRead> ReadSeatCapabilitiesAsync(this BellApi api, string botId, CancellationToken token = default)
+    {
+        try
+        {
+            var snapshot = await api.GetSeatCapabilitiesAsync(botId, token);
+            if (snapshot.Schema != "bellteam.seat-capabilities.v1") return new(SeatCapabilitiesReadStatus.ObservationUnavailable);
+            return new(snapshot.Seat is null || snapshot.Capabilities is null
+                ? SeatCapabilitiesReadStatus.ObservationUnavailable : SeatCapabilitiesReadStatus.Received, snapshot);
+        }
+        catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "BOT_NOT_FOUND" })
+        {
+            return new(SeatCapabilitiesReadStatus.MemberMissing);
+        }
+        catch (BellApiException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented)
+        {
+            return new(SeatCapabilitiesReadStatus.RouteUnavailable);
+        }
+        catch (BellApiException error) when (error is { Status: HttpStatusCode.ServiceUnavailable, Code: "SEAT_CAPABILITIES_UNAVAILABLE" })
+        {
+            return new(SeatCapabilitiesReadStatus.ObservationUnavailable);
+        }
+    }
 
     public static Task<SeatControlResult> SetSeatModesAsync(this BellApi api, string botId, string interactionMode, string runtimeMode, CancellationToken token = default) =>
         api.PostAsync<SeatControlResult>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-control", new

@@ -670,6 +670,25 @@
   <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>右</value><comment> | sites: ScreenView.cs:110 RenderBar: Key() | ja chars: 1</comment></data>
   <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>プロフィールに戻る</value><comment> | sites: ScreenView.cs:37 ScreenView: Bordered(14) | ja chars: 9</comment></data>
   <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Botの画面</value><comment> | sites: ScreenView.cs:39 ScreenView: SetName() | ja chars: 6</comment></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>応答待ち</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>稼働中</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>停止中</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>確認できない</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>実行履歴の読み取り</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>承認の確認と応答</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>質問・承認カードへの応答</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>実行モードの切り替え</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>席の詳しい情報を取得</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>会話の圧縮</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>レビュー</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>MCP の操作</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>変更を取り消す</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>席の稼働状態</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>操作ごとの対応状況</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>このメンバーは見つかりませんでした。</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>いまは席の詳細を確認できません。</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>対応</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>非対応</value></data>
   <data name="SeatControl_Close" xml:space="preserve"><value>閉じる</value></data>
   <data name="SeatControl_DefaultModel" xml:space="preserve"><value>既定モデル</value></data>
   <data name="SeatControl_Effective" xml:space="preserve"><value>実効モデル {0} · エフォート {1} · モード {2}</value><comment>{0} = observed model; {1} = observed effort; {2} = observed mode;</comment></data>

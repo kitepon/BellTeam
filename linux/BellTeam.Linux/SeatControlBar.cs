@@ -18,6 +18,7 @@ public sealed class SeatControlBar : StackPanel
     private readonly Border panelHost = new() { IsVisible = false, Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Margin = new Thickness(0, 6, 0, 0) };
     private SeatTarget? target;
     private SeatCapabilitiesSnapshot? capabilities;
+    private SeatCapabilitiesReadStatus? capabilityStatus;
     private string? capabilityError;
     private int capabilityRequest;
     private bool missingEndpoint, busy;
@@ -57,6 +58,7 @@ public sealed class SeatControlBar : StackPanel
         {
             target = next;
             capabilities = null;
+            capabilityStatus = null;
             capabilityError = null;
             missingEndpoint = busy = false;
             lastMode = null;
@@ -69,7 +71,7 @@ public sealed class SeatControlBar : StackPanel
 
     private bool IsCurrent(SeatTarget seat) => ReferenceEquals(target, seat) && !seat.Token.IsCancellationRequested;
     private string? Capability(string operation) => capabilities?.Capabilities?.GetValueOrDefault(operation)?.Status;
-    private bool CanSetModes => !busy && !missingEndpoint && Capability("mode_selection") != "unsupported";
+    private bool CanSetModes => !busy && !missingEndpoint && capabilityStatus != SeatCapabilitiesReadStatus.MemberMissing && Capability("mode_selection") != "unsupported";
 
     private void Refresh()
     {
@@ -110,19 +112,26 @@ public sealed class SeatControlBar : StackPanel
         var request = ++capabilityRequest;
         try
         {
-            var result = await seat.Api.GetSeatCapabilitiesAsync(seat.Id, seat.Token);
+            var result = await seat.Api.ReadSeatCapabilitiesAsync(seat.Id, seat.Token);
             if (!IsCurrent(seat) || request != capabilityRequest) return;
-            capabilities = result.Schema == "bellteam.seat-capabilities.v1" ? result : null;
-            missingEndpoint = false;
-            capabilityError = capabilities?.Capabilities is not null
-                ? null : LinuxStrings.SeatControl_LiveModeUnconfirmed;
+            capabilities = result.Snapshot;
+            capabilityStatus = result.Status;
+            missingEndpoint = result.Status == SeatCapabilitiesReadStatus.RouteUnavailable;
+            capabilityError = result.Status switch
+            {
+                SeatCapabilitiesReadStatus.RouteUnavailable => LinuxStrings.SeatControl_ServerUnsupported,
+                SeatCapabilitiesReadStatus.MemberMissing => LinuxStrings.SeatCapabilitiesWindow_ShowResult_4,
+                SeatCapabilitiesReadStatus.ObservationUnavailable when capabilities?.Capabilities is null => LinuxStrings.SeatControl_LiveModeUnconfirmed,
+                _ => null,
+            };
         }
         catch (Exception error)
         {
             if (!IsCurrent(seat) || request != capabilityRequest) return;
             capabilities = null;
-            missingEndpoint = IsMissingEndpoint(error);
-            capabilityError = missingEndpoint ? LinuxStrings.SeatControl_ServerUnsupported : LinuxStrings.SeatControl_Unavailable(error.Message);
+            capabilityStatus = null;
+            missingEndpoint = false;
+            capabilityError = LinuxStrings.SeatControl_Unavailable(error.Message);
         }
         Refresh();
     }
@@ -282,13 +291,16 @@ public sealed class SeatControlBar : StackPanel
         if (!IsCurrent(seat) || panelHost.Child != loading) return;
         SeatInspectionSnapshot? info = null;
         string? unavailable = null;
-        if (missingEndpoint || Capability("inspection") == "unsupported") unavailable = LinuxStrings.SeatControl_InspectionUnsupported;
+        if (capabilityStatus == SeatCapabilitiesReadStatus.MemberMissing) unavailable = LinuxStrings.SeatCapabilitiesWindow_ShowResult_4;
+        else if (missingEndpoint || Capability("inspection") == "unsupported") unavailable = LinuxStrings.SeatControl_InspectionUnsupported;
         else
         {
             try { info = await seat.Api.GetSeatInspectionAsync(seat.Id, seat.Token); }
             catch (Exception error)
             {
-                unavailable = IsMissingEndpoint(error) ? LinuxStrings.SeatControl_InspectionUnsupported : LinuxStrings.SeatControl_Unavailable(error.Message);
+                unavailable = error is BellApiException { Status: HttpStatusCode.NotFound, Code: "BOT_NOT_FOUND" }
+                    ? LinuxStrings.SeatCapabilitiesWindow_ShowResult_4
+                    : IsMissingEndpoint(error) ? LinuxStrings.SeatControl_InspectionUnsupported : LinuxStrings.SeatControl_Unavailable(error.Message);
             }
         }
         if (!IsCurrent(seat) || panelHost.Child != loading) return;
@@ -300,13 +312,20 @@ public sealed class SeatControlBar : StackPanel
         var plan = (info?.InteractionMode ?? lastMode?.InteractionMode ?? bot.InteractionMode) == "plan" ? "Plan" : LinuxStrings.SeatControl_Standard;
         var runtime = (info?.RuntimeMode ?? lastMode?.RuntimeMode ?? bot.RuntimeMode) == "supervised" ? LinuxStrings.SeatControl_Supervised : "Turbo";
         content.Children.Add(Line(LinuxStrings.SeatControl_SavedModes(plan, runtime)));
-        if (info?.Harness is { } harness && info.State is { } state) content.Children.Add(Line($"{harness} · {state}"));
+        if (info?.Harness is { } harness)
+            content.Children.Add(Line(capabilities?.Seat is null && info.State is { } state ? $"{harness} · {state}" : harness));
+        if (capabilities is { } snapshot)
+        {
+            content.Children.Add(Line($"{LinuxStrings.SeatCapabilitiesWindow_ShowResult_1} · {Liveness(snapshot.Seat)}"));
+            foreach (var line in OperationLines(snapshot)) content.Children.Add(Line(line));
+        }
+        else if (capabilityStatus == SeatCapabilitiesReadStatus.ObservationUnavailable)
+            content.Children.Add(Line(LinuxStrings.SeatCapabilitiesWindow_ShowResult_5));
         var effective = info?.Effective;
         content.Children.Add(Line(unavailable ?? (effective is null ? LinuxStrings.SeatControl_EffectiveUnconfirmed
             : LinuxStrings.SeatControl_Effective(effective.Model ?? LinuxStrings.SeatControl_Unconfirmed,
                 effective.Effort is { Length: > 0 } value ? EffortText.Label(value) : LinuxStrings.SeatControl_Unconfirmed,
                 effective.Mode ?? LinuxStrings.SeatControl_Unconfirmed))));
-        foreach (var line in SeatControlApi.CapabilityLines(capabilities)) content.Children.Add(Line(line));
         if (info?.McpServers is { Length: > 0 } servers)
         {
             content.Children.Add(Line(LinuxStrings.SeatControl_McpTitle));
@@ -338,6 +357,43 @@ public sealed class SeatControlBar : StackPanel
         refresh.Click += async (_, _) => await RenderInspectPanelAsync(seat);
         content.Children.Add(PanelButtons(refresh));
         panelHost.Child = content;
+    }
+
+    private static string Liveness(SeatCapabilityState? seat) => (seat?.TemporaryAvailability, seat?.State) switch
+    {
+        ("available", "busy") => LinuxStrings.LatticeWindow_RenderToolbar_6,
+        ("available", "blocked") => LinuxStrings.SeatCapabilitiesWindow_Liveness_2,
+        ("available", _) => LinuxStrings.SeatCapabilitiesWindow_Liveness_3,
+        ("temporarily_unavailable", "hibernated") => LinuxStrings.GoalViews_Title_6,
+        ("temporarily_unavailable", _) => LinuxStrings.SeatCapabilitiesWindow_Liveness_5,
+        _ => LinuxStrings.SeatCapabilitiesWindow_Liveness_6,
+    };
+
+    private static IEnumerable<string> OperationLines(SeatCapabilitiesSnapshot snapshot)
+    {
+        (string Key, string Label)[] operations =
+        [
+            ("stream_read", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_1),
+            ("approval_inspect_respond", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_2),
+            ("stream_answer", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_3),
+            ("mode_selection", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_4),
+            ("inspection", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_5),
+            ("compact", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_6),
+            ("review", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_7),
+            ("mcp_controls", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_8),
+            ("revert", LinuxStrings.SeatCapabilitiesWindow_OperationLabels_9),
+        ];
+        yield return LinuxStrings.SeatCapabilitiesWindow_ShowResult_2;
+        foreach (var (key, label) in operations)
+        {
+            var status = snapshot.Capabilities?.GetValueOrDefault(key)?.Status switch
+            {
+                "supported" => LinuxStrings.SeatCapabilitiesWindow_Status_1,
+                "unsupported" => LinuxStrings.SeatCapabilitiesWindow_Status_2,
+                _ => LinuxStrings.SeatCapabilitiesWindow_Liveness_6,
+            };
+            yield return $"{label} · {status}";
+        }
     }
 
     private WrapPanel PanelButtons(Control first)
