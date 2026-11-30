@@ -1,4 +1,25 @@
 import { open } from 'node:fs/promises'
+import { DatabaseSync } from 'node:sqlite'
+import { setTimeout as delay } from 'node:timers/promises'
+
+// The lock is on a stable sibling because restore replaces the live file's inode.
+export async function withMachineStreamWriteLock(path, work) {
+  const lock = new DatabaseSync(`${path}.write-lock`, { timeout: 0 })
+  try {
+    while (true) {
+      try {
+        lock.exec('BEGIN IMMEDIATE')
+        break
+      } catch (error) {
+        if ((error.errcode & 255) !== 5) throw error
+        await delay(5)
+      }
+    }
+    return await work()
+  } finally {
+    lock.close()
+  }
+}
 
 // Line reads of one state/machine-stream/<botId>.jsonl (conversation/machine-stream.md, "The body holds a window").
 // The file is append-only: every function reads a byte range and keeps nothing.
