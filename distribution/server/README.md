@@ -81,6 +81,19 @@ COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.site.yaml
 
 本体のdata/homeは同じ親フォルダの`data`と`home`に保ち、private state/controlのvolume・subpath・読み取り専用設定とCursor専用volume、AI状態の所有設定は配布構成の契約を維持してください。必須保存先が既設置と一致しなければ、旧本体を停止する前に拒否します。`docker compose config --quiet`は設定の構文確認で、installerの保存先検査は実行時に行います。解決済み設定や保存された`normal.json`には秘密値が含まれ得るため、ログや公開の問い合わせへ貼り付けないでください。
 
+### Using one isolated terminal key holder
+
+On a dedicated installation, specify the registered caller and the single terminal and broker key it is already authorized to use. Add this to the usual Compose override before running `sh install.sh`.
+
+```yaml
+services:
+  bellteam:
+    environment:
+      BELLTEAM_TERMINAL_KEY_HOLDER: '{"callerBotId":"bot-0123abcd","terminalId":"rabbit-acp-lab","keyName":"rabbit-acp-lab"}'
+```
+
+Use the approved registered caller and alias from the broker owner. This setting replaces the default holder in this installation and gives the selected terminal a separate agent socket. The usual terminal registration and trust operations still apply. Remove the override and run the installer to restore the default holder. [Startup and key reader contract](../../docs/architecture/modules/integration/remote-seat-ingress.md#single-terminal-key-reader-at-startup)
+
 ### 管理済みprofileを使う場合
 
 管理者が由来と権限を確認した既存profileを使う設置では、同じoverrideの`services.bellteam.volumes`へ次の項目を加えます。sourceは管理している実fileの絶対pathへ置き換えてください。
