@@ -17,6 +17,7 @@ import { FeatureSettings } from '../src/feature-settings.mjs'
 import { createSyntheticNotificationsProcess } from './helpers/notifications-process.mjs'
 import { createFixtureJobClient } from './fixtures/update-job-client.mjs'
 import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
+import { createUsageFacade } from '../src/usage/facade.mjs'
 
 test('normal parent callers and durable Update use one execution engine without outer producers or shared-client closure', { timeout: 15000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'execution-common-'))
@@ -29,6 +30,17 @@ test('normal parent callers and durable Update use one execution engine without 
   const version = 'a'.repeat(64), source = 'b'.repeat(40), calls = []
   let clientCloses = 0, assembly, continuationPort
   const localMcpPorts = []
+  const fallbackPorts = [], usageContexts = [], settingsReads = []
+  const fallbackRecord = { revision: randomUUID(), patterns: [{ steps: [{ harness: 'codex', model: 'home' }, { harness: 'claude', model: 'alternate' }] }] }
+  let childError
+  const { settings: usageSettings } = createUsageFacade({ request: async (...args) => {
+    settingsReads.push(args)
+    if (childError) throw childError
+    return fallbackRecord
+  } })
+  const usageAssembly = { facade: { settings: usageSettings, secretRequests: { watch: () => () => {} } },
+    async initializeSubscriptions() {}, async initializeServices() {}, async close() {},
+    systemContext(method) { const context = { method }; usageContexts.push(context); return context } }
   const client = { async connect() {}, async call(method) { calls.push(method); assert.equal(method, 'pty_list'); return { content: [{ type: 'text', text: '' }] } }, async close() { clientCloses++ } }
   const descriptor = async id => ({ versionId: id, sourceCommit: source, protocolVersion: 1, platform: { os: 'linux', arch: 'amd64' },
     stateCompatibility: engine.EXECUTION_STATE_COMPATIBILITY, appRoot: `/run/bellteam-maintenance/execution/releases/${id}/payload` })
@@ -37,9 +49,13 @@ test('normal parent callers and durable Update use one execution engine without 
     importFactory: async url => ({
       ...engine,
       EXECUTION_LOCAL_SEAT_MCP: url.includes(version),
+      EXECUTION_RATE_LIMIT_FALLBACK: url.includes(version),
       createExecutionDispatcher(input) {
         const { localSeatMcp, ...ports } = input.ports
         localMcpPorts.push(localSeatMcp)
+        const { rateLimitFallback, ...continuation } = ports.continuation
+        fallbackPorts.push(rateLimitFallback)
+        ports.continuation = continuation
         return engine.createExecutionDispatcher({ ...input, ports })
       },
     }),
@@ -61,9 +77,9 @@ test('normal parent callers and durable Update use one execution engine without 
   portProbe.close()
   await once(portProbe, 'close')
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
-    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: String(internalPort) }, client,
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: String(internalPort), BELLTEAM_REMOTE_SEAT_PORT: '0' }, client,
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic-aiterm', args: ['/synthetic/aiterm.js'] },
-      createNotificationsProcess: createSyntheticNotificationsProcess, hostUpdateClient, loadExecutionFactory, prepareExecutionRelease: descriptor,
+      createNotificationsProcess: createSyntheticNotificationsProcess, hostUpdateClient, loadExecutionFactory, prepareExecutionRelease: descriptor, usageAssembly,
       createExecutionAssembly: options => {
         // Test storage has the current fixture UID; production keeps the fixed 1001 contract.
         options.ports.configurationStorage.ownerUid = process.getuid()
@@ -101,7 +117,19 @@ test('normal parent callers and durable Update use one execution engine without 
     assert.fail('execution operation did not finish')
   }
   assert.equal(localMcpPorts.at(-1), undefined)
+  assert.equal(fallbackPorts.at(-1), undefined)
   await exchange(); assert.equal(assembly.controller.snapshot().currentVersionId, version)
+  const readFallback = fallbackPorts.at(-1)
+  assert.equal(settingsReads.length, 0)
+  assert.equal(await readFallback(), fallbackRecord)
+  childError = Object.assign(new Error('unsupported request'), { code: 'USAGE_INPUT_INVALID', outcome: 'not_accepted' })
+  assert.equal(await readFallback(), null)
+  childError = Object.assign(new Error('invalid stored settings'), { code: 'RATE_LIMIT_FALLBACK_STATE_INVALID' })
+  await assert.rejects(readFallback(), error => error === childError)
+  assert.equal(settingsReads.length, 3)
+  assert.equal(new Set(usageContexts).size, 3)
+  for (const [index, call] of settingsReads.entries()) assert.deepEqual(call, ['settings.rateLimitFallback', {}, usageContexts[index]])
+  assert.ok(usageContexts.every(context => context.method === 'settings.rateLimitFallback'))
   const localSeatMcp = localMcpPorts.at(-1)
   assert.equal(localSeatMcp.internalPort, internalPort)
   assert.equal(localSeatMcp.callBridgeEnabled(), false)
@@ -111,6 +139,7 @@ test('normal parent callers and durable Update use one execution engine without 
   assert.equal(JSON.parse(await readFile(record)).currentVersionId, version); assert.equal((await stat(record)).mode & 0o777, 0o600)
   await exchange('rollback')
   assert.equal(localMcpPorts.at(-1), undefined)
+  assert.equal(fallbackPorts.at(-1), undefined)
   assert.equal(assembly.controller.snapshot().currentVersionId, null)
   assert.equal(JSON.parse(await readFile(record)).currentVersionId, null)
   assert.equal(runtime.services.transport, stableTransport); assert.equal(runtime.gateway.address.port, port)

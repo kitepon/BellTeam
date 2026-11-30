@@ -37,6 +37,19 @@ loaderの検証済み同namespace `EXECUTION_METHODS.dispatch` に `administrati
 
 親の現controllerがavailableで同current factory対応の時だけ、要求ごとにM closureと広告を出す。旧selectedは既configure経路、M広告/予約_meta無し。invoke直前にも同generationを同期照合し、交換済み/非availableなら発行前拒否する。拒否後に通常updateを再発行しない。次requestは現factoryへ追従する。通常親起動とM consumer成立は分け、旧選択のままM成功を宣言しない。
 
+## Shared rate-limit fallback read
+
+```mermaid
+flowchart LR
+  Descriptor[Selected Execution factory capability] --> Parent[Parent binds the optional continuation port]
+  Reader[Execution continuation] -->|rateLimitFallback with no arguments| Parent
+  Parent -->|Fresh system context for settings.rateLimitFallback| Usage[Usage settings facade]
+  Usage -->|Current revision and ordered patterns| Parent
+  Parent -->|Record or null for unsupported Usage| Reader
+```
+
+The parent adds `ports.continuation.rateLimitFallback()` per factory selection, including replacement and rollback. It requires the selected factory's `EXECUTION_RATE_LIMIT_FALLBACK === true` capability and a Usage facade with the [fallback read method](../usage/rate-limit-fallback.md#public-contract). Without either one, the parent omits the key. Each call captures a fresh Usage system context. The parent returns the Usage record as received, maps only `RATE_LIMIT_FALLBACK_UNAVAILABLE` to `null` for older children, and propagates other errors. Usage owns validation and storage. Execution owns matching and applying the fallback patterns.
+
 ## 9fccの境界契約：実データとhost内の接続能力
 
 静的基準sourceは`9fccf85c59a528838f6e442c28ad8e32f9698515`。MH03–06のcaller待機は作者修理source `f4909e9030caf09df3bb56ea73a5fe4e1769e67a` を合成した契約で、親options/会話IPCは同基準のまま。以下をこの親境界の構造正本とし、[全体DFD](../../data-flow.md#親execution境界の詳細対応)から参照する。既口のデータと修理後の寿命を記し、新schemaは追加しない。冒頭の接続図は呼出し・束縛の補助図であり、矢印すべてをwireデータの移動と解釈しない。
