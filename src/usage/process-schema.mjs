@@ -1,3 +1,4 @@
+import { rateLimitFallbackInputValid } from '../feature-settings.mjs'
 import { HARNESS } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
 import { credentialContextValid, credentialScopeValid } from './secret-credentials.mjs'
@@ -26,6 +27,8 @@ const cardRead = spec(shape({ id }))
 // Only this closed table is an IPC business surface; service names are never invoked dynamically.
 export const usageMethods = {
   'settings.list': spec(none),
+  'settings.rateLimitFallback': spec(none, ['owner', 'system']),
+  'settings.updateRateLimitFallback': spec(rateLimitFallbackInputValid, kinds.owner),
   'settings.backgroundAgent': spec(none),
   'settings.updateBackgroundAgent': spec(backgroundInputValid, kinds.owner),
   'settings.configuration': spec(shape({ id: feature }), kinds.system),

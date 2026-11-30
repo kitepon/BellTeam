@@ -1,6 +1,10 @@
+import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { isSupportedServerURL } from './server-address.mjs'
+import { writeAtomic } from './json-file.mjs'
+import { CLI_IDS } from './usage/harness-cli-notice.mjs'
 
 const features = [
   { id: 'routing', title: 'AIによるルーム応答の振り分け', fields: [{ key: 'apiKey', label: 'TypeSafe APIキー', secret: true }] },
@@ -223,5 +227,99 @@ export class FeatureSettings {
     await writeFile(`${this.path}.tmp`, JSON.stringify(settings) + '\n', { mode: 0o600 })
     await chmod(`${this.path}.tmp`, 0o600)
     await rename(`${this.path}.tmp`, this.path)
+  }
+}
+
+
+const fallbackSchema = 'bellteam.rate-limit-fallback.v1'
+const fallbackMessages = {
+  RATE_LIMIT_FALLBACK_INPUT_INVALID: 'フォールバック設定の入力形式を確認してください。',
+  RATE_LIMIT_FALLBACK_DUPLICATE_HOME: '同じハーネスとモデルに一致する通常設定が重複しています。',
+  RATE_LIMIT_FALLBACK_REVISION_CONFLICT: 'フォールバック設定が変更されました。読み直してから保存してください。',
+  RATE_LIMIT_FALLBACK_UNAVAILABLE: 'この版ではフォールバック設定を利用できません。',
+  RATE_LIMIT_FALLBACK_OWNER_REQUIRED: 'オーナーの設定画面から操作してください。',
+  RATE_LIMIT_FALLBACK_STATE_INVALID: '保存済みのフォールバック設定を読み取れません。',
+  RATE_LIMIT_FALLBACK_STATE_FAILED: 'フォールバック設定の読み書きに失敗しました。',
+}
+export const rateLimitFallbackError = (code, status = 400) => new FeatureSettingsError(code, status, fallbackMessages[code] ?? code)
+
+const fallbackRevision = value => value === null || typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(value)
+const fallbackText = (value, max) => typeof value === 'string' && value.length > 0 && [...value].length <= max
+  && value.trim() === value && !/\p{Cc}/u.test(value)
+
+function fallbackPatternsValid(patterns) {
+  return Array.isArray(patterns) && patterns.length <= 10 && patterns.every(pattern => object(pattern)
+    && Object.keys(pattern).length === 1 && Object.hasOwn(pattern, 'steps')
+    && Array.isArray(pattern.steps) && pattern.steps.length >= 1 && pattern.steps.length <= 5
+    && pattern.steps.every(step => object(step) && Object.hasOwn(step, 'harness') && Object.hasOwn(step, 'model')
+      && Object.keys(step).every(key => ['harness', 'model', 'reasoningEffort'].includes(key))
+      && CLI_IDS.includes(step.harness) && fallbackText(step.model, 200)
+      && (!Object.hasOwn(step, 'reasoningEffort') || fallbackText(step.reasoningEffort, 50))))
+}
+
+function overlappingFallbackHome(patterns) {
+  return patterns.some(({ steps: [home] }, index) => patterns.slice(0, index).some(({ steps: [previous] }) =>
+    previous.harness === home.harness && previous.model === home.model
+    && (previous.reasoningEffort === undefined || home.reasoningEffort === undefined || previous.reasoningEffort === home.reasoningEffort)))
+}
+
+export function rateLimitFallbackInputValid(input) {
+  return object(input) && Object.keys(input).length === 2 && Object.hasOwn(input, 'expectedRevision') && Object.hasOwn(input, 'patterns')
+    && fallbackRevision(input.expectedRevision) && fallbackPatternsValid(input.patterns)
+}
+
+export function rateLimitFallbackRecordValid(record) {
+  return object(record) && Object.keys(record).length === 2 && Object.hasOwn(record, 'revision') && Object.hasOwn(record, 'patterns')
+    && fallbackRevision(record.revision) && fallbackPatternsValid(record.patterns)
+    && (record.revision !== null || record.patterns.length === 0) && !overlappingFallbackHome(record.patterns)
+}
+
+export class RateLimitFallbackSettings {
+  constructor({ root }) {
+    this.path = join(root, 'shared/tools/bellteam-settings/rate-limit-fallback.json')
+    this.record = { revision: null, patterns: [] }
+    this.error = null
+    this.pending = Promise.resolve()
+  }
+
+  async initialize() {
+    let saved
+    try { saved = JSON.parse(await readFile(this.path, 'utf8')) }
+    catch (error) {
+      if (error.code !== 'ENOENT') this.error = rateLimitFallbackError(error instanceof SyntaxError
+        ? 'RATE_LIMIT_FALLBACK_STATE_INVALID' : 'RATE_LIMIT_FALLBACK_STATE_FAILED', 500)
+      return
+    }
+    const { schema, ...record } = saved ?? {}
+    if (schema !== fallbackSchema || !rateLimitFallbackRecordValid(record) || record.revision === null) {
+      this.error = rateLimitFallbackError('RATE_LIMIT_FALLBACK_STATE_INVALID', 500)
+      return
+    }
+    this.record = record
+  }
+
+  configuration() {
+    if (this.error) throw this.error
+    return structuredClone(this.record)
+  }
+
+  update(input) {
+    const run = async () => {
+      if (!rateLimitFallbackInputValid(input)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
+      if (overlappingFallbackHome(input.patterns)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_DUPLICATE_HOME')
+      const current = this.configuration()
+      if (input.expectedRevision !== current.revision) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_REVISION_CONFLICT', 409)
+      if (isDeepStrictEqual(input.patterns, current.patterns)) return current
+      const record = { revision: randomUUID(), patterns: structuredClone(input.patterns) }
+      try {
+        await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
+        await writeAtomic(this.path, { schema: fallbackSchema, ...record })
+      } catch { throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_STATE_FAILED', 500) }
+      this.record = record
+      return this.configuration()
+    }
+    const result = this.pending.then(run, run)
+    this.pending = result
+    return result
   }
 }

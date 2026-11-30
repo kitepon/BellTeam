@@ -1,3 +1,4 @@
+import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-settings.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, HarnessAuthError } from '../harness-auth.mjs'
@@ -95,6 +96,28 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         ...(backgroundAgent ? { backgroundAgent } : {}),
         ...(retiredHarness(backgroundAgent?.selection?.harness) ? { backgroundAgentNotice: RETIRED_HARNESS_NOTICE } : {}),
       })
+    }
+    if (url.pathname === '/api/settings/rateLimitFallback') {
+      if (!['GET', 'PATCH'].includes(request.method)) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_OWNER_REQUIRED', 403)
+      if (!settings?.rateLimitFallback || !settings.updateRateLimitFallback) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_UNAVAILABLE', 503)
+      let rateLimitFallback
+      try {
+        if (request.method === 'GET') {
+          rateLimitFallback = await settings.rateLimitFallback({ usageContext: await context('settings.rateLimitFallback') })
+        } else {
+          if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? ''))
+            throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
+          const input = await readJson(request, 192 * 1024)
+          if (!rateLimitFallbackInputValid(input)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
+          rateLimitFallback = await settings.updateRateLimitFallback(input, { usageContext: await context('settings.updateRateLimitFallback') })
+        }
+      } catch (error) {
+        if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
+        if (error.code?.startsWith('RATE_LIMIT_FALLBACK_')) throw rateLimitFallbackError(error.code, error.status)
+        throw error
+      }
+      return json(response, 200, { rateLimitFallback })
     }
     if (url.pathname === '/api/settings/backgroundAgent') {
       if (request.method !== 'PATCH') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
