@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T04:08:50Z",
-  "expiresAt": "2026-12-07T04:08:50Z",
+  "publishedAt": "2026-11-30T05:22:39Z",
+  "expiresAt": "2026-12-07T05:22:39Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9d6ea34dcffa2173a1eaf06ea22e7c8803af8db8",
-      "versionId": "sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff",
+      "sourceCommit": "ddc1d4ee61a300f6ab9ccd6d18c13a9a9ae67a79",
+      "versionId": "sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.130 を同梱し、Antigravity のモデル一覧と起動準備から print モードの呼び出しを除きます。"
+        "Aiterm MCP 0.70.131 を同梱し、既存の Antigravity リモート起動・CLI 経路で Aiterm 0.70.130 以降を要求します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9d6ea34dcffa2173a1eaf06ea22e7c8803af8db8",
-      "versionId": "sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff",
+      "sourceCommit": "ddc1d4ee61a300f6ab9ccd6d18c13a9a9ae67a79",
+      "versionId": "sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.130 を同梱し、Antigravity のモデル一覧と起動準備から print モードの呼び出しを除きます。"
+        "Aiterm MCP 0.70.131 を同梱し、既存の Antigravity リモート起動・CLI 経路で Aiterm 0.70.130 以降を要求します。"
       ]
     },
     {
