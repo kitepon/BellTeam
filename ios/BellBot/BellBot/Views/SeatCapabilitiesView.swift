@@ -145,11 +145,11 @@ private extension SeatCapabilities.Availability {
 }
 
 private extension SeatCapabilities.Status {
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .supported: "対応"
-        case .unsupported: "非対応"
-        case .unavailable: "未確認"
+        case .supported: String(localized: "対応")
+        case .unsupported: String(localized: "非対応")
+        case .unavailable: String(localized: "未確認")
         }
     }
 
@@ -197,8 +197,13 @@ struct SeatEffectiveState: Decodable, Equatable {
     let model: String?
     let effort: String?
     let mode: String?
-    let auto_approve: Bool?
-    let available_modes: [String]?
+    let autoApprove: Bool?
+    let approvalPolicy: String?
+
+    var approvalLabel: String? {
+        if let autoApprove { return autoApprove ? String(localized: "Turbo") : String(localized: "確認あり") }
+        return approvalPolicy
+    }
 }
 
 struct SeatInspectionSnapshot: Decodable {
@@ -207,9 +212,6 @@ struct SeatInspectionSnapshot: Decodable {
     let harness: String?
     let machine: Bool?
     let state: String?
-    let interactionMode: String?
-    let runtimeMode: String?
-    let planSupported: Bool?
     let effective: SeatEffectiveState?
     let mcpServers: [SeatMcpServerEntry]?
 }
@@ -245,14 +247,6 @@ private struct SeatControlMcpRequest: Encodable {
     let enabled: Bool?
 }
 
-private struct SeatControlResponse: Decodable {
-    let ok: Bool?
-    let interactionMode: String?
-    let runtimeMode: String?
-    let appliedLive: Bool?
-    let effective: SeatEffectiveState?
-}
-
 private struct InlineModelPatchRequest: Encodable {
     let model: String
     let reasoningEffort: String
@@ -271,30 +265,45 @@ private struct InlineModelPatchRequest: Encodable {
     }
 }
 
-private struct InlineModelPatchResponse: Decodable {
-    let bot: Bot
-}
-
 struct ChatSeatControlBar: View {
     let bot: Bot
     @EnvironmentObject private var store: AppStore
     @State private var busy = false
-    @State private var errorNotice: String?
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var capabilities: SeatCapabilities?
+    @State private var capabilityNotice: String?
+    @State private var modeUnavailable: String?
+    @State private var inspectionUnavailable: String?
+    @State private var modeNotice: String?
     @State private var showingModelSheet = false
     @State private var showingInspectSheet = false
 
     private var isPlan: Bool { bot.interactionMode == "plan" }
     private var isSupervised: Bool { bot.runtimeMode == "supervised" }
     private var planSupported: Bool { bot.harness != "grok" }
+    private var canSelectModes: Bool {
+        isAvailable(.modeSelection) && modeUnavailable == nil
+    }
+    private var canInspect: Bool {
+        isAvailable(.inspection) && inspectionUnavailable == nil
+    }
+
+    private func isAvailable(_ operation: SeatCapabilities.Operation) -> Bool {
+        capabilities?.seat.temporaryAvailability == .available
+            && capabilities?.status(for: operation) == .supported
+    }
 
     private var modelBadgeText: String {
         let base = bot.model.isEmpty ? String(localized: "既定モデル") : bot.model
-        let effort = bot.reasoningEffort.isEmpty ? "" : " · \(bot.reasoningEffort)"
+        let effort = bot.reasoningEffort.isEmpty ? "" : " · \(EffortText.label(bot.reasoningEffort))"
         return base + effort
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            Text("保存設定")
+                .font(.caption2)
+                .foregroundStyle(BellTheme.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     Button {
@@ -310,8 +319,7 @@ struct ChatSeatControlBar: View {
                             .foregroundStyle(!planSupported ? BellTheme.muted : (isPlan ? BellTheme.violet : BellTheme.ink))
                     }
                     .buttonStyle(.plain)
-                    .disabled(busy || !planSupported)
-                    .help(planSupported ? String(localized: "Planモードを切り替え") : String(localized: "GrokはPlanモードに未対応です"))
+                    .disabled(busy || !canSelectModes || !planSupported)
                     .accessibilityIdentifier("seat-mode-plan-toggle")
 
                     Button {
@@ -327,7 +335,7 @@ struct ChatSeatControlBar: View {
                             .foregroundStyle(isSupervised ? Color.orange : BellTheme.ink)
                     }
                     .buttonStyle(.plain)
-                    .disabled(busy)
+                    .disabled(busy || !canSelectModes)
                     .accessibilityIdentifier("seat-mode-runtime-toggle")
 
                     Button { showingModelSheet = true } label: {
@@ -354,16 +362,36 @@ struct ChatSeatControlBar: View {
                             .foregroundStyle(BellTheme.muted)
                     }
                     .buttonStyle(.plain)
+                    .disabled(!canInspect)
                     .accessibilityIdentifier("seat-inspect-button")
                 }
                 .padding(.horizontal, 2)
             }
-            if let errorNotice {
-                Text(errorNotice)
-                    .font(.caption2)
-                    .foregroundStyle(.red)
-                    .padding(.horizontal, 4)
+            if let capabilityNotice {
+                Text(capabilityNotice).accessibilityIdentifier("seat-capability-reason")
+            } else if let capabilities {
+                if capabilities.seat.temporaryAvailability != .available {
+                    Text("稼働中の席を確認できないため、モード変更と席の詳細は現在利用できません。")
+                } else {
+                    capabilityReason("モード変更", operation: .modeSelection, routeError: modeUnavailable)
+                    capabilityReason("席の詳細", operation: .inspection, routeError: inspectionUnavailable)
+                }
+            } else {
+                Text("席で使える操作を確認しています。")
             }
+            if !planSupported {
+                Text("GrokはPlanモードに対応していません。")
+                    .accessibilityIdentifier("seat-plan-unavailable")
+            }
+            if let modeNotice {
+                Text(modeNotice).accessibilityIdentifier("seat-mode-result")
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(BellTheme.muted)
+        .task(id: ReadTrigger(active: scenePhase == .active, online: bot.online, workState: bot.currentWork?.state,
+                              connection: store.eventConnectionRevision)) {
+            if scenePhase == .active { await readCapabilities() }
         }
         .sheet(isPresented: $showingModelSheet) {
             InlineModelPickerSheet(bot: bot)
@@ -371,25 +399,78 @@ struct ChatSeatControlBar: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showingInspectSheet) {
-            SeatInspectionSheet(bot: bot)
-                .environmentObject(store)
-                .presentationDetents([.medium, .large])
+            SeatInspectionSheet(bot: bot, canReconnect: isAvailable(.mcpControls)) {
+                inspectionUnavailable = String(localized: "このBellTeamでは席の詳細を利用できません。")
+            }
+            .environmentObject(store)
+            .presentationDetents([.medium, .large])
+        }
+    }
+
+    private struct ReadTrigger: Equatable {
+        let active: Bool
+        let online: Bool
+        let workState: String?
+        let connection: Int
+    }
+
+    @ViewBuilder private func capabilityReason(_ label: String, operation: SeatCapabilities.Operation, routeError: String?) -> some View {
+        if let routeError {
+            Text(routeError)
+        } else if let status = capabilities?.status(for: operation), status != .supported {
+            Text("\(label)：\(status.title)")
+        }
+    }
+
+    private func readCapabilities() async {
+        capabilities = nil
+        capabilityNotice = nil
+        modeUnavailable = nil
+        inspectionUnavailable = nil
+        var delay = 1
+        while !Task.isCancelled {
+            do {
+                let loaded: SeatCapabilities = try await store.api.get(ChatTarget.bot(bot.id).path + "/seat-capabilities")
+                try Task.checkCancellation()
+                guard loaded.schema == "bellteam.seat-capabilities.v1" else { throw BellAPIError.invalidResponse }
+                capabilities = loaded
+                capabilityNotice = nil
+                return
+            } catch {
+                if Task.isCancelled { return }
+                switch error {
+                case BellAPIError.httpStatus(404, _, _):
+                    capabilityNotice = String(localized: "このBellTeamでは席のモード変更と詳細を利用できません。")
+                    return
+                case _ where BellAPIError.isAuthenticationError(error):
+                    store.requireLogin(for: error)
+                    return
+                default:
+                    capabilityNotice = String(localized: "席で使える操作を再確認しています。\n\(error.localizedDescription)")
+                }
+                do { try await Task.sleep(for: .seconds(delay)) }
+                catch { return }
+                delay = min(delay * 2, 30)
+            }
         }
     }
 
     private func updateModes(interactionMode: String, runtimeMode: String) async {
         busy = true
-        errorNotice = nil
+        modeNotice = nil
         defer { busy = false }
         do {
-            let path = ChatTarget.bot(bot.id).path + "/seat-control"
-            let _: SeatControlResponse = try await store.api.post(
-                path,
+            let _: APIAcknowledgement = try await store.api.post(
+                ChatTarget.bot(bot.id).path + "/seat-control",
                 body: SeatControlSetModesRequest(interactionMode: interactionMode, runtimeMode: runtimeMode)
             )
             try await store.refresh()
+            modeNotice = String(localized: "保存設定を読み直しました。稼働中の席への反映は「席の状態」で確認してください。")
+        } catch BellAPIError.httpStatus(404, _, _) {
+            modeUnavailable = String(localized: "このBellTeamでは席のモードを変更できません。")
         } catch {
-            errorNotice = error.localizedDescription
+            if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+            modeNotice = BellAPIError.operationFailureMessage(error)
         }
     }
 }
@@ -414,9 +495,20 @@ private struct InlineModelPickerSheet: View {
     }
 
     private var availableEfforts: [String] {
-        guard let catalog else { return [] }
-        let selected = catalog.models.first { $0.id == model } ?? catalog.models.first { $0.id == catalog.defaultModel }
-        return selected?.efforts ?? catalog.efforts
+        catalog?.effortChoices(harness: bot.harness, model: model) ?? []
+    }
+
+    private var fastUnavailable: String? {
+        guard let catalog else { return String(localized: "モデル候補を読み込めませんでした。") }
+        return catalog.fastModeUnavailableReason(model: model)
+    }
+
+    private var canSave: Bool {
+        guard let catalog, catalog.error == nil else { return false }
+        let effortMatches = effort.isEmpty || availableEfforts.contains(effort)
+        let retainsSavedModelAndFast = model == bot.model && fastMode == bot.fastMode
+        let canEnableFast = !fastMode || fastUnavailable == nil || retainsSavedModelAndFast
+        return effortMatches && canEnableFast
     }
 
     var body: some View {
@@ -426,21 +518,39 @@ private struct InlineModelPickerSheet: View {
                     if loading {
                         ProgressView()
                     } else {
-                        Picker("モデル", selection: $model) {
+                        Picker("モデル", selection: Binding(get: { model }, set: { next in
+                            model = next
+                            if !availableEfforts.contains(effort) { effort = "" }
+                        })) {
                             Text("CLIの既定").tag("")
-                            ForEach(catalog?.models ?? [], id: \.id) { item in
+                            ForEach(catalog?.models ?? []) { item in
                                 Text(item.label).tag(item.id)
                             }
+                            if !model.isEmpty, !(catalog?.models.contains(where: { $0.id == model }) ?? false) {
+                                Text("\(model)（現在の設定）").tag(model)
+                            }
                         }
-                        if !availableEfforts.isEmpty {
+                        .disabled(catalog?.error != nil || catalog == nil)
+                        .accessibilityIdentifier("seat-inline-model-picker")
+                        if !availableEfforts.isEmpty || !effort.isEmpty {
                             Picker("エフォート", selection: $effort) {
-                                Text("CLIの既定").tag("")
+                                Text(EffortText.label("")).tag("")
                                 ForEach(availableEfforts, id: \.self) { level in
-                                    Text(level).tag(level)
+                                    Text(EffortText.label(level)).tag(level)
                                 }
+                                if !effort.isEmpty, !availableEfforts.contains(effort) {
+                                    Text("\(EffortText.label(effort))（現在の設定）").tag(effort)
+                                }
+                            }
+                            .accessibilityIdentifier("seat-inline-effort-picker")
+                            if !effort.isEmpty, !availableEfforts.contains(effort) {
+                                Text("このモデルで使えるエフォートを選んでください。")
                             }
                         }
                         Toggle("ファストモード", isOn: $fastMode)
+                            .disabled(!fastMode && fastUnavailable != nil)
+                            .accessibilityIdentifier("seat-inline-fast-toggle")
+                        if let fastUnavailable { Text(fastUnavailable) }
                     }
                 }
                 if let statusLine = ConfigurationApplication.line(for: bot) {
@@ -458,7 +568,7 @@ private struct InlineModelPickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("閉じる") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存して反映") { Task { await save() } }
-                        .disabled(saving || loading)
+                        .disabled(saving || loading || !canSave)
                 }
             }
             .task { await loadCatalog() }
@@ -471,7 +581,9 @@ private struct InlineModelPickerSheet: View {
         do {
             let response: ModelsResponse = try await store.api.get("/api/models")
             catalog = response.models[bot.harness]
+            errorText = catalog?.error?.message
         } catch {
+            if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
             errorText = error.localizedDescription
         }
     }
@@ -481,20 +593,23 @@ private struct InlineModelPickerSheet: View {
         errorText = nil
         defer { saving = false }
         do {
-            let _: InlineModelPatchResponse = try await store.api.patch(
+            let _: APIAcknowledgement = try await store.api.patch(
                 ChatTarget.bot(bot.id).path,
                 body: InlineModelPatchRequest(model: model, reasoningEffort: effort, fastMode: fastMode, originalFastMode: bot.fastMode)
             )
             try await store.refresh()
             dismiss()
         } catch {
-            errorText = error.localizedDescription
+            if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+            errorText = BellAPIError.operationFailureMessage(error)
         }
     }
 }
 
 private struct SeatInspectionSheet: View {
     let bot: Bot
+    let canReconnect: Bool
+    let routeUnavailable: () -> Void
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var inspection: SeatInspectionSnapshot?
@@ -508,17 +623,30 @@ private struct SeatInspectionSheet: View {
                 if loading && inspection == nil {
                     ProgressView()
                 }
+                Section("保存設定") {
+                    LabeledContent("対話モード", value: bot.interactionMode == "plan" ? "Plan" : "標準")
+                    LabeledContent("権限モード", value: bot.runtimeMode == "supervised" ? "確認あり" : "Turbo")
+                    LabeledContent("モデル", value: bot.model.isEmpty ? String(localized: "CLIの既定") : bot.model)
+                    LabeledContent("エフォート", value: EffortText.label(bot.reasoningEffort))
+                }
                 if let inspection {
-                    Section("実効状態") {
+                    Section("稼働中の席で確認した値") {
                         LabeledContent("ハーネス", value: inspection.harness ?? bot.harness)
                         LabeledContent("稼働状態", value: inspection.state ?? "unknown")
-                        LabeledContent("実効モデル", value: inspection.effective?.model ?? (bot.model.isEmpty ? "既定" : bot.model))
-                        LabeledContent("実効エフォート", value: inspection.effective?.effort ?? (bot.reasoningEffort.isEmpty ? "既定" : bot.reasoningEffort))
-                        LabeledContent("対話モード", value: (inspection.interactionMode ?? bot.interactionMode) == "plan" ? "Plan" : "標準")
-                        LabeledContent("権限モード", value: (inspection.runtimeMode ?? bot.runtimeMode) == "supervised" ? "確認あり" : "Turbo")
+                        let unverified = String(localized: "未確認")
+                        LabeledContent("実効モデル", value: inspection.effective?.model ?? unverified)
+                            .accessibilityIdentifier("seat-effective-model")
+                        LabeledContent("実効エフォート", value: inspection.effective?.effort.map(EffortText.label) ?? unverified)
+                            .accessibilityIdentifier("seat-effective-effort")
+                        LabeledContent("実効モード", value: inspection.effective?.mode ?? unverified)
+                        LabeledContent("実効の承認方法", value: inspection.effective?.approvalLabel ?? unverified)
+                            .accessibilityIdentifier("seat-effective-approval")
                     }
                     if let servers = inspection.mcpServers, !servers.isEmpty {
                         Section("席ローカル MCP") {
+                            if !canReconnect || inspection.harness != "claude-machine" {
+                                Text("この席ではMCPの再接続を利用できません。")
+                            }
                             ForEach(servers) { server in
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -528,7 +656,7 @@ private struct SeatInspectionSheet: View {
                                         }
                                     }
                                     Spacer()
-                                    if inspection.harness == "claude-machine" {
+                                    if inspection.harness == "claude-machine" && canReconnect {
                                         Button("再接続") { Task { await reconnect(server.name) } }
                                             .buttonStyle(.bordered)
                                             .controlSize(.small)
@@ -553,6 +681,7 @@ private struct SeatInspectionSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("更新") { Task { await load() } }
+                        .disabled(loading)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("閉じる") { dismiss() }
@@ -564,11 +693,19 @@ private struct SeatInspectionSheet: View {
 
     private func load() async {
         loading = true
+        inspection = nil
         errorText = nil
         defer { loading = false }
         do {
-            inspection = try await store.api.get(ChatTarget.bot(bot.id).path + "/seat-inspection")
+            let loaded: SeatInspectionSnapshot = try await store.api.get(ChatTarget.bot(bot.id).path + "/seat-inspection")
+            try Task.checkCancellation()
+            guard loaded.schema == "bellteam.seat-inspection.v1" else { throw BellAPIError.invalidResponse }
+            inspection = loaded
+        } catch BellAPIError.httpStatus(404, _, _) {
+            routeUnavailable()
+            errorText = String(localized: "このBellTeamでは席の詳細を利用できません。")
         } catch {
+            if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
             errorText = error.localizedDescription
         }
     }
@@ -577,7 +714,7 @@ private struct SeatInspectionSheet: View {
         actionNotice = nil
         errorText = nil
         do {
-            let _: SeatControlResponse = try await store.api.post(
+            let _: APIAcknowledgement = try await store.api.post(
                 ChatTarget.bot(bot.id).path + "/seat-control",
                 body: SeatControlMcpRequest(type: "mcp_reconnect", serverName: serverName, enabled: nil)
             )

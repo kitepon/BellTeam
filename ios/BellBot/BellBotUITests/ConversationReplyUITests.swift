@@ -13,6 +13,9 @@ final class ConversationReplyUITests: XCTestCase {
         }
         base = try XCTUnwrap(URL(string: server))
         _ = try data("/test/reset")
+        if name.contains("testMachineSeatShowsSavedAndObservedValuesSeparately") {
+            _ = try data("/test/machine-seat")
+        }
         app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString, "-bellbot-preview-reporting"]
         app.launch()
@@ -23,6 +26,68 @@ final class ConversationReplyUITests: XCTestCase {
     }
 
     override func tearDown() { app?.terminate() }
+
+    func testLegacySeatRoutesLeaveChatAndProfileUsable() throws {
+        let reason = app.staticTexts["seat-capability-reason"]
+        XCTAssertTrue(reason.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["seat-mode-plan-toggle"].isEnabled)
+        XCTAssertFalse(app.buttons["seat-mode-runtime-toggle"].isEnabled)
+        XCTAssertFalse(app.buttons["seat-inspect-button"].isEnabled)
+        let input = app.textViews["message-input"]
+        input.tap()
+        input.typeText("Legacy chat works")
+        XCTAssertEqual(input.value as? String, "Legacy chat works")
+        XCTAssertTrue(app.buttons["送信"].isEnabled)
+        attach("legacy-conversation")
+        app.buttons["詳細"].tap()
+        XCTAssertTrue(app.buttons["Botの画面を見る"].waitForExistence(timeout: 8))
+    }
+
+    func testMachineSeatShowsSavedAndObservedValuesSeparately() throws {
+        let runtime = app.buttons["seat-mode-runtime-toggle"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: runtime)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed)
+        runtime.tap()
+        let result = app.staticTexts["seat-mode-result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 8))
+        XCTAssertTrue(result.label.contains("稼働中の席への反映"))
+        XCTAssertTrue(runtime.label.contains("確認あり"))
+
+        let inspection = app.buttons["seat-inspect-button"]
+        if !inspection.isHittable { runtime.swipeLeft() }
+        inspection.tap()
+        let effectiveModel = app.descendants(matching: .any)["seat-effective-model"].firstMatch
+        let effectiveEffort = app.descendants(matching: .any)["seat-effective-effort"].firstMatch
+        app.swipeUp()
+        XCTAssertTrue(effectiveModel.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(effectiveModel.label.contains("live-model") || (effectiveModel.value as? String) == "live-model")
+        XCTAssertTrue(effectiveEffort.label.contains("未確認") || (effectiveEffort.value as? String) == "未確認")
+        attach("saved-and-observed-seat")
+        app.buttons["閉じる"].tap()
+
+        app.buttons["seat-inline-model-button"].tap()
+        let model = app.buttons["seat-inline-model-picker"]
+        XCTAssertTrue(model.waitForExistence(timeout: 8))
+        model.tap()
+        app.buttons["sonnet"].tap()
+        let effort = app.buttons["seat-inline-effort-picker"]
+        XCTAssertTrue(effort.label.contains("CLIの既定") || (effort.value as? String) == "CLIの既定")
+        effort.tap()
+        XCTAssertTrue(app.buttons["中"].waitForExistence(timeout: 5))
+        app.buttons["中"].tap()
+        XCTAssertFalse(app.switches["seat-inline-fast-toggle"].isEnabled)
+        XCTAssertTrue(app.staticTexts["このモデルはファストモードに対応していません。"].exists)
+        attach("inline-effort-and-fast")
+        app.buttons["保存して反映"].tap()
+        XCTAssertTrue(app.buttons["seat-inline-model-button"].waitForExistence(timeout: 8))
+        let proof = try XCTUnwrap(JSONSerialization.jsonObject(with: data("/test/proof")) as? [String: Any])
+        let writes = try XCTUnwrap(proof["seatWrites"] as? [[String: Any]])
+        XCTAssertEqual(writes.count, 2)
+        XCTAssertEqual(writes.first?["runtimeMode"] as? String, "supervised")
+        XCTAssertEqual(writes.last?["model"] as? String, "sonnet")
+        XCTAssertEqual(writes.last?["reasoningEffort"] as? String, "medium")
+        XCTAssertNil(writes.last?["fastMode"])
+    }
 
     func testReplyBarSendQuoteAndJump() throws {
         // 読込済みの返信行: 元が読める引用と、読めない引用。

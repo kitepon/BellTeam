@@ -44,6 +44,7 @@ flowchart LR
 - `BellTeam.Core`の所有者はアニス。Coreを変える時は小さなPRでアニスをレビューに入れ、Windowsの挙動を変えない（Linuxと同じ合意）。
 - アセンブリ名は `BellTeam`（WindowsとLinuxと同じ）。Coreの`InternalsVisibleTo("BellTeam")`と`avares://BellTeam/`の資源が同じ名前で届くため。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
+- The phone shell uses the [shared conversation seat controls](linux-architecture.md#conversation-seat-controls). The bar follows the selected member and the active connection, reads capabilities and seat observations through Core, and uses the same catalog and profile write as the Linux bar.
 
 ## データの流れ
 
