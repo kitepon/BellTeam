@@ -4,6 +4,14 @@ import { readFile } from 'node:fs/promises'
 
 const source = await readFile(new URL('../../ios/BellBot/BellBot/Core/PreviewFixtures.swift', import.meta.url), 'utf8')
 const fixture = JSON.parse(source.match(/let source = """\n([\s\S]*?)\n\s*"""/u)[1])
+const effortScenario = process.argv.includes('--effort-scenario')
+const models = effortScenario ? {
+  codex: { efforts: ['medium'], models: [{ id: 'gpt-6.2-sol', display_name: 'GPT-6.2 Sol', efforts: ['medium'], fast: false }] },
+  claude: { efforts: ['medium'], models: [{ id: 'sonnet', display_name: 'Sonnet', efforts: ['medium'], fast: false }] },
+} : { claude: { efforts: ['high'], models: [{ id: 'opus', efforts: ['high'], fast: true }] } }
+if (effortScenario) {
+  Object.assign(fixture.bots[0], { harness: 'codex', model: 'gpt-6.2-sol', reasoningEffort: 'medium' })
+}
 const proof = { modelRequests: 0, releasedModels: false, saves: [], botListReads: [] }
 let releaseModels
 const modelsReady = new Promise(resolve => { releaseModels = resolve })
@@ -15,7 +23,7 @@ const server = createServer(async (request, response) => {
   if (path === '/api/models') {
     proof.modelRequests++
     await modelsReady
-    return json({ models: { claude: { efforts: ['high'], models: [{ id: 'opus', efforts: ['high'], fast: true }] } } })
+    return json({ models })
   }
   if (request.method === 'PATCH' && path === '/api/bots/bot-one') {
     let text = ''
