@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T15:28:45Z",
-  "expiresAt": "2026-12-07T15:28:45Z",
+  "publishedAt": "2026-11-30T15:45:06Z",
+  "expiresAt": "2026-12-07T15:45:06Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "01daf80518e744bb902ed0110441a824b59e7c59",
-      "versionId": "sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3",
+      "sourceCommit": "b8561b1883f59205a20797ac561102ab521afbe5",
+      "versionId": "sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ローカル Antigravity の通常席と一時席に共通規範を再配布します。"
+        "切り替えた Antigravity の端末が、固定された遠隔入力と転送 ID を使い、端末上で CLI コマンドを実行しないようになります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "01daf80518e744bb902ed0110441a824b59e7c59",
-      "versionId": "sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3",
+      "sourceCommit": "b8561b1883f59205a20797ac561102ab521afbe5",
+      "versionId": "sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ローカル Antigravity の通常席と一時席に共通規範を再配布します。"
+        "切り替えた Antigravity の端末が、固定された遠隔入力と転送 ID を使い、端末上で CLI コマンドを実行しないようになります。"
       ]
     },
     {
