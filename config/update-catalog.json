@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T01:03:49Z",
-  "expiresAt": "2026-12-07T01:03:49Z",
+  "publishedAt": "2026-11-30T04:08:50Z",
+  "expiresAt": "2026-12-07T04:08:50Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1a5c0ac8d19b7864723d76852073a174303c0f46",
-      "versionId": "sha256:2048a29bd34e458e5d8c5d600768cfbfd5a648e1cf5f5d066db2f21b93b9907c",
+      "sourceCommit": "9d6ea34dcffa2173a1eaf06ea22e7c8803af8db8",
+      "versionId": "sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2048a29bd34e458e5d8c5d600768cfbfd5a648e1cf5f5d066db2f21b93b9907c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Throughline 0.23.0 を同梱し、Antigravity の会話を記録して新しいセッションに短期記憶を引き継げるようにします。"
+        "Aiterm MCP 0.70.130 を同梱し、Antigravity のモデル一覧と起動準備から print モードの呼び出しを除きます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1a5c0ac8d19b7864723d76852073a174303c0f46",
-      "versionId": "sha256:2048a29bd34e458e5d8c5d600768cfbfd5a648e1cf5f5d066db2f21b93b9907c",
+      "sourceCommit": "9d6ea34dcffa2173a1eaf06ea22e7c8803af8db8",
+      "versionId": "sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2048a29bd34e458e5d8c5d600768cfbfd5a648e1cf5f5d066db2f21b93b9907c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b649ca9b51e3ae93ebce0fb3971dde130648c1ac68e7f36c5a975c3696f163ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Throughline 0.23.0 を同梱し、Antigravity の会話を記録して新しいセッションに短期記憶を引き継げるようにします。"
+        "Aiterm MCP 0.70.130 を同梱し、Antigravity のモデル一覧と起動準備から print モードの呼び出しを除きます。"
       ]
     },
     {
