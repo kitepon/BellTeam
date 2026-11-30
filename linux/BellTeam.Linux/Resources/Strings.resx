@@ -377,6 +377,11 @@
   <data name="MachineCards_Heading_2" xml:space="preserve"><value> · 選んでほしいこと</value><comment> | sites: MachineCards.cs:44 Heading: - | ja chars: 11</comment></data>
   <data name="MachineCards_Opened_1" xml:space="preserve"><value>全文を読み込む</value><comment> | sites: MachineCards.cs:223 Opened: Bordered() | ja chars: 7</comment></data>
   <data name="MachineCards_Opened_2" xml:space="preserve"><value>全文を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: MachineCards.cs:229 Opened: failure.Text = ...;  | ja chars: 17</comment></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>変更後</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>変更前</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>ファイルの変更</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>終了コード {0}</value><comment>{0} = code; | sites: MachineCards.cs ToolDetails | ja chars: 10</comment></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>表示できる長さを超えたため、一部を省略しました。</value></data>
   <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>決裁箱のサインイン</value><comment> | sites: MainWindow.Account.cs:28 DeleteAccountAsync: Add() | ja chars: 9</comment></data>
   <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>BellTeamの購読の確認</value><comment> | sites: MainWindow.Account.cs:29 DeleteAccountAsync: Add() | ja chars: 14</comment></data>
   <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>追加</value><comment> | sites: MainWindow.cs:198 BuildAddMenu: SetName() ; MainWindow.cs:198 BuildAddMenu: SetTip() | ja chars: 2</comment></data>

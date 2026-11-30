@@ -98,6 +98,20 @@ flowchart LR
 
 The inline picker shares the profile editor's model and Fast rules. It keeps the CLI default as an empty ID, clears an effort the next model cannot use, displays localized effort labels and allows switching Fast off when it is already enabled. Failed writes show their error and require an explicit retry.
 
+### Structured tool details in conversation history
+
+Linux and Android share `MachineEntry` for the existing machine timeline and folds. The [history and SSE projection](architecture/modules/conversation/machine-stream.md#tool-details-edit-diffs-and-command-exit-codes-t3-tool-details) supplies optional `machine_event.tool.detail`, decoded by Core's `MachineTool.Detail`. The same row opens on either platform to show supplied file paths, patches or before/after text, and command exit codes. The server's truncation flag labels partial file text. A row without supported detail retains its existing summary or text.
+
+```mermaid
+flowchart LR
+  projection["Conversation history and SSE"] --> data["Core MachineTool.Detail"]
+  data --> row["Shared MachineEntry"]
+  row --> display["Collapsed history row → inline read-only details"]
+  row --> plain["Existing text when detail is absent"]
+```
+
+The inline activity disclosure adapts the interaction in T3 Code's [MessagesTimeline.tsx](https://github.com/pingdotgg/t3code/blob/c4afcda4a5b8a605e5a3160e9b2051e3f33f6bc2/apps/web/src/components/chat/MessagesTimeline.tsx). The Avalonia implementation uses BellTeam controls.
+
 ## Rate-limit fallback settings
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
