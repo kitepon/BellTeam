@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
@@ -25,43 +26,61 @@ async function sent(f, n) {
   assert.equal(f.calls.filter(x => x.name === 'pty_send').length, n)
 }
 
-async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x => x, closeUnknown = false, accounts = null } = {}) {
+async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x => x, accounts = null, rateLimitFallback = null, launchOnDemand = false, waitResult = null } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'capacity-continuation-')); t.after(() => rm(root, { recursive: true, force: true }))
   const bot = { id: 'bot-synthetic', name: 'Synthetic', session: 'bot-synthetic', project: root,
     harness: 'claude', model: 'fable', reasoningEffort: 'high', fastMode: false }
-  const bots = new Map([[bot.id, bot]]), calls = [], receipts = new Map()
+  const bots = new Map([[bot.id, bot]]), calls = [], receipts = new Map(), moves = new Set()
   bots.refresh = async () => {}
   bots.previewUpdate = async (id, changes) => ({ ...bots.get(id), ...changes })
   bots.update = async (id, changes) => { const value = { ...bots.get(id), ...changes }; bots.set(id, value); return value }
   // Limit ends after the real clock: the engine records each accepted input at real time, and a limit end before it is not due.
   let sends = 0, enabled = true, last = null
+  const launched = new Map([[bot.session, { harness: 'claude-code', launchId: 'a'.repeat(32) }]])
   const epoch = Date.now() + 3_600_000
   const client = { launchOptions: async () => ({}), async call(name, args, options = {}) {
     options.admissionCheck?.(); calls.push({ name, args, login: options.claudeLogin ?? null })
     if (name === 'pty_send') {
+      const seat = launched.get(args.session_id)
+      if (launchOnDemand && !seat) throw Object.assign(Error('no seat'), { code: 'AGENT_SESSION_REQUIRED', effect: 'not_started' })
+      calls.at(-1).accepted = true
       sends++
-      const current = bots.get(bot.id), receipt = { mode: 'agent_dispatch', session_id: args.session_id, launch_id: 'a'.repeat(32),
-        vendor: current.harness, event_cursor: sends, ...(current.harness === 'claude' ? { input_id: String(sends).padStart(32, '0') } : {}),
+      const vendor = launchOnDemand ? seat.harness.split('-')[0] : bots.get(bot.id).harness
+      const receipt = { mode: 'agent_dispatch', session_id: args.session_id, launch_id: seat?.launchId ?? 'a'.repeat(32),
+        vendor, event_cursor: sends, ...(vendor === 'claude' ? { input_id: String(sends).padStart(32, '0') } : {}),
         wait_process: { executable: 'synthetic', args: [String(sends)] } }
-      receipts.set(sends, receipt); last = { session: args.session_id, n: sends }
+      receipts.set(sends, receipt); last = { session: args.session_id, n: sends, vendor }
       return { structuredContent: receipt }
     }
-    if (name === 'pty_close') { if (closeUnknown) throw Error('lost close result'); return { structuredContent: { session_id: args.session_id } } }
-    if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name ?? bot.id, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+    if (name === 'pty_close') return { structuredContent: { session_id: args.session_id } }
+    if (name === 'agent_launch') {
+      const launchId = randomUUID().replaceAll('-', '')
+      launched.set(args.session_name, { harness: args.harness, launchId })
+      return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name ?? bot.id,
+        harness: args.harness, launch_id: launchId, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+    }
     if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '', turn_id: `turn-${sends}` } }
-    if (name === 'pty_observe') return { structuredContent: { words: [], event_cursor: sends } }
+    if (name === 'pty_observe') {
+      if (!launchOnDemand) return { structuredContent: { words: [], event_cursor: sends } }
+      const seat = launched.get(args.session_id)
+      return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: args.session_id,
+        exists: Boolean(seat), launch_id: seat?.launchId ?? null, state: seat ? 'idle' : 'missing', words: [] } }
+    }
     // Aiterm 0.70.26 limit end (harness-accounts.md): the seat of the last send, cut by a limit when that send's wait failed.
-    if (name === 'pty_list') return { structuredContent: { sessions: last ? [{ session_id: last.session, harness: 'claude-code',
+    if (name === 'pty_list') return { structuredContent: { sessions: last ? [{ session_id: last.session, harness: last.vendor === 'claude' ? 'claude-code' : 'codex-cli',
       last_input_at: new Date(epoch + last.n * 1000).toISOString(),
-      limit_end: last.n <= failures && bots.get(bot.id).harness === 'claude'
+      limit_end: last.n <= failures && last.vendor === 'claude'
         ? { at: new Date(epoch + last.n * 1000 + 500).toISOString(), reset_at: null, continued: false, hold: null } : null }] : [] } }
     throw Error(`unexpected ${name}`)
   } }
-  const transport = new AitermTransport({ client, handoffContext: async () => '', accounts, resolveBot: id => bots.get(id),
+  const transport = new AitermTransport({ client, handoffContext: async () => '', accounts, rateLimitFallback, resolveBot: id => bots.get(id),
+    ...(launchOnDemand ? { runtimeLaunchesPath: join(root, 'launches.json'), captureRuntime: async () => ({ generation: null }) } : {}),
+    trackCompletion: operation => { moves.add(operation); operation.then(() => moves.delete(operation), () => moves.delete(operation)) },
     updateSession: (id, session) => bots.update(id, { session }),
     assertWorkAllowed: () => { if (!enabled) throw Object.assign(Error('paused'), { code: 'AI_GLOBAL_PAUSED' }) },
     waitProcess: async descriptor => {
       const n = Number(descriptor.args[0]), receipt = receipts.get(n)
+      if (waitResult) return waitResult(n, receipt)
       return n <= failures ? changeFailure(observation(receipt)) : { outcome: 'done', turn_id: `turn-${n}` }
     } })
   transport.isRunning = async () => true
@@ -78,12 +97,12 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
   transport.continuation = recovery
   t.after(() => transport.close())
   const start = () => messenger.sendmessage({ from: 'scheduler', target: bot.id, message: 'ORIGINAL_PRIVATE_BODY' })
-  const settle = async () => { for (let i = 0; i < 100; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size) return } throw Error('recovery did not settle') }
+  const settle = async () => { for (let i = 0; i < 100; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
   return { root, bot, bots, calls, transport, admin, recovery, start, settle }
 }
 
-test('bound Fable limit closes old native, selects live latest Sol and sends a new saved-work continuation', async t => {
-  const f = await fixture(t); const original = await f.start(); await f.settle()
+test('bound Fable capacity error closes old native, selects live latest Sol and sends a new saved-work continuation', async t => {
+  const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) }); const original = await f.start(); await f.settle()
   const sends = f.calls.filter(x => x.name === 'pty_send')
   assert.equal(sends.length, 2)
   assert.equal(sends[0].args.text.split('ORIGINAL_PRIVATE_BODY').length - 1, 1)
@@ -93,7 +112,7 @@ test('bound Fable limit closes old native, selects live latest Sol and sends a n
   assert.equal(f.bots.get(f.bot.id).harness, 'codex'); assert.equal(f.bots.get(f.bot.id).model, 'gpt-6.1-sol')
   assert.ok(f.calls.findIndex(x => x.name === 'pty_close') < f.calls.findIndex(x => x.name === 'agent_launch'))
   const rows = (await readFile(join(f.root, 'messages.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
-  assert.ok(rows.some(x => x.delivery_id === original.delivery_id && x.delivery === 'delivered'))
+  assert.ok(rows.some(x => x.delivery_id === original.delivery_id && x.delivery === 'failed'))
   assert.equal(rows.filter(x => x.schema === 'bellteam.direct-message.v1').length, 2)
 })
 
@@ -107,15 +126,17 @@ test('capacity and repeated alternate limits have a finite two-harness continuat
 
 test('pause or newer model during candidate lookup prevents automatic configuration and send', async t => {
   for (const change of ['pause', 'model']) {
-    const f = await fixture(t, { onAuth: ({ bots, stop }) => { if (change === 'pause') stop(); else bots.set('bot-synthetic', { ...bots.get('bot-synthetic'), model: 'owner-new-model' }) } })
+    const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }), onAuth: ({ bots, stop }) => { if (change === 'pause') stop(); else bots.set('bot-synthetic', { ...bots.get('bot-synthetic'), model: 'owner-new-model' }) } })
     await f.start(); await f.settle()
     assert.equal(f.calls.filter(x => x.name === 'pty_send').length, 1)
     assert.equal(f.calls.filter(x => x.name === 'pty_close').length, 0)
   }
 })
 
-test('unknown close preserves uncertainty and does not launch or send continuation', async t => {
-  const f = await fixture(t, { closeUnknown: true }); await f.start(); await f.settle()
+test('a rate limit without account evidence does not use the built-in capacity selection', async t => {
+  const f = await fixture(t)
+  await f.start()
+  await f.settle()
   assert.equal(f.calls.filter(x => x.name === 'pty_send').length, 1)
   assert.equal(f.calls.filter(x => x.name === 'agent_launch').length, 0)
 })
@@ -141,9 +162,21 @@ test('a limit on the 1st account starts a new seat on the 2nd (old seat left) be
   t.after(() => accounts.close())
   await accounts.prepare('claude', '2nd')
   await writeFile(join(home, '.bellteam-accounts/claude/2nd/oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
-  const f = await fixture(t, { accounts })
+  await mkdir(join(home, '.bellteam-accounts/claude/1st'), { recursive: true })
+  await writeFile(join(home, '.bellteam-accounts/claude/1st/oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+  let reads = 0
+  const rateLimitFallback = async () => {
+    reads++
+    return { revision: randomUUID(), patterns: [{ steps: [
+      { harness: 'claude', model: 'fable' }, { harness: 'codex', model: 'gpt-6.2-sol' },
+    ] }] }
+  }
+  const f = await fixture(t, { accounts, rateLimitFallback, changeFailure: result => ({ ...result, outcome: 'rate_limited',
+    rate_limit: "You've hit your weekly limit", error: "You've hit your weekly limit" }) })
   // Only the fixture's first seat runs; the move names the new seat and the continuation's delivery launches it.
   f.transport.isRunning = async bot => f.bots.get(bot.id).session === 'bot-synthetic'
+  await accounts.setSeat(f.bot.id, '1st')
+  await f.transport.accountReview
   await f.start(); await f.settle(); await sent(f, 2)
   // The move only names the new seat (no launch beside the idle old one); the continuation's delivery goes to the new name,
   // where Aiterm launches it (the fixture's pty_send answers for any name).
@@ -156,6 +189,7 @@ test('a limit on the 1st account starts a new seat on the 2nd (old seat left) be
   assert.match(sends[1].args.text, /2ndアカウント/)
   assert.doesNotMatch(sends[1].args.text, /ORIGINAL_PRIVATE_BODY/)
   assert.equal(accounts.seatSlot(f.bot.id), '2nd')
+  assert.equal(reads, 0, 'a usable Claude slot takes priority over the configured target')
   assert.deepEqual(accounts.limitFor('claude', '1st', 'fable').map(x => [x.scope, x.resetAt]), [['all', null]])
   assert.deepEqual(f.transport.seatAccount(f.bot.id), { harness: 'claude', slot: '2nd', preferredSlot: '1st' })
 })
@@ -180,3 +214,76 @@ test('an account limit without the terminal-failure proof still resumes on the 2
   assert.equal(f.bots.get(f.bot.id).harness, 'claude')
   assert.equal(accounts.seatSlot(f.bot.id), '2nd')
 })
+
+async function sharedQuotaFallback(t, target, nativeHarness) {
+  const home = await mkdtemp(join(tmpdir(), 'shared-fallback-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  let recovered = false
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'),
+    readUsage: async root => recovered && root === join(home, '.claude') ? [{ scope: 'fable', percent: 0 }] : [], log: () => {} })
+  for (const slot of ['1st', '2nd']) {
+    const root = join(home, '.bellteam-accounts', 'claude', slot)
+    await mkdir(root, { recursive: true })
+    await writeFile(join(root, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+  }
+  const model = 'fable'
+  const first = { harness: 'codex', model: 'gpt-6.2-sol' }
+  const second = { harness: target, reasoningEffort: 'low', model: 'configured-next' }
+  // An omitted home effort is a wildcard.
+  const record = { revision: randomUUID(), patterns: [{ steps: [{ harness: 'claude', model }, first, first, second, second] }] }
+  const limit = (n, receipt) => ({ ...observation(receipt), outcome: 'rate_limited',
+    rate_limit: n === 1 ? "You've hit your Fable limit" : 'Usage limit reached',
+    error_kind: n === 1 ? null : 'usage_limit_exceeded' })
+  const f = await fixture(t, { accounts, rateLimitFallback: async () => record, launchOnDemand: true,
+    waitResult: (n, receipt) => {
+      if (n === 1 || n === 3 || n === 4) return limit(n, receipt)
+      // A generic throttle on the first fallback must leave the same reservation in place.
+      if (n === 2) return { ...observation(receipt), error_kind: 'rate_limit_exceeded' }
+      return { outcome: 'done', turn_id: `turn-${n}` }
+    } })
+  await accounts.recordLimit({ harness: 'claude', slot: '1st', model, text: "You've hit your Fable limit" })
+  await accounts.setSeat(f.bot.id, '2nd')
+  await f.start()
+  await f.settle()
+  const planSession = f.bots.get(f.bot.id).session
+  assert.match(planSession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  const launches = () => f.calls.filter(x => x.name === 'agent_launch')
+  assert.deepEqual(launches().map(x => [x.args.model, x.args.reasoning_effort, x.login]), [[first.model, undefined, null]])
+  assert.equal(f.bots.get(f.bot.id).session, planSession, 'unclassified throttle leaves the fallback selected')
+  const raw = JSON.parse(await readFile(join(f.root, 'launches.json'), 'utf8'))
+  assert.equal(raw.launches[planSession].fallback.index, 1)
+  // An edit to shared settings cannot restart the already active incident.
+  record.patterns = []
+  await f.start()
+  await f.settle()
+  const nextSession = f.bots.get(f.bot.id).session
+  assert.notEqual(nextSession, planSession)
+  await f.start()
+  await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, nextSession,
+    target === 'codex' ? 'the ordered tail is exhausted' : 'unverified provider signal cannot advance or loop')
+  assert.equal(launches().at(-1).args.harness, nativeHarness)
+  assert.deepEqual(launches().map(x => [x.args.model, x.args.reasoning_effort, x.login]), [
+    [first.model, undefined, null], [second.model, 'low', target === 'claude' ? '1st' : null],
+  ])
+  const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
+  assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
+  assert.equal(sentInputs.length, 4, 'each original or continuation input is accepted once')
+  recovered = true
+  await accounts.rereadLimits()
+  await f.settle()
+  await f.start()
+  await f.settle()
+  assert.equal(launches().at(-1).args.model, model)
+  assert.equal(launches().at(-1).login, '1st')
+  const saved = f.bots.get(f.bot.id)
+  assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
+}
+
+for (const [target, nativeHarness] of [
+  ['claude', 'claude-machine'], ['codex', 'codex-cli'], ['grok', 'grok-cli'],
+  ['cursor', 'cursor-cli'], ['antigravity', 'antigravity-machine'],
+]) {
+  test(`shared quota fallback keeps the home, advances to configured ${target}, and returns after recovery`,
+    t => sharedQuotaFallback(t, target, nativeHarness))
+}

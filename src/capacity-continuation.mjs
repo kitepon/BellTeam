@@ -21,7 +21,9 @@ export function recoverableTurnFailure(receipt, result) {
     if (typeof result.turn_id !== 'string' || !result.turn_id || Object.keys(boundary).sort().join(',') !== 'event_cursor,operation_id,turn_id') return null
   } else return null
   return structuredClone({ category: failure.category, execution: failure.execution, terminal: true,
-    future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id })
+    future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id,
+    ...(receipt.vendor === 'codex' && result.outcome === 'rate_limited' && failure.category === 'rate_limited'
+      && result.error_kind === 'usage_limit_exceeded' ? { quotaExceeded: true } : {}) })
 }
 
 export class CapacityContinuation {
@@ -76,7 +78,7 @@ export class CapacityContinuation {
       return
     }
     // Another harness only with Aiterm's terminal-failure proof; an account limit alone ends here.
-    if (!context.failure) return
+    if (!context.failure || context.failure.category === 'rate_limited') return
     for (const harness of ['codex', 'claude', 'grok', 'cursor']) {
       if (state.attempted.has(harness)) continue
       state.attempted.add(harness)

@@ -18,7 +18,7 @@ import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
 import { executionFailureReport, reportExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
-import { isLimitText, modelScope } from './claude-limit-text.mjs'
+import { isLimitText } from './claude-limit-text.mjs'
 import { ACCOUNT_SLOTS } from './harness-accounts.mjs'
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
@@ -48,16 +48,24 @@ const HARNESS = new Map([
 ])
 const codexAccountSession = (botId, session) => typeof session === 'string' && session.startsWith(`${botId}-1st-codex`)
   && /^[a-z0-9]+$/u.test(session.slice(botId.length + '-1st-codex'.length))
-const accountSessionName = (botId, slot, codex) => `${botId}-${slot}-${codex ? 'codex' : ''}${Date.now().toString(36)}`
-const CODEX_ACCOUNT_MODELS = {
-  opus: { model: 'gpt-6.2-sol', reasoningEffort: 'high' },
-  sonnet: { model: 'gpt-6.2-sol', reasoningEffort: 'medium' },
-  fable: { model: 'gpt-6.2-astra' },
-  haiku: { model: 'gpt-6.1-terra' },
+const fallbackSession = (botId, session) => codexAccountSession(botId, session)
+  || typeof session === 'string' && session.startsWith(`${botId}-1st-fallback`)
+    && /^[a-f0-9]{32}$/u.test(session.slice(botId.length + '-1st-fallback'.length))
+const accountSessionName = (botId, slot) => `${botId}-${slot}-${Date.now().toString(36)}`
+const fallbackBot = (bot, plan) => ({ ...bot, reasoningEffort: null, ...plan.steps[plan.index], fastMode: false })
+function nextFallback(steps, after) {
+  return steps.findIndex((step, index) => index > after && !steps.slice(0, index).some(previous =>
+    previous.harness === step.harness && previous.model === step.model
+    && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
 }
-const codexAccountBot = bot => ({
-  ...bot, ...CODEX_ACCOUNT_MODELS[modelScope(bot.model) ?? 'sonnet'], harness: 'codex', fastMode: false,
-})
+function configuredFallback(bot, record) {
+  const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
+  const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && first.model === home.model
+    && (first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
+  if (!steps) return null
+  const index = nextFallback(steps, 0)
+  return index === -1 ? null : { home, steps: structuredClone(steps), index }
+}
 // 合間の言葉を取りに行く間隔。Aitermのpty_observeは画面本文を読まない軽い呼び出し。
 const INTERIM_INTERVAL_MS = 3000
 // A delivery's wait ends when the seat's own stream has said "idle, nothing pending" this long while Aiterm still reports the turn running.
@@ -214,7 +222,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, refastRetry = 30_000, launchGate = null } = {}) {
+  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -257,6 +265,7 @@ export class AitermTransport {
     this.activity.groupReleased = groupId => this.backgroundSummary?.forgetRequest?.(groupId)
     // Claude 1st/2nd accounts (harness-accounts.md). Null keeps every launch on the default root.
     this.accounts = accounts
+    this.rateLimitFallback = rateLimitFallback
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
@@ -574,9 +583,12 @@ export class AitermTransport {
     await mkdir(bot.project, { recursive: true })
     const currentSession = this.session(bot)
     const boundSession = execution?.reservation.target.session_id ?? sessionName
-    const fallback = boundSession ? codexAccountSession(bot.id, boundSession) : await this.accountFallback(bot)
-    if (fallback) bot = codexAccountBot(bot)
-    const crossedProvider = !boundSession && Boolean(fallback) !== codexAccountSession(bot.id, currentSession)
+    const fallback = setupTest ? null : boundSession
+      ? (await this.readRuntimeLaunches())[boundSession]?.fallback : await this.currentFallback(bot, currentSession)
+    const legacyResume = !setupTest && !fallback && codexAccountSession(bot.id, boundSession)
+    if (fallback) bot = fallbackBot(bot, fallback)
+    else if (legacyResume) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null, fastMode: undefined }
+    const crossedProvider = !boundSession && !fallback && fallbackSession(bot.id, currentSession)
     const harness = HARNESS.get(bot.harness)
     if (!harness) throw Object.assign(new Error(retiredHarness(bot.harness) ? RETIRED_HARNESS_NOTICE : `HARNESS_UNSUPPORTED: ${bot.harness}`),
       { code: retiredHarness(bot.harness) ? 'HARNESS_RETIRED' : 'HARNESS_UNSUPPORTED', effect: 'not_started' })
@@ -626,13 +638,14 @@ export class AitermTransport {
         harness,
         cwd: bot.project,
         // An account seat (harness-accounts.md) keeps its own name; any other fresh launch uses the Bot id as before.
-        session_name: boundSession ?? (crossedProvider ? accountSessionName(bot.id, account?.slot ?? '1st', Boolean(fallback))
+        session_name: boundSession ?? (crossedProvider ? accountSessionName(bot.id, account?.slot ?? '1st')
           : currentSession.startsWith(`${bot.id}-`) ? currentSession : bot.id),
         trust_project: true,
         ...(bot.model ? { model: bot.model } : {}),
         ...(bot.reasoningEffort ? { reasoning_effort: bot.reasoningEffort } : {}),
         // 既定はファストモードを使わない（オーナー裁定 2026-10-12）。共有の設定に残った値で起きないよう、必ず真偽で渡す。
-        ...(!antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
+        ...(!legacyResume && !antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
+        ...(legacyResume ? { require_existing_resume: true } : {}),
         ...claudeLaunch(harness),
         ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
@@ -837,6 +850,7 @@ export class AitermTransport {
     // A working seat that cannot be resumed here is not left down: the typed refusal sends it the fresh continuation.
     const notResumable = () => Object.assign(new Error('RESUME_CAPABILITY_UNAVAILABLE'), { code: 'RESUME_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
     const harness = baseHarness(reference.harness)
+    await this.readRuntimeLaunches()
     const supported = ['claude-code', 'codex-cli', 'antigravity-machine'].includes(harness) || OPTIONAL_ACP.has(harness)
     if (!supported || this.seatHarness(bot) !== harness
       || this.session(bot) !== reference.sessionId) throw notResumable()
@@ -879,7 +893,7 @@ export class AitermTransport {
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
         { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
-      if ((!acp || launchHarness === 'cursor-machine') && !codexAccountSession(bot.id, reference.sessionId)
+      if ((!acp || launchHarness === 'cursor-machine') && !fallbackSession(bot.id, reference.sessionId)
         && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
       if ((this.resolveBot?.(bot.id) ?? bot).configurationLocked === true) await this.setConfigurationLock(bot, true)
       return { sessionId: receipt.session_id, resumedAt: this.now() }
@@ -894,7 +908,7 @@ export class AitermTransport {
   }
 
   async readRuntimeLaunches() {
-    if (!this.runtimeLaunchesPath) return {}
+    if (!this.runtimeLaunchesPath) return this.runtimeLaunches ??= {}
     if (!this.runtimeLaunches) {
       // Absent or unreadable record = nothing recorded; resume then takes the current capture.
       try { this.runtimeLaunches = JSON.parse(await readFile(this.runtimeLaunchesPath, 'utf8')).launches ?? {} }
@@ -908,15 +922,22 @@ export class AitermTransport {
   }
 
   // D5 live reference. shortcut: entries are overwritten per session, not removed at close; P8 over-retains closed launches.
-  recordRuntimeLaunch(sessionName, runtime, harness = null, seat = {}) {
-    if (!this.runtimeLaunchesPath) return
-    this.runtimeLaunchQueue = this.runtimeLaunchQueue.then(async () => {
+  recordRuntimeLaunch(sessionName, runtime, harness = null, seat = {}, { required = false } = {}) {
+    if (!this.runtimeLaunchesPath && !required) return
+    const pending = this.runtimeLaunchQueue.then(async () => {
       const launches = await this.readRuntimeLaunches()
-      launches[sessionName] = { generation: runtime.generation, capturedAt: this.now(), ...(harness ? { harness } : {}), ...seat }
-      await mkdir(dirname(this.runtimeLaunchesPath), { recursive: true, mode: 0o700 })
-      await writeAtomic(this.runtimeLaunchesPath, { schema: 'bellteam.runtime-launches.v1', launches })
-    }).catch(() => this.reportError({ code: 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE', module: 'execution' }))
-    return this.runtimeLaunchQueue
+      const existing = launches[sessionName]?.fallback
+      const record = { generation: runtime.generation, capturedAt: this.now(), ...(harness ? { harness } : {}),
+        ...(existing ? { fallback: existing } : {}), ...seat }
+      if (!required) launches[sessionName] = record
+      if (this.runtimeLaunchesPath) {
+        await mkdir(dirname(this.runtimeLaunchesPath), { recursive: true, mode: 0o700 })
+        await writeAtomic(this.runtimeLaunchesPath, { schema: 'bellteam.runtime-launches.v1', launches: { ...launches, [sessionName]: record } })
+      }
+      if (required) launches[sessionName] = record
+    })
+    this.runtimeLaunchQueue = pending.catch(() => this.reportError({ code: 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE', module: 'execution' }))
+    return required ? pending : this.runtimeLaunchQueue
   }
 
   // remote-seat.md: the recorded target of the running session ('' = local) differs from the member's terminal/folder now.
@@ -1656,9 +1677,14 @@ export class AitermTransport {
     result.admissionCompletion = admissionCompletion
     job.completion.then(() => {
       this.continuation?.succeeded(bot.id, info.groupId ?? job.id)
-      if (!codexAccountSession(bot.id, delivery?.session)) this.accountTurnDone(bot)
+      if (!fallbackSession(bot.id, delivery?.session)) this.accountTurnDone(bot)
     }, error => {
-      if (codexAccountSession(bot.id, job.nativeSession)) return
+      if (fallbackSession(bot.id, job.nativeSession)) {
+        if (!job.stopped && !job.stopRequested && error?.recoveryFailure?.quotaExceeded
+          && (!job.conversationGeneration || job.conversationGeneration === this.conversationAdmission?.capture().generation))
+          return this.trackCompletion(this.advanceFallback(bot, error.recoveryFailure, recoveryVersion))
+        return
+      }
       const accountLimit = this.recordAccountLimit(bot, error) ?? this.recordAccountSignedOut(bot, error)
       // An account limit continues on the other account even without Aiterm's terminal-failure proof (harness-accounts.md).
       if (!(error?.recoveryFailure || accountLimit) || job.stopped || job.stopRequested
@@ -1827,10 +1853,11 @@ export class AitermTransport {
 
   async seatAcpEvidence(bot, { observe = false } = {}) {
     const record = (await this.readRuntimeLaunches())[this.session(bot)]
-    const recorded = bot.harness === 'antigravity' ? 'antigravity-machine'
+    const effective = record?.fallback ? record.harness : HARNESS.get(bot.harness)
+    const recorded = effective === 'antigravity-machine' ? effective
       : record?.machine === true ? OPTIONAL_ACP.get(record.harness) : null
     if (recorded) return { harness: recorded, observation: observe ? await this.observeForDispatch(bot) : null }
-    const harness = OPTIONAL_ACP.get(HARNESS.get(bot.harness))
+    const harness = OPTIONAL_ACP.get(effective)
     if (record || !harness) return null
     const observation = await this.observeForDispatch(bot)
     return observation?.exists === true && observation.harness === harness ? { harness, observation } : null
@@ -2043,7 +2070,7 @@ export class AitermTransport {
       const say = words ? async value => {
         // harness-accounts.md: a self-started turn's limit reaches BellTeam only as this word (no wait result).
         const limit = value.find(word => word.kind === 'error' && isLimitText(word.text))
-        if (limit && !codexAccountSession(bot.id, session))
+        if (limit && !fallbackSession(bot.id, session))
           this.recordAccountLimit(bot, { waitOutcome: 'rate_limited', limitText: limit.text })
         await words(bot.id, watch.info.groupId, value)
         watch.shown.words.push(...value.filter(word => word.kind !== 'error').map(word => word.text.trim()).filter(Boolean))
@@ -2172,7 +2199,9 @@ export class AitermTransport {
     }
     try { check() } catch (error) { finishDelivery(); throw error }
     const main = this.session(bot)
-    if (codexAccountSession(bot.id, main)) bot = codexAccountBot(bot)
+    const fallback = await this.currentFallback(bot, main)
+    if (fallback) bot = fallbackBot(bot, fallback)
+    else if (codexAccountSession(bot.id, main)) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null }
     const harness = HARNESS.get(bot.harness)
     const sessionName = `${main}-fork-${createHash('sha256').update(forkId).digest('hex').slice(0, 12)}`
     const startedAt = this.now()
@@ -2315,7 +2344,8 @@ export class AitermTransport {
       let result
       if (this.claudeAccountBot(bot) && !executionJob?.execution) {
         const fallback = await this.accountFallback(bot)
-        if (Boolean(fallback) !== codexAccountSession(bot.id, session)) {
+        const current = await this.currentFallback(bot, session)
+        if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
           const observed = await this.observeForDispatch(bot, check)
           if (observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
             && !(observed.pending_child_deliveries > 0) && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
@@ -2569,9 +2599,34 @@ export class AitermTransport {
     return target?.accountOwner === 'owner'
   }
 
+  async currentFallback(bot, session = this.session(bot)) {
+    const plan = (await this.readRuntimeLaunches())[session]?.fallback
+    if (plan?.steps?.[plan.index] && plan.home?.harness === bot.harness && plan.home.model === bot.model
+      && plan.home.reasoningEffort === (bot.reasoningEffort ?? null)) return plan
+    return null
+  }
+
   async accountFallback(bot) {
-    return this.claudeAccountBot(bot) && this.accounts.bothLimited?.(bot.model) === true
-      && await this.ownerAccountDomain(bot) && this.accounts.bothLimited(bot.model)
+    if (!this.claudeAccountBot(bot)) return null
+    const current = await this.currentFallback(bot)
+    if (current) return await this.accounts.freeSlot('claude', bot.model) ? null : current
+    if (!this.rateLimitFallback || this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
+    const record = await this.rateLimitFallback().catch(() => null)
+    return this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record) : null
+  }
+
+  async advanceFallback(bot, failure, version) {
+    const { session_id: session, launch_id: launch } = failure
+    if (this.accountRecoveryAllowed?.() === false || this.session(bot) !== session || !this.isIdle(bot.id)) return
+    bot = this.resolveBot?.(bot.id) ?? bot
+    const current = await this.currentFallback(bot, session)
+    if (!current) return
+    const index = nextFallback(current.steps, current.index)
+    if (index === -1) return
+    const check = () => this.requireStopVersion(bot.id, version)
+    const observed = await this.observeForDispatch(bot, check)
+    if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return
+    await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
   }
 
   // A seat's own limit signal -> registry entry for the slot it runs on. Returns {slot, recorded} or null.
@@ -2655,26 +2710,35 @@ export class AitermTransport {
   seatAccount(botId) {
     const bot = this.resolveBot?.(botId), slot = this.claudeAccountBot(bot) ? this.accounts.seatSlot(botId) : null
     // shortcut: preferredSlot is always '1st' (no rules); drop it once Web, Apple and Windows stop reading it.
-    return slot && !codexAccountSession(botId, this.session(bot)) ? { harness: 'claude', slot, preferredSlot: '1st' } : null
+    return slot && !fallbackSession(botId, this.session(bot)) ? { harness: 'claude', slot, preferredSlot: '1st' } : null
   }
 
   // harness-accounts.md: a new seat on the selected slot; the old seat is left as it is (Owner 2026-11-09, "1stは放置").
   // It cannot use its limited slot anyway; its background processes keep running until closeOldSeats sees it quiet (a48).
-  switchAccount(bot, { admissionCheck, membersLease: lease } = {}) {
+  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null } = {}) {
     const version = this.captureStopVersion(bot)
     const run = () => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
-      const fallback = await this.accountFallback(bot)
+      let fallback = await this.accountFallback(bot)
       const current = this.session(bot)
-      const wasFallback = codexAccountSession(bot.id, current)
+      const currentPlan = await this.currentFallback(bot, current)
+      const wasFallback = fallbackSession(bot.id, current)
+      if (advance) {
+        if (current !== advance.session || fallback !== advance.current || !this.isIdle(bot.id)
+          || this.accountRecoveryAllowed?.() === false) return { botId: bot.id, session: current, slot: null }
+        fallback = { ...fallback, index: advance.index }
+      }
       const account = fallback ? null : await this.accounts.selection('claude', bot.model)
       const slot = account?.slot ?? null
-      if ((fallback && wasFallback) || (!fallback && !wasFallback && (this.accounts.seatSlot(bot.id) ?? '1st') === slot
-        && !await this.accounts.renewDue(bot.id, 'claude', bot.model))) return { botId: bot.id, session: current, slot }
-      const session = accountSessionName(bot.id, slot ?? '1st', Boolean(fallback))
+      if (fallback ? fallback === currentPlan : !wasFallback && (this.accounts.seatSlot(bot.id) ?? '1st') === slot
+        && !await this.accounts.renewDue(bot.id, 'claude', bot.model)) return { botId: bot.id, session: current, slot }
+      const session = fallback ? `${bot.id}-1st-fallback${randomUUID().replaceAll('-', '')}` : accountSessionName(bot.id, slot ?? '1st')
+      if (fallback) await this.recordRuntimeLaunch(session, { generation: null }, HARNESS.get(fallback.steps[fallback.index].harness),
+        { fallback, botId: bot.id, target: seatTarget(bot) }, { required: true })
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
+      if (advance && (!this.isIdle(bot.id) || this.accountRecoveryAllowed?.() === false)) return { botId: bot.id, session: current, slot: null }
       // The move only names the new seat; the member's next delivery launches it. Launching here put a second seat beside every
       // idle member at a limit reset (2026-11-26 04:00 JST: 50 seats at once, the box ran out of memory).
       await this.updateSession(bot.id, session, { membersLease })
@@ -2711,8 +2775,9 @@ export class AitermTransport {
       // Every recorded seat, also one launched by an earlier engine (the session map starts empty after an exchange).
       if (!this.claudeAccountBot(bot) || this.accountMoves.has(botId)) continue
       const seats = ends.get(botId) ?? []
+      const fallback = await this.accountFallback(bot), current = await this.currentFallback(bot)
       if (this.recoveryDue(botId, seats)
-        || Boolean(await this.accountFallback(bot)) !== codexAccountSession(botId, this.session(bot))
+        || fallback !== current || !fallback && fallbackSession(botId, this.session(bot))
         || (this.accounts.seatSlot(botId) ?? '1st') !== await effectiveSlot(bot.model)
         || await this.accounts.renewDue(botId, 'claude', bot.model)) this.moveAtBoundary(botId, seats)
       else this.moveFailures.delete(botId)
@@ -2777,8 +2842,9 @@ export class AitermTransport {
         // (production 2026-11-12 01:14 JST: the retiring dc4b63be engine launched a second seat for Elegg next to the successor's).
         if (!this.claudeAccountBot(bot) || this.accountRecoveryAllowed?.() === false) return
         const fallback = await this.accountFallback(bot)
-        const wasFallback = codexAccountSession(botId, this.session(bot))
-        const providerChanged = Boolean(fallback) !== wasFallback
+        const wasFallback = fallbackSession(botId, this.session(bot))
+        const current = await this.currentFallback(bot)
+        const providerChanged = fallback !== current || !fallback && wasFallback
         const slot = fallback ? null : await this.accounts.freeSlot('claude', bot.model)
         const recover = (slot || fallback) && this.recoveryDue(botId, seats)
         if (recover && !wasFallback) return await this.recoverMember(bot, slot, seats)
@@ -2850,7 +2916,7 @@ export class AitermTransport {
     await this.accounts.intendResume(bot.id, end.at)
     this.accountRecoveries.add(bot.id)
     try {
-      const move = !slot || codexAccountSession(bot.id, this.session(bot)) || (this.accounts.seatSlot(bot.id) ?? '1st') !== slot
+      const move = !slot || fallbackSession(bot.id, this.session(bot)) || (this.accounts.seatSlot(bot.id) ?? '1st') !== slot
         || await this.accounts.renewDue(bot.id, 'claude', bot.model)
       if (!allowed()) return
       if (move) ({ slot } = await this.switchAccount(bot))

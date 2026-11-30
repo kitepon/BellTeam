@@ -6,7 +6,9 @@
 flowchart TD
   Wait[wait / 元dispatch receipt] --> Bound[真正terminal failureの境界を検査]
   Bound -->|legacy / steer / 別input / 未終端| Failed[既failed履歴・未知作用を保持]
-  Bound -->|capacity / rate_limited| End[元job保存・cleanupの実終端]
+  Bound -->|capacity| End[Confirmed completion and cleanup of original job]
+  Bound -->|rate_limited| Quota[Existing Claude slot recovery or configured fallback]
+  Quota -->|Confirmed fallback quota end| Next[Reserve the next step for later input]
   End --> Catalog[認証済み別harness / 現catalog high候補]
   Catalog --> Configure[通常Administration.update / 保存・適用終端を待つ]
   Configure --> Close[既reconfigureで旧native close→新harness起動]
@@ -21,4 +23,4 @@ flowchart TD
 
 設定保存と実適用の受付を混同しないため親内部waitForApplicationを使い、通常reconfigure Promiseを既configurationChangesへ登録して配送の発行順を保つ。親の同期admissionCheckだけを送信先へ閉包し、child DTO/履歴へ関数や内部設定を出さない。終了時はcoordinatorを閉じ、進行中の受付/設定終端を回収してからSDKを閉じる。既moduleのwriter/guardを再利用し新しい復旧UI/汎用queue/停止権限は作らない。
 
-Claudeのアカウント上限（`accountLimit`）は別harnessより先に同じharnessの別アカウントで続ける。`continue`は`transport.recoverAccount`へ渡すだけで、席の移動と一回だけの継続文（`resume`）は[harness-accounts.md](harness-accounts.md)の「account recovery」が持つ。Claude の上限時は同じ回復経路が両枠を確認し、[一時的なCodex席](harness-accounts.md#temporary-codex-seat)へ継続する。利用枠を確かめられない間はClaude設定を使う。
+Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Codex quota end advances the fallback pointer to the next distinct configured step for later input. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.

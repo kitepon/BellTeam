@@ -35,6 +35,7 @@ export const EXECUTION_SEAT_STREAM_DISPLAY = true
 export const EXECUTION_SEAT_STREAM_HARNESS_IDENTITY = true
 export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
+export const EXECUTION_RATE_LIMIT_FALLBACK = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
@@ -66,6 +67,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (typeof generation !== 'string' || !generation || !ports || Object.keys(ports).some(key => !portNames.includes(key))
     || !ports.native || !ports.membersAdmission || !ports.bots || !ports.rooms || !ports.configurationStorage
     || typeof ports.access?.assertWorkAllowed !== 'function') throw failure('EXECUTION_PORTS_INVALID')
+  if (Object.hasOwn(ports.continuation ?? {}, 'rateLimitFallback') && typeof ports.continuation.rateLimitFallback !== 'function')
+    throw failure('EXECUTION_PORTS_INVALID')
   const localSeatMcp = ports.localSeatMcp ?? null
   if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
     || localSeatMcp.internalPort > 65535 || typeof localSeatMcp.callBridgeEnabled !== 'function'))
@@ -78,7 +81,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     storage: ['prepareStartup', 'updateSession', 'updateFastMode', 'deliveryAnchor'],
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
-    continuation: ['models', 'harnessAuth', 'messenger'],
+    continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
     localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
@@ -157,7 +160,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
   const transport = createManagedTransport({
-    memoryRecord, ...ports.seat, accounts, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
+    memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),

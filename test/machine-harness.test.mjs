@@ -372,3 +372,25 @@ test('a fenced answer requires 0.70.125 on the caller and preserves typed native
   await transport.streamSend(bot, { lines })
   assert.deepEqual(calls, [{ session_id: bot.session, lines }])
 })
+
+test('a recorded Antigravity fallback uses ACP for screen and refuses a fork before dispatch', async t => {
+  const bot = { id: 'bot-home', session: `bot-home-1st-fallback${'f'.repeat(32)}`,
+    harness: 'claude', model: 'saved-model', project: '/tmp' }
+  const calls = []
+  const transport = new AitermTransport({ client: { async call(name, args) {
+    calls.push([name, args])
+    if (name === 'pty_read') return { content: [{ type: 'text', text: 'unexpected TUI screen' }] }
+    assert.equal(name, 'pty_observe')
+    return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: bot.session, exists: true,
+      state: 'idle', harness: 'antigravity-machine', launch_id: 'a'.repeat(32), pane_alive: true, harness_alive: true } }
+  } } })
+  t.after(() => transport.close())
+  transport.runtimeLaunches = { [bot.session]: { harness: 'antigravity-machine', machine: true,
+    fallback: { home: { harness: bot.harness, model: bot.model, reasoningEffort: null }, index: 1,
+      steps: [{ harness: bot.harness, model: bot.model }, { harness: 'antigravity', model: 'configured-target' }] } } }
+
+  assert.deepEqual(await transport.screen(bot), { online: true, screen: '', machine: true })
+  await assert.rejects(transport.forkInquiry(bot, 'fork', { forkId: 'one' }),
+    { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
+  assert.deepEqual(calls, [['pty_observe', { session_id: bot.session }]])
+})
