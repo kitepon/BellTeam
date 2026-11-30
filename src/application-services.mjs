@@ -430,6 +430,16 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         ? { harnessCli: { installed: () => cli.installed(), watch: listener => cli.watch(listener), ...(typeof cli.recheck === 'function' ? { recheck: harness => cli.recheck(harness) } : {}) } } : {}
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
       const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
+      const fallbackSettings = usage?.settings
+      const rateLimitFallback = factory.supportsRateLimitFallback === true && typeof fallbackSettings?.rateLimitFallback === 'function'
+        ? async () => {
+          try {
+            return await fallbackSettings.rateLimitFallback({ usageContext: usageAssembly.systemContext('settings.rateLimitFallback') })
+          } catch (error) {
+            if (error?.code === 'RATE_LIMIT_FALLBACK_UNAVAILABLE') return null
+            throw error
+          }
+        } : null
       const remote = factory.supportsRemoteSeats === true && terminals
         ? { terminals: { connection: terminals.connection, watch: listener => {
           const off = [terminals.watch(listener), remoteSeatListener.watch(listener)]
@@ -439,6 +449,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
         input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort, ...localMcpPort } }
+        if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
         if (supported) return factory.createExecutionDispatcher(input)
