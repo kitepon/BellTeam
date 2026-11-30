@@ -53,6 +53,10 @@ const fallbackSession = (botId, session) => codexAccountSession(botId, session)
     && /^[a-f0-9]{32}$/u.test(session.slice(botId.length + '-1st-fallback'.length))
 const accountSessionName = (botId, slot) => `${botId}-${slot}-${Date.now().toString(36)}`
 const fallbackBot = (bot, plan) => ({ ...bot, reasoningEffort: null, ...plan.steps[plan.index], fastMode: false })
+const sameFallbackStep = (a, b) => a?.harness === b?.harness && a?.model === b?.model
+  && (a?.reasoningEffort ?? null) === (b?.reasoningEffort ?? null)
+const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
+  && a.length === b.length && a.every((step, index) => sameFallbackStep(step, b[index]))
 function nextFallback(steps, after) {
   return steps.findIndex((step, index) => index > after && !steps.slice(0, index).some(previous =>
     previous.harness === step.harness && previous.model === step.model
@@ -2859,7 +2863,13 @@ export class AitermTransport {
   async accountFallback(bot) {
     if (!this.claudeAccountBot(bot)) return null
     const current = await this.currentFallback(bot)
-    if (current) return await this.accounts.freeSlot('claude', bot.model) ? null : current
+    if (current) {
+      if (await this.accounts.freeSlot('claude', bot.model)) return null
+      if (!this.rateLimitFallback) return current
+      const record = await this.rateLimitFallback().catch(() => null)
+      const configured = configuredFallback(bot, record)
+      return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
+    }
     if (!this.rateLimitFallback || this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
     return this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record) : null
