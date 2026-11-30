@@ -428,3 +428,23 @@ test('a supervised Codex machine launch is refused until the seat reads the poli
     await transport.close?.()
   }
 })
+
+// Aiterm 0.70.137: Claude Plan carries its own approval choice; both effective fields prove it before input.
+test('a supervised Claude Plan launch needs mode plan and auto_approve false read back', async () => {
+  for (const [effective, refused] of [[{ mode: 'plan', auto_approve: true }, true], [{ mode: 'plan', auto_approve: false }, false]]) {
+    const sent = []
+    const transport = new AitermTransport({ runtimeLaunchesPath: '/nowhere/runtime-launches.json', captureRuntime: async () => ({ generation: 'g' }),
+      client: { launchOptions: async () => ({}), async call(name, args) {
+        if (name === 'stream_send') sent.push(...args.lines.map(line => line.request.subtype + (line.request.enabled === undefined ? '' : `:${line.request.enabled}`)))
+        if (name === 'stream_read') return { structuredContent: { state: { effective } } }
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+      } } })
+    transport.runtimeLaunches = { 'bot-m': { machine: true, harness: 'claude-code' } }
+    const bot = { id: 'bot-m', session: 'bot-m', harness: 'claude', project: '/tmp', interactionMode: 'plan', runtimeMode: 'supervised' }
+    const run = transport.resumePreviouslyActive(bot, { harness: 'claude-code', sessionId: 'bot-m', launchId: 'a'.repeat(32) })
+    if (refused) await assert.rejects(run, { code: 'SEAT_MODE_NOT_EFFECTIVE' })
+    else await run
+    assert.deepEqual(sent, ['set_permission_mode', 'set_auto_approve:false'])
+    await transport.close?.()
+  }
+})
