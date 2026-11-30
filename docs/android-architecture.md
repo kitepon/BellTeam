@@ -45,13 +45,14 @@ flowchart LR
 - アセンブリ名は `BellTeam`（WindowsとLinuxと同じ）。Coreの`InternalsVisibleTo("BellTeam")`と`avares://BellTeam/`の資源が同じ名前で届くため。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
 - The phone shell uses the [shared conversation seat controls](linux-architecture.md#conversation-seat-controls). The bar follows the selected member and the active connection, reads capabilities and seat observations through Core, and uses the same catalog and profile write as the Linux bar.
+- The active member’s conversation has a stop button beside the composer. The shared Workspace calls the [public stop API](ai-control.md), then displays the shared receipt above the composer. HTTP 202 reports a sent stop request. HTTP 200 with confirmed interruption and a preserved session reports interruption. The next ordinary message goes to the same conversation through `SendAsync`.
 
 ## データの流れ
 
 ```mermaid
 flowchart TD
   input[タップ・文字入力・戻る] --> shell[PhoneShell]
-  shell -->|ConnectAsync・SelectAsync・SendAsync・LoadOlderAsync| ws[Workspace]
+  shell -->|ConnectAsync・SelectAsync・SendAsync・StopCurrentAsync・LoadOlderAsync| ws[Workspace]
   ws -->|HTTP要求| api[BellApi ほか]
   api -->|JSON| server[(BellTeam本体)]
   server -->|SSE| sse[SseReader]
