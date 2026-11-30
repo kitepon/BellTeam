@@ -1853,10 +1853,11 @@ export class AitermTransport {
 
   async seatAcpEvidence(bot, { observe = false } = {}) {
     const record = (await this.readRuntimeLaunches())[this.session(bot)]
-    const recorded = bot.harness === 'antigravity' ? 'antigravity-machine'
+    const effective = record?.fallback ? record.harness : HARNESS.get(bot.harness)
+    const recorded = effective === 'antigravity-machine' ? effective
       : record?.machine === true ? OPTIONAL_ACP.get(record.harness) : null
     if (recorded) return { harness: recorded, observation: observe ? await this.observeForDispatch(bot) : null }
-    const harness = OPTIONAL_ACP.get(HARNESS.get(bot.harness))
+    const harness = OPTIONAL_ACP.get(effective)
     if (record || !harness) return null
     const observation = await this.observeForDispatch(bot)
     return observation?.exists === true && observation.harness === harness ? { harness, observation } : null

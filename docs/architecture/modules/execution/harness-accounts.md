@@ -91,6 +91,8 @@ flowchart LR
   Ordered --> Record[Persist fallback on new Execution session]
   Record --> Pointer[Move session pointer at idle boundary]
   Pointer --> Wake[Existing on-demand launch and delivery]
+  Pointer --> Seat[Current session launch record]
+  Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
   Wake --> Evidence[Existing launch and input bound quota evidence]
   Evidence -->|Confirmed terminal exhaustion| Ordered
   Slots -->|Original scope has a usable slot again| Home[Return to saved home at idle boundary]
