@@ -12,7 +12,7 @@ import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from './runtime-home.mjs'
 import { returnedExecutionError, ERROR_META } from './execution-error.mjs'
-import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
+import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, anisLaunchScope, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
 import { captureMcpRequest } from './mcp-request-context.mjs'
 import { captureMcpError } from './returned-mcp-error.mjs'
 import { configurationConnection, configurationError, markConfigurationNotIssued, CONFIGURATION_SCHEMA } from './configuration-request.mjs'
@@ -135,7 +135,7 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const { env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv } = options
+    const { env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, launchObservation, observeLaunch } = options
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
     if (privateEnv && (name !== 'agent_launch' || !(args.terminal || args.remote) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
@@ -161,15 +161,22 @@ export class AitermClient {
       if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && args.cwd !== launchProject)
         || Object.hasOwn(options, 'env') || Object.hasOwn(args, 'env_vars'))
         throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS' })
+      const observation = anisLaunchScope(launchObservation) ? launchObservation : null
       const { stdout } = await createSeatProcessRunner(launchProject)(process.execPath,
         [fileURLToPath(new URL('./run-seat-aiterm-launch.mjs', import.meta.url))], {
           input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}),
+            ...(observation ? { launchObservation: observation } : {}),
             ...(this.claudeConfigRoots && args.configuration_root ? { claudeConfigRoots: this.claudeConfigRoots } : {}),
             // Which login the seat-side launcher puts in the CLI env (harness-accounts.md); the token never passes here.
             ...(name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? { claudeLogin } : {}),
             ...(privateEnv ? { privateEnvNames: privateEnv.names, privateEnv: await privateEnv.resolve() } : {}) }),
         })
       const response = JSON.parse(stdout)
+      const recorded = response.launchObservation
+      if (observation && recorded?.schema === 'bellteam.anis-launch-observation.v1' && anisLaunchScope(recorded)
+        && recorded.deliveryId === observation.deliveryId && recorded.attemptId === observation.attemptId) {
+        try { process.stderr.write(`BellTeam Anis launch observation: ${JSON.stringify(recorded)}\n`) } catch { /* Observational only. */ }
+      }
       if (response.error) throw Object.assign(new Error(response.error.message), response.error)
       if (!response.result || !Array.isArray(response.result.content)) throw new Error('SEAT_LAUNCH_RESULT_INVALID')
       return response.result
@@ -270,10 +277,17 @@ export class AitermClient {
     }
     admissionCheck?.()
     const issue = async () => {
-      try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }) }
-      catch (error) {
+      let response
+      try {
+        response = await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) })
+        return response
+      } catch (error) {
         captureMcpRequest(error, 'call', name)
         throw error
+      } finally {
+        if (name === 'agent_launch' && typeof observeLaunch === 'function') {
+          try { observeLaunch(args, response) } catch { /* Observational only. */ }
+        }
       }
     }
     let result = await issue()

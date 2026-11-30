@@ -1,7 +1,8 @@
 // The fixed entry and run-seat-command have already loaded this target's env
 // as UID1000. Only the MCP result crosses back; environment values stay here.
 import { AitermClient, accountLoginEnvironment, runtimeLaunchEnv } from './aiterm-client.mjs'
-import { authenticationPreflightFailure, launchRefusal, startupScreenExcerpt } from './agent-launch-error.mjs'
+import { anisLaunchScope, authenticationPreflightFailure, launchRefusal, projectAnisLaunch, startupScreenExcerpt } from './agent-launch-error.mjs'
+import { ERROR_META, returnedExecutionError } from './execution-error.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { isTerminalPath } from './terminals/paths.mjs'
@@ -42,10 +43,15 @@ try {
   const env_vars = terminal ? [...names] : Object.keys(process.env).filter(key => /^[A-Za-z_][A-Za-z0-9_]*$/.test(key))
   // Only this launcher's Aiterm reads it (account roots, harness-accounts.md E1); it is not forwarded to the seat.
   if (typeof request.claudeConfigRoots === 'string' && request.claudeConfigRoots) process.env.AITERM_CLAUDE_CONFIG_ROOTS = request.claudeConfigRoots
-  let response
+  let response, launchObservation
+  const observeLaunch = anisLaunchScope(request.launchObservation)
+    ? (args, result) => {
+        launchObservation = projectAnisLaunch(request.launchObservation, args, result, returnedExecutionError(result?._meta?.[ERROR_META]))
+      } : null
   try {
     issued = true
-    response = { result: await client.call('agent_launch', { ...request.launch, env_vars }, { meta: request.meta }) }
+    response = { result: await client.call('agent_launch', { ...request.launch, env_vars },
+      { meta: request.meta, ...(observeLaunch ? { observeLaunch } : {}) }) }
   } catch (error) {
     const agentLaunchError = authenticationPreflightFailure(error.agentLaunchError)
     const refusal = launchRefusal(error.launchRefusal)
@@ -58,7 +64,7 @@ try {
   }
   await client.close()
   client = null
-  process.stdout.write(JSON.stringify(response))
+  process.stdout.write(JSON.stringify(launchObservation ? { ...response, launchObservation } : response))
 } catch (error) {
   // A refusal before agent_launch was issued keeps its own code (remote-seat.md step 5); anything else stays an exit failure.
   const code = /^SEAT_LAUNCH_[A-Z_]{1,40}$/u.test(error?.message) ? error.message : null
