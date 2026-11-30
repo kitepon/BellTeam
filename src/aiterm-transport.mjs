@@ -647,9 +647,6 @@ export class AitermTransport {
         ...(!legacyResume && !antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
         ...(legacyResume ? { require_existing_resume: true } : {}),
         ...claudeLaunch(harness),
-        // Aiterm >= 0.70.134: a member's own seat is resident, not a delegated sub-agent; forks never pass it. Container seats only:
-        // a terminal's receiver version is unknown here and a receiver below 0.70.134 refuses the field (REMOTE_AITERM_TOO_OLD).
-        ...(isRemoteBot(bot) ? {} : { seat_role: 'resident' }),
         ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
         ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
@@ -878,7 +875,7 @@ export class AitermTransport {
       let result
       try {
         result = await this.changeSession(bot, 'agent_launch', { harness: launchHarness, cwd: bot.project,
-          session_name: reference.sessionId, require_existing_resume: true, ...(isRemoteBot(bot) ? {} : { seat_role: 'resident' }), ...this.localSeatMcpArgs(bot, launchHarness) }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
+          session_name: reference.sessionId, require_existing_resume: true, ...this.localSeatMcpArgs(bot, launchHarness) }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
       } catch (error) {
         // An Aiterm without the machine harness cannot resume this seat: the same typed refusal as any resume it cannot do (the fresh continuation then falls back once).
         if (!acp && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()
