@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T11:47:02Z",
-  "expiresAt": "2026-12-07T11:47:02Z",
+  "publishedAt": "2026-11-30T13:23:12Z",
+  "expiresAt": "2026-12-07T13:23:12Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2834df76ebb929281cd7fa4f7446e83d7e3f9660",
-      "versionId": "sha256:ad9325594471921d24f56c5398371514b8522c0b5d85f04169a5647e11050474",
+      "sourceCommit": "d1b7e7bcf1a32d21feb57b94f7b9ce9fff33e9be",
+      "versionId": "sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad9325594471921d24f56c5398371514b8522c0b5d85f04169a5647e11050474"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "接続済み端末の Aiterm 自動更新に、登録済みの接続情報と認証を使うよう修正しました。"
+        "長い開発者向け指示がある Windows の Codex 席を起動できるよう、同梱 Aiterm を 0.70.133 に更新しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2834df76ebb929281cd7fa4f7446e83d7e3f9660",
-      "versionId": "sha256:ad9325594471921d24f56c5398371514b8522c0b5d85f04169a5647e11050474",
+      "sourceCommit": "d1b7e7bcf1a32d21feb57b94f7b9ce9fff33e9be",
+      "versionId": "sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad9325594471921d24f56c5398371514b8522c0b5d85f04169a5647e11050474"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "接続済み端末の Aiterm 自動更新に、登録済みの接続情報と認証を使うよう修正しました。"
+        "長い開発者向け指示がある Windows の Codex 席を起動できるよう、同梱 Aiterm を 0.70.133 に更新しました。"
       ]
     },
     {
