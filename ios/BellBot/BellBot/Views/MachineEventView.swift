@@ -239,16 +239,19 @@ struct MachineRequestCard: View {
                 .disabled(state.sending)
                 .accessibilityIdentifier("machine-request-choice-\(qi)-\(option.index)")
             }
-            HStack {
-                TextField("その他（文章で答える）", text: otherBinding(qi, question), axis: .vertical)
-                    .lineLimit(1...4)
-                    .textFieldStyle(.roundedBorder)
-                    .disabled(state.sending)
-                    .accessibilityIdentifier("machine-request-other-\(qi)")
-                if immediate {
-                    Button("送る") { Task { await send(MachineAnswerBody(answers: collected)) } }
-                        .buttonStyle(.bellPrimary).tint(BellTheme.violet)
-                        .disabled(state.sending || collected == nil)
+            if question.allowOther {
+                HStack {
+                    TextField(question.options.isEmpty ? "回答を入力" : "その他（文章で答える）",
+                              text: otherBinding(qi, question), axis: .vertical)
+                        .lineLimit(1...4)
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(state.sending)
+                        .accessibilityIdentifier("machine-request-other-\(qi)")
+                    if immediate {
+                        Button("送る") { Task { await send(MachineAnswerBody(answers: collected)) } }
+                            .buttonStyle(.bellPrimary).tint(BellTheme.violet)
+                            .disabled(state.sending || collected == nil)
+                    }
                 }
             }
         }
@@ -286,7 +289,8 @@ struct MachineRequestCard: View {
     private var collected: [MachineAnswer]? {
         let result = request.questions.indices.map { qi -> MachineAnswer? in
             let indexes = (state.picked[qi] ?? []).sorted()
-            let other = (state.other[qi] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let other = request.questions[qi].allowOther
+                ? (state.other[qi] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : ""
             return indexes.isEmpty && other.isEmpty ? nil : MachineAnswer(indexes: indexes, other: other.isEmpty ? nil : other)
         }
         return result.contains { $0 == nil } ? nil : result.compactMap { $0 }

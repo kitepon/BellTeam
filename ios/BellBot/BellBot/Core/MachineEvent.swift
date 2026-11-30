@@ -83,15 +83,17 @@ struct MachineQuestion: Decodable, Equatable {
     let header: String?
     let question: String
     let multiSelect: Bool
+    let allowOther: Bool
     let options: [MachineOption]
 
-    private enum CodingKeys: String, CodingKey { case header, question, multiSelect, options }
+    private enum CodingKeys: String, CodingKey { case header, question, multiSelect, allowOther, options }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         header = try c.decodeIfPresent(String.self, forKey: .header)
         question = try c.decode(String.self, forKey: .question)
         multiSelect = try c.decodeIfPresent(Bool.self, forKey: .multiSelect) ?? false
+        allowOther = try c.decodeIfPresent(Bool.self, forKey: .allowOther) ?? true
         options = try c.decode([MachineOption].self, forKey: .options)
     }
 }

@@ -29,6 +29,21 @@ final class MachineEventTests: XCTestCase {
         XCTAssertFalse(message.isForwardable)
     }
 
+    func testQuestionFreeTextUsesTheWireFlagAndKeepsLegacyDefault() throws {
+        let choice = ["index": 1, "label": "A"] as [String: Any]
+        let questions: [[String: Any]] = [
+            ["question": "Choose an option", "allowOther": false, "options": [choice]],
+            ["question": "Legacy question", "options": [choice]],
+            ["question": "Enter an answer", "allowOther": true, "options": []],
+        ]
+        let message = try decode([row("question", ["view": "question", "request": [
+            "request_id": "request", "status": "pending", "questions": questions,
+        ]])])[0]
+        let projected = try XCTUnwrap(message.machineEvent?.request?.questions)
+        XCTAssertEqual(projected.map(\.allowOther), [false, true, true])
+        XCTAssertEqual(projected.map { $0.options.count }, [1, 1, 0])
+    }
+
     func testBubbleIsReadFromTheFieldOnlyAndOnlyForWords() throws {
         func words(_ extra: [String: Any]) -> [String: Any] { ["seq": 1, "view": "words", "display": "show", "text": "**全文**", "truncated": false].merging(extra) { $1 } }
         let rows = try decode([row("a", words(["bubble": true])), row("b", words([:])), row("c", words(["bubble": "yes"])),
