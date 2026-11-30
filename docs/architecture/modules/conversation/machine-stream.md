@@ -517,3 +517,10 @@ flowchart LR
 3. `--include-partial-messages` stays off. Interim words come from the existing path; if the chat later needs token streaming, the `stream_event` view already exists.
 4. No `ack_cursor` now: the file lives for the launch. Elegg may add it when a launch's file grows too large to keep; conversation would then ack after the batch is stored.
 5. Yes: questions, multiSelect, Other and answers live in the line contents; Aiterm defines no shape.
+
+## Tool details: edit diffs and command exit codes (t3-tool-details)
+
+`machine_event.tool.detail` is optional and additive; the plain/folded row, ids, pagination, reply/forward and authorization are unchanged. It carries supplier facts only, computed at read time (stored lines never change), and is absent when the supplier gives none (apps draw the plain row as before; old apps ignore it).
+
+- `{ kind: "edit", files: [{ path, old_text?, new_text?, diff?, truncated? }] }`: Claude `Edit` / `MultiEdit` / `Write` on the `tool_use` (`old_string`/`new_string`/`content` of the input); Codex `fileChange` on the completed `tool_result` (`changes[].diff`); ACP `diff` content (`oldText`/`newText`). Each text is cut at 20000 characters (`truncated: true`).
+- `{ kind: "command", exit_code }`: Codex `commandExecution` completed with an integer `exitCode`. Claude and ACP supply no exit code, so none is shown.

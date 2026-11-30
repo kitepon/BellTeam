@@ -22,6 +22,23 @@ export function toolSummary(input, max = 200) {
   const where = first === 'pattern' && str(input.path) ? ` in ${input.path}` : ''
   return cut(`${input[first].trim()}${where}`, max)[0]
 }
+// a t3-tool-details: optional tool.detail, supplier facts only (a verified file edit, a command's exit code); absent when the supplier gives none, the plain row stands.
+const DETAIL_MAX = 20000
+const limited = value => { const [t, truncated] = cut(value, DETAIL_MAX); return truncated ? { t, truncated } : { t } }
+const editFile = (path, fields) => {
+  const entry = { path: str(path) }
+  if (!entry.path) return null
+  for (const [key, value] of Object.entries(fields)) if (typeof value === 'string') { const { t, truncated } = limited(value); entry[key] = t; if (truncated) entry.truncated = true }
+  return Object.keys(entry).length > 1 ? entry : null
+}
+const editDetail = files => { const list = files.filter(Boolean); return list.length ? { kind: 'edit', files: list } : null }
+const claudeEdit = (name, input) => !plain(input) ? null
+  : name === 'Edit' ? editDetail([editFile(input.file_path, { old_text: input.old_string, new_text: input.new_string })])
+    : name === 'MultiEdit' && Array.isArray(input.edits) ? editDetail(input.edits.map(edit => editFile(input.file_path, { old_text: edit?.old_string, new_text: edit?.new_string })))
+      : name === 'Write' ? editDetail([editFile(input.file_path, { new_text: input.content })]) : null
+const codexEdit = changes => Array.isArray(changes) ? editDetail(changes.map(change => editFile(change?.path, { diff: change?.diff }))) : null
+const acpEdit = content => editDetail(content.flatMap(value => value?.type === 'diff' ? [editFile(value.path, { old_text: value.oldText, new_text: value.newText })] : []))
+const withDetail = (tool, detail) => detail ? { ...tool, detail } : tool
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const str = value => typeof value === 'string' && value.length > 0 ? value : null
 const text = (value, max) => typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : null
@@ -78,7 +95,7 @@ export function project(line, harness, record) {
       const parts = blocks(value.message?.content).map(block => {
         if (block?.type === 'text') return part({ view: 'words', title: null, text: block.text ?? '', shown_elsewhere: true })
         if (block?.type === 'thinking') return part({ view: 'thinking', title: block.thinking?.trim() ? 'thinking' : 'thinking (no text)', text: block.thinking ?? '' })
-        if (block?.type === 'tool_use') return part({ view: 'tool_use', title: block.name ?? 'tool', text: '', tool: { id: str(block.id), name: str(block.name), summary: toolSummary(block.input) } })
+        if (block?.type === 'tool_use') return part({ view: 'tool_use', title: block.name ?? 'tool', text: '', tool: withDetail({ id: str(block.id), name: str(block.name), summary: toolSummary(block.input) }, claudeEdit(block.name, block.input)) })
         return unknown(str(block?.type) ?? 'assistant')
       })
       return parts.length ? parts : [unknown('assistant')]
@@ -188,8 +205,8 @@ function projectAcp(value, line, record) {
   }
   if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
     const name = str(update.title) ?? 'Tool'
-    const tool = { name, id: str(update.toolCallId), summary: str(update.kind) ?? '' }
     const content = Array.isArray(update.content) ? update.content : []
+    const tool = withDetail({ name, id: str(update.toolCallId), summary: str(update.kind) ?? '' }, acpEdit(content))
     const output = content.flatMap(value => value?.type === 'content' && value.content?.type === 'text' ? [value.content.text] : []).join('\n')
     parts.push(part(subtype === 'tool_call' ? 'tool_use' : 'tool_result', name, output, { tool, is_error: update.status === 'failed' }))
   } else if (aiterm === 'prompt_completed') {
@@ -248,7 +265,10 @@ function projectCodex({ method, params, aiterm, id }, line, record) {
     const name = Object.hasOwn(CODEX_TOOLS, itemType) ? CODEX_TOOLS[itemType] : null
     if (name) {
       const paths = Array.isArray(item.changes) ? item.changes.map(change => change?.path).join(', ') : ''
-      const tool = { name, id: str(item.id), summary: toolSummary(item.command ?? item.tool ?? paths) }
+      const done = method === 'item/completed'
+      const detail = !done ? null : itemType === 'fileChange' ? codexEdit(item.changes)
+        : itemType === 'commandExecution' && Number.isSafeInteger(item.exitCode) ? { kind: 'command', exit_code: item.exitCode } : null
+      const tool = withDetail({ name, id: str(item.id), summary: toolSummary(item.command ?? item.tool ?? paths) }, detail)
       return method === 'item/started'
         ? part('tool_use', name, '', { tool })
         : part('tool_result', name, resultText(item.aggregatedOutput ?? item.result ?? item.error ?? ''), {
