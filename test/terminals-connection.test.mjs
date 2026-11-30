@@ -398,7 +398,9 @@ test('an older terminal Aiterm that opened launches at once; provision runs in t
   native.provision = async req => { native.calls.push({ op: 'provision', ...req }); await gate.promise; native.remoteVersion = native.localVersion; return { schema: 'aiterm.remote-provision.v1', result: 'PROVISIONED', version: '0.70.77' } }
 
   // The provision is stalled; the launch still returns, on one open, with no close/reopen around it.
-  assert.ok((await connection.target(request)).terminal)
+  const launched = await connection.target(request)
+  assert.ok(launched.terminal)
+  assert.equal(launched.aitermVersion, '0.70.74', 'the receiver version of the same open')
   const ops = native.calls.map(c => c.op === 'command' ? 'command' : c.op).filter(op => ['open', 'close', 'provision', 'command'].includes(op))
   assert.deepEqual(ops.filter(op => op !== 'provision'), ['open', 'command', 'command', 'command', 'close'], 'one open, no close and reopen around a provision')
   assert.equal(ops.filter(op => op === 'provision').length, 1)
