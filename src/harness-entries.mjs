@@ -10,9 +10,9 @@ import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 
 const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini', 'antigravity']
-const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok']
+const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
 // Hook files no CLI writes. claude/codex hold native groups {matcher?, hooks:[item]} per event, cursor holds native items; grok is one whole file per product.
-const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json' }
+const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json', antigravity: '.gemini/config/hooks.json' }
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
 const execFileAsync = promisify(execFile)
@@ -57,6 +57,15 @@ export function parseEntries(product, value) {
     if (!HOOK_HARNESSES.includes(harness)) throw new Error(`hooks.${harness}: unknown harness`)
     if (!isObject(native)) throw new Error(`hooks.${harness} is not an object`)
     if (harness === 'grok') continue
+    if (harness === 'antigravity') {
+      for (const [name, group] of Object.entries(native)) {
+        if (!isObject(group) || !Object.entries(group).every(([event, value]) => event === 'enabled'
+          ? typeof value === 'boolean' : Array.isArray(value) && value.every(isObject))) {
+          throw new Error(`hooks.antigravity.${name}: invalid hook group`)
+        }
+      }
+      continue
+    }
     for (const [event, list] of Object.entries(native)) {
       if (!Array.isArray(list) || !list.every(isObject)) throw new Error(`hooks.${harness}.${event} is not an array of objects`)
       if (harness !== 'cursor' && !list.every(group => Array.isArray(group.hooks) && group.hooks.every(isObject))) throw new Error(`hooks.${harness}.${event}: a group has no hooks array`)
@@ -212,6 +221,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     for (const [harness, native] of Object.entries(hooks)) {
       try {
         if (harness === 'grok') await writeGrokHooks(join(home, '.grok/hooks', `${product}.json`), native)
+        else if (harness === 'antigravity') await patchAntigravityHooks(join(home, HOOK_FILES.antigravity), native)
         else await patchHookFile(join(home, HOOK_FILES[harness]), harness, native, owns)
         // Codex trusts a handler by its position and hash: hooks/list is read every pass and writes only for an untrusted handler.
         if (harness === 'codex') for (const command of new Set(Object.values(native).flat().flatMap(group => group.hooks).map(item => item.command).filter(Boolean)))
@@ -276,6 +286,20 @@ async function patchHookFile(path, harness, native, owns) {
   if (isDeepStrictEqual(hooks, section)) return
   await mkdir(dirname(path), { recursive: true })
   await writeAtomic(path, harness === 'cursor' ? { version: 1, ...current, hooks } : { ...current, hooks })
+}
+
+async function patchAntigravityHooks(path, native) {
+  const current = await readJson(path) ?? {}
+  if (!isObject(current)) throw new Error(`${path} のhook設定がobjectではありません`)
+  let next = current
+  for (const [name, group] of Object.entries(native)) {
+    const previous = Object.hasOwn(current, name) ? current[name] : {}
+    if (!isObject(previous)) throw new Error(`${path} の${name}がobjectではありません`)
+    next = { ...next, [name]: { ...previous, ...group } }
+  }
+  if (isDeepStrictEqual(next, current)) return
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, next)
 }
 
 // Same shape Approval Box's own setup wrote: `deny` is added as [] when absent; other items, `deny` and every other key keep their value and order.

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
-import { configureHarnessEntries } from '../src/harness-entries.mjs'
+import { configureHarnessEntries, parseEntries } from '../src/harness-entries.mjs'
 
 const xarticle = {
   claude: { type: 'http', url: 'http://x.invalid/mcp', headersHelper: '/x/headers.sh' },
@@ -73,6 +73,30 @@ test('Antigravity and legacy Gemini product targets share the documented global 
   })
   assert.deepEqual(f.reports, [])
   assert.deepEqual(f.calls, [])
+})
+
+test('Antigravity accepts a native Throughline Stop group and preserves other hooks', async t => {
+  const Stop = [{ type: 'command', command: 'throughline synthetic-stop', timeout: 12 }]
+  const throughline = e1('throughline', {}, { hooks: { antigravity: { throughline: { Stop } } } })
+  const f = await fixture({ products: { throughline } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const path = join(f.home, '.gemini/config/hooks.json')
+  const existing = {
+    userGroup: { Stop: [{ command: 'user-hook' }] },
+    throughline: { enabled: false, SessionStart: [{ command: 'existing-start' }], Stop: [{ command: 'old-stop' }] },
+  }
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, JSON.stringify(existing))
+
+  await f.apply()
+  const installed = await readFile(path, 'utf8')
+  assert.deepEqual(JSON.parse(installed), { ...existing, throughline: { ...existing.throughline, Stop } })
+  assert.deepEqual(f.reports, [])
+  const before = await stat(path)
+  await f.apply()
+  assert.equal((await stat(path)).ino, before.ino)
+  assert.equal(await readFile(path, 'utf8'), installed)
+  assert.throws(() => parseEntries('throughline', { ...throughline, hooks: { antigravity: { throughline: { Stop: {} } } } }), /invalid hook group/u)
 })
 
 test('entries identical to the seat files run no write command and change no file', async () => {
