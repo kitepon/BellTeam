@@ -275,6 +275,44 @@ final class HarnessAuthenticationTests: XCTestCase {
         XCTAssertEqual(log.paths.count, 2, "an older server (no install object) is never asked")
     }
 
+    func testClaudeResetSendsOnlyTheSelectedSlotsConfirmedObservations() async throws {
+        let log = RequestLog()
+        let api = makeAPI(log) { request, _ in
+            if request.httpMethod == "GET" {
+                return (200, #"{"harnesses":[{"harness":"claude","slots":[{"slot":"1st","limits":[{"scope":"all","limitId":"other-slot"}],"seats":[]},{"slot":"2nd","limits":[{"scope":"sonnet","limitId":"observed"}],"seats":[]}]}]}"#)
+            }
+            return (200, #"{"slot":"2nd","clearedScopes":[],"limits":[{"scope":"sonnet","limitId":"newer"}]}"#)
+        }
+        let list: HarnessAccountsResponse = try await api.get("/api/accounts")
+        let selected = try XCTUnwrap(list.harnesses.first?.slots.last)
+        let request = try XCTUnwrap(ClaudeLimitResetRequest(slot: selected))
+        let result = try await api.resetClaudeLimits(request)
+        XCTAssertEqual(result.slot, "2nd")
+        XCTAssertTrue(result.clearedScopes.isEmpty)
+        XCTAssertEqual(result.limits.map(\.limitId), ["newer"])
+        XCTAssertEqual(log.paths, ["GET /api/accounts", "POST /api/accounts/claude/2nd/limits/reset"])
+        let body = try JSONDecoder().decode([String: [[String: String]]].self, from: Data(XCTUnwrap(log.bodies.last).utf8))
+        XCTAssertEqual(body, ["observedLimits": [["scope": "sonnet", "limitId": "observed"]]])
+    }
+
+    func testClaudeResetSurfacesOldServerAndInvalidRequestWithoutRetry() async throws {
+        let slot = AccountSlot(slot: "1st", loggedIn: true, label: nil, history: nil,
+                               limits: [AccountLimit(scope: "all", resetAt: nil, limitId: "observed")], seats: [])
+        let request = try XCTUnwrap(ClaudeLimitResetRequest(slot: slot))
+        for (status, code) in [(404, "NOT_FOUND"), (400, "ACCOUNT_LIMIT_RESET_INVALID")] {
+            let log = RequestLog()
+            let api = makeAPI(log) { _, _ in (status, #"{"error":"\#(code)"}"#) }
+            do {
+                _ = try await api.resetClaudeLimits(request)
+                XCTFail("Expected HTTP \(status)")
+            } catch BellAPIError.httpStatus(let received, let message, _) {
+                XCTAssertEqual(received, status)
+                XCTAssertEqual(message, code)
+            }
+            XCTAssertEqual(log.paths, ["POST /api/accounts/claude/1st/limits/reset"])
+        }
+    }
+
     private func auth(_ status: OfficialAuthenticationStatus) -> SetupAuthentication {
         SetupAuthentication(status: status, url: nil, userCode: nil, inputRequired: false, message: nil, authUi: nil)
     }
@@ -285,6 +323,10 @@ final class HarnessAuthenticationTests: XCTestCase {
     }
 
     private func makeFlow(_ log: RequestLog, handler: @escaping (URLRequest, String) -> (Int, String)) -> HarnessAuthenticationFlow {
+        HarnessAuthenticationFlow(harness: codex, api: makeAPI(log, handler: handler))
+    }
+
+    private func makeAPI(_ log: RequestLog, handler: @escaping (URLRequest, String) -> (Int, String)) -> BellAPI {
         HarnessAuthProtocol.handler = { request in
             let body = Self.body(request)
             log.append(request, body: body)
@@ -294,7 +336,7 @@ final class HarnessAuthenticationTests: XCTestCase {
         configuration.protocolClasses = [HarnessAuthProtocol.self]
         let session = URLSession(configuration: configuration)
         addTeardownBlock { session.invalidateAndCancel(); HarnessAuthProtocol.handler = nil }
-        return HarnessAuthenticationFlow(harness: codex, api: BellAPI(baseURL: URL(string: "https://auth.test.invalid"), session: session, diagnostics: BellDiagnostics(onReport: { _, _, _, _ in })))
+        return BellAPI(baseURL: URL(string: "https://auth.test.invalid"), session: session, diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }))
     }
 
     nonisolated private static func body(_ request: URLRequest) -> String {

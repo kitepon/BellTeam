@@ -36,6 +36,9 @@ final class HarnessAccountsTests: XCTestCase {
         let response = try JSONDecoder().decode(HarnessAccountsResponse.self, from: Data(json.utf8))
         XCTAssertEqual(response.harnesses.first?.slots.map(\.slot), ["1st", "2nd"])
         XCTAssertEqual(response.harnesses.first?.slots.last?.limits.first?.scope, "fable")
+        let oldSlot = try XCTUnwrap(response.harnesses.first?.slots.last)
+        XCTAssertNil(oldSlot.limits.first?.limitId)
+        XCTAssertNil(ClaudeLimitResetRequest(slot: oldSlot))
         let bot = #"{"id":"b","name":"n","displayName":"n","harness":"claude","model":"claude-fable-5-1","reasoningEffort":"","fastMode":false,"color":"violet","profileText":"","personality":"","speechStyle":"","position":"","role":"","online":true,"recent":null"#
         XCTAssertNil(try JSONDecoder().decode(Bot.self, from: Data((bot + "}").utf8)).account, "旧本体はaccountを返さない")
         let withAccount = try JSONDecoder().decode(Bot.self, from: Data((bot + #","account":{"harness":"claude","slot":"1st","preferredSlot":"1st"}}"#).utf8))
