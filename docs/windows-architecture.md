@@ -478,3 +478,27 @@ flowchart LR
   API -->|updatesイベント| Center
   Center --> IDs[このPCの接続先ごとの要求ID]
 ```
+
+
+## Rate-limit fallback in Settings
+
+```mermaid
+flowchart LR
+  AI[Settings / AI] --> Editor[Fallback settings]
+  Editor -->|GET /api/models| Catalog[Existing model catalog]
+  Editor -->|GET| Api[Shared Core fallback HTTP client]
+  Api -->|Saved revision and ordered patterns| Editor
+  Editor -->|Apply pattern edits to local draft| Draft[Ordered patterns and steps]
+  Draft -->|Explicit save with expectedRevision| Api
+  Api <-->|GET or PATCH /api/settings/rateLimitFallback| Usage[Usage settings]
+  Api -->|Conflict or unconfirmed write| Review[Read latest and compare with draft]
+  Review -->|Use latest or explicitly save against latest revision| Editor
+```
+
+The first step matches the regular AI. Its omitted effort means any effort.
+Later steps are tried in list order and an omitted effort leaves it unspecified.
+The editor keeps up to ten patterns and five steps per pattern. Title, selection
+labels and edit/apply flow follow the Mac reference. The draft belongs to the
+open settings page. An ambiguous write is checked by reading; no write is
+automatically repeated. The [Usage contract](architecture/modules/usage/rate-limit-fallback.md)
+owns validation, revisions and persistence.

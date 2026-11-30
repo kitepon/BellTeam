@@ -161,6 +161,11 @@ public sealed partial class SettingsWindow
     {
         var page = NewPage(SettingsPage.Ai);
         var list = new StackPanel(); var card = Card(list); card.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(card);
+        var fallback = Capsule(FallbackTitle, Fill, Violet, 10, 14, new Thickness(14, 9, 14, 9));
+        fallback.Margin = new Thickness(0, 12, 0, 0);
+        fallback.HorizontalAlignment = HorizontalAlignment.Left;
+        fallback.Click += async (_, _) => await OpenFallbackAsync();
+        page.Children.Add(fallback);
         await LoadHarnessesAsync(list, token);
     }
 
