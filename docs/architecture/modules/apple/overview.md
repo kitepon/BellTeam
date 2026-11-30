@@ -103,6 +103,22 @@ flowchart LR
 
 [scripts/install-mac.sh](../../../../scripts/install-mac.sh)はMac Catalyst Releaseビルド、署名検査、既存アプリのバックアップ・終了、コピー、再検査、起動確認を記述している。今回は実行していない。Xcode project全体と配布物の中身を照合していないので、構成の読取をpack成功とは扱わない。
 
+### Apple の署名とアーキテクチャ
+
+```mermaid
+flowchart LR
+  Source["採用済みの Apple ソース"] --> IOS["iPhone・iPad の iOS アーカイブ"]
+  Source --> Mac["Mac Catalyst アーカイブ・arm64"]
+  IOS --> IPA["署名付き IPA"]
+  Mac --> CheckArchive["アプリと拡張の arm64 検査"]
+  CheckArchive --> PKG["署名付き pkg"]
+  PKG --> CheckPackage["書き出した pkg の署名と arm64 を検証"]
+  IPA --> TestFlight["承認されたビルドを TestFlight へ"]
+  CheckPackage --> TestFlight
+```
+
+Mac Catalyst の Xcode 設定は macOS SDK で arm64 を選ぶ。通常の署名手順では Mac アーカイブのアプリと拡張の実行ファイルを [アーキテクチャ検査](../../../../scripts/verify-mac-app-architecture.sh) に渡し、書き出した pkg も展開して同じ検査を行う。iOS のターゲットは iPhone・iPad の両方。過去の TestFlight ビルドはそのビルドの状態に従う。
+
 ## 整理候補
 
 - **A-O1**：会話の取得送信は`ios/BellBot/BellBot/Views/ConversationView.swift:49`に残す。PR3で入力部品を`Views/ConversationInput.swift:5, 69, 135`、添付値を`Core/ConversationDraft.swift:51`、画像gallery/cacheを`Views/ConversationImages.swift:5, 11, 59, 146, 186, 198`へ配置した。PR2のプロフィール詳細（`Views/ConversationDetailView.swift:4`）、端末画面（`Views/BotScreenView.swift:4, 9, 32, 47`）、`EmptyBody`（`Core/Models.swift:533`）の配置は同じ。行位置と型名は[索引](function-index.md)を参照。
