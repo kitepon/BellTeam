@@ -15,7 +15,7 @@ internal sealed record DeviceRoleOperations(
 
 internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exception, string> describe, CancellationToken token) : StackPanel
 {
-    internal const string Unexpected = "端末の役割を確認できませんでした。";
+    internal static string Unexpected => LinuxStrings.DeviceRoleCard_Unexpected_1;
     private DeviceRoleOperations? operations;
     private string? role, error, returnLink;
     private string code = "";
@@ -72,43 +72,43 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         Children.Clear();
         Spacing = 8;
         if (role is not null)
-            Children.Add(Text("この端末の役割", 16, Ink));
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_1, 16, Ink));
         if (confirmAddition is { } answer)
         {
-            Children.Add(Text("参加コードを出した端末を子として登録します。", 14, Ink));
-            Children.Add(ActionButton("承認", () => { answer.TrySetResult(true); return Task.CompletedTask; }));
-            Children.Add(ActionButton("やめる", () => { answer.TrySetResult(false); return Task.CompletedTask; }));
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_2, 14, Ink));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_3, () => { answer.TrySetResult(true); return Task.CompletedTask; }));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { answer.TrySetResult(false); return Task.CompletedTask; }));
         }
         else if (confirmRecovery)
         {
-            Children.Add(Text("これまでの親端末の登録が外れます。この端末が親になり、ほかの子端末は残ります。", 14, Ink));
-            Children.Add(ActionButton("Appleで引き継ぐ", () => RecoverAsync("apple")));
-            Children.Add(ActionButton("Googleで引き継ぐ", () => RecoverAsync("google")));
-            Children.Add(ActionButton("やめる", () => { confirmRecovery = false; Render(); return Task.CompletedTask; }));
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_5, 14, Ink));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_6, () => RecoverAsync("apple")));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_7, () => RecoverAsync("google")));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { confirmRecovery = false; Render(); return Task.CompletedTask; }));
         }
         else if (returnLink is { } link)
         {
-            Children.Add(Text("参加コードを出した端末で、この返事を開いてください。", 14, Ink));
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_9, 14, Ink));
             var qr = new QrView(link, 150) { HorizontalAlignment = HorizontalAlignment.Left };
-            Avalonia.Automation.AutomationProperties.SetName(qr, "端末承認の返事の QR");
+            Avalonia.Automation.AutomationProperties.SetName(qr, LinuxStrings.DeviceRoleCard_Render_10);
             Children.Add(qr);
             Children.Add(ActionButton(LocalFormText.ReturnCopy, async () =>
             {
                 if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
                     await clipboard.SetTextAsync(link);
             }));
-            Children.Add(ActionButton("閉じる", () => { returnLink = null; Render(); return Task.CompletedTask; }));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; Render(); return Task.CompletedTask; }));
         }
         else if (!busy && role == "child")
-            Children.Add(ActionButton("使えない親端末から引き継ぐ", () => { confirmRecovery = true; Render(); return Task.CompletedTask; }));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_12, () => { confirmRecovery = true; Render(); return Task.CompletedTask; }));
         else if (!busy && role == "parent")
         {
-            Children.Add(Text("この端末は親端末です。", 14, Ink));
-            var input = new TextBox { PlaceholderText = "別の端末の参加コード", Text = code };
-            Avalonia.Automation.AutomationProperties.SetName(input, "別の端末の参加コード");
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_13, 14, Ink));
+            var input = new TextBox { PlaceholderText = LinuxStrings.DeviceRoleCard_Render_14, Text = code };
+            Avalonia.Automation.AutomationProperties.SetName(input, LinuxStrings.DeviceRoleCard_Render_14);
             input.TextChanged += (_, _) => code = input.Text ?? "";
             Children.Add(input);
-            Children.Add(ActionButton("別の端末を承認する", () => RunAsync(async () =>
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_16, () => RunAsync(async () =>
             {
                 var request = code.Trim();
                 if (request.Length == 0) return;
@@ -116,7 +116,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
                 if (returnLink is not null) code = "";
             })));
         }
-        if (busy) Children.Add(Text("確認しています…", 14, Muted));
+        if (busy) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));
         if (error is not null) Children.Add(Banner(error));
     }
 
