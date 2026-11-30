@@ -51,7 +51,7 @@ import { createAuthMediationFacade } from './auth-mediation-facade.mjs'
 import { createAuthMediationRelay } from './auth-mediation-relay.mjs'
 import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
-import { createTerminalKeyHolder, TERMINAL_KEY_OPERATOR } from './terminal-key-holder.mjs'
+import { createTerminalKeyHolder, TERMINAL_KEY_OPERATOR, TERMINAL_KEYS } from './terminal-key-holder.mjs'
 import { createCredentialRefresh } from './secret-credential-refresh.mjs'
 import { REMOTE_SEAT_MCP_PATH, seatCandidates } from './seat-mcp.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
@@ -210,6 +210,33 @@ export function createBoundStreamSender({ getExecution, support, bots }) {
   return () => activeTransport() ? send : undefined
 }
 
+export function createApplicationTerminalKeyHolder({ configuration, bots, report, seatRunner = createSeatProcessRunner }) {
+  if (configuration === undefined) {
+    const project = bots.get(TERMINAL_KEY_OPERATOR)?.project
+    return project ? createTerminalKeyHolder({ run: seatRunner(project, { environment: 'base' }), report }) : null
+  }
+  let selection
+  try { selection = JSON.parse(configuration) } catch { /* Report the same safe code for malformed settings. */ }
+  const { callerBotId, terminalId, keyName } = selection ?? {}
+  if (!selection || Object.keys(selection).sort().join(',') !== 'callerBotId,keyName,terminalId'
+    || typeof callerBotId !== 'string' || !/^bot-[0-9a-f]{8}$/u.test(callerBotId) || callerBotId === TERMINAL_KEY_OPERATOR
+    || typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(terminalId) || Object.hasOwn(TERMINAL_KEYS, terminalId)
+    || typeof keyName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/u.test(keyName) || Object.values(TERMINAL_KEYS).includes(keyName)) {
+    report({ code: 'TERMINAL_KEY_HOLDER_CONFIG_INVALID', reason: 'invalid isolated holder selection' })
+    return null
+  }
+  return createTerminalKeyHolder({
+    keys: { [terminalId]: keyName },
+    path: '/tmp/bellteam-terminals/agent/isolated.sock',
+    run: (...args) => {
+      const project = bots.get(callerBotId)?.project
+      if (!project) throw Object.assign(new Error('TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE'), { code: 'TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE' })
+      return seatRunner(project, { environment: 'base' })(...args)
+    },
+    report,
+  })
+}
+
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null
@@ -322,11 +349,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (conversationFactory) conversationAssembly = conversationFactory({ root, membersAdmission, exchangeMutex, onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, getServices: () => conversationPorts,
     onDiagnostic: conversationDiagnosticPort(diagnostics), onState: state => { updateCenter?.notify(); if (state.phase === 'running' && state.available) directMessages?.requestDrain() } })
   // Remote seats (remote-seat-ingress.md): terminals core is an in-parent injectable; seat credentials are parent state.
-  // authMediation is built later in this function, so the loader reads it lazily.
-  // The module's ssh agent holds the three terminal keys (terminal-keys-module-agent): started once, it needs the operator Bot's folder as its caller identity.
-  const operatorProject = bots.get(TERMINAL_KEY_OPERATOR)?.project ?? null
-  terminalKeyLoader = operatorProject ? createTerminalKeyHolder({ run: createSeatProcessRunner(operatorProject, { environment: 'base' }),
-    report: ({ code, reason }) => void Promise.resolve(diagnostics.record({ code, module: 'terminals', diagnostic_log: JSON.stringify({ reason }) })).catch(() => process.stderr.write(`BellTeam terminal key holder: ${code}: ${reason}\n`)) }) : null
+  // The holder starts after the broker is assembled and uses its registered caller project.
+  if (!terminalKeyReader) terminalKeyLoader = createApplicationTerminalKeyHolder({
+    configuration: environment.BELLTEAM_TERMINAL_KEY_HOLDER, bots,
+    report: ({ code, reason }) => void Promise.resolve(diagnostics.record({ code, module: 'terminals', diagnostic_log: JSON.stringify({ reason }) })).catch(() => process.stderr.write(`BellTeam terminal key holder: ${code}: ${reason}\n`)),
+  })
+  const keyReader = terminalKeyReader ?? terminalKeyLoader
   const seatCredentials = createSeatCredentials({ path: join(root, 'state/seat-credentials.json') })
   // remote-user-tools.md U1: names/kinds of the user-global MCP servers for a Bot's harness, read as the seat user.
   const listUserToolsFor = async botId => {
@@ -345,7 +373,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     return spawn(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
   } })
   terminals = createTerminalsCore ? createTerminalsCore({ stateRoot: join(root, 'state'), credentials: usageAssembly?.credentials ?? null,
-    keyReader: terminalKeyReader ?? terminalKeyLoader ?? null, report: report => diagnostics.record(report) }) : null
+    keyReader, report: report => diagnostics.record(report) }) : null
   // RS11: native SSH credential status comes from Elegg's one-shot UID 1000 bin; usage validates the DTO.
   if (terminals && usageAssembly?.credentials?.setNativeProvider) usageAssembly.credentials.setNativeProvider({ status: ref => remoteTerminalStatus(root, ref) })
   // RS12: bind an Aiterm-held key ref to a registered terminal; the target comes from the record, never the caller.
@@ -386,7 +414,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     reveal: credentialRef => seatCredentials.reveal(credentialRef),
     // RS13: execution calls this before launching on a secret-backed terminal (target.credential {handle, revision}).
     loadTerminalKey: ({ terminalId, memberId = null, ref, handle, revision }) => loadTerminalKey({ credentials: usageAssembly?.credentials ?? null,
-      terminalId, memberId, ref, handle, revision, run: createSeatProcessRunner(root), reader: terminalKeyReader ?? terminalKeyLoader ?? null }),
+      terminalId, memberId, ref, handle, revision, run: createSeatProcessRunner(root), reader: keyReader }),
   })
   const internalPort = Number(environment.BELLTEAM_INTERNAL_PORT ?? 4181)
   const localSeatMcp = Number.isInteger(internalPort) && internalPort > 0 && internalPort <= 65535

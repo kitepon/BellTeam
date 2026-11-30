@@ -28,6 +28,12 @@ flowchart LR
   Tools[MCP tools: list/register/remove/check_terminal, bind_terminal_key]
   Usage[usage credentials / Mika]
   Status[aiterm-remote-terminal status --ref / Elegg, UID 1000]
+  HolderConfig[Ordinary startup: optional single-terminal holder configuration]
+  Holder[Existing terminal key holder started in the registered caller project]
+  Signer[Auth Mediation: granted key and one-terminal agent]
+  HolderConfig --> Holder
+  Holder -->|auth ssh from the caller project| Signer
+  Signer -->|separate stable agent socket through keyReader| Core
   Exec -->|issue botId, sessionName, terminalId| Cred
   Cred -->|registry.get: terminal exists| Core
   Cred <--> Store
@@ -87,6 +93,26 @@ flowchart LR
 | RS15 | remote seat -> RS05 listener `/api/seat-mcp/user/<name>` -> `src/remote-user-tools.mjs` relay -> `run-user-tool.mjs` (UID 1000 via `seatCommandSpec`, cwd = the Bot's container folder) | Same bearer verify and member check as the two seat paths (RS06; a fork binding is accepted as for `/mcp`). One host per (binding sessionName, name); ends on DELETE, on RS01 issue for that session (launch replaced) and on RS04 revoke (seat closed), and with the body. An unknown session id under a valid bearer is adopted (the relay initializes a new host itself). Integration owns the HTTP relay and the parent adapter for `ingress.userTools.list(botId)`. Discovery returns only `{name, kind}` to an engine exporting `EXECUTION_REMOTE_USER_TOOLS`. [Runtime U1/U2](../runtime/README.md#seat-local-user-mcp-discovery-and-execution) own the seat-local configuration and tool host. Full specs stay inside the seat-user process. [Execution U4](../execution/remote-user-tools.md#functions) owns forwarding names in the remote launch |
 
 Credentials survive a body restart (hashes on disk). A running remote seat keeps its MCP across a body swap because the entrance holds no stream (SM09): calls fail one by one while the body is down, and the next POST after it re-initializes (SM03).
+
+## Single-terminal key reader at startup
+
+| From -> to | Interface and data |
+| --- | --- |
+| Host Compose -> Integration | The optional `BELLTEAM_TERMINAL_KEY_HOLDER` contains exactly one registered `callerBotId`, one `terminalId` and one broker `keyName`. The standard holder remains the default when the setting is absent. A configured holder replaces it for that installation. A malformed setting leaves the configured reader unavailable and records a typed configuration error. |
+| Integration -> Members and Runtime | Member lookup resolves the registered caller's project for each holder process. The existing seat-user runner uses that project as the working directory. An unavailable caller is retried by the existing holder supervisor. |
+| Integration -> Execution holder -> Auth Mediation | The holder requests only the selected key alias. Broker grants and signer identity remain authoritative. The holder publishes `/tmp/bellteam-terminals/agent/isolated.sock` in the installation and closes on normal server shutdown. |
+| Integration -> Terminals and Execution | Both receivers share the same [key reader port](../terminals/README.md#key-reader). Only the configured terminal uses this holder. Other terminal IDs follow their existing registry and credential paths. |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Default: setting absent
+  [*] --> Waiting: one isolated terminal selected
+  [*] --> Unavailable: malformed startup configuration
+  Waiting --> Available: registered caller and grant ready
+  Available --> Waiting: holder exits
+  Unavailable --> [*]: install an updated Compose configuration
+  Available --> [*]: shutdown
+```
 
 ## Seat credential state
 
