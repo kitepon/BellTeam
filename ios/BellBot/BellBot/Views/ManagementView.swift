@@ -272,10 +272,10 @@ struct BotEditor: View {
                             TextField("モデルID", text: $customModel).textInputAutocapitalization(.never)
                         }
                         Picker("エフォート", selection: $effort) {
-                            Text("CLIの既定").tag("")
-                            ForEach(effortChoices, id: \.self) { Text($0).tag($0) }
+                            Text(EffortText.label("")).tag("")
+                            ForEach(effortChoices, id: \.self) { Text(EffortText.label($0)).tag($0) }
                             if !effort.isEmpty && !effortChoices.contains(effort) {
-                                Text("\(effort)（現在の設定）").tag(effort)
+                                Text("\(EffortText.label(effort))（現在の設定）").tag(effort)
                             }
                         }
                         .disabled(catalog[harness]?.error != nil)
