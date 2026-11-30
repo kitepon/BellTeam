@@ -15,6 +15,7 @@ const SETTINGS_HARNESSES = [...HARNESSES, { id: 'antigravity', name: 'Antigravit
 const START_WARNING = {
   codex: 'Codexは、認証し直しを始めた時点で今の認証が消えます。途中でやめても元に戻りません。認証が済むまで、Codexを使うメンバーは起動できません。',
   grok: 'Grokは、認証し直しを途中でやめた時に今の認証が残るかを確かめられていません。認証が済むまで、Grokを使うメンバーが起動できなくなる事があります。',
+  antigravity: '現在、BellTeamではAntigravityの利用を保留しています。BellTeamは公式Antigravity CLI（agy acp）にACPクライアントとして接続します。利用再開後に個人向けのGoogle OAuthで認証する場合は、普段使うアカウントと分け、Antigravity専用のGoogleアカウントを使うことをおすすめします。',
 }
 
 // 公式の状態を見ただけの時に、利用者へ出す文。Aitermの文は道具を呼ぶ側（AI）へ向けた物なので、設定の画面にはこちらを出す。

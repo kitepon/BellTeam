@@ -12,6 +12,7 @@ import { CLI_HARNESSES } from '../src/usage-cli-effects.mjs'
 import { usageEffectValid } from '../src/usage/channel-protocol.mjs'
 import { createUsageFacade } from '../src/usage/facade.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
+import { usageProjectionRecordValid } from '../src/usage/projection.mjs'
 import { validateUsageRequest } from '../src/usage/process-schema.mjs'
 
 const harness = 'antigravity'
@@ -27,6 +28,19 @@ async function http(api, method, path, body) {
   await api(request, response, new URL(path, 'http://fixture.local'))
   return response
 }
+
+test('Antigravity account notice is available through the existing auth projection', () => {
+  const auth = new HarnessAuth({ bots: new Map(), cli: { view: id => id === harness ? { state: 'installed' } : null } })
+  for (const antigravityRelogin of [false, true]) {
+    const value = auth.list({ antigravityRelogin })
+    const row = value.harnesses.find(option => option.id === harness)
+    assert.equal(usageProjectionRecordValid({ type: 'auth', revision: 0, value }), true)
+    assert.equal(row.reloginSupported, antigravityRelogin)
+    assert.match(row.startWarning, /利用を保留しています/u)
+    assert.match(row.startWarning, /公式Antigravity CLI（agy acp）にACPクライアントとして接続/u)
+    assert.match(row.startWarning, /個人向けのGoogle OAuth.*Antigravity専用のGoogleアカウント/u)
+  }
+})
 
 test('Antigravity Settings supports first sign-in and offers account switching only on compatible deployments', async () => {
   let fact = absent, official = 'blocked', version = '0.70.127', legacyUsage = false, reloginSession = 0
