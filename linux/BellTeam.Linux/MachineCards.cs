@@ -172,7 +172,9 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
     private readonly Dictionary<string, string> raw = [];
     private TimelineMessage? last;
 
-    internal static bool IsEntry(MachineEvent machine) => !MachineRequestCard.IsCard(machine) && (machine.IsFolded || machine.View == "tool_use");
+    internal static bool IsEntry(MachineEvent machine) => !MachineRequestCard.IsCard(machine) &&
+        (machine.IsFolded || machine.View == "tool_use" ||
+         machine is { View: "tool_result", Tool.Detail: { Kind: "command", ExitCode: not null } or { Kind: "edit", Files.Length: > 0 } });
 
     public void Update(TimelineMessage message)
     {
@@ -183,8 +185,57 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
 
     private static Control ToolUse(TimelineMessage message, MachineEvent entry)
     {
-        var text = entry.Tool?.Name is { Length: > 0 } name ? name + (string.IsNullOrWhiteSpace(entry.Tool.Summary) ? "" : ": " + entry.Tool.Summary) : message.Message ?? "";
-        return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(5, 2), Children = { Icons.Draw(Icons.Branch, 13, BellTheme.Muted, thickness: 1.6), new TextBlock { Text = text, FontSize = 13, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center } } };
+        var text = entry.View == "tool_use" && entry.Tool?.Name is { Length: > 0 } name
+            ? name + (string.IsNullOrWhiteSpace(entry.Tool.Summary) ? "" : ": " + entry.Tool.Summary)
+            : message.Message ?? "";
+        var row = new DockPanel { Margin = new Thickness(5, 2) };
+        var glyph = Icons.Draw(Icons.Branch, 13, BellTheme.Muted, thickness: 1.6);
+        glyph.Margin = new Thickness(0, 0, 6, 0);
+        DockPanel.SetDock(glyph, Dock.Left);
+        row.Children.Add(glyph);
+        row.Children.Add(new TextBlock { Text = text, FontSize = 13, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+        return ToolDetails(entry.Tool?.Detail) is { } details ? new StackPanel { Children = { row, details } } : row;
+    }
+
+    private static Control? ToolDetails(MachineToolDetail? detail)
+    {
+        if (detail is { Kind: "command", ExitCode: int code })
+            return new TextBlock { Text = LinuxStrings.MachineTool_ExitCode(code), Foreground = code == 0 ? BellTheme.Muted : BellTheme.Red, FontSize = 12 };
+        if (detail is not { Kind: "edit", Files: { Length: > 0 } files }) return null;
+
+        var changes = new StackPanel();
+        foreach (var file in files)
+        {
+            if (file is not { Path: { Length: > 0 } path }) continue;
+            var content = new StackPanel { Spacing = 4 };
+            if (file.Diff is { } diff) content.Children.Add(ToolText(diff));
+            else
+            {
+                if (file.OldText is { } before)
+                {
+                    content.Children.Add(DetailLabel(LinuxStrings.MachineTool_Before));
+                    content.Children.Add(ToolText(before));
+                }
+                if (file.NewText is { } after)
+                {
+                    content.Children.Add(DetailLabel(LinuxStrings.MachineTool_After));
+                    content.Children.Add(ToolText(after));
+                }
+            }
+            if (file.Truncated) content.Children.Add(DetailLabel(LinuxStrings.MachineTool_Truncated));
+            if (content.Children.Count > 0)
+                changes.Children.Add(new Expander { Header = new TextBlock { Text = path, TextWrapping = TextWrapping.Wrap }, Content = content });
+        }
+        return changes.Children.Count == 0 ? null : new Expander { Header = LinuxStrings.MachineTool_Changes, Content = changes };
+
+        static TextBlock DetailLabel(string label) => new() { Text = label, Foreground = BellTheme.Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    }
+
+    private static TextBox ToolText(string? text)
+    {
+        var box = new TextBox { Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 13, FontFamily = BellTheme.Mono, Foreground = BellTheme.Ink, BorderThickness = default, Background = new SolidColorBrush(Color.FromArgb(20, 97, 71, 212)), Padding = new Thickness(8, 6), MaxHeight = 320 };
+        ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
+        return box;
     }
 
     // One closed line; a click opens it and closes it again. The body is built only while open.
@@ -215,9 +266,9 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
         var entry = member.MachineEvent!; var id = member.Id;
         var text = entry.View == "tool_use" && entry.Tool?.Summary is { Length: > 0 } summary ? summary : entry.Text;
         var panel = new StackPanel { Margin = new Thickness(0, 2, 0, 4) };
-        var box = new TextBox { Text = raw.GetValueOrDefault(id) ?? text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 13, FontFamily = BellTheme.Mono, Foreground = BellTheme.Ink, BorderThickness = default, Background = new SolidColorBrush(Color.FromArgb(20, 97, 71, 212)), Padding = new Thickness(8, 6), MaxHeight = 320 };
-        ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
+        var box = ToolText(raw.GetValueOrDefault(id) ?? text);
         panel.Children.Add(box);
+        if (ToolDetails(entry.Tool?.Detail) is { } details) panel.Children.Add(details);
         if (entry.Truncated && !raw.ContainsKey(id) && member.Sender?.Id is { } botId)
         {
             var more = MacUi.Bordered(LinuxStrings.MachineCards_Opened_1, () => { });

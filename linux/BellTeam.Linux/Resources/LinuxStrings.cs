@@ -379,6 +379,11 @@ internal static class LinuxStrings
     public static string MachineCards_Heading_2 => Get("MachineCards_Heading_2");
     public static string MachineCards_Opened_1 => Get("MachineCards_Opened_1");
     public static string MachineCards_Opened_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MachineCards_Opened_2"), a0);
+    public static string MachineTool_After => Get("MachineTool_After");
+    public static string MachineTool_Before => Get("MachineTool_Before");
+    public static string MachineTool_Changes => Get("MachineTool_Changes");
+    public static string MachineTool_ExitCode(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MachineTool_ExitCode"), a0);
+    public static string MachineTool_Truncated => Get("MachineTool_Truncated");
     public static string MainWindow_Account_DeleteAccountAsync_1 => Get("MainWindow_Account_DeleteAccountAsync_1");
     public static string MainWindow_Account_DeleteAccountAsync_2 => Get("MainWindow_Account_DeleteAccountAsync_2");
     public static string MainWindow_BuildAddMenu_1 => Get("MainWindow_BuildAddMenu_1");
