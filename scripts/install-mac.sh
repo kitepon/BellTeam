@@ -13,6 +13,7 @@ xcodebuild -project ios/BellBot/BellBot.xcodeproj -scheme BellTeam \
   CODE_SIGN_IDENTITY='Apple Development' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 source_app="$output_dir/Build/Products/Release-maccatalyst/BellTeam.app"
 codesign --verify --deep --strict "$source_app"
+./scripts/verify-mac-app-architecture.sh "$source_app"
 mkdir -p "$app_dir"
 if [ -d "$app_dir/BellTeam.app" ]; then
   mkdir -p runtime/backups
