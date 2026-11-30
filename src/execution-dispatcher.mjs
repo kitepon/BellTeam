@@ -45,7 +45,7 @@ const asyncMethods = {
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
-  accounts: ['list', 'prepare'],
+  accounts: ['list', 'prepare', 'resetLimits'],
 }
 const syncMethods = {
   transport: ['session', 'currentWork', 'currentWorkBinding', 'shownInSelfTurn', 'consumeShownWords',
@@ -239,7 +239,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       report: message => ports.observer?.report?.(message) }).start() : () => {}
   const unsubscribe = () => { unsubscribeQueue(); stopOomBias() }
   const engines = { transport, administration, goals,
-    accounts: { list: () => accounts.list(), prepare: (harness, slot) => accounts.prepare(harness, slot) } }
+    accounts: { list: () => accounts.list(), prepare: (harness, slot) => accounts.prepare(harness, slot),
+      resetLimits: (slot, observedLimits) => accounts.resetLimits(slot, observedLimits) } }
   const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)

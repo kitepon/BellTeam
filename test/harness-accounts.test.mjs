@@ -120,6 +120,36 @@ test('limits are per slot and model scope; selection never refuses; the timer cl
   assert.equal(again.limitFor('claude', '1st', 'opus')[0].resetAt, '2026-11-09T08:00:00.000Z')
 })
 
+test('slot reset persists only matching observations and preserves a concurrent same-scope limit', async t => {
+  const { home, accounts } = await setup(t)
+  const first = await accounts.recordLimit({ harness: 'claude', slot: '1st', model: 'fable', text: "You've hit your weekly limit · resets 8am (UTC)" })
+  await accounts.recordLimit({ harness: 'claude', slot: '1st', model: 'fable', text: "You've hit your Fable limit" })
+  const second = await accounts.recordLimit({ harness: 'claude', slot: '2nd', model: 'fable', text: first.text })
+  const listed = await accounts.list()
+  const observed = listed.harnesses[0].slots[0].limits.filter(entry => entry.scope === 'all')
+    .map(({ scope, limitId }) => ({ scope, limitId }))
+  let notifications = 0
+  accounts.watch(() => { notifications++ })
+  assert.deepEqual((await accounts.resetLimits('1st', observed)).clearedScopes, ['all'])
+  assert.equal(notifications, 1)
+
+  const replacement = accounts.recordLimit({ harness: 'claude', slot: '1st', model: 'fable', text: first.text })
+  const retry = accounts.resetLimits('1st', observed)
+  const [newLimit, retried] = await Promise.all([replacement, retry])
+  assert.equal(newLimit.since, first.since)
+  assert.notEqual(newLimit.limitId, first.limitId)
+  assert.deepEqual(retried.clearedScopes, [])
+  await accounts.clear(first)
+  assert.equal(notifications, 2)
+
+  const saved = JSON.parse(await readFile(join(home, 'state.json'), 'utf8'))
+  assert.deepEqual(saved.limits.map(({ slot, scope, limitId }) => [slot, scope, limitId]), [
+    ['1st', 'fable', retried.limits.find(entry => entry.scope === 'fable').limitId],
+    ['2nd', 'all', second.limitId],
+    ['1st', 'all', newLimit.limitId],
+  ])
+})
+
 test('no time in the text: usage fills it; unknown resets exit by re-read or a successful turn only', async t => {
   let rows = [{ scope: 'fable', percent: 100, resetsAt: null }]
   const { accounts, advance } = await setup(t, { usage: async () => rows })
