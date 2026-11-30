@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T11:06:30Z",
-  "expiresAt": "2026-12-07T11:06:30Z",
+  "publishedAt": "2026-11-30T11:39:35Z",
+  "expiresAt": "2026-12-07T11:39:35Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz",
-          "bytes": 89326,
-          "sha256": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
+          "bytes": 90810,
+          "sha256": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10717,
-          "sha256": "8c12362d3ddc5b05ce4a2812c8003abf64f06a79bed1ae8c1d64492aa72ada8e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10764,
+          "sha256": "486e2cf515233eac91bcd16eaa8384a96e048361f9c922ba3835a44a8ab20e25"
         },
-        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz",
-          "bytes": 89326,
-          "sha256": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
+          "bytes": 90810,
+          "sha256": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10588,
-          "sha256": "bb5cf557e5df834cf1716c6f61c590287134619582a59727d8818a1daee2639d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10964,
+          "sha256": "79f36bfb5eea38d1fead34d4e51ba2b82b1e0e8cc8f8c872b37d4f76b45fabe9"
         },
-        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
