@@ -19,6 +19,8 @@ import { configurationConnection, configurationError, markConfigurationNotIssued
 
 // pty_list `include` support per connection (a532b2 stage 3).
 const INCLUDE_SUPPORT = new WeakMap()
+// seat_role (Aiterm >= 0.70.134): an Aiterm without it gets the same launch without it (the seat stays delegated, as before).
+const SEAT_ROLE_SUPPORT = new WeakMap()
 
 // Client.listTools() makes the SDK validate every later callTool result against the tool's output schema; Aiterm's typed
 // refusals (structuredContent on isError) then throw -32602 and the answer is lost (delivery-details.md 2026-11-13).
@@ -234,6 +236,16 @@ export class AitermClient {
         } catch { supported = false } // a failed schema read is not cached: the next poll asks again
       }
       if (!supported) { const { include: _include, ...rest } = args; args = rest }
+    }
+    if (name === 'agent_launch' && Object.hasOwn(args, 'seat_role')) {
+      let supported = SEAT_ROLE_SUPPORT.get(callClient)
+      if (supported === undefined) {
+        try {
+          supported = (await listTools(callClient)).tools.some(tool => tool.name === 'agent_launch' && Array.isArray(tool.inputSchema?.properties?.seat_role?.enum))
+          SEAT_ROLE_SUPPORT.set(callClient, supported)
+        } catch { supported = false }
+      }
+      if (!supported) { const { seat_role: _role, ...rest } = args; args = rest }
     }
     // a471-switch-harness: an Aiterm that does not list the machine harness fails the call with a plain validation error; read its schema instead.
     if (name === 'agent_launch' && isMachineHarness(args.harness)) {
