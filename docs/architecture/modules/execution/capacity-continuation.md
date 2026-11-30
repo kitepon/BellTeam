@@ -7,8 +7,10 @@ flowchart TD
   Wait[wait / 元dispatch receipt] --> Bound[真正terminal failureの境界を検査]
   Bound -->|legacy / steer / 別input / 未終端| Failed[既failed履歴・未知作用を保持]
   Bound -->|capacity| End[Confirmed completion and cleanup of original job]
-  Bound -->|rate_limited| Quota[Existing Claude slot recovery or configured fallback]
-  Quota -->|Confirmed fallback quota end| Next[Reserve the next step for later input]
+  Bound -->|Claude account limit| Slots[Existing account recovery and home return]
+  Bound -->|Optional machine quota evidence on a fallback| Quota[Compare native session on the dispatch receiver]
+  Quota -->|Matching launch and single outstanding input| Next[Reserve the next configured step for later input]
+  Quota -->|Unbound or overlapping input| Failed
   End --> Catalog[認証済み別harness / 現catalog high候補]
   Catalog --> Configure[通常Administration.update / 保存・適用終端を待つ]
   Configure --> Close[既reconfigureで旧native close→新harness起動]
@@ -17,10 +19,10 @@ flowchart TD
   Continue --> Budget[元episodeあたり別harness最大2回]
 ```
 
-分類は固定capacity/rate_limited、真正terminalとreceiptのsession/launch/vendor/event_cursor・turn/operationを照合。Claudeはinput_idも完全一致、Codexは当該cursor/turnを使う。future_effects unknownと実行started/unknownを保持し、分類からnot_startedや元本文再送権を作らない。画面のみ/欠測/別会話watchは自動継続の証拠にならない。
+分類は固定capacity/rate_limited、真正terminalとreceiptのsession/launch/vendor/event_cursor・turn/operationを照合。Claudeはinput_idも完全一致。機械席の利用枠はカーソル・ターンとベンダーセッションを照合する。future_effects unknownと実行started/unknownを保持し、分類からnot_startedや元本文再送権を作らない。画面のみ/欠測/別会話watchは自動継続の証拠にならない。
 
 新配送は元deliveryのfailedを変更せず、保存docs/会話から未完了の目的を確認する固定指示だけを送る。元jobのcallback/画像cleanup/lease終端を先に終える。候補は既HarnessAuth.statusとLiveModelCatalogから認証済み・high対応だけを選び、Codexは現在catalogの最新Sol、他は同catalog既定を優先。同harnessを連打せず元episodeあたり別harness最大2回。catalog/認証失敗は飛ばし、設定適用失敗/不明は追加送信しない。新しいOwner仕事・設定変更・個別/全体停止・closeは古い回復を中止する。
 
 設定保存と実適用の受付を混同しないため親内部waitForApplicationを使い、通常reconfigure Promiseを既configurationChangesへ登録して配送の発行順を保つ。親の同期admissionCheckだけを送信先へ閉包し、child DTO/履歴へ関数や内部設定を出さない。終了時はcoordinatorを閉じ、進行中の受付/設定終端を回収してからSDKを閉じる。既moduleのwriter/guardを再利用し新しい復旧UI/汎用queue/停止権限は作らない。
 
-Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Codex quota end advances the fallback pointer to the next distinct configured step for later input. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.
+Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Codex machine or Grok ACP free-allowance exhaustion can advance an active fallback to the next distinct configured step for later input. The additive Aiterm wait field is read for either terminal outcome, including Grok's ordinary error outcome. Only the exact dispatch receiver supplies the native session metadata, and competing input on the same seat invalidates the evidence. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.

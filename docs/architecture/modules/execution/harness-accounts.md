@@ -77,7 +77,7 @@ flowchart TD
 | --- | --- |
 | Home quota and recovery | Preserve Claude's existing 1st/2nd selection and account-review timers. Start a fallback incident only when both slots have a confirmed matching limit. Return to home when the account registry reports a usable slot, at the existing idle turn boundary. |
 | Shared order | Read `continuation.rateLimitFallback()` from the [Usage settings port](../usage/rate-limit-fallback.md#public-contract). Home matches exact harness/model and optional exact effort. A missing home effort matches any. The shared contract remains at most 10 patterns of 1–5 steps. Snapshot the matching ordered steps for this incident, select the next distinct configured step, and advance forward. The same selection works for all five harnesses in Usage settings. A repeated selection (including the home) and an exhausted tail do not loop. |
-| Released adapters | Claude's account registry supplies the existing start and home-recovery evidence. A Codex fallback step can advance on a dispatch-bound terminal `usage_limit_exceeded`, with no replay of that turn. Other home transitions require exhaustion and matching recovery evidence. Other fallback steps need their own terminal exhaustion evidence to advance. These evidence rules belong to the provider boundaries. The ordered policy accepts every configured target and supplies no built-in provider or model defaults. |
+| Provider evidence | Claude's account registry supplies start and home recovery. During fallback, a bound Codex machine `codex_rollout` or Grok machine `grok_acp` free-allowance result can advance the order for later input. Launch, harness, vendor session and single outstanding input must match. Use the local pinned client or the exact explicit remote route. Unbound CLI results and terminal-bound routes without that metadata do not advance. Launch-mode selection follows the existing seat rules. |
 | Temporary seat | Persist the home and selected index under the new session name in Execution's runtime launch records before moving the session pointer. Keep the member's saved harness, model, effort and speed. Wake the reserved target on demand and preserve its model and effort across engine replacement. Native histories stay with their provider. Throughline supplies the handoff. |
 | Screen and fork | Classify the current temporary session from its launch record when its harness differs from the saved home. ACP screen reads use observation. ACP forks return the existing typed 409 before native launch. |
 | Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A terminal limit on a selected fallback can move the pointer for later deliveries. |
@@ -94,11 +94,13 @@ flowchart LR
   Pointer --> Wake[Existing on-demand launch and delivery]
   Pointer --> Seat[Current session launch record]
   Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
-  Wake --> Evidence[Existing launch and input bound quota evidence]
+  Wake --> Evidence[Bound terminal evidence and matching receiver session metadata]
   Evidence -->|Confirmed terminal exhaustion| Ordered
   Slots -->|Original scope has a usable slot again| Home[Return to saved home at idle boundary]
   Home --> Pointer
 ```
+
+The additive waiter field requires a matching Aiterm build on the receiving runtime. Returning to a non-Claude home requires positive recovery evidence for its original account and meter. A raw Codex machine quota read lacks the binding from the originating turn to the applicable meter. Grok ACP free allowance and Cursor CLI evidence lack scoped recovery; the CLI additionally needs a dispatch-time native session binding. Antigravity and Cursor ACP lack verified exhaustion and recovery evidence.
 
 Existing temporary Codex session names remain recognizable for active-seat history and strict recovery. A new fallback is always selected from shared settings. Membership changes do not inherit a pattern pinned to a different home.
 

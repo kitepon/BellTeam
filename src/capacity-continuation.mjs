@@ -2,6 +2,16 @@ const categories = new Set(['capacity', 'rate_limited'])
 const sameSettings = (a, b) => ['harness', 'model', 'reasoningEffort', 'fastMode'].every(key => a?.[key] === b?.[key])
 const superseded = () => Object.assign(new Error('CONTINUATION_SUPERSEDED'), { code: 'CONTINUATION_SUPERSEDED', effect: 'not_started' })
 
+function machineQuotaSource(receipt, result) {
+  const evidence = result?.quota_exhaustion
+  if (result?.failure?.category !== 'rate_limited' || typeof result.vendor_session_id !== 'string' || !result.vendor_session_id) return null
+  if (receipt.harness === 'codex-machine' && receipt.vendor === 'codex'
+    && evidence?.source === 'codex_rollout' && result.error_kind === 'usage_limit_exceeded') return evidence.source
+  if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
+    && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
+  return null
+}
+
 // A bound terminal is permission to consider a new continuation, never to replay input.
 export function recoverableTurnFailure(receipt, result) {
   const failure = result?.failure, boundary = failure?.boundary
@@ -14,16 +24,16 @@ export function recoverableTurnFailure(receipt, result) {
     || !/^[a-f0-9]{32}$/u.test(receipt.launch_id ?? '') || result.vendor !== receipt.vendor
     || !Number.isSafeInteger(receipt.event_cursor) || boundary.event_cursor !== receipt.event_cursor
     || boundary.operation_id !== result.operation_id || boundary.turn_id !== result.turn_id) return null
+  const quotaSource = machineQuotaSource(receipt, result)
   if (receipt.vendor === 'claude') {
     if (!/^[a-f0-9]{32}$/u.test(receipt.input_id ?? '') || result.input_id !== receipt.input_id || boundary.input_id !== receipt.input_id
       || Object.keys(boundary).sort().join(',') !== 'event_cursor,input_id,operation_id,turn_id') return null
-  } else if (receipt.vendor === 'codex') {
+  } else if (receipt.vendor === 'codex' || quotaSource) {
     if (typeof result.turn_id !== 'string' || !result.turn_id || Object.keys(boundary).sort().join(',') !== 'event_cursor,operation_id,turn_id') return null
   } else return null
   return structuredClone({ category: failure.category, execution: failure.execution, terminal: true,
     future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id,
-    ...(receipt.vendor === 'codex' && result.outcome === 'rate_limited' && failure.category === 'rate_limited'
-      && result.error_kind === 'usage_limit_exceeded' ? { quotaExceeded: true } : {}) })
+    ...(quotaSource ? { quotaSource, vendor: receipt.vendor } : {}) })
 }
 
 export class CapacityContinuation {
