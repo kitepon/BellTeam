@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T10:21:00Z",
-  "expiresAt": "2026-12-07T10:21:00Z",
+  "publishedAt": "2026-11-30T10:58:41Z",
+  "expiresAt": "2026-12-07T10:58:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a",
-      "versionId": "14ac0722e291b1263fbb7f764cfb0c99601589ec3c9112f7f982e3b2066fdee5",
+      "sourceCommit": "5bf334e922d3974deb0b68376930a60b69b0fc00",
+      "versionId": "aae35c8c6c4b3f5317c2d6404b4dec4b6d5e5cedbdd197c973e9fceb1930bf8b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-amd64.tar.gz",
-          "bytes": 3890171,
-          "sha256": "14ac0722e291b1263fbb7f764cfb0c99601589ec3c9112f7f982e3b2066fdee5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T105812Z/execution-5bf334e922d3974deb0b68376930a60b69b0fc00-linux-amd64.tar.gz",
+          "bytes": 3892294,
+          "sha256": "aae35c8c6c4b3f5317c2d6404b4dec4b6d5e5cedbdd197c973e9fceb1930bf8b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "7cb31e3654fcb5dc815908f0f2206bbf98a96a7e66106e086579f5d777522470"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T105812Z/execution-5bf334e922d3974deb0b68376930a60b69b0fc00-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10848,
+          "sha256": "18405bc151914607f66677925f8091ab3d334d059d5045d6d5d36af44dcbd159"
         },
-        "signerCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a"
+        "signerCommit": "5bf334e922d3974deb0b68376930a60b69b0fc00"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "対応する Aiterm で Antigravity の通常起動を Turbo にします。"
+        "休止中の席で入力が未送信と確認できた場合、席を起こし直して配送できるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a",
-      "versionId": "8fc33a74e237ecea72b0280c909aa8304e0312effa41902802002bdca3d1f8a9",
+      "sourceCommit": "5bf334e922d3974deb0b68376930a60b69b0fc00",
+      "versionId": "32613ba8066c5a1f47966d9a343f0faab8d6021ebc7d7be7f094a41448b2bcc9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-arm64.tar.gz",
-          "bytes": 3890171,
-          "sha256": "8fc33a74e237ecea72b0280c909aa8304e0312effa41902802002bdca3d1f8a9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T105812Z/execution-5bf334e922d3974deb0b68376930a60b69b0fc00-linux-arm64.tar.gz",
+          "bytes": 3892294,
+          "sha256": "32613ba8066c5a1f47966d9a343f0faab8d6021ebc7d7be7f094a41448b2bcc9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10926,
-          "sha256": "a49543c46b5ee23c2c708e8a35d110e7e88375dc5114e9935bf09dec884248d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T105812Z/execution-5bf334e922d3974deb0b68376930a60b69b0fc00-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10879,
+          "sha256": "47d5eaf8152b922621919f9813413032d30576cbe1fc27b9a8945cc647bcad23"
         },
-        "signerCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a"
+        "signerCommit": "5bf334e922d3974deb0b68376930a60b69b0fc00"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "対応する Aiterm で Antigravity の通常起動を Turbo にします。"
+        "休止中の席で入力が未送信と確認できた場合、席を起こし直して配送できるようにしました。"
       ]
     },
     {
