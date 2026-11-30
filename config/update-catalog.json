@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T05:31:10Z",
-  "expiresAt": "2026-12-07T05:31:10Z",
+  "publishedAt": "2026-11-30T09:34:10Z",
+  "expiresAt": "2026-12-07T09:34:10Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz",
-          "bytes": 89326,
-          "sha256": "bf87bd0271755ceb11276fee71695f7dcf0c889bd66b3195d95e6f23f948f95d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
+          "bytes": 90810,
+          "sha256": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10717,
-          "sha256": "8c12362d3ddc5b05ce4a2812c8003abf64f06a79bed1ae8c1d64492aa72ada8e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10764,
+          "sha256": "486e2cf515233eac91bcd16eaa8384a96e048361f9c922ba3835a44a8ab20e25"
         },
-        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc",
-      "versionId": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz",
-          "bytes": 89326,
-          "sha256": "d79396a882af9e500bb2655f20f15be7db40eafbcbe2ffb87e44e4c79562b776"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
+          "bytes": 90810,
+          "sha256": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T175524Z/usage-8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10588,
-          "sha256": "bb5cf557e5df834cf1716c6f61c590287134619582a59727d8818a1daee2639d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10964,
+          "sha256": "79f36bfb5eea38d1fead34d4e51ba2b82b1e0e8cc8f8c872b37d4f76b45fabe9"
         },
-        "signerCommit": "8f2fd938dfc37090cf34d7a35ae83f28d6bfd0fc"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "対応する Aiterm で、AI の認証から Antigravity の公式アカウント切替を開始できます。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a",
-      "versionId": "14ac0722e291b1263fbb7f764cfb0c99601589ec3c9112f7f982e3b2066fdee5",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "3eaaea53f3d9246e7b5d01aeade5865d5c3458ab11e71496e6d428caddf37eca",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-amd64.tar.gz",
-          "bytes": 3890171,
-          "sha256": "14ac0722e291b1263fbb7f764cfb0c99601589ec3c9112f7f982e3b2066fdee5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093345Z/execution-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
+          "bytes": 3892042,
+          "sha256": "3eaaea53f3d9246e7b5d01aeade5865d5c3458ab11e71496e6d428caddf37eca"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "7cb31e3654fcb5dc815908f0f2206bbf98a96a7e66106e086579f5d777522470"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093345Z/execution-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11161,
+          "sha256": "fd7d334b00d419f4d5b35fb3f0a951ddc470ee2b86da1b513db04198b1a84323"
         },
-        "signerCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "対応する Aiterm で Antigravity の通常起動を Turbo にします。"
+        "利用上限に達した席を、設定した順番に沿って切り替えます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a",
-      "versionId": "8fc33a74e237ecea72b0280c909aa8304e0312effa41902802002bdca3d1f8a9",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "5cecc04098af7fc2b3cdf0a37a4b585376ab2351214c6aa58d89bed5fd4d9a79",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-arm64.tar.gz",
-          "bytes": 3890171,
-          "sha256": "8fc33a74e237ecea72b0280c909aa8304e0312effa41902802002bdca3d1f8a9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093345Z/execution-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
+          "bytes": 3892042,
+          "sha256": "5cecc04098af7fc2b3cdf0a37a4b585376ab2351214c6aa58d89bed5fd4d9a79"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T231621Z/execution-198dbdc84fa1847c878b9a0aa1e812deda2d038a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10926,
-          "sha256": "a49543c46b5ee23c2c708e8a35d110e7e88375dc5114e9935bf09dec884248d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093345Z/execution-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11114,
+          "sha256": "47b70a3abbe8f7b641d5508217695db6ed4c95f174b65056a6a7255a842ac6dc"
         },
-        "signerCommit": "198dbdc84fa1847c878b9a0aa1e812deda2d038a"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "対応する Aiterm で Antigravity の通常起動を Turbo にします。"
+        "利用上限に達した席を、設定した順番に沿って切り替えます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ddc1d4ee61a300f6ab9ccd6d18c13a9a9ae67a79",
-      "versionId": "sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "sha256:f974f352cbb40d14e46cccc36b9e86b7e159f5f24db87e204cf90a0edaae6bf7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f974f352cbb40d14e46cccc36b9e86b7e159f5f24db87e204cf90a0edaae6bf7"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.131 を同梱し、既存の Antigravity リモート起動・CLI 経路で Aiterm 0.70.130 以降を要求します。"
+        "利用上限時の切り替えに、共通設定を使えるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ddc1d4ee61a300f6ab9ccd6d18c13a9a9ae67a79",
-      "versionId": "sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "sha256:f974f352cbb40d14e46cccc36b9e86b7e159f5f24db87e204cf90a0edaae6bf7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98c6d0f427f79ba04ef80f369683ff878a71a3f78821b13d535f7268b5764500"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f974f352cbb40d14e46cccc36b9e86b7e159f5f24db87e204cf90a0edaae6bf7"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.131 を同梱し、既存の Antigravity リモート起動・CLI 経路で Aiterm 0.70.130 以降を要求します。"
+        "利用上限時の切り替えに、共通設定を使えるようにしました。"
       ]
     },
     {
