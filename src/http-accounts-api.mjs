@@ -1,8 +1,9 @@
-import { json } from './http-response.mjs'
+import { json, readJson } from './http-response.mjs'
 
 // Routes for the Claude 1st/2nd accounts (docs/architecture/modules/execution/harness-accounts.md, "Public HTTP").
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
 const unsupported = error => error?.code === 'EXECUTION_REQUEST_INVALID'
+const resetRoute = /^\/api\/accounts\/claude\/([^/]+)\/limits\/reset$/u
 
 // Bot item fields read synchronously from the engine: undefined (field absent) when this body/engine lacks the method,
 // null when unset or on another failure, otherwise a copy of the object.
@@ -18,14 +19,27 @@ export function readSeatProjection(transport, method, botId) {
 export const readSeatAccount = (transport, botId) => readSeatProjection(transport, 'seatAccount', botId)
 export const readSeatLaunch = (transport, botId) => readSeatProjection(transport, 'seatLaunch', botId)
 
-export function createAccountsApi({ accounts }) {
+export function createAccountsApi({ accounts, internal }) {
   return async (request, response, url) => {
-    if (url.pathname !== '/api/accounts') return false
-    if (!accounts?.list) return json(response, 404, { error: 'NOT_FOUND' })
-    if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-    try { return json(response, 200, await accounts.list()) }
-    catch (error) {
+    const reset = resetRoute.exec(url.pathname)
+    if (url.pathname !== '/api/accounts' && !reset) return false
+    if (reset && internal) return json(response, 403, { error: 'ACCOUNT_OWNER_REQUIRED' })
+    if (typeof accounts?.[reset ? 'resetLimits' : 'list'] !== 'function') return json(response, 404, { error: 'NOT_FOUND' })
+    if (request.method !== (reset ? 'POST' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+    try {
+      if (!reset) return json(response, 200, await accounts.list())
+      const body = await readJson(request, 4096)
+      if (!Array.isArray(body?.observedLimits) || Object.keys(body).length !== 1)
+        return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
+      return json(response, 200, await accounts.resetLimits(reset[1], body.observedLimits))
+    } catch (error) {
       if (unsupported(error)) return json(response, 404, { error: 'NOT_FOUND' })
+      if (reset) {
+        if (error?.code === 'ACCOUNT_SLOT_INVALID' || error?.code === 'ACCOUNT_LIMIT_RESET_INVALID')
+          return json(response, 400, { error: error.code })
+        if (error?.message === 'INVALID_JSON' || error?.message === 'REQUEST_TOO_LARGE')
+          return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
+      }
       throw error
     }
   }
