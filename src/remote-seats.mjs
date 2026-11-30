@@ -83,6 +83,10 @@ export const KEY_RELOAD = new Set(['CREDENTIAL_NOT_LOADED', 'CREDENTIAL_REVISION
 const reloadCode = error => error?.code ?? error?.aitermErrorCode
   ?? (error?.aitermResponseReturned === true ? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error.message ?? ''))?.[1] : undefined)
 
+export const residentCapable = version => {
+  const parts = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version ?? '')
+  return Boolean(parts) && (+parts[1] > 0 || +parts[2] > 70 || (+parts[2] === 70 && +parts[3] >= 134))
+}
 export const isRemoteBot = bot => typeof bot?.terminalId === 'string' && bot.terminalId !== ''
   && typeof bot.projectRoot === 'string' && bot.projectRoot !== ''
 // The authoritative target of a seat: a change of either member field is a fresh launch at the next idle boundary.
@@ -113,7 +117,7 @@ export class RemoteSeats {
     const sessionName = args.session_name
     let issued = false
     try {
-      const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
+      const { terminal, remote, forward, cwd, accountOwner, aitermVersion } = await this.target(bot, harness)
       const { text } = await this.launchContext(bot.id, { sessionName, shortTermMemory }, context)
       const { url, credentialRef } = await this.ingress.seatCredential.issue({ botId: bot.id, sessionName, terminalId: bot.terminalId, ...(kind === 'fork' ? { kind } : {}) })
       issued = true
@@ -140,7 +144,8 @@ export class RemoteSeats {
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       return {
-        args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
+        // aiterm-mcp >= 0.70.134 takes seat_role; an older or unreadable receiver (terminals' optional aitermVersion) refuses it, so none.
+        args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text, ...(kind === 'main' && residentCapable(aitermVersion) ? { seat_role: 'resident' } : {}),
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
         claudeLogin,
         route,

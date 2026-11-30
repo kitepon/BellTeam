@@ -16,7 +16,7 @@ const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/
 const code = value => Object.assign(new Error(value), { code: value })
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
 
-function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os } = {}) {
+function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os, aitermVersion } = {}) {
   const log = [], watchers = new Set(), queued = []
   const terminals = {
     connection: { async target(request) {
@@ -24,7 +24,7 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
       onTarget(request)
       const failure = targetErrors.shift()
       if (failure) throw Object.assign(code(failure), { effect: 'not_started' })
-      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}) }
+      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}), ...(aitermVersion ? { aitermVersion } : {}) }
     } },
     watch(listener) { watchers.add(listener); return () => watchers.delete(listener) },
   }
@@ -882,4 +882,15 @@ test('Cursor fixture is read-only and preserves recorded mode on its exact regis
     assert.equal(calls[0].cwd, input.projectRoot)
     assert.deepEqual(Object.keys(calls[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
   })
+})
+
+// Terminals' optional aitermVersion: seat_role only for a receiver that takes it (aiterm-mcp >= 0.70.134).
+test('prepare passes seat_role resident only for a main launch on a receiver >= 0.70.134', async () => {
+  const role = async (version, kind) => (await fixture({ aitermVersion: version }).seats.prepare(bot, launchArgs, { slot: '2nd', harness: 'claude-code', ...(kind ? { kind } : {}) })).args.seat_role
+  assert.equal(await role('0.70.134'), 'resident')
+  assert.equal(await role('0.71.0'), 'resident')
+  assert.equal(await role('0.70.133'), undefined)
+  assert.equal(await role('0.70.132'), undefined)
+  assert.equal(await role(undefined), undefined)
+  assert.equal(await role('0.70.134', 'fork'), undefined)
 })
