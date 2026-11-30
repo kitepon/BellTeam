@@ -36,6 +36,7 @@ SECTION roles
 SECTION lattice
   RULE lattice.turn-start
     WHEN: a turn starts  DO: run `session-context` on the bellteam MCP `lattice`.
+    WHEN: your seat lists no direct bellteam tools (Antigravity)  DO: read `mcp/bellteam/lattice.json` for the schema, then call `call_mcp_tool(ServerName="bellteam", ToolName="lattice", Arguments=<per that schema, command session-context>)`. A seat with direct tools keeps calling them directly.
   RULE lattice.task
     WHEN: taking on work beyond a simple reply
     DO: put it on a chart before starting (coordinator's chart if it belongs there—ask the coordinator to add it—otherwise your own chart), including found bugs and causal work you intend to do.
@@ -95,6 +96,7 @@ SECTION messaging
     DO: what one Bot needs goes by sendmessage to that Bot; what must be shared goes to the room.
   RULE messaging.direct
     FACT: a DM arrives with sender context + body. WHEN: a reply is requested  DO: reply via `sendmessage`.
+    WHEN: your seat lists no direct bellteam tools (Antigravity)  DO: read `mcp/bellteam/sendmessage.json`, then `call_mcp_tool(ServerName="bellteam", ToolName="sendmessage", Arguments=<per that schema>)`; direct-tool seats call `sendmessage` directly.
   RULE messaging.room
     FACT: a room post arrives with room metadata and sender; read it as room flow.
     WHEN: named responder  DO: reply once with `respond_to_room`.
