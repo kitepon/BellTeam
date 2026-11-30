@@ -327,3 +327,76 @@ for (const [target, nativeHarness] of [
 
 test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
   sharedQuotaFallback(t, 'codex', 'codex-cli', 'grok'))
+
+test('updating the saved fallback order moves an active temporary fallback seat on the next idle delivery without interrupting a running turn', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'shared-fallback-reorder-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), readUsage: async () => [], log: () => {} })
+  t.after(() => accounts.close())
+  for (const slot of ['1st', '2nd']) {
+    const root = join(home, '.bellteam-accounts', 'claude', slot)
+    await mkdir(root, { recursive: true })
+    await writeFile(join(root, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+  }
+  const model = 'fable'
+  const record = { revision: randomUUID(), patterns: [{ steps: [
+    { harness: 'claude', model },
+    { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' },
+  ] }] }
+  const f = await fixture(t, { accounts, rateLimitFallback: async () => record, launchOnDemand: true,
+    waitResult: async (n, receipt) => n === 1
+      ? { ...observation(receipt), outcome: 'rate_limited', rate_limit: "You've hit your Fable limit" }
+      : { outcome: 'done', turn_id: `turn-${n}` } })
+  await accounts.recordLimit({ harness: 'claude', slot: '1st', model, text: "You've hit your Fable limit" })
+  await accounts.setSeat(f.bot.id, '2nd')
+  await f.start()
+  await f.settle()
+  const agySession = f.bots.get(f.bot.id).session
+  assert.match(agySession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  const launches = () => f.calls.filter(x => x.name === 'agent_launch')
+  assert.deepEqual(launches().map(x => [x.args.harness, x.args.model]), [['antigravity-machine', 'claude-sonnet-5-5-medium']])
+
+  // Unchanged settings keep the active temporary seat.
+  await f.start()
+  await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, agySession)
+  assert.equal(launches().length, 1)
+
+  // Reordering the saved pattern puts Codex first; background account review while idle keeps the active temporary seat
+  // until the next normal delivery at an idle boundary moves to Codex.
+  record.revision = randomUUID()
+  record.patterns = [{ steps: [
+    { harness: 'claude', model },
+    { harness: 'codex', model: 'gpt-6.2-sol' },
+    { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' },
+  ] }]
+  await f.transport.reviewAccounts()
+  await accounts.recordLimit({ harness: 'claude', slot: '2nd', model, text: "You've hit your Fable limit" })
+  await f.transport.accountReview
+  await f.transport.accountMoves.get(f.bot.id)
+  assert.equal(f.bots.get(f.bot.id).session, agySession, 'background account review must not move the temporary seat before an ordinary delivery')
+  assert.equal(launches().length, 1)
+
+  const limitEnd = new Date(accounts.now() + 7_200_000).toISOString()
+  const previousSends = f.calls.filter(call => call.accepted).length
+  await f.recovery.resume(f.bots.get(f.bot.id), { limitEnd })
+  await f.settle()
+  const sends = f.calls.filter(call => call.accepted)
+  assert.equal(sends.length, previousSends + 1)
+  assert.equal(sends.at(-1).args.session_id, agySession, 'keyed recovery delivers once on the existing temporary seat')
+  assert.doesNotMatch(sends.at(-1).args.text, /ORIGINAL_PRIVATE_BODY/)
+  assert.equal(f.bots.get(f.bot.id).session, agySession)
+  assert.equal(launches().length, 1)
+
+  await f.start()
+  await f.settle()
+  const codexSession = f.bots.get(f.bot.id).session
+  assert.notEqual(codexSession, agySession, 'updated fallback order moves the temporary seat pointer')
+  assert.match(codexSession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  assert.deepEqual(launches().map(x => [x.args.harness, x.args.model]), [
+    ['antigravity-machine', 'claude-sonnet-5-5-medium'],
+    ['codex-cli', 'gpt-6.2-sol'],
+  ])
+  const saved = f.bots.get(f.bot.id)
+  assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
+})
