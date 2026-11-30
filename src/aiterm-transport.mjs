@@ -2560,7 +2560,7 @@ export class AitermTransport {
       let session = this.session(bot)
       let result
       if (this.claudeAccountBot(bot) && !executionJob?.execution) {
-        const fallback = await this.accountFallback(bot)
+        const fallback = await this.accountFallback(bot, { refreshOrder: true })
         const current = await this.currentFallback(bot, session)
         if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
           const observed = await this.observeForDispatch(bot, check)
@@ -2569,7 +2569,7 @@ export class AitermTransport {
           const atBoundary = observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
             && !(observed.pending_child_deliveries > 0) || held
           if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
-            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease })
+            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true })
             check()
             session = moved.session
           }
@@ -2860,12 +2860,12 @@ export class AitermTransport {
     return null
   }
 
-  async accountFallback(bot) {
+  async accountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.claudeAccountBot(bot)) return null
     const current = await this.currentFallback(bot)
     if (current) {
       if (await this.accounts.freeSlot('claude', bot.model)) return null
-      if (!this.rateLimitFallback) return current
+      if (!refreshOrder || !this.rateLimitFallback) return current
       const record = await this.rateLimitFallback().catch(() => null)
       const configured = configuredFallback(bot, record)
       return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
@@ -2975,12 +2975,12 @@ export class AitermTransport {
 
   // harness-accounts.md: a new seat on the selected slot; the old seat is left as it is (Owner 2026-11-09, "1stは放置").
   // It cannot use its limited slot anyway; its background processes keep running until closeOldSeats sees it quiet (a48).
-  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null } = {}) {
+  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null, refreshOrder = false } = {}) {
     const version = this.captureStopVersion(bot)
     const run = () => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
-      let fallback = await this.accountFallback(bot)
+      let fallback = await this.accountFallback(bot, { refreshOrder })
       const current = this.session(bot)
       const currentPlan = await this.currentFallback(bot, current)
       const wasFallback = fallbackSession(bot.id, current)

@@ -362,13 +362,21 @@ test('updating the saved fallback order moves an active temporary fallback seat 
   assert.equal(f.bots.get(f.bot.id).session, agySession)
   assert.equal(launches().length, 1)
 
-  // Reordering the saved pattern puts Codex first; the next normal delivery at an idle boundary moves to Codex.
+  // Reordering the saved pattern puts Codex first; background account review while idle keeps the active temporary seat
+  // until the next normal delivery at an idle boundary moves to Codex.
   record.revision = randomUUID()
   record.patterns = [{ steps: [
     { harness: 'claude', model },
     { harness: 'codex', model: 'gpt-6.2-sol' },
     { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' },
   ] }]
+  await f.transport.reviewAccounts()
+  await accounts.recordLimit({ harness: 'claude', slot: '2nd', model, text: "You've hit your Fable limit" })
+  await f.transport.accountReview
+  await f.transport.accountMoves.get(f.bot.id)
+  assert.equal(f.bots.get(f.bot.id).session, agySession, 'background account review must not move the temporary seat before an ordinary delivery')
+  assert.equal(launches().length, 1)
+
   await f.start()
   await f.settle()
   const codexSession = f.bots.get(f.bot.id).session
