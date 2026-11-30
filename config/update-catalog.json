@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T15:45:06Z",
-  "expiresAt": "2026-12-07T15:45:06Z",
+  "publishedAt": "2026-11-30T19:16:52Z",
+  "expiresAt": "2026-12-07T19:16:52Z",
   "releases": [
     {
       "componentId": "usage",
@@ -289,8 +289,8 @@
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "ff295b777d450d3002564853952a26ade1e8cf5dc3143817595d7ff1ed6a86e4",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "e5d664c5c0f4b85e6bf28ce3dfe6d5e0b410ce7aec97bb6d8199e36cb7d749ac",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -298,16 +298,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
-          "bytes": 4618323,
-          "sha256": "ff295b777d450d3002564853952a26ade1e8cf5dc3143817595d7ff1ed6a86e4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191604Z/notifications-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz",
+          "bytes": 4666384,
+          "sha256": "e5d664c5c0f4b85e6bf28ce3dfe6d5e0b410ce7aec97bb6d8199e36cb7d749ac"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11029,
-          "sha256": "e200f74c786dbd4cb4687b5b2427b0460bcde6af3b622982dbfaecf27beba5ea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191604Z/notifications-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10884,
+          "sha256": "10f46cb69e6ced83a58cd034597ea97e1f4aad0388d3ab14822e4e76f9b8ebd8"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -316,13 +316,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の送信処理で監査時に見つかった問題を修正します。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "3fe5992073cdfc4ec2cd0241716437c7a307e6d4964f3a734c8e19db79acfe96",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "6ca7e8fe167c5be481893e9b93b54149cbfb8da19f33504d5aa0b4c544e24c2d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -330,16 +330,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
-          "bytes": 4618324,
-          "sha256": "3fe5992073cdfc4ec2cd0241716437c7a307e6d4964f3a734c8e19db79acfe96"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191604Z/notifications-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz",
+          "bytes": 4666384,
+          "sha256": "6ca7e8fe167c5be481893e9b93b54149cbfb8da19f33504d5aa0b4c544e24c2d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11037,
-          "sha256": "d97a4192f16544751572e23984f52472d60d9e619d296fe10939f713bb63a348"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191604Z/notifications-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10884,
+          "sha256": "bb0cae42c7a7ae07a6c17ef465e1458ddb49eddb060334efab2c026502ad1f91"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -348,7 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の送信処理で監査時に見つかった問題を修正します。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
@@ -425,8 +425,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862",
-      "versionId": "7ac074a13bf1286e2e80023b2dc279b540ea76d03a1da2ba60acfc0a5b1b56c2",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "985d726d091d1a201c179a2caa6d958bd401e3707a30222c26e50b33b760d2e7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -434,16 +434,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-amd64.tar.gz",
-          "bytes": 4584756,
-          "sha256": "7ac074a13bf1286e2e80023b2dc279b540ea76d03a1da2ba60acfc0a5b1b56c2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191614Z/web-gateway-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz",
+          "bytes": 4666879,
+          "sha256": "985d726d091d1a201c179a2caa6d958bd401e3707a30222c26e50b33b760d2e7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11111,
-          "sha256": "339a316eac58c4f7fca9d73f042d2d98d5c9df9253f65f5352788bb18944edb1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191614Z/web-gateway-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10970,
+          "sha256": "aeeea22744afe598e2f6494c2f2bbc829cc16934657c9bfd874c984fcb76d844"
         },
-        "signerCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -452,13 +452,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のMCPの道具に auth_exec が増え、更新センターに認証仲介の行が出ます（認証仲介が動くまでは、動いていないと答えます）。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862",
-      "versionId": "cb0ed5eca493be291e74f8a202acb45a8e6aa1be3bf29e8251d68ce958632f91",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "b75cb1bbee9d80536ea10488c1a231d1c6ff9d93859592ba52fd6f0294d1d259",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -466,16 +466,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-arm64.tar.gz",
-          "bytes": 4584756,
-          "sha256": "cb0ed5eca493be291e74f8a202acb45a8e6aa1be3bf29e8251d68ce958632f91"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191614Z/web-gateway-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz",
+          "bytes": 4666880,
+          "sha256": "b75cb1bbee9d80536ea10488c1a231d1c6ff9d93859592ba52fd6f0294d1d259"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11115,
-          "sha256": "dd039284b7f5a088461aa6054b527869b1080f94ce08fc0a934fe2acdea07b9e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191614Z/web-gateway-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10735,
+          "sha256": "81e6036479d653f75a1a9697625ff185c38e7934b3934c17a1eba6de10757415"
         },
-        "signerCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -484,13 +484,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のMCPの道具に auth_exec が増え、更新センターに認証仲介の行が出ます（認証仲介が動くまでは、動いていないと答えます）。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d85e010892222d84cdfbe0099cafd44d114d5163",
-      "versionId": "c8474afb244e098cf5a6e2291b8ad52583c2d3daf9f5bbd194574fb548b2a0dd",
+      "sourceCommit": "2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc",
+      "versionId": "3553a4e06d34a4ffb9245ab4e22eaed0f3108996ae81b2464fa772642e62c192",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-amd64.tar.gz",
-          "bytes": 3892793,
-          "sha256": "c8474afb244e098cf5a6e2291b8ad52583c2d3daf9f5bbd194574fb548b2a0dd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191624Z/execution-2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc-linux-amd64.tar.gz",
+          "bytes": 3896221,
+          "sha256": "3553a4e06d34a4ffb9245ab4e22eaed0f3108996ae81b2464fa772642e62c192"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11161,
-          "sha256": "b8f923a378b150122722dc586a49ec2bd14cdd954e928b414d68c50e3a69bd43"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191624Z/execution-2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11130,
+          "sha256": "4623680d15b27ed26655850b6bbb2b1b9264166c8aea248a58de245a12188823"
         },
-        "signerCommit": "d85e010892222d84cdfbe0099cafd44d114d5163"
+        "signerCommit": "2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "両方の Claude アカウントが上限に達している席へ届いた入力を、設定済みの一時 provider に切り替えてから一度だけ送るようにしました。"
+        "5種の機械席のモード切替と席の承認を扱います。Claude の計画モードは席の実効値を確認してから入力を受けます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d85e010892222d84cdfbe0099cafd44d114d5163",
-      "versionId": "d9bb2eba48b1357eb500a2335a7d9db2ea38859f8ea8a1263bb0dd811536b1ba",
+      "sourceCommit": "2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc",
+      "versionId": "34a941d1121a6f897b887ca61c3352de28187529fba9b4825ddece2431b66dd8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-arm64.tar.gz",
-          "bytes": 3892793,
-          "sha256": "d9bb2eba48b1357eb500a2335a7d9db2ea38859f8ea8a1263bb0dd811536b1ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191624Z/execution-2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc-linux-arm64.tar.gz",
+          "bytes": 3896221,
+          "sha256": "34a941d1121a6f897b887ca61c3352de28187529fba9b4825ddece2431b66dd8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10989,
-          "sha256": "ea9528a570887fc4a465d3fb4389c62eb3cef626bedf560c2581b56a7ed60a81"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191624Z/execution-2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11067,
+          "sha256": "ee6acadd7d59d59f132cdd5591a429e3380f49aae415b4b5748cb82b45b94cca"
         },
-        "signerCommit": "d85e010892222d84cdfbe0099cafd44d114d5163"
+        "signerCommit": "2355662f16eeab81cc1c0cd78f7cbb0aafb4aabc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,13 +550,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "両方の Claude アカウントが上限に達している席へ届いた入力を、設定済みの一時 provider に切り替えてから一度だけ送るようにしました。"
+        "5種の機械席のモード切替と席の承認を扱います。Claude の計画モードは席の実効値を確認してから入力を受けます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
-      "versionId": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "2806ddaa5563a41b2b4ec712189f228116e7f3690a8b5ce36c8cccd48b2d6910",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +564,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz",
-          "bytes": 4666485,
-          "sha256": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191553Z/members-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz",
+          "bytes": 4672881,
+          "sha256": "2806ddaa5563a41b2b4ec712189f228116e7f3690a8b5ce36c8cccd48b2d6910"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11094,
-          "sha256": "f3bc4bd23cf28090ef30edfaa630a126d7d69ec8ed6e63d66f211a4403d73287"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191553Z/members-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10949,
+          "sha256": "51843f3d68f776569dd5480d4f47b0e48295f4c4e664b5ceb2d9fd7dda791520"
         },
-        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,13 +590,13 @@
         }
       },
       "changes": [
-        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
-      "versionId": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "7ad0ff7a2aa7cd7ee95d74d882ac55b3b13409397448b95ab0c01c07d92328e7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +604,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz",
-          "bytes": 4666486,
-          "sha256": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191553Z/members-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz",
+          "bytes": 4672881,
+          "sha256": "7ad0ff7a2aa7cd7ee95d74d882ac55b3b13409397448b95ab0c01c07d92328e7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "6137b7f7e84e130123333fe895ef6bb6b7a888bd65550ec344dcf26b0acee25f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T191553Z/members-87d7601dea73489b12fa02db145defb9dbc9fb6d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10855,
+          "sha256": "cf2e7f8733dd47e6db39380b2cf8cdb2837e4bcca15a07a94c04e4e5b0d46bd2"
         },
-        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
+        "signerCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
+        "メンバーのプロファイルに、対話モードと実行モードを含められます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b8561b1883f59205a20797ac561102ab521afbe5",
-      "versionId": "sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "sha256:74b285f50ec9637ef97778b56180f93fed34a3951ebfe4cee1e1cb0a4aaf48dc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:74b285f50ec9637ef97778b56180f93fed34a3951ebfe4cee1e1cb0a4aaf48dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "切り替えた Antigravity の端末が、固定された遠隔入力と転送 ID を使い、端末上で CLI コマンドを実行しないようになります。"
+        "5種の機械席のモード操作と席の検査・承認を、サーバー側で受けます。Claude の計画モードの承認選択を独立に送ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b8561b1883f59205a20797ac561102ab521afbe5",
-      "versionId": "sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b",
+      "sourceCommit": "87d7601dea73489b12fa02db145defb9dbc9fb6d",
+      "versionId": "sha256:74b285f50ec9637ef97778b56180f93fed34a3951ebfe4cee1e1cb0a4aaf48dc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:824877da9c4634946ce4d8475e56643b425c09c713b1699115a720196675806b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:74b285f50ec9637ef97778b56180f93fed34a3951ebfe4cee1e1cb0a4aaf48dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "切り替えた Antigravity の端末が、固定された遠隔入力と転送 ID を使い、端末上で CLI コマンドを実行しないようになります。"
+        "5種の機械席のモード操作と席の検査・承認を、サーバー側で受けます。Claude の計画モードの承認選択を独立に送ります。"
       ]
     },
     {
