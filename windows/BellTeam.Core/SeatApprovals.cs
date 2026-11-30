@@ -44,7 +44,7 @@ public static class SeatApprovalText
     /// <summary>The one line over the command: the tool and which harness stopped, e.g. 「Bash · Claude Code」; just the harness when the seat gave no tool.</summary>
     public static string Source(SeatApproval approval)
     {
-        var harness = approval.Harness switch { "claude" => "Claude Code", "codex" => "Codex", { Length: > 0 } other => other, _ => null };
+        var harness = approval.Harness switch { "claude" => "Claude Code", "codex" => "Codex", "cursor" => "Cursor", "grok" => "Grok", "antigravity" => "Antigravity", { Length: > 0 } other => other, _ => null };
         return string.Join(" · ", new[] { approval.Tool, harness }.Where(part => !string.IsNullOrWhiteSpace(part)));
     }
     public static string CommandText(SeatApproval approval) => string.IsNullOrEmpty(approval.Command) ? SeeScreen : approval.Command;

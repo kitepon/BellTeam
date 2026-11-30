@@ -114,6 +114,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public ObservableCollection<MessageItem> Messages { get; } = [];
     public CancellationToken ViewToken => selection?.Token ?? connection?.Token ?? CancellationToken.None;
     public CancellationToken ConnectionToken => connection?.Token ?? CancellationToken.None;
+    public BellApi? Api => api;
+    public Task RefreshAsync() => api is null || connection is null ? Task.CompletedTask : RefreshAsync(api, connection.Token);
     public ManagementApi Management => new(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1));
     public PlanningApi Planning => new(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1));
     public GoalsApi Goals => new(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1));

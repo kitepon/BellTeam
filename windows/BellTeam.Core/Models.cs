@@ -45,6 +45,8 @@ public sealed record Bot
     public string Role { get; init; } = "";
     public bool Online { get; init; }
     public bool FastMode { get; init; }
+    public string InteractionMode { get; init; } = "default";
+    public string RuntimeMode { get; init; } = "turbo";
     // a311: absent on a BellTeam that predates it, which reads as false.
     public bool ConfigurationLocked { get; init; }
     // a480: when the Owner pinned this member (server pinnedAt); null/absent (an older server) is not pinned.

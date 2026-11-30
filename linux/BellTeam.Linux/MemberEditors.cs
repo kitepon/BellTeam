@@ -31,11 +31,7 @@ public sealed class ModelPicker : Border
     public ModelPicker(BotSettings initial)
     {
         selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
-        var harnesses = new List<FormOption>
-        {
-            new("codex", "Codex"), new("claude", "Claude"), new("grok", "Grok"), new("cursor", "Cursor"),
-            new("antigravity", LinuxStrings.MemberHarness_Antigravity)
-        };
+        var harnesses = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
         if (!harnesses.Any(option => option.Id == initial.Harness)) harnesses.Add(new(initial.Harness, LinuxStrings.MemberEditors_ModelPicker_1(initial.Harness)));
         harness = Combo("CLI", harnesses); model = Combo(LinuxStrings.MemberEditors_ModelPicker_2, []); effort = Combo(LinuxStrings.MemberEditors_ModelPicker_3, []);
         var customField = Field(LinuxStrings.MemberEditors_ModelPicker_4, ""); custom = customField.Box;
