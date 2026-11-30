@@ -15,7 +15,14 @@ struct SeatApproval: Decodable, Identifiable, Equatable {
 
     /// The line over the command, as the other clients: the tool and the harness that stopped (「Bash · Claude Code」); just the harness when the seat gave no tool.
     var source: String {
-        let name = harness == "claude" ? "Claude Code" : harness == "codex" ? "Codex" : harness
+        let name: String? = switch harness {
+        case "claude": "Claude Code"
+        case "codex": "Codex"
+        case "cursor": "Cursor"
+        case "grok": "Grok"
+        case "antigravity": "Antigravity"
+        default: harness
+        }
         return [tool, name].compactMap { $0 }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: " · ")
     }
 }

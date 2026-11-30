@@ -4,6 +4,7 @@ import UIKit
 private struct ScreenResponse: Decodable {
     let online: Bool
     let screen: String
+    let machine: Bool?
 }
 
 private struct BotTerminalView: UIViewRepresentable {
@@ -73,6 +74,7 @@ struct BotScreenView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var screen = ""
     @State private var online = false
+    @State private var isMachineSeat = false
     @State private var errorText: String?
     @State private var visibleBotID: String?
     @StateObject private var input: ScreenInputModel
@@ -121,7 +123,7 @@ struct BotScreenView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
-            if input.available {
+            if !isMachineSeat && input.available {
                 ScreenKeyBar(sendingKey: input.sendingKey, sentKey: input.sentKey, notice: input.notice,
                              approval: input.approvalUnsupported ? nil : input.approval,
                              onKey: { key in Task { await input.sendKey(key) } },
@@ -129,7 +131,9 @@ struct BotScreenView: View {
             }
             HStack(spacing: 7) {
                 Circle().fill(online ? BellTheme.mint : BellTheme.muted).frame(width: 7, height: 7)
-                Text(errorText ?? (online ? String(localized: "1秒ごとに更新") : String(localized: "停止中")))
+                Text(errorText ?? (isMachineSeat
+                    ? String(localized: "機械の口で稼働中（画面操作は不要です）")
+                    : (online ? String(localized: "1秒ごとに更新") : String(localized: "停止中"))))
             }
             .font(.footnote)
             .foregroundStyle(errorText == nil ? .white : .red)
@@ -152,6 +156,16 @@ struct BotScreenView: View {
             do {
                 let result: ScreenResponse = try await store.api.get(loadedHistory ? path : path + "?history=1")
                 try Task.checkCancellation()
+                if result.machine == true {
+                    isMachineSeat = true
+                    online = result.online
+                    screen = result.screen.isEmpty
+                        ? String(localized: "この席は機械の口で動いています。\nチャット画面のコントロールバーと詳細パネルからモード・モデル・MCP状態を操作できます。")
+                        : result.screen
+                    errorText = nil
+                    return
+                }
+                isMachineSeat = false
                 let next: String
                 if loadedHistory { next = scrollback.merge(tail: result.screen) }
                 else { scrollback.start(result.screen); next = result.screen; loadedHistory = true }

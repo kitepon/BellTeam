@@ -229,7 +229,7 @@ public sealed class ProfileView : StackPanel
         var card = new StackPanel();
         card.Children.Add(new TextBlock { Text = LinuxStrings.ProfileView_AiCard_1, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = BellTheme.Muted });
         // The seat's Claude account slot; no row when the server sends none (older body, null, another harness).
-        var harness = bot.Harness == "antigravity" ? LinuxStrings.MemberHarness_Antigravity : bot.Harness;
+        var harness = BotProfileText.HarnessName(bot.Harness);
         var rows = new List<(string, string)> { (LinuxStrings.ProfileView_AiCard_2, harness), (LinuxStrings.ProfileView_AiCard_3, BotProfileText.OrDefault(bot.Model)), (LinuxStrings.ProfileView_AiCard_4, BotProfileText.OrDefault(bot.ReasoningEffort)) };
         if (bot.Account is { Harness: "claude", Slot: { } slot }) rows.Add((LinuxStrings.ProfileView_AiCard_5, AccountText.SlotName(slot)));
         foreach (var (label, value) in rows)
