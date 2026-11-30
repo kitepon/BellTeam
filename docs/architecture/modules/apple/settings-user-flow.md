@@ -20,6 +20,7 @@
 | U8 | 要約を書くAIを選びたい | 仕事の要約を書くAI | 保存済み |
 | U9 | 購読を確かめる・買う | 利用と課金 | 「有効」 |
 | U10 | 別のサーバーへ・ログアウト | 接続 | 接続先の選択画面 |
+| U12 | 利用制限に達したときに切り替えるAIを決める | フォールバック | 保存済み |
 | U11 | 会話の開き方・版を見る | 表示／このアプリについて | — |
 
 ## 2. 機能図（項目・ページと、読む／書くサーバーの状態）
@@ -29,6 +30,7 @@ flowchart TD
   Home["設定のホーム<br/>（iPhone: 一覧 / Mac: 左の列）"] --> Attn["要対応の帯<br/>失敗・ログインが必要・更新あり・停止中を上に集める"]
   Home --> P["プロフィール"]
   Home --> AI["AIの認証"]
+  Home --> FB["フォールバック"] --> FBEDIT["Pattern list → Edit ordered steps → Save"]
   Home --> SUM["仕事の要約を書くAI"]
   Home --> T["端末"]
   Home --> OP["1Password"]
@@ -57,6 +59,7 @@ flowchart TD
 | 追加機能 | 通知の送信など、1Password以外の機能設定 | `GET /api/settings`の`settings` | `PATCH /api/settings/:id` | サーバー |
 | AIの認証 | AIごとの公式認証の状態を見て、認証し直す | `GET /api/harness-auth`、`GET /api/harness-auth/:h[?slot=2nd]`（各行・画面、進行中は3秒ごと）、`GET /api/accounts`（上限・使用中のメンバー・`signedOutAt`）、SSE `settings` | `POST /api/harness-auth/:h/{start,input,cancel}[?slot=2nd]` | サーバー（Aiterm・公式CLI） |
 | 仕事の要約を書くAI | 要約用のAI・モデル・エフォートを選ぶ | `GET /api/settings`の`backgroundAgent`、`GET /api/models` | `PATCH /api/settings/backgroundAgent` | サーバー |
+| フォールバック | チーム共通のパターンを追加・編集・並べ替え・削除する | `GET /api/settings/rateLimitFallback`、`GET /api/models` | `PATCH /api/settings/rateLimitFallback` | サーバー（Usage） |
 | 端末 | 外のMac/PCの登録・つながるか・鍵 | `GET /api/terminals`、`GET /api/terminals/:id/folders` | `PUT/DELETE /api/terminals/:id`、`POST …/check`、`…/trust`、`…/keys`、`…/authorize` | サーバー（つながるかは確認した時だけ） |
 | 1Password | service account tokenで連携する | `GET /api/settings`の`onePassword` | `PATCH /api/settings/onePassword` | サーバー |
 | 通知 | この端末を通知先にする | `GET /api/settings`（通知の送信が有効か）、端末の通知許可（OS）、`BellNotifications`の登録結果 | `POST /api/notifications/register` | サーバーの機能設定＋この端末 |
@@ -66,6 +69,12 @@ flowchart TD
 | 表示 | 会話の開き方 | 端末のAppStorage | 端末のAppStorage | この端末 |
 | このアプリについて | 版・接続先 | Bundle | — | この端末 |
 | 全体停止 | 全員のAIを止める・再開 | `GET /api/ai-control`、SSE `ai-control` | `PATCH /api/ai-control` | サーバー |
+
+### Fallback page
+
+The Mac settings pane is the reference. iPhone opens the same page from the settings list. The list shows the home selection and the ordered fallback targets for each pattern. The pattern editor offers CLI, model, and effort pickers. The first step is the home selection. Following steps are tried in order. Each pattern can contain up to five steps and the shared list can contain up to ten patterns. Moves and removals are available from the corresponding item menu. The editor applies changes to the page draft. The page Save action applies the entire draft to the server.
+
+An invalid draft explains what to fix. A home with no effort filter overlaps every effort for that CLI and model. A concurrent change keeps the draft and shows the latest saved list for review. The user can take the saved list or explicitly overwrite it with the draft. Further concurrent changes return to the same review state.
 
 ## 3. 全項目に共通の状態と見せ方
 

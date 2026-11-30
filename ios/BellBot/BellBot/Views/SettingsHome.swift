@@ -198,7 +198,7 @@ final class SettingsHomeState: ObservableObject {
     /// nil: nothing live for this page (profile, 接続, 表示, このアプリについて show their own value).
     func status(for page: SettingsPage, store: AppStore) -> SettingsStatus? {
         switch page {
-        case .profile, .display: return nil
+        case .profile, .display, .fallback: return nil
         case .ai: return aiAnswered ? SettingsSummary.ai(aiEntries) : SettingsStatus(line: page.detail)
         case .summary: return SettingsSummary.summaryAgent(store.backgroundAgent, catalog: modelCatalog)
         case .terminals: return SettingsSummary.terminals(store.terminals.state)

@@ -2,18 +2,19 @@ import SwiftUI
 
 /// One settings category: its own page, reached from the category list (iPhone) or the sidebar (iPad/Mac).
 enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
-    case profile, ai, summary, terminals, onepassword, notifications, rules, features, exclusions, connection, display, billing, update, about, stop
+    case profile, ai, fallback, summary, terminals, onepassword, notifications, rules, features, exclusions, connection, display, billing, update, about, stop
 
     var id: String { rawValue }
 
     /// Category groups in list order; 全体停止 stays alone at the bottom.
-    static let groups: [[SettingsPage]] = [[.ai, .summary, .terminals, .onepassword, .notifications, .features, .exclusions], [.rules],
+    static let groups: [[SettingsPage]] = [[.ai, .fallback, .summary, .terminals, .onepassword, .notifications, .features, .exclusions], [.rules],
                                            [.connection, .display], [.billing, .update, .about], [.stop]]
 
     var title: String {
         switch self {
         case .profile: String(localized: "プロフィール")
         case .ai: String(localized: "AIの認証")
+        case .fallback: String(localized: "フォールバック")
         case .summary: String(localized: "仕事の要約を書くAI")
         case .terminals: String(localized: "端末")
         case .onepassword: "1Password"
@@ -35,6 +36,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .profile: String(localized: "名前・写真・紹介文")
         case .ai: String(localized: "AIのアカウントを認証し直す")
+        case .fallback: String(localized: "利用制限に達したときに切り替えるAI")
         case .summary: String(localized: "メンバー一覧の「今の仕事」を書くAI")
         case .terminals: String(localized: "メンバーの席を動かすMac・Windows・Linuxと、その鍵")
         case .onepassword: String(localized: "1Passwordの鍵をメンバーが使えるようにする")
@@ -55,6 +57,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .profile: "person.crop.circle.fill"
         case .ai: "sparkles"
+        case .fallback: "arrow.triangle.branch"
         case .summary: "text.badge.star"
         case .terminals: "desktopcomputer"
         case .onepassword: "key.fill"
@@ -75,6 +78,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .profile: BellTheme.violet
         case .ai: .purple
+        case .fallback: .indigo
         case .summary: .pink
         case .terminals: .cyan
         case .onepassword: .blue
@@ -444,6 +448,7 @@ struct SettingsPageView: View {
             switch page {
             case .profile: ProfileEditor()
             case .ai: SettingsCardPage(page: page) { HarnessAuthenticationList() }
+            case .fallback: RateLimitFallbackView().id(store.serverURL)
             case .summary: BackgroundAgentEditor()
             case .terminals: TerminalListPage()
             case .onepassword: OnePasswordPage()
