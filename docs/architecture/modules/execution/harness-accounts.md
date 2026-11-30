@@ -1,7 +1,7 @@
 # Harness accounts: 1st/2nd slots, limit failover and return
 
 Owner: Kiro (execution). Requested by the Owner via Trony, 2026-11-08 20:1x JST. Status: implemented (execution #674); one login per slot designed 2026-11-11 (this revision). Limit-driven only (Owner ruling 2026-11-09 06:3x JST via Trony): there are no preference rules and no 「Fableを2ndアカウントで使う」 switch.
-The account registry manages Claude slots. The launch policy can temporarily select Codex for a Claude seat.
+The account registry manages Claude slots. When both slots are confirmed limited, the Execution launch policy can temporarily use an eligible target from the shared Usage settings.
 
 Names in every UI and contract: 「1stアカウント」 (`slot: '1st'`, primary) and 「2ndアカウント」 (`slot: '2nd'`, fallback). No e-mail address is hard-coded. The Owner logs each slot in once from the app.
 
@@ -71,21 +71,32 @@ flowchart TD
   Registry --> List[accounts.list / seatAccount] --> UI[settings card, member card, both-limited banner]
 ```
 
-## Temporary Codex seat
+## Shared rate-limit fallback
+
+| Function | Public input and effect |
+| --- | --- |
+| Home quota and recovery | Preserve Claude's existing 1st/2nd selection and account-review timers. Start a fallback incident only when both slots have a confirmed matching limit. Return to home when the account registry reports a usable slot, at the existing idle turn boundary. |
+| Shared order | Read `continuation.rateLimitFallback()` from the [Usage settings port](../usage/rate-limit-fallback.md#public-contract). Home matches exact harness/model and optional exact effort. A missing home effort matches any. The shared contract remains at most 10 patterns of 1–5 steps. Snapshot the matching ordered steps for this incident, select only eligible untried targets, and advance forward. A repeated selection (including the home) and an exhausted tail do not loop. |
+| Released adapters | The first delivery uses the confirmed Claude quota and recovery signals and admits configured Codex targets. A later Codex step can advance on a dispatch-bound terminal `usage_limit_exceeded`, with no replay of that turn. Additional providers enter once their native evidence is confirmed. Antigravity is on Owner hold. The ordered policy supplies no built-in provider or model defaults. |
+| Temporary seat | Persist the home and selected index under the new session name in Execution's runtime launch records before moving the session pointer. Keep the member's saved harness, model, effort and speed. Wake the reserved target on demand and preserve its model and effort across engine replacement. Native histories stay with their provider. Throughline supplies the handoff. |
+| Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A terminal limit on a selected fallback can move the pointer for later deliveries. |
 
 ```mermaid
-stateDiagram-v2
-  [*] --> Claude
-  Claude --> Codex: Both slots confirmed limited for the model, next turn boundary
-  Codex --> Claude: A limit clears or evidence is unavailable, next turn boundary
-  Claude --> Claude: A usable slot or unconfirmed usage
+flowchart LR
+  Limit[Claude terminal usage signal] --> Slots[Existing account priority and limits]
+  Slots -->|Usable same-harness slot| Account[Existing Claude slot switch]
+  Slots -->|Both scopes confirmed limited| Match[Match the saved home]
+  Usage[Shared Usage settings] --> Match
+  Match --> Ordered[Select eligible untried step in order]
+  Ordered --> Record[Persist fallback on new Execution session]
+  Record --> Pointer[Move session pointer at idle boundary]
+  Pointer --> Wake[Existing on-demand launch and delivery]
+  Wake -->|Bound terminal usage limit| Ordered
+  Slots -->|Original scope has a usable slot again| Home[Return to saved home at idle boundary]
+  Home --> Pointer
 ```
 
-Selection uses the existing per-model limit registry and its reset and usage re-read. Missing, unclassified or expired limit evidence keeps the seat on Claude. A confirmed limit with no reset time can still be cleared by the usage re-read or a successful Claude turn. Remote seats use this policy only in the terminal's Owner account domain, from the existing terminal target port.
-
-An implicit Claude model uses the Sonnet mapping only when both slots have account-wide limits. The member's configured harness, model, effort and fast setting remain saved. A Codex launch takes the mapped model and effort at ordinary speed. Its session uses the existing account-session shape, with a `codex` prefix on the final token of the `1st` name; this names the seat for existing callers and does not pass a Claude login. The member's session pointer therefore retains the effective provider across execution exchanges. Launch and resume never pass a Claude token to this seat. An idle provider change follows the normal account move and launches only on demand. Earlier sessions follow the existing idle cleanup. Native history stays with its own provider, and Throughline supplies the handoff context.
-
-An interrupted Claude turn uses the existing limit-end continuation and its durable key on either the available Claude slot or the temporary Codex seat. If availability changes before delivery, the next launch takes the current policy. Codex turns update the member's last accepted input and do not count as Claude limit or recovery evidence. Forks use the main session's provider. Explicit execution bindings retain their reserved session and provider.
+Existing temporary Codex session names remain recognizable for active-seat history and strict recovery. A new fallback is always selected from shared settings. Membership changes do not inherit a pattern pinned to a different home.
 
 ## Storage
 
@@ -158,7 +169,7 @@ Usable slots = the slots that are logged in (token present and not signed out at
 | An (S, scope) entry ends | Each seat whose effective slot changes because of it (back to the 1st) switches at its next idle boundary. |
 | A seat's turn ends `failure.category:'authentication'` (E6) on S with a token | The seat user probes S's token (`seatFiles('probe')`: `GET https://api.anthropic.com/v1/models` with that token, 20 s; the token never leaves that process; the verdict carries the mtime of the token it sent, read through one open handle). A verdict counts only for the stamp it names: a token changed before the probe read it is `unknown` for the recorded stamp. 401 at the recorded stamp = rejected: record `signedOut` for S at the token's current stamp (one stderr line with the text, never a token); S stops being usable at once: the failed seat moves exactly like a limit (new seat on the effective slot + continuation message) when another slot is usable; otherwise it stays and is added to the entry's `seats`. Other running seats on S move at their next idle boundary (same as a limit). 200, any other status or no answer = not proven: nothing is marked and only the failed seat renews on S (`stale`), with one stderr line. Legacy 1st is not marked (no stamp; today's behaviour until the 1st token exists). |
 | S's token file gets a new stamp (a new login in the card), or the token probe accepts S's token | The self-exit of `signedOut`: `accounts.list()` (the card's status call reads it) compares the stamp; the 10-minute re-read compares the stamp and probes the token of each entry still at its stamp (200 for that same stamp = the token works). Either removes the entry and saves. It needs no seat on S: a signed-out slot holds none, so a seat-based proof alone could never come (2026-11-14, the 2nd stayed signed out from 11-13 18:51 JST while its token answered). Its `seats` then get a new seat on their effective slot at the next idle boundary, also when that slot is S (renewal: a running CLI keeps the old env token, so only a new launch reads the new one). Seats that are not running read the new token at their next launch or resume (E7). |
-| Both slots limited for a scope | `accounts.list()` lists that scope in `allLimited:[{scope, earliestResetAt}]`. Mika shows it on the AIの認証 card and in the status banner. Seats keep running as described above. With confirmed limits on both slots for the member’s model, a limit-ended member uses the temporary Codex seat and the existing keyed continuation. |
+| Both slots limited for a scope | `accounts.list()` lists that scope in `allLimited:[{scope, earliestResetAt}]`. Mika shows it on the AIの認証 card and in the status banner. Seats keep running as described above. With confirmed limits on both slots for the member’s model, a matching pattern can supply a temporary seat to the limit-ended member through the existing keyed continuation. |
 | A self-started turn (no BellTeam delivery) ends on a limit | The watch sees the limit as an `error` interim word. It records the (S, scope) entry like a wait result. Aiterm 0.70.26 closes the limit-ended turn (seat idle, span closed), so the watch ends; before it, the span stayed running and the member never moved (production 2026-11-11 21:51 JST, Elegg). |
 
 ### All slots limited: limit end and account recovery (Trony/Owner 2026-11-11/12, any number of slots; Aiterm 0.70.26 contract)
@@ -232,7 +243,7 @@ Production 2026-11-22 15:06:33-15:07:37Z: the 2nd account's weekly limit (both s
 | running | the turn ends any other way (error, closed, not taken) | failed (unchanged) | 配達失敗 |
 | not accepted | the seat could not be started or typed into | failed (unchanged) | 配達失敗 |
 
-What keeps the work: nothing new. `recordAccountLimit` still writes the limit into the registry, Aiterm's `limit_end` (`at`, `continued: false`) on that seat still arms the one continuation, and the registry timer clearing the limit at `resetAt` (or any slot becoming free) runs `reviewAccounts` -> `recoverMember`, which sends ONE continuation message (`（継続キー: <limit_end.at>）`) to every seat whose last turn is that limit end. An Owner message that arrived while both slots were limited gets a continuation on the temporary Codex seat when the limits are confirmed, or on Claude when a slot becomes usable.
+What keeps the work: nothing new. `recordAccountLimit` still writes the limit into the registry, Aiterm's `limit_end` (`at`, `continued: false`) on that seat still arms the one continuation, and the registry timer clearing the limit at `resetAt` (or any slot becoming free) runs `reviewAccounts` -> `recoverMember`, which sends ONE continuation message (`（継続キー: <limit_end.at>）`) to every seat whose last turn is that limit end. An Owner message that arrived while both slots were limited gets a continuation on a configured temporary seat when the limits are confirmed and a matching target is available, or on Claude when a slot becomes usable.
 
 ```mermaid
 stateDiagram-v2
