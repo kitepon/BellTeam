@@ -101,6 +101,96 @@ final class ProfileTerminalUITests: XCTestCase {
         XCTAssertEqual(lock.value as? String, "1")
     }
 
+    func testPhoneMemberEffortResetsOnHarnessChangeAndSavesExplicitMedium() async throws {
+        continueAfterFailure = false
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "iPhone member editor")
+        guard let server = ProcessInfo.processInfo.environment["BELLTEAM_MEMBER_EFFORT_SMOKE_URL"] else {
+            throw XCTSkip("Start member-editor-server.mjs with --effort-scenario")
+        }
+        let base = try XCTUnwrap(URL(string: server))
+        _ = try await URLSession.shared.data(from: base.appending(path: "test/release-models"))
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server]
+        app.launch()
+        defer { app.terminate() }
+
+        let bot = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ユキ")).firstMatch
+        XCTAssertTrue(bot.waitForExistence(timeout: 10))
+        let list = app.scrollViews.firstMatch
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+        bot.tap()
+        app.buttons["詳細"].tap()
+        XCTAssertTrue(profileLabel(containing: "gpt-6.2-sol").waitForExistence(timeout: 5))
+
+        func profileLabel(containing text: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        }
+
+        let edit = app.buttons["メンバーを編集"]
+        let harness = app.buttons["member-harness-picker"]
+        let model = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "モデル、")).firstMatch
+        let effort = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "エフォート、")).firstMatch
+        let save = app.buttons["save-member"]
+
+        func openEditor(modelLabel: String) {
+            edit.tap()
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.74))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.44))
+            for _ in 0..<6 {
+                if harness.exists, harness.frame.midY < app.frame.height * 0.60 { break }
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0)
+            }
+            XCTAssertTrue(harness.isHittable && model.isHittable && effort.isHittable, app.debugDescription)
+            let loaded = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "モデル、" + modelLabel), object: model)
+            XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 5), .completed)
+        }
+
+        func select(_ picker: XCUIElement, _ option: String) {
+            picker.tap()
+            app.buttons[option].tap()
+        }
+
+        func verifySaved(_ expected: String, count: Int) async throws {
+            let (data, _) = try await URLSession.shared.data(from: base.appending(path: "test/proof"))
+            let proof = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let saves = try XCTUnwrap(proof["saves"] as? [[String: Any]])
+            XCTAssertEqual(saves.count, count)
+            let body = try XCTUnwrap(saves.last?["body"] as? [String: Any])
+            XCTAssertEqual(body["harness"] as? String, "claude")
+            XCTAssertEqual(body["model"] as? String, "sonnet")
+            XCTAssertEqual(body["reasoningEffort"] as? String, expected)
+            let reads = try XCTUnwrap(proof["botListReads"] as? [[String: Any]])
+            let bots = try XCTUnwrap(reads.last?["bots"] as? [[String: Any]])
+            XCTAssertEqual(bots.first?["reasoningEffort"] as? String, expected)
+        }
+
+        openEditor(modelLabel: "GPT-6.2 Sol")
+        XCTAssertEqual(harness.label, "CLI、Codex")
+        XCTAssertEqual(effort.label, "エフォート、中")
+        select(harness, "Claude")
+        XCTAssertEqual(model.label, "モデル、CLIの既定")
+        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        select(model, "Sonnet")
+        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        try await verifySaved("", count: 1)
+        XCTAssertTrue(profileLabel(containing: "エフォートはCLIの既定で動きます").waitForExistence(timeout: 5))
+
+        openEditor(modelLabel: "Sonnet")
+        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        select(effort, "中")
+        XCTAssertEqual(effort.label, "エフォート、中")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        try await verifySaved("medium", count: 2)
+        XCTAssertTrue(profileLabel(containing: "エフォート 中").waitForExistence(timeout: 5))
+
+        openEditor(modelLabel: "Sonnet")
+        XCTAssertEqual(effort.label, "エフォート、中")
+    }
+
     /// 画面の取得が失敗しても毎秒の更新は止まらず、次の200で表示が戻る。
     func testPhoneScreenPollingResumesAfterFailures() async throws {
         continueAfterFailure = false

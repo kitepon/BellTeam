@@ -64,6 +64,10 @@ flowchart LR
 - QRの文と開き方（lb0220-clients。login-billing 0.22.4・契約1.50の11.12。オーナー裁定）：文言はライブラリのものでなくBellTeam自身の2文（0.22.4に`LocalGuidance`は無い）：サインインの最初の画面でAppleとGoogleのボタンの前に「すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。」、QRの真下に「親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。」（アニスの共通Core：`LocalFormText.FirstSignIn`・`LocalFormText.Qr`）。QRは0.22.4で、Ethernetなど私有アドレスをすべて載せる。ローカルの設定に`AppId`（`LocalFormIds.AppleBundleId`＝dev.kitepon.bellbot）を渡すので、QRは`https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#<lbq4>`の形になり、スマートフォン自身のカメラで読むとアプリが開く（lbq4の本体は`#`の後ろで、どのサーバーにも届かない）。QRの画面（`LinuxAccountCard.QrBlock`。Androidの`AccountCard`も同じ並び）は、QRの真下に文を一字も変えずに置き、その下に待ちの行・やめる。PCにはカメラの入口が無いので、リンクを開く側はAndroidだけ。見え方：[linux-qr-guidance.png](assets/screenshots/linux/linux-qr-guidance.png)。試験は`QrGuidanceTests`。2台の両方が0.22.0（0.21.xの端末は新しいリンクのQRを読めない）。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
 
+## Member AI settings
+
+Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing the CLI clears the model and effort, and both selectors immediately show the CLI default. Choosing a model updates the available efforts and leaves a cleared effort at CLI default until the user chooses one. When a selector replaces its options, the Avalonia template accepts the transient empty selection. The effort selector uses the localized `EffortText` labels, such as `中` for `medium`. The member editor sends the selected IDs through the existing profile PATCH, with an empty string for the CLI default. Reopening the editor reads the saved IDs from the profile and displays the corresponding labels.
+
 ## Rate-limit fallback settings
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.

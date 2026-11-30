@@ -69,6 +69,9 @@ const isOlder = (remote, local) => {
 // C8 harnesses (Owner via Root 2026-11-10). codex-cli and grok-cli have no Aiterm launch auth preflight (Kiro, 0.70.9).
 const CLI_NAMES = { 'claude-code': 'Claude Code', 'codex-cli': 'Codex CLI', 'grok-cli': 'Grok CLI', 'cursor-cli': 'Cursor CLI' }
 const NO_LAUNCH_AUTH_CHECK = new Set(['codex-cli', 'grok-cli'])
+// The official Antigravity ACP seat rides the pinned remote input like the C8 harnesses, but runs no CLI command on the terminal (no agy at all):
+// the open itself gives the Aiterm version and trust the route needs. loggedIn stays null, so nothing is vetoed.
+const ACP_MACHINE = 'antigravity-machine'
 // Same shape as Aiterm's own launch refusal, so execution queues it like the other three harnesses' preflight (no execution change).
 function loginRequired(harness, os) {
   const action = `${label(os)}の${CLI_NAMES[harness]}にログインが必要です。ログインした後に送ったメッセージから起動します`
@@ -371,6 +374,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
           if (!current()) throw failure('TERMINAL_UNAVAILABLE')
           return harness === 'claude-code' ? session.command(`claude_${name}`) : session.command(`cli_${name}`, { harness })
         }
+        if (harness === ACP_MACHINE) return
         try {
           record.before = (await command('version')).version ?? null
           const step = await command(record.before ? 'update' : 'install')
@@ -414,8 +418,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     try {
       const binding = await resolveBinding(record, memberId)
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-      let inputFields = {}
-      if (Object.hasOwn(CLI_NAMES, harness)) {
+      let inputFields = {}, aitermVersion = null
+      if (Object.hasOwn(CLI_NAMES, harness) || harness === ACP_MACHINE) {
         // Shared only within one registry generation, so a launch never waits on a run against an older target.
         const key = `${terminalId}\0${harness}`
         let shared = upkeep.get(key)
@@ -427,6 +431,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         const result = await shared.run, { loggedIn, aiterm } = result
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         if (loggedIn === false) throw loginRequired(harness, record.os)
+        // The receiver's version seen by this same open (the selected route); unreadable stays absent, never probed again.
+        if (parseVersion(aiterm?.before)) aitermVersion = aiterm.before
         inputFields = await remoteInput(record, binding, aiterm, result)
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       }
@@ -438,6 +444,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         cwd: projectRoot,
         os: record.os,
         accountOwner: record.accountOwner,
+        ...(aitermVersion ? { aitermVersion } : {}),
         ...inputFields
       }
     } catch (error) { if (error.code !== 'TARGET_MISMATCH' && error.code !== 'AGENT_AUTH_REQUIRED' && current()) want(terminalId); throw error }

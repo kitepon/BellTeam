@@ -2530,8 +2530,11 @@ export class AitermTransport {
         const current = await this.currentFallback(bot, session)
         if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
           const observed = await this.observeForDispatch(bot, check)
-          if (observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
-            && !(observed.pending_child_deliveries > 0) && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
+          // A limit-ended seat (Claude keeps the cut turn on hold) can read busy or unobservable; Aiterm's limit_end proves its boundary.
+          const held = await this.limitHeldBoundary(bot)
+          const atBoundary = observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
+            && !(observed.pending_child_deliveries > 0) || held
+          if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
             const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease })
             check()
             session = moved.session
@@ -3104,13 +3107,23 @@ export class AitermTransport {
     this.moveRetryTimer.unref?.()
   }
 
-  // harness-accounts.md "account recovery" with a free slot. Aiterm closed the limit-ended turn, so the seat is at a boundary.
-  async recoverMember(bot, slot, seats) {
-    // One Esc per armed hold and engine (two open Claude Code's rewind menu); Aiterm's next list confirms it.
+  // The member's last Claude turn was cut by a limit and nothing was input since (continuationDue's own test, without the
+  // claim): the turn is closed, so an ordinary delivery may move the seat to the temporary provider. Its armed hold is cancelled
+  // first, or it would continue the cut turn next to the new seat at its reset (two turns over one work).
+  async limitHeldBoundary(bot) {
+    const seats = (await this.limitEnds().catch(() => new Map())).get(bot.id) ?? []
+    const end = lastTurn(seats)?.end
+    if (!end || end.continued || Date.parse(this.accounts.inputAt(bot.id) ?? '') > Date.parse(end.at)) return false
+    return Boolean(await this.cancelLimitHolds(bot, seats))
+  }
+
+  // One Esc per armed hold and engine (two open Claude Code's rewind menu); Aiterm's next list confirms it. Returns the member's
+  // rows once none is armed, null when this engine may not act or a hold stays armed (it would continue its turn at its reset).
+  async cancelLimitHolds(bot, seats) {
     const allowed = () => this.accountRecoveryAllowed?.() !== false
     const armed = seats.filter(seat => seat.end?.hold === 'armed' && !this.pressedHolds.has(`${seat.session}@${seat.end.at}`))
     for (const seat of armed) {
-      if (!allowed()) return
+      if (!allowed()) return null
       this.pressedHolds.add(`${seat.session}@${seat.end.at}`)
       await this.client.call('pty_key', { session_id: seat.session, key: 'Escape' })
         .catch(error => process.stderr.write(`BellTeam accounts: limit hold key not sent: ${seat.session} ${error?.code ?? error?.message ?? 'UNKNOWN'}\n`))
@@ -3120,9 +3133,16 @@ export class AitermTransport {
       await new Promise(resolve => setTimeout(resolve, this.holdReleasePollMs))
       rows = (await this.limitEnds()).get(bot.id) ?? []
     }
+    return rows.some(seat => seat.end?.hold === 'armed') ? null : rows
+  }
+
+  // harness-accounts.md "account recovery" with a free slot. Aiterm closed the limit-ended turn, so the seat is at a boundary.
+  async recoverMember(bot, slot, seats) {
+    const allowed = () => this.accountRecoveryAllowed?.() !== false
+    const rows = await this.cancelLimitHolds(bot, seats)
     // A hold still armed would continue its turn at its reset next to the continuation: none now (two turns over one work).
-    if (rows.some(seat => seat.end?.hold === 'armed')) {
-      process.stderr.write(`BellTeam accounts: limit hold still armed, no continuation: ${bot.id}\n`)
+    if (!rows) {
+      if (allowed()) process.stderr.write(`BellTeam accounts: limit hold still armed, no continuation: ${bot.id}\n`)
       return
     }
     const end = lastTurn(rows)?.end

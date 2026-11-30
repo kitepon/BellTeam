@@ -61,7 +61,7 @@ HomeViewの並び（`pinnedFirst`の前）は`BellDate.parse`で日時へ変換�
 | 端末とフォルダ | `terminalId`・`projectRoot`の@State。対応サーバー（端末一覧200かつメンバー応答に項目あり）の時だけ送り、保存前に組の規則を検査する。端末を選ぶとフォルダ欄を`/Users/<端末のユーザー>/BellTeam/<名前のslug>`で埋め、保存の`FOLDER_*`拒否（`{error: code}`だけ）は符号ごとの文とフォームのフォルダで出し、`FOLDER_MISSING`だけ「このフォルダを作って保存」（同じ保存＋`createFolder:true`、保存済みの設定には入れない）を出す。フォルダ欄は選んだパスの読み取り専用表示＋「フォルダを選ぶ」（端末のホームから始まるシートで選ぶ・作る、[S6](terminals.md#フォルダ選びs6crust-887)）で、文字入力は畳んだ「ほかの方法 > パスを入力」の中だけ。フォルダの一覧の経路が無い旧本体は文字入力の欄を最初から出す。詳細は[端末](terminals.md#メンバー編集端末とフォルダ) |
 | モデル候補 | loadで`GET /api/models`、catalogとmodelErrorText。候補に無い保存済みmodelはcustomModelに保持して「その他」へ。Pickerの表示名は`ModelChoice.label`（`display_name`を前後空白除去し、null・欠落・空ならid）。選択値・tag・保存値・customModel判定は常にid |
 | CLIの候補 | Codex・Claude・Grok・Cursor・Antigravity を表示する。未知の保存値は切り替えるまで Picker に残す。送信には [Members のID](../members/registry.md)（Antigravity は `antigravity`）を使う。実行時の機械モードは本体が選ぶ。モデル候補が無い場合も既存の「CLIの既定」で保存できる。プロフィールは Antigravity を表示名で出す。 |
-| CLI・モデル変更 | CLI変更でmodel/effortを空にする。モデル変更で候補に無いeffortを空にする。保存済みの非候補effortは現在値としてPickerへ追加 |
+| CLI・モデル変更 | Changing the CLI clears model and effort and displays 「CLIの既定」 in both pickers. Changing the model clears an effort outside its choices. The effort picker uses the same `EffortText.label` as the profile and fallback screens, and keeps raw IDs as tags, including a saved effort outside the catalog. |
 | AI設定の固定 | 「固定」Toggle（`ai-configuration-lock-toggle`）はファストモードの下に置き、`Bot.configurationLocked`（一覧DTO。Optional、nil=古い本体が返さない）が非nilの既存メンバーにだけ出す（新規・nilは非表示）。Toggleの値は`BotSettings.configurationLocked`でPATCH/GETする。補足文は「オンにすると、AIからのCLI・モデル・エフォートの変更を断ります。ここでの変更はそのまま使えます。」（本体の断りの文言と同じ3項目）。固定中もオーナーのharness/model/effort操作は止めない（Toggleは他の欄を無効にしない）。固定中のAI変更の断りは本体（a312）が持つ |
 | ファストモード | HarnessModels.fastModeUnavailableReasonがcatalog error、fastUnavailable、既定モデル/選択モデルのfastを参照。未知の非空モデルIDの可否は本体へ渡す。理由は赤字で出すが、モデル候補の読込中は進捗表示だけにして赤字を出さない |
 | 記憶とキャラクターシート | 既存メンバーだけに節「記憶とキャラクターシート」の2行（`MemberToolRows`）。`BotEditor`の`NavigationStack(path: $toolPath)`へ`MemberToolScreen`を積み、`MemberMemoryScreen`・`CharacterSheetScreen`が開く。編集中の入力は残る。削除の受付中・結果不明は2行とも無効（Webと同じ）。詳細は[記憶と知識・キャラクターシート](memory-and-sheets.md) |
@@ -74,7 +74,7 @@ BotSettingsRequestは小/大画像を変更flagに応じて送る。fastModeはi
 
 ```mermaid
 flowchart TD
-  Form["BotEditor.save<br/>名前を検査・submittedSettingsを保持"] --> Existing["既存: BellAPI.saveBotSettings<br/>PATCH /api/bots/:id"]
+  Pick["BotEditor effort selection<br/>CLIの既定 = empty string, 中 = medium"] --> Form["BotEditor.save<br/>名前を検査・submittedSettingsを保持"] --> Existing["既存: BellAPI.saveBotSettings<br/>PATCH /api/bots/:id"]
   Form --> New["新規: POST /api/bots"]
   Existing -->|"成功"| Saved["saveResult = saved"]
   New -->|"成功"| Saved

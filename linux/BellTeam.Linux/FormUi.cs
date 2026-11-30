@@ -212,7 +212,7 @@ internal static class FormUi
     }
     public static ComboBox Popup(string label, IEnumerable<FormOption> options, string? selected)
     {
-        var combo = new ComboBox { FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = new FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option.Label }) };
+        var combo = new ComboBox { FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = new FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option?.Label }) };
         SetOptions(combo, options); SelectId(combo, selected);
         AutomationProperties.SetName(combo, label); return combo;
     }
