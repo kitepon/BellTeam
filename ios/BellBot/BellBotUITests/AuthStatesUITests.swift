@@ -87,7 +87,9 @@ final class AuthStatesUITests: XCTestCase {
         let settings = app.buttons["設定"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 30))
         settings.tap()
-        let aiRow = app.descendants(matching: .any)["settings-row-ai"].firstMatch
+        let aiRow = UIDevice.current.userInterfaceIdiom == .pad
+            ? app.cells.containing(.staticText, identifier: "settings-row-ai").firstMatch
+            : app.buttons["settings-row-ai"]
         XCTAssertTrue(aiRow.waitForExistence(timeout: 10))
         aiRow.tap()
         let reset = app.buttons["claude-limit-reset-2nd"]
