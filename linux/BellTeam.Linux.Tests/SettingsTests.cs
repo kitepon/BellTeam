@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -8,6 +10,92 @@ namespace BellTeam.Linux;
 public sealed class SettingsTests
 {
     private static string TempDirectory() => Directory.CreateTempSubdirectory("bellteam-settings-").FullName;
+
+    [Fact]
+    public Task ChangingMemberHarnessClearsSelectionsAndSavesOnlyExplicitEffort() => Ui.Run(async () =>
+    {
+        using var server = new MemberAiServer();
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+
+        async Task<(MemberEditorWindow Window, ComboBox Harness, ComboBox Model, ComboBox Effort)> OpenAsync()
+        {
+            var window = new MemberEditorWindow(workspace, "b1");
+            window.Show();
+            await window.InitializeAsync();
+            await window.View.ModelLoad;
+            Dispatcher.UIThread.RunJobs();
+            var pickers = window.GetVisualDescendants().OfType<ModelPicker>().Single().GetVisualDescendants().OfType<ComboBox>().ToArray();
+            return (window,
+                pickers.Single(combo => AutomationProperties.GetName(combo) == "CLI"),
+                pickers.Single(combo => AutomationProperties.GetName(combo) == "モデル"),
+                pickers.Single(combo => AutomationProperties.GetName(combo) == "エフォート"));
+        }
+
+        var editor = await OpenAsync();
+        Assert.Equal("GPT-6.2 Sol", Assert.IsType<FormOption>(editor.Model.SelectedItem).Label);
+        Assert.Equal("medium", FormUi.SelectedId(editor.Effort));
+        FormUi.SelectId(editor.Harness, "claude");
+        Assert.Equal(new FormOption("", "CLIの既定"), editor.Model.SelectedItem);
+        Assert.Equal(new FormOption("", "CLIの既定"), editor.Effort.SelectedItem);
+        FormUi.SelectId(editor.Model, "sonnet");
+        Assert.Equal(new FormOption("", "CLIの既定"), editor.Effort.SelectedItem);
+        await editor.Window.View.SaveAsync();
+        Assert.False(editor.Window.IsVisible);
+        Assert.Equal(new Dictionary<string, string> { ["harness"] = "claude", ["model"] = "sonnet", ["reasoningEffort"] = "" }, Assert.Single(server.Patches));
+
+        editor = await OpenAsync();
+        Assert.Equal("claude", FormUi.SelectedId(editor.Harness));
+        Assert.Equal("sonnet", FormUi.SelectedId(editor.Model));
+        Assert.Equal(new FormOption("", "CLIの既定"), editor.Effort.SelectedItem);
+        FormUi.SelectId(editor.Effort, "medium");
+        Assert.Equal(new FormOption("medium", "中"), editor.Effort.SelectedItem);
+        await editor.Window.View.SaveAsync();
+        Assert.False(editor.Window.IsVisible);
+        Assert.Equal(new Dictionary<string, string> { ["reasoningEffort"] = "medium" }, server.Patches[1]);
+
+        editor = await OpenAsync();
+        Assert.Equal(new FormOption("medium", "中"), editor.Effort.SelectedItem);
+        editor.Window.Close();
+    });
+
+    private sealed class MemberAiServer : HttpMessageHandler
+    {
+        private readonly HttpMessageInvoker fallback = new(new FakeServer());
+        private BotSettings bot = new() { Name = "Seat", Harness = "codex", Model = "gpt-6.2-sol", ReasoningEffort = "medium", ProfileText = "Profile" };
+        public List<Dictionary<string, string>> Patches { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            switch (request.RequestUri!.AbsolutePath)
+            {
+                case "/api/bots/b1":
+                    if (request.Method == HttpMethod.Patch)
+                    {
+                        var patch = (await request.Content!.ReadFromJsonAsync<Dictionary<string, string>>(cancellationToken: token))!;
+                        Patches.Add(patch);
+                        bot = bot with { Harness = patch.GetValueOrDefault("harness", bot.Harness), Model = patch.GetValueOrDefault("model", bot.Model), ReasoningEffort = patch["reasoningEffort"] };
+                    }
+                    return Reply(new BotSettingsResponse { Bot = bot });
+                case "/api/models":
+                    return Reply(new ModelsResponse { Models = new()
+                    {
+                        ["codex"] = new() { Models = [new() { Id = "gpt-6.2-sol", DisplayName = "GPT-6.2 Sol", Efforts = ["medium"] }], Efforts = ["medium"] },
+                        ["claude"] = new() { Models = [new() { Id = "sonnet", DisplayName = "Sonnet", Efforts = ["medium"] }], Efforts = ["medium"], DefaultModel = "sonnet" }
+                    } });
+                default:
+                    return await fallback.SendAsync(request, token);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) fallback.Dispose();
+            base.Dispose(disposing);
+        }
+
+        private static HttpResponseMessage Reply(object body) => new() { Content = JsonContent.Create(body, options: BellApi.Json) };
+    }
 
     [Fact]
     public async Task TheNotificationSwitchWritesAndReadsSettingsStoreNotificationsEnabled()

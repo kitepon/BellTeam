@@ -109,7 +109,7 @@ public sealed class ModelPicker : Border
     {
         updating = true;
         var choices = new List<FormOption> { new("", LinuxStrings.MemberEditors_Render_1) };
-        choices.AddRange(selection.Efforts.Where(value => value.Length != 0).Select(value => new FormOption(value, value)));
+        choices.AddRange(selection.Efforts.Where(value => value.Length != 0).Select(value => new FormOption(value, EffortText.Label(value))));
         if (selection.Effort.Length != 0 && !choices.Any(choice => choice.Id == selection.Effort)) choices.Add(new(selection.Effort, LinuxStrings.MemberEditors_ModelPicker_1(selection.Effort)));
         effort.SetOptions(choices); effort.SelectId(selection.Effort); updating = false;
         RenderFast();
