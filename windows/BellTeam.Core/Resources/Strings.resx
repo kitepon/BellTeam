@@ -1084,4 +1084,8 @@ AI
   <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>ログインの内容を確認できませんでした。</value><comment> | sites: HomeLogin.cs Of | ja chars: 19</comment></data>
   <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>しばらく待ってから、もう一度お試しください。</value><comment> | sites: HomeLogin.cs Of | ja chars: 22</comment></data>
   <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeamがログインを受け付けませんでした（{0}）。</value><comment> | sites: HomeLogin.cs Of | ja chars: 30</comment></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>実行モード切替</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>席の詳細確認</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP状態・再接続</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>会話の進捗ストリーム</value></data>
 </root>

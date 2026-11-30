@@ -74,10 +74,10 @@ public static class SeatControlApi
         if (caps?.Capabilities is null || caps.Capabilities.Count == 0) return [];
         (string Key, string Title)[] items =
         [
-            ("mode_selection", "実行モード切替"),
-            ("inspection", "席の詳細確認"),
-            ("mcp_controls", "MCP状態・再接続"),
-            ("stream_read", "会話の進捗ストリーム"),
+            ("mode_selection", CoreStrings.SeatControl_CapabilityLines_1),
+            ("inspection", CoreStrings.SeatControl_CapabilityLines_2),
+            ("mcp_controls", CoreStrings.SeatControl_CapabilityLines_3),
+            ("stream_read", CoreStrings.SeatControl_CapabilityLines_4),
         ];
         var lines = new List<string>();
         foreach (var (key, title) in items)

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -15,7 +16,17 @@ public sealed class SeatControlBar : StackPanel
     private readonly Button inspectBtn = PillButton();
     private readonly TextBlock errorText = new() { FontSize = 11, Foreground = Brushes.Crimson, Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
     private readonly Border panelHost = new() { Visibility = Visibility.Collapsed, Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock availabilityText = new() { FontSize = 11, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock receiptText = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap };
+    private readonly Button retryBtn = PillButton();
     private Workspace? workspace;
+    private BellApi? api;
+    private CancellationToken viewToken;
+    private SeatCapabilitiesSnapshot? capabilities;
+    private string? capabilityError;
+    private bool readingCapabilities;
+    private (string Harness, bool Online)? seat;
+    private int panelVersion;
     private string? botId;
     private bool busy;
     private string? activePanel;
@@ -37,25 +48,87 @@ public sealed class SeatControlBar : StackPanel
             b.Margin = new Thickness(0, 0, 6, 4);
             pills.Children.Add(b);
         }
+        retryBtn.Content = AppStrings.SeatControlBar_SeatControlBar_1;
+        retryBtn.Click += async (_, _) => await ReadCapabilitiesAsync();
+        pills.Children.Add(retryBtn);
         Children.Add(pills);
+        Children.Add(availabilityText);
+        Children.Add(receiptText);
         Children.Add(errorText);
         Children.Add(panelHost);
     }
 
     public void Attach(Workspace? model, string? id)
     {
-        workspace = model;
-        if (botId != id)
+        var nextApi = id is null ? null : model?.Api;
+        var nextToken = model?.ViewToken ?? CancellationToken.None;
+        var changed = workspace != model || botId != id || api != nextApi || viewToken != nextToken;
+        if (changed)
         {
+            workspace = model;
             botId = id;
-            activePanel = null;
-            panelHost.Visibility = Visibility.Collapsed;
-            errorText.Visibility = Visibility.Collapsed;
+            api = nextApi;
+            viewToken = nextToken;
+            seat = null;
+            capabilities = null;
+            capabilityError = null;
+            readingCapabilities = busy = false;
+            ClosePanel();
+            receiptText.Text = "";
+            ClearError();
+        }
+        var bot = CurrentBot();
+        (string Harness, bool Online)? observed = bot is null ? null : (bot.Harness, bot.Online);
+        if (seat != observed)
+        {
+            if (seat?.Harness != observed?.Harness || activePanel == "inspect") ClosePanel();
+            seat = observed;
+            capabilities = null;
+            capabilityError = null;
+            if (observed is not null) _ = ReadCapabilitiesAsync();
         }
         Refresh();
     }
 
-    public void Refresh()
+    private bool Supports(string key) => capabilities?.Capabilities?.GetValueOrDefault(key)?.Status == "supported";
+
+    private string? UnavailableLabel(string key, string label) => Supports(key) ? null
+        : capabilities?.Capabilities?.GetValueOrDefault(key)?.Status == "unsupported" ? AppStrings.SeatControlBar_UnavailableLabel_1(label)
+        : AppStrings.SeatControlBar_UnavailableLabel_2(label);
+
+    private async Task ReadCapabilitiesAsync()
+    {
+        if (api is not { } current || botId is not { } id || readingCapabilities) return;
+        var token = viewToken;
+        var requestedSeat = seat;
+        readingCapabilities = true;
+        capabilityError = null;
+        Refresh();
+        try
+        {
+            var result = await current.GetSeatCapabilitiesAsync(id, token);
+            if (!token.IsCancellationRequested && seat == requestedSeat) capabilities = result;
+        }
+        catch (Exception error)
+        {
+            if (token.IsCancellationRequested || seat != requestedSeat) return;
+            capabilities = null;
+            capabilityError = error is BellApiException { Status: HttpStatusCode.NotFound, Code: not "BOT_NOT_FOUND" }
+                ? AppStrings.SeatControlBar_ReadCapabilitiesAsync_1
+                : AppStrings.SeatControlBar_ReadCapabilitiesAsync_2(error.Message);
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                readingCapabilities = false;
+                if (seat != requestedSeat) _ = ReadCapabilitiesAsync();
+                Refresh();
+            }
+        }
+    }
+
+    private void Refresh()
     {
         var bot = CurrentBot();
         Visibility = bot is not null ? Visibility.Visible : Visibility.Collapsed;
@@ -64,26 +137,53 @@ public sealed class SeatControlBar : StackPanel
         var isPlan = bot.InteractionMode == "plan";
         var isSupervised = bot.RuntimeMode == "supervised";
         var planSupported = SeatControlApi.PlanSupported(bot.Harness);
+        var modeAvailable = Supports("mode_selection");
+        var inspectionAvailable = Supports("inspection");
 
-        planBtn.Content = isPlan ? "Plan" : "標準";
-        planBtn.IsEnabled = !busy && planSupported;
+        planBtn.Content = isPlan ? "Plan" : AppStrings.SeatControlBar_Refresh_1;
+        planBtn.IsEnabled = !busy && !readingCapabilities && modeAvailable && planSupported;
         planBtn.BorderBrush = isPlan ? new SolidColorBrush(Color.FromRgb(0x61, 0x47, 0xD4)) : new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8));
-        planBtn.Foreground = !planSupported ? Brushes.Gray : (isPlan ? new SolidColorBrush(Color.FromRgb(0x61, 0x47, 0xD4)) : Brushes.Black);
-        planBtn.ToolTip = planSupported ? "Planモードを切り替え" : "GrokはPlanモードに未対応です";
+        planBtn.ToolTip = planSupported ? AppStrings.SeatControlBar_Refresh_2 : AppStrings.SeatControlBar_Refresh_3;
 
-        runtimeBtn.Content = isSupervised ? "確認あり" : "Turbo";
-        runtimeBtn.IsEnabled = !busy;
+        runtimeBtn.Content = isSupervised ? AppStrings.SeatControlBar_Refresh_4 : "Turbo";
+        runtimeBtn.IsEnabled = !busy && !readingCapabilities && modeAvailable;
         runtimeBtn.BorderBrush = isSupervised ? Brushes.DarkOrange : new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8));
-        runtimeBtn.Foreground = isSupervised ? Brushes.DarkOrange : Brushes.Black;
+        runtimeBtn.ToolTip = AppStrings.SeatControlBar_Refresh_5;
 
-        var modelLabel = string.IsNullOrEmpty(bot.Model) ? "既定モデル" : bot.Model;
-        if (!string.IsNullOrEmpty(bot.ReasoningEffort)) modelLabel += $" · {bot.ReasoningEffort}";
+        var modelLabel = string.IsNullOrEmpty(bot.Model) ? AppStrings.SeatControlBar_Refresh_6 : bot.Model;
+        if (!string.IsNullOrEmpty(bot.ReasoningEffort)) modelLabel += $" · {EffortText.Label(bot.ReasoningEffort)}";
         if (bot.FastMode) modelLabel += " ⚡";
         modelBtn.Content = modelLabel;
+        modelBtn.ToolTip = AppStrings.SeatControlBar_Refresh_7;
         modelBtn.IsEnabled = !busy;
 
-        inspectBtn.Content = "席の状態";
-        inspectBtn.IsEnabled = !busy;
+        inspectBtn.Content = AppStrings.SeatControlBar_Refresh_8;
+        inspectBtn.IsEnabled = !busy && !readingCapabilities && inspectionAvailable;
+        retryBtn.IsEnabled = !readingCapabilities;
+        retryBtn.Visibility = !modeAvailable || !inspectionAvailable ? Visibility.Visible : Visibility.Collapsed;
+        var details = readingCapabilities ? AppStrings.SeatControlBar_Refresh_9 : capabilityError ?? string.Join(" ",
+            new[] { UnavailableLabel("mode_selection", AppStrings.SeatControlBar_Refresh_10), UnavailableLabel("inspection", AppStrings.SeatControlBar_Refresh_8) }.OfType<string>());
+        availabilityText.Text = string.Join(" ", new[] { details, planSupported ? null : AppStrings.SeatControlBar_Refresh_3 }.Where(part => !string.IsNullOrEmpty(part)));
+    }
+
+    private void ClearError()
+    {
+        errorText.Text = "";
+        errorText.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowError(Exception error)
+    {
+        errorText.Text = EditorText.Failure(error);
+        errorText.Visibility = Visibility.Visible;
+    }
+
+    private void ClosePanel()
+    {
+        panelVersion++;
+        activePanel = null;
+        panelHost.Child = null;
+        panelHost.Visibility = Visibility.Collapsed;
     }
 
     private Bot? CurrentBot() => workspace is null || string.IsNullOrEmpty(botId)
@@ -93,48 +193,54 @@ public sealed class SeatControlBar : StackPanel
     private async Task TogglePlanAsync()
     {
         var bot = CurrentBot();
-        if (bot is null || workspace?.Api is null || !SeatControlApi.PlanSupported(bot.Harness)) return;
+        if (bot is null || !SeatControlApi.PlanSupported(bot.Harness)) return;
         await SetModesAsync(bot, bot.InteractionMode == "plan" ? "default" : "plan", bot.RuntimeMode);
     }
 
     private async Task ToggleRuntimeAsync()
     {
         var bot = CurrentBot();
-        if (bot is null || workspace?.Api is null) return;
+        if (bot is null) return;
         await SetModesAsync(bot, bot.InteractionMode, bot.RuntimeMode == "supervised" ? "turbo" : "supervised");
     }
 
     private async Task SetModesAsync(Bot bot, string interactionMode, string runtimeMode)
     {
-        if (workspace?.Api is null) return;
+        if (workspace is not { } model || api is not { } current || !Supports("mode_selection") || readingCapabilities || busy) return;
+        var token = viewToken;
         busy = true;
-        errorText.Visibility = Visibility.Collapsed;
+        receiptText.Text = "";
+        ClearError();
         Refresh();
         try
         {
-            await workspace.Api.SetSeatModesAsync(bot.Id, interactionMode, runtimeMode);
-            await workspace.RefreshAsync();
+            var result = await current.SetSeatModesAsync(bot.Id, interactionMode, runtimeMode, token);
+            if (token.IsCancellationRequested) return;
+            if (!result.Ok) throw new BellApiException(AppStrings.SeatControlBar_SetModesAsync_1);
+            receiptText.Text = result.AppliedLive
+                ? AppStrings.SeatControlBar_SetModesAsync_2
+                : AppStrings.SeatControlBar_SetModesAsync_3;
+            if (activePanel == "inspect") ClosePanel();
+            await model.RefreshAsync();
         }
-        catch (Exception ex)
-        {
-            errorText.Text = ex.Message;
-            errorText.Visibility = Visibility.Visible;
-        }
+        catch (Exception error) when (!token.IsCancellationRequested) { ShowError(error); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally
         {
-            busy = false;
-            Refresh();
+            if (!token.IsCancellationRequested)
+            {
+                busy = false;
+                Refresh();
+            }
         }
     }
 
     private async Task TogglePanelAsync(string panel)
     {
-        if (activePanel == panel)
-        {
-            activePanel = null;
-            panelHost.Visibility = Visibility.Collapsed;
-            return;
-        }
+        var wasOpen = activePanel == panel;
+        ClosePanel();
+        if (wasOpen) return;
+        ClearError();
         activePanel = panel;
         panelHost.Visibility = Visibility.Visible;
         if (panel == "model") await RenderModelPanelAsync();
@@ -143,100 +249,115 @@ public sealed class SeatControlBar : StackPanel
 
     private async Task RenderModelPanelAsync()
     {
-        var bot = CurrentBot();
-        if (bot is null || workspace?.Api is null) return;
-        panelHost.Child = new TextBlock { Text = "モデル一覧を読み込み中…", Foreground = Brushes.Gray, FontSize = 12 };
+        if (CurrentBot() is not { } bot || workspace is not { } model || api is not { } current) return;
+        var version = panelVersion;
+        var token = viewToken;
+        panelHost.Child = new TextBlock { Text = EditorText.LoadingModels, Foreground = Brushes.Gray, FontSize = 12 };
         try
         {
-            var catalog = await workspace.Api.GetAsync<ModelsResponse>("/api/models");
-            catalog.Models.TryGetValue(bot.Harness, out var harnessCatalog);
-            var models = new List<FormOption> { new("", "CLIの既定") };
-            if (harnessCatalog?.Models is not null)
-                models.AddRange(harnessCatalog.Models.Select(m => new FormOption(m.Id, m.Label)));
-            if (!string.IsNullOrEmpty(bot.Model) && models.All(m => m.Id != bot.Model))
-                models.Add(new FormOption(bot.Model, bot.Model));
+            var catalog = await current.GetAsync<ModelsResponse>("/api/models", token);
+            if (version != panelVersion || token.IsCancellationRequested) return;
 
-            var modelCombo = new ComboBox { ItemsSource = models, DisplayMemberPath = "Label", SelectedValuePath = "Id", SelectedValue = bot.Model, MinWidth = 180, Margin = new Thickness(0, 0, 8, 4) };
-            var effortCombo = new ComboBox { DisplayMemberPath = "Label", SelectedValuePath = "Id", MinWidth = 120, Margin = new Thickness(0, 0, 8, 4) };
+            var selection = new ModelSelection(bot.Harness, bot.Model, bot.ReasoningEffort);
+            selection.SetCatalog(catalog.Models);
+            catalog.Models.TryGetValue(bot.Harness, out var harnessCatalog);
+            var models = new List<FormOption> { new("", EffortText.Label("")) };
+            models.AddRange((harnessCatalog?.Models ?? []).Select(item => new FormOption(item.Id, item.Label)));
+            if (models.All(item => item.Id != bot.Model)) models.Add(new(bot.Model, AppStrings.MemberEditors_ModelPicker_1(bot.Model)));
+
+            var modelCombo = new ComboBox { ItemsSource = models, DisplayMemberPath = "Label", SelectedValuePath = "Id", SelectedValue = selection.Model, MinWidth = 180, Margin = new Thickness(0, 0, 8, 4), IsEnabled = harnessCatalog?.Error is null };
+            var effortCombo = new ComboBox { DisplayMemberPath = "Label", SelectedValuePath = "Id", MinWidth = 120, Margin = new Thickness(0, 0, 8, 4), IsEnabled = modelCombo.IsEnabled };
+            var fastCheck = new CheckBox { Content = AppStrings.MemberEditors_fastRowParts_1, IsChecked = bot.FastMode, VerticalAlignment = VerticalAlignment.Center };
+            var fastReason = new TextBlock { Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap };
+            void UpdateFast()
+            {
+                var reason = selection.FastUnavailableReason;
+                fastCheck.IsEnabled = fastCheck.IsChecked == true || reason is null;
+                fastReason.Text = reason ?? "";
+            }
             void FillEfforts()
             {
-                var selectedId = modelCombo.SelectedValue as string ?? "";
-                var item = harnessCatalog?.Models?.FirstOrDefault(m => m.Id == selectedId)
-                    ?? harnessCatalog?.Models?.FirstOrDefault(m => m.Id == harnessCatalog.DefaultModel);
-                var efforts = new List<FormOption> { new("", "CLIの既定") };
-                var list = item?.Efforts ?? harnessCatalog?.Efforts ?? [];
-                efforts.AddRange(list.Select(e => new FormOption(e, e)));
-                if (!string.IsNullOrEmpty(bot.ReasoningEffort) && efforts.All(e => e.Id != bot.ReasoningEffort))
-                    efforts.Add(new FormOption(bot.ReasoningEffort, bot.ReasoningEffort));
-                effortCombo.ItemsSource = efforts;
-                effortCombo.SelectedValue = bot.ReasoningEffort;
+                var options = selection.Efforts.Prepend("").Distinct().Select(effort => new FormOption(effort, EffortText.Label(effort))).ToList();
+                if (options.All(option => option.Id != selection.Effort))
+                    options.Add(new(selection.Effort, AppStrings.MemberEditors_ModelPicker_1(selection.Effort)));
+                effortCombo.ItemsSource = options;
+                effortCombo.SelectedValue = selection.Effort;
+                UpdateFast();
             }
             FillEfforts();
-            modelCombo.SelectionChanged += (_, _) => FillEfforts();
+            modelCombo.SelectionChanged += (_, _) =>
+            {
+                selection.Effort = effortCombo.SelectedValue as string ?? "";
+                selection.SelectModel(modelCombo.SelectedValue as string ?? "");
+                FillEfforts();
+            };
+            fastCheck.Checked += (_, _) => UpdateFast();
+            fastCheck.Unchecked += (_, _) => UpdateFast();
 
-            var fastCheck = new CheckBox { Content = "ファストモード", IsChecked = bot.FastMode, VerticalAlignment = VerticalAlignment.Center };
-            var saveBtn = new Button { Content = "保存して反映", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
-            var closeBtn = new Button { Content = "閉じる", Padding = new Thickness(10, 4, 10, 4) };
-            closeBtn.Click += (_, _) => { activePanel = null; panelHost.Visibility = Visibility.Collapsed; };
+            var saveBtn = new Button { Content = AppStrings.EditorForm_SaveLabel_1, Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
+            var closeBtn = new Button { Content = AppStrings.ApprovalsWindow_NotUsable_1, Padding = new Thickness(10, 4, 10, 4) };
+            closeBtn.Click += (_, _) => ClosePanel();
             saveBtn.Click += async (_, _) =>
             {
-                var selectedModel = modelCombo.SelectedValue as string ?? "";
-                var selectedEffort = effortCombo.SelectedValue as string ?? "";
-                var fast = fastCheck.IsChecked == true;
                 saveBtn.IsEnabled = false;
+                ClearError();
+                receiptText.Text = "";
                 try
                 {
-                    await workspace.Api.PatchBotModelAsync(bot.Id, selectedModel, selectedEffort, fast, bot.FastMode);
-                    await workspace.RefreshAsync();
-                    activePanel = null;
-                    panelHost.Visibility = Visibility.Collapsed;
-                    Refresh();
+                    await current.PatchBotModelAsync(bot.Id, selection.Model, effortCombo.SelectedValue as string ?? "", fastCheck.IsChecked == true, bot.FastMode, token);
+                    if (token.IsCancellationRequested) return;
+                    receiptText.Text = AppStrings.SeatControlBar_RenderModelPanelAsync_4;
+                    if (version == panelVersion) ClosePanel();
+                    await model.RefreshAsync();
                 }
-                catch (Exception ex)
-                {
-                    errorText.Text = ex.Message;
-                    errorText.Visibility = Visibility.Visible;
-                }
+                catch (Exception error) when (!token.IsCancellationRequested) { ShowError(error); }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
                 finally { saveBtn.IsEnabled = true; }
             };
 
             var content = new StackPanel();
-            content.Children.Add(new TextBlock { Text = $"{bot.DisplayName} のモデル設定", FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 0, 0, 6) });
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderModelPanelAsync_5(bot.DisplayName), FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 0, 0, 6) });
             var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
             row.Children.Add(modelCombo);
             row.Children.Add(effortCombo);
             row.Children.Add(fastCheck);
             content.Children.Add(row);
+            content.Children.Add(fastReason);
             var buttons = new StackPanel { Orientation = Orientation.Horizontal };
             buttons.Children.Add(saveBtn);
             buttons.Children.Add(closeBtn);
             content.Children.Add(buttons);
             panelHost.Child = content;
         }
-        catch (Exception ex)
+        catch (Exception error) when (!token.IsCancellationRequested)
         {
-            panelHost.Child = new TextBlock { Text = ex.Message, Foreground = Brushes.Crimson, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            if (version == panelVersion) panelHost.Child = new TextBlock { Text = error.Message, Foreground = Brushes.Crimson, TextWrapping = TextWrapping.Wrap };
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
     private async Task RenderInspectPanelAsync()
     {
-        var bot = CurrentBot();
-        if (bot is null || workspace?.Api is null) return;
-        panelHost.Child = new TextBlock { Text = "席の状態を取得中…", Foreground = Brushes.Gray, FontSize = 12 };
+        if (CurrentBot() is not { } bot || api is not { } current || !Supports("inspection")) return;
+        var token = viewToken;
+        var version = ++panelVersion;
+        panelHost.Child = new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_1, Foreground = Brushes.Gray, FontSize = 12 };
         try
         {
-            var info = await workspace.Api.GetSeatInspectionAsync(bot.Id);
-            SeatCapabilitiesSnapshot? caps = null;
-            try { caps = await workspace.Api.GetSeatCapabilitiesAsync(bot.Id); } catch { /* optional */ }
+            var info = await current.GetSeatInspectionAsync(bot.Id, token);
+            if (version != panelVersion || token.IsCancellationRequested) return;
+            bot = CurrentBot() ?? bot;
             var content = new StackPanel();
-            content.Children.Add(new TextBlock { Text = $"{bot.DisplayName} の席の状態", FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 0, 0, 4) });
-            var effectiveModel = info.Effective?.Model ?? (string.IsNullOrEmpty(bot.Model) ? "既定" : bot.Model);
-            var effectiveEffort = info.Effective?.Effort ?? (string.IsNullOrEmpty(bot.ReasoningEffort) ? "既定" : bot.ReasoningEffort);
-            content.Children.Add(new TextBlock { Text = $"ハーネス: {info.Harness ?? bot.Harness} / 状態: {info.State ?? "unknown"}", FontSize = 12 });
-            content.Children.Add(new TextBlock { Text = $"実効モデル: {effectiveModel} / エフォート: {effectiveEffort}", FontSize = 12 });
-            content.Children.Add(new TextBlock { Text = $"モード: {(info.InteractionMode == "plan" ? "Plan" : "標準")} · {(info.RuntimeMode == "supervised" ? "確認あり" : "Turbo")}", FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
-            var capLines = SeatControlApi.CapabilityLines(caps);
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_2(bot.DisplayName), FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 0, 0, 4) });
+            var effectiveModel = info.Effective?.Model ?? AppStrings.LatticeReminders_value_1;
+            var effectiveEffort = info.Effective?.Effort is { } effort ? EffortText.Label(effort) : AppStrings.LatticeReminders_value_1;
+            var effectiveMode = info.Effective?.Mode ?? AppStrings.LatticeReminders_value_1;
+            var effectiveApproval = info.Effective?.AutoApprove switch { true => AppStrings.SeatControlBar_RenderInspectPanelAsync_6, false => AppStrings.SeatControlBar_Refresh_4, null => AppStrings.LatticeReminders_value_1 };
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_10(info.Harness ?? bot.Harness, info.State ?? AppStrings.LatticeReminders_value_1), FontSize = 12 });
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_14((bot.Model.Length == 0 ? AppStrings.SeatControlBar_RenderInspectPanelAsync_11 : bot.Model), EffortText.Label(bot.ReasoningEffort), (bot.FastMode ? AppStrings.SeatControlBar_RenderInspectPanelAsync_12 : AppStrings.SeatControlBar_RenderInspectPanelAsync_13)), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_17((info.InteractionMode == "plan" ? "Plan" : AppStrings.SeatControlBar_Refresh_1), (info.RuntimeMode == "supervised" ? AppStrings.SeatControlBar_Refresh_4 : "Turbo")), FontSize = 12 });
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_18(effectiveModel, effectiveEffort, effectiveMode, effectiveApproval), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+            var capLines = SeatControlApi.CapabilityLines(capabilities);
             if (capLines.Length > 0)
             {
                 content.Children.Add(new TextBlock { Text = string.Join("  ", capLines), FontSize = 11, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
@@ -244,7 +365,7 @@ public sealed class SeatControlBar : StackPanel
 
             if (info.McpServers is { Length: > 0 })
             {
-                content.Children.Add(new TextBlock { Text = "席ローカル MCP", FontWeight = FontWeights.SemiBold, FontSize = 12, Margin = new Thickness(0, 4, 0, 2) });
+                content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_19, FontWeight = FontWeights.SemiBold, FontSize = 12, Margin = new Thickness(0, 4, 0, 2) });
                 foreach (var server in info.McpServers)
                 {
                     var mcpRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
@@ -252,13 +373,21 @@ public sealed class SeatControlBar : StackPanel
                     if (info.Harness == "claude-machine")
                     {
                         var name = server.DisplayName;
-                        var reconnect = new Button { Content = "再接続", FontSize = 11, Padding = new Thickness(8, 2, 8, 2) };
+                        var reconnect = new Button { Content = AppStrings.MainWindow_Content_1, FontSize = 11, Padding = new Thickness(8, 2, 8, 2) };
+                        reconnect.IsEnabled = Supports("mcp_controls");
+                        if (!reconnect.IsEnabled) reconnect.ToolTip = UnavailableLabel("mcp_controls", AppStrings.SeatControlBar_RenderInspectPanelAsync_21);
                         reconnect.Click += async (_, _) =>
                         {
                             reconnect.IsEnabled = false;
-                            try { await workspace.Api.ReconnectSeatMcpAsync(bot.Id, name); await RenderInspectPanelAsync(); }
-                            catch (Exception ex) { errorText.Text = ex.Message; errorText.Visibility = Visibility.Visible; }
-                            finally { reconnect.IsEnabled = true; }
+                            ClearError();
+                            try
+                            {
+                                await current.ReconnectSeatMcpAsync(bot.Id, name, token);
+                                if (!token.IsCancellationRequested && version == panelVersion) await RenderInspectPanelAsync();
+                            }
+                            catch (Exception error) when (!token.IsCancellationRequested) { ShowError(error); }
+                            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+                            finally { reconnect.IsEnabled = Supports("mcp_controls"); }
                         };
                         mcpRow.Children.Add(reconnect);
                     }
@@ -267,19 +396,20 @@ public sealed class SeatControlBar : StackPanel
             }
 
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-            var refreshBtn = new Button { Content = "更新", Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0) };
+            var refreshBtn = new Button { Content = AppStrings.SeatControlBar_RenderInspectPanelAsync_22, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0) };
             refreshBtn.Click += async (_, _) => await RenderInspectPanelAsync();
-            var closeBtn = new Button { Content = "閉じる", Padding = new Thickness(10, 4, 10, 4) };
-            closeBtn.Click += (_, _) => { activePanel = null; panelHost.Visibility = Visibility.Collapsed; };
+            var closeBtn = new Button { Content = AppStrings.ApprovalsWindow_NotUsable_1, Padding = new Thickness(10, 4, 10, 4) };
+            closeBtn.Click += (_, _) => ClosePanel();
             actions.Children.Add(refreshBtn);
             actions.Children.Add(closeBtn);
             content.Children.Add(actions);
             panelHost.Child = content;
         }
-        catch (Exception ex)
+        catch (Exception error) when (!token.IsCancellationRequested)
         {
-            panelHost.Child = new TextBlock { Text = ex.Message, Foreground = Brushes.Crimson, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            if (version == panelVersion) panelHost.Child = new TextBlock { Text = error.Message, Foreground = Brushes.Crimson, FontSize = 12, TextWrapping = TextWrapping.Wrap };
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
     private static Button PillButton() => new()

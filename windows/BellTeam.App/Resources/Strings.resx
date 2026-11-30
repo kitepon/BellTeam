@@ -906,4 +906,37 @@
   <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>コード（4-4-5文字）</value><comment> | sites: StartupViews.cs ServerCodeView field | ja chars: 12</comment></data>
   <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>コードで入る</value><comment> | sites: StartupViews.cs ServerCodeView button | ja chars: 6</comment></data>
   <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>接続先を変更</value><comment> | sites: StartupViews.cs ServerCodeView change server | ja chars: 6</comment></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>このサーバーでは席操作の対応状況を取得できません。</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>席操作の対応状況を取得できませんでした。{0}</value><comment>{0} = error.Message; </comment></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>標準</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>モード変更</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>保存する対話モードを切り替え</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>GrokはPlanモードに未対応です。</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>確認あり</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>保存する実行モードを切り替え</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>既定モデル</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>保存するモデル設定を編集</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>席の状態</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>席操作の対応状況を確認中…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>席の状態を取得中…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>ハーネス: {0} / 状態: {1}</value><comment>{0} = info.Harness ?? bot.Harness; {1} = info.State ?? "未確認"; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>既定</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast 有効</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast 無効</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>保存設定: {0} / {1} / {2}</value><comment>{0} = (bot.Model.Length == 0 ? "既定" : bot.Model); {1} = EffortText.Label(bot.ReasoningEffort); {2} = (bot.FastMode ? "Fast 有効" : "Fast 無効"); </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>保存モード: {0} · {1}</value><comment>{0} = (info.InteractionMode == "plan" ? "Plan" : "標準"); {1} = (info.RuntimeMode == "supervised" ? "確認あり" : "Turb...; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>実効モデル: {0} / エフォート: {1} / モード: {2} / 承認: {3}</value><comment>{0} = effectiveModel; {1} = effectiveEffort; {2} = effectiveMode; {3} = effectiveApproval; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>席ローカル MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>{0} の席の状態</value><comment>{0} = bot.DisplayName; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>MCP 再接続</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>更新</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>自動承認</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>モデル設定を保存しました。実効値は「席の状態」で確認できます。</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>{0} の保存設定</value><comment>{0} = bot.DisplayName; </comment></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>操作の対応状況を更新</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>モード変更の保存結果を確認できませんでした。</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>設定を保存し、稼働中の席に変更を送りました。実効値は「席の状態」で確認できます。</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>設定を保存しました。稼働中の席への反映は確認できていません。</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>{0}はこの席に未対応です。</value><comment>{0} = label; </comment></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0}は現在使えません。</value><comment>{0} = label; </comment></data>
 </root>
