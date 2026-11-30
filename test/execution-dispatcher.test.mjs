@@ -2,17 +2,18 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createExecutionDispatcher, EXECUTION_METHODS, EXECUTION_NATIVE_METHODS, EXECUTION_SEAT_STREAM_FENCED_SEND } from '../src/execution-dispatcher.mjs'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
+import { createExecutionFacade } from '../src/execution-facade.mjs'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const bot = { id: 'bot-synthetic', session: 'bot-synthetic', harness: 'codex', project: '/synthetic' }
 const request = (method, ...args) => ({ method, args })
-async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true } = {}) {
+async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true, limits = [] } = {}) {
   const storageRoot = await mkdtemp(join(tmpdir(), 'execution-factory-'))
   t.after(() => rm(storageRoot, { recursive: true, force: true }))
   const bots = new Map([[bot.id, bot]]), calls = []
@@ -31,6 +32,8 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
     configurationStorage: { root: join(storageRoot, 'intents'), ownerUid: process.getuid() }, access: { assertWorkAllowed() {} },
     seat: { waitProcess },
     observer: { report() {} }, diagnostics: { record() {} }, ...(continuation ? { continuation } : {}), ...(harnessCli ? { harnessCli } : {}) }
+  if (limits.length) await writeFile(join(storageRoot, 'harness-accounts.json'),
+    JSON.stringify({ schema: 'bellteam.harness-accounts.v1', limits }))
   const engine = createExecutionDispatcher({ generation, ports, handoff })
   t.after(async () => {
     try { await engine.control('quiesce', { timeoutMs: 200 }); await engine.disconnect() } catch {}
@@ -54,6 +57,21 @@ test('factory owns real engine and preserves synchronous projections; retire fen
   assert.throws(() => project(request('transport.session', bot)), { code: 'EXECUTION_NOT_ACCEPTING' })
   const next = await fixture(t, null, { generation: 'second', handoff })
   assert.equal(next.engine.project(request('transport.session', bot)), bot.session)
+})
+
+test('the parent accounts facade can clear a legacy observation on only the selected slot', async t => {
+  const legacy = { harness: 'claude', scope: 'all', since: '2026-11-30T20:00:00.000Z', resetAt: null, resetSource: null }
+  const slots = ['1st', '2nd']
+  const { engine, ports } = await fixture(t, null, { limits: slots.map(slot => ({ ...legacy, slot })) })
+  const { accounts } = createExecutionFacade({ getController: () => ({ ...engine, close: engine.disconnect }), client: ports.native,
+    membersAdmission: ports.membersAdmission, requestStop() {}, watchQueue: () => () => {} })
+  const [{ scope, limitId }] = (await accounts.list()).harnesses[0].slots[0].limits
+  await assert.rejects(accounts.resetLimits('other', [{ scope, limitId }]), { code: 'ACCOUNT_SLOT_INVALID' })
+  await assert.rejects(accounts.resetLimits('1st', [{ scope }]), { code: 'ACCOUNT_LIMIT_RESET_INVALID' })
+  assert.deepEqual(await accounts.resetLimits('1st', [{ scope, limitId }]), { slot: '1st', clearedScopes: ['all'], limits: [] })
+  const [second] = (await accounts.list()).harnesses[0].slots[1].limits
+  assert.notEqual(second.limitId, limitId)
+  assert.deepEqual(await accounts.resetLimits('2nd', [{ scope, limitId }]), { slot: '2nd', clearedScopes: [], limits: [second] })
 })
 
 test('the engine native allowlist lets the machine seat stream_send through (a471-card-missing)', async t => {

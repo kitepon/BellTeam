@@ -9,6 +9,7 @@ flowchart LR
   Engine --> Transport["新版Transport / SessionState / Job / CurrentWork"]
   Engine --> Admin["新版Administration / ConfigurationRequests / Goals"]
   Engine --> Producer["新版SeatTurns / IdleSessions / continuation"]
+  Engine --> Accounts["accounts.list / prepare / resetLimits"]
   Transport --> Delivery["conversationDelivery: native実終端＋callback実ACK"]
   Delivery --> Gate["同親conversationAdmission: user.complete / 背景終端"]
   Admin --> Dual["同親moduleOperations予約: deletion202の実finally"]
@@ -23,7 +24,7 @@ entryは`src/execution-dispatcher.mjs:createExecutionDispatcher({generation,port
 
 portsの閉集合は`native`（既AitermClient機械口）、`membersAdmission`、`conversationAdmission`、`moduleOperations`（親の同operation二重予約opaque、Admin/deletionの実finallyまで保持）、`bots`/`rooms`（既公開writer）、`configurationStorage`（親が取得したroot/trustedAnchor/必要時ownerUidだけ、保存検査writerは新bundle内で生成）、`access`（assertWorkAllowed/admitWork/requireMember/requireAccess）、`storage`（prepareStartup/updateSession/updateFastMode）、`seat`（既waitProcess/handoffContext/画像一時file）、`observer`（appendInterimWords/emitQueue/report）、`diagnostics`（record/goalError）、`continuation`（models/harnessAuth/messenger/optional rateLimitFallback）。関数/opaqueはhostだけ、child DTOにはしない。
 
-`dispatch({method,args})`は固定method表のみ、引数は既callerのhost値。同期getterは`project({method,args})`を安定facadeへ射影しPromise化しない。`.transport/.administration/.goals`に対応する実method名一覧を`EXECUTION_METHODS`で公開する。parent consumerは旧Transport参照を保存せず毎回現世代へ転送し、`.client/.membersAdmission`は共有機械portを親から別に注入する。watchQueue listenerは親の安定observerへ置く。新規listenerも交換対象engineの旧callbackを生かす経路にはしない。
+`dispatch({method,args})`は固定method表のみ、引数は既callerのhost値。同期getterは`project({method,args})`を安定facadeへ射影しPromise化しない。`.transport/.administration/.goals/.accounts`に対応する実method名一覧を`EXECUTION_METHODS`で公開する。parent consumerは旧Transport参照を保存せず毎回現世代へ転送し、`.client/.membersAdmission`は共有機械portを親から別に注入する。watchQueue listenerは親の安定observerへ置く。新規listenerも交換対象engineの旧callbackを生かす経路にはしない。
 
 `control(initialize)`でrestore後にrunning、`resume`で旧世代を再開、`quiesce`で同期root閉鎖し60秒actual drain、`exit`/`disconnect`で退役する。quiesce中は既watch終了用pollだけ残し新watchを始めない。idle producerは止める。caller timeoutはnative/Job/ACKをreleaseしない。長AI/観測不明はbusy、resumeで旧engineだけ再開し新engine0、AIabort0。retireは実zeroを再検査し全timer/listenerを止め、旧projection/captured callback/native口は世代失効。SDKclose/ptycloseはしない。
 

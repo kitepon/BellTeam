@@ -328,6 +328,42 @@ for (const [target, nativeHarness] of [
 test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
   sharedQuotaFallback(t, 'codex', 'codex-cli', 'grok'))
 
+test('reflecting an upstream reset leaves running work on its seat and restores the selected Claude slot for ordinary delivery', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'shared-fallback-owner-reset-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), readUsage: async () => [], log: () => {} })
+  for (const slot of ['1st', '2nd']) {
+    const root = join(home, '.bellteam-accounts', 'claude', slot)
+    await mkdir(root, { recursive: true })
+    await writeFile(join(root, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+    await accounts.recordLimit({ harness: 'claude', slot, model: 'fable', text: "You've hit your weekly limit" })
+  }
+  const running = Promise.withResolvers(), finish = Promise.withResolvers()
+  const rateLimitFallback = async () => ({ patterns: [{ steps: [
+    { harness: 'claude', model: 'fable' }, { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' },
+  ] }] })
+  const f = await fixture(t, { accounts, rateLimitFallback, failures: 0, launchOnDemand: true,
+    waitResult: async n => { if (n === 1) { running.resolve(); await finish.promise } return { outcome: 'done', turn_id: `turn-${n}` } } })
+  const delivery = f.start()
+  await running.promise
+  const temporary = f.bots.get(f.bot.id).session
+  try {
+    const [{ scope, limitId }] = (await accounts.list()).harnesses[0].slots[0].limits
+    assert.deepEqual((await accounts.resetLimits('1st', [{ scope, limitId }])).clearedScopes, ['all'])
+    await f.transport.accountReview
+    assert.equal(f.bots.get(f.bot.id).session, temporary)
+    assert.equal(accounts.limitFor('claude', '2nd', 'fable').length, 1)
+    assert.equal(f.calls.some(call => call.name === 'agent_stop' || call.name === 'pty_close'), false)
+  } finally { finish.resolve() }
+  await delivery
+  await f.settle()
+  await f.start()
+  await f.settle()
+  const launches = f.calls.filter(call => call.name === 'agent_launch')
+  assert.deepEqual(launches.map(call => [call.args.model, call.login]), [['claude-sonnet-5-5-medium', null], ['fable', '1st']])
+  assert.equal(f.calls.filter(call => call.accepted).length, 2)
+})
+
 test('updating the saved fallback order moves an active temporary fallback seat on the next idle delivery without interrupting a running turn', async t => {
   const home = await mkdtemp(join(tmpdir(), 'shared-fallback-reorder-'))
   t.after(() => rm(home, { recursive: true, force: true }))

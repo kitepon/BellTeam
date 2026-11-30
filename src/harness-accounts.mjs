@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
@@ -14,6 +15,10 @@ const CLEAR_RETRY_MS = 60_000
 const SCOPES = new Set(['all', ...MODEL_FAMILIES])
 const fail = code => Object.assign(new Error(code), { code, status: 400 })
 const iso = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
+const limitId = entry => entry.limitId ?? `legacy:${entry.slot}:${entry.scope}:${entry.since}`
+const publicLimit = entry => ({
+  scope: entry.scope, since: entry.since, resetAt: entry.resetAt, resetSource: entry.resetSource, limitId: limitId(entry),
+})
 
 async function present(path) {
   try { return await lstat(path) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
@@ -385,7 +390,7 @@ export class HarnessAccounts {
     }
     const scopeConfirmed = scope !== null
     scope ??= 'all'
-    const entry = { harness, slot, scope, scopeConfirmed, since: new Date(this.now()).toISOString(), resetAt, resetSource, text: String(text ?? '').slice(0, 300) }
+    const entry = { harness, slot, scope, scopeConfirmed, since: new Date(this.now()).toISOString(), limitId: randomUUID(), resetAt, resetSource, text: String(text ?? '').slice(0, 300) }
     this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${resetAt ?? 'unknown'} (source ${resetSource ?? 'none'}, zone ${parsed.zone}, parsed ${parsed.parsedAt ?? 'none'}): ${entry.text}`)
     await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
     this.arm(entry)
@@ -402,28 +407,63 @@ export class HarnessAccounts {
 
   // retryMs: after a failed clear write the entry stays limited and the clear is retried later, never in a hot loop.
   arm(entry, retryMs = null) {
+    if (!this.state.limits.includes(entry)) return
     const key = this.key(entry)
     if (this.resetTimers.has(key)) this.timers.clear(this.resetTimers.get(key))
     this.resetTimers.delete(key)
     if (!entry.resetAt) return
     const delay = retryMs ?? Date.parse(entry.resetAt) - this.now()
     const fire = () => {
+      if (this.resetTimers.get(key) !== timer) return
       this.resetTimers.delete(key)
+      if (!this.state.limits.includes(entry)) return
       if (Date.parse(entry.resetAt) > this.now()) return this.arm(entry)
       void this.clear(entry).catch(error => {
         if (!retryMs) this.log(`BellTeam accounts: reset write failed, retrying every ${CLEAR_RETRY_MS / 1000}s: ${key} ${error?.code ?? 'UNKNOWN'}`)
         this.arm(entry, CLEAR_RETRY_MS)
       })
     }
-    this.resetTimers.set(key, this.timers.set(fire, Math.max(0, Math.min(delay, MAX_TIMER_MS))))
+    const timer = this.timers.set(fire, Math.max(0, Math.min(delay, MAX_TIMER_MS)))
+    this.resetTimers.set(key, timer)
   }
 
   async clear(entry) {
     await this.update(state => {
-      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || value.since !== entry.since)
+      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || limitId(value) !== limitId(entry))
       return limits.length === state.limits.length ? state : { ...state, limits }
     })
     this.syncReread()
+  }
+
+  async resetLimits(slot, observedLimits) {
+    if (!ACCOUNT_SLOTS.includes(slot)) throw fail('ACCOUNT_SLOT_INVALID')
+    if (!Array.isArray(observedLimits) || observedLimits.length > SCOPES.size) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
+    const observed = new Map()
+    for (const entry of observedLimits) {
+      if (!SCOPES.has(entry?.scope) || typeof entry.limitId !== 'string'
+        || !entry.limitId || entry.limitId.length > 80 || observed.has(entry.scope)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
+      observed.set(entry.scope, entry.limitId)
+    }
+    const inSlot = entry => entry.harness === 'claude' && entry.slot === slot
+    const removed = []
+    let remaining
+    await this.update(state => {
+      const limits = state.limits.filter(entry => {
+        if (!inSlot(entry) || observed.get(entry.scope) !== limitId(entry)) return true
+        removed.push(entry)
+        return false
+      })
+      remaining = limits.filter(inSlot).map(publicLimit)
+      return removed.length ? { ...state, limits } : state
+    })
+    for (const entry of removed) {
+      const key = this.key(entry)
+      if (this.state.limits.some(value => this.key(value) === key)) continue
+      if (this.resetTimers.has(key)) this.timers.clear(this.resetTimers.get(key))
+      this.resetTimers.delete(key)
+    }
+    this.syncReread()
+    return { slot, clearedScopes: removed.map(entry => entry.scope), limits: remaining }
   }
 
   // Re-read usage while a slot is limited, including when capacity returns before the announced reset.
@@ -444,7 +484,7 @@ export class HarnessAccounts {
       }
       const row = matching.find(value => value.percent >= 100)
       if (!entry.resetAt && row?.resetsAt && this.trusted(row.resetsAt)) {
-        const next = { ...entry, resetAt: row.resetsAt, resetSource: 'usage' }, same = value => this.key(value) === this.key(entry) && value.since === entry.since
+        const next = { ...entry, resetAt: row.resetsAt, resetSource: 'usage' }, same = value => this.key(value) === this.key(entry) && limitId(value) === limitId(entry)
         await this.update(state => state.limits.some(same) ? { ...state, limits: state.limits.map(value => same(value) ? next : value) } : state)
           .then(() => this.arm(next), () => {})
       }
@@ -478,7 +518,7 @@ export class HarnessAccounts {
         const signedOutAt = this.state.signedOut.find(entry => entry.harness === harness && entry.slot === slot)?.since ?? null
         slots.push({ slot, loggedIn, signedOutAt, label: loggedIn ? await this.label(harness, slot) : null, history,
           limits: this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot)
-            .map(({ scope, since, resetAt, resetSource }) => ({ scope, since, resetAt, resetSource })),
+            .map(publicLimit),
           seats: seats.filter(seat => seat.harness === harness && seat.slot === slot).map(seat => seat.botId) })
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
