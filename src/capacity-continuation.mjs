@@ -9,6 +9,9 @@ function machineQuotaSource(receipt, result) {
     && evidence?.source === 'codex_rollout' && result.error_kind === 'usage_limit_exceeded') return evidence.source
   if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
     && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
+  if (receipt.harness === 'antigravity-machine' && receipt.vendor === 'antigravity' && result.outcome === 'rate_limited'
+    && evidence?.source === 'antigravity_acp' && evidence.group === 'third_party'
+    && evidence.reason === 'third_party_quota_reached') return evidence.source
   return null
 }
 
@@ -33,7 +36,7 @@ export function recoverableTurnFailure(receipt, result) {
   } else return null
   return structuredClone({ category: failure.category, execution: failure.execution, terminal: true,
     future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id,
-    ...(quotaSource ? { quotaSource, vendor: receipt.vendor } : {}) })
+    ...(quotaSource ? { quotaSource, vendor: receipt.vendor, ...(result.quota_exhaustion?.group ? { quotaGroup: result.quota_exhaustion.group } : {}) } : {}) })
 }
 
 export class CapacityContinuation {

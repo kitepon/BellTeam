@@ -400,3 +400,74 @@ test('updating the saved fallback order moves an active temporary fallback seat 
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
 })
+
+test('bound Antigravity ACP third-party quota advances to next eligible step (skipping other third-party models, keeping Gemini/other harnesses) and rejects non-third-party/generic 429', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'shared-fallback-agy-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), readUsage: async () => [], log: () => {} })
+  t.after(() => accounts.close())
+  for (const slot of ['1st', '2nd']) {
+    const root = join(home, '.bellteam-accounts', 'claude', slot)
+    await mkdir(root, { recursive: true })
+    await writeFile(join(root, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+  }
+  const model = 'fable'
+  const agyThirdParty1 = { harness: 'antigravity', model: 'claude-sonnet-5-5-medium' }
+  const agyThirdParty2 = { harness: 'antigravity', model: 'claude-opus-5-5-medium' }
+  const agyGemini = { harness: 'antigravity', model: 'gemini-4-neon-medium' }
+  const record = { revision: randomUUID(), patterns: [{ steps: [
+    { harness: 'claude', model }, agyThirdParty1, agyThirdParty2, agyGemini,
+  ] }] }
+  const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
+  const agyQuota = (receipt, vendorId, overrides = {}) => {
+    const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
+    return {
+      ...bound, outcome: 'rate_limited', rate_limit: 'Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 159h43m9s.',
+      reset_at: '2026-12-07T13:07:06.253Z', error: null, error_kind: null, vendor_session_id: vendorId, turn_id: turn,
+      quota_exhaustion: { source: 'antigravity_acp', group: 'third_party', reason: 'third_party_quota_reached' },
+      failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } },
+      ...overrides,
+    }
+  }
+  const f = await fixture(t, { accounts, rateLimitFallback: async () => record, launchOnDemand: true,
+    waitResult: async (n, receipt) => {
+      if (n === 1) return { ...observation(receipt), outcome: 'rate_limited', rate_limit: "You've hit your Fable limit" }
+      // Non-third-party group (Gemini) and generic 429 error must never advance.
+      if (n === 2) return agyQuota(receipt, vendorSessionId, { quota_exhaustion: { source: 'antigravity_acp', group: 'gemini', reason: 'third_party_quota_reached' } })
+      if (n === 3) return agyQuota(receipt, vendorSessionId, { outcome: 'error', error: 'HTTP 429', error_kind: 'rate_limit_exceeded', quota_exhaustion: undefined })
+      // Mismatched native session must never advance.
+      if (n === 4) return agyQuota(receipt, 'other-vendor-session')
+      // Exact bound third-party quota advances past agyThirdParty2 directly to agyGemini.
+      if (n === 5) return agyQuota(receipt, vendorSessionId)
+      return { outcome: 'done', turn_id: `turn-${n}` }
+    } })
+  await accounts.recordLimit({ harness: 'claude', slot: '1st', model, text: "You've hit your Fable limit" })
+  await accounts.setSeat(f.bot.id, '2nd')
+  await f.start(); await f.settle()
+  const agySession = f.bots.get(f.bot.id).session
+  assert.match(agySession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  f.bindMachine(agySession, 'antigravity-machine', vendorSessionId)
+
+  // n=1 triggered continuation (n=2: gemini group, did not advance).
+  // n=3 (generic 429) and n=4 (wrong vendor_session_id): neither may advance.
+  for (let i = 0; i < 2; i++) {
+    await f.start(); await f.settle()
+    assert.equal(f.bots.get(f.bot.id).session, agySession, `attempt ${i + 3} must not advance`)
+  }
+  // n=5: matched Antigravity third-party quota advances pointer without replaying accepted input.
+  await f.start(); await f.settle()
+  const nextSession = f.bots.get(f.bot.id).session
+  assert.notEqual(nextSession, agySession, 'matched third-party quota advances to next eligible step')
+  const launches = () => f.calls.filter(x => x.name === 'agent_launch')
+  assert.equal(f.calls.filter(call => call.accepted).length, 5, 'quota handling does not replay accepted input')
+  assert.equal(launches().length, 1, 'the next ordinary delivery launches the next seat')
+
+  // Next ordinary delivery launches agyGemini (skipping agyThirdParty2).
+  await f.start(); await f.settle()
+  assert.deepEqual(launches().map(x => [x.args.harness, x.args.model]), [
+    ['antigravity-machine', 'claude-sonnet-5-5-medium'],
+    ['antigravity-machine', 'gemini-4-neon-medium'],
+  ])
+  const saved = f.bots.get(f.bot.id)
+  assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
+})
