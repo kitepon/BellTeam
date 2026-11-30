@@ -34,6 +34,22 @@ async function service(t, streamSend = async () => ({ accepted: true }), rules =
   return { ms, root, requested, changes, sent, make }
 }
 
+test('project: tool.detail carries supplier edit diffs and command exit codes only; absent otherwise', () => {
+  const tool = (line, harness) => project(J(line), harness)[0].tool
+  const use = (name, input) => tool({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name, input }] } })
+  assert.deepEqual(use('Edit', { file_path: '/a', old_string: 'x', new_string: 'y' }).detail, { kind: 'edit', files: [{ path: '/a', old_text: 'x', new_text: 'y' }] })
+  assert.equal(use('Write', { file_path: '/a', content: 'z' }).detail.files[0].new_text, 'z')
+  assert.equal(use('MultiEdit', { file_path: '/a', edits: [{ old_string: 'a', new_string: 'b' }, {}] }).detail.files.length, 1)
+  assert.equal(use('Bash', { command: 'ls' }).detail, undefined)
+  assert.equal(use('Edit', { file_path: '/a' }).detail, undefined)
+  assert.equal(use('Write', { file_path: '/a', content: 'q'.repeat(30000) }).detail.files[0].truncated, true)
+  const item = (method, data) => tool({ method, params: { item: data } }, 'codex-machine')
+  assert.deepEqual(item('item/completed', { type: 'commandExecution', id: 'c', command: 'false', exitCode: 1, status: 'failed' }).detail, { kind: 'command', exit_code: 1 })
+  assert.deepEqual(item('item/completed', { type: 'fileChange', id: 'f', changes: [{ path: '/a', diff: '@@ -1 +1 @@' }] }).detail.files, [{ path: '/a', diff: '@@ -1 +1 @@' }])
+  assert.equal(item('item/started', { type: 'commandExecution', id: 'c', command: 'ls' }).detail, undefined)
+  assert.equal(item('item/completed', { type: 'commandExecution', id: 'c', command: 'ls' }).detail, undefined)
+})
+
 test('project: every kind has a view; unknown and non-JSON are shown, never dropped', () => {
   const views = line => project(typeof line === 'string' ? line : J(line)).map(p => p.view)
   assert.deepEqual(views({ type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'x' }, { type: 'text', text: 'hi' }, { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls' } }] } }), ['thinking', 'words', 'tool_use'])
