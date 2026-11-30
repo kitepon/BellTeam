@@ -64,6 +64,24 @@ flowchart LR
 - QRの文と開き方（lb0220-clients。login-billing 0.22.4・契約1.50の11.12。オーナー裁定）：文言はライブラリのものでなくBellTeam自身の2文（0.22.4に`LocalGuidance`は無い）：サインインの最初の画面でAppleとGoogleのボタンの前に「すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。」、QRの真下に「親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。」（アニスの共通Core：`LocalFormText.FirstSignIn`・`LocalFormText.Qr`）。QRは0.22.4で、Ethernetなど私有アドレスをすべて載せる。ローカルの設定に`AppId`（`LocalFormIds.AppleBundleId`＝dev.kitepon.bellbot）を渡すので、QRは`https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#<lbq4>`の形になり、スマートフォン自身のカメラで読むとアプリが開く（lbq4の本体は`#`の後ろで、どのサーバーにも届かない）。QRの画面（`LinuxAccountCard.QrBlock`。Androidの`AccountCard`も同じ並び）は、QRの真下に文を一字も変えずに置き、その下に待ちの行・やめる。PCにはカメラの入口が無いので、リンクを開く側はAndroidだけ。見え方：[linux-qr-guidance.png](assets/screenshots/linux/linux-qr-guidance.png)。試験は`QrGuidanceTests`。2台の両方が0.22.0（0.21.xの端末は新しいリンクのQRを読めない）。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
 
+## Rate-limit fallback settings
+
+Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
+
+```mermaid
+flowchart LR
+  settings[SettingsWindow] --> editor[Fallback list and pattern editor]
+  editor -->|Read settings and choices| api[BellApi: authenticated owner connection]
+  api -->|GET rateLimitFallback and GET models| server[Public HTTP API]
+  editor -->|Validate homes, then PATCH expectedRevision and patterns| api
+  api -->|Confirmed record or conflict| editor
+  editor -->|On conflict keep the draft until explicitly reloaded| settings
+```
+
+The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A conflict disables saving and offers an explicit reload that replaces the draft. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
+
+Screenshots with fixture data: [Linux list](assets/screenshots/linux/linux-rate-limit-fallback.png), [Android list](assets/screenshots/android/android-rate-limit-fallback.png), and [Android editor](assets/screenshots/android/android-rate-limit-fallback-edit.png).
+
 ## データの流れ
 
 ```mermaid

@@ -1,0 +1,279 @@
+using System.Net;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using BellTeam.Core;
+using static BellTeam.Linux.SettingsUi;
+
+namespace BellTeam.Linux;
+
+public sealed partial class SettingsWindow
+{
+    private async Task FallbackPageAsync(CancellationToken pageToken)
+    {
+        var api = workspace.Management.Api;
+        var connectionToken = workspace.ConnectionToken;
+        var host = NewPage(SettingsPage.Fallback);
+        var body = new StackPanel { Spacing = 10 };
+        host.Children.Add(body);
+        FallbackRecord? current = null;
+        var patterns = new List<FallbackPattern>();
+        Dictionary<string, HarnessModels> catalog = [];
+        var editing = -1;
+        var dirty = false;
+        var busy = false;
+        var conflict = false;
+        string? failure = null;
+        string? notice = null;
+        CancellationTokenSource? retry = null;
+
+        async Task LoadAsync(int attempt = 0)
+        {
+            if (busy) return;
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
+            busy = true;
+            failure = null;
+            var retryRead = false;
+            Render();
+            try
+            {
+                var next = await RateLimitFallback.ReadAsync(api, request.Token);
+                var models = await api.GetAsync<ModelsResponse>("/api/models", request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                current = next;
+                catalog = models.Models;
+                patterns = [.. next.Patterns];
+                editing = -1;
+                dirty = false;
+                conflict = false;
+                notice = null;
+            }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+            catch (BellApiException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized) { failure = LinuxStrings.Fallback_Owner; }
+            catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound || error.Code == "RATE_LIMIT_FALLBACK_UNAVAILABLE")
+            {
+                failure = LinuxStrings.Fallback_Unavailable;
+            }
+            catch (Exception)
+            {
+                failure = LinuxStrings.Fallback_ReadFailed;
+                retryRead = true;
+            }
+            finally { busy = false; }
+            if (retryRead) _ = RetryReadAsync(attempt + 1);
+            Render();
+        }
+
+        async Task RetryReadAsync(int attempt)
+        {
+            using var delay = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
+            retry = delay;
+            try { await workspace.RetryDelayAsync(attempt, delay.Token); }
+            catch (OperationCanceledException) when (delay.IsCancellationRequested) { }
+            retry = null;
+            if (!pageToken.IsCancellationRequested && !connectionToken.IsCancellationRequested)
+                await LoadAsync(attempt);
+        }
+
+        void Reload()
+        {
+            if (retry is { } pending) pending.Cancel();
+            else _ = LoadAsync();
+        }
+
+        async Task SaveAsync()
+        {
+            if (current is null || busy || conflict || !dirty || Problem() is not null) return;
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
+            busy = true;
+            failure = null;
+            notice = null;
+            Render();
+            try
+            {
+                current = await RateLimitFallback.SaveAsync(api, current, [.. patterns], request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                patterns = [.. current.Patterns];
+                dirty = false;
+                notice = LinuxStrings.Fallback_Saved;
+            }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+            catch (BellApiException error) when (error.Status == HttpStatusCode.Conflict) { conflict = true; }
+            catch (BellApiException error) when (error.Code == "RATE_LIMIT_FALLBACK_DUPLICATE_HOME") { failure = LinuxStrings.Fallback_Overlap; }
+            catch (BellApiException error) when (error.Status == HttpStatusCode.BadRequest) { failure = LinuxStrings.Fallback_Invalid; }
+            catch (BellApiException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized) { failure = LinuxStrings.Fallback_Owner; }
+            catch (Exception) { failure = LinuxStrings.Fallback_SaveFailed; }
+            finally { busy = false; }
+            Render();
+        }
+
+        string? Problem()
+        {
+            if (patterns.Any(pattern => pattern.Steps.Any(step => step.Harness.Length == 0 || step.Model.Length == 0)))
+                return LinuxStrings.Fallback_SelectModel;
+            return RateLimitFallback.OverlappingHomes(patterns) is { } overlap
+                ? LinuxStrings.Fallback_Duplicate(overlap.First, overlap.Second) : null;
+        }
+
+        void Change()
+        {
+            dirty = true;
+            failure = null;
+            notice = null;
+            Render();
+        }
+
+        void Render()
+        {
+            body.Children.Clear();
+            if (current is null)
+            {
+                RenderStatus();
+                return;
+            }
+
+            var list = new StackPanel { Spacing = 12, IsEnabled = !busy };
+            body.Children.Add(list);
+            if (patterns.Count == 0) list.Children.Add(Text(LinuxStrings.Fallback_Empty, 14, Secondary));
+            for (var i = 0; i < patterns.Count; i++) list.Children.Add(PatternCard(i));
+
+            var actions = new WrapPanel { IsEnabled = !busy };
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_AddPattern, () =>
+            {
+                patterns.Add(new([new("", "")]));
+                editing = patterns.Count - 1;
+                Change();
+            }, patterns.Count < RateLimitFallback.MaxPatterns));
+            if (patterns.Count == RateLimitFallback.MaxPatterns) body.Children.Add(Text(LinuxStrings.Fallback_PatternLimit, 13, Secondary));
+            var problem = Problem();
+            if (problem is not null) body.Children.Add(Banner(problem));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Save, () => _ = SaveAsync(), dirty && !conflict && problem is null, primary: true));
+            body.Children.Add(actions);
+            RenderStatus();
+        }
+
+        void RenderStatus()
+        {
+            if (busy) body.Children.Add(Loading(current is null || conflict ? LinuxStrings.Fallback_Loading : LinuxStrings.Fallback_Saving));
+            if (failure is not null) body.Children.Add(Banner(failure));
+            if (retry is not null) body.Children.Add(Text(LinuxStrings.Fallback_Retrying, 13, Secondary));
+            if (conflict) body.Children.Add(Banner(LinuxStrings.Fallback_Conflict));
+            if (notice is not null) body.Children.Add(Text(notice, 13, Secondary));
+            if (!busy && (current is null || conflict))
+            {
+                body.Children.Add(ActionButton(conflict ? LinuxStrings.Fallback_ReloadDiscard : LinuxStrings.Fallback_Retry, Reload));
+            }
+        }
+
+        Control PatternCard(int index)
+        {
+            var steps = patterns[index].Steps;
+            var content = new StackPanel { Spacing = 8 };
+            var title = LinuxStrings.Fallback_Pattern(index + 1);
+            content.Children.Add(Text(title, 16, Ink, FontWeight.SemiBold));
+            if (editing != index)
+            {
+                for (var i = 0; i < steps.Length; i++)
+                    content.Children.Add(Text(StepTitle(i) + "  " + Describe(steps[i], i), 13, Secondary));
+            }
+            var actions = new WrapPanel();
+            actions.Children.Add(ActionButton(editing == index ? LinuxStrings.Fallback_DoneEditing : LinuxStrings.Fallback_Edit,
+                () => { editing = editing == index ? -1 : index; Render(); }));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Up, () => MovePattern(index, -1), index > 0));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Down, () => MovePattern(index, 1), index + 1 < patterns.Count));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Delete, () => { patterns.RemoveAt(index); editing = -1; Change(); }));
+            content.Children.Add(actions);
+            if (editing == index)
+            {
+                for (var i = 0; i < steps.Length; i++) content.Children.Add(StepEditor(index, i));
+                content.Children.Add(ActionButton(LinuxStrings.Fallback_AddStep, () => SetSteps(index, [.. steps, new("", "")]),
+                    steps.Length < RateLimitFallback.MaxSteps));
+                if (steps.Length == RateLimitFallback.MaxSteps) content.Children.Add(Text(LinuxStrings.Fallback_StepLimit, 13, Secondary));
+            }
+            return Card(content);
+        }
+
+        Control StepEditor(int pattern, int index)
+        {
+            var steps = patterns[pattern].Steps;
+            var step = steps[index];
+            void Update(FallbackStep value)
+            {
+                var changed = (FallbackStep[])steps.Clone();
+                changed[index] = value;
+                SetSteps(pattern, changed);
+            }
+            void Move(int offset)
+            {
+                var changed = (FallbackStep[])steps.Clone();
+                (changed[index], changed[index + offset]) = (changed[index + offset], changed[index]);
+                SetSteps(pattern, changed);
+            }
+
+            var cli = FallbackPicker(LinuxStrings.Fallback_Harness, RateLimitFallback.Harnesses.Select(item => new FormOption(item.Id, item.Label)),
+                step.Harness, LinuxStrings.Fallback_Choose, value => Update(new(value, "")));
+            var model = FallbackPicker(LinuxStrings.Fallback_Model, BackgroundAgentChoices.Models(catalog, step.Harness).Select(item => new FormOption(item.Id, item.Label)),
+                step.Model, LinuxStrings.Fallback_Choose, value => Update(new(step.Harness, value)));
+            var efforts = BackgroundAgentChoices.Efforts(catalog, step.Harness, step.Model);
+            var effort = FallbackPicker(LinuxStrings.Fallback_Effort, efforts.Select(value => new FormOption(value, EffortText.Label(value))),
+                step.ReasoningEffort ?? "", index == 0 ? LinuxStrings.Fallback_AnyEffort : LinuxStrings.Fallback_DefaultEffort,
+                value => Update(step with { ReasoningEffort = value.Length == 0 ? null : value }));
+            var actions = new WrapPanel();
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Up, () => Move(-1), index > 0));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Down, () => Move(1), index + 1 < steps.Length));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Delete, () => SetSteps(pattern, steps.Where((_, position) => position != index).ToArray()), steps.Length > 1));
+            return FormSection(StepTitle(index), new GroupCard(cli, model, effort, Row(actions)));
+        }
+
+        string Describe(FallbackStep step, int index)
+        {
+            if (step.Harness.Length == 0 || step.Model.Length == 0) return LinuxStrings.Fallback_Choose;
+            var name = RateLimitFallback.Harnesses.First(item => item.Id == step.Harness).Label;
+            var model = BackgroundAgentChoices.Models(catalog, step.Harness).FirstOrDefault(item => item.Id == step.Model)?.Label ?? step.Model;
+            var effort = step.ReasoningEffort is { } selected ? EffortText.Label(selected)
+                : index == 0 ? LinuxStrings.Fallback_AnyEffort : LinuxStrings.Fallback_DefaultEffort;
+            return string.Join(" · ", name, model, effort);
+        }
+
+        void MovePattern(int index, int offset)
+        {
+            var next = index + offset;
+            (patterns[index], patterns[next]) = (patterns[next], patterns[index]);
+            if (editing == index) editing = next;
+            else if (editing == next) editing = index;
+            Change();
+        }
+
+        void SetSteps(int index, FallbackStep[] steps)
+        {
+            patterns[index] = new(steps);
+            Change();
+        }
+
+        await LoadAsync();
+    }
+
+    private static string StepTitle(int index) => index == 0 ? LinuxStrings.Fallback_Home : LinuxStrings.Fallback_Target(index);
+
+    private static Control FallbackPicker(string label, IEnumerable<FormOption> choices, string value, string empty, Action<string> changed)
+    {
+        var options = new List<FormOption> { new("", empty) };
+        options.AddRange(choices);
+        if (options.All(option => option.Id != value)) options.Add(new(value, LinuxStrings.Fallback_SavedValue(value)));
+        var picker = EditorFormView.Popup(label, options.ToArray(), value);
+        picker.HorizontalAlignment = HorizontalAlignment.Stretch;
+        picker.SelectionChanged += (_, _) => { if (picker.SelectedId() is { } selected && selected != value) changed(selected); };
+        return Row(new StackPanel { Spacing = 4, Children = { Text(label, 13, Secondary), picker } });
+    }
+
+    private static Button ActionButton(string label, Action click, bool enabled = true, bool primary = false)
+    {
+        var button = Capsule(label, primary ? Violet : Fill, primary ? Brushes.White : Ink, 8, 13, new Thickness(12, 8));
+        button.Margin = new Thickness(0, 0, 6, 6);
+        button.HorizontalAlignment = HorizontalAlignment.Left;
+        button.IsEnabled = enabled;
+        button.Click += (_, _) => click();
+        return button;
+    }
+}
