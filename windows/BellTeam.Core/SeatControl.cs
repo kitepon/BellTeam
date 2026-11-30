@@ -1,0 +1,124 @@
+using System.Net.Http;
+using System.Text.Json.Serialization;
+
+namespace BellTeam.Core;
+
+public sealed record SeatEffectiveState
+{
+    public string? Model { get; init; }
+    public string? Effort { get; init; }
+    public string? Mode { get; init; }
+    [JsonPropertyName("auto_approve")] public bool? AutoApprove { get; init; }
+    [JsonPropertyName("available_modes")] public string[]? AvailableModes { get; init; }
+}
+
+public sealed record SeatMcpServerEntry
+{
+    public string? Name { get; init; }
+    public string? ServerName { get; init; }
+    public string? Status { get; init; }
+    public bool? Enabled { get; init; }
+    public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name : (!string.IsNullOrWhiteSpace(ServerName) ? ServerName : "MCP");
+}
+
+public sealed record SeatInspectionSnapshot
+{
+    public string? Schema { get; init; }
+    public string? BotId { get; init; }
+    public string? Harness { get; init; }
+    public bool Machine { get; init; }
+    public string? State { get; init; }
+    public string InteractionMode { get; init; } = "default";
+    public string RuntimeMode { get; init; } = "turbo";
+    public bool PlanSupported { get; init; } = true;
+    public SeatEffectiveState? Effective { get; init; }
+    public SeatMcpServerEntry[]? McpServers { get; init; }
+}
+
+public sealed record SeatCapabilityEntry(string Status, string? Reason = null);
+
+public sealed record SeatCapabilitiesSnapshot
+{
+    public string? Schema { get; init; }
+    public string? Harness { get; init; }
+    public Dictionary<string, SeatCapabilityEntry>? Capabilities { get; init; }
+}
+
+public sealed record SeatControlResult
+{
+    public bool Ok { get; init; }
+    public string? InteractionMode { get; init; }
+    public string? RuntimeMode { get; init; }
+    public bool AppliedLive { get; init; }
+    public string? Harness { get; init; }
+    public SeatEffectiveState? Effective { get; init; }
+}
+
+public sealed record BotPatchEnvelope(Bot Bot);
+
+public static class SeatControlApi
+{
+    public static readonly (string Id, string Label)[] AllHarnesses =
+    [
+        ("codex", "Codex"),
+        ("claude", "Claude"),
+        ("grok", "Grok"),
+        ("cursor", "Cursor"),
+        ("antigravity", "Antigravity"),
+    ];
+
+    public static bool PlanSupported(string? harness) => !string.Equals(harness, "grok", StringComparison.OrdinalIgnoreCase);
+
+    public static string[] CapabilityLines(SeatCapabilitiesSnapshot? caps)
+    {
+        if (caps?.Capabilities is null || caps.Capabilities.Count == 0) return [];
+        (string Key, string Title)[] items =
+        [
+            ("mode_selection", "実行モード切替"),
+            ("inspection", "席の詳細確認"),
+            ("mcp_controls", "MCP状態・再接続"),
+            ("stream_read", "会話の進捗ストリーム"),
+        ];
+        var lines = new List<string>();
+        foreach (var (key, title) in items)
+        {
+            if (!caps.Capabilities.TryGetValue(key, out var entry)) continue;
+            var mark = entry.Status == "supported" ? "✓" : entry.Status == "unsupported" ? "−" : "?";
+            lines.Add($"{mark} {title}");
+        }
+        return [.. lines];
+    }
+
+    public static Task<SeatInspectionSnapshot> GetSeatInspectionAsync(this BellApi api, string botId, CancellationToken token = default) =>
+        api.GetAsync<SeatInspectionSnapshot>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-inspection", token);
+
+    public static Task<SeatCapabilitiesSnapshot> GetSeatCapabilitiesAsync(this BellApi api, string botId, CancellationToken token = default) =>
+        api.GetAsync<SeatCapabilitiesSnapshot>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-capabilities", token);
+
+    public static Task<SeatControlResult> SetSeatModesAsync(this BellApi api, string botId, string interactionMode, string runtimeMode, CancellationToken token = default) =>
+        api.PostAsync<SeatControlResult>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-control", new
+        {
+            type = "set_modes",
+            interactionMode,
+            runtimeMode,
+        }, token);
+
+    public static Task<SeatControlResult> ReconnectSeatMcpAsync(this BellApi api, string botId, string serverName, CancellationToken token = default) =>
+        api.PostAsync<SeatControlResult>($"/api/bots/{Uri.EscapeDataString(botId)}/seat-control", new
+        {
+            type = "mcp_reconnect",
+            serverName,
+        }, token);
+
+    public static async Task<Bot> PatchBotModelAsync(this BellApi api, string botId, string model, string reasoningEffort, bool fastMode, bool originalFastMode, CancellationToken token = default)
+    {
+        var body = new Dictionary<string, object>
+        {
+            ["model"] = model,
+            ["reasoningEffort"] = reasoningEffort,
+        };
+        if (fastMode != originalFastMode) body["fastMode"] = fastMode;
+        var envelope = await api.WriteAsync<BotPatchEnvelope>(HttpMethod.Patch, $"/api/bots/{Uri.EscapeDataString(botId)}", body, token);
+        return envelope.Bot;
+    }
+}

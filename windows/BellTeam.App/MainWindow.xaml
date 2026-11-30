@@ -94,6 +94,7 @@
         </Border>
         <!-- Mac ChatGoalBar: the goal capsule of a member conversation. -->
         <local:GoalPill x:Name="GoalBar"/>
+        <local:SeatControlBar x:Name="SeatControlBar"/>
         <Border Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="24" Padding="8,5">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <Button Content="&#xE723;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource Violet}" Click="Attach_Click" IsEnabled="{Binding CanAttach}" Style="{StaticResource QuietButton}" Width="40" Height="40" Padding="0" Margin="0,0,12,0" VerticalAlignment="Bottom" ToolTip="{x:Static i18n:AppStrings.MainWindow_ToolTip_1_10}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_xaml_Attach_Click_2}"/>
