@@ -413,7 +413,7 @@ test('a supervised Codex machine launch is refused until the seat reads the poli
     const calls = []
     const transport = new AitermTransport({ runtimeLaunchesPath: '/nowhere/runtime-launches.json', captureRuntime: async () => ({ generation: 'g' }),
       client: { launchOptions: async () => ({}), async call(name, args) {
-        calls.push(name)
+        calls.push(name === 'pty_close' ? `pty_close:${args.session_id}` : name)
         if (name === 'stream_read') return { structuredContent: { state: { effective: { mode: 'default', auto_approve: autoApprove } } } }
         return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
       } } })
@@ -423,6 +423,8 @@ test('a supervised Codex machine launch is refused until the seat reads the poli
     if (refused) await assert.rejects(run, { code: 'SEAT_MODE_NOT_EFFECTIVE', effect: 'not_started' })
     else await run
     assert.ok(calls.includes('stream_send'))
+    // a refused mode leaves no running seat for the next delivery to use
+    assert.equal(calls.includes('pty_close:bot-m'), refused)
     await transport.close?.()
   }
 })

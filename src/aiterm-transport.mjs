@@ -638,6 +638,15 @@ export class AitermTransport {
       executionError: { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_BUSY', effect: 'not_started', follow_up: 'none' } })
   }
 
+  // agent_launch already answered ready, so a refused mode leaves a running seat without the requested policy; the next ordinary
+  // delivery would run input on it. Close it (the generic cleanup needs error.launch, which this error does not carry).
+  async applyModesOrClose(bot, session_id, harness, modes) {
+    try { return await applyModes(this.client, session_id, harness, modes) } catch (error) {
+      await this.changeSession(bot, 'pty_close', { session_id }).catch(closeError => process.stderr.write(`BellTeam Aiterm: モード未成立の席を閉じられませんでした: ${bot.id}: ${closeError.message}\n`))
+      throw error
+    }
+  }
+
   localSeatMcpArgs(bot, harness) {
     if (harness !== 'antigravity-machine' || isRemoteBot(bot) || !this.localSeatMcp) return {}
     const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
@@ -809,7 +818,7 @@ export class AitermTransport {
       else this.machineNotices.delete(bot.id)
       machineLaunched = isMachineLaunch(launchArgs) && !machineSkipped
       if (machineLaunched && (bot.interactionMode === 'plan' || bot.runtimeMode === 'supervised')) {
-        await applyModes(this.client, launchArgs.session_name, launchArgs.harness, bot)
+        await this.applyModesOrClose(bot, launchArgs.session_name, launchArgs.harness, bot)
       }
       if (account) void this.accounts.setSeat(bot.id, account.slot, account.stamp ?? null).catch(() => {})
       else if (fallback && this.accounts && !this.accounts.seatSlot(bot.id))
@@ -977,7 +986,7 @@ export class AitermTransport {
         await this.recordDeliveryFailure(bot.id, reference.launchId, 'RESTART_RESUME_UNCONFIRMED')
       // A resumed machine seat gets the saved Plan/supervised mode back, effective before any input.
       const saved = this.resolveBot?.(bot.id) ?? bot
-      if (machine && (saved.interactionMode === 'plan' || saved.runtimeMode === 'supervised')) await applyModes(this.client, reference.sessionId, receipt?.harness ?? launchHarness, saved)
+      if (machine && (saved.interactionMode === 'plan' || saved.runtimeMode === 'supervised')) await this.applyModesOrClose(bot, reference.sessionId, receipt?.harness ?? launchHarness, saved)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
         { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null })
