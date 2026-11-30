@@ -66,9 +66,16 @@ const isOlder = (remote, local) => {
   return i >= 0 && a[i] < b[i]
 }
 
-// C8 harnesses (Owner via Root 2026-11-10). codex-cli and grok-cli have no Aiterm launch auth preflight (Kiro, 0.70.9).
-const CLI_NAMES = { 'claude-code': 'Claude Code', 'codex-cli': 'Codex CLI', 'grok-cli': 'Grok CLI', 'cursor-cli': 'Cursor CLI' }
-const NO_LAUNCH_AUTH_CHECK = new Set(['codex-cli', 'grok-cli'])
+// C8 harnesses (Owner via Root 2026-11-10). codex-cli, grok-cli and antigravity-cli check login in C8 via cli_auth_status.
+const CLI_NAMES = { 'claude-code': 'Claude Code', 'codex-cli': 'Codex CLI', 'grok-cli': 'Grok CLI', 'cursor-cli': 'Cursor CLI', 'antigravity-cli': 'Antigravity CLI' }
+const UPKEEP_HARNESS = {
+  'claude-machine': 'claude-code',
+  'codex-machine': 'codex-cli',
+  'grok-machine': 'grok-cli',
+  'cursor-machine': 'cursor-cli',
+  'antigravity-machine': 'antigravity-cli',
+}
+const NO_LAUNCH_AUTH_CHECK = new Set(['codex-cli', 'grok-cli', 'antigravity-cli'])
 // Same shape as Aiterm's own launch refusal, so execution queues it like the other three harnesses' preflight (no execution change).
 function loginRequired(harness, os) {
   const action = `${label(os)}の${CLI_NAMES[harness]}にログインが必要です。ログインした後に送ったメッセージから起動します`
@@ -414,19 +421,20 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     try {
       const binding = await resolveBinding(record, memberId)
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+      const upkeepHarness = UPKEEP_HARNESS[harness] ?? harness
       let inputFields = {}
-      if (Object.hasOwn(CLI_NAMES, harness)) {
+      if (Object.hasOwn(CLI_NAMES, upkeepHarness)) {
         // Shared only within one registry generation, so a launch never waits on a run against an older target.
-        const key = `${terminalId}\0${harness}`
+        const key = `${terminalId}\0${upkeepHarness}`
         let shared = upkeep.get(key)
         if (shared?.generation !== generation) {
-          const run = maintain(record, binding, current, harness).finally(() => { if (upkeep.get(key) === shared) upkeep.delete(key) })
+          const run = maintain(record, binding, current, upkeepHarness).finally(() => { if (upkeep.get(key) === shared) upkeep.delete(key) })
           shared = { generation, run }
           upkeep.set(key, shared)
         }
         const result = await shared.run, { loggedIn, aiterm } = result
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-        if (loggedIn === false) throw loginRequired(harness, record.os)
+        if (loggedIn === false) throw loginRequired(upkeepHarness, record.os)
         inputFields = await remoteInput(record, binding, aiterm, result)
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       }

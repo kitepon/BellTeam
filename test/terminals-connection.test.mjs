@@ -443,3 +443,35 @@ test('an unreadable or newer terminal version never installs; a check and the fo
   await connection.folders({ terminalId: 'owner-macbook' })
   assert.equal(native.calls.some(c => c.op === 'provision'), false, 'only a launch brings the terminal current')
 })
+
+test('antigravity-machine runs C8 upkeep as antigravity-cli, checks login, and returns remote input on a switched terminal', async t => {
+  const bindingRef = '11111111-1111-4111-8111-111111111111'
+  const trustCopy = { ref: bindingRef, revision: base.hostTrust.revision, lines: ['192.168.1.12 ssh-ed25519 AAAA'] }
+  const native = fakeNative()
+  Object.assign(native, {
+    remoteVersion: '0.70.132',
+    localVersion: '0.70.132',
+    trustFile: async () => '/tmp/owner-macbook.known_hosts',
+    agentHeld: async () => true,
+    agentSocket: () => '/tmp/agent.sock',
+  })
+  const { connection } = setup(t, {
+    target: { ...base, keySource: 'secret', bindingRef, launchInput: 'remote', trustCopy },
+    native,
+  })
+  const target = await connection.target({ ...request, harness: 'antigravity-machine' })
+  assert.deepEqual(
+    native.calls.filter(call => call.op === 'command').map(call => [call.command, call.args?.harness]),
+    [['cli_version', 'antigravity-cli'], ['cli_update', 'antigravity-cli'], ['cli_version', 'antigravity-cli'], ['cli_auth_status', 'antigravity-cli']],
+  )
+  assert.equal(connection.maintenance.last('owner-macbook', 'antigravity-cli').loggedIn, true)
+  assert.equal(target.remote?.host, '192.168.1.12', 'switched terminal returns remote input for antigravity-machine')
+  assert.equal(target.remote?.ssh?.known_hosts_file, '/tmp/owner-macbook.known_hosts')
+  assert.ok(target.forward?.id, 'switched terminal returns forward id for antigravity-machine')
+
+  const loggedOut = setup(t, { native: fakeNative({ loggedIn: false }) })
+  const error = await loggedOut.connection.target({ ...request, harness: 'antigravity-machine' }).catch(err => err)
+  assert.equal(error.code, 'AGENT_AUTH_REQUIRED')
+  assert.equal(notStarted(error).effect, 'not_started')
+  assert.match(error.action, /^MacのAntigravity CLIにログインが必要です/)
+})
