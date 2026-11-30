@@ -104,6 +104,24 @@ test('応答が途切れてoutcome=unknownになったpty_sendは、端末不在
   assert.deepEqual(calls, ['pty_send'])
 })
 
+test('休止席のwakeがAGENT_LAUNCH_UNCONFIRMEDを返した時は、起動前の観測で席を閉じたり再起動したりしない', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-hibernated-launch-unconfirmed-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], classifier = new AitermClient()
+  const client = { call: (name, args) => classifier.call(name, args) }
+  classifier.client = { async callTool({ name }) {
+    calls.push(name)
+    if (name === 'pty_send') return errorResult(refusal('AGENT_RESUME_FAILED'))
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'hibernated', reason: 'idle_timeout', pane_alive: false } }
+    if (name === 'agent_launch') return { isError: true, content: [{ type: 'text', text: 'aiterm: AGENT_LAUNCH_UNCONFIRMED: 新規起動の結果を確認できません。' }] }
+    throw new Error(`unexpected ${name}`)
+  } }
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  await assert.rejects(transport.turn(bot, 'hibernated wake body'), /AGENT_LAUNCH_UNCONFIRMED/u)
+  assert.deepEqual(calls, ['pty_send', 'pty_observe', 'agent_launch'])
+})
+
 test('Aiterm 0.70.43以降の_metaに載った型付き復帰拒否も同じに分類する', async () => {
   const client = new AitermClient()
   client.client = { async callTool() { return { isError: true, _meta: { 'aiterm/resume_error': refusal('AGENT_RESUME_FAILED') },

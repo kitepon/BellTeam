@@ -2408,15 +2408,12 @@ export class AitermTransport {
           const close = live || (observed && refusal.code !== 'AGENT_SESSION_REQUIRED')
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'
           session = await this.memberOperation(bot, async lease => {
-            // delivery-details.md (a49): a hibernated record holds the conversation; the wake resumes it, a close discards it.
-            // Only a resume Aiterm answered with a refusal goes on to close and start fresh.
+            // delivery-details.md (a49 / a67): a hibernated record holds the conversation; wakeNow resumes it and only
+            // closes + starts fresh on an answered resume refusal (resumeRefusal). An unconfirmed launch outcome
+            // (e.g. AGENT_LAUNCH_UNCONFIRMED) must never fall through to close the seat using the pre-launch observation.
             if (live && observed.state === 'hibernated') {
-              try { check(); return await this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob }) } catch (error) {
-                if (error?.aitermResponseReturned !== true) throw error
-                // A stop or admission change during the resume keeps the hibernated record (its conversation) untouched.
-                check()
-                process.stderr.write(`BellTeam Aiterm: hibernated seat not resumed, starting fresh: ${bot.id}: ${error.code ?? String(error.message).slice(0, 120)}\n`)
-              }
+              check()
+              return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob })
             }
             if (close) {
               process.stderr.write(`BellTeam Aiterm agent registration unavailable, restarting: ${bot.id}\n`)
