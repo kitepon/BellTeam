@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { FeatureSettings } from '../feature-settings.mjs'
+import { FeatureSettings, RateLimitFallbackSettings } from '../feature-settings.mjs'
 import { retiredHarness } from '../retired-harness.mjs'
 import { Onboarding, HARNESS } from '../onboarding.mjs'
 import { HarnessAuth, harnessAuthStateKeyValid } from '../harness-auth.mjs'
@@ -82,6 +82,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       publish(settingsProjection())
       return callEffect('settings.changed', { id, configuration, epoch })
     } })
+  const rateLimitFallback = new RateLimitFallbackSettings({ root })
   const backgroundAgent = new BackgroundAgentSettings({ root,
     models: harness => callEffect('backgroundAgent.models', { harness }),
     onChange: configuration => {
@@ -123,6 +124,8 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'settings.list': () => settings.list(),
     'settings.configuration': ({ id }) => settings.configuration(id),
     'settings.update': ({ id, input }, actor) => settings.update(id, input, { secretRequests, botId: actor.botId, allowSecretValues: actor.kind === 'owner' }),
+    'settings.rateLimitFallback': () => rateLimitFallback.configuration(),
+    'settings.updateRateLimitFallback': input => rateLimitFallback.update(input),
     'settings.backgroundAgent': () => backgroundAgent.configuration(),
     'settings.updateBackgroundAgent': input => backgroundAgent.update(input),
     'settings.setError': ({ id, error, epoch }) => {
@@ -225,7 +228,9 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     async initializeSettings({ restore = false } = {}) {
       if (settingsReady || settingsInitializing || stopped) throw usageError('USAGE_ALREADY_INITIALIZED', 409)
       settingsInitializing = true
-      await settings.initialize({ readOnly: restore }); await backgroundAgent.initialize(); settingsReady = true
+      await settings.initialize({ readOnly: restore })
+      await Promise.all([backgroundAgent.initialize(), rateLimitFallback.initialize()])
+      settingsReady = true
       return clone({ ...settingsProjection(), revision })
     },
     async initialize({ restore = false, handoff = null } = {}) {

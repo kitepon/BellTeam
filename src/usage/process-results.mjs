@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import { rateLimitFallbackRecordValid } from '../feature-settings.mjs'
 import { usageMethods } from './process-schema.mjs'
 import { usageProjectionRecordValid, usageSettingValid, usageConfigurationValid, usageFeatureIdsValid } from './projection.mjs'
 import { backgroundRecordValid } from './background-agent-settings.mjs'
@@ -27,6 +29,8 @@ function homeResultValid(method, value) {
 // The channel validates a reply before it becomes a successful public business result.
 export function usageResultValid(method, value, params = {}) {
   if (!Object.hasOwn(usageMethods, method)) return false
+  if (method === 'settings.rateLimitFallback') return rateLimitFallbackRecordValid(value)
+  if (method === 'settings.updateRateLimitFallback') return rateLimitFallbackRecordValid(value) && isDeepStrictEqual(value.patterns, params.patterns)
   if (method === 'settings.backgroundAgent') return backgroundRecordValid(value)
   if (method === 'settings.updateBackgroundAgent') return backgroundRecordValid(value) && value.selection !== null
     && ['harness', 'model', 'reasoningEffort'].every(key => value.selection[key] === params[key])

@@ -2,6 +2,8 @@
 
 [担当図と公開契約](README.md)の詳細。矢印は呼出しまたは渡す値、破線は保存後の通知。応答・保存・Bot受付・Bot処理完了を分ける。既存のsupport-details.mdからusage所有章を移管した。
 
+Shared Settings includes the [rate-limit fallback configuration](rate-limit-fallback.md) read by Execution and edited by native apps.
+
 ## 秘密入力：値の保存とBotへの知らせは別
 
 ```mermaid

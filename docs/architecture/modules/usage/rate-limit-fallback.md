@@ -1,0 +1,129 @@
+# Rate-limit fallback settings
+
+Usage owns one shared, ordered configuration through its existing settings port. Execution owns matching the member's normal selection and applying the ordered fallback targets when it observes a rate limit. Native apps edit the same record through the Owner HTTP API.
+
+```mermaid
+flowchart LR
+  Apps[Native Settings apps] -->|GET or PATCH /api/settings/rateLimitFallback| HTTP[Owner Settings HTTP]
+  HTTP -->|Captured Owner context| Facade[Usage settings facade]
+  Execution[Execution] -->|Read with captured system context| Facade
+  Facade -->|Validated settings RPC| Service[Usage settings service]
+  Service -->|Read or serialized compare and replace| Store[Shared rate-limit-fallback.json]
+  Service -->|Same record| Facade
+  Facade -->|Revision and ordered patterns| Execution
+  Facade -->|Revision and ordered patterns| HTTP
+```
+
+## Public contract
+
+`GET /api/settings/rateLimitFallback` returns `{"rateLimitFallback": Record}`. `PATCH` at the same path accepts `Update` as an `application/json` body and returns the same envelope. Both paths require the Owner's authenticated app connection. Each PATCH replaces the whole ordered list and must supply the revision last read. An empty list clears the setting. An unsaved installation reads as `{"rateLimitFallback":{"revision":null,"patterns":[]}}`.
+
+```text
+Record  = { revision: UUIDv4 | null, patterns: Pattern[0..10] }
+Update  = { expectedRevision: UUIDv4 | null, patterns: Pattern[0..10] }
+Pattern = { steps: Step[1..5] }
+Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity",
+            model: string, reasoningEffort?: string }
+```
+
+Object keys are closed. UUIDv4 values are lowercase. Model IDs and effort values are case-sensitive, nonempty, trimmed strings without control characters, limited to 200 and 50 Unicode code points respectively. IDs use the same spelling as member settings and catalog selections. Usage validates the structure and overlap without depending on the live catalog.
+
+The first step is the home match. Omitted home `reasoningEffort` matches any effort for that harness/model. A supplied effort matches that exact value. Two homes for one harness/model cannot share an effort or overlap through an omitted effort. Different exact efforts for that harness/model can coexist. The remaining steps are fallback targets in order. Omitted target `reasoningEffort` leaves the effort unspecified. A pattern with only a home has no fallback targets.
+
+```json
+{
+  "expectedRevision": null,
+  "patterns": [
+    {
+      "steps": [
+        {"harness": "claude", "model": "sonnet", "reasoningEffort": "medium"},
+        {"harness": "antigravity", "model": "gemini-4-neon"}
+      ]
+    }
+  ]
+}
+```
+
+- `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` covers malformed input, including an unsupported harness or limits exceeded.
+- `400 RATE_LIMIT_FALLBACK_DUPLICATE_HOME` covers overlapping homes.
+- `409 RATE_LIMIT_FALLBACK_REVISION_CONFLICT` means the caller should fetch the latest record before editing again.
+- `403 RATE_LIMIT_FALLBACK_OWNER_REQUIRED` covers attempts on the internal HTTP entrance.
+- `503 RATE_LIMIT_FALLBACK_UNAVAILABLE` means the installed Usage child lacks this method. Bodies predating this route can return 404 for GET.
+- `500 RATE_LIMIT_FALLBACK_STATE_INVALID` and `500 RATE_LIMIT_FALLBACK_STATE_FAILED` distinguish invalid stored data from an I/O failure.
+
+Execution reads the identical unwrapped `Record` through `usageAssembly.facade.settings.rateLimitFallback({ usageContext: usageAssembly.systemContext('settings.rateLimitFallback') })`. Owner HTTP uses the same read and `settings.updateRateLimitFallback` for writes. Neither uses a projected snapshot, so an older body and a newer Usage child can run together without new projection or handoff fields. A new body can continue using an older Usage child for the existing settings.
+
+Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` under `shared/tools/bellteam-settings/rate-limit-fallback.json`. Changes are serialized, compare the current revision, and atomically replace the file before the record is published to callers. An identical replacement returns the existing revision. Startup and exchange read the persisted record. A missing file yields the empty default. An invalid file surfaces a typed failure for this setting and stays intact.
+
+### JSON Schema
+
+The PATCH request uses `$defs.update`; GET and PATCH success use `$defs.response`. Home overlap is checked separately as described above.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "revision": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"}
+      ]
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "not": {"pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"}
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harness", "model"],
+      "properties": {
+        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity"]},
+        "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
+        "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["steps"],
+        "properties": {
+          "steps": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/step"}}
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "patterns"],
+      "properties": {
+        "revision": {"$ref": "#/$defs/revision"},
+        "patterns": {"$ref": "#/$defs/patterns"}
+      },
+      "if": {"properties": {"revision": {"type": "null"}}},
+      "then": {"properties": {"patterns": {"maxItems": 0}}}
+    },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectedRevision", "patterns"],
+      "properties": {
+        "expectedRevision": {"$ref": "#/$defs/revision"},
+        "patterns": {"$ref": "#/$defs/patterns"}
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rateLimitFallback"],
+      "properties": {"rateLimitFallback": {"$ref": "#/$defs/record"}}
+    }
+  },
+  "oneOf": [{"$ref": "#/$defs/update"}, {"$ref": "#/$defs/response"}]
+}
+```

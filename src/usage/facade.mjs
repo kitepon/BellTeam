@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import { rateLimitFallbackError } from '../feature-settings.mjs'
 import { terminalOs } from './process-schema.mjs'
 import { CLI_HARNESSES } from '../usage-cli-effects.mjs'
 import { CLI_IDS } from './harness-cli-notice.mjs'
@@ -7,6 +8,14 @@ import { CLI_IDS } from './harness-cli-notice.mjs'
 export function createUsageFacade({ request, projection, toolsDirectory }) {
   const events = new EventEmitter()
   const call = (method, params, context) => request(method, params, context)
+  const fallbackCall = async (method, params, context) => {
+    try { return await call(method, params, context) }
+    catch (error) {
+      if (error?.code === 'USAGE_INPUT_INVALID' && error.outcome === 'not_accepted')
+        throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_UNAVAILABLE', 503)
+      throw error
+    }
+  }
   const authTarget = (harness, options) => ({ harness, ...(options.slot === undefined ? {} : { slot: options.slot }) })
   const cards = kind => ({
     get: id => projection.get(kind, id),
@@ -24,6 +33,8 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
   const facade = {
     settings: {
       list: () => projection.list(), configuration: id => projection.configuration(id),
+      rateLimitFallback: (options = {}) => fallbackCall('settings.rateLimitFallback', {}, options.usageContext),
+      updateRateLimitFallback: (input, options = {}) => fallbackCall('settings.updateRateLimitFallback', input, options.usageContext),
       hasBackgroundAgent: () => projection.hasBackgroundAgent(),
       backgroundAgentConfiguration: async () => projection.backgroundAgent(),
       updateBackgroundAgent: (input, options = {}) => call('settings.updateBackgroundAgent', input, options.usageContext),
