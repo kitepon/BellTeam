@@ -54,7 +54,41 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
         if (entry.View == "tool_use") { var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(Glyph("\uE713", 12)); row.Children.Add(body); panel.Children.Add(row); }
         else if (entry.View == "thinking") panel.Children.Add(Selectable(body)); // a471-thinking-full: the whole text, wrapped with no limit, and the Owner can select it
         else panel.Children.Add(body);
+        if (ToolDetails(entry.Tool?.Detail) is { } details) panel.Children.Add(details);
         return panel;
+    }
+
+    private static FrameworkElement? ToolDetails(MachineToolDetail? detail)
+    {
+        if (detail is { Kind: "command", ExitCode: int code })
+            return new TextBlock { Text = AppStrings.MachineTool_ExitCode(code), Foreground = code == 0 ? Muted : Red, FontSize = 12 };
+
+        if (detail is not { Kind: "edit", Files: { Length: > 0 } files }) return null;
+        var changes = new StackPanel();
+        foreach (var file in files)
+        {
+            if (file is not { Path: { Length: > 0 } path }) continue;
+            var content = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
+            if (file.Diff is not null) AddToolText(content, file.Diff);
+            else
+            {
+                if (file.OldText is not null) AddToolText(content, file.OldText, AppStrings.MachineTool_Before);
+                if (file.NewText is not null) AddToolText(content, file.NewText, AppStrings.MachineTool_After);
+            }
+            if (file.Truncated) content.Children.Add(new TextBlock { Text = AppStrings.MachineTool_Truncated, Foreground = Muted, TextWrapping = TextWrapping.Wrap });
+            changes.Children.Add(new Expander { Header = path, Content = content });
+        }
+        return changes.Children.Count == 0 ? null : new Expander { Header = AppStrings.MachineTool_Changes, Content = changes, Margin = new Thickness(0, 4, 0, 0) };
+    }
+
+    private static void AddToolText(StackPanel panel, string value, string? label = null)
+    {
+        if (label is not null) panel.Children.Add(new TextBlock { Text = label, Foreground = Muted, FontSize = 12 });
+        panel.Children.Add(new TextBox
+        {
+            Text = value, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"),
+            Foreground = Ink, Padding = new Thickness(6), MaxHeight = 320, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
     }
 
     private static TextBox Selectable(TextBlock body) => new() { Text = body.Text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = body.FontSize, FontStyle = body.FontStyle, Foreground = body.Foreground, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), Margin = new Thickness(0) };
@@ -91,6 +125,7 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
         if (titled && !string.IsNullOrWhiteSpace(entry.Title)) panel.Children.Add(new TextBlock { Text = entry.Title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Muted });
         var box = new TextBox { Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 13, Foreground = Ink, BorderThickness = new Thickness(0), Background = new SolidColorBrush(Color.FromArgb(20, 97, 71, 212)), Padding = new Thickness(8, 6, 8, 6), MaxHeight = 320, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         panel.Children.Add(box);
+        if (ToolDetails(entry.Tool?.Detail) is { } details) panel.Children.Add(details);
         var botId = member.Sender?.Id;
         if (entry.Truncated && !raw.ContainsKey(id) && botId is not null)
         {

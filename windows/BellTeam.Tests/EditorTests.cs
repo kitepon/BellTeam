@@ -102,7 +102,8 @@ public sealed class EditorTests
                             JsonSerializer.Serialize(new
                             {
                                 schema = "bellteam.seat-capabilities.v1",
-                                capabilities = new { mode_selection = new { status = capabilityStatus }, inspection = new { status = capabilityStatus } }
+                                seat = new { state = "idle", temporary_availability = "available" },
+                                capabilities = new { mode_selection = new { status = capabilityStatus }, inspection = new { status = capabilityStatus }, stream_read = new { status = "supported" }, review = new { status = "unavailable" } }
                             }));
                     case "/api/bots/bot-bell/seat-inspection":
                         inspectionReads++;
@@ -140,7 +141,15 @@ public sealed class EditorTests
             var supported = capabilityStatus == "supported";
             Assert.Equal(supported && harness == "codex", Find("標準").IsEnabled);
             Assert.Equal(supported, Find("Turbo").IsEnabled);
-            Assert.Equal(supported, Find("席の状態").IsEnabled);
+            Assert.True(Find("席の状態").IsEnabled);
+            Click("席の状態");
+            if (capabilityStatus is not null)
+            {
+                Assert.True(Shows("席の稼働状態 · 稼働中"));
+                Assert.True(Shows("実行履歴の読み取り · 対応"));
+                Assert.True(Shows("レビュー · 確認できない"));
+            }
+            Click("席の状態");
             if (!supported)
             {
                 Assert.True(Shows(capabilityStatus is null
@@ -168,7 +177,7 @@ public sealed class EditorTests
                 effective = true;
                 Click("更新");
                 Assert.True(Shows("実効モデル: observed-model"));
-                Assert.Equal(2, inspectionReads);
+                Assert.Equal(3, inspectionReads);
             }
 
             if (harness == "codex")

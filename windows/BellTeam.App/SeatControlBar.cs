@@ -1,4 +1,3 @@
-using System.Net;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -106,16 +105,22 @@ public sealed class SeatControlBar : StackPanel
         Refresh();
         try
         {
-            var result = await current.GetSeatCapabilitiesAsync(id, token);
-            if (!token.IsCancellationRequested && seat == requestedSeat) capabilities = result;
+            var result = await current.ReadSeatCapabilitiesAsync(id, token);
+            if (token.IsCancellationRequested || seat != requestedSeat) return;
+            capabilities = result.Snapshot;
+            capabilityError = result.Status switch
+            {
+                SeatCapabilitiesReadStatus.RouteUnavailable => AppStrings.SeatControlBar_ReadCapabilitiesAsync_1,
+                SeatCapabilitiesReadStatus.MemberMissing => AppStrings.SeatDetails_ShowResult_4,
+                SeatCapabilitiesReadStatus.ObservationUnavailable when capabilities is null => AppStrings.SeatDetails_ShowResult_5,
+                _ => null
+            };
         }
         catch (Exception error)
         {
             if (token.IsCancellationRequested || seat != requestedSeat) return;
             capabilities = null;
-            capabilityError = error is BellApiException { Status: HttpStatusCode.NotFound, Code: not "BOT_NOT_FOUND" }
-                ? AppStrings.SeatControlBar_ReadCapabilitiesAsync_1
-                : AppStrings.SeatControlBar_ReadCapabilitiesAsync_2(error.Message);
+            capabilityError = AppStrings.SeatControlBar_ReadCapabilitiesAsync_2(error.Message);
         }
         finally
         {
@@ -138,7 +143,6 @@ public sealed class SeatControlBar : StackPanel
         var isSupervised = bot.RuntimeMode == "supervised";
         var planSupported = SeatControlApi.PlanSupported(bot.Harness);
         var modeAvailable = Supports("mode_selection");
-        var inspectionAvailable = Supports("inspection");
 
         planBtn.Content = isPlan ? "Plan" : AppStrings.SeatControlBar_Refresh_1;
         planBtn.IsEnabled = !busy && !readingCapabilities && modeAvailable && planSupported;
@@ -158,11 +162,11 @@ public sealed class SeatControlBar : StackPanel
         modelBtn.IsEnabled = !busy;
 
         inspectBtn.Content = AppStrings.SeatControlBar_Refresh_8;
-        inspectBtn.IsEnabled = !busy && !readingCapabilities && inspectionAvailable;
+        inspectBtn.IsEnabled = !busy && !readingCapabilities;
         retryBtn.IsEnabled = !readingCapabilities;
-        retryBtn.Visibility = !modeAvailable || !inspectionAvailable ? Visibility.Visible : Visibility.Collapsed;
-        var details = readingCapabilities ? AppStrings.SeatControlBar_Refresh_9 : capabilityError ?? string.Join(" ",
-            new[] { UnavailableLabel("mode_selection", AppStrings.SeatControlBar_Refresh_10), UnavailableLabel("inspection", AppStrings.SeatControlBar_Refresh_8) }.OfType<string>());
+        retryBtn.Visibility = capabilityError is not null ? Visibility.Visible : Visibility.Collapsed;
+        var details = readingCapabilities ? AppStrings.SeatControlBar_Refresh_9
+            : capabilityError ?? UnavailableLabel("mode_selection", AppStrings.SeatControlBar_Refresh_10);
         availabilityText.Text = string.Join(" ", new[] { details, planSupported ? null : AppStrings.SeatControlBar_Refresh_3 }.Where(part => !string.IsNullOrEmpty(part)));
     }
 
@@ -338,39 +342,46 @@ public sealed class SeatControlBar : StackPanel
 
     private async Task RenderInspectPanelAsync()
     {
-        if (CurrentBot() is not { } bot || api is not { } current || !Supports("inspection")) return;
+        if (CurrentBot() is not { } bot || api is not { } current) return;
         var token = viewToken;
         var version = ++panelVersion;
         panelHost.Child = new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_1, Foreground = Brushes.Gray, FontSize = 12 };
         try
         {
-            var info = await current.GetSeatInspectionAsync(bot.Id, token);
+            await ReadCapabilitiesAsync();
             if (version != panelVersion || token.IsCancellationRequested) return;
+
+            SeatInspectionSnapshot? info = null;
+            string? inspectionError = null;
+            if (Supports("inspection"))
+            {
+                try { info = await current.GetSeatInspectionAsync(bot.Id, token); }
+                catch (Exception error) when (!token.IsCancellationRequested) { inspectionError = error.Message; }
+            }
+            if (version != panelVersion || token.IsCancellationRequested) return;
+
             bot = CurrentBot() ?? bot;
             var content = new StackPanel();
             content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_2(bot.DisplayName), FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 0, 0, 4) });
-            var effectiveModel = info.Effective?.Model ?? AppStrings.LatticeReminders_value_1;
-            var effectiveEffort = info.Effective?.Effort is { } effort ? EffortText.Label(effort) : AppStrings.LatticeReminders_value_1;
-            var effectiveMode = info.Effective?.Mode ?? AppStrings.LatticeReminders_value_1;
-            var effectiveApproval = info.Effective?.AutoApprove switch { true => AppStrings.SeatControlBar_RenderInspectPanelAsync_6, false => AppStrings.SeatControlBar_Refresh_4, null => AppStrings.LatticeReminders_value_1 };
-            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_10(info.Harness ?? bot.Harness, info.State ?? AppStrings.LatticeReminders_value_1), FontSize = 12 });
+            if (capabilities is { } snapshot) AddCapabilityDetails(content, snapshot);
+            else if (capabilityError is { } message) content.Children.Add(DetailLine(message));
+            if (inspectionError is not null) content.Children.Add(DetailLine(inspectionError));
+            var effectiveModel = info?.Effective?.Model ?? AppStrings.LatticeReminders_value_1;
+            var effectiveEffort = info?.Effective?.Effort is { } effort ? EffortText.Label(effort) : AppStrings.LatticeReminders_value_1;
+            var effectiveMode = info?.Effective?.Mode ?? AppStrings.LatticeReminders_value_1;
+            var effectiveApproval = info?.Effective?.AutoApprove switch { true => AppStrings.SeatControlBar_RenderInspectPanelAsync_6, false => AppStrings.SeatControlBar_Refresh_4, null => AppStrings.LatticeReminders_value_1 };
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_10(info?.Harness ?? bot.Harness, info?.State ?? AppStrings.LatticeReminders_value_1), FontSize = 12 });
             content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_14((bot.Model.Length == 0 ? AppStrings.SeatControlBar_RenderInspectPanelAsync_11 : bot.Model), EffortText.Label(bot.ReasoningEffort), (bot.FastMode ? AppStrings.SeatControlBar_RenderInspectPanelAsync_12 : AppStrings.SeatControlBar_RenderInspectPanelAsync_13)), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_17((info.InteractionMode == "plan" ? "Plan" : AppStrings.SeatControlBar_Refresh_1), (info.RuntimeMode == "supervised" ? AppStrings.SeatControlBar_Refresh_4 : "Turbo")), FontSize = 12 });
+            content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_17(((info?.InteractionMode ?? bot.InteractionMode) == "plan" ? "Plan" : AppStrings.SeatControlBar_Refresh_1), ((info?.RuntimeMode ?? bot.RuntimeMode) == "supervised" ? AppStrings.SeatControlBar_Refresh_4 : "Turbo")), FontSize = 12 });
             content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_18(effectiveModel, effectiveEffort, effectiveMode, effectiveApproval), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
-            var capLines = SeatControlApi.CapabilityLines(capabilities);
-            if (capLines.Length > 0)
-            {
-                content.Children.Add(new TextBlock { Text = string.Join("  ", capLines), FontSize = 11, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
-            }
-
-            if (info.McpServers is { Length: > 0 })
+            if (info?.McpServers is { Length: > 0 } servers)
             {
                 content.Children.Add(new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_19, FontWeight = FontWeights.SemiBold, FontSize = 12, Margin = new Thickness(0, 4, 0, 2) });
-                foreach (var server in info.McpServers)
+                foreach (var server in servers)
                 {
                     var mcpRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
                     mcpRow.Children.Add(new TextBlock { Text = $"{server.DisplayName} ({server.Status ?? "unknown"})", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
-                    if (info.Harness == "claude-machine")
+                    if (info?.Harness == "claude-machine")
                     {
                         var name = server.DisplayName;
                         var reconnect = new Button { Content = AppStrings.MainWindow_Content_1, FontSize = 11, Padding = new Thickness(8, 2, 8, 2) };
@@ -411,6 +422,48 @@ public sealed class SeatControlBar : StackPanel
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
+
+    private static void AddCapabilityDetails(StackPanel content, SeatCapabilitiesSnapshot snapshot)
+    {
+        var liveness = (snapshot.Seat?.TemporaryAvailability, snapshot.Seat?.State) switch
+        {
+            ("available", "busy") => AppStrings.SeatDetails_Busy,
+            ("available", "blocked") => AppStrings.SeatDetails_Liveness_2,
+            ("available", _) => AppStrings.SeatDetails_Liveness_3,
+            ("temporarily_unavailable", "hibernated") => AppStrings.SeatDetails_Hibernated,
+            ("temporarily_unavailable", _) => AppStrings.SeatDetails_Liveness_5,
+            _ => AppStrings.SeatDetails_Liveness_6
+        };
+        content.Children.Add(DetailLine($"{AppStrings.SeatDetails_ShowResult_1} · {liveness}"));
+        content.Children.Add(DetailLine(AppStrings.SeatDetails_ShowResult_2));
+        (string Key, string Name)[] operations =
+        [
+            ("stream_read", AppStrings.SeatDetails_OperationLabels_1),
+            ("approval_inspect_respond", AppStrings.SeatDetails_OperationLabels_2),
+            ("stream_answer", AppStrings.SeatDetails_OperationLabels_3),
+            ("mode_selection", AppStrings.SeatDetails_OperationLabels_4),
+            ("inspection", AppStrings.SeatDetails_OperationLabels_5),
+            ("compact", AppStrings.SeatDetails_OperationLabels_6),
+            ("review", AppStrings.SeatDetails_OperationLabels_7),
+            ("mcp_controls", AppStrings.SeatDetails_OperationLabels_8),
+            ("revert", AppStrings.SeatDetails_OperationLabels_9)
+        ];
+        var rows = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        foreach (var (key, name) in operations)
+        {
+            var status = snapshot.Capabilities?.GetValueOrDefault(key)?.Status switch
+            {
+                "supported" => AppStrings.SeatDetails_Status_1,
+                "unsupported" => AppStrings.SeatDetails_Status_2,
+                _ => AppStrings.SeatDetails_Liveness_6
+            };
+            rows.Children.Add(DetailLine($"{name} · {status}", new Thickness(0, 0, 12, 2)));
+        }
+        content.Children.Add(rows);
+    }
+
+    private static TextBlock DetailLine(string value, Thickness margin = default) => new()
+        { Text = value, FontSize = 12, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = margin };
 
     private static Button PillButton() => new()
     {

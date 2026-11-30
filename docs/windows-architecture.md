@@ -26,22 +26,24 @@ flowchart LR
   Bar -->|GET seat-capabilities| Api[Shared SeatControlApi over HTTP]
   Bar -->|GET seat-inspection / POST seat-control| Api
   Bar -->|GET models / PATCH bot| Api
-  Api -->|Capability status| Available[Enabled or disabled native controls with reasons]
+  Api -->|Capability status and seat liveness| Available[Native controls and seat detail panel]
+  Read[Conversation timeline HTTP and SSE] -->|Optional machine_event.tool.detail| Timeline[MachineEntry tool details]
   Api -->|Saved preference and live submission result| Saved[Saved values and submission feedback]
   Api -->|Observed effective fields| Effective[Verified values or unavailable]
   Api -->|Model catalog| Picker[ModelSelection and EffortText]
 ```
 
 Room conversations have no seat controls. An older server without the capability
-endpoint keeps regular chat and profile editing available. Mode and inspection
-actions require the corresponding operation to report support. Grok also lacks
+endpoint keeps regular chat and profile editing available. The seat panel shows a compatibility notice when the capability route is absent. Mode writes and the detailed inspection read use the evidence for their corresponding operations. Grok also lacks
 Plan, and the Fast toggle uses the same catalog rule as the member editor.
 Changing the model preserves the effort only while the new model offers it.
 The bar distinguishes saved preferences from observed effective values. A live
 submission receipt is displayed separately from a later inspection. Asynchronous
 results belong to the selected conversation and are discarded when it changes.
 
-The shared capability DTO includes seat liveness. Linux and Android use the typed read on that same API to distinguish legacy routes, missing members, and unavailable observations. The Windows bar uses the existing snapshot read.
+The shared capability DTO includes seat liveness. Linux and Android use the typed read on that same API to distinguish legacy routes, missing members, and unavailable observations. The Windows bar uses the same typed read. In the seat panel, liveness and support for each operation appear separately from saved preferences and observed effective values.
+
+Machine stream rows keep their existing fold behavior. When the public [tool details contract](architecture/modules/conversation/machine-stream.md#tool-details-edit-diffs-and-command-exit-codes-t3-tool-details) supplies details, the row can show a command exit code or expand file changes alongside the original timeline text. The collapsible diff interaction is adapted from the [T3 Code diff interaction](https://github.com/pingdotgg/t3code/blob/c4afcda4a5b8a605e5a3160e9b2051e3f33f6bc2/docs/user/diffs.md); the WPF implementation is native BellTeam code.
 
 The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
