@@ -36,9 +36,7 @@ test('Antigravity account notice is available through the existing auth projecti
     const row = value.harnesses.find(option => option.id === harness)
     assert.equal(usageProjectionRecordValid({ type: 'auth', revision: 0, value }), true)
     assert.equal(row.reloginSupported, antigravityRelogin)
-    assert.match(row.startWarning, /利用を保留しています/u)
-    assert.match(row.startWarning, /公式Antigravity CLI（agy acp）にACPクライアントとして接続/u)
-    assert.match(row.startWarning, /個人向けのGoogle OAuth.*Antigravity専用のGoogleアカウント/u)
+    assert.equal(row.startWarning, 'BellTeamは公式Antigravity CLI（agy acp）にACPクライアントとして接続します。個人向けのGoogle OAuthで認証する場合は、普段使うGoogleアカウントと分け、Antigravity専用のGoogleアカウントを使うことをおすすめします。')
   }
 })
 
