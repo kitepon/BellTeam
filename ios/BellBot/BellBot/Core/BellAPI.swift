@@ -170,6 +170,18 @@ final class BellAPI {
         try await protectedJSON(path: "/api/settings/backgroundAgent", method: "PATCH", body: body)
     }
 
+    func rateLimitFallback() async throws -> RateLimitFallbackRecord {
+        let response: RateLimitFallbackResponse = try await get(RateLimitFallbackRecord.path)
+        return response.rateLimitFallback
+    }
+
+    func updateRateLimitFallback(_ update: RateLimitFallbackUpdate) async throws -> RateLimitFallbackRecord {
+        let response: RateLimitFallbackResponse = try await protectedJSON(
+            path: RateLimitFallbackRecord.path, method: "PATCH", body: update
+        )
+        return response.rateLimitFallback
+    }
+
     func submitAuthenticationInput(_ body: AuthenticationReply) async throws -> SetupResponse {
         try await protectedJSON(path: "/api/setup/auth/input", method: "POST", body: body)
     }
