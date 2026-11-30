@@ -189,7 +189,7 @@ public sealed class EditorTests
             var combos = LogicalTree.Find<ComboBox>(picker).ToArray();
             Assert.Equal("__custom__", combos[1].SelectedValue); Assert.Equal("その他", ((FormOption)combos[1].SelectedItem).Label);
             var custom = Named<TextBox>(picker, "モデルID"); Assert.Equal("my-own-model", custom.Text);
-            Assert.Equal(new[] { "CLIの既定", "high", "ultra（現在の設定）" }, combos[2].ItemsSource.Cast<FormOption>().Select(option => option.Label).ToArray()); Assert.Equal("ultra", combos[2].SelectedValue);
+            Assert.Equal(new[] { "CLIの既定", "高", "ultra（現在の設定）" }, combos[2].ItemsSource.Cast<FormOption>().Select(option => option.Label).ToArray()); Assert.Equal("ultra", combos[2].SelectedValue);
             Assert.Empty(picker.Apply(original).ChangesFrom(original));
             custom.Text = "other-id"; Assert.Equal("other-id", picker.Apply(original).Model);
             custom.Text = " "; Assert.Equal(EditorText.FastCustomEmpty, picker.FastReason.Text); Assert.Equal(Visibility.Visible, picker.FastReason.Visibility);
@@ -319,6 +319,83 @@ public sealed class EditorTests
             Named<TextBox>(editor, "ルーム名").Text = "新しい部屋"; Await(editor.SaveAsync());
             Assert.Equal(1, writes); Assert.True(editor.AlertOpen); Assert.Contains(Texts(editor), text => text.Text.StartsWith("接続が切れ、保存結果を確認できませんでした。やり直す前にルーム一覧を確認してください。\n"));
             Assert.Equal("キャンセル", editor.CloseLabel); Assert.True(editor.CanSave); editor.Dispose();
+        });
+    }
+
+    [Fact]
+    public void HarnessSwitchSavesAndReopensDefaultOrExplicitEffort()
+    {
+        RunSta(() =>
+        {
+            var saved = new BotSettings { Name = "ベル", Harness = "codex", Model = "sol", ReasoningEffort = "medium" };
+            var catalog = new ModelsResponse
+            {
+                Models = new()
+                {
+                    ["codex"] = new() { Efforts = ["medium"], Models = [new() { Id = "sol", Efforts = ["medium"] }] },
+                    ["claude"] = new() { Efforts = ["medium"], Models = [new() { Id = "sonnet", Efforts = ["medium"] }] }
+                }
+            };
+            var patches = new List<JsonElement>();
+            using var workspace = Stubbed((request, token) =>
+            {
+                if (request.RequestUri!.AbsolutePath == "/api/models") return StubHandler.Json(JsonSerializer.Serialize(catalog, BellApi.Json));
+                if (request.RequestUri.AbsolutePath != "/api/bots/bot-bell") return null;
+                if (request.Method == HttpMethod.Patch)
+                {
+                    using var document = JsonDocument.Parse(request.Content!.ReadAsStringAsync(token).GetAwaiter().GetResult());
+                    var patch = document.RootElement.Clone();
+                    patches.Add(patch);
+                    saved = saved with
+                    {
+                        Harness = patch.TryGetProperty("harness", out var harness) ? harness.GetString()! : saved.Harness,
+                        Model = patch.TryGetProperty("model", out var model) ? model.GetString()! : saved.Model,
+                        ReasoningEffort = patch.TryGetProperty("reasoningEffort", out var effort) ? effort.GetString()! : saved.ReasoningEffort
+                    };
+                }
+                return StubHandler.Json(JsonSerializer.Serialize(new { bot = saved }, BellApi.Json));
+            }, () => TwoBots);
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+
+            using (var editor = new MemberEditorView(workspace, "bot-bell"))
+            {
+                var combos = ReadPickers(editor);
+                Assert.Equal("medium", combos[2].SelectedValue);
+                combos[0].SelectedValue = "claude";
+                Assert.Equal("", combos[1].SelectedValue);
+                Assert.Equal("CLIの既定", Assert.IsType<FormOption>(combos[2].SelectedItem).Label);
+                combos[1].SelectedValue = "sonnet";
+                Assert.Equal("", combos[2].SelectedValue);
+                Assert.Equal("CLIの既定", Assert.IsType<FormOption>(combos[2].SelectedItem).Label);
+                Await(editor.SaveAsync());
+            }
+
+            var sent = Assert.Single(patches);
+            Assert.Equal("claude", sent.GetProperty("harness").GetString());
+            Assert.Equal("sonnet", sent.GetProperty("model").GetString());
+            Assert.Equal("", sent.GetProperty("reasoningEffort").GetString());
+
+            using (var reopened = new MemberEditorView(workspace, "bot-bell"))
+            {
+                var reopenedCombos = ReadPickers(reopened);
+                Assert.Equal("claude", reopenedCombos[0].SelectedValue);
+                Assert.Equal("sonnet", reopenedCombos[1].SelectedValue);
+                Assert.Equal("CLIの既定", Assert.IsType<FormOption>(reopenedCombos[2].SelectedItem).Label);
+                reopenedCombos[2].SelectedItem = reopenedCombos[2].Items.Cast<FormOption>().Single(item => item.Label == "中");
+                Await(reopened.SaveAsync());
+            }
+
+            Assert.Equal(2, patches.Count);
+            Assert.Equal("""{"reasoningEffort":"medium"}""", patches[1].GetRawText());
+            using var confirmed = new MemberEditorView(workspace, "bot-bell");
+            Assert.Equal("中", Assert.IsType<FormOption>(ReadPickers(confirmed)[2].SelectedItem).Label);
+
+            static ComboBox[] ReadPickers(MemberEditorView editor)
+            {
+                Await(editor.InitializeAsync());
+                Await(editor.ReadyTask);
+                return LogicalTree.Find<ComboBox>(Assert.Single(LogicalTree.Find<ModelPicker>(editor))).ToArray();
+            }
         });
     }
 

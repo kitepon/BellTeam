@@ -106,7 +106,7 @@ public sealed class ModelPicker : Border
     {
         updating = true;
         var choices = new List<FormOption> { new("", AppStrings.MemberEditors_Render_1) };
-        choices.AddRange(selection.Efforts.Where(value => value.Length != 0).Select(value => new FormOption(value, value)));
+        choices.AddRange(selection.Efforts.Where(value => value.Length != 0).Select(value => new FormOption(value, EffortText.Label(value))));
         if (selection.Effort.Length != 0 && !choices.Any(choice => choice.Id == selection.Effort)) choices.Add(new(selection.Effort, AppStrings.MemberEditors_ModelPicker_1(selection.Effort)));
         effort.ItemsSource = choices; effort.SelectedValue = selection.Effort; updating = false;
         RenderFast();
