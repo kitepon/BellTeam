@@ -227,6 +227,26 @@ public sealed partial class SettingsWindow
             if (slot.History == "separate") lines.Add((LinuxStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             foreach (var (value, color) in lines) names.Children.Add(Text(value, 12, color, null, new Thickness(0, 2, 0, 0)));
             var (row, state) = AuthRow(names, harness, auth, slot.Slot, Reload, token); row.Margin = new Thickness(0, 8, 0, 0);
+            var observed = slot.ObserveLimits();
+            if (observed.Length != 0 && observed.Length == slot.Limits.Length)
+            {
+                Button? reset = null;
+                reset = QuietButton(LinuxStrings.ClaudeLimitReset_Action, () =>
+                {
+                    reset!.IsEnabled = false;
+                    var dialog = new ClaudeLimitResetWindow(accounts, slot, observed, token);
+                    dialog.Closed += async (_, _) =>
+                    {
+                        if (token.IsCancellationRequested) return;
+                        if (dialog.Available == false) { row.Children.Remove(reset); return; }
+                        reset.IsEnabled = true;
+                        if (dialog.Available == true) { await Reload(); _ = ReloadHomeAsync(); }
+                    };
+                    if (DialogOwner is { } owner) dialog.Show(owner); else dialog.Show();
+                }, new Thickness(0, 6, 0, 0));
+                AutomationProperties.SetName(reset, LinuxStrings.ClaudeLimitReset_Title(slotTitle));
+                row.Children.Add(reset);
+            }
             AutomationProperties.SetName(row, slotTitle); host.Children.Add(row); ready.Add(state);
         }
         await Task.WhenAll(ready);
