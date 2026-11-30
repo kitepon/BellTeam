@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T23:15:40Z",
-  "expiresAt": "2026-12-07T23:15:40Z",
+  "publishedAt": "2026-11-30T23:29:01Z",
+  "expiresAt": "2026-12-07T23:29:01Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8570adaaef6aa4312a1b0b102bd859cbb09f7583",
-      "versionId": "9cc08765f3eb1a6b5b032dff536213319367dd69c3b45acf21e64258eb60ed18",
+      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+      "versionId": "956cc2927a6f9a6a20e85912618423f39376ee1ba3f1b95ae6f1e081420cae65",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "8570adaaef6aa4312a1b0b102bd859cbb09f7583",
+        "signerCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T222745Z/execution-8570adaaef6aa4312a1b0b102bd859cbb09f7583-linux-amd64.tar.gz",
-          "bytes": 3896622,
-          "sha256": "9cc08765f3eb1a6b5b032dff536213319367dd69c3b45acf21e64258eb60ed18"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-amd64.tar.gz",
+          "sha256": "956cc2927a6f9a6a20e85912618423f39376ee1ba3f1b95ae6f1e081420cae65",
+          "bytes": 3897053
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T222745Z/execution-8570adaaef6aa4312a1b0b102bd859cbb09f7583-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10973,
-          "sha256": "fb1feec3c0c429bb8e3817f0dd39f1f7c12d27579059d2194c1b7292ab17ad78"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "394830e99afba3a03a6199b48af921ed34f03c37e59f737f3cea0bdb9d0aac08",
+          "bytes": 11087
         }
       },
       "compatibility": {
@@ -517,29 +517,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "一時席の順序変更を通常配送で反映し、Antigravity の外部モデル利用枠に達したときは、同じ枠を使う後続候補を飛ばして次の利用可能な候補へ進みます。"
+        "Claude の対象枠で、確認時に表示された利用上限だけを解除し、次の通常配送の枠選択に反映します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8570adaaef6aa4312a1b0b102bd859cbb09f7583",
-      "versionId": "15c13fa8de347ed220dfbb85fe8f488ad0ff1711642d5f8e3cd6bda82c427629",
+      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+      "versionId": "4a570d6c2f41672094f2933b87d9095818b9d74777b02d3d8c5e7fcb30caec6e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "8570adaaef6aa4312a1b0b102bd859cbb09f7583",
+        "signerCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T222745Z/execution-8570adaaef6aa4312a1b0b102bd859cbb09f7583-linux-arm64.tar.gz",
-          "bytes": 3896622,
-          "sha256": "15c13fa8de347ed220dfbb85fe8f488ad0ff1711642d5f8e3cd6bda82c427629"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-arm64.tar.gz",
+          "sha256": "4a570d6c2f41672094f2933b87d9095818b9d74777b02d3d8c5e7fcb30caec6e",
+          "bytes": 3897053
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T222745Z/execution-8570adaaef6aa4312a1b0b102bd859cbb09f7583-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11071,
-          "sha256": "312878e18a86da52ebb15e4111233091c36f83940229569867cc3f16068f650a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "5125d3c2a05785c79ca9ce353f14081b18c691edf59a9c1097dd4773a96a2f6e",
+          "bytes": 10926
         }
       },
       "compatibility": {
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "一時席の順序変更を通常配送で反映し、Antigravity の外部モデル利用枠に達したときは、同じ枠を使う後続候補を飛ばして次の利用可能な候補へ進みます。"
+        "Claude の対象枠で、確認時に表示された利用上限だけを解除し、次の通常配送の枠選択に反映します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
-      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
+      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+      "versionId": "sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
+        "認証済みの利用者が、Claude の選んだ枠の利用上限リセットを反映できます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
-      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
+      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+      "versionId": "sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
+        "認証済みの利用者が、Claude の選んだ枠の利用上限リセットを反映できます。"
       ]
     },
     {
