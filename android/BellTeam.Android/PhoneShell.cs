@@ -60,6 +60,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 16, PlaceholderText = AndroidStrings.PhoneShell_composer_1 };
     private readonly SeatControlBar seatControlBar = new();
     private readonly Button send = new() { Classes = { "plain" }, Content = AndroidStrings.PhoneShell_send_1, Background = BellTheme.Violet, Foreground = Brushes.White, Padding = new Thickness(18, 10) };
+    private readonly Button stopCurrent = new() { Classes = { "plain" }, Background = BellTheme.Red, Width = 44, Height = 44, CornerRadius = new CornerRadius(22), Padding = default, VerticalAlignment = VerticalAlignment.Bottom, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), IsVisible = false,
+        Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White } };
+    private readonly TextBlock stopNotice = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock sendError = new() { Foreground = BellTheme.Red, FontSize = 14, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly Button edit;
     private readonly Button attach = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.Paperclip, 22, BellTheme.Violet), Background = Brushes.Transparent, Width = 44, Height = 44, Padding = default, VerticalAlignment = VerticalAlignment.Bottom };
@@ -113,15 +116,18 @@ public sealed class PhoneShell : UserControl, IMessageHost
         latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; }; Avalonia.Automation.AutomationProperties.SetName(latest, AndroidStrings.PhoneShell_PhoneShell_3);
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
         send.Click += (_, _) => _ = model.SendAsync();
+        Avalonia.Automation.AutomationProperties.SetName(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
+        ToolTip.SetTip(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
+        stopCurrent.Click += (_, _) => _ = model.StopCurrentAsync();
         attachmentScroll.Content = attachments;
         attach.Click += async (_, _) => await AttachAsync();
-        var input = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { attach, composer, send } };
-        Grid.SetColumn(composer, 1); composer.Margin = new Thickness(0, 4, 8, 4); Grid.SetColumn(send, 2); send.VerticalAlignment = VerticalAlignment.Bottom;
+        var input = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Children = { attach, composer, stopCurrent, send } };
+        Grid.SetColumn(composer, 1); composer.Margin = new Thickness(0, 4, 8, 4); Grid.SetColumn(stopCurrent, 2); Grid.SetColumn(send, 3); send.VerticalAlignment = VerticalAlignment.Bottom;
         var pill = new Border { Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24), Padding = new Thickness(14, 4, 6, 4), Child = input };
         var cancelQuote = new Button { Classes = { "plain" }, Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), Background = Brushes.Transparent, Content = Icons.Draw(Icons.Close, 16, BellTheme.Muted) };
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, attachmentScroll, quoteBar, seatControlBar, pill } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, quoteBar, seatControlBar, pill } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
         seatApprovalBar.Attach(model); Grid.SetRow(seatApprovalBar, 1); seatApprovalBar.VerticalAlignment = VerticalAlignment.Top;
@@ -471,6 +477,12 @@ public sealed class PhoneShell : UserControl, IMessageHost
                 ShowStartup(StartupPhase.SignIn); break;
             case nameof(LinuxWorkspace.ConnectionError) or nameof(LinuxWorkspace.ActionError): { var text = model.ActionError ?? model.ConnectionError; status.Text = text; status.IsVisible = !string.IsNullOrEmpty(text); break; }
             case nameof(LinuxWorkspace.Loading): if (!model.Loading && !loadingOlder) Dispatcher.UIThread.Post(async () => await PrefetchOlderAsync(), DispatcherPriority.Background); break;
+            case nameof(LinuxWorkspace.CurrentBotCanStop) or nameof(LinuxWorkspace.StopEnabled):
+                stopCurrent.IsVisible = model.CurrentBotCanStop; stopCurrent.IsEnabled = model.StopEnabled; break;
+            case nameof(LinuxWorkspace.StopResult):
+                var notice = model.StopResult;
+                stopNotice.Text = notice?.Message; stopNotice.IsVisible = notice is not null;
+                stopNotice.Foreground = notice?.IsError == true ? BellTheme.Red : BellTheme.Violet; break;
             case nameof(LinuxWorkspace.SendError): sendError.Text = model.SendError; sendError.IsVisible = !string.IsNullOrEmpty(model.SendError); break;
             case nameof(LinuxWorkspace.DraftText): if (!syncingComposer) { syncingComposer = true; try { composer.Text = model.DraftText; } finally { syncingComposer = false; } } break;
             case nameof(LinuxWorkspace.CanSend) or nameof(LinuxWorkspace.SendLabel): send.IsEnabled = model.CanSend; send.Content = model.SendLabel; break;
