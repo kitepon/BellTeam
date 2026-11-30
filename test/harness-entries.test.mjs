@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
-import { configureHarnessEntries } from '../src/harness-entries.mjs'
+import { configureHarnessEntries, parseEntries } from '../src/harness-entries.mjs'
 
 const xarticle = {
   claude: { type: 'http', url: 'http://x.invalid/mcp', headersHelper: '/x/headers.sh' },
@@ -73,6 +73,48 @@ test('Antigravity and legacy Gemini product targets share the documented global 
   })
   assert.deepEqual(f.reports, [])
   assert.deepEqual(f.calls, [])
+})
+
+test('Antigravity accepts a native Throughline Stop group and preserves other hooks', async t => {
+  const Stop = [{ type: 'command', command: 'throughline synthetic-stop', timeout: 12 }]
+  const throughline = e1('throughline', {}, { hooks: { antigravity: { throughline: { Stop } } } })
+  const f = await fixture({ products: { throughline } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const path = join(f.home, '.gemini/config/hooks.json')
+  const existing = {
+    userGroup: { Stop: [{ command: 'user-hook' }] },
+    throughline: { enabled: false, SessionStart: [{ command: 'existing-start' }], Stop: [{ command: 'old-stop' }] },
+  }
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, JSON.stringify(existing))
+
+  await f.apply()
+  const installed = await readFile(path, 'utf8')
+  assert.deepEqual(JSON.parse(installed), { ...existing, throughline: { ...existing.throughline, Stop } })
+  assert.deepEqual(f.reports, [])
+  const before = await stat(path)
+  await f.apply()
+  assert.equal((await stat(path)).ino, before.ino)
+  assert.equal(await readFile(path, 'utf8'), installed)
+  assert.throws(() => parseEntries('throughline', { ...throughline, hooks: { antigravity: { throughline: { Stop: {} } } } }), /invalid hook group/u)
+})
+
+test('Antigravity rejects an E1 that claims another product’s named hook group', async t => {
+  const Stop = [{ type: 'command', command: 'throughline owned-stop' }]
+  const f = await fixture({ products: {
+    throughline: e1('throughline', {}, { hooks: { antigravity: { throughline: { Stop } } } }),
+    other: e1('other', { cursor: { command: 'other-mcp' } }, {
+      hooks: { antigravity: { throughline: { Stop: [{ command: 'foreign-stop' }] } } },
+    }),
+  } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const path = join(f.home, '.gemini/config/hooks.json')
+  const cursorBefore = await readFile(join(f.home, '.cursor/mcp.json'), 'utf8')
+  await f.apply()
+  assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), { throughline: { Stop } })
+  assert.equal(await readFile(join(f.home, '.cursor/mcp.json'), 'utf8'), cursorBefore)
+  assert.equal(f.reports.length, 1)
+  assert.match(f.reports[0], /other.*hooks\.antigravity\.throughline: group must belong to other/u)
 })
 
 test('entries identical to the seat files run no write command and change no file', async () => {
@@ -329,7 +371,7 @@ const TL = JSON.parse(await readFile(new URL('./fixtures/throughline-switch.json
 const TL_PATHS = ['.claude/settings.json', '.codex/hooks.json', '.cursor/hooks.json', '.grok/hooks/throughline.json', '.grok/hooks/rtk.json']
 const TL_COMMAND = ['throughline', 'harness-entries', '--json', '--home', '{home}']
 
-async function tlSeat(before = {}, { e1 = TL.e1, features = { hooks: true }, fail = null } = {}) {
+async function tlSeat(before = {}, { e1 = TL.e1, features = { hooks: true }, fail = null, version = '0.22.1' } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'bellteam-throughline-entries-'))
   const home = join(dir, 'home')
   for (const [file, text] of Object.entries(before)) {
@@ -342,6 +384,7 @@ async function tlSeat(before = {}, { e1 = TL.e1, features = { hooks: true }, fai
   const run = async (program, args, options) => {
     commands.push([program, args, options.env.HOME])
     if (fail) throw fail
+    if (args[0] === '--version') return { stdout: version }
     return { stdout: typeof e1 === 'string' ? e1 : JSON.stringify(e1) }
   }
   const appServer = async (_env, use) => use(async (method, params) => {
@@ -366,7 +409,8 @@ test('a seat holding what throughline install and the old RTK pass wrote is not 
   await f.apply()
   assert.deepEqual(await f.bytes(), TL_PATHS.map(file => TL.after[file]))
   assert.deepEqual(await inodes(), before)
-  assert.deepEqual(f.commands, [['throughline', ['harness-entries', '--json', '--home', f.home], f.home]])
+  assert.deepEqual(f.commands, [['throughline', ['--version'], f.home], ['throughline', ['harness-entries', '--json', '--home', f.home], f.home]])
+  assert.equal(await f.read('.gemini/config/hooks.json'), null)
   assert.deepEqual([...new Set(f.requests.map(([method]) => method))], ['config/read', 'hooks/list'])
   assert.deepEqual(f.reports, [])
   const applied = JSON.parse(await f.read('.bellteam-cli-registration/applied.json'))
@@ -378,6 +422,17 @@ test('an empty seat gets the same hook bytes as throughline install plus the old
   await f.apply()
   assert.deepEqual(f.reports, [])
   assert.deepEqual(await f.bytes(), TL_PATHS.map(file => TL.after[file]))
+})
+
+test('Throughline 0.23.0 requests Antigravity alongside the four existing hook hosts', async t => {
+  const groups = { throughline: { Stop: [{ type: 'command', command: 'throughline synthetic-stop' }] } }
+  const f = await tlSeat(TL.after, { version: '0.23.0', e1: { ...TL.e1, hooks: { ...TL.e1.hooks, antigravity: groups } } })
+  t.after(() => rm(dirname(f.home), { recursive: true, force: true }))
+  await f.apply()
+  assert.deepEqual(f.commands, [['throughline', ['--version'], f.home], ['throughline', ['harness-entries', '--json', '--home', f.home, '--antigravity'], f.home]])
+  assert.deepEqual(JSON.parse(await f.read('.gemini/config/hooks.json')), groups)
+  assert.deepEqual(await f.bytes(), TL_PATHS.map(file => TL.after[file]))
+  assert.deepEqual(f.reports, [])
 })
 
 test('codex features.hooks is written through config/batchWrite only while the key is absent; an explicit false stays', async () => {

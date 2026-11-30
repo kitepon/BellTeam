@@ -10,9 +10,9 @@ import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 
 const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini', 'antigravity']
-const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok']
+const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
 // Hook files no CLI writes. claude/codex hold native groups {matcher?, hooks:[item]} per event, cursor holds native items; grok is one whole file per product.
-const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json' }
+const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json', antigravity: '.gemini/config/hooks.json' }
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
 const execFileAsync = promisify(execFile)
@@ -57,6 +57,16 @@ export function parseEntries(product, value) {
     if (!HOOK_HARNESSES.includes(harness)) throw new Error(`hooks.${harness}: unknown harness`)
     if (!isObject(native)) throw new Error(`hooks.${harness} is not an object`)
     if (harness === 'grok') continue
+    if (harness === 'antigravity') {
+      for (const [name, group] of Object.entries(native)) {
+        if (name !== product) throw new Error(`hooks.antigravity.${name}: group must belong to ${product}`)
+        if (!isObject(group) || !Object.entries(group).every(([event, value]) => event === 'enabled'
+          ? typeof value === 'boolean' : Array.isArray(value) && value.every(isObject))) {
+          throw new Error(`hooks.antigravity.${name}: invalid hook group`)
+        }
+      }
+      continue
+    }
     for (const [event, list] of Object.entries(native)) {
       if (!Array.isArray(list) || !list.every(isObject)) throw new Error(`hooks.${harness}.${event} is not an array of objects`)
       if (harness !== 'cursor' && !list.every(group => Array.isArray(group.hooks) && group.hooks.every(isObject))) throw new Error(`hooks.${harness}.${event}: a group has no hooks array`)
@@ -84,6 +94,17 @@ const fill = (part, values) => part.replace(/\{(\w+)\}/gu, (_, name) => {
   return values[name]
 })
 
+async function readCommandEntries(product, command, { vars, home, run, env }) {
+  const program = fill(command[0], { home })
+  const args = command.slice(1).map(part => fill(part, { ...vars, home }))
+  if (product === 'throughline') {
+    const { stdout = '' } = await run(program, ['--version'], { env }).catch(() => ({}))
+    const version = /^v?(\d+)\.(\d+)\.\d+(?:\+[\w.-]+)?$/u.exec(stdout.trim())
+    if (version && (Number(version[1]) > 0 || Number(version[2]) >= 23)) args.push('--antigravity')
+  }
+  return JSON.parse((await run(program, args, { env })).stdout)
+}
+
 // Leona's transform: a pure stdin-to-stdout step (`mcp-lazy wrap-entry`), argv only. execFile has no stdin option, so the input goes through the child's stdin
 // (promisified execFile carries `.child`) and also as `options.input` for an injected `run`; the entry itself never appears in argv or in an error message.
 async function wrapEntry(run, relay, env, home, product, harness, entry, idleStop) {
@@ -108,7 +129,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   // An E2 item is a shared-tool file or a command (`{home}` becomes the seat home in the program and its arguments, `{name}` becomes `vars[name]` in the arguments) that prints the E1; a failed command, an unresolved `{name}` or unreadable output is the same "E1 unusable" as a bad file.
   for (const { product, file, command, wrap, idleStop = '0' } of products) {
     try {
-      const value = command ? JSON.parse((await run(fill(command[0], { home }), command.slice(1).map(part => fill(part, { ...vars, home })), { env })).stdout) : await readJson(file)
+      const value = command ? await readCommandEntries(product, command, { vars, home, run, env }) : await readJson(file)
       if (value === null) throw new Error(`${file ?? command[0]} がありません`)
       if (wrap !== undefined && wrap !== 'mcp-lazy') throw new Error(`wrap ${JSON.stringify(wrap)} は未対応です`)
       if (!/^(0|(\d+(ms|s|m|h))+)$/u.test(idleStop)) throw new Error(`idleStop ${JSON.stringify(idleStop)} は時間の書式ではありません`)
@@ -212,6 +233,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     for (const [harness, native] of Object.entries(hooks)) {
       try {
         if (harness === 'grok') await writeGrokHooks(join(home, '.grok/hooks', `${product}.json`), native)
+        else if (harness === 'antigravity') await patchAntigravityHooks(join(home, HOOK_FILES.antigravity), native)
         else await patchHookFile(join(home, HOOK_FILES[harness]), harness, native, owns)
         // Codex trusts a handler by its position and hash: hooks/list is read every pass and writes only for an untrusted handler.
         if (harness === 'codex') for (const command of new Set(Object.values(native).flat().flatMap(group => group.hooks).map(item => item.command).filter(Boolean)))
@@ -276,6 +298,20 @@ async function patchHookFile(path, harness, native, owns) {
   if (isDeepStrictEqual(hooks, section)) return
   await mkdir(dirname(path), { recursive: true })
   await writeAtomic(path, harness === 'cursor' ? { version: 1, ...current, hooks } : { ...current, hooks })
+}
+
+async function patchAntigravityHooks(path, native) {
+  const current = await readJson(path) ?? {}
+  if (!isObject(current)) throw new Error(`${path} のhook設定がobjectではありません`)
+  let next = current
+  for (const [name, group] of Object.entries(native)) {
+    const previous = Object.hasOwn(current, name) ? current[name] : {}
+    if (!isObject(previous)) throw new Error(`${path} の${name}がobjectではありません`)
+    next = { ...next, [name]: { ...previous, ...group } }
+  }
+  if (isDeepStrictEqual(next, current)) return
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, next)
 }
 
 // Same shape Approval Box's own setup wrote: `deny` is added as [] when absent; other items, `deny` and every other key keep their value and order.
