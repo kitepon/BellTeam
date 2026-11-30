@@ -309,3 +309,13 @@ test('news: an Owner lane advances silently, a lane that is no Bot goes to the c
   assert.deepEqual(record.value, { 'alpha/p1/t1/other/q/x': { state: 'settled', content: null }, 'alpha/p1/t2/other/q/x': { state: 'settled', content: null }, 'beta/p/t/r': { state: 'open', content: null } },
     'both rows advanced; the row of a gone entry on a verified chart is deleted; an unverified chart keeps its rows')
 })
+
+test('nudge: a card done since the tick read is not prompted; a Bot left with nothing gets no message, others keep theirs', async () => {
+  const charts = [{ projectId: 'alpha', cards: [card('t1', 'in-progress', 'bot-a'), card('t2', 'ready', 'bot-b')] }]
+  const sent = []
+  const effect = async (method, params) => method === 'turns.read' ? { turns: {} } : method === 'messages.send' ? (sent.push(params), { delivery: 'running' }) : Promise.reject(new Error(method))
+  const fresh = async entries => entries.filter(entry => entry.card.taskId !== 't1')
+  const out = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, fresh })
+  assert.deepEqual(sent.map(item => item.target), ['bot-b'])
+  assert.deepEqual(out, { charts: 1, prompted: 1, skipped: 1, failed: 0 })
+})

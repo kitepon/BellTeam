@@ -210,7 +210,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       const charts = ids.map((projectId, i) => ({ projectId, name: memos[i].content.name, createdBy: memos[i].content.createdBy, cards: memos[i].content.cards,
         news: memos[i].projection?.news ?? [], verified: memos[i].content.state === 'verified' && !memos[i].content.degraded?.length }))
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
-      const out = await nudgeSweep(charts, { laneOf, log, effect, warned, promptedAt, again, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
+      const fresh = async entries => {
+        const ids = [...new Set(entries.map(entry => entry.projectId))], now = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo.content]))
+        return entries.flatMap(entry => {
+          const content = now.get(entry.projectId), current = content.degraded?.length ? null : content.cards.find(item => item.id === entry.card.id && (item.state === 'in-progress' || item.state === 'ready'))
+          return entry.news ? [entry] : current ? [{ ...entry, card: current }] : []
+        })
+      }
+      const out = await nudgeSweep(charts, { laneOf, log, effect, warned, promptedAt, again, fresh, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
       // Owner-lane filing (L18-L19); a failed record read or write ends this part of the tick, the next tick retries.
       let owner = { filed: 0, routed: 0 }
       try {
