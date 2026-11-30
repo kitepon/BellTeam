@@ -414,7 +414,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     try {
       const binding = await resolveBinding(record, memberId)
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-      let inputFields = {}
+      let inputFields = {}, aitermVersion = null
       if (Object.hasOwn(CLI_NAMES, harness)) {
         // Shared only within one registry generation, so a launch never waits on a run against an older target.
         const key = `${terminalId}\0${harness}`
@@ -427,6 +427,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         const result = await shared.run, { loggedIn, aiterm } = result
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         if (loggedIn === false) throw loginRequired(harness, record.os)
+        // The receiver's version seen by this same open (the selected route); unreadable stays absent, never probed again.
+        if (parseVersion(aiterm?.before)) aitermVersion = aiterm.before
         inputFields = await remoteInput(record, binding, aiterm, result)
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       }
@@ -438,6 +440,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         cwd: projectRoot,
         os: record.os,
         accountOwner: record.accountOwner,
+        ...(aitermVersion ? { aitermVersion } : {}),
         ...inputFields
       }
     } catch (error) { if (error.code !== 'TARGET_MISMATCH' && error.code !== 'AGENT_AUTH_REQUIRED' && current()) want(terminalId); throw error }
