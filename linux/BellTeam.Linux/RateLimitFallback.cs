@@ -26,6 +26,9 @@ internal static class RateLimitFallback
         return (await api.WriteAsync<FallbackResponse>(HttpMethod.Patch, Path, body, token)).RateLimitFallback;
     }
 
+    internal static bool SamePatterns(IReadOnlyList<FallbackPattern> draft, IReadOnlyList<FallbackPattern> stored)
+        => draft.Count == stored.Count && draft.Zip(stored).All(pair => pair.First.Steps.SequenceEqual(pair.Second.Steps));
+
     internal static (int First, int Second)? OverlappingHomes(IReadOnlyList<FallbackPattern> patterns)
     {
         for (var i = 0; i < patterns.Count; i++)

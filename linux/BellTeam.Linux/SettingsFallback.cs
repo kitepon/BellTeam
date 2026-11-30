@@ -10,6 +10,8 @@ namespace BellTeam.Linux;
 
 public sealed partial class SettingsWindow
 {
+    private enum FallbackSaveRecovery { None, Conflict, Unconfirmed }
+
     private async Task FallbackPageAsync(CancellationToken pageToken)
     {
         var api = workspace.Management.Api;
@@ -23,7 +25,8 @@ public sealed partial class SettingsWindow
         var editing = -1;
         var dirty = false;
         var busy = false;
-        var conflict = false;
+        var recovery = FallbackSaveRecovery.None;
+        FallbackRecord? latest = null;
         string? failure = null;
         string? notice = null;
         CancellationTokenSource? retry = null;
@@ -39,15 +42,20 @@ public sealed partial class SettingsWindow
             try
             {
                 var next = await RateLimitFallback.ReadAsync(api, request.Token);
-                var models = await api.GetAsync<ModelsResponse>("/api/models", request.Token);
-                request.Token.ThrowIfCancellationRequested();
-                current = next;
-                catalog = models.Models;
-                patterns = [.. next.Patterns];
-                editing = -1;
-                dirty = false;
-                conflict = false;
-                notice = null;
+                if (recovery == FallbackSaveRecovery.None)
+                {
+                    catalog = (await api.GetAsync<ModelsResponse>("/api/models", request.Token)).Models;
+                    request.Token.ThrowIfCancellationRequested();
+                    UseRecord(next);
+                }
+                else
+                {
+                    request.Token.ThrowIfCancellationRequested();
+                    if (recovery == FallbackSaveRecovery.Unconfirmed && RateLimitFallback.SamePatterns(patterns, next.Patterns))
+                        ConfirmSaved(next);
+                    else
+                        latest = next;
+                }
             }
             catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
             catch (BellApiException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized) { failure = LinuxStrings.Fallback_Owner; }
@@ -57,7 +65,7 @@ public sealed partial class SettingsWindow
             }
             catch (Exception)
             {
-                failure = LinuxStrings.Fallback_ReadFailed;
+                failure = recovery == FallbackSaveRecovery.None ? LinuxStrings.Fallback_ReadFailed : LinuxStrings.Fallback_CheckingFailed;
                 retryRead = true;
             }
             finally { busy = false; }
@@ -82,9 +90,10 @@ public sealed partial class SettingsWindow
             else _ = LoadAsync();
         }
 
-        async Task SaveAsync()
+        async Task SaveAsync(FallbackRecord? basis)
         {
-            if (current is null || busy || conflict || !dirty || Problem() is not null) return;
+            var available = recovery == FallbackSaveRecovery.None ? current : latest;
+            if (basis is null || !ReferenceEquals(basis, available) || busy || !dirty || Problem() is not null) return;
             using var request = CancellationTokenSource.CreateLinkedTokenSource(pageToken, connectionToken);
             busy = true;
             failure = null;
@@ -92,20 +101,47 @@ public sealed partial class SettingsWindow
             Render();
             try
             {
-                current = await RateLimitFallback.SaveAsync(api, current, [.. patterns], request.Token);
+                var saved = await RateLimitFallback.SaveAsync(api, basis, [.. patterns], request.Token);
                 request.Token.ThrowIfCancellationRequested();
-                patterns = [.. current.Patterns];
-                dirty = false;
-                notice = LinuxStrings.Fallback_Saved;
+                ConfirmSaved(saved);
             }
             catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
-            catch (BellApiException error) when (error.Status == HttpStatusCode.Conflict) { conflict = true; }
+            catch (BellApiException error) when (error.Status == HttpStatusCode.Conflict)
+            {
+                recovery = FallbackSaveRecovery.Conflict;
+                latest = null;
+            }
+            catch (Exception error) when (BellApiException.IsResultUnconfirmed(error))
+            {
+                recovery = FallbackSaveRecovery.Unconfirmed;
+                latest = null;
+            }
             catch (BellApiException error) when (error.Code == "RATE_LIMIT_FALLBACK_DUPLICATE_HOME") { failure = LinuxStrings.Fallback_Overlap; }
             catch (BellApiException error) when (error.Status == HttpStatusCode.BadRequest) { failure = LinuxStrings.Fallback_Invalid; }
             catch (BellApiException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized) { failure = LinuxStrings.Fallback_Owner; }
-            catch (Exception) { failure = LinuxStrings.Fallback_SaveFailed; }
+            catch (BellApiException) { failure = LinuxStrings.Fallback_SaveFailed; }
             finally { busy = false; }
-            Render();
+            if (recovery != FallbackSaveRecovery.None && latest is null)
+                await LoadAsync();
+            else
+                Render();
+        }
+
+        void UseRecord(FallbackRecord record)
+        {
+            current = record;
+            patterns = [.. record.Patterns];
+            dirty = false;
+            recovery = FallbackSaveRecovery.None;
+            latest = null;
+            failure = null;
+            notice = null;
+        }
+
+        void ConfirmSaved(FallbackRecord record)
+        {
+            UseRecord(record);
+            notice = LinuxStrings.Fallback_Saved;
         }
 
         string? Problem()
@@ -135,8 +171,18 @@ public sealed partial class SettingsWindow
 
             var list = new StackPanel { Spacing = 12, IsEnabled = !busy };
             body.Children.Add(list);
-            if (patterns.Count == 0) list.Children.Add(Text(LinuxStrings.Fallback_Empty, 14, Secondary));
+            if (recovery != FallbackSaveRecovery.None)
+                list.Children.Add(Text(LinuxStrings.Fallback_Draft, 16, Ink, FontWeight.SemiBold));
+            if (patterns.Count == 0)
+                list.Children.Add(Text(recovery == FallbackSaveRecovery.None ? LinuxStrings.Fallback_Empty : LinuxStrings.Fallback_DraftEmpty, 14, Secondary));
             for (var i = 0; i < patterns.Count; i++) list.Children.Add(PatternCard(i));
+
+            if (recovery != FallbackSaveRecovery.None)
+            {
+                RenderStatus();
+                if (latest is { } serverRecord) RenderLatest(serverRecord);
+                return;
+            }
 
             var actions = new WrapPanel { IsEnabled = !busy };
             actions.Children.Add(ActionButton(LinuxStrings.Fallback_AddPattern, () =>
@@ -148,35 +194,67 @@ public sealed partial class SettingsWindow
             if (patterns.Count == RateLimitFallback.MaxPatterns) body.Children.Add(Text(LinuxStrings.Fallback_PatternLimit, 13, Secondary));
             var problem = Problem();
             if (problem is not null) body.Children.Add(Banner(problem));
-            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Save, () => _ = SaveAsync(), dirty && !conflict && problem is null, primary: true));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Save, () => _ = SaveAsync(current), dirty && problem is null, primary: true));
             body.Children.Add(actions);
             RenderStatus();
         }
 
         void RenderStatus()
         {
-            if (busy) body.Children.Add(Loading(current is null || conflict ? LinuxStrings.Fallback_Loading : LinuxStrings.Fallback_Saving));
+            if (busy)
+            {
+                var status = recovery != FallbackSaveRecovery.None && latest is null ? LinuxStrings.Fallback_CheckingSave
+                    : current is null ? LinuxStrings.Fallback_Loading : LinuxStrings.Fallback_Saving;
+                body.Children.Add(Loading(status));
+            }
+            if (recovery != FallbackSaveRecovery.None)
+                body.Children.Add(Banner(recovery == FallbackSaveRecovery.Conflict ? LinuxStrings.Fallback_Conflict : LinuxStrings.Fallback_Unconfirmed));
             if (failure is not null) body.Children.Add(Banner(failure));
             if (retry is not null) body.Children.Add(Text(LinuxStrings.Fallback_Retrying, 13, Secondary));
-            if (conflict) body.Children.Add(Banner(LinuxStrings.Fallback_Conflict));
             if (notice is not null) body.Children.Add(Text(notice, 13, Secondary));
-            if (!busy && (current is null || conflict))
+            if (!busy && (current is null || recovery != FallbackSaveRecovery.None && latest is null))
+                body.Children.Add(ActionButton(LinuxStrings.Fallback_Retry, Reload));
+        }
+
+        void RenderLatest(FallbackRecord record)
+        {
+            body.Children.Add(Text(LinuxStrings.Fallback_Latest, 16, Ink, FontWeight.SemiBold));
+            if (record.Patterns.Length == 0) body.Children.Add(Text(LinuxStrings.Fallback_Empty, 14, Secondary));
+            for (var i = 0; i < record.Patterns.Length; i++)
+                body.Children.Add(Card(PatternSummary(i, record.Patterns[i].Steps, showSteps: true)));
+
+            body.Children.Add(new WrapPanel
             {
-                body.Children.Add(ActionButton(conflict ? LinuxStrings.Fallback_ReloadDiscard : LinuxStrings.Fallback_Retry, Reload));
-            }
+                IsEnabled = !busy,
+                Children =
+                {
+                    ActionButton(LinuxStrings.Fallback_UseLatest, () =>
+                    {
+                        UseRecord(record);
+                        editing = -1;
+                        Render();
+                    }),
+                    ActionButton(LinuxStrings.Fallback_SaveDraft, () => _ = SaveAsync(record), primary: true)
+                }
+            });
+        }
+
+        StackPanel PatternSummary(int index, FallbackStep[] steps, bool showSteps)
+        {
+            var content = new StackPanel { Spacing = 8 };
+            content.Children.Add(Text(LinuxStrings.Fallback_Pattern(index + 1), 16, Ink, FontWeight.SemiBold));
+            if (showSteps)
+                for (var i = 0; i < steps.Length; i++)
+                    content.Children.Add(Text(StepTitle(i) + "  " + Describe(steps[i], i), 13, Secondary));
+            return content;
         }
 
         Control PatternCard(int index)
         {
             var steps = patterns[index].Steps;
-            var content = new StackPanel { Spacing = 8 };
-            var title = LinuxStrings.Fallback_Pattern(index + 1);
-            content.Children.Add(Text(title, 16, Ink, FontWeight.SemiBold));
-            if (editing != index)
-            {
-                for (var i = 0; i < steps.Length; i++)
-                    content.Children.Add(Text(StepTitle(i) + "  " + Describe(steps[i], i), 13, Secondary));
-            }
+            var editable = recovery == FallbackSaveRecovery.None;
+            var content = PatternSummary(index, steps, showSteps: !editable || editing != index);
+            if (!editable) return Card(content);
             var actions = new WrapPanel();
             actions.Children.Add(ActionButton(editing == index ? LinuxStrings.Fallback_DoneEditing : LinuxStrings.Fallback_Edit,
                 () => { editing = editing == index ? -1 : index; Render(); }));

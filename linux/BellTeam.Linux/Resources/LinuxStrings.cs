@@ -145,6 +145,8 @@ internal static class LinuxStrings
     public static string Fallback_AddPattern => Get("Fallback_AddPattern");
     public static string Fallback_AddStep => Get("Fallback_AddStep");
     public static string Fallback_AnyEffort => Get("Fallback_AnyEffort");
+    public static string Fallback_CheckingFailed => Get("Fallback_CheckingFailed");
+    public static string Fallback_CheckingSave => Get("Fallback_CheckingSave");
     public static string Fallback_Choose => Get("Fallback_Choose");
     public static string Fallback_Conflict => Get("Fallback_Conflict");
     public static string Fallback_DefaultEffort => Get("Fallback_DefaultEffort");
@@ -152,6 +154,8 @@ internal static class LinuxStrings
     public static string Fallback_Detail => Get("Fallback_Detail");
     public static string Fallback_DoneEditing => Get("Fallback_DoneEditing");
     public static string Fallback_Down => Get("Fallback_Down");
+    public static string Fallback_Draft => Get("Fallback_Draft");
+    public static string Fallback_DraftEmpty => Get("Fallback_DraftEmpty");
     public static string Fallback_Duplicate(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("Fallback_Duplicate"), a0, a1);
     public static string Fallback_Edit => Get("Fallback_Edit");
     public static string Fallback_Effort => Get("Fallback_Effort");
@@ -159,6 +163,7 @@ internal static class LinuxStrings
     public static string Fallback_Harness => Get("Fallback_Harness");
     public static string Fallback_Home => Get("Fallback_Home");
     public static string Fallback_Invalid => Get("Fallback_Invalid");
+    public static string Fallback_Latest => Get("Fallback_Latest");
     public static string Fallback_Loading => Get("Fallback_Loading");
     public static string Fallback_Model => Get("Fallback_Model");
     public static string Fallback_Overlap => Get("Fallback_Overlap");
@@ -166,10 +171,10 @@ internal static class LinuxStrings
     public static string Fallback_Pattern(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Fallback_Pattern"), a0);
     public static string Fallback_PatternLimit => Get("Fallback_PatternLimit");
     public static string Fallback_ReadFailed => Get("Fallback_ReadFailed");
-    public static string Fallback_ReloadDiscard => Get("Fallback_ReloadDiscard");
     public static string Fallback_Retry => Get("Fallback_Retry");
     public static string Fallback_Retrying => Get("Fallback_Retrying");
     public static string Fallback_Save => Get("Fallback_Save");
+    public static string Fallback_SaveDraft => Get("Fallback_SaveDraft");
     public static string Fallback_SaveFailed => Get("Fallback_SaveFailed");
     public static string Fallback_Saved => Get("Fallback_Saved");
     public static string Fallback_SavedValue(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Fallback_SavedValue"), a0);
@@ -179,7 +184,9 @@ internal static class LinuxStrings
     public static string Fallback_Target(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Fallback_Target"), a0);
     public static string Fallback_Title => Get("Fallback_Title");
     public static string Fallback_Unavailable => Get("Fallback_Unavailable");
+    public static string Fallback_Unconfirmed => Get("Fallback_Unconfirmed");
     public static string Fallback_Up => Get("Fallback_Up");
+    public static string Fallback_UseLatest => Get("Fallback_UseLatest");
     public static string FeatureEditor_InitializeAsync_1 => Get("FeatureEditor_InitializeAsync_1");
     public static string FeatureEditor_InitializeAsync_10 => Get("FeatureEditor_InitializeAsync_10");
     public static string FeatureEditor_InitializeAsync_2 => Get("FeatureEditor_InitializeAsync_2");

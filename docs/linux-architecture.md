@@ -74,11 +74,15 @@ flowchart LR
   editor -->|Read settings and choices| api[BellApi: authenticated owner connection]
   api -->|GET rateLimitFallback and GET models| server[Public HTTP API]
   editor -->|Validate homes, then PATCH expectedRevision and patterns| api
-  api -->|Confirmed record or conflict| editor
-  editor -->|On conflict keep the draft until explicitly reloaded| settings
+  api -->|Confirmed write| editor
+  api -->|409 or write outcome unknown| recover[Keep draft and read latest record]
+  recover -->|Unknown write and ordered patterns match| editor
+  recover -->|Latest record available for comparison| choice[Use server settings or save draft explicitly]
+  choice -->|Use server settings| editor
+  choice -->|Save draft against latest revision| api
 ```
 
-The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A conflict disables saving and offers an explicit reload that replaces the draft. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
+The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A 409 or an unconfirmed PATCH keeps the draft and reads the latest server record before offering another write. When the latest ordered patterns and steps match the unconfirmed write, the page confirms the save. Otherwise the page shows the retained draft and the latest server settings. The Owner can use the server settings or explicitly replace them with the draft using the latest revision. Another 409 or unconfirmed write repeats the reconciliation. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
 
 Screenshots with fixture data: [Linux list](assets/screenshots/linux/linux-rate-limit-fallback.png), [Android list](assets/screenshots/android/android-rate-limit-fallback.png), and [Android editor](assets/screenshots/android/android-rate-limit-fallback-edit.png).
 
