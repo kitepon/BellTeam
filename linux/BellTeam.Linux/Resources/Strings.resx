@@ -135,6 +135,20 @@
   <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>開く</value><comment> | sites: DesktopNotifications.cs:59 ShowAsync: new NotifyCall(0) | ja chars: 2</comment></data>
   <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>アプリが起きている間だけ通知します。</value><comment> | sites: DesktopNotifications.cs:134 Status: - ; SettingsNotifications.cs:21 Status: - | ja chars: 18</comment></data>
   <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>通知はオフです。</value><comment> | sites: DesktopNotifications.cs:134 Status: - ; SettingsNotifications.cs:21 Status: - | ja chars: 8</comment></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>この端末の役割</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>端末承認の返事の QR</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>使えない親端末から引き継ぐ</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>この端末は親端末です。</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>別の端末の参加コード</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>別の端末を承認する</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>確認しています…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>参加コードを出した端末を子として登録します。</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>承認</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>これまでの親端末の登録が外れます。この端末が親になり、ほかの子端末は残ります。</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Appleで引き継ぐ</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Googleで引き継ぐ</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>参加コードを出した端末で、この返事を開いてください。</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>端末の役割を確認できませんでした。</value></data>
   <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>キャンセル</value><comment> | sites: EditorForm.cs:55 CloseLabel: - ; EditorWindow.cs:17 CloseButton: Content = ...; {} ; ForwardViews.cs:27 CloseLabel: - ; MainWindow.Inspector.cs:143 BuildCropSheet: SheetPill() (+8 more) | ja chars: 5</comment></data>
   <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>保存</value><comment> | sites: EditorForm.cs:20 SaveLabel: - ; EditorForm.cs:56 SaveLabel: - ; EditorWindow.cs:16 SaveButton: Content = ...; {Margin = new Thickness(8, 0, 0, 0)} ; MainWindow.Inspector.cs:64 sheetSaveButton: SheetPill() (+5 more) | ja chars: 2</comment></data>
   <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>操作の結果を確認できませんでした。現在の状態を確認してください。
