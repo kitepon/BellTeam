@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T14:17:59Z",
-  "expiresAt": "2026-12-07T14:17:59Z",
+  "publishedAt": "2026-11-30T14:20:25Z",
+  "expiresAt": "2026-12-07T14:20:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,8 +489,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d85e010892222d84cdfbe0099cafd44d114d5163",
-      "versionId": "c8474afb244e098cf5a6e2291b8ad52583c2d3daf9f5bbd194574fb548b2a0dd",
+      "sourceCommit": "4c0e844f131511c91cd9cfadc8999bb1c33cbc07",
+      "versionId": "208ed5ada5fd87b16d77f6fa834996192f37e539ad5b77bba9765b90f0622a62",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -498,16 +498,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-amd64.tar.gz",
-          "bytes": 3892793,
-          "sha256": "c8474afb244e098cf5a6e2291b8ad52583c2d3daf9f5bbd194574fb548b2a0dd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T141909Z/execution-4c0e844f131511c91cd9cfadc8999bb1c33cbc07-linux-amd64.tar.gz",
+          "bytes": 3893138,
+          "sha256": "208ed5ada5fd87b16d77f6fa834996192f37e539ad5b77bba9765b90f0622a62"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11161,
-          "sha256": "b8f923a378b150122722dc586a49ec2bd14cdd954e928b414d68c50e3a69bd43"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T141909Z/execution-4c0e844f131511c91cd9cfadc8999bb1c33cbc07-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11024,
+          "sha256": "47997f62f99c3384f25701059c259d6721810fc4b74d5fdca8d4579558328e32"
         },
-        "signerCommit": "d85e010892222d84cdfbe0099cafd44d114d5163"
+        "signerCommit": "4c0e844f131511c91cd9cfadc8999bb1c33cbc07"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -517,13 +517,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "両方の Claude アカウントが上限に達している席へ届いた入力を、設定済みの一時 provider に切り替えてから一度だけ送るようにしました。"
+        "本体内の常駐席の起動が、常駐席としての指示を受け取ります。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d85e010892222d84cdfbe0099cafd44d114d5163",
-      "versionId": "d9bb2eba48b1357eb500a2335a7d9db2ea38859f8ea8a1263bb0dd811536b1ba",
+      "sourceCommit": "4c0e844f131511c91cd9cfadc8999bb1c33cbc07",
+      "versionId": "a8e63dd402fa69ae37ebaa68bb727c0f3e0321ad529cbe7ffbf34b806497cdb0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -531,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-arm64.tar.gz",
-          "bytes": 3892793,
-          "sha256": "d9bb2eba48b1357eb500a2335a7d9db2ea38859f8ea8a1263bb0dd811536b1ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T141909Z/execution-4c0e844f131511c91cd9cfadc8999bb1c33cbc07-linux-arm64.tar.gz",
+          "bytes": 3893138,
+          "sha256": "a8e63dd402fa69ae37ebaa68bb727c0f3e0321ad529cbe7ffbf34b806497cdb0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T134103Z/execution-d85e010892222d84cdfbe0099cafd44d114d5163-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10989,
-          "sha256": "ea9528a570887fc4a465d3fb4389c62eb3cef626bedf560c2581b56a7ed60a81"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T141909Z/execution-4c0e844f131511c91cd9cfadc8999bb1c33cbc07-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11040,
+          "sha256": "eece1c1c48b433f0e565e12ceed9f21ce4341745713ab9919c8836b41a218f66"
         },
-        "signerCommit": "d85e010892222d84cdfbe0099cafd44d114d5163"
+        "signerCommit": "4c0e844f131511c91cd9cfadc8999bb1c33cbc07"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "両方の Claude アカウントが上限に達している席へ届いた入力を、設定済みの一時 provider に切り替えてから一度だけ送るようにしました。"
+        "本体内の常駐席の起動が、常駐席としての指示を受け取ります。"
       ]
     },
     {
