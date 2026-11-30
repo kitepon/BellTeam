@@ -20,6 +20,10 @@ flowchart LR
   Launch -->|reveal credentialRef inside the launch call| Ingress
   Launch -->|stdin: launch, privateEnvNames, privateEnv| Seat[run-seat-aiterm-launch: env_vars = exactly the names]
   Seat --> Aiterm[Aiterm agent_launch with terminal]
+  Wake -->|Anis and selected delivery only| Permit[Consume one operator permit]
+  Permit -->|First launch call context| Seat
+  Aiterm -->|Selected call response before normalization| Project[Allowlisted launch observation]
+  Project -->|Seat helper stdout envelope| Log[Protected body stderr]
   Aiterm --> Mac[terminal: claude in projectRoot, MCP over Aiterm reverse forward]
   Mac -->|Bearer seat credential| Ingress
   Term -->|watch reachable terminalId| Edge[RemoteSeats.available]
@@ -271,6 +275,10 @@ Login screen (Aiterm >= 0.70.1, Elegg): a slow auth check now proceeds, and a lo
 Commit identity (SEC-111, 2026-11-26): a terminal seat gets the same noreply author/committer as a container seat (`BOT_GIT_IDENTITY`, `src/bot-environment.mjs`, Molly #2607). `RemoteSeats.prepare` adds `GIT_AUTHOR_NAME/EMAIL` and `GIT_COMMITTER_NAME/EMAIL` to the `privateEnv` names and values (the values are not secret; the name list is the existing mechanism that makes Aiterm forward them to the seat), so `git -c user.email=<the account line>` cannot win on any terminal. A body without `BOT_GIT_IDENTITY` adds none (a seat then behaves as before). It changes no classification, notice or queue state.
 
 Startup screen (Aiterm >= 0.70.116, Elegg): when `agent_launch` ends in `AGENT_STARTUP_BLOCKED`, `result._meta["aiterm/launch_error"].startup_screen_excerpt` carries the last non-empty lines of the screen the seat stopped on (Aiterm masks URLs, secrets, e-mail and the launch shell line; at most 3000 chars). `AitermClient.call` keeps it as `error.startupScreenExcerpt` (`startupScreenExcerpt`, `src/agent-launch-error.mjs`: string, control characters removed, 3000 chars); `run-seat-aiterm-launch.mjs` forwards only that validated string across its process boundary; `AitermTransport` writes it once to the container log (stderr) when the launch fails. It changes no classification, notice or queue state, and is not stored in any diagnostic row (those stay screen-free). A remote terminal shows it only when its runtime is 0.70.116.
+
+**One Anis launch observation.** An authorized operator may place an empty `anis-launch-observation-<delivery UUID>.armed` beside the Execution runtime-launch records. An ordinary delivery to Anis on Fox attempts an atomic unlink at its first launch boundary. The accepted delivery UUID comes from the existing queue. Select a known pending delivery before launch. A delivery that already passed that boundary cannot be captured retroactively. The permit applies to only the first launch attempt and is consumed even if preflight or the seat worker then fails before making the MCP call. If there is no launch, remove the unused permit when the authorized window ends. No permit is shipped or armed by the product.
+
+The seat helper observes the selected `agent_launch` immediately after the SDK call, before result normalization. Only correlated IDs, route kind and resolved revisions, harness and prompt/resume presence, typed result and effect, receiver version token, and Aiterm's optional masked excerpt cross to the protected body log. Unknown fields stay absent or null. The observer adds no MCP fields, changes no delivery outcome, and never causes a second call. This surface does not guarantee preservation by the underlying ordinary dispatch. The selected Execution source and a matching body image are needed because the native client and seat helper are body-resident. Separate authorization is required for any new live delivery.
 
 ### Remote-seat not-started proof (2026-11-10, Crust / Molly)
 

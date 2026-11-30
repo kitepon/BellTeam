@@ -1,8 +1,8 @@
 import { CurrentWork, watchCurrentTurn, interimStartCursor } from './current-work.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { MembersAdmission } from './members-admission.mjs'
-import { configurationError } from './configuration-request.mjs'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { configurationError, configurationUUID } from './configuration-request.mjs'
+import { mkdir, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -573,6 +573,16 @@ export class AitermTransport {
     } } }
   }
 
+  async claimAnisLaunchObservation(job, remote) {
+    const deliveryId = job.info?.groupId
+    if (!configurationUUID(deliveryId) || job.anisObservationConsidered) return null
+    job.anisObservationConsidered = true
+    const permit = join(dirname(this.runtimeLaunchesPath), `anis-launch-observation-${deliveryId}.armed`)
+    try { await unlink(permit) } catch { return null }
+    return { botId: job.bot.id, deliveryId, attemptId: randomUUID(), terminalId: job.bot.terminalId,
+      routeRevision: remote.route?.revision ?? null }
+  }
+
   async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true } = {}) {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp }))
     this.membersAdmission.assertLease(membersLease)
@@ -666,6 +676,10 @@ export class AitermTransport {
         this.requireStopVersion(bot.id, version)
         admissionCheck?.()
       }
+      let launchObservation = !execution && !setupTest && this.runtimeLaunchesPath && remote
+        && job?.bot.id === 'bot-0d7da1c1' && bot.id === job.bot.id
+        && job.bot.terminalId === 'fox-windows' && bot.terminalId === job.bot.terminalId
+        ? await this.claimAnisLaunchObservation(job, remote) : null
       issuedLaunch = true
       let codeModeSkipped = null, machineSkipped = null
       const launchWith = args => {
@@ -673,7 +687,10 @@ export class AitermTransport {
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
+          const observation = launchObservation
+          launchObservation = null
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
+            ...(observation ? { launchObservation: observation } : {}),
             ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}) })
         }
         return foxCodexFixture || strictAcp ? call(args)

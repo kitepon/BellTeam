@@ -70,3 +70,47 @@ export function aitermFailureCause(error) {
   const reason = /\bnative_reason=([a-z_]{1,64})\b/u.exec(text)?.[1]
   return { cause, native_reason: NATIVE_REASONS.has(reason) ? reason : null }
 }
+
+export function anisLaunchScope(value) {
+  const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
+  return value?.botId === 'bot-0d7da1c1' && value.terminalId === 'fox-windows'
+    && typeof value.deliveryId === 'string' && id.test(value.deliveryId)
+    && typeof value.attemptId === 'string' && id.test(value.attemptId)
+}
+
+export function projectAnisLaunch(scope, args, result, executionError) {
+  const select = (value, pattern) => typeof value === 'string' && pattern.test(value) ? value : null
+  const session = select(args.session_name, /^bot-0d7da1c1(?:-[a-z0-9-]{1,49})?$/u)
+  const route = args.remote ? 'remote' : args.terminal ? 'terminal' : null
+  if (!anisLaunchScope(scope) || !session || !route) return null
+  const harness = select(args.harness, /^(?:claude-(?:code|machine)|(?:codex|cursor|grok|antigravity)-(?:cli|machine))$/u)
+  const value = result?.structuredContent?.schema === 'aiterm.agent-launch-result.v1' ? result.structuredContent : null
+  const refusal = launchRefusal(result?._meta?.[LAUNCH_ERROR_META]) ?? authenticationPreflightFailure(result?.structuredContent)
+  const resume = args.require_existing_resume === true ? resumeUnavailable(result?._meta?.['aiterm/resume_unavailable'], session) : null
+  const code = refusal?.code ?? resume?.code ?? executionError?.code ?? errorCode(result?._meta?.[ERROR_CODE_META])
+  const note = result?.content?.at(-1)
+  // The relay appends this note. Keep only its version token, never its address or arbitrary error text.
+  const receiverVersion = note?.type === 'text' && typeof note.text === 'string'
+    ? /^remote=[^\r\n]{1,512} remote_aiterm=(\d{1,5}\.\d{1,5}\.\d{1,5}(?:[-+][a-zA-Z0-9.]{1,32})?)$/u.exec(note.text)?.[1] ?? null : null
+  const revision = /^(?:\d{1,18}|[a-f0-9]{32,128})(?::(?:\d{1,18}|[a-f0-9]{32,128}))?$/u
+  const numericOrText = value => select(Number.isSafeInteger(value) ? String(value) : value, revision)
+  const excerpt = startupScreenExcerpt(result?._meta?.[LAUNCH_ERROR_META]?.schema === 'aiterm.agent-launch-error.v1'
+    ? result._meta[LAUNCH_ERROR_META].startup_screen_excerpt : null)
+  return {
+    schema: 'bellteam.anis-launch-observation.v1', at: new Date().toISOString(),
+    botId: scope.botId, deliveryId: scope.deliveryId, attemptId: scope.attemptId, terminalId: scope.terminalId,
+    session, route, harness, mode: harness ? isMachineHarness(harness) ? 'machine' : 'cli' : null,
+    routeRevision: route === 'remote' ? numericOrText(scope.routeRevision) : null,
+    trustRevision: numericOrText(args.terminal?.trustRevision),
+    credentialRevision: numericOrText(args.terminal?.credential?.revision ?? args.terminal?.credentialRevision),
+    requireExistingResume: args.require_existing_resume === true, initialPromptPresent: typeof args.prompt === 'string' && args.prompt.length > 0,
+    returned: Boolean(result), isError: result ? result.isError === true : null, receiverVersion,
+    returnedSession: select(value?.session_id ?? resume?.session_id, /^[A-Za-z0-9_-]{1,64}$/u),
+    launchId: select(value?.launch_id, /^[a-f0-9]{32}$/u),
+    startup: select(value?.startup?.status, /^(?:ready|not_checked|blocked)$/u),
+    startupReason: select(value?.startup?.reason, /^[a-z][a-z0-9_]{0,63}$/u),
+    initialPrompt: select(value?.initial_prompt?.status, /^(?:not_requested|not_sent|submitted_unconfirmed|started)$/u),
+    code, phase: refusal?.phase ?? null, effect: refusal?.effect ?? resume?.effect ?? executionError?.effect ?? null,
+    ...(excerpt ? { startupScreenExcerpt: excerpt } : {}),
+  }
+}
