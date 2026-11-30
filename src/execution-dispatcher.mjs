@@ -160,7 +160,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
   const transport = createManagedTransport({
-    memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
+    memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, launchContext: typeof ports.bots.launchContext === 'function' ? (...args) => ports.bots.launchContext(...args) : null, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),

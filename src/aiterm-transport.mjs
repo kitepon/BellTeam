@@ -222,7 +222,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
+  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, launchContext = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -268,6 +268,7 @@ export class AitermTransport {
     this.rateLimitFallback = rateLimitFallback
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
+    this.launchContext = launchContext
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
     this.harnessCli = harnessCli
     this.cliWaits = new Map()
@@ -573,6 +574,15 @@ export class AitermTransport {
     } } }
   }
 
+  // Official Antigravity ACP reads the project AGENTS.md only; the common and Owner rules (the managed global text) arrive on the
+  // same agent_launch as the remote seat's append_system_prompt (remote-seats.mjs prepare). Normal and fallback launches share this
+  // one path; the member part stays in the project file, so Members returns the global part only (scope: 'global').
+  async localCommonPrompt(bot, harness, { sessionName, setupTest }) {
+    if (harness !== 'antigravity-machine' || isRemoteBot(bot) || setupTest || !this.launchContext) return {}
+    const { text } = await this.launchContext(bot.id, { sessionName, shortTermMemory: '', scope: 'global' }, {})
+    return { append_system_prompt: text }
+  }
+
   async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true } = {}) {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp }))
     this.membersAdmission.assertLease(membersLease)
@@ -652,6 +662,7 @@ export class AitermTransport {
         ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
         ...this.localSeatMcpArgs(bot, selectedAcp),
         ...(antigravity && !setupTest ? { auto_approve: true } : {}),
+        ...await this.localCommonPrompt(bot, selectedAcp, { sessionName: boundSession ?? currentSession, setupTest }),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
