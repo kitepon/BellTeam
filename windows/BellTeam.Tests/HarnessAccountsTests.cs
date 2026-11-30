@@ -240,6 +240,50 @@ public sealed class HarnessAccountsTests
     }
 
     [Fact]
+    public void SuccessfulResetRemainsVisibleWhenTheListRefreshFails()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>();
+            var list = Both.Replace("\"scope\":\"fable\"", "\"scope\":\"fable\",\"limitId\":\"listed\"", StringComparison.Ordinal);
+            var failRefresh = false;
+            using var workspace = Server((request, _) =>
+            {
+                if (request.Method == HttpMethod.Post)
+                {
+                    failRefresh = true;
+                    return Task.FromResult(StubHandler.Json("""{"slot":"1st","clearedScopes":["fable"],"limits":[]}"""));
+                }
+                return Task.FromResult(failRefresh
+                    ? StubHandler.Json("""{"error":"TEMPORARY_FAILURE"}""", HttpStatusCode.ServiceUnavailable)
+                    : StubHandler.Json(list));
+            }, posts);
+            var window = OpenCard(workspace);
+            try
+            {
+                new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+                var reset = Descendants<Button>(window).Single(button => (button.Content as string) == AppStrings.ClaudeReset_Action);
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    window.OwnedWindows.OfType<ConfirmationWindow>().Single().DialogResult = true));
+                reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Contains(AppStrings.ClaudeReset_Updated(1, 0), Texts(window));
+                Assert.Contains(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
+                Assert.Single(posts);
+
+                failRefresh = false;
+                var retry = Descendants<Button>(window).Single(button => (button.Content as string) == "一覧を更新");
+                retry.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Contains(AppStrings.ClaudeReset_Updated(1, 0), Texts(window));
+                Assert.DoesNotContain(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
+                Assert.Single(posts);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void ASlotRowOpensItsLoginAsAPageInTheRightPaneAndBackReturnsToTheList()
     {
         RunSta(() =>

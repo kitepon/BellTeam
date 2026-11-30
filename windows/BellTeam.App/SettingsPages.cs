@@ -250,6 +250,8 @@ public sealed partial class SettingsWindow
     private async Task LoadClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, Action reloadAll, string? resetNotice = null, bool resetUnavailable = false)
     {
         host.Children.Clear();
+        if (resetNotice is not null)
+            host.Children.Add(Text(resetNotice, 13, Muted, null, new Thickness(0, 6, 0, 6)));
         var accounts = new HarnessAccountsApi(workspace.Management.Api);
         Task Reload() => LoadClaudeAsync(host, harness, auth, token, reloadAll, resetNotice, resetUnavailable);
 
@@ -282,7 +284,7 @@ public sealed partial class SettingsWindow
             var retry = Capsule(AppStrings.SettingsPages_LoadHarnessesAsync_3, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); retry.HorizontalAlignment = HorizontalAlignment.Left; retry.Margin = new Thickness(0, 10, 0, 0); retry.FontWeight = FontWeights.Normal;
             retry.Click += (_, _) => _ = Reload(); return retry;
         }
-        void Failed(string message) { host.Children.Clear(); host.Children.Add(Text(AppStrings.SettingsPages_LoadClaudeAsync_2(message), 13, Red, null, new Thickness(0, 10, 0, 0))); host.Children.Add(Retry()); }
+        void Failed(string message) { host.Children.Add(Text(AppStrings.SettingsPages_LoadClaudeAsync_2(message), 13, Red, null, new Thickness(0, 10, 0, 0))); host.Children.Add(Retry()); }
         AccountsResponse? list;
         try { list = await accounts.ReadAsync(token); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -292,8 +294,6 @@ public sealed partial class SettingsWindow
             var (single, oldReady) = AuthRow(harness.Name, [(harness.UsageText, Muted)], harness, auth, null, false, null, null, token); host.Children.Add(single); await oldReady; return;
         }
         if (list.Claude is not { } claude) { Failed(AppStrings.SettingsPages_LoadClaudeAsync_3); return; }
-        if (resetNotice is not null)
-            host.Children.Add(Text(resetNotice, 13, Muted, null, new Thickness(0, 6, 0, 6)));
         var now = DateTimeOffset.Now;
         // Mac ClaudeAccountsCard: the harness name with its member count on the right, the both-limited lines, then the slots as rows.
         var heading = new Grid { Margin = new Thickness(0, 6, 0, 0) }; heading.ColumnDefinitions.Add(new ColumnDefinition()); heading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
