@@ -49,8 +49,8 @@ flowchart TD
   WorkGraph --> WGFacade["work-graph-facade / 子moduleへのrefresh・snapshot"]
   HTTP --> Lattice["lattice.createLatticeApi / Owner GET charts・chart・SSE / GET・PUT chart reminders"]
   Lattice --> LFacade["lattice-facade / 子moduleへのcharts・chart・refresh・run（書き込みはプロジェクトごとのlane＋共有lane、各laneは直列）"]
-  HTTP --> Accounts["http-accounts-api / GET accounts"]
-  Accounts --> ExecAccounts["execution.accounts list"]
+  HTTP --> Accounts["http-accounts-api / account list and Owner-only Claude limit reset"]
+  Accounts --> ExecAccounts["execution.accounts list / resetLimits"]
   HTTP --> BotItems["members profiles-http / Bot items"]
   BotItems --> SeatProjection["transport.seatAccount / seatLaunch (sync)"]
   HTTP --> Assets["http-assets"]
@@ -72,6 +72,24 @@ flowchart TD
 共通MCP全体説明は対象範囲と、設定された設置のSEC所見をBugHubへ記録する案内を持つ。道具の引数・既定値・効果・返却は各description、道具を持ち出す場面・順序はcommon-agents.mdへ置く。v4の共通規範を先に採用してから説明の重複を除き、schema/handler/保存と公開接続は変えない。
 
 内部の実装・図は各moduleだけに置き、この図は接続に限る。公開Updateの現行APIと耐久ledgerの接続は本書のmodule/all更新節、画面はWeb、Host受付と実行はruntimeの正本を参照する。正式配布・製品確認・本番の成立は各工程の実原本で判断する。
+
+## Claude account limit reset
+
+`POST /api/accounts/claude/:slot/limits/reset` accepts `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. Use slot `1st` or `2nd`. Clients send the observations they displayed at the time of confirmation.
+
+```mermaid
+sequenceDiagram
+  participant App
+  participant HTTP as Owner HTTP
+  participant Exec as Execution account registry
+  App->>HTTP: POST slot and observedLimits
+  HTTP->>Exec: resetLimits(slot, observedLimits)
+  Exec->>Exec: Compare observations and save matching removals
+  Exec-->>HTTP: slot, clearedScopes, remaining limits
+  HTTP-->>App: 200 with the saved result
+```
+
+The ordinary Owner authentication applies. Internal seat requests receive 403 `ACCOUNT_OWNER_REQUIRED`. The handler passes the observations through once. Replayed or stale observations are successful no-ops for the changed entries. HTTP never rereads the account list to refresh a retry. Invalid slot or body returns 400 `ACCOUNT_SLOT_INVALID` or `ACCOUNT_LIMIT_RESET_INVALID`. An older Body or selected Execution without this method returns 404 `NOT_FOUND`. Existing settings SSE follows the durable write.
 
 ## Seat capabilities HTTP contract
 

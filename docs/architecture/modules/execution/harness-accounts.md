@@ -334,6 +334,7 @@ The serialized update removes only matching observations for the selected Claude
 | Path | Contract | Owner of the route |
 | --- | --- | --- |
 | `GET /api/accounts` | `accounts.list()` verbatim. A 404 means an older body: clients show the old single Claude card. | Molly |
+| `POST /api/accounts/claude/:slot/limits/reset` | Owner-only [observed-limit reset](../integration/README.md#claude-account-limit-reset) through `accounts.resetLimits(slot, observedLimits)`. | Molly |
 | `POST /api/accounts/rules` | Removed (Owner ruling 2026-11-09). An engine without `setRule` answers `EXECUTION_REQUEST_INVALID`, which the current route already maps to 404; Molly deletes the route with the next body. | Molly |
 | `GET /api/harness-auth/claude?slot=2nd` | the existing harness-auth status for that slot. No `slot` means 1st, and the response is unchanged for it. | Mika |
 | `POST /api/harness-auth/claude/{start,input,cancel}?slot=2nd` | the existing login flow for that slot; the body is unchanged. No `slot` means 1st. | Mika |

@@ -12,6 +12,34 @@ import { avatarVersion, createBellTeamServer, pageItems } from '../src/http-serv
 
 const mockAuthorize = request => request.headers['cf-access-jwt-assertion'] === 'test-assertion'
 
+test('only an authenticated public Owner can reset an observed Claude limit', async t => {
+  const calls = []
+  const accounts = { resetLimits(slot, observedLimits) {
+    calls.push({ slot, observedLimits })
+    return { slot, clearedScopes: ['opus'], limits: [] }
+  } }
+  const owner = createBellTeamServer({ bots: new Map(), authorize: mockAuthorize, accounts, messenger: {}, store: {}, transport: {} })
+  const seat = createBellTeamServer({ bots: new Map(), authorize: () => true, internal: true, accounts, messenger: {}, store: {}, transport: {} })
+  for (const server of [owner, seat]) {
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => server.close())
+  }
+  const observedLimits = [{ scope: 'opus', limitId: 'confirmed-observation' }]
+  const submit = (server, headers = {}) => fetch(`http://127.0.0.1:${server.address().port}/api/accounts/claude/1st/limits/reset`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ observedLimits }),
+  })
+  assert.equal((await submit(owner)).status, 401)
+  const forbidden = await submit(seat)
+  assert.equal(forbidden.status, 403)
+  assert.deepEqual(await forbidden.json(), { error: 'ACCOUNT_OWNER_REQUIRED' })
+  assert.deepEqual(calls, [])
+  const accepted = await submit(owner, { 'cf-access-jwt-assertion': 'test-assertion' })
+  assert.equal(accepted.status, 200)
+  assert.deepEqual(await accepted.json(), { slot: '1st', clearedScopes: ['opus'], limits: [] })
+  assert.deepEqual(calls, [{ slot: '1st', observedLimits }])
+})
+
 test('Botが提示した画像を認証付き会話APIから配信する', async (t) => {
   const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
   const bot = { id: 'bot-a' }

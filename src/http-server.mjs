@@ -75,7 +75,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createWorkGraphApi({ facade: workGraph, internal }),
     createLatticeApi({ facade: lattice, internal }),
     ...(approvals ? [createApprovalsApi({ facade: approvals, internal })] : []),
-    createAccountsApi({ accounts }),
+    createAccountsApi({ accounts, internal }),
     createTerminalsApi({ terminals, internal }),
     createRunningExclusionsApi({ runningExclusions, internal }),
   ]
