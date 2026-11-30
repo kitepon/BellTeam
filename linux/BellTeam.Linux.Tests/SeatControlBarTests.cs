@@ -53,6 +53,21 @@ public sealed class SeatControlBarTests
     });
 
     [Fact]
+    public Task InspectorShowsSeatLivenessSeparatelyFromOperationSupport() => Ui.Run(async () =>
+    {
+        using var server = new SeatServer { SeatState = new("idle", "available") };
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var bar = new SeatControlBar();
+        bar.Attach(workspace, "b1");
+
+        Click(bar, "席の状態");
+        await Until(() => HasLine(bar, $"{LinuxStrings.SeatCapabilitiesWindow_ShowResult_1} · {LinuxStrings.SeatCapabilitiesWindow_Liveness_3}"));
+        Assert.True(HasLine(bar, $"{LinuxStrings.SeatCapabilitiesWindow_OperationLabels_3} · {LinuxStrings.SeatCapabilitiesWindow_Liveness_6}"));
+        Assert.True(HasLine(bar, $"{LinuxStrings.SeatCapabilitiesWindow_OperationLabels_4} · {LinuxStrings.SeatCapabilitiesWindow_Status_1}"));
+    });
+
+    [Fact]
     public Task InlinePickerLocalizesEffortAndClearsItForAnIncompatibleModel() => Ui.Run(async () =>
     {
         using var server = new SeatServer();
@@ -98,6 +113,7 @@ public sealed class SeatControlBarTests
         private Bot bot = new() { Id = "b1", Name = "Seat", DisplayName = "Seat", Harness = "codex", Model = "sol", ReasoningEffort = "medium" };
         public bool AppliedLive { get; init; }
         public bool LegacyServer { get; init; }
+        public SeatCapabilityState? SeatState { get; init; }
         public string CapabilityStatus { get; init; } = "supported";
         public Dictionary<string, string>? ModeWrite { get; private set; }
         public Dictionary<string, string>? ProfileWrite { get; private set; }
@@ -111,7 +127,7 @@ public sealed class SeatControlBarTests
                     return Reply(new { bots = new[] { bot } });
                 case "/api/bots/b1/seat-capabilities":
                     if (LegacyServer) return new(HttpStatusCode.NotFound);
-                    return Reply(new SeatCapabilitiesSnapshot { Schema = "bellteam.seat-capabilities.v1", Capabilities = new()
+                    return Reply(new SeatCapabilitiesSnapshot { Schema = "bellteam.seat-capabilities.v1", Seat = SeatState, Capabilities = new()
                     {
                         ["mode_selection"] = new(CapabilityStatus), ["inspection"] = new(CapabilityStatus),
                     } });

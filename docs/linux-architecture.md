@@ -71,14 +71,14 @@ Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing 
 
 ## Conversation seat controls
 
-The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). Unsupported operations and unavailable inspection are visible in the UI. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
+The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
 
 ```mermaid
 flowchart LR
   shell["MainWindow / PhoneShell"] --> bar[SeatControlBar]
   roster["Workspace roster"] -->|Saved model, effort, and modes| bar
   bar -->|Capabilities, inspection, mode write, MCP reconnect| api[Core SeatControlApi]
-  api -->|Capability status, observed values, appliedLive| bar
+  api -->|Typed capability read, seat liveness, operation status, observed values, appliedLive| bar
   bar -->|Read catalog, save profile fields| picker["ModelSelection and profile PATCH"]
   picker -->|Catalog restrictions and localized effort| bar
 ```
