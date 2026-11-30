@@ -53,10 +53,13 @@ const fallbackSession = (botId, session) => codexAccountSession(botId, session)
     && /^[a-f0-9]{32}$/u.test(session.slice(botId.length + '-1st-fallback'.length))
 const accountSessionName = (botId, slot) => `${botId}-${slot}-${Date.now().toString(36)}`
 const fallbackBot = (bot, plan) => ({ ...bot, reasoningEffort: null, ...plan.steps[plan.index], fastMode: false })
-function nextFallback(steps, after) {
-  return steps.findIndex((step, index) => index > after && !steps.slice(0, index).some(previous =>
-    previous.harness === step.harness && previous.model === step.model
-    && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
+const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && !/^gemini-/u.test(step.model ?? '')
+function nextFallback(steps, after, exhausted = null) {
+  return steps.findIndex((step, index) => index > after
+    && !(exhausted?.vendor === 'antigravity' && exhausted.quotaGroup === 'third_party' && antigravityThirdPartyStep(step))
+    && !steps.slice(0, index).some(previous =>
+      previous.harness === step.harness && previous.model === step.model
+      && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
 }
 function configuredFallback(bot, record) {
   const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
@@ -2871,7 +2874,7 @@ export class AitermTransport {
     bot = this.resolveBot?.(bot.id) ?? bot
     const current = await this.currentFallback(bot, session)
     if (!current || current.steps[current.index].harness !== failure.vendor) return
-    const index = nextFallback(current.steps, current.index)
+    const index = nextFallback(current.steps, current.index, failure)
     if (index === -1) return
     const check = () => this.requireStopVersion(bot.id, version)
     const observed = await this.observeForDispatch(bot, check)
