@@ -64,6 +64,18 @@ flowchart LR
 - Inspection displays saved preferences and observed model, effort, provider mode, and approval policy in separate sections. A missing live field remains unverified. Refresh failure clears the old observation. On an old screen response without a machine marker, the ordinary terminal screen still polls.
 - The inline editor takes the same catalog as the member editor, shares effort choices and labels and the Fast availability rule, and clears incompatible effort on a model change. Its PATCH uses the existing profile acknowledgement contract and refreshes the roster after saving. The main profile editor and its CLI reset behavior remain available on older bodies.
 
+## Machine question input
+
+```mermaid
+flowchart LR
+  Timeline["Conversation history: machine_event.request.questions"] --> Decode["MachineQuestion: allowOther, defaults to true if absent"]
+  Decode --> Card["Shared MachineRequestCard on iPhone and Mac"]
+  Card --> Choices["Pending: options plus free text only when allowed"]
+  Choices --> Answer["POST /api/seat-requests/:id/answer: omit disallowed free text"]
+```
+
+A pending question without options and with free text allowed uses a direct answer field. Expired and answered cards still show their existing history. A missing flag keeps the older question-card behavior.
+
 ## 初回・更新・過去の取得
 
 ```mermaid
