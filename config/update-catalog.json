@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T22:48:13Z",
-  "expiresAt": "2026-12-07T22:48:13Z",
+  "publishedAt": "2026-11-30T23:15:40Z",
+  "expiresAt": "2026-12-07T23:15:40Z",
   "releases": [
     {
       "componentId": "usage",
@@ -289,25 +289,25 @@
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "ff295b777d450d3002564853952a26ade1e8cf5dc3143817595d7ff1ed6a86e4",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "37a8989aafab332199fa0f5723ea57c6cdb4d6e2b4b3dde57853f31400ca9ebc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
-          "bytes": 4618323,
-          "sha256": "ff295b777d450d3002564853952a26ade1e8cf5dc3143817595d7ff1ed6a86e4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
+          "bytes": 4667390,
+          "sha256": "37a8989aafab332199fa0f5723ea57c6cdb4d6e2b4b3dde57853f31400ca9ebc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11029,
-          "sha256": "e200f74c786dbd4cb4687b5b2427b0460bcde6af3b622982dbfaecf27beba5ea"
-        },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10759,
+          "sha256": "ee35d4621c4ab4b7dbce72391933353f3750cad6aae8385c6757c61147e57153"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -316,30 +316,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の送信処理で監査時に見つかった問題を修正します。"
+        "機械操作の既存通知を、現在のプロフィール形式に対応させます。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "3fe5992073cdfc4ec2cd0241716437c7a307e6d4964f3a734c8e19db79acfe96",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "b899fc6d26b01c66d1cd4e6e212dc608633ea9d7af56ae131836a977dd1fdfbd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
-          "bytes": 4618324,
-          "sha256": "3fe5992073cdfc4ec2cd0241716437c7a307e6d4964f3a734c8e19db79acfe96"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
+          "bytes": 4667390,
+          "sha256": "b899fc6d26b01c66d1cd4e6e212dc608633ea9d7af56ae131836a977dd1fdfbd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/notifications-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11037,
-          "sha256": "d97a4192f16544751572e23984f52472d60d9e619d296fe10939f713bb63a348"
-        },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10802,
+          "sha256": "aecb5b4315a3d61ad5f2cbd5a21d19468547afe9020de39fb9ad650aed8b0dbd"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -348,7 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の送信処理で監査時に見つかった問題を修正します。"
+        "機械操作の既存通知を、現在のプロフィール形式に対応させます。"
       ]
     },
     {
@@ -425,25 +425,25 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862",
-      "versionId": "7ac074a13bf1286e2e80023b2dc279b540ea76d03a1da2ba60acfc0a5b1b56c2",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "4fdf302f389f2f8cf08759fa93f04c0ec1eb71feaf3844b86e75a852cea111b6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-amd64.tar.gz",
-          "bytes": 4584756,
-          "sha256": "7ac074a13bf1286e2e80023b2dc279b540ea76d03a1da2ba60acfc0a5b1b56c2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
+          "bytes": 4667970,
+          "sha256": "4fdf302f389f2f8cf08759fa93f04c0ec1eb71feaf3844b86e75a852cea111b6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11111,
-          "sha256": "339a316eac58c4f7fca9d73f042d2d98d5c9df9253f65f5352788bb18944edb1"
-        },
-        "signerCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "1bec7df31e3796b650dc4268c4384ad08dc84111b4393d652fc514c22a04d984"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -452,30 +452,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のMCPの道具に auth_exec が増え、更新センターに認証仲介の行が出ます（認証仲介が動くまでは、動いていないと答えます）。"
+        "機械席の既存の公開接続を、現在のプロフィール形式に対応させます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862",
-      "versionId": "cb0ed5eca493be291e74f8a202acb45a8e6aa1be3bf29e8251d68ce958632f91",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "3d5241f544dd49fb1d608105bb67f125e555f38c0f9320a36cef8e226735256c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-arm64.tar.gz",
-          "bytes": 4584756,
-          "sha256": "cb0ed5eca493be291e74f8a202acb45a8e6aa1be3bf29e8251d68ce958632f91"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
+          "bytes": 4667970,
+          "sha256": "3d5241f544dd49fb1d608105bb67f125e555f38c0f9320a36cef8e226735256c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261126T124023Z/web-gateway-f9c49999b17206d7a2e660a6e972c55b11b95862-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11115,
-          "sha256": "dd039284b7f5a088461aa6054b527869b1080f94ce08fc0a934fe2acdea07b9e"
-        },
-        "signerCommit": "f9c49999b17206d7a2e660a6e972c55b11b95862"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10864,
+          "sha256": "5fbb516ad9fae747728018323603e4a972e2a5b2f33aec698923f59643555aca"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -484,7 +484,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "席のMCPの道具に auth_exec が増え、更新センターに認証仲介の行が出ます（認証仲介が動くまでは、動いていないと答えます）。"
+        "機械席の既存の公開接続を、現在のプロフィール形式に対応させます。"
       ]
     },
     {
@@ -555,25 +555,25 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
-      "versionId": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "031afbf376c4e35bc97bf894e38d8fa344b6a7323e221e7a15a682bc5118731c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz",
-          "bytes": 4666485,
-          "sha256": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
+          "bytes": 4673761,
+          "sha256": "031afbf376c4e35bc97bf894e38d8fa344b6a7323e221e7a15a682bc5118731c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11094,
-          "sha256": "f3bc4bd23cf28090ef30edfaa630a126d7d69ec8ed6e63d66f211a4403d73287"
-        },
-        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10808,
+          "sha256": "4ef7a4d51fa4c1d8e09046f4e9fae7fe8aa6d9c79bc547dc9863bdac3d9a2e67"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,30 +590,30 @@
         }
       },
       "changes": [
-        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
+        "機械と会話の動作方式および実行方式のプロフィールを、既存メンバーと合わせて公開します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
-      "versionId": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384",
+      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+      "versionId": "8682d19ec008d95659ef60b36d38feb6be65150dcfc561efe33e8215294a96c8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz",
-          "bytes": 4666486,
-          "sha256": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
+          "bytes": 4673761,
+          "sha256": "8682d19ec008d95659ef60b36d38feb6be65150dcfc561efe33e8215294a96c8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "6137b7f7e84e130123333fe895ef6bb6b7a888bd65550ec344dcf26b0acee25f"
-        },
-        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10859,
+          "sha256": "2072c295f189450f2f0491fa0d15ac5c37d26cf3d74e7a5eb5c080e64da84344"
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
+        "機械と会話の動作方式および実行方式のプロフィールを、既存メンバーと合わせて公開します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "98f969e145e64f5edf40723bc8f7e4392ad46130",
-      "versionId": "sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2",
+      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
+      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離した設置で、登録済みの呼び出し元と試験端末1台の鍵を通常起動から選べるようにしました。"
+        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "98f969e145e64f5edf40723bc8f7e4392ad46130",
-      "versionId": "sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2",
+      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
+      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離した設置で、登録済みの呼び出し元と試験端末1台の鍵を通常起動から選べるようにしました。"
+        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
       ]
     },
     {
