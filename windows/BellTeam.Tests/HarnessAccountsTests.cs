@@ -38,6 +38,39 @@ public sealed class HarnessAccountsTests
         Assert.Equal(new AccountAllLimited("all", "2026-11-08T08:00:00Z"), claude.AllLimited.Single());
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.OK, "{\"slot\":\"2nd\",\"clearedScopes\":[],\"limits\":[{\"scope\":\"sonnet\",\"limitId\":\"new\"}]}")]
+    [InlineData(HttpStatusCode.NotFound, "{\"error\":\"NOT_FOUND\"}")]
+    [InlineData(HttpStatusCode.BadRequest, "{\"error\":\"ACCOUNT_LIMIT_RESET_INVALID\"}")]
+    public async Task ResetSendsOnlyTheConfirmedObservationsOnce(HttpStatusCode status, string response)
+    {
+        var calls = 0;
+        using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
+        {
+            calls++;
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/claude/2nd/limits/reset", request.RequestUri!.AbsolutePath);
+            Assert.Equal("""{"observedLimits":[{"scope":"sonnet","limitId":"opaque"}]}""", await request.Content!.ReadAsStringAsync(token));
+            return StubHandler.Json(response, status);
+        }));
+        var slot = JsonSerializer.Deserialize<AccountSlot>("""{"slot":"2nd","limits":[{"scope":"sonnet","limitId":"opaque"},{"scope":"all"}]}""", BellApi.Json)!;
+        var pending = new HarnessAccountsApi(api).ResetLimitsAsync(slot.Slot, slot.ObserveLimits());
+        if (status == HttpStatusCode.BadRequest)
+        {
+            var error = await Assert.ThrowsAsync<BellApiException>(() => pending);
+            Assert.Equal("ACCOUNT_LIMIT_RESET_INVALID", error.Code);
+        }
+        else if (status == HttpStatusCode.NotFound) Assert.Null(await pending);
+        else
+        {
+            var result = Assert.IsType<AccountLimitResetResult>(await pending);
+            Assert.Equal("2nd", result.Slot);
+            Assert.Empty(result.ClearedScopes);
+            Assert.Equal("new", Assert.Single(result.Limits).LimitId);
+        }
+        Assert.Equal(1, calls);
+    }
+
     [Fact]
     public async Task OnlyA404MeansAnOlderServerAndEveryOtherFailureThrows()
     {
