@@ -56,8 +56,10 @@ flowchart TD
   Reply -->|"image for a remote seat (REMOTE_IMAGE_UNSUPPORTED, nothing typed): BOT_IMAGE_UNSUPPORTED"| ImageRefused{"did this send carry an image?"}
   ImageRefused -->|"yes (a521)"| ImageResend["the same pty_send once more WITHOUT image, text + one line 'an image was attached but cannot reach this seat yet': no failed status, no observe, close or launch, no recordDeliveryFailure; the answer of that send is the delivery's answer, steer or new turn alike"]
   ImageRefused -->|"no"| ImageFailed["input refused, seat fine: no observe, no close, no launch; delivery ends failed (BOT_SEND_FAILED, typed not_started keeps the receipt failed); no BugHub filing (a463)"]
-  Reply -->|"answer lost (RPC error) or typed resume refusal"| Fail
-  Reply -->|"any other refusal"| Observe["Matching pty_observe after refusal"]
+  Reply -->|"answer lost (RPC error)"| Lost["Matching pty_observe"]
+  Lost -->|"pane_alive=false (no terminal behind the record)"| Launch
+  Lost -->|"terminal alive / unreadable"| Fail
+  Reply -->|"any other refusal (including typed resume refusal)"| Observe["Matching pty_observe after refusal"]
   Observe -->|"live, not agent_failed, not-ready or busy-taking-input"| Again["Resend the same words to the same terminal (at most 3)"]
   Again -->|accepted| Accepted
   Again -->|"still refused, turn running"| Keep["Return refusal; the turn ends and the next delivery is taken"]
@@ -72,13 +74,13 @@ flowchart TD
   Adapter -->|"接続された構成のみ"| Reconcile["元登録の照合 または世代指定close"]
 ```
 
-送信が断られた後の`dispatch`は、席を起こせる限り起こしてから届ける（オーナー裁定 2026-11-07「起こしてから届ける」、2026-11-08「何かがまた無駄に止めてる」、共通規範 guards.give-up-is-a-guard / remove-unnamed）。2026-11-08の本体入れ替えでは、端末が消えたのにAitermが前の起動記録を残した。そのためClaude席への送信が`AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。`で断られ、起こされないまま失敗した（PR #500で回復を二つの符号に絞っていたため、#540で修理）。いまの経路は次のとおり。端末があり、`agent_failed`でなく、`BOT_INPUT_NOT_READY`/`BOT_SEND_BUSY`で断られた席には、同じ端末へ同じ文を送り直す（負荷で起動が遅いだけの席を閉じない）。それでも受けず、動いているターンも無ければ、閉じて起こす。端末が無い席、端末はあるが動いているターンが無い席、観測が読めない席は、起こして同じ文を送る。閉じるのは、Aitermが持っている物（端末、または端末が消えた起動記録）だけで、観測が読めない時は何も閉じない。休止中の席（観測の`state=hibernated`：Aitermが会話と再開情報を持っている）は閉じない。同じ席名の`agent_launch`（通常の`wake`）がその会話を再開するので、閉じずに起こして届ける。Aitermが設定の不一致（`AGENT_RESUME_CONFLICT`）を明示した時だけ、記録を閉じて新しく起こす（下の2026-11-13 a49の段落）。観測が読めない時に生きた席があれば、`agent_launch`が打つ前に断る。
+送信が断られた後の`dispatch`は、席を起こせる限り起こしてから届ける（オーナー裁定 2026-11-07「起こしてから届ける」、2026-11-08「何かがまた無駄に止めてる」、共通規範 guards.give-up-is-a-guard / remove-unnamed）。2026-11-08の本体入れ替えでは、端末が消えたのにAitermが前の起動記録を残した。そのためClaude席への送信が`AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。`で断られ、起こされないまま失敗した（PR #500で回復を二つの符号に絞っていたため、#540で修理）。いまの経路は次のとおり。端末があり、`agent_failed`でなく、`BOT_INPUT_NOT_READY`/`BOT_SEND_BUSY`で断られた席（型付き復帰拒否`agentResumeResult`を除く）には、同じ端末へ同じ文を送り直す（負荷で起動が遅いだけの席を閉じない）。それでも受けず、動いているターンも無ければ、閉じて起こす。型付き復帰拒否（`AGENT_RESUME_FAILED` / `AGENT_RESUME_UNCONFIRMED`、明示の`input=not_sent`）は、休止席の復帰失敗記録が残ったままロックされるのを防ぐため（オーナー裁定 2026-11-07、2026-11-30本番Codex認証失効後の13席連続失敗）、動いているターンが無ければ休止を挟まず直接`pty_close`して新しく起こす。端末が無い席、端末はあるが動いているターンが無い席、観測が読めない席は、起こして同じ文を送る。閉じるのは、Aitermが持っている物（端末、または端末が消えた起動記録）だけで、観測が読めない時は何も閉じない。休止中の席（観測の`state=hibernated`：Aitermが会話と再開情報を持っている）は閉じない。同じ席名の`agent_launch`（通常の`wake`）がその会話を再開するので、閉じずに起こして届ける。Aitermがその再開を断った時（返ってきた断りなら符号に依らない）だけ、記録を閉じて新しく起こす（下の2026-11-13 a49の段落）。観測が読めない時に生きた席があれば、`agent_launch`が打つ前に断る。
 
 失敗で終わる分岐、それぞれが守る物、そこからの出口：
 | 分岐 | 守る物 | 出口 |
 |---|---|---|
-| 送信結果が不明（通信断、`BOT_SEND_OUTCOME_UNKNOWN`、「再送しないでください」） | 打った文を二度実行させない | 席には触れない。次の配送は通常どおり進む。この記録はunknownのまま残り、送り手が会話を見て新しく送る |
-| 起き直せたか分からない、または起き直せなかったという同じ席の型付き結果（`AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED`） | 保存済みの起動記録と会話 | 元の409を返す。自動で閉じたり起動し直したりせず、次の配送は通常どおり進む |
+| Aitermが結果不明と答えた（`BOT_SEND_OUTCOME_UNKNOWN`、「再送しないでください」） | 打った文を二度実行させない | 席には触れない。次の配送は通常どおり進む。この記録はunknownのまま残り、送り手が会話を見て新しく送る |
+| 答えが届かなかった（RPCの失敗）で、観測すると端末が生きている、または観測が読めない | 打った文を二度実行させない | 同上。端末が無い（`pane_alive=false`：記録だけ残った席、休止中の席）と観測できた時は失敗にせず、起こして届ける（休止中の席は閉じずに同じ会話へ再開、記録だけ残った席は閉じてから）。端末が無ければ文は打たれていない |
 | 質問の画面（AskUserQuestionなど）が開いた席がAitermに断られた（`CLAUDE_SELECT_MENU_OPEN`、何も打っていない。a413） | 席の前の質問への答えを、届いた文で代わりに出さない（7681）。作業中のターンを閉じて起動し直さない | `BOT_AWAITING_USER`（409）。席は死んだのではなく利用者の答えを待っているので、観測も閉じも起動もしない。保存済みの受領はqueuedのまま（`not_started`、診断なし、`failed`の履歴も作らない）。画面が閉じるか、60秒ごとの見直しで同じIDをもう一度送る。席のターンの終わりでも見直す |
 | 起こす席のAI CLIが入っていない（利用設定の`harnessCli`が`installed`以外。a451、[cli-not-installed.md](modules/execution/cli-not-installed.md)）。端末側の席は対象外 | 入っていないCLIを起動して失敗として記録する（BugHubへ出す）ことと、何も無い所へ文を打つこと | `BOT_AWAITING_USER`（not_started）で起動の前に止め、受信箱は待ち行列に残す。席の表示に「<AI>がまだ入っていません。AIの認証から入れてください」を出す。入れ終わると`watch`が通知し、同じIDが流れる |
 | 別端末の席へ画像を付けた送信がAitermに断られた（`REMOTE_IMAGE_UNSUPPORTED`、何も打っていない。a463、a521） | 断りは入力の話で席は正常。生きている席を閉じて会話を捨てない。本文まで失わない（a521以前は配達失敗になり本文も届かなかった） | `sendToSession`が、同じ`pty_send`を`image`なしで**一度だけ**送り直す。本文の末尾に「画像が添付されましたが、この席は別の端末にあるため、まだ画像を届けられません。」の一行を足す（添付ファイルのパスは本文に残る）。失敗の状態も、観測も、閉じも、起動も、`recordDeliveryFailure`も無い。動いているターンへの差し込み（`agent_steer`）も同じ一通。画像を付けていない送信が`BOT_IMAGE_UNSUPPORTED`で断られた時だけ、従来どおり失敗（409、`failed`のまま）。画像を別端末の席へ渡す機能はAiterm側の持ち物で、Aitermが断りをやめたら、この送り直しの枝は外す（Elegg a521-aiterm-remote-image） |
@@ -98,8 +100,8 @@ Common root of all five: delivery had ONE recovery for every seat that is not ru
 |---|---|
 | `state=hibernated` (Aiterm holds the conversation and the resume recipe) | No close. The ordinary `wake` (`agent_launch`, same session name, this launch's login and seat credential) resumes the same conversation; then the same words are sent |
 | `state=hibernated`, Claude, container seat, and Throughline (`observer-read`, the seat's project) says >= 20 completed turns AND the newest `completed_at` is over 60 min ago (fresh-wake-after-cache, Owner 2026-11-28: the 1-hour prompt cache is gone, a resume re-reads the whole long conversation at full price) | Checked once in `wakeNow` before `agent_launch` (`discardStaleHibernated`, stop version checked): `pty_close` of the record, one stderr line `hibernated seat past its prompt cache, starting fresh`, then the launch starts a new conversation with Throughline short-term memory. Unknown (no record, observation or Throughline unreadable, no time, remote seat) or < 20 turns or within 60 min: no close, the row above. No timer: the 10-min hibernate and the 03:00 restart are unchanged |
-| Aiterm confirms the requested settings conflict with the saved recipe (`AGENT_RESUME_CONFLICT`) | Close the record and start fresh, as before (Owner 2026-11-07: a delivery wakes the seat; it fails only when the wake fails). One stderr line `hibernated seat not resumed, starting fresh` |
-| The resume's outcome unknown (no answer, or `AGENT_RESUME_UNCONFIRMED`), or a stop / admission change / closed members lease seen before or after the resume (also after a returned refusal) | Nothing closed; the delivery fails as a launch failure and the next delivery decides again from a new observation |
+| That resume refused by Aiterm (any returned error: settings differ from the recipe `AGENT_RESUME_CONFLICT`, `AGENT_RESUME_UNCONFIRMED`, `AGENT_RESUME_FAILED`, ...) | Close the record and start fresh, as before (Owner 2026-11-07: a delivery wakes the seat; it fails only when the wake fails). One stderr line `hibernated seat not resumed, starting fresh` |
+| The resume's outcome unknown (no answer from Aiterm), or a stop / admission change / closed members lease seen before or after the resume (also after a returned refusal) | Nothing closed; the delivery fails as a launch failure and the next delivery decides again from a new observation |
 | Any other record without a running turn (failed, vanished, live but refusing) | Close and start fresh (unchanged) |
 
 Known limit: a Bot whose model or effort was changed while its seat was hibernated gets `AGENT_RESUME_CONFLICT` and a fresh conversation on the new settings. Proof of "same conversation" is the vendor transcript (same session file grows), never the answer text.
@@ -108,15 +110,15 @@ Known limit: a Bot whose model or effort was changed while its seat was hibernat
 
 | `agent_launch` result in `wakeNow` (non-execution) | Then |
 |---|---|
-| Aiterm returned the saved-recipe conflict (`AGENT_RESUME_CONFLICT`) | Lease, stop version and admission checked; one stderr line `hibernated seat not resumed, starting fresh`; `pty_close` of that session name; a remote seat gets a new seat credential (`remoteSeats.prepare`; the close revoked the old one); checks again; ONE more `agent_launch`. Its failure is the launch failure (typed) |
-| Unconfirmed resume (`AGENT_RESUME_UNCONFIRMED` or no answer), or a stop / admission change / closed lease before the close | Nothing closed (the conversation is kept); the launch failure is returned |
+| Aiterm ANSWERED a resume refusal (`AGENT_RESUME_CONFLICT`, `AGENT_RESUME_UNCONFIRMED`, `AGENT_RESUME_FAILED`) | Lease, stop version and admission checked; one stderr line `hibernated seat not resumed, starting fresh`; `pty_close` of that session name; a remote seat gets a new seat credential (`remoteSeats.prepare`; the close revoked the old one); checks again; ONE more `agent_launch`. Its failure is the launch failure (typed) |
+| Refusal without an answer (outcome unknown), or a stop / admission change / closed lease before the close | Nothing closed (the conversation is kept); the launch failure is returned |
 | Any other launch error | Unchanged (R13 key reload, leftover close) |
 
 2026-11-14 (kiro-launch-fail-rapi, Rapi's Mac seat, 18:16 and 19:47 JST). A send refused on a LIVE idle remote seat went to the recovery, which closed the seat (`pty_close`, the conversation discarded) and then launched fresh; the fresh launch failed (`AGENT_LAUNCH_UNCONFIRMED`, `native_reason=native_condition_refused`, Aiterm's identity check under a tmux stall, fixed in Aiterm 0.70.59). The delivery failed AND the conversation was gone, and the status kept only `BOT_LAUNCH_FAILED`. The recovery of a live seat therefore keeps the conversation until a launch has answered:
 
 | Recovery close of a live seat with no running turn (`exists=true`, not `hibernated`) | Then |
 |---|---|
-| `pty_close {hibernate:true}` succeeds | The ordinary `wake` resumes the same conversation (same session name). Only the saved-recipe conflict takes the fresh path in `wakeNow` (a67 table). A failed launch leaves the record hibernated: the next delivery observes `state=hibernated` and resumes it |
+| `pty_close {hibernate:true}` succeeds | The ordinary `wake` resumes the same conversation (same session name). A resume Aiterm refuses closes and starts fresh in `wakeNow` (a67 table). A failed launch leaves the record hibernated: the next delivery observes `state=hibernated` and resumes it |
 | Aiterm ANSWERED a hibernate refusal (`AGENT_HIBERNATE_UNAVAILABLE`: no resume recipe, `AGENT_BUSY`: background work, any other returned code), or the Aiterm has no `hibernate` input (`ACCOUNT_CAPABILITY_UNAVAILABLE`, nothing issued) | Plain `pty_close` and fresh launch, as before (the seat cannot be kept; Owner 2026-11-07 wake-first) |
 | Hibernate close with no answer (outcome unknown) | Its error is the delivery failure (`BOT_LAUNCH_FAILED`); nothing else is closed, the next delivery decides from a new observation |
 
