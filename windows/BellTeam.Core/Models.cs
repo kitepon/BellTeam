@@ -249,7 +249,29 @@ public sealed record MachineEvent
     [JsonIgnore] public TimelineMessage[] Folded { get; init; } = [];
     public MachineRequest? Request { get; init; }
 }
-public sealed record MachineTool { public string? Id { get; init; } public string? Name { get; init; } public string? Summary { get; init; } }
+public sealed record MachineTool
+{
+    public string? Id { get; init; }
+    public string? Name { get; init; }
+    public string? Summary { get; init; }
+    public MachineToolDetail? Detail { get; init; }
+}
+
+public sealed record MachineToolDetail
+{
+    public string? Kind { get; init; }
+    [JsonPropertyName("exit_code")] public int? ExitCode { get; init; }
+    public MachineToolFile[]? Files { get; init; }
+}
+
+public sealed record MachineToolFile
+{
+    public string? Path { get; init; }
+    [JsonPropertyName("old_text")] public string? OldText { get; init; }
+    [JsonPropertyName("new_text")] public string? NewText { get; init; }
+    public string? Diff { get; init; }
+    public bool Truncated { get; init; }
+}
 public sealed record MachineRequest
 {
     // The history row carries request_id; the answer route returns the stored request, which names it id.

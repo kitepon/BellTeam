@@ -982,4 +982,30 @@
   <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>解除された利用枠はありません。一覧を更新しました。</value></data>
   <data name="ClaudeReset_Updated" xml:space="preserve"><value>{0}件の解除を反映しました。現在の上限は{1}件です。</value></data>
   <data name="ClaudeReset_Failed" xml:space="preserve"><value>利用枠の解除を反映できませんでした。{0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>応答待ち</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>稼働中</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>停止中</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>確認できない</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>実行履歴の読み取り</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>承認の確認と応答</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>質問・承認カードへの応答</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>実行モードの切り替え</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>席の詳しい情報を取得</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>会話の圧縮</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>レビュー</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>MCP の操作</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>変更を取り消す</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>席の稼働状態</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>操作ごとの対応状況</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>このメンバーは見つかりませんでした。</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>いまは席の詳細を確認できません。</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>対応</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>非対応</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>処理中</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>休止中</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>ファイルの変更</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>変更前</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>変更後</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>表示できる長さを超えたため、一部を省略しました。</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>終了コード {0}</value></data>
 </root>

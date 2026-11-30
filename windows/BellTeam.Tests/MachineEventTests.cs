@@ -35,6 +35,33 @@ public sealed class MachineEventTests
     }
 
     [Fact]
+    public void ToolDetailsRenderWhenSupplied()
+    {
+        RunSta(() =>
+        {
+            using var workspace = new Workspace();
+            var entry = new MachineEntry(workspace);
+            var edit = Row("""{"id":"edit","at":"2026-11-20T11:00:00Z","message":"edited","machine_event":{"view":"tool_use","display":"show","tool":{"name":"Edit","detail":{"kind":"edit","files":[{"path":"src/app.cs","old_text":"one","new_text":"two","truncated":true},{"path":"src/test.cs","diff":"-old\n+new"}]}}}}""");
+            entry.Update(edit, "Bell");
+            var details = LogicalTree.Find<Expander>(entry).First();
+            Assert.False(details.IsExpanded);
+            Assert.Equal(AppStrings.MachineTool_Changes, details.Header);
+            details.IsExpanded = true;
+            Assert.Equal(["src/app.cs", "src/test.cs"], LogicalTree.Find<Expander>(details).Skip(1).Select(item => item.Header));
+            Assert.Equal(["one", "two", "-old\n+new"], LogicalTree.Find<TextBox>(details).Select(item => item.Text));
+            Assert.Contains(LogicalTree.Find<TextBlock>(details), item => item.Text == AppStrings.MachineTool_Truncated);
+
+            var command = Row("""{"id":"command","at":"2026-11-20T11:00:00Z","message":"result","machine_event":{"view":"tool_result","display":"fold","tool":{"detail":{"kind":"command","exit_code":2}}}}""");
+            entry.Update(command, "Bell");
+            LogicalTree.Find<Button>(entry).Single().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.Contains(LogicalTree.Find<TextBlock>(entry), item => item.Text == AppStrings.MachineTool_ExitCode(2));
+
+            entry.Update(Event("legacy", "tool_use", "show"), "Bell");
+            Assert.Empty(LogicalTree.Find<Expander>(entry));
+        });
+    }
+
+    [Fact]
     public void NothingIsHiddenNothingLeavesItsPlaceAndARunOfOneFoldGroupIsOneLine()
     {
         var rows = new[] { Event("a", "words", "show"), Event("b", "system", "hide"), Event("c", "words", "show", elsewhere: true), Event("d", "tool_use", "show", "t1"), Event("e", "tool_result", "fold", "t1", "tool_result"), Event("f", "tool_result", "fold", "t2", "tool_result"), Event("g", "tool_result", "show", "t1"),
