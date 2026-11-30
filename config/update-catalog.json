@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T13:49:47Z",
-  "expiresAt": "2026-12-07T13:49:47Z",
+  "publishedAt": "2026-11-30T14:07:13Z",
+  "expiresAt": "2026-12-07T14:07:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -555,8 +555,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31",
-      "versionId": "2a3863660e3730b00666dd733c8cf6e1a1727d5905e915bc0d7b272afbddf2ed",
+      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
+      "versionId": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -564,16 +564,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T160127Z/members-77a8897292de50774e3a0904a2bb3ebc254ebb31-linux-amd64.tar.gz",
-          "bytes": 4659179,
-          "sha256": "2a3863660e3730b00666dd733c8cf6e1a1727d5905e915bc0d7b272afbddf2ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz",
+          "bytes": 4666485,
+          "sha256": "3aa8deb650a7cdaecc75a463706e3fe914a42bf8e60f39757cfe415372ca18df"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T160127Z/members-77a8897292de50774e3a0904a2bb3ebc254ebb31-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "93747188ba16a0d9541001d817aa2c3af76d7fb73cd87a495fc8a90e85c9a8cd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11094,
+          "sha256": "f3bc4bd23cf28090ef30edfaa630a126d7d69ec8ed6e63d66f211a4403d73287"
         },
-        "signerCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31"
+        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -590,13 +590,13 @@
         }
       },
       "changes": [
-        "既存データと互換性を保ちながら Antigravity のメンバーを読み取ります。"
+        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31",
-      "versionId": "9328ca6498b70751e3b2f25524ec3737a53ebf485c4598ba56e83c5b182bccad",
+      "sourceCommit": "e7586a79f68793bc5928a201f6d3777cd2481912",
+      "versionId": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +604,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T160127Z/members-77a8897292de50774e3a0904a2bb3ebc254ebb31-linux-arm64.tar.gz",
-          "bytes": 4659179,
-          "sha256": "9328ca6498b70751e3b2f25524ec3737a53ebf485c4598ba56e83c5b182bccad"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz",
+          "bytes": 4666486,
+          "sha256": "51fce457386778340f6746334c0048691c7a3e14d450c329421eee7678377384"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T160127Z/members-77a8897292de50774e3a0904a2bb3ebc254ebb31-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11184,
-          "sha256": "bcbc684144fc35ff6160abd74290399aa829d9a44b026f06077f87157c788bf2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T135213Z/members-e7586a79f68793bc5928a201f6d3777cd2481912-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "6137b7f7e84e130123333fe895ef6bb6b7a888bd65550ec344dcf26b0acee25f"
         },
-        "signerCommit": "77a8897292de50774e3a0904a2bb3ebc254ebb31"
+        "signerCommit": "e7586a79f68793bc5928a201f6d3777cd2481912"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "既存データと互換性を保ちながら Antigravity のメンバーを読み取ります。"
+        "遅延表示の席で工程表と連絡の道具を呼び出す手順を共通規範に追加しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d1b7e7bcf1a32d21feb57b94f7b9ce9fff33e9be",
-      "versionId": "sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee",
+      "sourceCommit": "01daf80518e744bb902ed0110441a824b59e7c59",
+      "versionId": "sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い開発者向け指示がある Windows の Codex 席を起動できるよう、同梱 Aiterm を 0.70.133 に更新しました。"
+        "ローカル Antigravity の通常席と一時席に共通規範を再配布します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d1b7e7bcf1a32d21feb57b94f7b9ce9fff33e9be",
-      "versionId": "sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee",
+      "sourceCommit": "01daf80518e744bb902ed0110441a824b59e7c59",
+      "versionId": "sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9c85acc81afc2f3219050062079e5105c9b1e9b89f410b529410636d296cffee"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:21f9fce4d5893f22dbcb1d7c1161a913594bcb32055f219059cec1c8b081b2f3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い開発者向け指示がある Windows の Codex 席を起動できるよう、同梱 Aiterm を 0.70.133 に更新しました。"
+        "ローカル Antigravity の通常席と一時席に共通規範を再配布します。"
       ]
     },
     {
