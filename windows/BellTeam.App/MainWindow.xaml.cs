@@ -369,7 +369,12 @@ public partial class MainWindow : Window, IInspectorHost
         await OpenConversationAsync(new ChatTarget(botId, false), AppStrings.MainWindow_xaml_OpenFromLatticeAsync_2);
     }
     public void ShowGoals() { if (!model.Connected) return; var editor = new GoalsWindow(model, this); if (ShowPage(editor)) PageReady = editor.InitializeAsync(); }
-    private void UpdateGoalBar() => GoalBar.Attach(model, model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, this);
+    private void UpdateGoalBar()
+    {
+        var botId = model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null;
+        GoalBar.Attach(model, botId, this);
+        SeatControlBar.Attach(model, botId);
+    }
     public void ShowSchedules() { if (!model.Connected) return; var editor = new SchedulesWindow(model, this); if (ShowPage(editor)) PageReady = editor.InitializeAsync(); }
     // Render seam: the schedule page when it is the open page.
     internal SchedulesWindow? SchedulesPage => page as SchedulesWindow;

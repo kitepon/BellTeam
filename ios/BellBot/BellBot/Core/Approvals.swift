@@ -75,7 +75,7 @@ struct ApprovalOrigin: Decodable, Equatable {
     /// SF Symbol of the tool tile: terminal for the CLIs, chat for the chat apps, globe for the rest.
     var tileSymbol: String {
         switch client ?? "" {
-        case "claude-code", "codex", "cursor", "grok": "terminal"
+        case "claude-code", "codex", "cursor", "grok", "antigravity": "terminal"
         case "claude.ai", "chatgpt": "bubble.left"
         default: "globe"
         }
@@ -234,7 +234,7 @@ extension ApprovalDecision {
     }
 
     static func toolName(_ client: String) -> String {
-        ["claude-code": "Claude Code", "codex": "Codex", "cursor": "Cursor", "grok": "Grok", "claude.ai": "Claude", "chatgpt": "ChatGPT"][client] ?? String(localized: "その他")
+        ["claude-code": "Claude Code", "codex": "Codex", "cursor": "Cursor", "grok": "Grok", "antigravity": "Antigravity", "claude.ai": "Claude", "chatgpt": "ChatGPT"][client] ?? String(localized: "その他")
     }
 }
 

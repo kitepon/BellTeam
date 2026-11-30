@@ -36,7 +36,7 @@ public static class ApprovalsV1
     // The tool name the old server derived from the client string.
     public static string? ToolOf(string? client) => client switch
     {
-        "claude-code" => "Claude Code", "codex" => "Codex", "cursor" => "Cursor", "grok" => "Grok", "claude.ai" => "Claude", "chatgpt" => "ChatGPT", null or "" => null, _ => client
+        "claude-code" => "Claude Code", "codex" => "Codex", "cursor" => "Cursor", "grok" => "Grok", "antigravity" => "Antigravity", "claude.ai" => "Claude", "chatgpt" => "ChatGPT", null or "" => null, _ => client
     };
 
     private static ApprovalAttachment Attachment(JsonElement a) => new() { Id = Str(a, "id"), Name = Str(a, "name"), ContentType = Str(a, "content_type"), Size = a.TryGetProperty("size", out var size) && size.TryGetInt64(out var n) ? n : 0, Sha256 = Str(a, "sha256") };
@@ -51,7 +51,7 @@ public static class ApprovalsV1
 /// </summary>
 public static class ApprovalOriginRule
 {
-    private static readonly HashSet<string> Clients = ["claude-code", "codex", "cursor", "grok", "claude.ai", "chatgpt", "other"];
+    private static readonly HashSet<string> Clients = ["claude-code", "codex", "cursor", "grok", "antigravity", "claude.ai", "chatgpt", "other"];
 
     /// <summary>The decision with its Origin.Kind / Basis and Requester resolved. The raw source is read from Origin (Client, SessionLabel) and Requester (BotId, Name) as the adapters fill them.</summary>
     public static ViewDecision Apply(ViewDecision decision, IReadOnlyList<(string Id, string Name)> roster)
