@@ -406,3 +406,23 @@ test('a recorded Antigravity fallback uses ACP for screen and refuses a fork bef
     { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
   assert.deepEqual(calls, [['pty_observe', { session_id: bot.session }]])
 })
+
+// A receiver older than Aiterm 0.70.136 ignores Codex approvalPolicy: Supervised counts only when state.effective reads it back, before any input.
+test('a supervised Codex machine launch is refused until the seat reads the policy back', async () => {
+  for (const [autoApprove, refused] of [[true, true], [false, false]]) {
+    const calls = []
+    const transport = new AitermTransport({ runtimeLaunchesPath: '/nowhere/runtime-launches.json', captureRuntime: async () => ({ generation: 'g' }),
+      client: { launchOptions: async () => ({}), async call(name, args) {
+        calls.push(name)
+        if (name === 'stream_read') return { structuredContent: { state: { effective: { mode: 'default', auto_approve: autoApprove } } } }
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, harness: args.harness, startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+      } } })
+    transport.runtimeLaunches = { 'bot-m': { machine: true, harness: 'codex-cli' } }
+    const bot = { id: 'bot-m', session: 'bot-m', harness: 'codex', project: '/tmp', runtimeMode: 'supervised' }
+    const run = transport.resumePreviouslyActive(bot, { harness: 'codex-cli', sessionId: 'bot-m', launchId: 'a'.repeat(32) })
+    if (refused) await assert.rejects(run, { code: 'SEAT_MODE_NOT_EFFECTIVE', effect: 'not_started' })
+    else await run
+    assert.ok(calls.includes('stream_send'))
+    await transport.close?.()
+  }
+})
