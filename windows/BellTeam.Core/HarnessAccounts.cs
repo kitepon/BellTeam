@@ -4,8 +4,14 @@ using System.Net;
 namespace BellTeam.Core;
 
 // Claude's 「1stアカウント」/「2ndアカウント」 (docs/architecture/modules/execution/harness-accounts.md, "Public interfaces" and "Public HTTP").
-// The server owns slot selection and limit detection; this file only reads accounts.list and sends the one rule the switch controls.
-public sealed record AccountLimit(string Scope, string? Since, string? ResetAt, string? ResetSource);
+// The server owns slot selection, limit detection, and the conditional reset.
+public sealed record AccountLimit(string Scope, string? Since, string? ResetAt, string? ResetSource)
+{
+    public string? LimitId { get; init; }
+}
+
+public sealed record ObservedAccountLimit(string Scope, string LimitId);
+public sealed record AccountLimitResetResult(string Slot, string[] ClearedScopes, AccountLimit[] Limits);
 public sealed record AccountSlot
 {
     public string Slot { get; init; } = "";
@@ -16,6 +22,10 @@ public sealed record AccountSlot
     public string[] Seats { get; init; } = [];
     // Set when the slot's credentials were signed out; the login then needs doing again even if the CLI still answers authenticated.
     public string? SignedOutAt { get; init; }
+
+    public ObservedAccountLimit[] ObserveLimits()
+        => Limits.Where(limit => !string.IsNullOrEmpty(limit.LimitId))
+            .Select(limit => new ObservedAccountLimit(limit.Scope, limit.LimitId!)).ToArray();
 }
 public sealed record AccountAllLimited(string Scope, string? EarliestResetAt);
 public sealed record AccountHarness
@@ -40,6 +50,16 @@ public sealed class HarnessAccountsApi(BellApi api)
     {
         try { return await api.GetAsync<AccountsResponse>("/api/accounts", token); }
         catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { return null; }
+    }
+
+    // The confirmation owns the observations. A retry with refreshed IDs would change what the user confirmed.
+    public async Task<AccountLimitResetResult?> ResetLimitsAsync(string slot, IReadOnlyList<ObservedAccountLimit> observedLimits, CancellationToken token = default)
+    {
+        try
+        {
+            return await api.PostAsync<AccountLimitResetResult>($"/api/accounts/claude/{Uri.EscapeDataString(slot)}/limits/reset", new { observedLimits }, token);
+        }
+        catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { return null; }
     }
 }
 

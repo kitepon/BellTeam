@@ -735,6 +735,13 @@ internal static class AppStrings
     public static string SettingsPages_LoadClaudeAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsPages_LoadClaudeAsync_2"), a0);
     public static string SettingsPages_LoadClaudeAsync_3 => Get("SettingsPages_LoadClaudeAsync_3");
     public static string SettingsPages_LoadClaudeAsync_4 => Get("SettingsPages_LoadClaudeAsync_4");
+    public static string ClaudeReset_Action => Get("ClaudeReset_Action");
+    public static string ClaudeReset_Confirm(string slot, string scopes) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Confirm"), slot, scopes);
+    public static string ClaudeReset_AllModels => Get("ClaudeReset_AllModels");
+    public static string ClaudeReset_Unavailable => Get("ClaudeReset_Unavailable");
+    public static string ClaudeReset_Unchanged => Get("ClaudeReset_Unchanged");
+    public static string ClaudeReset_Updated(int cleared, int remaining) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Updated"), cleared, remaining);
+    public static string ClaudeReset_Failed(string reason) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Failed"), reason);
     public static string SettingsPages_LoadHarnessesAsync_1 => Get("SettingsPages_LoadHarnessesAsync_1");
     public static string SettingsPages_LoadHarnessesAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsPages_LoadHarnessesAsync_2"), a0);
     public static string SettingsPages_LoadHarnessesAsync_3 => Get("SettingsPages_LoadHarnessesAsync_3");

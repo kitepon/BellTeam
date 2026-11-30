@@ -38,6 +38,39 @@ public sealed class HarnessAccountsTests
         Assert.Equal(new AccountAllLimited("all", "2026-11-08T08:00:00Z"), claude.AllLimited.Single());
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.OK, "{\"slot\":\"2nd\",\"clearedScopes\":[],\"limits\":[{\"scope\":\"sonnet\",\"limitId\":\"new\"}]}")]
+    [InlineData(HttpStatusCode.NotFound, "{\"error\":\"NOT_FOUND\"}")]
+    [InlineData(HttpStatusCode.BadRequest, "{\"error\":\"ACCOUNT_LIMIT_RESET_INVALID\"}")]
+    public async Task ResetSendsOnlyTheConfirmedObservationsOnce(HttpStatusCode status, string response)
+    {
+        var calls = 0;
+        using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
+        {
+            calls++;
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/claude/2nd/limits/reset", request.RequestUri!.AbsolutePath);
+            Assert.Equal("""{"observedLimits":[{"scope":"sonnet","limitId":"opaque"}]}""", await request.Content!.ReadAsStringAsync(token));
+            return StubHandler.Json(response, status);
+        }));
+        var slot = JsonSerializer.Deserialize<AccountSlot>("""{"slot":"2nd","limits":[{"scope":"sonnet","limitId":"opaque"},{"scope":"all"}]}""", BellApi.Json)!;
+        var pending = new HarnessAccountsApi(api).ResetLimitsAsync(slot.Slot, slot.ObserveLimits());
+        if (status == HttpStatusCode.BadRequest)
+        {
+            var error = await Assert.ThrowsAsync<BellApiException>(() => pending);
+            Assert.Equal("ACCOUNT_LIMIT_RESET_INVALID", error.Code);
+        }
+        else if (status == HttpStatusCode.NotFound) Assert.Null(await pending);
+        else
+        {
+            var result = Assert.IsType<AccountLimitResetResult>(await pending);
+            Assert.Equal("2nd", result.Slot);
+            Assert.Empty(result.ClearedScopes);
+            Assert.Equal("new", Assert.Single(result.Limits).LimitId);
+        }
+        Assert.Equal(1, calls);
+    }
+
     [Fact]
     public async Task OnlyA404MeansAnOlderServerAndEveryOtherFailureThrows()
     {
@@ -187,6 +220,66 @@ public sealed class HarnessAccountsTests
             Assert.Equal(5, Descendants<TextBlock>(window).Count(text => text.Text == "認証済み")); // the three rows, the page head and the AIの認証 list row
             Assert.DoesNotContain(Descendants<Button>(window), button => button.Content as string is "認証し直す" or "認証する" && button.Visibility == Visibility.Visible);
             Assert.Empty(posts); window.Close();
+        });
+    }
+
+    [Fact]
+    public void ResetActionIsOnlyAvailableOnTheSlotWithAnObservedLimitId()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>();
+            var list = Both.Replace("\"scope\":\"fable\"", "\"scope\":\"fable\",\"limitId\":\"listed\"", StringComparison.Ordinal);
+            using var workspace = Server((_, _) => Task.FromResult(StubHandler.Json(list)), posts);
+            var window = OpenCard(workspace);
+            var reset = Assert.Single(Descendants<Button>(window), button => (button.Content as string) == AppStrings.ClaudeReset_Action);
+            Assert.Equal("claude-limit-reset-1st", System.Windows.Automation.AutomationProperties.GetAutomationId(reset));
+            Assert.Empty(posts);
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public void SuccessfulResetRemainsVisibleWhenTheListRefreshFails()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>();
+            var list = Both.Replace("\"scope\":\"fable\"", "\"scope\":\"fable\",\"limitId\":\"listed\"", StringComparison.Ordinal);
+            var failRefresh = false;
+            using var workspace = Server((request, _) =>
+            {
+                if (request.Method == HttpMethod.Post)
+                {
+                    failRefresh = true;
+                    return Task.FromResult(StubHandler.Json("""{"slot":"1st","clearedScopes":["fable"],"limits":[]}"""));
+                }
+                return Task.FromResult(failRefresh
+                    ? StubHandler.Json("""{"error":"TEMPORARY_FAILURE"}""", HttpStatusCode.ServiceUnavailable)
+                    : StubHandler.Json(list));
+            }, posts);
+            var window = OpenCard(workspace);
+            try
+            {
+                new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+                var reset = Descendants<Button>(window).Single(button => (button.Content as string) == AppStrings.ClaudeReset_Action);
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    window.OwnedWindows.OfType<ConfirmationWindow>().Single().DialogResult = true));
+                reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Contains(AppStrings.ClaudeReset_Updated(1, 0), Texts(window));
+                Assert.Contains(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
+                Assert.Single(posts);
+
+                failRefresh = false;
+                var retry = Descendants<Button>(window).Single(button => (button.Content as string) == "一覧を更新");
+                retry.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Pump();
+                Assert.Contains(AppStrings.ClaudeReset_Updated(1, 0), Texts(window));
+                Assert.DoesNotContain(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
+                Assert.Single(posts);
+            }
+            finally { window.Close(); }
         });
     }
 
