@@ -23,4 +23,4 @@ flowchart TD
 
 設定保存と実適用の受付を混同しないため親内部waitForApplicationを使い、通常reconfigure Promiseを既configurationChangesへ登録して配送の発行順を保つ。親の同期admissionCheckだけを送信先へ閉包し、child DTO/履歴へ関数や内部設定を出さない。終了時はcoordinatorを閉じ、進行中の受付/設定終端を回収してからSDKを閉じる。既moduleのwriter/guardを再利用し新しい復旧UI/汎用queue/停止権限は作らない。
 
-Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Codex quota end advances the fallback pointer for later input. Only capacity failures reach catalog-based selection.
+Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Codex quota end advances the fallback pointer to the next distinct configured step for later input. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.

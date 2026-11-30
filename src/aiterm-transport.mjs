@@ -53,10 +53,18 @@ const fallbackSession = (botId, session) => codexAccountSession(botId, session)
     && /^[a-f0-9]{32}$/u.test(session.slice(botId.length + '-1st-fallback'.length))
 const accountSessionName = (botId, slot) => `${botId}-${slot}-${Date.now().toString(36)}`
 const fallbackBot = (bot, plan) => ({ ...bot, reasoningEffort: null, ...plan.steps[plan.index], fastMode: false })
-function nextFallback(steps, after, eligible) {
-  return steps.findIndex((step, index) => index > after && eligible(step) && !steps.slice(0, index).some(previous =>
+function nextFallback(steps, after) {
+  return steps.findIndex((step, index) => index > after && !steps.slice(0, index).some(previous =>
     previous.harness === step.harness && previous.model === step.model
     && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
+}
+function configuredFallback(bot, record) {
+  const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
+  const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && first.model === home.model
+    && (first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
+  if (!steps) return null
+  const index = nextFallback(steps, 0)
+  return index === -1 ? null : { home, steps: structuredClone(steps), index }
 }
 // 合間の言葉を取りに行く間隔。Aitermのpty_observeは画面本文を読まない軽い呼び出し。
 const INTERIM_INTERVAL_MS = 3000
@@ -2603,11 +2611,7 @@ export class AitermTransport {
     if (current) return await this.accounts.freeSlot('claude', bot.model) ? null : current
     if (!this.rateLimitFallback || this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
-    const steps = record?.patterns.find(({ steps: [home] }) => home.harness === bot.harness && home.model === bot.model
-      && (home.reasoningEffort === undefined || home.reasoningEffort === bot.reasoningEffort))?.steps
-    if (!steps || this.accounts.bothLimited(bot.model) !== true) return null
-    const index = nextFallback(steps, 0, step => step.harness === 'codex')
-    return index === -1 ? null : { home: { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }, steps: structuredClone(steps), index }
+    return this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record) : null
   }
 
   async advanceFallback(bot, failure, version) {
@@ -2616,7 +2620,7 @@ export class AitermTransport {
     bot = this.resolveBot?.(bot.id) ?? bot
     const current = await this.currentFallback(bot, session)
     if (!current) return
-    const index = nextFallback(current.steps, current.index, step => step.harness === 'codex')
+    const index = nextFallback(current.steps, current.index)
     if (index === -1) return
     const check = () => this.requireStopVersion(bot.id, version)
     const observed = await this.observeForDispatch(bot, check)

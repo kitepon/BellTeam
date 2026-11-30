@@ -76,8 +76,8 @@ flowchart TD
 | Function | Public input and effect |
 | --- | --- |
 | Home quota and recovery | Preserve Claude's existing 1st/2nd selection and account-review timers. Start a fallback incident only when both slots have a confirmed matching limit. Return to home when the account registry reports a usable slot, at the existing idle turn boundary. |
-| Shared order | Read `continuation.rateLimitFallback()` from the [Usage settings port](../usage/rate-limit-fallback.md#public-contract). Home matches exact harness/model and optional exact effort. A missing home effort matches any. The shared contract remains at most 10 patterns of 1–5 steps. Snapshot the matching ordered steps for this incident, select only eligible untried targets, and advance forward. A repeated selection (including the home) and an exhausted tail do not loop. |
-| Released adapters | The first delivery uses the confirmed Claude quota and recovery signals and admits configured Codex targets. A later Codex step can advance on a dispatch-bound terminal `usage_limit_exceeded`, with no replay of that turn. Additional providers enter once their native evidence is confirmed. Antigravity is on Owner hold. The ordered policy supplies no built-in provider or model defaults. |
+| Shared order | Read `continuation.rateLimitFallback()` from the [Usage settings port](../usage/rate-limit-fallback.md#public-contract). Home matches exact harness/model and optional exact effort. A missing home effort matches any. The shared contract remains at most 10 patterns of 1–5 steps. Snapshot the matching ordered steps for this incident, select the next distinct configured step, and advance forward. The same selection works for all five harnesses in Usage settings. A repeated selection (including the home) and an exhausted tail do not loop. |
+| Released adapters | Claude's account registry supplies the existing start and home-recovery evidence. A Codex fallback step can advance on a dispatch-bound terminal `usage_limit_exceeded`, with no replay of that turn. Other home transitions require exhaustion and matching recovery evidence. Other fallback steps need their own terminal exhaustion evidence to advance. These evidence rules belong to the provider boundaries. The ordered policy accepts every configured target and supplies no built-in provider or model defaults. |
 | Temporary seat | Persist the home and selected index under the new session name in Execution's runtime launch records before moving the session pointer. Keep the member's saved harness, model, effort and speed. Wake the reserved target on demand and preserve its model and effort across engine replacement. Native histories stay with their provider. Throughline supplies the handoff. |
 | Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A terminal limit on a selected fallback can move the pointer for later deliveries. |
 
@@ -87,11 +87,12 @@ flowchart LR
   Slots -->|Usable same-harness slot| Account[Existing Claude slot switch]
   Slots -->|Both scopes confirmed limited| Match[Match the saved home]
   Usage[Shared Usage settings] --> Match
-  Match --> Ordered[Select eligible untried step in order]
+  Match --> Ordered[Select next distinct configured step]
   Ordered --> Record[Persist fallback on new Execution session]
   Record --> Pointer[Move session pointer at idle boundary]
   Pointer --> Wake[Existing on-demand launch and delivery]
-  Wake -->|Bound terminal usage limit| Ordered
+  Wake --> Evidence[Existing launch and input bound quota evidence]
+  Evidence -->|Confirmed terminal exhaustion| Ordered
   Slots -->|Original scope has a usable slot again| Home[Return to saved home at idle boundary]
   Home --> Pointer
 ```

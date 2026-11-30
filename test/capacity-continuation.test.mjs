@@ -215,7 +215,7 @@ test('an account limit without the terminal-failure proof still resumes on the 2
   assert.equal(accounts.seatSlot(f.bot.id), '2nd')
 })
 
-test('shared quota fallback keeps the home, advances across distinct configured steps, and returns after recovery', async t => {
+async function sharedQuotaFallback(t, target, nativeHarness) {
   const home = await mkdtemp(join(tmpdir(), 'shared-fallback-'))
   t.after(() => rm(home, { recursive: true, force: true }))
   let recovered = false
@@ -228,7 +228,7 @@ test('shared quota fallback keeps the home, advances across distinct configured 
   }
   const model = 'fable'
   const first = { harness: 'codex', model: 'gpt-6.2-sol' }
-  const second = { ...first, reasoningEffort: 'low', model: 'configured-next' }
+  const second = { harness: target, reasoningEffort: 'low', model: 'configured-next' }
   // An omitted home effort is a wildcard.
   const record = { revision: randomUUID(), patterns: [{ steps: [{ harness: 'claude', model }, first, first, second, second] }] }
   const limit = (n, receipt) => ({ ...observation(receipt), outcome: 'rate_limited',
@@ -260,9 +260,11 @@ test('shared quota fallback keeps the home, advances across distinct configured 
   assert.notEqual(nextSession, planSession)
   await f.start()
   await f.settle()
-  assert.equal(f.bots.get(f.bot.id).session, nextSession, 'the ordered tail is exhausted')
+  assert.equal(f.bots.get(f.bot.id).session, nextSession,
+    target === 'codex' ? 'the ordered tail is exhausted' : 'unverified provider signal cannot advance or loop')
+  assert.equal(launches().at(-1).args.harness, nativeHarness)
   assert.deepEqual(launches().map(x => [x.args.model, x.args.reasoning_effort, x.login]), [
-    [first.model, undefined, null], [second.model, 'low', null],
+    [first.model, undefined, null], [second.model, 'low', target === 'claude' ? '1st' : null],
   ])
   const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
   assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
@@ -276,4 +278,12 @@ test('shared quota fallback keeps the home, advances across distinct configured 
   assert.equal(launches().at(-1).login, '1st')
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
-})
+}
+
+for (const [target, nativeHarness] of [
+  ['claude', 'claude-machine'], ['codex', 'codex-cli'], ['grok', 'grok-cli'],
+  ['cursor', 'cursor-cli'], ['antigravity', 'antigravity-machine'],
+]) {
+  test(`shared quota fallback keeps the home, advances to configured ${target}, and returns after recovery`,
+    t => sharedQuotaFallback(t, target, nativeHarness))
+}
