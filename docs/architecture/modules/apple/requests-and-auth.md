@@ -117,6 +117,10 @@ flowchart TD
   Settings --> Accounts["GET /api/accounts<br/>404は旧本体で従来の1行<br/>失敗は理由を出し2〜60秒で読み直す"]
   List --> Row["各RowがGET /api/harness-auth/:harness<br/>checking / unavailable / known"]
   Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>モデルごとの上限と解除時刻（日本時間）・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
+  Claude --> ConfirmReset["対象枠のアカウントと制限を確認"]
+  ConfirmReset --> Reset["POST /api/accounts/claude/:slot/limits/reset<br/>確認画面で固定した scope / limitId"]
+  Reset --> ResetResult["解除件数・残った制限を対象枠に表示"]
+  ResetResult --> Accounts
   Claude --> SlotView["HarnessAuthenticationView(slot)<br/>2ndは .../claude?slot=2nd"]
   SlotView --> View
   Row --> View["HarnessAuthenticationView<br/>StateObject HarnessAuthenticationFlow"]
@@ -137,6 +141,22 @@ flowchart TD
 - cancelはPOST応答をauthへ直接適用せず、started=falseにした後GETをperformの戻り値にする。GETが失敗すると画面errorとなる。
 - viewのpollingはactive・進行中の段階（`AuthenticationProgress.inProgress`：waitingSite/waitingCode/confirming。status=waitingでもstage=failedは失敗で読み直さない）・error無し・非busyだけ。view task/scene変更でpoll taskが取消され、inputはscene非active/auth変更/終了/run開始で消える。画面を閉じるだけではcancel POSTを呼ばない。
 - 変更の結果不明はoperationFailureMessage。自動POST再送はない。公式のauthenticatedは取得応答の状態であり、AppleがCLIの認証を自ら判定した値ではない。
+
+### Claude の利用制限リセットを反映する
+
+```mermaid
+stateDiagram-v2
+  [*] --> AccountList
+  AccountList --> Confirming: 対象の枠と観測した制限を表示
+  Confirming --> AccountList: 取消・接続先またはセッション変更
+  Confirming --> Submitting: 利用者が確認
+  Submitting --> Result: 200・解除件数と残った制限
+  Submitting --> Unavailable: 404 NOT_FOUND
+  Submitting --> AccountList: 認証切れまたは結果の確認失敗
+  Result --> AccountList: 一覧を読み直す
+```
+
+「AIの認証」の Claude の行で、公式側のリセットを BellTeam に反映する。確認に表示した枠と制限を保持し、同じ接続先とセッションで確認した時だけ、それぞれの `scope` と不透明な `limitId` を [Owner HTTP](../integration/README.md#claude-account-limit-reset) へ一度送る。観測 ID のない枠では操作できない。応答の解除件数と残った制限を対象枠に表示する。解除件数が 0 の応答も結果として扱う。成功後や結果が分からない失敗の後は一覧を読み直し、普段は設定 SSE で更新を受け取る。新しい観測を使うには改めて利用者の確認が必要。旧本体・Execution が 404 を返す時は、この画面で操作を利用できないことを伝える。
 
 ### 表示する認証の段階（状態機械）
 

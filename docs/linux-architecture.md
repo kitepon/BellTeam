@@ -69,6 +69,19 @@ flowchart LR
 
 Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing the CLI clears the model and effort, and both selectors immediately show the CLI default. Choosing a model updates the available efforts and leaves a cleared effort at CLI default until the user chooses one. When a selector replaces its options, the Avalonia template accepts the transient empty selection. The effort selector uses the localized `EffortText` labels, such as `中` for `medium`. The member editor sends the selected IDs through the existing profile PATCH, with an empty string for the CLI default. Reopening the editor reads the saved IDs from the profile and displays the corresponding labels.
 
+### Claude account limit reset
+
+Linux and Android share the account rows and confirmation page. The action is available when the selected slot has recorded limits with IDs. The confirmation displays the selected slot and its observed limits, then sends the captured `(scope, limitId)` pairs exactly once per explicit confirmation. The response displays the remaining limits, including when nothing was cleared. A legacy endpoint shows that the action is unavailable. Closing a successful confirmation refreshes the existing account rows and settings summary.
+
+```mermaid
+flowchart LR
+  settings[AI authentication settings] -->|GET accounts| api[Shared HarnessAccountsApi]
+  api -->|Selected slot and identified limits| confirm[Shared limit reset confirmation]
+  confirm -->|POST selected slot with captured observations| api
+  api -->|Cleared scopes and remaining limits| confirm
+  confirm -->|Close after a result| settings
+```
+
 ## Conversation seat controls
 
 The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.

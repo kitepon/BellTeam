@@ -36,6 +36,35 @@ struct AccountSlot: Decodable, Equatable, Identifiable {
 struct AccountLimit: Decodable, Equatable {
     let scope: String
     let resetAt: String?
+    var limitId: String? = nil
+}
+
+struct ClaudeLimitResetRequest: Encodable {
+    struct Observation: Encodable, Equatable {
+        let scope: String
+        let limitId: String
+    }
+
+    let slot: String
+    let observedLimits: [Observation]
+
+    private enum CodingKeys: String, CodingKey { case observedLimits }
+
+    init?(slot: AccountSlot) {
+        guard ["1st", "2nd"].contains(slot.slot), !slot.limits.isEmpty else { return nil }
+        let observations = slot.limits.compactMap { limit in
+            limit.limitId.map { Observation(scope: limit.scope, limitId: $0) }
+        }
+        guard observations.count == slot.limits.count else { return nil }
+        self.slot = slot.slot
+        observedLimits = observations
+    }
+}
+
+struct ClaudeLimitResetResult: Decodable {
+    let slot: String
+    let clearedScopes: [String]
+    let limits: [AccountLimit]
 }
 
 struct AllLimitedScope: Decodable, Equatable {
