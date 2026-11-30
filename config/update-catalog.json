@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T14:17:59Z",
-  "expiresAt": "2026-12-07T14:17:59Z",
+  "publishedAt": "2026-11-30T15:28:45Z",
+  "expiresAt": "2026-12-07T15:28:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "961af99f0ea41c3cafb266cbed61c50c7a32481b",
-      "versionId": "2ee5d729fb7258532baefbb89f87f4cb7d1a329938fcc6c3462297b0fa837c71",
+      "sourceCommit": "ba2794fd04d5ce98e73885bad85839add1b53ca8",
+      "versionId": "109092e837f09d4d85fae6ece279dea1ecd53876c910c7e2df8fa01378b68e6c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T130401Z/lattice-961af99f0ea41c3cafb266cbed61c50c7a32481b-linux-amd64.tar.gz",
-          "bytes": 15375345,
-          "sha256": "2ee5d729fb7258532baefbb89f87f4cb7d1a329938fcc6c3462297b0fa837c71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T152826Z/lattice-ba2794fd04d5ce98e73885bad85839add1b53ca8-linux-amd64.tar.gz",
+          "bytes": 15375796,
+          "sha256": "109092e837f09d4d85fae6ece279dea1ecd53876c910c7e2df8fa01378b68e6c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T130401Z/lattice-961af99f0ea41c3cafb266cbed61c50c7a32481b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "84a6d92b0dc4b5260181a2d03c654d1c036b461a7b5564d6408a1f77e2cb5fd6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T152826Z/lattice-ba2794fd04d5ce98e73885bad85839add1b53ca8-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10949,
+          "sha256": "8012b07ffe4a5e6157af5c8cc6394307c0cebc6217fa5f392fb3582e013d3761"
         },
-        "signerCommit": "961af99f0ea41c3cafb266cbed61c50c7a32481b"
+        "signerCommit": "ba2794fd04d5ce98e73885bad85839add1b53ca8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表（Lattice）が 0.116.0 になり、大きな工程表の読み出しが速くなります（保留になっていた書き込みの根本の直しです）。"
+        "完了済みの工程が「作業中」として催促に載ることがなくなります（催促を送る直前に工程表を読み直します）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "961af99f0ea41c3cafb266cbed61c50c7a32481b",
-      "versionId": "33da6cc870bf237724bebcb21761843030fd21c945878cb5c86b7554c6a3cf75",
+      "sourceCommit": "ba2794fd04d5ce98e73885bad85839add1b53ca8",
+      "versionId": "9e70894871ee5d639b8a196466b0da7fbdc85b392597f581c0aad654ec195bda",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T130401Z/lattice-961af99f0ea41c3cafb266cbed61c50c7a32481b-linux-arm64.tar.gz",
-          "bytes": 15375346,
-          "sha256": "33da6cc870bf237724bebcb21761843030fd21c945878cb5c86b7554c6a3cf75"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T152826Z/lattice-ba2794fd04d5ce98e73885bad85839add1b53ca8-linux-arm64.tar.gz",
+          "bytes": 15375796,
+          "sha256": "9e70894871ee5d639b8a196466b0da7fbdc85b392597f581c0aad654ec195bda"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T130401Z/lattice-961af99f0ea41c3cafb266cbed61c50c7a32481b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11235,
-          "sha256": "e6528e99e692d77cbc37363bc515a2e5be54345fe9776f4005cd12b7ff1a61a2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T152826Z/lattice-ba2794fd04d5ce98e73885bad85839add1b53ca8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10949,
+          "sha256": "8ca48402a8c657f2eaabe9a2a0e48f19ca145e652242304dc657a7fa4978e6ca"
         },
-        "signerCommit": "961af99f0ea41c3cafb266cbed61c50c7a32481b"
+        "signerCommit": "ba2794fd04d5ce98e73885bad85839add1b53ca8"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表（Lattice）が 0.116.0 になり、大きな工程表の読み出しが速くなります（保留になっていた書き込みの根本の直しです）。"
+        "完了済みの工程が「作業中」として催促に載ることがなくなります（催促を送る直前に工程表を読み直します）。"
       ]
     },
     {
