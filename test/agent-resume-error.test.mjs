@@ -87,6 +87,23 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
   })
 }
 
+test('応答が途切れてoutcome=unknownになったpty_sendは、端末不在でも観測・再起動・再送を行わない', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-lost-reply-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], classifier = new AitermClient()
+  const client = { call: (name, args) => classifier.call(name, args) }
+  classifier.client = { async callTool({ name }) {
+    calls.push(name)
+    if (name === 'pty_send') throw new Error('MCP error -32001: Connection closed')
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'stopping', reason: 'agent_stopping', pane_alive: false } }
+    throw new Error(`unexpected ${name}`)
+  } }
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  await assert.rejects(transport.turn(bot, 'lost reply body'), /Connection closed/u)
+  assert.deepEqual(calls, ['pty_send'])
+})
+
 test('Aiterm 0.70.43以降の_metaに載った型付き復帰拒否も同じに分類する', async () => {
   const client = new AitermClient()
   client.client = { async callTool() { return { isError: true, _meta: { 'aiterm/resume_error': refusal('AGENT_RESUME_FAILED') },

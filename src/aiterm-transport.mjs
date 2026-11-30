@@ -2384,13 +2384,11 @@ export class AitermTransport {
         // a463: the refusal is about the input (an image for a remote seat), not the seat: nothing typed, no observe, close or relaunch.
         if (error.code === 'BOT_IMAGE_UNSUPPORTED') throw error
         // Wake-first (docs/architecture/delivery-details.md). Kept failures and their exits are listed there.
-        // A lost answer (RPC error) says nothing about the seat, so look: with no terminal behind the record no text was typed.
+        // A missing pane after a lost reply cannot prove the message was never accepted, so unknown outcomes never replay.
         // Typed resume refusals (AGENT_RESUME_FAILED / AGENT_RESUME_UNCONFIRMED) explicitly report input=not_sent,
         // so they never lock a bot out of dispatch (Owner rule 2026-11-07).
-        const lost = mcpRequestContext(error)?.outcome === 'unknown'
-        if (outcomeUnknown(error) && !lost) throw error
+        if (outcomeUnknown(error)) throw error
         const observed = await this.observeForDispatch(bot, check)
-        if (lost && observed?.pane_alive !== false) throw error
         const live = observed?.exists === true
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
         let refusal = error
