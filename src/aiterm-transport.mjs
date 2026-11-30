@@ -53,6 +53,10 @@ const fallbackSession = (botId, session) => codexAccountSession(botId, session)
     && /^[a-f0-9]{32}$/u.test(session.slice(botId.length + '-1st-fallback'.length))
 const accountSessionName = (botId, slot) => `${botId}-${slot}-${Date.now().toString(36)}`
 const fallbackBot = (bot, plan) => ({ ...bot, reasoningEffort: null, ...plan.steps[plan.index], fastMode: false })
+const sameFallbackStep = (a, b) => a?.harness === b?.harness && a?.model === b?.model
+  && (a?.reasoningEffort ?? null) === (b?.reasoningEffort ?? null)
+const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
+  && a.length === b.length && a.every((step, index) => sameFallbackStep(step, b[index]))
 const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && !/^gemini-/u.test(step.model ?? '')
 function nextFallback(steps, after, exhausted = null) {
   return steps.findIndex((step, index) => index > after
@@ -1607,8 +1611,8 @@ export class AitermTransport {
   notify(bot, message, options = {}) { return this.#notify(bot, message, options) }
 
   async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority } = {}, report = false) {
-    await this.claimContinuation(bot, message, queue)
-    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck })
+    const accountContinuation = await this.claimContinuation(bot, message, queue)
+    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation })
     completion.catch(error => process.stderr.write(`BellTeam Aiterm delivery error: ${error.stack ?? error.message}\n`))
     if (!report) return completion.accepted
     return completion.accepted.catch(async error => {
@@ -1650,7 +1654,7 @@ export class AitermTransport {
 
   // 一回の配送。受付（Aitermの受理）までと、受理したターンの終わりまでを一つのjobとして進める。
   // 続けてよいかはjobの停止結論と席の状態に聞き、停止の結論を決めるのはjob（DeliveryJob）だけ。
-  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null } = {}) {
+  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null } = {}) {
     const recoveryVersion = this.captureStopVersion(bot)
     let recoverySession = this.session(bot)
     if (membersLease) this.membersAdmission.assertLease(membersLease)
@@ -1719,7 +1723,7 @@ export class AitermTransport {
         dispatchStarted = true
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
         const inputFrom = this.claudeAccountBot(bot) ? new Date(this.accounts.now()).toISOString() : null
-        delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files })
+        delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files, accountContinuation })
         // 受理した。送信中に届いた停止の結果があれば、この受理と照らす。
         job.receipt = delivery.receipt
         // harness-accounts.md "later turn, durable": survives the seat's row (a closed seat has none).
@@ -2549,7 +2553,7 @@ export class AitermTransport {
     return observed
   }
 
-  async dispatch(bot, message, images, { setupTest = false, check: checkAdmission = () => {}, executionJob, membersLease, files = [] } = {}) {
+  async dispatch(bot, message, images, { setupTest = false, check: checkAdmission = () => {}, executionJob, membersLease, files = [], accountContinuation = null } = {}) {
     const check = checkAdmission
     bot = this.resolveBot?.(bot.id) ?? bot
     check()
@@ -2559,7 +2563,8 @@ export class AitermTransport {
       let session = this.session(bot)
       let result
       if (this.claudeAccountBot(bot) && !executionJob?.execution) {
-        const fallback = await this.accountFallback(bot)
+        const refreshOrder = !setupTest && !accountContinuation
+        const fallback = await this.accountFallback(bot, { refreshOrder })
         const current = await this.currentFallback(bot, session)
         if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
           const observed = await this.observeForDispatch(bot, check)
@@ -2568,7 +2573,7 @@ export class AitermTransport {
           const atBoundary = observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
             && !(observed.pending_child_deliveries > 0) || held
           if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
-            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease })
+            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder })
             check()
             session = moved.session
           }
@@ -2859,10 +2864,16 @@ export class AitermTransport {
     return null
   }
 
-  async accountFallback(bot) {
+  async accountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.claudeAccountBot(bot)) return null
     const current = await this.currentFallback(bot)
-    if (current) return await this.accounts.freeSlot('claude', bot.model) ? null : current
+    if (current) {
+      if (await this.accounts.freeSlot('claude', bot.model)) return null
+      if (!refreshOrder || !this.rateLimitFallback) return current
+      const record = await this.rateLimitFallback().catch(() => null)
+      const configured = configuredFallback(bot, record)
+      return configured && !sameFallbackSteps(current.steps, configured.steps) ? configured : current
+    }
     if (!this.rateLimitFallback || this.accounts.bothLimited?.(bot.model) !== true || !await this.ownerAccountDomain(bot)) return null
     const record = await this.rateLimitFallback().catch(() => null)
     return this.accounts.bothLimited(bot.model) === true ? configuredFallback(bot, record) : null
@@ -2968,12 +2979,12 @@ export class AitermTransport {
 
   // harness-accounts.md: a new seat on the selected slot; the old seat is left as it is (Owner 2026-11-09, "1stは放置").
   // It cannot use its limited slot anyway; its background processes keep running until closeOldSeats sees it quiet (a48).
-  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null } = {}) {
+  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null, refreshOrder = false } = {}) {
     const version = this.captureStopVersion(bot)
     const run = () => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
-      let fallback = await this.accountFallback(bot)
+      let fallback = await this.accountFallback(bot, { refreshOrder })
       const current = this.session(bot)
       const currentPlan = await this.currentFallback(bot, current)
       const wasFallback = fallbackSession(bot.id, current)
