@@ -33,16 +33,21 @@ const OBSERVED_STATES = new Set([
 const PUBLISHED_OPERATIONS = Object.freeze([
   'stream_read',
   'approval_inspect_respond',
+  'mode_selection',
+  'inspection',
+  'mcp_controls',
 ])
 
 export const UNPUBLISHED_OPERATIONS = Object.freeze([
   'stream_answer',
-  'mode_selection',
-  'inspection',
   'compact',
   'review',
-  'mcp_controls',
   'revert',
+])
+
+const MCP_CONTROL_HARNESSES = new Set([
+  'claude-machine',
+  'codex-machine',
 ])
 
 // Released 0.70.124:
@@ -223,6 +228,38 @@ function evaluatePublishedOperation(operation, harness, toolsByName) {
       if (!schemaHasType(props.observed_prompt_digest, 'string')) return 'contract_missing_prompt_digest'
       return null
     })
+  }
+
+  if (operation === 'mode_selection') {
+    if (!isMachineHarness(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    return inspectToolSchema(toolsByName, 'stream_send', harness, props => (
+      schemaHasType(props.session_id, 'string')
+      && schemaHasType(props.lines, 'array')
+        ? null
+        : 'contract_schema_unsupported'
+    ))
+  }
+
+  if (operation === 'inspection') {
+    if (!isMachineHarness(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    return inspectToolSchema(toolsByName, 'stream_read', harness, props => (
+      schemaHasType(props.session_id, 'string')
+      && schemaHasType(props.cursor, 'string')
+      && schemaHasType(props.max_lines, ['integer', 'number'])
+      && schemaHasType(props.wait_ms, ['integer', 'number'])
+        ? null
+        : 'contract_schema_unsupported'
+    ))
+  }
+
+  if (operation === 'mcp_controls') {
+    if (!MCP_CONTROL_HARNESSES.has(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    return inspectToolSchema(toolsByName, 'stream_send', harness, props => (
+      schemaHasType(props.session_id, 'string')
+      && schemaHasType(props.lines, 'array')
+        ? null
+        : 'contract_schema_unsupported'
+    ))
   }
 
   return capability(CAPABILITY_STATUS.UNAVAILABLE, 'operation_unpublished')

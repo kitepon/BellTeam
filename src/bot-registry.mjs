@@ -19,7 +19,9 @@ const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,199}$/u
 const COLORS = new Set(['rose', 'indigo', 'violet'])
 const HARNESSES = new Set(['claude', 'codex', 'grok', 'cursor', 'antigravity'])
-const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
+const INTERACTION_MODES = new Set(['default', 'plan'])
+const RUNTIME_MODES = new Set(['turbo', 'supervised'])
+const PROFILE_FIELDS = new Set(['name', 'harness', 'model', 'reasoningEffort', 'fastMode', 'interactionMode', 'runtimeMode', 'configurationLocked', 'pinned', 'profileText', 'personality', 'speechStyle', 'position', 'role', 'avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource', 'avatarCrop', 'avatarLargeCrop', 'color', 'terminalId', 'projectRoot'])
 const TERMINAL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
 const WINDOWS_ROOT = /^[A-Za-z]:\\/u
 
@@ -197,6 +199,8 @@ export class BotRegistry extends Map {
       model: input.model ?? '',
       reasoningEffort: input.reasoningEffort ?? '',
       fastMode: input.fastMode ?? false,
+      interactionMode: input.interactionMode ?? 'default',
+      runtimeMode: input.runtimeMode ?? 'turbo',
       color: input.color ?? 'violet',
       profileText: input.profileText ?? '',
       personality: input.personality ?? '',
@@ -327,6 +331,10 @@ export class BotRegistry extends Map {
       }
     }
     let profile = normalizeProfile(await this.#bindTerminal({ ...current, ...images }, current))
+    if (profile.harness === 'grok' && profile.interactionMode === 'plan') {
+      if (Object.hasOwn(changes, 'interactionMode')) throw Object.assign(registryError('BOT_INTERACTION_MODE_UNSUPPORTED'), { status: 400 })
+      profile = { ...profile, interactionMode: 'default' }
+    }
     if (['harness', 'model', 'reasoningEffort'].some(field => profile[field] !== current[field]))
       await this.validateEffort(profile)
     if (profile.fastMode && ['harness', 'model', 'fastMode'].some(field => profile[field] !== current[field])) {
@@ -719,7 +727,9 @@ export class BotRegistry extends Map {
       profileText: profile.profileText, personality: profile.personality, speechStyle: profile.speechStyle, avatar: profile.avatar, color: profile.color,
       avatarLarge: profile.avatarLarge, avatarSource: profile.avatarSource, avatarLargeSource: profile.avatarLargeSource,
       avatarCrop: profile.avatarCrop, avatarLargeCrop: profile.avatarLargeCrop,
-      harness: profile.harness, model: profile.model, reasoningEffort: profile.reasoningEffort, fastMode: profile.fastMode, configurationLocked: profile.configurationLocked, pinnedAt: profile.pinnedAt,
+      harness: profile.harness, model: profile.model, reasoningEffort: profile.reasoningEffort, fastMode: profile.fastMode,
+      interactionMode: profile.interactionMode, runtimeMode: profile.runtimeMode,
+      configurationLocked: profile.configurationLocked, pinnedAt: profile.pinnedAt,
       terminalId: profile.terminalId, projectRoot: profile.projectRoot,
     }
     await mkdir(this.statePath(profile.id), { recursive: true, mode: 0o700 })
@@ -801,6 +811,10 @@ function normalizeProfile(value) {
   if (value.harness === 'cursor' && reasoningEffort && !model) throw new Error('BOT_CURSOR_MODEL_REQUIRED_FOR_EFFORT')
   // 既定はファストモードを使わない（オーナー裁定 2026-10-12）。保存が無いプロフィールは false として読む。
   if (value.fastMode !== undefined && typeof value.fastMode !== 'boolean') throw new Error('BOT_FAST_MODE_INVALID')
+  const interactionMode = value.interactionMode === undefined ? 'default' : value.interactionMode
+  const runtimeMode = value.runtimeMode === undefined ? 'turbo' : value.runtimeMode
+  if (!INTERACTION_MODES.has(interactionMode)) throw Object.assign(registryError('BOT_INTERACTION_MODE_INVALID'), { status: 400 })
+  if (!RUNTIME_MODES.has(runtimeMode)) throw Object.assign(registryError('BOT_RUNTIME_MODE_INVALID'), { status: 400 })
   if (value.configurationLocked !== undefined && typeof value.configurationLocked !== 'boolean') throw registryError('BOT_CONFIGURATION_LOCKED_INVALID')
   if (!COLORS.has(value.color ?? 'violet')) throw new Error('BOT_COLOR_INVALID')
   if (value.pinnedAt != null && (typeof value.pinnedAt !== 'string' || !Number.isFinite(Date.parse(value.pinnedAt)))) throw registryError('BOT_PINNED_INVALID')
@@ -820,6 +834,8 @@ function normalizeProfile(value) {
     model,
     reasoningEffort,
     fastMode: value.fastMode === true,
+    interactionMode,
+    runtimeMode,
     configurationLocked: value.configurationLocked === true,
     pinnedAt: value.pinnedAt ?? null,
     color: value.color ?? 'violet',

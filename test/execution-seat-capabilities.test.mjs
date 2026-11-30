@@ -477,3 +477,23 @@ test('generic tool name, member setting, package number, and wait receipt cannot
     assert.equal(withValidSeat.capabilities[op].reason, 'operation_unpublished')
   }
 })
+
+test('mode_selection, inspection, and mcp_controls follow 5-harness machine contract', () => {
+  const binding = { session_id: SESSION_ID, launch_id: LAUNCH_ID, generation: GENERATION }
+  const runtime = makeRuntime()
+  for (const harness of ['claude-machine', 'codex-machine', 'cursor-machine', 'grok-machine', 'antigravity-machine']) {
+    const out = normalizeSeatCapabilities({ binding, observe: makeObserve({ harness }), runtime })
+    assert.equal(out.capabilities.mode_selection.status, CAPABILITY_STATUS.SUPPORTED)
+    assert.equal(out.capabilities.inspection.status, CAPABILITY_STATUS.SUPPORTED)
+    if (harness === 'claude-machine' || harness === 'codex-machine') {
+      assert.equal(out.capabilities.mcp_controls.status, CAPABILITY_STATUS.SUPPORTED)
+    } else {
+      assert.equal(out.capabilities.mcp_controls.status, CAPABILITY_STATUS.UNSUPPORTED)
+      assert.equal(out.capabilities.mcp_controls.reason, 'harness_unsupported')
+    }
+  }
+  const tui = normalizeSeatCapabilities({ binding, observe: makeObserve({ harness: 'claude-code' }), runtime })
+  assert.equal(tui.capabilities.mode_selection.status, CAPABILITY_STATUS.UNSUPPORTED)
+  assert.equal(tui.capabilities.inspection.status, CAPABILITY_STATUS.UNSUPPORTED)
+  assert.equal(tui.capabilities.mcp_controls.status, CAPABILITY_STATUS.UNSUPPORTED)
+})
