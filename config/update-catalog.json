@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T22:43:53Z",
-  "expiresAt": "2026-12-07T22:43:53Z",
+  "publishedAt": "2026-11-30T22:48:13Z",
+  "expiresAt": "2026-12-07T22:48:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
-      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
+      "sourceCommit": "98f969e145e64f5edf40723bc8f7e4392ad46130",
+      "versionId": "sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
+        "隔離した設置で、登録済みの呼び出し元と試験端末1台の鍵を通常起動から選べるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dcb100dcf3f090e1782930db54be5b10f5e88363",
-      "versionId": "sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb",
+      "sourceCommit": "98f969e145e64f5edf40723bc8f7e4392ad46130",
+      "versionId": "sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9b9ad34fbfa64a8daf8230ed41df9c3c1a6db6df633a53cbab7ba79b30ef6beb"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:106ef653070f92d4000df01340ab0bc351bcddc16f8a97cfe2d229cad0402db2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Aiterm MCP 0.70.139 を同梱し、Antigravity の外部モデル利用枠の通知を識別します。"
+        "隔離した設置で、登録済みの呼び出し元と試験端末1台の鍵を通常起動から選べるようにしました。"
       ]
     },
     {
