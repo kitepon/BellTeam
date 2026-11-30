@@ -8,36 +8,40 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Ai, Terminals, Features, Notifications, Connection, Display, Billing, Update, About, Stop }
+public enum SettingsPage { Profile, Ai, Terminals, Features, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback }
 
 // Category list content of the Mac SettingsView (SettingsPage enum), copied verbatim from the Windows app.
 public static class SettingsPageInfo
 {
     public static readonly SettingsPage[][] Groups =
     [
-        [SettingsPage.Ai, SettingsPage.Terminals, SettingsPage.Features, SettingsPage.Notifications],
+        [SettingsPage.Ai, SettingsPage.Fallback, SettingsPage.Terminals, SettingsPage.Features, SettingsPage.Notifications],
         [SettingsPage.Connection, SettingsPage.Display],
         [SettingsPage.Billing, SettingsPage.Update, SettingsPage.About],
         [SettingsPage.Stop]
     ];
     public static string Title(SettingsPage page) => page switch
     {
+        SettingsPage.Fallback => LinuxStrings.Fallback_Title,
         SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16, SettingsPage.Ai => LinuxStrings.SettingsUi_Title_2, SettingsPage.Terminals => LinuxStrings.SettingsUi_Title_3, SettingsPage.Features => LinuxStrings.SettingsPages_FeaturesPageAsync_1, SettingsPage.Notifications => LinuxStrings.SettingsUi_Title_5, SettingsPage.Connection => LinuxStrings.LatticeWindow_LatticeChartPage_3,
         SettingsPage.Display => LinuxStrings.SettingsUi_Title_7, SettingsPage.Billing => LinuxStrings.SettingsUi_Title_8, SettingsPage.Update => LinuxStrings.MainWindow_BuildUpdateBadge_2, SettingsPage.About => LinuxStrings.SettingsUi_Title_10, _ => LinuxStrings.SettingsUi_Title_11
     };
     public static string Detail(SettingsPage page) => page switch
     {
+        SettingsPage.Fallback => LinuxStrings.Fallback_Detail,
         SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1, SettingsPage.Ai => LinuxStrings.SettingsUi_Detail_2, SettingsPage.Terminals => LinuxStrings.SettingsUi_Detail_3, SettingsPage.Features => LinuxStrings.SettingsUi_Detail_4,
         SettingsPage.Notifications => LinuxStrings.SettingsUi_Detail_5, SettingsPage.Connection => LinuxStrings.SettingsUi_Detail_6, SettingsPage.Display => LinuxStrings.SettingsUi_Detail_7,
         SettingsPage.Billing => LinuxStrings.SettingsUi_Detail_8, SettingsPage.Update => LinuxStrings.SettingsUi_Detail_9, SettingsPage.About => LinuxStrings.SettingsUi_Detail_10, _ => LinuxStrings.SettingsUi_Detail_11
     };
     public static string Glyph(SettingsPage page) => page switch
     {
+        SettingsPage.Fallback => SettingsIcons.Fallback,
         SettingsPage.Profile => SettingsIcons.Person, SettingsPage.Ai => Icons.Sparkle, SettingsPage.Terminals => SettingsIcons.Laptop, SettingsPage.Features => SettingsIcons.Sliders, SettingsPage.Notifications => SettingsIcons.Bell, SettingsPage.Connection => SettingsIcons.Globe,
         SettingsPage.Display => SettingsIcons.Display, SettingsPage.Billing => SettingsIcons.Card, SettingsPage.Update => SettingsIcons.Download, SettingsPage.About => SettingsIcons.Info, _ => ""
     };
     public static Color Tint(SettingsPage page) => page switch
     {
+        SettingsPage.Fallback => Color.FromRgb(0x58, 0x56, 0xD6),
         SettingsPage.Profile => Color.FromRgb(0x61, 0x47, 0xD4), SettingsPage.Ai => Color.FromRgb(0xAF, 0x52, 0xDE), SettingsPage.Terminals => Color.FromRgb(0x32, 0xAD, 0xE6), SettingsPage.Features => Color.FromRgb(0xFF, 0x95, 0x00),
         SettingsPage.Notifications => Color.FromRgb(0xFF, 0x3B, 0x30), SettingsPage.Connection => Color.FromRgb(0x00, 0x7A, 0xFF), SettingsPage.Display => Color.FromRgb(0x58, 0x56, 0xD6),
         SettingsPage.Billing => Color.FromRgb(0x34, 0xC7, 0x59), SettingsPage.Update => Color.FromRgb(0x30, 0xB0, 0xC7), SettingsPage.About => Color.FromRgb(0x8E, 0x8E, 0x93), _ => Color.FromRgb(0xFF, 0x3B, 0x30)
@@ -47,6 +51,7 @@ public static class SettingsPageInfo
 // Segoe Fluent glyphs do not exist on Linux: the symbols the settings pages need, as stroked vector icons on the 24x24 canvas of Icons.
 public static class SettingsIcons
 {
+    public const string Fallback = "M5,6 H11 Q15,6 15,10 V18 M11,14 L15,18 L19,14";
     public const string Person = "M12,4 a4,4 0 1 0 0.01,0 Z M4.5,20.5 C4.5,15.5 8,13.5 12,13.5 C16,13.5 19.5,15.5 19.5,20.5";
     public const string Laptop = "M5,6 H19 V16 H5 Z M2.5,19.5 H21.5";
     public const string Sliders = "M4,7 H20 M4,17 H20 M9,4.5 V9.5 M15,14.5 V19.5";

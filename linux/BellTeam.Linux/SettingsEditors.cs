@@ -104,7 +104,11 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
 
     public async Task SelectAsync(SettingsPage page)
     {
-        if (page == selected && !inSubPage && pane.Content is not null) return;
+        if (page == selected && !inSubPage && pane.Content is not null)
+        {
+            if (Compact && !initializing) { showingPane = true; ApplyCompact(); }
+            return;
+        }
         if (embedded?.CanNavigateAway == false || updateContent?.Busy == true) { workspace.ReportActionError(LinuxStrings.MainWindow_LeavePage_1); return; }
         lifetime?.Cancel(); lifetime?.Dispose(); embedded?.ClosePage(); embedded = null; updateContent?.Dispose(); updateContent = null; inSubPage = false;
         if (Compact && !initializing) { showingPane = true; ApplyCompact(); }
@@ -117,7 +121,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             await (page switch
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Ai => AiPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token), SettingsPage.Features => FeaturesPageAsync(token),
-                SettingsPage.Notifications => NotificationsPage(), SettingsPage.Connection => ConnectionPage(), SettingsPage.Display => DisplayPage(),
+                SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Notifications => NotificationsPage(), SettingsPage.Connection => ConnectionPage(), SettingsPage.Display => DisplayPage(),
                 SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
         }
