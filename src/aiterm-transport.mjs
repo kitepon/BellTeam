@@ -1517,7 +1517,7 @@ export class AitermTransport {
         const { steered, follower } = tracking
         followed = tracking.followed
         if (followed) {
-          job.nativeCompletion = this.waitUntilDone(delivery.receipt, job.controller.signal, delivery.session).then(async native => {
+          job.nativeCompletion = this.waitUntilDone(delivery.receipt, job.controller.signal, delivery.session, job).then(async native => {
             job.nativeTerminal = true
             // a333: a stop in flight decides first; a confirmed stop must not be followed by a completion finish (checkpoint() does the same).
             await job.stopping()?.catch(() => {})
@@ -2475,9 +2475,23 @@ export class AitermTransport {
   async sendToSession(session, message, imageFiles, admissionCheck, client = this.client, job = null) {
     this.assertWorkAllowed()
     let issued = false
-    const issue = () => { admissionCheck?.(); issued = true }
+    const fallback = job && fallbackSession(job.bot.id, session)
+    const issue = () => {
+      admissionCheck?.()
+      // A later input can invalidate cursor-only evidence even if that input finishes first.
+      if (fallback) for (const other of this.activity.jobs) {
+        if (other !== job && other.nativeSession === session && !other.nativeTerminal && other.inputMayHaveStarted) {
+          other.quotaInputOverlap = true
+          job.quotaInputOverlap = true
+        }
+      }
+      issued = true
+    }
     try {
-      const send = (text, image) => client.call('pty_send', { session_id: session, text, require_agent: true, ...(image.length ? { image } : {}) },
+      const target = { session_id: session }
+      const addressed = fallback && this.remoteSeats ? await this.remoteSeats.routes.withRoute(target) : target
+      if (fallback) job.quotaRemote = addressed.remote ?? null
+      const send = (text, image) => client.call('pty_send', { ...addressed, text, require_agent: true, ...(image.length ? { image } : {}) },
         { meta: CALLER_META, ...(admissionCheck || job ? { admissionCheck: issue } : {}) })
       const image = imagePaths(imageFiles)
       const result = await send(sendText(message, imageFiles), image).catch(error => {
@@ -2550,18 +2564,33 @@ export class AitermTransport {
     })
   }
 
-  // signalは、追うのをやめた時に待ちのprocessを止める（watchTurn）。
-  // The caller passes the seat it knows: a dispatch receipt or a seat_turns turn may carry no session_id, and a wait without a key skips the queue (Z213 live: launch wait + queued DM wait at once).
-  async waitUntilDone(receipt, signal = null, session = receipt.session_id) {
-    const release = await this.#takeSeatWait(session, signal)
-    try { return await this.#followTurn(receipt, signal, session) } finally { release() }
+  async matchFallbackQuotaSession(job, receipt, result) {
+    if (!job || job.quotaInputOverlap || !fallbackSession(job.bot.id, receipt.session_id)
+      || job.nativeSession !== receipt.session_id || (isRemoteBot(job.bot) && !job.quotaRemote)) return false
+    // The machine thread is stable per launch. The list read binds the ID, while the waiter binds the turn.
+    const response = await job.native.client.call('pty_list', job.quotaRemote ? { remote: job.quotaRemote } : {}).catch(() => null)
+    const list = response?.structuredContent
+    if (job.quotaInputOverlap || response?.isError || list?.schema !== 'aiterm.pty-list-result.v1'
+      || !Array.isArray(list.sessions)) return false
+    const rows = list.sessions.filter(row => row.session_id === receipt.session_id
+      && row.harness === receipt.harness && row.launch_id === receipt.launch_id)
+    return rows.length === 1 && rows[0].vendor_session_id === result.vendor_session_id
   }
 
-  async #followTurn(receipt, signal, session) {
+  // signalは、追うのをやめた時に待ちのprocessを止める（watchTurn）。
+  // The caller passes the seat it knows: a dispatch receipt or a seat_turns turn may carry no session_id, and a wait without a key skips the queue (Z213 live: launch wait + queued DM wait at once).
+  async waitUntilDone(receipt, signal = null, session = receipt.session_id, job = null) {
+    const release = await this.#takeSeatWait(session, signal)
+    try { return await this.#followTurn(receipt, signal, session, job) } finally { release() }
+  }
+
+  async #followTurn(receipt, signal, session, job) {
     while (!signal?.aborted) {
       // The session goes along: a remote seat's wait is `ssh ... '<aiterm-wait command>'` (one string, or base64 on Windows), so --session is not an argument of it.
       const result = await this.waitProcess(receipt.wait_process, signal, { session: receipt.session_id })
       const recoveryFailure = recoverableTurnFailure(receipt, result)
+      if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
+        recoveryFailure.quotaExceeded = true
       if (result.outcome === 'done') { this.workState.completedTurn(result); return result }
       if (result.outcome === 'timeout' || result.outcome === 'running') {
         // anis-deliveries-stuck: Aiterm waits for a Stop that never came (its hook failed) while the seat's own stream says idle. The turn is over; the answer is unknown, the delivery stays accepted.
@@ -2573,7 +2602,7 @@ export class AitermTransport {
       const limit = { failureCategory: result.failure?.category ?? null, limitText: result.rate_limit ?? result.error ?? null }
       if (result.outcome === 'error') throw Object.assign(new Error(`AITERM_TURN_ERROR: ${result.error ?? 'unknown'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       // rate_limited: harnessの利用上限。Aitermが画面や記録から拾った上限の知らせを理由に残す。
-      if (result.outcome === 'rate_limited' && result.rate_limit) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
+      if (result.outcome === 'rate_limited' && (result.rate_limit || recoveryFailure?.quotaExceeded)) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit ?? result.error ?? 'confirmed quota exhaustion'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome })
     }
     throw new Error('AITERM_WAIT_STOPPED')
@@ -2620,7 +2649,7 @@ export class AitermTransport {
     if (this.accountRecoveryAllowed?.() === false || this.session(bot) !== session || !this.isIdle(bot.id)) return
     bot = this.resolveBot?.(bot.id) ?? bot
     const current = await this.currentFallback(bot, session)
-    if (!current) return
+    if (!current || current.steps[current.index].harness !== failure.vendor) return
     const index = nextFallback(current.steps, current.index)
     if (index === -1) return
     const check = () => this.requireStopVersion(bot.id, version)

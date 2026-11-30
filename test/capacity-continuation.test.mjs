@@ -47,7 +47,7 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
       sends++
       const vendor = launchOnDemand ? seat.harness.split('-')[0] : bots.get(bot.id).harness
       const receipt = { mode: 'agent_dispatch', session_id: args.session_id, launch_id: seat?.launchId ?? 'a'.repeat(32),
-        vendor, event_cursor: sends, ...(vendor === 'claude' ? { input_id: String(sends).padStart(32, '0') } : {}),
+        vendor, harness: seat?.harness, event_cursor: sends, ...(vendor === 'claude' ? { input_id: String(sends).padStart(32, '0') } : {}),
         wait_process: { executable: 'synthetic', args: [String(sends)] } }
       receipts.set(sends, receipt); last = { session: args.session_id, n: sends, vendor }
       return { structuredContent: receipt }
@@ -67,10 +67,15 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
         exists: Boolean(seat), launch_id: seat?.launchId ?? null, state: seat ? 'idle' : 'missing', words: [] } }
     }
     // Aiterm 0.70.26 limit end (harness-accounts.md): the seat of the last send, cut by a limit when that send's wait failed.
-    if (name === 'pty_list') return { structuredContent: { sessions: last ? [{ session_id: last.session, harness: last.vendor === 'claude' ? 'claude-code' : 'codex-cli',
-      last_input_at: new Date(epoch + last.n * 1000).toISOString(),
-      limit_end: last.n <= failures && last.vendor === 'claude'
-        ? { at: new Date(epoch + last.n * 1000 + 500).toISOString(), reset_at: null, continued: false, hold: null } : null }] : [] } }
+    if (name === 'pty_list') {
+      const seat = launched.get(last?.session)
+      return { structuredContent: { schema: 'aiterm.pty-list-result.v1',
+        sessions: last ? [{ session_id: last.session, harness: seat?.harness ?? `${last.vendor}-cli`,
+          launch_id: seat?.launchId, vendor_session_id: seat?.vendorSessionId,
+          last_input_at: new Date(epoch + last.n * 1000).toISOString(),
+          limit_end: last.n <= failures && last.vendor === 'claude'
+            ? { at: new Date(epoch + last.n * 1000 + 500).toISOString(), reset_at: null, continued: false, hold: null } : null }] : [] } }
+    }
     throw Error(`unexpected ${name}`)
   } }
   const transport = new AitermTransport({ client, handoffContext: async () => '', accounts, rateLimitFallback, resolveBot: id => bots.get(id),
@@ -98,7 +103,10 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
   t.after(() => transport.close())
   const start = () => messenger.sendmessage({ from: 'scheduler', target: bot.id, message: 'ORIGINAL_PRIVATE_BODY' })
   const settle = async () => { for (let i = 0; i < 100; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
-  return { root, bot, bots, calls, transport, admin, recovery, start, settle }
+  const bindMachine = (session, harness, vendorSessionId) => launched.set(session, {
+    harness, launchId: randomUUID().replaceAll('-', ''), vendorSessionId,
+  })
+  return { root, bot, bots, calls, transport, admin, recovery, start, settle, bindMachine }
 }
 
 test('bound Fable capacity error closes old native, selects live latest Sol and sends a new saved-work continuation', async t => {
@@ -215,7 +223,7 @@ test('an account limit without the terminal-failure proof still resumes on the 2
   assert.equal(accounts.seatSlot(f.bot.id), '2nd')
 })
 
-async function sharedQuotaFallback(t, target, nativeHarness) {
+async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex') {
   const home = await mkdtemp(join(tmpdir(), 'shared-fallback-'))
   t.after(() => rm(home, { recursive: true, force: true }))
   let recovered = false
@@ -227,18 +235,36 @@ async function sharedQuotaFallback(t, target, nativeHarness) {
     await writeFile(join(root, 'oauth-token'), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
   }
   const model = 'fable'
-  const first = { harness: 'codex', model: 'gpt-6.2-sol' }
+  const first = { harness: provider, model: 'configured-first' }
   const second = { harness: target, reasoningEffort: 'low', model: 'configured-next' }
   // An omitted home effort is a wildcard.
   const record = { revision: randomUUID(), patterns: [{ steps: [{ harness: 'claude', model }, first, first, second, second] }] }
-  const limit = (n, receipt) => ({ ...observation(receipt), outcome: 'rate_limited',
-    rate_limit: n === 1 ? "You've hit your Fable limit" : 'Usage limit reached',
-    error_kind: n === 1 ? null : 'usage_limit_exceeded' })
+  const vendorSessionId = 'native-first'
+  const evidence = (receipt, vendorId) => {
+    const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
+    return { ...bound, vendor_session_id: vendorId, turn_id: turn,
+      failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } },
+      ...(provider === 'codex'
+        ? { outcome: 'rate_limited', rate_limit: 'Usage limit reached', error_kind: 'usage_limit_exceeded',
+            quota_exhaustion: { source: 'codex_rollout' } }
+        : { outcome: 'error', error_kind: 'acp_error',
+            quota_exhaustion: { source: 'grok_acp', reason: 'subscription:free-usage-exhausted' } }) }
+  }
+  const overlap = provider === 'grok'
+  const held = Promise.withResolvers()
+  const following = Promise.withResolvers()
+  const advanceInput = overlap ? 6 : 4
   const f = await fixture(t, { accounts, rateLimitFallback: async () => record, launchOnDemand: true,
-    waitResult: (n, receipt) => {
-      if (n === 1 || n === 3 || n === 4) return limit(n, receipt)
-      // A generic throttle on the first fallback must leave the same reservation in place.
-      if (n === 2) return { ...observation(receipt), error_kind: 'rate_limit_exceeded' }
+    waitResult: async (n, receipt) => {
+      if (n === 1) return { ...observation(receipt), outcome: 'rate_limited', rate_limit: "You've hit your Fable limit" }
+      if (n === 2 || n === advanceInput) return evidence(receipt, vendorSessionId)
+      if (overlap && n === 4) {
+        following.resolve()
+        await held.promise
+        return evidence(receipt, vendorSessionId)
+      }
+      if (n === 3) return evidence(receipt, 'another-native-session')
+      if (n === advanceInput + 1) return { ...observation(receipt), error_kind: 'rate_limit_exceeded' }
       return { outcome: 'done', turn_id: `turn-${n}` }
     } })
   await accounts.recordLimit({ harness: 'claude', slot: '1st', model, text: "You've hit your Fable limit" })
@@ -249,26 +275,37 @@ async function sharedQuotaFallback(t, target, nativeHarness) {
   assert.match(planSession, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
   const launches = () => f.calls.filter(x => x.name === 'agent_launch')
   assert.deepEqual(launches().map(x => [x.args.model, x.args.reasoning_effort, x.login]), [[first.model, undefined, null]])
-  assert.equal(f.bots.get(f.bot.id).session, planSession, 'unclassified throttle leaves the fallback selected')
+  assert.equal(f.bots.get(f.bot.id).session, planSession, 'unbound CLI evidence leaves the fallback selected')
   const raw = JSON.parse(await readFile(join(f.root, 'launches.json'), 'utf8'))
   assert.equal(raw.launches[planSession].fallback.index, 1)
   // An edit to shared settings cannot restart the already active incident.
   record.patterns = []
+  f.bindMachine(planSession, `${provider}-machine`, vendorSessionId)
+  await f.start()
+  await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, planSession, 'a different native session cannot move the pointer')
+  if (overlap) {
+    const firstInput = f.start()
+    await following.promise
+    try { await f.start() } finally { held.resolve() }
+    await firstInput
+    await f.settle()
+    assert.equal(f.bots.get(f.bot.id).session, planSession, 'overlapping inputs cannot authorize advancement')
+  }
   await f.start()
   await f.settle()
   const nextSession = f.bots.get(f.bot.id).session
   assert.notEqual(nextSession, planSession)
   await f.start()
   await f.settle()
-  assert.equal(f.bots.get(f.bot.id).session, nextSession,
-    target === 'codex' ? 'the ordered tail is exhausted' : 'unverified provider signal cannot advance or loop')
+  assert.equal(f.bots.get(f.bot.id).session, nextSession, 'an ordinary throttle does not change the selection')
   assert.equal(launches().at(-1).args.harness, nativeHarness)
   assert.deepEqual(launches().map(x => [x.args.model, x.args.reasoning_effort, x.login]), [
     [first.model, undefined, null], [second.model, 'low', target === 'claude' ? '1st' : null],
   ])
   const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
   assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
-  assert.equal(sentInputs.length, 4, 'each original or continuation input is accepted once')
+  assert.equal(sentInputs.length, advanceInput + 1, 'each original or continuation input is accepted once')
   recovered = true
   await accounts.rereadLimits()
   await f.settle()
@@ -287,3 +324,6 @@ for (const [target, nativeHarness] of [
   test(`shared quota fallback keeps the home, advances to configured ${target}, and returns after recovery`,
     t => sharedQuotaFallback(t, target, nativeHarness))
 }
+
+test('a bound Grok ACP free-allowance error advances the shared fallback', t =>
+  sharedQuotaFallback(t, 'codex', 'codex-cli', 'grok'))
