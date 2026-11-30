@@ -58,7 +58,7 @@ export function nudgeMessage(entries) {
 // `promptedAt`: when each Bot was last prompted (fairness among Claude seats under the cap; shortcut: per child generation, a restart forgets it).
 // `again`: per Bot {sig, count, at} of its last accepted prompt; unchanged cards are re-prompted after 1, 5, 15 min (Owner-approved 2026-11-28; shortcut: per child generation).
 export const AGAIN_MIN = [1, 5, 15]
-export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now }) {
+export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false
@@ -114,7 +114,10 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
     // The sends run one by one (a wake can take long), so the batch read above can be stale: a Bot that started a turn since then reads again just before its own send (a481, Mint 2026-11-21).
     const now = await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => turns[bot])
     if (now === 'working') { out.skipped++; continue }
-    const value = await effect('messages.send', { from: 'scheduler', target: bot, message: nudgeMessage(entries) }).catch(() => null)
+    // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
+    const open = await fresh(entries)
+    if (!open.length) { out.skipped++; continue }
+    const value = await effect('messages.send', { from: 'scheduler', target: bot, message: nudgeMessage(open) }).catch(() => null)
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {
       out.prompted++
       promptedAt.set(bot, clock())
