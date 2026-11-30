@@ -99,6 +99,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly TextBlock sheetTitle = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink };
     private readonly ContentControl sheetHost = new();
     private readonly GoalPill goalPill = new();
+    private readonly SeatControlBar seatControlBar = new();
     private readonly Grid galleryHost = new() { Background = Brushes.Black, IsVisible = false, Focusable = true };
     private IInputElement? focusBeforeGallery;
     // The open settings page (hosted content of a never-shown EditorWindow) and its notification switch; the notification delivery port supplies its own switch.
@@ -325,7 +326,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         Grid.SetColumn(composer, 1); Grid.SetColumn(stopCurrent, 2); Grid.SetColumn(send, 3); stopCurrent.Margin = new Thickness(0, 0, 12, 1);
         input.Children.Add(attach); input.Children.Add(composer); input.Children.Add(stopCurrent); input.Children.Add(send);
         var pill = new Border { Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24), Padding = new Thickness(8, 5), Child = input };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(15, 11, 15, 8), Children = { stopNoticeBox, sendError, attachmentScroll, replyTarget, quoteBar, goalPill, pill } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(15, 11, 15, 8), Children = { stopNoticeBox, sendError, attachmentScroll, replyTarget, quoteBar, goalPill, seatControlBar, pill } } };
         Grid.SetRow(band, 2);
         conversationArea.Children.Add(messageScroll); conversationArea.Children.Add(welcome); conversationArea.Children.Add(loadingSpinner); conversationArea.Children.Add(emptyConversation); conversationArea.Children.Add(failedConversation); conversationArea.Children.Add(latest); conversationArea.Children.Add(band); conversationArea.Children.Add(topNotices);
     }
@@ -418,7 +419,12 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         UpdateWelcome(); UpdateComposerBand(); UpdateCorner(); UpdateGoalBar();
     }
     // Mac ChatGoalBar: only a member conversation has the goal capsule.
-    private void UpdateGoalBar() => goalPill.Attach(model, model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, this);
+    private void UpdateGoalBar()
+    {
+        var botId = model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null;
+        goalPill.Attach(model, botId, this);
+        seatControlBar.Attach(model, botId);
+    }
     // Mac toolbar: the export belongs to the conversation, so a page or an empty window shows none.
     // The inspector follows the same rule: it belongs to the conversation and to a selection.
     private void UpdateCorner() { cornerButtons.IsVisible = conversationArea.IsVisible && model.HasSelection; ProfileLayout(); }

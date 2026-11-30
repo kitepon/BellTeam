@@ -129,7 +129,7 @@ public static class Approvals
         var unknown = member is null && origin?.Kind != "external";
         var tool = unknown ? CoreStrings.Approvals_OriginOf_1 : origin?.Tool is { Length: > 0 } t ? t : CoreStrings.Approvals_OriginOf_2;
         var session = origin?.SessionLabel is { Length: > 0 } s ? s : origin?.WorkLabel ?? "";
-        var tile = origin?.Client is "claude-code" or "codex" or "cursor" ? "terminal" : origin?.Client is "claude.ai" or "chatgpt" ? "chat" : "globe";
+        var tile = origin?.Client is "claude-code" or "codex" or "cursor" or "grok" or "antigravity" ? "terminal" : origin?.Client is "claude.ai" or "chatgpt" ? "chat" : "globe";
         var via = origin?.Via == "remote" ? CoreStrings.Approvals_OriginOf_3 : origin?.Via == "connector" ? CoreStrings.Approvals_OriginOf_4 : "";
         var name = member is not null ? member.Name ?? "" : unknown ? CoreStrings.Approvals_OriginOf_1 : session.Length > 0 ? $"{tool} · {session}" : tool;
         return new(member, unknown, member is null, tile, tool, session, via, name, member is not null ? member.Name ?? "" : unknown ? CoreStrings.Approvals_OriginOf_6 : tool);
