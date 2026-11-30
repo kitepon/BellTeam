@@ -115,6 +115,17 @@ Antigravity reads its documented global MCP file at `~/.gemini/config/mcp_config
 
 ```mermaid
 flowchart LR
+  Members[Active Members renders owner profile + user rules + common text] -->|global.writeInstructions| Writer[Runtime writes the shared effective HOME]
+  Writer --> Main[.gemini/AGENTS.md]
+  Writer --> Parts[.gemini/config/rules/bellteam-global-N.md]
+  Main --> ACP[Antigravity ACP global instruction loading]
+  Parts --> ACP
+  ACP --> Normal[Normal local seat]
+  ACP --> Temporary[Temporary local fallback seat]
+```
+
+```mermaid
+flowchart LR
   Module[Selected execution module] -->|EXECUTION_LOCAL_SEAT_MCP| Loader[Runtime execution loader]
   Loader --> Parent[Parent assembly]
   Internal[Configured internal loopback port] --> Parent
@@ -152,7 +163,7 @@ flowchart TD
 | E1 | product → BellTeam | `bellteam.harness-entries.v1` (v1.1 below), printed by the product's own CLI (`<product> harness-entries --json`, read-only: no init, no network, no file write (one narrow exception: Aiterm's `aiterm-setup harness-entries` writes only Aiterm's own `~/.config/aiterm-mcp/codex-parent-hooks/config.json`, which its Codex hook reads; every CLI file stays BellTeam's); may take `--home <seat home>` and the product's own scope flags) or placed by a shared tool as `/srv/bellteam/shared/tools/<id>/harness-entries.json` (atomic, its own file). | the product |
 | E2 | `config/harness-products.json` | the ordered list of products BellTeam reads and how (command or file). The order fixes hook positions, so Codex trust stays valid. | BellTeam |
 | E3 | CLI registration → CLI files | MCP entries go through the CLI's public command or API (P1). Hooks and the MCP files no CLI writes go through BellTeam's single atomic writer (P2), merged by product tag; entries from a product absent from E2 are not touched. `settings` keys only from a fixed allowlist. | BellTeam |
-| E4 | members → CLI homes | AGENTS.md / CLAUDE.md: one implementation (members-project-files.mjs); the body's global-instructions.mjs second writer retires. Antigravity was removed from the harnesses (a353, Owner 2026-11-17): `~/.gemini` is no longer written, and the 24,000 B split (a147) is gone. | members (Belota) |
+| E4 | members → CLI homes | AGENTS.md / CLAUDE.md: one implementation (members-project-files.mjs); the body's global-instructions.mjs second writer retires. For Antigravity, the same operation writes the first part to `~/.gemini/AGENTS.md` and later parts to `~/.gemini/config/rules/bellteam-global-N.md`. Both normal and temporary ACP use this shared effective HOME. | Members (render) / Runtime (write) |
 
 E1 v1.1 (2026-11-14, from the leads' answers: Moran, Elegg, Nayuta, Drilly, Noah, Shiratsuru, Rapunzel):
 
