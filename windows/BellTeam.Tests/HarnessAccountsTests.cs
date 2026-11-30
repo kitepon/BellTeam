@@ -224,6 +224,22 @@ public sealed class HarnessAccountsTests
     }
 
     [Fact]
+    public void ResetActionIsOnlyAvailableOnTheSlotWithAnObservedLimitId()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>();
+            var list = Both.Replace("\"scope\":\"fable\"", "\"scope\":\"fable\",\"limitId\":\"listed\"", StringComparison.Ordinal);
+            using var workspace = Server((_, _) => Task.FromResult(StubHandler.Json(list)), posts);
+            var window = OpenCard(workspace);
+            var reset = Assert.Single(Descendants<Button>(window), button => (button.Content as string) == AppStrings.ClaudeReset_Action);
+            Assert.Equal("claude-limit-reset-1st", System.Windows.Automation.AutomationProperties.GetAutomationId(reset));
+            Assert.Empty(posts);
+            window.Close();
+        });
+    }
+
+    [Fact]
     public void ASlotRowOpensItsLoginAsAPageInTheRightPaneAndBackReturnsToTheList()
     {
         RunSta(() =>

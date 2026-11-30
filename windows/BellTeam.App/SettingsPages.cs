@@ -247,11 +247,36 @@ public sealed partial class SettingsWindow
 
     // Claude: the two account slots when the server lists accounts, the old single row when GET /api/accounts answers 404 (older server),
     // and for any other read failure the reason with 一覧を更新 (never the old row, which would hide that the slots exist).
-    private async Task LoadClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, Action reloadAll)
+    private async Task LoadClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, Action reloadAll, string? resetNotice = null, bool resetUnavailable = false)
     {
         host.Children.Clear();
         var accounts = new HarnessAccountsApi(workspace.Management.Api);
-        Task Reload() => LoadClaudeAsync(host, harness, auth, token, reloadAll);
+        Task Reload() => LoadClaudeAsync(host, harness, auth, token, reloadAll, resetNotice, resetUnavailable);
+
+        async Task ResetAsync(string slot, ObservedAccountLimit[] observed)
+        {
+            var scopes = string.Join("、", observed.Select(limit => limit.Scope == "all" ? AppStrings.ClaudeReset_AllModels : limit.Scope));
+            var confirmation = new ConfirmationWindow(AppStrings.ClaudeReset_Action, AppStrings.ClaudeReset_Confirm(AccountText.SlotName(slot), scopes), AppStrings.ClaudeReset_Action) { Owner = DialogOwner };
+            if (confirmation.ShowDialog() != true || token.IsCancellationRequested) return;
+
+            host.IsEnabled = false;
+            try
+            {
+                var result = await accounts.ResetLimitsAsync(slot, observed, token);
+                resetUnavailable = result is null;
+                resetNotice = result switch
+                {
+                    null => AppStrings.ClaudeReset_Unavailable,
+                    { ClearedScopes.Length: 0 } => AppStrings.ClaudeReset_Unchanged,
+                    _ => AppStrings.ClaudeReset_Updated(result.ClearedScopes.Length, result.Limits.Length)
+                };
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error) { resetNotice = AppStrings.ClaudeReset_Failed(error.Message); }
+            finally { host.IsEnabled = true; }
+            if (!token.IsCancellationRequested) await Reload();
+        }
+
         Button Retry()
         {
             var retry = Capsule(AppStrings.SettingsPages_LoadHarnessesAsync_3, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); retry.HorizontalAlignment = HorizontalAlignment.Left; retry.Margin = new Thickness(0, 10, 0, 0); retry.FontWeight = FontWeights.Normal;
@@ -267,6 +292,8 @@ public sealed partial class SettingsWindow
             var (single, oldReady) = AuthRow(harness.Name, [(harness.UsageText, Muted)], harness, auth, null, false, null, null, token); host.Children.Add(single); await oldReady; return;
         }
         if (list.Claude is not { } claude) { Failed(AppStrings.SettingsPages_LoadClaudeAsync_3); return; }
+        if (resetNotice is not null)
+            host.Children.Add(Text(resetNotice, 13, Muted, null, new Thickness(0, 6, 0, 6)));
         var now = DateTimeOffset.Now;
         // Mac ClaudeAccountsCard: the harness name with its member count on the right, the both-limited lines, then the slots as rows.
         var heading = new Grid { Margin = new Thickness(0, 6, 0, 0) }; heading.ColumnDefinitions.Add(new ColumnDefinition()); heading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -290,6 +317,13 @@ public sealed partial class SettingsWindow
             if (slot.History == "separate") lines.Add((AppStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             var (row, state) = AuthRow(AccountText.SlotName(slot.Slot), lines, harness, auth, slot.Slot == "1st" ? null : slot.Slot, slot.SignedOutAt is not null, AccountText.Login(slot), limit, token, showInstall: false);
             host.Children.Add(row); ready.Add(state);
+            var observed = slot.ObserveLimits();
+            if (resetUnavailable || observed.Length == 0) continue;
+            var reset = Capsule(AppStrings.ClaudeReset_Action, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));
+            reset.HorizontalAlignment = HorizontalAlignment.Left;
+            System.Windows.Automation.AutomationProperties.SetAutomationId(reset, $"claude-limit-reset-{slot.Slot}");
+            reset.Click += async (_, _) => await ResetAsync(slot.Slot, observed);
+            host.Children.Add(reset);
         }
         await Task.WhenAll(ready);
     }
