@@ -377,6 +377,17 @@ test('updating the saved fallback order moves an active temporary fallback seat 
   assert.equal(f.bots.get(f.bot.id).session, agySession, 'background account review must not move the temporary seat before an ordinary delivery')
   assert.equal(launches().length, 1)
 
+  const limitEnd = new Date(accounts.now() + 7_200_000).toISOString()
+  const previousSends = f.calls.filter(call => call.accepted).length
+  await f.recovery.resume(f.bots.get(f.bot.id), { limitEnd })
+  await f.settle()
+  const sends = f.calls.filter(call => call.accepted)
+  assert.equal(sends.length, previousSends + 1)
+  assert.equal(sends.at(-1).args.session_id, agySession, 'keyed recovery delivers once on the existing temporary seat')
+  assert.doesNotMatch(sends.at(-1).args.text, /ORIGINAL_PRIVATE_BODY/)
+  assert.equal(f.bots.get(f.bot.id).session, agySession)
+  assert.equal(launches().length, 1)
+
   await f.start()
   await f.settle()
   const codexSession = f.bots.get(f.bot.id).session

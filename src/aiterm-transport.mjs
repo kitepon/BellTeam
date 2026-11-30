@@ -1608,8 +1608,8 @@ export class AitermTransport {
   notify(bot, message, options = {}) { return this.#notify(bot, message, options) }
 
   async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority } = {}, report = false) {
-    await this.claimContinuation(bot, message, queue)
-    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck })
+    const accountContinuation = await this.claimContinuation(bot, message, queue)
+    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation })
     completion.catch(error => process.stderr.write(`BellTeam Aiterm delivery error: ${error.stack ?? error.message}\n`))
     if (!report) return completion.accepted
     return completion.accepted.catch(async error => {
@@ -1651,7 +1651,7 @@ export class AitermTransport {
 
   // 一回の配送。受付（Aitermの受理）までと、受理したターンの終わりまでを一つのjobとして進める。
   // 続けてよいかはjobの停止結論と席の状態に聞き、停止の結論を決めるのはjob（DeliveryJob）だけ。
-  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null } = {}) {
+  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null } = {}) {
     const recoveryVersion = this.captureStopVersion(bot)
     let recoverySession = this.session(bot)
     if (membersLease) this.membersAdmission.assertLease(membersLease)
@@ -1720,7 +1720,7 @@ export class AitermTransport {
         dispatchStarted = true
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
         const inputFrom = this.claudeAccountBot(bot) ? new Date(this.accounts.now()).toISOString() : null
-        delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files })
+        delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files, accountContinuation })
         // 受理した。送信中に届いた停止の結果があれば、この受理と照らす。
         job.receipt = delivery.receipt
         // harness-accounts.md "later turn, durable": survives the seat's row (a closed seat has none).
@@ -2550,7 +2550,7 @@ export class AitermTransport {
     return observed
   }
 
-  async dispatch(bot, message, images, { setupTest = false, check: checkAdmission = () => {}, executionJob, membersLease, files = [] } = {}) {
+  async dispatch(bot, message, images, { setupTest = false, check: checkAdmission = () => {}, executionJob, membersLease, files = [], accountContinuation = null } = {}) {
     const check = checkAdmission
     bot = this.resolveBot?.(bot.id) ?? bot
     check()
@@ -2560,7 +2560,8 @@ export class AitermTransport {
       let session = this.session(bot)
       let result
       if (this.claudeAccountBot(bot) && !executionJob?.execution) {
-        const fallback = await this.accountFallback(bot, { refreshOrder: true })
+        const refreshOrder = !setupTest && !accountContinuation
+        const fallback = await this.accountFallback(bot, { refreshOrder })
         const current = await this.currentFallback(bot, session)
         if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
           const observed = await this.observeForDispatch(bot, check)
@@ -2569,7 +2570,7 @@ export class AitermTransport {
           const atBoundary = observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
             && !(observed.pending_child_deliveries > 0) || held
           if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
-            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true })
+            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder })
             check()
             session = moved.session
           }
