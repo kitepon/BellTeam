@@ -71,6 +71,127 @@ public sealed class EditorTests
         await Task.CompletedTask;
     }
 
+    [Theory]
+    [InlineData("codex", "supported")]
+    [InlineData("grok", "supported")]
+    [InlineData("codex", "unsupported")]
+    [InlineData("codex", null)]
+    public void MachineSeatConversationSeparatesCapabilityPreferencesAndObservedValues(string harness, string? capabilityStatus)
+    {
+        RunSta(() =>
+        {
+            var modeWrites = 0;
+            var inspectionReads = 0;
+            var chats = 0;
+            var effective = false;
+            var appliedLive = false;
+            string? savedPatch = null;
+            var bots = $$"""{"bots":[{"id":"bot-bell","name":"ベル","displayName":"ベル","harness":"{{harness}}","model":"test-fast","reasoningEffort":"high"}]}""";
+            using var workspace = Stubbed((request, _) =>
+            {
+                switch (request.RequestUri!.AbsolutePath)
+                {
+                    case "/api/bots/bot-bell" when request.Method == HttpMethod.Patch:
+                        savedPatch = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                        return StubHandler.Json(BellProfile);
+                    case "/api/bots/bot-bell/messages":
+                        chats++;
+                        return StubHandler.Json(ApiTests.Page);
+                    case "/api/bots/bot-bell/seat-capabilities":
+                        return capabilityStatus is null ? StubHandler.Json("{}", HttpStatusCode.NotFound) : StubHandler.Json(
+                            JsonSerializer.Serialize(new
+                            {
+                                schema = "bellteam.seat-capabilities.v1",
+                                capabilities = new { mode_selection = new { status = capabilityStatus }, inspection = new { status = capabilityStatus } }
+                            }));
+                    case "/api/bots/bot-bell/seat-inspection":
+                        inspectionReads++;
+                        return StubHandler.Json(effective
+                            ? """{"interactionMode":"plan","runtimeMode":"supervised","effective":{"model":"observed-model","effort":"medium","mode":"plan","auto_approve":false}}"""
+                            : """{"interactionMode":"plan","runtimeMode":"supervised","effective":null}""");
+                    case "/api/bots/bot-bell/seat-control":
+                        modeWrites++;
+                        return StubHandler.Json(appliedLive ? """{"ok":true,"appliedLive":true}""" : """{"ok":true,"appliedLive":false}""");
+                    default:
+                        return null;
+                }
+            }, () => bots);
+
+            var bar = new SeatControlBar();
+            workspace.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName is nameof(Workspace.Selected) or nameof(Workspace.Connected))
+                    bar.Attach(workspace, workspace.Connected && workspace.Selected is { Target.IsRoom: false } member ? member.Target.Id : null);
+            };
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            Await(workspace.SelectAsync(workspace.Entries.Single(entry => !entry.Target.IsRoom)));
+            Button Find(string label) => Buttons(bar).Single(button => Equals(button.Content, label));
+            bool Shows(string text) => Texts(bar).Any(line => line.Text.Contains(text, StringComparison.Ordinal));
+            void Click(string label)
+            {
+                var button = Find(label);
+                Assert.True(button.IsEnabled);
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Pump();
+            }
+
+            Assert.Equal(Visibility.Visible, bar.Visibility);
+            Assert.True(chats > 0);
+            var supported = capabilityStatus == "supported";
+            Assert.Equal(supported && harness == "codex", Find("標準").IsEnabled);
+            Assert.Equal(supported, Find("Turbo").IsEnabled);
+            Assert.Equal(supported, Find("席の状態").IsEnabled);
+            if (!supported)
+            {
+                Assert.True(Shows(capabilityStatus is null
+                    ? "このサーバーでは席操作の対応状況を取得できません"
+                    : "モード変更はこの席に未対応です"));
+                Await(workspace.Management.GetBotAsync("bot-bell"));
+                Await(workspace.Management.SaveBotAsync("bot-bell", new() { ["profileText"] = "normal profile" }));
+                Assert.Equal("""{"profileText":"normal profile"}""", savedPatch);
+                Assert.Equal(0, modeWrites);
+                Assert.Equal(0, inspectionReads);
+            }
+            else
+            {
+                if (harness == "grok") Assert.True(Shows("GrokはPlanモードに未対応"));
+                Click("Turbo");
+                Assert.True(Shows("設定を保存しました。稼働中の席への反映は確認できていません"));
+                appliedLive = true;
+                Click("Turbo");
+                Assert.True(Shows("稼働中の席に変更を送りました"));
+                Assert.Equal(2, modeWrites);
+
+                Click("席の状態");
+                Assert.True(Shows("保存設定: test-fast"));
+                Assert.True(Shows("実効モデル: 未確認"));
+                effective = true;
+                Click("更新");
+                Assert.True(Shows("実効モデル: observed-model"));
+                Assert.Equal(2, inspectionReads);
+            }
+
+            if (harness == "codex")
+            {
+                Click($"test-fast · {EffortText.Label("high")}");
+                var pickers = Descendants<ComboBox>(bar).ToArray();
+                Assert.Equal("high", pickers[1].SelectedValue);
+                pickers[0].SelectedValue = "test-normal";
+                Assert.Equal("", pickers[1].SelectedValue);
+                Assert.False(Assert.Single(Descendants<CheckBox>(bar)).IsEnabled);
+                Assert.True(Shows("このモデルはファストモードに対応していません"));
+                pickers[0].SelectedValue = "test-fast";
+                Assert.Equal("", pickers[1].SelectedValue);
+                Assert.True(Assert.Single(Descendants<CheckBox>(bar)).IsEnabled);
+                Click("保存");
+                Assert.Equal("""{"model":"test-fast","reasoningEffort":""}""", savedPatch);
+            }
+
+            Await(workspace.SelectAsync(workspace.Entries.First(entry => entry.Target.IsRoom)));
+            Assert.Equal(Visibility.Collapsed, bar.Visibility);
+        });
+    }
+
     // ---- the member editor ----
     [Fact]
     public void LostDeleteAnswerLeavesTheConfirmExitAndNeverSendsAgain()
@@ -189,7 +310,7 @@ public sealed class EditorTests
             var combos = LogicalTree.Find<ComboBox>(picker).ToArray();
             Assert.Equal("__custom__", combos[1].SelectedValue); Assert.Equal("その他", ((FormOption)combos[1].SelectedItem).Label);
             var custom = Named<TextBox>(picker, "モデルID"); Assert.Equal("my-own-model", custom.Text);
-            Assert.Equal(new[] { "CLIの既定", "high", "ultra（現在の設定）" }, combos[2].ItemsSource.Cast<FormOption>().Select(option => option.Label).ToArray()); Assert.Equal("ultra", combos[2].SelectedValue);
+            Assert.Equal(new[] { "CLIの既定", "高", "ultra（現在の設定）" }, combos[2].ItemsSource.Cast<FormOption>().Select(option => option.Label).ToArray()); Assert.Equal("ultra", combos[2].SelectedValue);
             Assert.Empty(picker.Apply(original).ChangesFrom(original));
             custom.Text = "other-id"; Assert.Equal("other-id", picker.Apply(original).Model);
             custom.Text = " "; Assert.Equal(EditorText.FastCustomEmpty, picker.FastReason.Text); Assert.Equal(Visibility.Visible, picker.FastReason.Visibility);

@@ -18,6 +18,32 @@ flowchart LR
 
 会話履歴の `deliveryTracking` は本体が受付の根拠を保存・投影し、Windowsは既知の値だけを表示する。直接会話の受付済み・完了未確認と、部屋の宛先別の完了未確認を区別し、部屋の他の配送失敗や振り分け失敗を優先する。履歴のない値や未知の値は従来の表示を維持する。配送の状態名はMacの7状態に合わせ、ルームの振り分け失敗、メッセージ自身の値、宛先ごとの最悪の値の順で決め、その上へ完了未確認を重ねる。ルームの返信先の自動選択は、`/api/settings`の`routing`が有効な間だけ使える。
 
+## Machine seat controls in member conversations
+
+```mermaid
+flowchart LR
+  Member[Selected member conversation] --> Bar[Windows SeatControlBar]
+  Bar -->|GET seat-capabilities| Api[Shared SeatControlApi over HTTP]
+  Bar -->|GET seat-inspection / POST seat-control| Api
+  Bar -->|GET models / PATCH bot| Api
+  Api -->|Capability status| Available[Enabled or disabled native controls with reasons]
+  Api -->|Saved preference and live submission result| Saved[Saved values and submission feedback]
+  Api -->|Observed effective fields| Effective[Verified values or unavailable]
+  Api -->|Model catalog| Picker[ModelSelection and EffortText]
+```
+
+Room conversations have no seat controls. An older server without the capability
+endpoint keeps regular chat and profile editing available. Mode and inspection
+actions require the corresponding operation to report support. Grok also lacks
+Plan, and the Fast toggle uses the same catalog rule as the member editor.
+Changing the model preserves the effort only while the new model offers it.
+The bar distinguishes saved preferences from observed effective values. A live
+submission receipt is displayed separately from a later inspection. Asynchronous
+results belong to the selected conversation and are discarded when it changes.
+
+The shared fallback client retains the existing revision-based HTTP contract.
+Windows has no fallback editor under Settings → AI.
+
 ## 画面構成（Mac版と同じ構成）
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。

@@ -1054,4 +1054,8 @@ internal static class CoreStrings
     public static string HomeLoginText_InputInvalid_1 => Get("HomeLoginText_InputInvalid_1");
     public static string HomeLoginText_RateLimited_1 => Get("HomeLoginText_RateLimited_1");
     public static string HomeLoginText_Refused_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("HomeLoginText_Refused_1"), a0);
+    public static string SeatControl_CapabilityLines_1 => Get("SeatControl_CapabilityLines_1");
+    public static string SeatControl_CapabilityLines_2 => Get("SeatControl_CapabilityLines_2");
+    public static string SeatControl_CapabilityLines_3 => Get("SeatControl_CapabilityLines_3");
+    public static string SeatControl_CapabilityLines_4 => Get("SeatControl_CapabilityLines_4");
 }
