@@ -462,8 +462,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
     {
         switch (name)
         {
-            case nameof(LinuxWorkspace.Connected): UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; edit.IsVisible = model.Selected is { IsMember: true }; seatControlBar.Attach(model, model.Connected && model.Selected is { Target: { IsRoom: false } t } ? t.Id : null); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; edit.IsVisible = model.Selected is { IsMember: true }; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
             case nameof(LinuxWorkspace.NeedsLogin):
@@ -476,6 +476,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
             case nameof(LinuxWorkspace.CanSend) or nameof(LinuxWorkspace.SendLabel): send.IsEnabled = model.CanSend; send.Content = model.SendLabel; break;
         }
     }
+
+    private void UpdateSeatControls() => seatControlBar.Attach(model,
+        model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null);
 
     private void QueueListRebuild()
     {

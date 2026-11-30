@@ -68,6 +68,22 @@ flowchart LR
 
 Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing the CLI clears the model and effort, and both selectors immediately show the CLI default. Choosing a model updates the available efforts and leaves a cleared effort at CLI default until the user chooses one. When a selector replaces its options, the Avalonia template accepts the transient empty selection. The effort selector uses the localized `EffortText` labels, such as `中` for `medium`. The member editor sends the selected IDs through the existing profile PATCH, with an empty string for the CLI default. Reopening the editor reads the saved IDs from the profile and displays the corresponding labels.
 
+## Conversation seat controls
+
+The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). Unsupported operations and unavailable inspection are visible in the UI. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
+
+```mermaid
+flowchart LR
+  shell["MainWindow / PhoneShell"] --> bar[SeatControlBar]
+  roster["Workspace roster"] -->|Saved model, effort, and modes| bar
+  bar -->|Capabilities, inspection, mode write, MCP reconnect| api[Core SeatControlApi]
+  api -->|Capability status, observed values, appliedLive| bar
+  bar -->|Read catalog, save profile fields| picker["ModelSelection and profile PATCH"]
+  picker -->|Catalog restrictions and localized effort| bar
+```
+
+The inline picker shares the profile editor's model and Fast rules. It keeps the CLI default as an empty ID, clears an effort the next model cannot use, displays localized effort labels and allows switching Fast off when it is already enabled. Failed writes show their error and require an explicit retry.
+
 ## Rate-limit fallback settings
 
 Linux and Android open the same Avalonia page from the Settings list. Each pattern has one home and up to four ordered fallback targets. The page edits a draft containing the whole ordered list. The model catalog provides selector options, and existing values absent from the catalog remain visible. An omitted home effort matches every effort, while an omitted target effort leaves the target effort unspecified.
