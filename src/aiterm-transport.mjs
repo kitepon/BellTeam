@@ -119,6 +119,60 @@ const isMachineLaunch = args => isMachineHarness(args.harness)
 // or AGENT_HARNESS_UNAVAILABLE (the container's Aiterm does not list the harness: AitermClient's probe, nothing was sent).
 const machineRefusal = error => refusalName(error, ['REMOTE_AITERM_TOO_OLD', 'AGENT_MACHINE_UNAVAILABLE', 'AGENT_HARNESS_UNAVAILABLE'])
 const machineReceipt = (launch, args) => launch?.structuredContent?.harness === args.harness
+
+function modeControlLines(harness, { interactionMode = 'default', runtimeMode = 'turbo' } = {}) {
+  const isPlan = interactionMode === 'plan'
+  const isSupervised = runtimeMode === 'supervised'
+  if (harness === 'claude-machine') {
+    const mode = isPlan ? 'plan' : (isSupervised ? 'default' : 'bypassPermissions')
+    return [{ type: 'control_request', request: { subtype: 'set_permission_mode', mode } }]
+  }
+  if (harness === 'codex-machine') {
+    return [{ type: 'control', request: { subtype: 'set_overrides', mode: isPlan ? 'plan' : 'default', approvalPolicy: isSupervised ? 'on-request' : 'never' } }]
+  }
+  if (harness === 'cursor-machine') {
+    return [
+      { type: 'control', request: { subtype: 'set_mode', modeId: isPlan ? 'plan' : 'agent' } },
+      { type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } },
+    ]
+  }
+  if (harness === 'antigravity-machine') {
+    return [
+      { type: 'control', request: { subtype: 'set_mode', modeId: isPlan ? 'plan' : (isSupervised ? 'default' : 'auto') } },
+      { type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } },
+    ]
+  }
+  if (harness === 'grok-machine') {
+    return [{ type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } }]
+  }
+  return null
+}
+
+function normalizeMcpServers(raw) {
+  if (!raw) return null
+  if (Array.isArray(raw)) {
+    return raw.flatMap(entry => {
+      if (!entry || typeof entry !== 'object') return []
+      const name = typeof entry.name === 'string' ? entry.name : (typeof entry.serverName === 'string' ? entry.serverName : null)
+      if (!name) return []
+      const status = typeof entry.status === 'string' ? entry.status : (typeof entry.authStatus === 'string' ? entry.authStatus : null)
+      const enabled = typeof entry.enabled === 'boolean' ? entry.enabled : null
+      return [{ name, status, enabled }]
+    })
+  }
+  if (typeof raw === 'object') {
+    if (Array.isArray(raw.mcpServers)) return normalizeMcpServers(raw.mcpServers)
+    if (Array.isArray(raw.servers)) return normalizeMcpServers(raw.servers)
+    if (Array.isArray(raw.data)) return normalizeMcpServers(raw.data)
+    return Object.entries(raw).flatMap(([name, val]) => {
+      if (!val || typeof val !== 'object') return [{ name, status: typeof val === 'string' ? val : null, enabled: null }]
+      const status = typeof val.status === 'string' ? val.status : (typeof val.authStatus === 'string' ? val.authStatus : null)
+      const enabled = typeof val.enabled === 'boolean' ? val.enabled : null
+      return [{ name, status, enabled }]
+    })
+  }
+  return null
+}
 function requireAcpReceipt(receipt, session, harness) {
   // Published agent_launch confirms readiness and session. The dispatch and stream receipts separately bind the launch.
   if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.harness !== harness
@@ -573,8 +627,8 @@ export class AitermTransport {
     } } }
   }
 
-  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true } = {}) {
-    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp }))
+  async wakeNow(bot, { setupTest = false, execution = null, membersLease, admissionCheck, sessionName = null, job = null, allowFreshAcp = true, priorObservation = undefined } = {}) {
+    if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation }))
     this.membersAdmission.assertLease(membersLease)
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
@@ -615,9 +669,11 @@ export class AitermTransport {
     const cursorFixture = !setupTest && acp === 'cursor-machine' && bot.id === 'bot-641bbcc8'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
-    const observed = acp && !activeRecord && !setupTest
+    const sharedObservation = (acp || (harness === 'codex-cli' && !legacyResume)) && !activeRecord && !setupTest
       && allowFreshAcp && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
-      ? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)) : null
+      ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
+      : null
+    const observed = acp ? sharedObservation : null
     const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
     const freshAcp = acp && firstWake && (cursorFixture || observed?.exists === false && observed.state === 'missing')
     const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
@@ -625,6 +681,12 @@ export class AitermTransport {
     const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
+    const codexObserved = harness === 'codex-cli' && !legacyResume ? sharedObservation : null
+    const useCodexMachine = keepCodexMachine || foxCodexFixture
+      || (harness === 'codex-cli' && !legacyResume && (
+        (codexObserved?.exists === true && codexObserved.harness === 'codex-machine')
+        || (firstWake && codexObserved?.exists === false && codexObserved.state === 'missing')
+      ))
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
@@ -647,11 +709,11 @@ export class AitermTransport {
         ...(!legacyResume && !antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
         ...(legacyResume ? { require_existing_resume: true } : {}),
         ...claudeLaunch(harness),
-        ...(keepCodexMachine || foxCodexFixture ? { harness: 'codex-machine' } : {}),
+        ...(useCodexMachine ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
         ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
         ...this.localSeatMcpArgs(bot, selectedAcp),
-        ...(antigravity && !setupTest ? { auto_approve: true } : {}),
+        ...(antigravity && !setupTest ? { auto_approve: bot.runtimeMode !== 'supervised' } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
@@ -725,6 +787,10 @@ export class AitermTransport {
       if (machineSkipped) this.machineNotice(bot, machineSkipped)
       else this.machineNotices.delete(bot.id)
       machineLaunched = isMachineLaunch(launchArgs) && !machineSkipped
+      if (machineLaunched && (bot.interactionMode === 'plan' || bot.runtimeMode === 'supervised')) {
+        const modeLines = modeControlLines(launchArgs.harness, bot)
+        if (modeLines) void this.client.call('stream_send', { session_id: launchArgs.session_name, lines: modeLines }).catch(() => {})
+      }
       if (account) void this.accounts.setSeat(bot.id, account.slot, account.stamp ?? null).catch(() => {})
       else if (fallback && this.accounts && !this.accounts.seatSlot(bot.id))
         void this.accounts.setSeat(bot.id, '1st', null).catch(() => {})
@@ -1257,6 +1323,123 @@ export class AitermTransport {
     } catch { /* Keep the observed seat even when schema evidence cannot be obtained. */ }
     finally { lease.release() }
     return normalizeSeatCapabilities({ binding: { session_id, launch_id: observe?.launch_id, generation }, observe, runtime })
+  }
+
+  async seatControl(bot, action = {}) {
+    const target = this.resolveBot?.(bot.id) ?? bot
+    const session_id = this.session(target)
+    const observe = (await this.client.call('pty_observe', { session_id }).catch(() => null))?.structuredContent
+    const observedHarness = observe?.harness ?? null
+    const liveMachine = observe?.exists === true && isMachineHarness(observedHarness)
+      && !['dead', 'missing', 'hibernated'].includes(observe.state)
+
+    if (action.type === 'set_modes') {
+      const interactionMode = action.interactionMode ?? target.interactionMode ?? 'default'
+      const runtimeMode = action.runtimeMode ?? target.runtimeMode ?? 'turbo'
+      if (target.harness === 'grok' && interactionMode === 'plan') {
+        throw Object.assign(new Error('INTERACTION_MODE_UNSUPPORTED'), { code: 'INTERACTION_MODE_UNSUPPORTED', status: 400 })
+      }
+      if (!liveMachine) {
+        return { ok: true, appliedLive: false, harness: observedHarness, reason: 'seat_not_running', effective: null }
+      }
+      const lines = modeControlLines(observedHarness, { interactionMode, runtimeMode })
+      if (!lines) {
+        return { ok: true, appliedLive: false, harness: observedHarness, reason: 'harness_unsupported', effective: null }
+      }
+      await this.client.call('stream_send', { session_id, lines })
+      const read = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }).catch(() => null))?.structuredContent
+      return { ok: true, appliedLive: true, harness: observedHarness, effective: read?.state?.effective ?? null }
+    }
+
+    if (action.type === 'mcp_reconnect' || action.type === 'mcp_toggle') {
+      if (!liveMachine || observedHarness !== 'claude-machine') {
+        throw Object.assign(new Error('MCP_CONTROL_UNSUPPORTED'), { code: 'MCP_CONTROL_UNSUPPORTED', status: 400 })
+      }
+      const serverName = typeof action.serverName === 'string' ? action.serverName.trim() : ''
+      if (!serverName) throw Object.assign(new Error('MCP_SERVER_NAME_REQUIRED'), { code: 'MCP_SERVER_NAME_REQUIRED', status: 400 })
+      const request = action.type === 'mcp_reconnect'
+        ? { subtype: 'mcp_reconnect', serverName }
+        : { subtype: 'mcp_toggle', serverName, enabled: Boolean(action.enabled) }
+      await this.client.call('stream_send', { session_id, lines: [{ type: 'control_request', request }] })
+      return { ok: true, appliedLive: true, harness: observedHarness }
+    }
+
+    throw Object.assign(new Error('SEAT_CONTROL_INVALID'), { code: 'SEAT_CONTROL_INVALID', status: 400 })
+  }
+
+  async seatInspect(bot) {
+    const target = this.resolveBot?.(bot.id) ?? bot
+    const session_id = this.session(target)
+    const observe = (await this.client.call('pty_observe', { session_id }).catch(() => null))?.structuredContent
+    const observedHarness = observe?.harness ?? null
+    const liveMachine = observe?.exists === true && isMachineHarness(observedHarness)
+      && !['dead', 'missing', 'hibernated'].includes(observe.state)
+    const base = {
+      schema: 'bellteam.seat-inspection.v1',
+      botId: target.id,
+      harness: observedHarness ?? HARNESS.get(target.harness) ?? target.harness,
+      machine: isMachineHarness(observedHarness),
+      state: observe?.state ?? 'missing',
+      interactionMode: target.interactionMode ?? 'default',
+      runtimeMode: target.runtimeMode ?? 'turbo',
+      planSupported: target.harness !== 'grok',
+      effective: null,
+      contextUsage: null,
+      mcpServers: null,
+    }
+    if (!liveMachine) return base
+
+    const initialRead = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }).catch(() => null))?.structuredContent
+    if (initialRead?.state?.effective) base.effective = initialRead.state.effective
+
+    const queryControl = async (line, matchResponse) => {
+      try {
+        const before = (await this.client.call('stream_read', { session_id, max_lines: 1000, wait_ms: 0 }))?.structuredContent
+        let cursor = before?.cursor
+        const sent = (await this.client.call('stream_send', { session_id, lines: [line] }))?.structuredContent
+        const reqId = sent?.items?.[0]?.request_id
+        if (!reqId) return null
+        const deadline = Date.now() + 1500
+        while (Date.now() < deadline) {
+          const poll = (await this.client.call('stream_read', { session_id, ...(cursor ? { cursor } : {}), max_lines: 200, wait_ms: 300 }))?.structuredContent
+          if (poll?.cursor) cursor = poll.cursor
+          for (const raw of poll?.lines ?? []) {
+            if (!raw.includes(reqId)) continue
+            try {
+              const parsed = JSON.parse(raw)
+              const matched = matchResponse(parsed, reqId)
+              if (matched !== undefined) return matched
+            } catch { /* ignore non-JSON */ }
+          }
+        }
+      } catch { /* best-effort inspection */ }
+      return null
+    }
+
+    if (observedHarness === 'claude-machine') {
+      const [ctx, mcp] = await Promise.all([
+        queryControl(
+          { type: 'control_request', request: { subtype: 'get_context_usage' } },
+          (msg, id) => msg?.type === 'control_response' && msg.response?.request_id === id && msg.response?.subtype === 'success'
+            ? (msg.response.response ?? null) : undefined,
+        ),
+        queryControl(
+          { type: 'control_request', request: { subtype: 'mcp_status' } },
+          (msg, id) => msg?.type === 'control_response' && msg.response?.request_id === id && msg.response?.subtype === 'success'
+            ? (msg.response.response?.mcpServers ?? msg.response.response ?? null) : undefined,
+        ),
+      ])
+      base.contextUsage = ctx
+      base.mcpServers = normalizeMcpServers(mcp)
+    } else if (observedHarness === 'codex-machine') {
+      const mcp = await queryControl(
+        { type: 'control', request: { subtype: 'query', method: 'mcpServerStatus/list' } },
+        (msg, id) => msg?.aiterm === 'control_response' && msg.request_id === id && msg.ok === true
+          ? (msg.result?.data ?? msg.result ?? null) : undefined,
+      )
+      base.mcpServers = normalizeMcpServers(mcp)
+    }
+    return base
   }
 
   // Goal一覧の対象だけをまとめて読む。Goal本体と変更権限は、このsnapshotから作らない。
@@ -2413,7 +2596,7 @@ export class AitermTransport {
             // (e.g. AGENT_LAUNCH_UNCONFIRMED) must never fall through to close the seat using the pre-launch observation.
             if (live && observed.state === 'hibernated') {
               check()
-              return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob })
+              return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, priorObservation: observed })
             }
             if (close) {
               process.stderr.write(`BellTeam Aiterm agent registration unavailable, restarting: ${bot.id}\n`)
@@ -2433,7 +2616,7 @@ export class AitermTransport {
               await this.removeRetainedImages(bot.id)
             }
             check()
-            return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob })
+            return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, ...(!close ? { priorObservation: observed } : {}) })
           }, { membersLease })
           check()
           if (executionJob) executionJob.nativeSession = session

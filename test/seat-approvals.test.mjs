@@ -200,3 +200,32 @@ test('an idle seat without a pending row is not inspected at all', async t => {
   await approvals.tick()
   assert.equal(inspects, 0)
 })
+
+test('all 5 harnesses (cursor, grok, antigravity, codex-machine) route bound stream approvals through machineStream without screenApproval', async t => {
+  for (const harness of ['codex', 'cursor', 'grok', 'antigravity']) {
+    const dir = await mkdtemp(join(tmpdir(), `seat-approvals-${harness}-`))
+    t.after(() => rm(dir, { recursive: true, force: true }))
+    const bot = { id: `bot-${harness}01`, name: harness, harness }
+    let screenCalls = 0
+    const answered = []
+    const approvals = createSeatApprovals({
+      path: join(dir, 'a.json'),
+      bots: new Map([[bot.id, bot]]),
+      transport: { currentWork: () => ({ state: 'working' }), screenApproval: async () => { screenCalls++; return { status: 'none' } } },
+      machineStream: {
+        pendingApprovals: () => [{ id: `req-${harness}-1`, tool: 'shell', command: 'echo ok', reason: null, bound: true }],
+        answer: async (id, body) => { answered.push({ id, body }); return { id, status: 'answered' } },
+      },
+      now: () => 1_700_000_000_000,
+    })
+    await approvals.tick()
+    const [entry] = await approvals.list()
+    assert.ok(entry, `${harness} bound approval should open an entry`)
+    assert.equal(entry.harness, harness)
+    assert.equal(entry.tool, 'shell')
+    assert.equal(screenCalls, 0, `${harness} bound approval must not call screenApproval`)
+    await approvals.answer(entry.id, 'approve_once')
+    assert.deepEqual(answered, [{ id: `req-${harness}-1`, body: { decision: 'allow' } }])
+    assert.equal(screenCalls, 0)
+  }
+})

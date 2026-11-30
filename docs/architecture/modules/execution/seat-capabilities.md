@@ -67,15 +67,15 @@ The execution observation method `transport.seatCapabilities(bot)` returns the D
 | --- | --- | --- | --- |
 | `stream_read` | `claude-machine`, `codex-machine`, `antigravity-machine`, `grok-machine`, `cursor-machine` (ACP published in Aiterm `0.70.126`) | `stream_read`: `session_id` (string), `cursor` (string), `max_lines` (integer/number), `wait_ms` (integer/number) | TUI harnesses (`claude-code`, `codex-cli`, `grok-cli`, `cursor-cli`, `antigravity-cli`); `stream_read` absent; schema missing required fields |
 | `approval_inspect_respond` | `claude-code`, `claude-machine` (`claude_approval`); `codex-cli` (`agent_approval` for the TUI screen) | `action` (enum `inspect`, `respond`), `session_id` (string), `approval_choice` (enum `approve_once`, `deny`), `observed_prompt_digest` (string) | Codex machine, ACP machine and other TUI harnesses (`harness_unsupported`); tool absent; schema missing `observed_prompt_digest` or required enum values |
+| `mode_selection` | `claude-machine`, `codex-machine`, `antigravity-machine`, `grok-machine`, `cursor-machine` (2-axis mode: `default`/`plan` + `supervised`/`turbo`; `grok-machine` supports permission mode only, `plan` unsupported) | `stream_send`: `session_id` (string), `lines` (array) | TUI harnesses (`harness_unsupported`); `stream_send` absent or schema missing required fields |
+| `inspection` | `claude-machine`, `codex-machine`, `antigravity-machine`, `grok-machine`, `cursor-machine` (live effective model/effort/mode/auto_approve; context usage on `claude-machine`) | `stream_read`: `session_id` (string), `cursor` (string), `max_lines` (integer/number), `wait_ms` (integer/number) | TUI harnesses (`harness_unsupported`); `stream_read` absent or schema missing required fields |
+| `mcp_controls` | `claude-machine` (`mcp_status`/`mcp_reconnect`/`mcp_toggle`), `codex-machine` (`query` `mcpServerStatus/list`) | `stream_send`: `session_id` (string), `lines` (array) | ACP machine and TUI harnesses (`harness_unsupported`); `stream_send` absent or schema missing required fields |
 
 ### Operations outside the capability contract (always `unavailable` with `reason: "operation_unpublished"`)
 
 - `stream_answer` (launch-bound native answers use the separate [Conversation-to-Execution contract](machine-stream.md). A resident tool listing alone does not prove that an exact pending request can be answered.)
-- `mode_selection`
-- `inspection`
 - `compact`
 - `review`
-- `mcp_controls`
 - `revert` (will additionally require exact checkpoint / file-impact proof and explicit destructive-action confirmation before promotion)
 
 No operation in this group may be promoted until its published Aiterm runtime contract and explicit harness support are released and verified.

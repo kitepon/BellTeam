@@ -31,11 +31,15 @@ test('validators of an Aiterm value read claude-machine as claude-code', () => {
 
 test('a model change of a machine seat: agent_configure answers harness claude-machine for provider claude', () => {
   const binding = { id: 'a1234567-1234-4123-8123-123456789abc', session_id: 'bot-m', launch_id: '1'.repeat(32), digest: '2'.repeat(64) }
-  const receipt = harness => ({ schema: 'aiterm.agent-configure-request-result.v1', binding, request_state: 'terminal', outcome: 'applied', later_effect: 'unconfirmed',
+  const receipt = (provider, harness, extra = {}) => ({ schema: 'aiterm.agent-configure-request-result.v1', binding, request_state: 'terminal', outcome: 'applied', later_effect: 'unconfirmed',
     terminal_at: '2026-11-03T07:00:00.000Z', current: { availability: 'unsupported' }, observed_at: '2026-11-03T07:00:01.000Z',
-    result: { schema: 'aiterm.agent-configure-result.v1', session_id: 'bot-m', provider: 'claude', harness, model: 'opus', reasoning_effort: 'high', fast: null } })
-  for (const harness of ['claude-code', 'claude-machine']) assert.equal(configurationReceipt(receipt(harness), binding).result.harness, harness)
-  assert.throws(() => configurationReceipt(receipt('codex-cli'), binding), { code: 'CONFIGURATION_RESULT_UNCONFIRMED' })
+    result: { schema: 'aiterm.agent-configure-result.v1', session_id: 'bot-m', provider, harness, model: 'opus', reasoning_effort: 'high', fast: null, ...extra } })
+  for (const harness of ['claude-code', 'claude-machine']) assert.equal(configurationReceipt(receipt('claude', harness), binding).result.harness, harness)
+  for (const [provider, harness] of [['codex', 'codex-machine'], ['cursor', 'cursor-machine'], ['grok', 'grok-machine'], ['antigravity', 'antigravity-machine']]) {
+    assert.equal(configurationReceipt(receipt(provider, harness, { applies_from: 'next_turn' }), binding).result.harness, harness)
+  }
+  assert.throws(() => configurationReceipt(receipt('claude', 'codex-cli'), binding), { code: 'CONFIGURATION_RESULT_UNCONFIRMED' })
+  assert.throws(() => configurationReceipt(receipt('codex', 'codex-machine', { applies_from: 'bogus' }), binding), { code: 'CONFIGURATION_RESULT_UNCONFIRMED' })
 })
 
 test('a restart resumes a machine seat with the machine harness and a TUI seat with its own', async () => {

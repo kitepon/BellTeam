@@ -26,6 +26,59 @@ export function createBotApi(options) {
         return json(response, 503, { error: 'SEAT_CAPABILITIES_UNAVAILABLE' })
       return json(response, 200, result)
     }
+    const inspectionMatch = /^\/api\/bots\/([a-z0-9-]+)\/seat-inspection$/u.exec(url.pathname)
+    if (inspectionMatch) {
+      if (internal) return json(response, 403, { error: 'SEAT_INSPECTION_OWNER_REQUIRED' })
+      if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const botId = inspectionMatch[1]
+      const bot = bots.readMember ? await bots.readMember(botId) : bots.get(botId)
+      if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
+      try {
+        const result = await transport.seatInspect?.(bot)
+        if (!result) return json(response, 503, { error: 'SEAT_INSPECTION_UNAVAILABLE' })
+        return json(response, 200, result)
+      } catch (error) {
+        return json(response, error?.status ?? 502, { error: error?.code ?? 'SEAT_INSPECTION_FAILED' })
+      }
+    }
+    const controlMatch = /^\/api\/bots\/([a-z0-9-]+)\/seat-control$/u.exec(url.pathname)
+    if (controlMatch) {
+      if (internal) return json(response, 403, { error: 'SEAT_CONTROL_OWNER_REQUIRED' })
+      if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const botId = controlMatch[1]
+      const bot = bots.get(botId)
+      if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
+      const body = await readJson(request)
+      if (!body || typeof body !== 'object') return json(response, 400, { error: 'SEAT_CONTROL_INVALID' })
+      try {
+        if (body.type === 'set_modes') {
+          const patch = {}
+          if (body.interactionMode !== undefined) patch.interactionMode = body.interactionMode
+          if (body.runtimeMode !== undefined) patch.runtimeMode = body.runtimeMode
+          const updated = Object.keys(patch).length > 0 ? await bots.update(botId, patch) : bot
+          notify({ type: 'bots' })
+          const live = await transport.seatControl?.(updated, {
+            type: 'set_modes',
+            interactionMode: updated.interactionMode ?? 'default',
+            runtimeMode: updated.runtimeMode ?? 'turbo',
+          })
+          return json(response, 200, {
+            ok: true,
+            botId,
+            interactionMode: updated.interactionMode ?? 'default',
+            runtimeMode: updated.runtimeMode ?? 'turbo',
+            appliedLive: live?.appliedLive === true,
+            harness: live?.harness ?? null,
+            effective: live?.effective ?? null,
+          })
+        }
+        const live = await transport.seatControl?.(bot, body)
+        if (!live) return json(response, 503, { error: 'SEAT_CONTROL_UNAVAILABLE' })
+        return json(response, 200, live)
+      } catch (error) {
+        return json(response, error?.status ?? 400, { error: error?.code ?? error?.message ?? 'SEAT_CONTROL_FAILED' })
+      }
+    }
     const handled = await profiles(request, response, url)
     if (handled !== false) return handled
     const operationMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/configuration-operations\/([^/]+)$/u)

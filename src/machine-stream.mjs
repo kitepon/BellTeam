@@ -744,11 +744,11 @@ export class MachineStream {
     return structuredClone(request)
   }
 
-  // seat-approvals.md: a machine seat's open tool approvals, oldest first (Aiterm's claude_approval answers the first one). Read only.
+  // seat-approvals.md: a machine seat's open tool approvals across all 5 harnesses, oldest first. Read only.
   pendingApprovals(botId) {
-    return [...this.state.get(botId)?.requests.values() ?? []].filter(request => !request.binding && request.status === 'pending' && request.tool !== 'AskUserQuestion')
+    return [...this.state.get(botId)?.requests.values() ?? []].filter(request => request.status === 'pending' && !request.questions && request.tool !== 'AskUserQuestion')
       .sort((a, b) => a.seq - b.seq || a.part - b.part)
-      .map(request => ({ id: request.id, tool: request.tool, command: toolSummary(request.input, 2000), reason: request.reason ?? null }))
+      .map(request => ({ id: request.id, tool: request.tool ?? null, command: toolSummary(request.input, 2000), reason: request.reason ?? null, ...(request.binding ? { bound: true } : {}) }))
   }
 
   // Owner -> conversation -> execution -> Aiterm. 'answered' only after Aiterm took the line.

@@ -39,6 +39,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           model: bot.model ?? '',
           reasoningEffort: bot.reasoningEffort ?? '',
           fastMode: bot.fastMode === true,
+          interactionMode: bot.interactionMode ?? 'default',
+          runtimeMode: bot.runtimeMode ?? 'turbo',
           configurationLocked: bot.configurationLocked === true,
           pinned: Boolean(bot.pinnedAt),
           pinnedAt: bot.pinnedAt ?? null,

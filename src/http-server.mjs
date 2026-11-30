@@ -140,7 +140,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
           !internal && url.pathname === '/api/queue'
           || url.pathname === '/api/bots' && typeof bots.listForClient === 'function'
           || ['/api/owner', '/api/owner/avatar', '/api/user-rules'].includes(url.pathname)
-          || botRead && typeof bots.readMember === 'function' && (['', 'messages', 'queue', 'avatar', 'avatar-large', 'avatar-source', 'avatar-large-source', 'seat-capabilities'].includes(botRead[1] ?? '')
+          || botRead && typeof bots.readMember === 'function' && (['', 'messages', 'queue', 'avatar', 'avatar-large', 'avatar-source', 'avatar-large-source', 'seat-capabilities', 'seat-inspection'].includes(botRead[1] ?? '')
             || /^character-sheet(?:\/[^/]+)?$/u.test(botRead[1] ?? '') || /^configuration-operations\/[^/]+$/u.test(botRead[1] ?? '')))
         if (!directRead) await bots.refresh?.()
         stage = 'feature'

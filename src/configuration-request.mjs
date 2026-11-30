@@ -72,8 +72,11 @@ export function configurationReceipt(value, expected) {
   if (value.later_effect === 'excluded' && value.request_state !== 'terminal') invalid()
   if (value.result !== null) {
     const result = value.result
+    if (!result || typeof result !== 'object' || Array.isArray(result)) invalid()
+    const { applies_from: appliesFrom, ...coreResult } = result
     const harnesses = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', ...RETIRED_HARNESSES }
-    if (!exact(result, 'schema,session_id,provider,harness,model,reasoning_effort,fast')
+    if ((appliesFrom !== undefined && appliesFrom !== 'next_turn')
+      || !exact(coreResult, 'schema,session_id,provider,harness,model,reasoning_effort,fast')
       || result.schema !== 'aiterm.agent-configure-result.v1' || result.session_id !== binding.session_id
       || !Object.hasOwn(harnesses, result.provider)
       || (harnesses[result.provider] !== baseHarness(result.harness)
