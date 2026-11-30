@@ -148,6 +148,27 @@ function modeControlLines(harness, { interactionMode = 'default', runtimeMode = 
   return null
 }
 
+// Receivers older than Aiterm 0.70.136 may drop or reject a mode control, so a requested Plan/supervised mode counts only once
+// the seat's own state.effective reads it back (before input, and before the UI reports it). shortcut: polls 3s, then refuses.
+function modeEffective(harness, effective, { interactionMode = 'default', runtimeMode = 'turbo' } = {}) {
+  if (!effective) return false
+  const plan = interactionMode === 'plan', supervised = runtimeMode === 'supervised'
+  if (harness !== 'claude-machine' && effective.auto_approve !== !supervised) return false
+  if (harness === 'claude-machine') return plan ? effective.mode === 'plan' : (supervised ? effective.mode === 'default' : effective.mode === 'bypassPermissions')
+  return harness === 'grok-machine' || (effective.mode === 'plan') === plan
+}
+async function applyModes(client, session_id, harness, modes) {
+  const lines = modeControlLines(harness, modes)
+  if (!lines) return null
+  await client.call('stream_send', { session_id, lines })
+  const deadline = Date.now() + 3000
+  for (;;) {
+    const effective = (await client.call('stream_read', { session_id, max_lines: 1, wait_ms: 200 }).catch(() => null))?.structuredContent?.state?.effective
+    if (modeEffective(harness, effective, modes)) return effective
+    if (Date.now() > deadline) throw Object.assign(new Error('SEAT_MODE_NOT_EFFECTIVE'), { code: 'SEAT_MODE_NOT_EFFECTIVE', status: 409, effect: 'not_started' })
+  }
+}
+
 function normalizeMcpServers(raw) {
   if (!raw) return null
   if (Array.isArray(raw)) {
@@ -788,8 +809,7 @@ export class AitermTransport {
       else this.machineNotices.delete(bot.id)
       machineLaunched = isMachineLaunch(launchArgs) && !machineSkipped
       if (machineLaunched && (bot.interactionMode === 'plan' || bot.runtimeMode === 'supervised')) {
-        const modeLines = modeControlLines(launchArgs.harness, bot)
-        if (modeLines) void this.client.call('stream_send', { session_id: launchArgs.session_name, lines: modeLines }).catch(() => {})
+        await applyModes(this.client, launchArgs.session_name, launchArgs.harness, bot)
       }
       if (account) void this.accounts.setSeat(bot.id, account.slot, account.stamp ?? null).catch(() => {})
       else if (fallback && this.accounts && !this.accounts.seatSlot(bot.id))
@@ -955,6 +975,9 @@ export class AitermTransport {
       if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.session_id !== reference.sessionId
         || receipt.startup?.status !== 'ready' || receipt.initial_prompt?.status !== 'not_requested')
         await this.recordDeliveryFailure(bot.id, reference.launchId, 'RESTART_RESUME_UNCONFIRMED')
+      // A resumed machine seat gets the saved Plan/supervised mode back, effective before any input.
+      const saved = this.resolveBot?.(bot.id) ?? bot
+      if (machine && (saved.interactionMode === 'plan' || saved.runtimeMode === 'supervised')) await applyModes(this.client, reference.sessionId, receipt?.harness ?? launchHarness, saved)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
         { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null })
@@ -1342,13 +1365,9 @@ export class AitermTransport {
       if (!liveMachine) {
         return { ok: true, appliedLive: false, harness: observedHarness, reason: 'seat_not_running', effective: null }
       }
-      const lines = modeControlLines(observedHarness, { interactionMode, runtimeMode })
-      if (!lines) {
-        return { ok: true, appliedLive: false, harness: observedHarness, reason: 'harness_unsupported', effective: null }
-      }
-      await this.client.call('stream_send', { session_id, lines })
-      const read = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }).catch(() => null))?.structuredContent
-      return { ok: true, appliedLive: true, harness: observedHarness, effective: read?.state?.effective ?? null }
+      const effective = await applyModes(this.client, session_id, observedHarness, { interactionMode, runtimeMode })
+      if (!effective) return { ok: true, appliedLive: false, harness: observedHarness, reason: 'harness_unsupported', effective: null }
+      return { ok: true, appliedLive: true, harness: observedHarness, effective }
     }
 
     if (action.type === 'mcp_reconnect' || action.type === 'mcp_toggle') {

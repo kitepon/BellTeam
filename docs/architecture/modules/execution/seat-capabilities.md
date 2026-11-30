@@ -79,3 +79,5 @@ The execution observation method `transport.seatCapabilities(bot)` returns the D
 - `revert` (will additionally require exact checkpoint / file-impact proof and explicit destructive-action confirmation before promotion)
 
 No operation in this group may be promoted until its published Aiterm runtime contract and explicit harness support are released and verified.
+
+Mode effect (Aiterm 0.70.136 receivers; older ones may ignore or reject the controls): at launch, restart-resume and `seat-control set_modes`, a non-default mode (Plan or Supervised) is sent with `stream_send` and counts only when `stream_read` `state.effective` (mode, `auto_approve`) reads it back within 3 s; otherwise `SEAT_MODE_NOT_EFFECTIVE` (409, `not_started`) refuses the launch before any input and the UI is not told it applied. Default/Turbo sends nothing and probes nothing.
