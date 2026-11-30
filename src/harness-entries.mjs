@@ -94,6 +94,17 @@ const fill = (part, values) => part.replace(/\{(\w+)\}/gu, (_, name) => {
   return values[name]
 })
 
+async function readCommandEntries(product, command, { vars, home, run, env }) {
+  const program = fill(command[0], { home })
+  const args = command.slice(1).map(part => fill(part, { ...vars, home }))
+  if (product === 'throughline') {
+    const { stdout = '' } = await run(program, ['--version'], { env }).catch(() => ({}))
+    const version = /^v?(\d+)\.(\d+)\.\d+(?:\+[\w.-]+)?$/u.exec(stdout.trim())
+    if (version && (Number(version[1]) > 0 || Number(version[2]) >= 23)) args.push('--antigravity')
+  }
+  return JSON.parse((await run(program, args, { env })).stdout)
+}
+
 // Leona's transform: a pure stdin-to-stdout step (`mcp-lazy wrap-entry`), argv only. execFile has no stdin option, so the input goes through the child's stdin
 // (promisified execFile carries `.child`) and also as `options.input` for an injected `run`; the entry itself never appears in argv or in an error message.
 async function wrapEntry(run, relay, env, home, product, harness, entry, idleStop) {
@@ -118,7 +129,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   // An E2 item is a shared-tool file or a command (`{home}` becomes the seat home in the program and its arguments, `{name}` becomes `vars[name]` in the arguments) that prints the E1; a failed command, an unresolved `{name}` or unreadable output is the same "E1 unusable" as a bad file.
   for (const { product, file, command, wrap, idleStop = '0' } of products) {
     try {
-      const value = command ? JSON.parse((await run(fill(command[0], { home }), command.slice(1).map(part => fill(part, { ...vars, home })), { env })).stdout) : await readJson(file)
+      const value = command ? await readCommandEntries(product, command, { vars, home, run, env }) : await readJson(file)
       if (value === null) throw new Error(`${file ?? command[0]} がありません`)
       if (wrap !== undefined && wrap !== 'mcp-lazy') throw new Error(`wrap ${JSON.stringify(wrap)} は未対応です`)
       if (!/^(0|(\d+(ms|s|m|h))+)$/u.test(idleStop)) throw new Error(`idleStop ${JSON.stringify(idleStop)} は時間の書式ではありません`)
