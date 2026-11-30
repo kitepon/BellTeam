@@ -14,6 +14,7 @@ let blocked = null
 let unreadable = null
 let accounts = null // null: older body (404). 'fable': 1st limited for Fable. 'both': both slots limited for Fable.
 let requests = []
+let secondLimits = []
 // Claudeのslotごとの段階（Appleの認証の状態機械の撮影用）。null は従来の status に従う。
 let claude = {}
 const binding = { session_id: 'ui-session', launch_id: null, metadata_identity: 'metadata', native_id: 'native', pane_id: 'pane',
@@ -68,6 +69,7 @@ const server = createServer(async (request, response) => {
     for (const key of Object.keys(installs)) delete installs[key]
     installMs = Number(url.searchParams.get('installMs') ?? 3000)
     blocked = url.searchParams.get('blocked'); unreadable = url.searchParams.get('unreadable'); accounts = url.searchParams.get('accounts')
+    secondLimits = accounts === 'reset' ? [{ scope: 'sonnet', limitId: 'fixture-second' }] : []
     return json({ ok: true })
   }
   // 一覧が全AIを読むので、失敗は対象のAIだけに当てる。
@@ -103,8 +105,18 @@ const server = createServer(async (request, response) => {
     const fable = hours => [{ scope: 'fable', since: at(-1), resetAt: at(hours), resetSource: 'message' }]
     return json({ rules: [], harnesses: [{ harness: 'claude', slots: [
       { slot: '1st', loggedIn: true, label: 'owner@example.com', history: 'shared', limits: fable(2), seats: ['bot-one'] },
-      { slot: '2nd', loggedIn: accounts !== 'signedout', signedOutAt: accounts === 'signedout' ? at(-1) : null, label: 'second@example.com', history: 'shared', limits: accounts === 'both' ? fable(30) : [], seats: accounts === 'both' ? [] : ['bot-three'] },
+      { slot: '2nd', loggedIn: accounts !== 'signedout', signedOutAt: accounts === 'signedout' ? at(-1) : null, label: 'second@example.com', history: 'shared', limits: accounts === 'both' ? fable(30) : secondLimits, seats: accounts === 'both' ? [] : ['bot-three'] },
     ], allLimited: accounts === 'both' ? [{ scope: 'fable', earliestResetAt: at(2) }] : [] }] })
+  }
+  if (request.method === 'POST' && path === '/api/accounts/claude/2nd/limits/reset' && accounts === 'reset') {
+    let text = ''
+    for await (const chunk of request) text += chunk
+    const body = JSON.parse(text)
+    requests.push({ path, method: request.method, body })
+    const clearedScopes = secondLimits.filter(limit => body.observedLimits.some(observed =>
+      observed.scope === limit.scope && observed.limitId === limit.limitId)).map(limit => limit.scope)
+    secondLimits = secondLimits.filter(limit => !clearedScopes.includes(limit.scope))
+    return json({ slot: '2nd', clearedScopes, limits: secondLimits })
   }
   if (path.startsWith('/api/harness-auth/')) {
     let text = ''

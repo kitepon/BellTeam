@@ -77,6 +77,46 @@ final class AuthStatesUITests: XCTestCase {
         shot(app, "6-needs-login")
     }
 
+    func testClaudeResetConfirmsAndUpdatesOnlyTheSelectedAccount() async throws {
+        _ = try await fixtureCall(server: server, path: "/test/reset?accounts=reset")
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server] + fixtureLaunchArguments(server: server)
+        app.launch()
+        allowLocalNetworkAlertIfShown()
+        defer { app.terminate() }
+        let settings = app.buttons["設定"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 30))
+        settings.tap()
+        let aiRow = app.descendants(matching: .any)["settings-row-ai"].firstMatch
+        XCTAssertTrue(aiRow.waitForExistence(timeout: 10))
+        aiRow.tap()
+        let reset = app.buttons["claude-limit-reset-2nd"]
+        XCTAssertTrue(scrollTo(reset, in: app))
+        XCTAssertFalse(app.buttons["claude-limit-reset-1st"].exists)
+
+        reset.tap()
+        let confirmation = app.alerts["Claude のリセットを反映しますか？"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "second@example.com")).firstMatch.exists)
+        confirmation.buttons["やめる"].tap()
+        let path = "/api/accounts/claude/2nd/limits/reset"
+        let cancelled = try await fixtureCall(server: server, path: "/test/proof")
+        let cancelledRequests = try XCTUnwrap(cancelled["requests"] as? [[String: Any]])
+        XCTAssertFalse(cancelledRequests.contains { ($0["path"] as? String) == path })
+
+        reset.tap()
+        confirmation.buttons["リセットを反映"].tap()
+        let result = app.staticTexts["claude-limit-reset-result-2nd"]
+        XCTAssertTrue(waitLabel(result, contains: "利用制限を解除しました"))
+        XCTAssertTrue(reset.waitForNonExistence(timeout: 5))
+        let proof = try await fixtureCall(server: server, path: "/test/proof")
+        let requests = try XCTUnwrap(proof["requests"] as? [[String: Any]])
+        let writes = requests.filter { ($0["path"] as? String) == path }
+        XCTAssertEqual(writes.count, 1)
+        XCTAssertEqual(writes.first?["body"] as? [String: [[String: String]]],
+                       ["observedLimits": [["scope": "sonnet", "limitId": "fixture-second"]]])
+    }
+
     private func waitLabel(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 8) -> Bool {
         let shown = NSPredicate(format: "label CONTAINS %@", text)
         return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: element)], timeout: timeout) == .completed
