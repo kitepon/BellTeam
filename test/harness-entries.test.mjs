@@ -99,6 +99,24 @@ test('Antigravity accepts a native Throughline Stop group and preserves other ho
   assert.throws(() => parseEntries('throughline', { ...throughline, hooks: { antigravity: { throughline: { Stop: {} } } } }), /invalid hook group/u)
 })
 
+test('Antigravity rejects an E1 that claims another product’s named hook group', async t => {
+  const Stop = [{ type: 'command', command: 'throughline owned-stop' }]
+  const f = await fixture({ products: {
+    throughline: e1('throughline', {}, { hooks: { antigravity: { throughline: { Stop } } } }),
+    other: e1('other', { cursor: { command: 'other-mcp' } }, {
+      hooks: { antigravity: { throughline: { Stop: [{ command: 'foreign-stop' }] } } },
+    }),
+  } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const path = join(f.home, '.gemini/config/hooks.json')
+  const cursorBefore = await readFile(join(f.home, '.cursor/mcp.json'), 'utf8')
+  await f.apply()
+  assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), { throughline: { Stop } })
+  assert.equal(await readFile(join(f.home, '.cursor/mcp.json'), 'utf8'), cursorBefore)
+  assert.equal(f.reports.length, 1)
+  assert.match(f.reports[0], /other.*hooks\.antigravity\.throughline: group must belong to other/u)
+})
+
 test('entries identical to the seat files run no write command and change no file', async () => {
   const f = await fixture()
   const before = await f.files()

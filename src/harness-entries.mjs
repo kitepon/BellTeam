@@ -59,6 +59,7 @@ export function parseEntries(product, value) {
     if (harness === 'grok') continue
     if (harness === 'antigravity') {
       for (const [name, group] of Object.entries(native)) {
+        if (name !== product) throw new Error(`hooks.antigravity.${name}: group must belong to ${product}`)
         if (!isObject(group) || !Object.entries(group).every(([event, value]) => event === 'enabled'
           ? typeof value === 'boolean' : Array.isArray(value) && value.every(isObject))) {
           throw new Error(`hooks.antigravity.${name}: invalid hook group`)
