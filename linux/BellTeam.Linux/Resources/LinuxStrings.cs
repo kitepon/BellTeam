@@ -120,6 +120,13 @@ internal static class LinuxStrings
     public static string AvatarEditor_LoadAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AvatarEditor_LoadAsync_2"), a0);
     public static string AvatarEditor_TryUse_1 => Get("AvatarEditor_TryUse_1");
     public static string AvatarEditor_TryUse_2 => Get("AvatarEditor_TryUse_2");
+    public static string ClaudeLimitReset_Action => Get("ClaudeLimitReset_Action");
+    public static string ClaudeLimitReset_Cleared(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLimitReset_Cleared"), a0);
+    public static string ClaudeLimitReset_Confirm => Get("ClaudeLimitReset_Confirm");
+    public static string ClaudeLimitReset_NoChange => Get("ClaudeLimitReset_NoChange");
+    public static string ClaudeLimitReset_None => Get("ClaudeLimitReset_None");
+    public static string ClaudeLimitReset_Title(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLimitReset_Title"), a0);
+    public static string ClaudeLimitReset_Unavailable => Get("ClaudeLimitReset_Unavailable");
     public static string ConnectView_ConnectView_1 => Get("ConnectView_ConnectView_1");
     public static string ConnectView_ConnectView_3 => Get("ConnectView_ConnectView_3");
     public static string ConnectView_ConnectView_4 => Get("ConnectView_ConnectView_4");

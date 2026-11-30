@@ -115,6 +115,13 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>画像を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: AvatarEditor.cs:113 LoadAsync: ShowStatus() ; AvatarTile.cs:43 LoadAsync: SetTip() ; AvatarTile.cs:50 LoadAsync: SetTip() | ja chars: 17</comment></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>写真を読み込めませんでした。</value><comment> | sites: AvatarEditor.cs:156 TryUse: error.Text = ...;  | ja chars: 14</comment></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>元画像を保存できませんでした。別の画像を選んでください。</value><comment> | sites: AvatarEditor.cs:160 TryUse: error.Text = ...;  | ja chars: 28</comment></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>上限の記録を解除</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0}件の上限記録を解除しました。</value><comment>{0} = count; </comment></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Claude で解除された上限を、BellTeam の記録にも反映します。この枠で確認した上限を解除しますか？</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>解除された上限記録はありません。現在の上限を表示しています。</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>現在の上限記録はありません。</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Claude {0} の上限を解除</value><comment>{0} = slot title; </comment></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>この本体では上限の記録を解除できません。</value></data>
   <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>このサーバーにログイン</value><comment> | sites: ConnectView.cs:40 ConnectView: Text(28) | ja chars: 11</comment></data>
   <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>サーバーのコードで入る</value><comment> | sites: ConnectView.cs:43 ConnectView: Text(17) | ja chars: 11</comment></data>
   <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>コードでログイン</value><comment> | sites: ConnectView.cs:45 ConnectView: Bordered() | ja chars: 8</comment></data>
