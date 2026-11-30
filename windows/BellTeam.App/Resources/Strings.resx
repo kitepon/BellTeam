@@ -677,6 +677,42 @@
   <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>数えない処理</value><comment> | sites: SettingsExclusions.cs:50 ExclusionsPageAsync: FormSection() | ja chars: 6</comment></data>
   <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>承認を待っている提案</value><comment> | sites: SettingsExclusions.cs:51 ExclusionsPageAsync: FormSection() | ja chars: 10</comment></data>
   <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>承認箱で答えると一覧に反映します。</value><comment> | sites: SettingsExclusions.cs:51 ExclusionsPageAsync: FormSection() | ja chars: 17</comment></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>{0}のモデルを選んでください。</value><comment>{0} = StepTitle(missing); </comment></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>普段使うAIの条件が別のパターンと重なっています。</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>このCLIのモデル候補がありません。</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0}（保存済み）</value><comment>{0} = step.Model; </comment></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>指定なし</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>利用制限時のフォールバック</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>すべてのエフォート</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>切り替え先なし</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>パターンがありません。</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>各パターンのモデルを選んでください。</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>パターン {0} と {1} の普段使うAIの条件が重なっています。</value><comment>{0} = overlap.First; {1} = overlap.Second; </comment></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>この設定を使うにはオーナーとしてログインしてください。</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>このサーバーの版ではフォールバックを設定できません。</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>設定を読み込めませんでした。再接続を待っています。
+{0}</value><comment>{0} = error.Message; </comment></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>パターンを編集</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>適用</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>切り替え先を追加</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>現在サーバーに保存されているパターン</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>編集中のパターンを見る</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>サーバーの設定を使う</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>編集中の設定で上書きする</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>普段使うAIが利用制限に達したとき、上から順に切り替え先を試します。</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>設定を読み込んでいます…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>パターン  {0} / {1}</value><comment>{0} = patterns.Count; {1} = RateLimitFallback.MaxPatterns; </comment></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>パターンを追加</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>別の画面で設定が保存されました。入力は残っています。</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>普段使うAIの条件が重なっています。モデルかエフォートを変更してください。</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>保存できないパターンがあります。各パターンのモデルとエフォートを確認してください。</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>モデル候補を読み込めませんでした。
+{0}</value><comment>{0} = catalogError; </comment></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>候補を読み直す</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>普段使うAI</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>切り替え先 {0}</value><comment>{0} = index; </comment></data>
   <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>アプリの版</value><comment> | sites: SettingsPages.cs:554 AboutPage: LabeledRow() | ja chars: 5</comment></data>
   <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>プライバシー方針</value><comment> | sites: SettingsPages.cs:529 BillingPage: OpenLink() | ja chars: 8</comment></data>
   <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>サポート</value><comment> | sites: SettingsPages.cs:530 BillingPage: OpenLink() | ja chars: 4</comment></data>

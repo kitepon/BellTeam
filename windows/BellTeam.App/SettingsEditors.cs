@@ -88,7 +88,7 @@ public sealed partial class SettingsWindow : EditorWindow
     public async Task SelectAsync(SettingsPage page)
     {
         if (page == selected && !inSubPage && pane.Content is not null) return;
-        if (embedded?.CanNavigateAway == false || updateContent?.Busy == true) { workspace.ReportActionError(AppStrings.MainWindow_xaml_ShowPage_1); return; }
+        if (!CanNavigateAway) { workspace.ReportActionError(AppStrings.MainWindow_xaml_ShowPage_1); return; }
         lifetime?.Cancel(); lifetime?.Dispose(); embedded?.Close(); embedded = null; updateContent?.Dispose(); updateContent = null; inSubPage = false;
         selected = page; headPage = null; Highlight(); SetToolbar(null, null, null);
         lifetime = CancellationTokenSource.CreateLinkedTokenSource(Token); var token = lifetime.Token;
