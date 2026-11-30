@@ -125,7 +125,9 @@ function modeControlLines(harness, { interactionMode = 'default', runtimeMode = 
   const isSupervised = runtimeMode === 'supervised'
   if (harness === 'claude-machine') {
     const mode = isPlan ? 'plan' : (isSupervised ? 'default' : 'bypassPermissions')
-    return [{ type: 'control_request', request: { subtype: 'set_permission_mode', mode } }]
+    // Aiterm 0.70.137: Plan's approval choice is its own control (Owner ExitPlanMode approval stays); sent after the mode so it is not reset.
+    return [{ type: 'control_request', request: { subtype: 'set_permission_mode', mode } },
+      ...(isPlan ? [{ type: 'control_request', request: { subtype: 'set_auto_approve', enabled: !isSupervised } }] : [])]
   }
   if (harness === 'codex-machine') {
     return [{ type: 'control', request: { subtype: 'set_overrides', mode: isPlan ? 'plan' : 'default', approvalPolicy: isSupervised ? 'on-request' : 'never' } }]
@@ -153,7 +155,7 @@ function modeControlLines(harness, { interactionMode = 'default', runtimeMode = 
 function modeEffective(harness, effective, { interactionMode = 'default', runtimeMode = 'turbo' } = {}) {
   if (!effective) return false
   const plan = interactionMode === 'plan', supervised = runtimeMode === 'supervised'
-  if (harness !== 'claude-machine' && effective.auto_approve !== !supervised) return false
+  if ((harness !== 'claude-machine' || plan) && effective.auto_approve !== !supervised) return false
   if (harness === 'claude-machine') return plan ? effective.mode === 'plan' : (supervised ? effective.mode === 'default' : effective.mode === 'bypassPermissions')
   return harness === 'grok-machine' || (effective.mode === 'plan') === plan
 }
