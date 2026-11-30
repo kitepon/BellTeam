@@ -95,6 +95,33 @@ test('every unmet condition opens the binding path as before and names why; a te
   assert.equal('maintain' in connection.maintenance.last('owner-macbook', 'claude-code'), false)
 })
 
+test('provision uses aiterm-remote install-aiterm with pinned flags when remote is passed, and provision --ref otherwise', async () => {
+  const { run, calls } = fakeRun([
+    { line: { schema: 'aiterm.remote-provision.v1', result: 'PROVISIONED', version: '0.70.131' } },
+    { line: { schema: 'aiterm.remote-provision.v1', result: 'PROVISIONED', version: '0.70.131' } },
+  ])
+  const native = createRemoteTerminalProcesses({ project: '/srv/x', run })
+  const flags = ['--host', '192.168.1.12', '--user', 'kite', '--port', '22', '--known-hosts', '/tmp/k.known_hosts', '--host-key-alias', 'bt-mac', '--identity-agent', '/tmp/a.sock']
+  const pinned = await native.provision({ ref: sshKeyRef, remote })
+  assert.equal(pinned.version, '0.70.131')
+  assert.deepEqual(calls[0], { command: '/usr/bin/env', args: ['aiterm-remote', 'install-aiterm', ...flags] })
+  const binding = await native.provision({ ref: sshKeyRef })
+  assert.equal(binding.version, '0.70.131')
+  assert.deepEqual(calls[1], { command: '/usr/bin/env', args: ['aiterm-remote-terminal', 'provision', '--ref', sshKeyRef] })
+})
+
+test('maintainInput remote passes remote to background provision so auth-mediation terminals update Aiterm', async t => {
+  const { connection, native } = await setup(t)
+  const provisioned = []
+  native.provision = async req => { provisioned.push(req); return { schema: 'aiterm.remote-provision.v1', result: 'PROVISIONED', version: '1.0.1' } }
+  assert.ok((await connection.target(request)).terminal)
+  await new Promise(resolve => setTimeout(resolve, 15))
+  assert.equal(provisioned.length, 1)
+  assert.equal(provisioned[0].ref, sshKeyRef)
+  assert.deepEqual(provisioned[0].remote, { host: '192.168.1.12', user: 'kite', port: 22, ssh: { known_hosts_file: '/tmp/bellteam-terminals/trust/owner-macbook.known_hosts', host_key_alias: 'bt-mac', identity_agent: '/tmp/bellteam-terminals/agent/owner-macbook.sock', strict_host_key: true } })
+  assert.deepEqual(connection.maintenance.last('owner-macbook', 'claude-code').aiterm, { before: '1.0.0', after: '1.0.1', outcome: 'updated' })
+})
+
 test('the switch has its own scope: maintenance does not touch the launch input, and the tool takes it', async t => {
   const { createTerminalsCore } = await import('../src/terminals/core.mjs')
   const { callTerminalTool } = await import('../src/terminals-mcp.mjs')

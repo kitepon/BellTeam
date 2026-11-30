@@ -207,9 +207,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!current()) throw failure('TERMINAL_UNAVAILABLE')
   }
 
-  function provisionOnce(terminalId, ref) {
+  function provisionOnce(terminalId, ref, remote = null) {
     let run = provisions.get(terminalId)
-    if (!run) { run = Promise.resolve().then(() => native.provision({ ref })).finally(() => provisions.delete(terminalId)); provisions.set(terminalId, run) }
+    if (!run) {
+      run = Promise.resolve().then(() => native.provision(remote ? { ref, remote } : { ref })).finally(() => provisions.delete(terminalId))
+      provisions.set(terminalId, run)
+    }
     return run
   }
 
@@ -316,8 +319,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     let session
     try {
       await loadKey(target, binding, current, extra)
+      let remote = null
       const open = async () => {
-        const remote = await maintainRemote(target, binding, extra)
+        remote = await maintainRemote(target, binding, extra)
         return remote ? native.connectRemote({ remote }) : native.connect({
           target: { host: target.host, user: target.user, port: target.port, os: target.os },
           hostTrust: target.hostTrust,
@@ -328,7 +332,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         // The Mac lacks Aiterm's remote side (or it is too old): provision once over the same trusted, keyed SSH, reopen once.
         if (!PROVISION_CODES.has(error?.code) || typeof native.provision !== 'function') throw error
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-        try { await provisionOnce(target.terminalId, binding.ref) } catch { throw error }
+        try { await provisionOnce(target.terminalId, binding.ref, remote) } catch { throw error }
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         session = await open()
       }
@@ -338,7 +342,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         Object.assign(aiterm, { before, after: before, outcome })
         containerVersions.set(aiterm, local)
         // A run already going on this terminal is joined, never doubled. The run completes this launch's evidence when it ends.
-        if (outcome === 'updating') provisionOnce(target.terminalId, binding.ref).then(
+        if (outcome === 'updating') provisionOnce(target.terminalId, binding.ref, remote).then(
           result => { const after = typeof result?.version === 'string' ? result.version : null; Object.assign(aiterm, { after, outcome: isOlder(after, local) ? 'failed' : 'updated' }) },
           error => { Object.assign(aiterm, { outcome: 'failed', ...(typeof error?.code === 'string' && CODE.test(error.code) ? { reason: error.code } : {}) }) })
       }
