@@ -118,3 +118,12 @@ test('Owner HTTP/MCPは保存だけを行い、専用MCPの境界を変えない
   await assert.rejects(callOwnerTool({ name: 'update_user_rules', arguments: { text: 'ignored', extra: true }, userRules }), /TOOL_ARGUMENT_INVALID/u)
   assert.equal(calls.length, count)
 })
+
+test('Members protocol accepts interactionMode/runtimeMode in profile results and rejects other values', async () => {
+  const { validateMembersResult } = await import('../src/members/protocol.mjs')
+  const bot = { id: 'bot-a', name: 'A', harness: 'grok', session: 'bot-a', interactionMode: 'default', runtimeMode: 'turbo' }
+  validateMembersResult('profile.create', { bot })
+  validateMembersResult('profile.create', { bot: { ...bot, interactionMode: 'plan', runtimeMode: 'supervised' } })
+  assert.throws(() => validateMembersResult('profile.create', { bot: { ...bot, runtimeMode: 'x' } }))
+  assert.throws(() => validateMembersResult('profile.create', { bot: { ...bot, interactionMode: 'x' } }))
+})

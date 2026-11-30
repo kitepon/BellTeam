@@ -53,3 +53,7 @@ Members owns `src/bots.mjs` (`loadBots`) and its validation of the saved member 
 ## Ownerプロフィールと規範
 
 [Owner規範・起動指示の正本](instructions.md)へ移管した。
+
+## Profile modes in the protocol
+
+`interactionMode` (`default|plan`) and `runtimeMode` (`turbo|supervised`) are profile fields in `src/members/protocol.mjs` `profileFields`, shared by the `profile.create/update/preview` request schema and the strict `bot()` result schema, matching `BotRegistry` PROFILE_FIELDS. Every registry bot therefore passes `validateMembersResult`; no new operation or authority.
