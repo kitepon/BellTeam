@@ -91,7 +91,7 @@ const refusalName = (error, names) => {
     ?? (error?.aitermResponseReturned === true ? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(error.message ?? '')?.[1] : null)
   return names.includes(code) ? code : null
 }
-const resumeRefusal = error => refusalName(error, ['AGENT_RESUME_CONFLICT'])
+const resumeRefusal = error => refusalName(error, ['AGENT_RESUME_CONFLICT', 'AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED'])
 const codeModeRefusal = error => refusalName(error, ['REMOTE_AITERM_TOO_OLD', 'AGENT_STARTUP_BLOCKED'])
 // One more launch without settings_env, never a loop; `skipped(name)` tells the caller which refusal it was.
 async function launchWithCodeMode(args, call, skipped = () => {}) {
@@ -2384,16 +2384,18 @@ export class AitermTransport {
         // a463: the refusal is about the input (an image for a remote seat), not the seat: nothing typed, no observe, close or relaunch.
         if (error.code === 'BOT_IMAGE_UNSUPPORTED') throw error
         // Wake-first (docs/architecture/delivery-details.md). Kept failures and their exits are listed there.
-        // A missing pane after a lost reply cannot prove the message was never accepted.
-        if (error.agentResumeResult || outcomeUnknown(error)) throw error
+        // A missing pane after a lost reply cannot prove the message was never accepted, so unknown outcomes never replay.
+        // Typed resume refusals (AGENT_RESUME_FAILED / AGENT_RESUME_UNCONFIRMED) explicitly report input=not_sent,
+        // so they never lock a bot out of dispatch (Owner rule 2026-11-07).
+        if (outcomeUnknown(error)) throw error
         const observed = await this.observeForDispatch(bot, check)
         const live = observed?.exists === true
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
         let refusal = error
         // A live seat that is only slow or still taking the previous input gets the same words again first.
-        if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code)) {
+        if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code) && !error.agentResumeResult) {
           try { result = await this.sendToWokenSession(bot, session, message, imageFiles, check, executionJob?.native?.client, executionJob) }
-          catch (again) { if (again.agentResumeResult || outcomeUnknown(again)) throw again; refusal = again }
+          catch (again) { if (outcomeUnknown(again)) throw again; refusal = again }
         }
         if (!result) {
           // Never close a terminal whose turn is running; that turn ends and the next delivery is taken.
@@ -2406,8 +2408,9 @@ export class AitermTransport {
           const close = live || (observed && refusal.code !== 'AGENT_SESSION_REQUIRED')
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'
           session = await this.memberOperation(bot, async lease => {
-            // delivery-details.md (a49): a hibernated record holds the conversation; the wake resumes it, a close discards it.
-            // Only a resume Aiterm answered with a refusal goes on to close and start fresh.
+            // delivery-details.md (a49 / a67): a hibernated record holds the conversation; wakeNow resumes it and only
+            // closes + starts fresh on an answered resume refusal (resumeRefusal). An unconfirmed launch outcome
+            // (e.g. AGENT_LAUNCH_UNCONFIRMED) must never fall through to close the seat using the pre-launch observation.
             if (live && observed.state === 'hibernated') {
               check()
               return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob })
@@ -2415,8 +2418,10 @@ export class AitermTransport {
             if (close) {
               process.stderr.write(`BellTeam Aiterm agent registration unavailable, restarting: ${bot.id}\n`)
               // delivery-details.md (kiro-launch-fail-rapi): a live CLI is hibernated so a failed launch never costs its conversation.
+              // A seat whose resume already failed/unconfirmed (agentResumeResult) has no healthy live conversation to hibernate,
+              // so close it directly and start fresh instead of preserving the broken resume state.
               let hibernated = false
-              if (live && observed.pane_alive !== false) {
+              if (live && observed.pane_alive !== false && !refusal.agentResumeResult) {
                 try { await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true }); hibernated = true }
                 catch (error) {
                   if (error?.aitermResponseReturned !== true && error?.effect !== 'not_started') throw error

@@ -14,18 +14,27 @@ const errorResult = structuredContent => ({ isError: true, structuredContent,
   content: [{ type: 'text', text: 'synthetic resume failure without matching wording' }] })
 
 for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
-  test(`${code}の型付き未送信は409で返し、席不在でも起動や再送を行わない`, async t => {
+  test(`${code}の型付き未送信は、動いているターンが無ければ休止を挟まず閉じて起こし直し配送を完了する`, async t => {
     const root = await mkdtemp(join(tmpdir(), 'bellteam-resume-error-'))
     t.after(() => rm(root, { recursive: true, force: true }))
-    const calls = [], client = new AitermClient(), receipt = refusal(code)
-    client.client = { async callTool({ name }) {
-      calls.push(name)
-      if (name === 'pty_send') return errorResult(receipt)
-      if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }
-      throw new Error(`unexpected ${name}`)
-    } }
+    const calls = [], classifier = new AitermClient(), receipt = refusal(code)
+    const client = { call: (name, args) => classifier.call(name, args) }
+    let sendCount = 0
+    classifier.client = {
+      async request() { return { tools: [{ name: 'pty_close', inputSchema: { type: 'object', properties: { hibernate: { type: 'boolean' } } } }] } },
+      async callTool({ name, arguments: args }) {
+        calls.push([name, args])
+        if (name === 'pty_send' && ++sendCount === 1) return errorResult(receipt)
+        if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'idle', reason: 'startup_dialog', pane_alive: true } }
+        if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }
+        if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: 'bot-a', startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+        if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
+        if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '復旧しました' } }
+        throw new Error(`unexpected ${name}`)
+      },
+    }
     const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
-    const bots = new Map([[bot.id, bot]]), transport = new AitermTransport({ client })
+    const bots = new Map([[bot.id, bot]]), transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
     const messenger = new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
     const diagnostics = []
     const server = createBellTeamServer({ bots, transport, messenger, store: messenger.store,
@@ -37,19 +46,81 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ message: 'synthetic unsent body' }),
     })
-    assert.equal(response.status, 409)
-    const body = await response.json()
-    assert.equal(body.error, 'BOT_INPUT_NOT_READY')
-    assert.match(body.message, /今回のメッセージは送信されませんでした。再送せず/u)
-    assert.deepEqual(calls, ['pty_send'])
+    assert.equal(response.status, 200)
     await transport.idle(bot.id)
+    assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_observe', 'pty_read'])
+    assert.deepEqual(calls[2][1], { session_id: 'bot-a' })
     const records = await messenger.store.records()
     assert.equal(records.length, 1)
     assert.equal(records[0].message, 'synthetic unsent body')
-    assert.equal(records[0].delivery, 'failed')
+    assert.equal(records[0].delivery, 'delivered')
     assert.deepEqual(diagnostics, [])
   })
+
+  test(`${code}の型付き未送信でも、動いているターンが観測される時は閉じずに409を返す`, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'bellteam-resume-error-busy-'))
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const calls = [], classifier = new AitermClient(), receipt = refusal(code)
+    const client = { call: (name, args) => classifier.call(name, args) }
+    classifier.client = { async callTool({ name }) {
+      calls.push(name)
+      if (name === 'pty_send') return errorResult(receipt)
+      if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'busy', reason: 'agent_busy', pane_alive: true } }
+      throw new Error(`unexpected ${name}`)
+    } }
+    const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
+    const bots = new Map([[bot.id, bot]]), transport = new AitermTransport({ client })
+    const messenger = new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
+    const server = createBellTeamServer({ bots, transport, messenger, store: messenger.store, authorize: async () => true })
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => new Promise(resolve => server.close(resolve)))
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/bots/bot-a/messages`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'synthetic unsent body' }),
+    })
+    assert.equal(response.status, 409)
+    const body = await response.json()
+    assert.equal(body.error, 'BOT_INPUT_NOT_READY')
+    assert.deepEqual(calls, ['pty_send', 'pty_observe'])
+    await transport.idle(bot.id)
+  })
 }
+
+test('応答が途切れてoutcome=unknownになったpty_sendは、端末不在でも観測・再起動・再送を行わない', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-lost-reply-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], classifier = new AitermClient()
+  const client = { call: (name, args) => classifier.call(name, args) }
+  classifier.client = { async callTool({ name }) {
+    calls.push(name)
+    if (name === 'pty_send') throw new Error('MCP error -32001: Connection closed')
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'stopping', reason: 'agent_stopping', pane_alive: false } }
+    throw new Error(`unexpected ${name}`)
+  } }
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  await assert.rejects(transport.turn(bot, 'lost reply body'), /Connection closed/u)
+  assert.deepEqual(calls, ['pty_send'])
+})
+
+test('休止席のwakeがAGENT_LAUNCH_UNCONFIRMEDを返した時は、起動前の観測で席を閉じたり再起動したりしない', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-hibernated-launch-unconfirmed-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], classifier = new AitermClient()
+  const client = { call: (name, args) => classifier.call(name, args) }
+  classifier.client = { async callTool({ name }) {
+    calls.push(name)
+    if (name === 'pty_send') return errorResult(refusal('AGENT_RESUME_FAILED'))
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, harness: 'codex-cli', launch_id: 'a'.repeat(32), state: 'hibernated', reason: 'idle_timeout', pane_alive: false } }
+    if (name === 'agent_launch') return { isError: true, content: [{ type: 'text', text: 'aiterm: AGENT_LAUNCH_UNCONFIRMED: 新規起動の結果を確認できません。' }] }
+    throw new Error(`unexpected ${name}`)
+  } }
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  await assert.rejects(transport.turn(bot, 'hibernated wake body'), /AGENT_LAUNCH_UNCONFIRMED/u)
+  assert.deepEqual(calls, ['pty_send', 'pty_observe', 'agent_launch'])
+})
 
 test('Aiterm 0.70.43以降の_metaに載った型付き復帰拒否も同じに分類する', async () => {
   const client = new AitermClient()

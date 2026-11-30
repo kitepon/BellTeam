@@ -66,22 +66,30 @@ test('recorded Codex machine wake falls back only on a no-seat refusal and prese
   const bot = { id: 'bot-m', session: 'bot-m', harness: 'codex', project }
   const proof = { schema: 'aiterm.agent-launch-error.v1', harness: 'codex-machine', code: 'REMOTE_AITERM_TOO_OLD',
     phase: 'terminal', effect: 'not_started', session_created: false, action: 'Update Aiterm' }
-  for (const [error, fallback] of [
-    [Object.assign(Error('runtime'), { launchRefusal: proof }), true],
-    [Object.assign(Error('AGENT_RESUME_UNCONFIRMED: saved launch'), { aitermResponseReturned: true }), false],
-    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: effect unknown'), { code: proof.code, effect: 'possible', aitermResponseReturned: true }), false],
-    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: first input answered'), { code: proof.code, launch: { initial_prompt: { status: 'started' } }, aitermResponseReturned: true }), false],
+  for (const [error, mode] of [
+    [Object.assign(Error('runtime'), { launchRefusal: proof }), 'fallback'],
+    [Object.assign(Error('AGENT_RESUME_UNCONFIRMED: saved launch'), { aitermResponseReturned: true }), 'fresh'],
+    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: effect unknown'), { code: proof.code, effect: 'possible', aitermResponseReturned: true }), 'fail'],
+    [Object.assign(Error('REMOTE_AITERM_TOO_OLD: first input answered'), { code: proof.code, launch: { initial_prompt: { status: 'started' } }, aitermResponseReturned: true }), 'fail'],
   ]) {
     const calls = []
+    let machineAttempts = 0
     const transport = new AitermTransport({ runtimeLaunchesPath: join(project, 'launches.json'), handoffContext: async () => '',
       captureRuntime: async () => ({ generation: 'g' }), client: { launchOptions: async () => ({}), async call(name, args) {
         calls.push([name, args.harness, args.session_name])
-        if (args.harness === 'codex-machine') throw error
+        if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }
+        if (args.harness === 'codex-machine' && ++machineAttempts === 1) throw error
         return { structuredContent: { session_id: args.session_name, harness: args.harness, startup: { status: 'ready' } } }
       } } })
     transport.runtimeLaunches = { [bot.session]: { machine: true, harness: 'codex-cli' } }
-    if (fallback) await transport.wake(bot); else await assert.rejects(transport.wake(bot), failure => failure === error)
-    assert.deepEqual(calls, [['agent_launch', 'codex-machine', bot.session], ...(fallback ? [['agent_launch', 'codex-cli', bot.session]] : [])])
+    if (mode === 'fail') await assert.rejects(transport.wake(bot), failure => failure === error)
+    else await transport.wake(bot)
+    const expected = mode === 'fallback'
+      ? [['agent_launch', 'codex-machine', bot.session], ['agent_launch', 'codex-cli', bot.session]]
+      : mode === 'fresh'
+        ? [['agent_launch', 'codex-machine', bot.session], ['pty_close', undefined, undefined], ['agent_launch', 'codex-machine', bot.session]]
+        : [['agent_launch', 'codex-machine', bot.session]]
+    assert.deepEqual(calls, expected)
     await transport.close()
   }
 })
