@@ -1,0 +1,47 @@
+{
+  "schema": "bellteam.harness-entries.v1",
+  "product": "ratchet",
+  "version": "ratchet 0.1.2 + bellteam-rules v1",
+  "mcpServers": {},
+  "hooks": {
+    "claude": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook claude"
+            }
+          ]
+        }
+      ]
+    },
+    "codex": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook codex"
+            }
+          ]
+        }
+      ]
+    },
+    "cursor": {
+      "preToolUse": [
+        {
+          "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook cursor",
+          "matcher": "Shell"
+        }
+      ]
+    }
+  },
+  "owns": {
+    "commandIncludes": [
+      "/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook "
+    ]
+  }
+}
