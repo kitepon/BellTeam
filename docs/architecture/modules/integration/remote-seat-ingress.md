@@ -109,10 +109,13 @@ stateDiagram-v2
   [*] --> Waiting: one isolated terminal selected
   [*] --> Unavailable: malformed startup configuration
   Waiting --> Available: registered caller and grant ready
-  Available --> Waiting: holder exits
+  Available --> Waiting: unexpected exit, report once per retry streak
   Unavailable --> [*]: install an updated Compose configuration
-  Available --> [*]: shutdown
+  Available --> [*]: own stop signal, no exit warning
+  Waiting --> [*]: own stop signal
 ```
+
+Both holder configurations use the same supervisor. Body shutdown aborts the existing seat-user command through the holder's own signal. If the runner rejects after that signal, the supervisor finishes without recording `TERMINAL_KEY_HOLDER_EXITED`. A runner rejection before the signal still produces the existing diagnostic and backs off before restarting.
 
 ## Seat credential state
 

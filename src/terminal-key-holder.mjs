@@ -27,7 +27,11 @@ export function createTerminalKeyHolder({ run, keys = TERMINAL_KEYS, path = TERM
     while (!control.signal.aborted) {
       const startedAt = now()
       try { await run(auth, ['ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, maxBuffer: 64 * 1024 }) }
-      catch (error) { if (!delay) emitReport({ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: String(error?.code ?? error?.message ?? 'EXIT').slice(0, 80) }) }
+      catch (error) {
+        if (!control.signal.aborted && !delay) {
+          emitReport({ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: String(error?.code ?? error?.message ?? 'EXIT').slice(0, 80) })
+        }
+      }
       if (control.signal.aborted) return
       checked = null
       delay = now() - startedAt > HEALTHY_MS ? RESTART_FIRST_MS : Math.min(RESTART_MAX_MS, delay ? delay * 2 : RESTART_FIRST_MS)

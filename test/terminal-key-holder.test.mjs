@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createTerminalKeyHolder, TERMINAL_AGENT_PATH, AUTH_CLIENT } from '../src/terminal-key-holder.mjs'
 
 const LIST = '256 SHA256:aaa fox (ED25519)\n256 SHA256:bbb macbook (ED25519)\n'
-function rig({ list = LIST, holderResults = [] } = {}) {
+function rig({ list = LIST, holderResults = [], report } = {}) {
   const calls = []
   let clock = 0
   const holderRuns = []
@@ -18,7 +18,7 @@ function rig({ list = LIST, holderResults = [] } = {}) {
     }
     return { stdout: typeof list === 'function' ? list() : list, code: 0 }
   }
-  const holder = createTerminalKeyHolder({ run, now: () => clock, sleep: async ms => { clock += ms } })
+  const holder = createTerminalKeyHolder({ run, now: () => clock, sleep: async ms => { clock += ms }, report })
   return { holder, calls, holderRuns, tick: ms => { clock += ms } }
 }
 
@@ -75,14 +75,29 @@ test('no agent or no identities is unavailable and never throws; it is looked at
 test('a holder that exits is started again, with a backoff that grows while it keeps failing', async () => {
   const waits = []
   let clock = 0, runs = 0
-  const run = async (command, args, options) => { if (command !== AUTH_CLIENT) return { stdout: '' }; runs++; if (runs < 4) throw new Error('module down'); return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort')))) }
+  const run = async (command, args, options) => {
+    if (command !== AUTH_CLIENT) return { stdout: '' }
+    runs++
+    if (runs < 4) throw Object.assign(new Error('runner aborted'), { code: 'ABORT_ERR' })
+    return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort'))))
+  }
   const reports = []
   const holder = createTerminalKeyHolder({ run, now: () => clock, sleep: async ms => { waits.push(ms) }, report: report => reports.push(report) })
   void holder.start()
   for (let i = 0; i < 20 && runs < 4; i++) await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(waits, [2000, 4000, 8000])
-  assert.equal(reports.length, 1, 'one report for a failing streak')
+  assert.deepEqual(reports, [{ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: 'ABORT_ERR' }])
   holder.stop()
+})
+
+test('stopping the holder finishes its first run without an unexpected-exit report or restart', async () => {
+  const reports = []
+  const { holder, holderRuns } = rig({ holderResults: ['hang'], report: report => reports.push(report) })
+  const stopped = holder.start()
+  holder.stop()
+  await stopped
+  assert.deepEqual(reports, [])
+  assert.equal(holderRuns.length, 1)
 })
 
 test('a rejecting report callback does not trigger an unhandled rejection or stop retries', async () => {
