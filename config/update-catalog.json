@@ -1,29 +1,29 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T12:56:30Z",
-  "expiresAt": "2026-12-08T12:56:30Z",
+  "publishedAt": "2026-12-01T13:44:20Z",
+  "expiresAt": "2026-12-08T13:44:20Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
-      "versionId": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e",
+      "sourceCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
+      "versionId": "b9eda0616d069ddcaaf3694c576b823eca7c7863ed832068fe6c05d673e6ca9c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
-          "bytes": 90810,
-          "sha256": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-amd64.tar.gz",
+          "sha256": "b9eda0616d069ddcaaf3694c576b823eca7c7863ed832068fe6c05d673e6ca9c",
+          "bytes": 91853
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10764,
-          "sha256": "486e2cf515233eac91bcd16eaa8384a96e048361f9c922ba3835a44a8ab20e25"
-        },
-        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "5ddd4fc9dd03dd7af844d2b1b15eac1928973ff73260ee4e7e8b4cb6c575b8e0",
+          "bytes": 11050
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,30 +47,30 @@
         }
       },
       "changes": [
-        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
+        "通知中継が復帰したとき、同じ保存設定に残った起動時のエラーを消せるようにしました。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
-      "versionId": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9",
+      "sourceCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
+      "versionId": "7124d631fea5bfec6a83dfd6ae15df5708a63d3871a0e301d575f0c9b964d9f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
-          "bytes": 90810,
-          "sha256": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-arm64.tar.gz",
+          "sha256": "7124d631fea5bfec6a83dfd6ae15df5708a63d3871a0e301d575f0c9b964d9f0",
+          "bytes": 91853
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10964,
-          "sha256": "79f36bfb5eea38d1fead34d4e51ba2b82b1e0e8cc8f8c872b37d4f76b45fabe9"
-        },
-        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "5d03d1021e657e040a99c2652da0ae11fdb3a5db992ded0190b0fad6f9ae798c",
+          "bytes": 11003
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
+        "通知中継が復帰したとき、同じ保存設定に残った起動時のエラーを消せるようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "aded2538332908075274b89a464e2b05e6ffcb12",
-      "versionId": "sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06",
+      "sourceCommit": "2352c818604644b784b8d468b3c29e75711176bf",
+      "versionId": "sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "OpenD と Books の専用接続を、通常席から分離された本体の窓口で受け付けます。"
+        "空のメッセージを送ったときは、サーバー障害ではなく入力エラーを返します。",
+        "通知中継の一時障害から復帰したとき、同じ設定に残ったエラー表示も解消します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "aded2538332908075274b89a464e2b05e6ffcb12",
-      "versionId": "sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06",
+      "sourceCommit": "2352c818604644b784b8d468b3c29e75711176bf",
+      "versionId": "sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "OpenD と Books の専用接続を、通常席から分離された本体の窓口で受け付けます。"
+        "空のメッセージを送ったときは、サーバー障害ではなく入力エラーを返します。",
+        "通知中継の一時障害から復帰したとき、同じ設定に残ったエラー表示も解消します。"
       ]
     },
     {
