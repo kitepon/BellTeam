@@ -41,7 +41,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       routingState: () => ({ enabled: projection.configuration('routing').enabled, epoch: projection.epoch('routing') }),
       configurationState: id => ({ configuration: projection.configuration(id), epoch: projection.epoch(id) }),
       update: (id, input, options = {}) => call('settings.update', { id, input }, options.usageContext),
-      setError: (id, error, options = {}) => call('settings.setError', { id, epoch: options.epoch, error: error ? { code: /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'FEATURE_APPLY_FAILED' } : null }, options.usageContext),
+      setError: (id, error, options = {}) => call('settings.setError', { id, epoch: options.epoch, error: error ? { code: /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'FEATURE_APPLY_FAILED', ...(error.recovered === true ? { recovered: true } : {}) } : null }, options.usageContext),
     },
     onboarding: {
       snapshot: () => projection.onboarding(), status: context => call('onboarding.status', {}, context),

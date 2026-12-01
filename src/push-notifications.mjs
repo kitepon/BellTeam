@@ -180,9 +180,11 @@ export class PushNotifications {
   async recordFailure(error, report = 'SERVER_PUSH_SEND_FAILED') {
     // 接続URL・端末トークン・署名付き取引・秘密鍵は診断へ含めない。
     const code = /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'PUSH_SEND_FAILED'
+    // A relay answer's HTTP status and a fixed class (never the body, URL, credential or content) go to the diagnostic only; this.error and the apply error keep the bare code.
+    const log = /^[A-Z_0-9]{1,100}$/u.test(error.diagnostic ?? '') ? error.diagnostic : code
     // a495b: Apple rejecting the key is the one send failure that drops the kept key; the next load reads 1Password again.
     this.error = { code, message: '通知の設定・送信を確認できませんでした。設定と診断情報を確認してください。' }
-    await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: code })
+    await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: log })
   }
 
   save() {
@@ -242,7 +244,7 @@ export class NotificationRelayProvider {
   async initialize() {
     const result = await this.call('/v1/notifications/status', { method: 'GET' })
     if (result?.configured !== true || !Array.isArray(result.environments) || !result.environments.length
-      || result.environments.some(item => !['development', 'production'].includes(item))) throw pushError('PUSH_RELAY_RESPONSE_INVALID')
+      || result.environments.some(item => !['development', 'production'].includes(item))) throw pushError('PUSH_RELAY_RESPONSE_INVALID', 'HTTP_200_STATUS_SHAPE')
     this.environments = result.environments
   }
 
@@ -260,9 +262,9 @@ export class NotificationRelayProvider {
     try { response = await this.request(new URL(path, this.url), { ...options, signal: AbortSignal.timeout(30000) }) }
     catch { throw pushError('PUSH_RELAY_CONNECTION_FAILED') }
     let result
-    try { result = await response.json() } catch { throw pushError('PUSH_RELAY_RESPONSE_INVALID') }
+    try { result = await response.json() } catch { throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NOT_JSON`) }
     if (!response.ok) {
-      if (!/^[A-Z_0-9]+$/u.test(result?.error?.code ?? '')) throw pushError('PUSH_RELAY_RESPONSE_INVALID')
+      if (!/^[A-Z_0-9]+$/u.test(result?.error?.code ?? '')) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NO_ERROR_CODE`)
       throw pushError(result.error.code)
     }
     return result
@@ -388,4 +390,4 @@ export class APNsProvider {
   close() { for (const connection of this.connections.values()) connection.close() }
 }
 
-function pushError(code) { return Object.assign(new Error(code), { code }) }
+function pushError(code, diagnostic) { return Object.assign(new Error(code), { code, ...(diagnostic ? { diagnostic: `${code}_${diagnostic}` } : {}) }) }

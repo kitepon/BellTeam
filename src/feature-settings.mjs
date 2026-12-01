@@ -167,7 +167,9 @@ export class FeatureSettings {
 
   setError(id, error) {
     definition(id)
-    if (!error) this.errors.delete(id)
+    // recovered: the apply that failed worked on a retry; drop only that same error, a newer or different one stays.
+    if (error?.recovered) { if (this.errors.get(id)?.code === error.code) this.errors.delete(id) }
+    else if (!error) this.errors.delete(id)
     else this.errors.set(id, { code: /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'FEATURE_APPLY_FAILED', message: '設定を保存しましたが、反映できませんでした。設定を確認して再度保存してください。' })
   }
 

@@ -33,7 +33,7 @@ export const usageMethods = {
   'settings.updateBackgroundAgent': spec(backgroundInputValid, kinds.owner),
   'settings.configuration': spec(shape({ id: feature }), kinds.system),
   'settings.update': spec(shape({ id: feature, input: object }), ['owner', 'bot']),
-  'settings.setError': spec(shape({ id: feature, epoch: value => Number.isSafeInteger(value) && value >= 0, error: shape({ code: text }) }), kinds.system),
+  'settings.setError': spec(shape({ id: feature, epoch: value => Number.isSafeInteger(value) && value >= 0, error: shape({ code: text }, { recovered: value => value === true }) }), kinds.system),
   'onboarding.snapshot': spec(none), 'onboarding.status': spec(none),
   'onboarding.select': spec(shape({ harness }), kinds.owner),
   'onboarding.input': spec(shape({ input: object }), kinds.owner),

@@ -92,7 +92,7 @@ auth.callは閉auth fieldだけを既client.agent_authへ渡し、親fresh Bot�
 
 private settings recordは`{type:'settings',revision,list,configurations,epochs}`。epochsは6featureごとの保存世代で、当該保存成功→onChangeの前に増加し、同recordを先に送ってから`settings.changed`へ渡す。これは未採用会話95a7のroutingEpochの成立を主張するものではない。共通integrationで会話sourceが入る場合は既routingStateとの一writer接続を保つ。
 
-`settings.setError`はsystem専用`{id,epoch,error:{code}}`。古いepochは409、nullclearは拒否し、保存済みerrorは明示updateだけで消す。親apply callbackは受け取ったepochを保持して返し、送信時の最新epochに付け替えない。初回applyはsettings private projectionのepoch=0を捕捉する。
+`settings.setError`はsystem専用`{id,epoch,error:{code,recovered?}}`。古いepochは409、nullclearは拒否する。保存済みerrorは明示updateか、`recovered:true`（起動時applyが再試行で成功した時だけ。同じepochかつ同じcodeのerrorだけを消し、別codeの新しいerrorは残す）で消す。親apply callbackは受け取ったepochを保持して返し、送信時の最新epochに付け替えない。初回applyはsettings private projectionのepoch=0を捕捉する。
 
 quiesceは新requestを閉じ、処理中と同root effectの実終端まで待つ。親onChange中の遅着設定errorはEpiがlive root/effect相関を確認した後、`callback('settings.setError',params,system)`へ通す。pendingが無い/すでにquiescedのcallbackは拒否する。単なるcallback自己申告を根拠にしない。60秒不成立時のresumeにより古いquiesce結果は無効になる。
 

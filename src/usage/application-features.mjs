@@ -58,16 +58,18 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
   // (backoff 30 s to 5 min) until it works or the Owner saves a new value (a new epoch ends this). Only a relay answer that may be transient counts.
   const transient = new Set(['PUSH_RELAY_RESPONSE_INVALID', 'PUSH_RELAY_CONNECTION_FAILED'])
   const recoveries = new Set()
-  const recover = (id, epoch, delay = recoveryDelayMs) => {
+  const recover = (id, epoch, code, delay = recoveryDelayMs) => {
     const timer = setTimeout(async () => {
       recoveries.delete(timer)
       const state = settings.configurationState?.(id)
       if (state?.epoch !== epoch) return
       try { await notifications.configure(state?.configuration ?? settings.configuration(id)) } catch (error) {
-        if (transient.has(error.code)) recover(id, epoch, Math.min(delay * 2, 5 * 60_000))
+        if (transient.has(error.code)) recover(id, epoch, code, Math.min(delay * 2, 5 * 60_000))
         return
       }
-      // The function is back; the stale setting error stays until the next explicit save (a system callback never clears an error: usage-process.test.mjs).
+      // Only the initialization error of this saved setting goes (same epoch, same code); a newer error or an edited setting stays.
+      // A usage module older than this body refuses the unknown key; the function is already back, so a refusal is only logged and never reaches the process.
+      try { await setError(id, { code, recovered: true }, epoch) } catch (failure) { process.stderr.write(`BellTeam: ${id}の復旧を設定へ反映できませんでした (${failure?.code ?? 'UNKNOWN'})\n`) }
       process.stderr.write(`BellTeam: ${id}を自動で再適用しました\n`)
     }, delay)
     timer.unref?.()
@@ -82,7 +84,7 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
         await setError(id, error, state?.epoch)
         process.stderr.write(`BellTeam: ${id}の設定を反映できませんでした\n`)
         await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id })
-        if (id === 'notifications' && transient.has(error.code)) recover(id, state?.epoch)
+        if (id === 'notifications' && transient.has(error.code)) recover(id, state?.epoch, error.code)
       }
     }
     settings.onChange = async (id, config, { epoch } = {}) => {
