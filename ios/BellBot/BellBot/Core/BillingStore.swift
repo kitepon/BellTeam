@@ -66,7 +66,12 @@ final class BillingStore: ObservableObject {
     var working: Bool { operation != nil }
     var checking: Bool { working || reading }
     var progressText: String { operation?.text ?? String(localized: "購読を確認しています") }
+    #if DEBUG
+    // Debug-only: a fixture UI test answers as a paid user without a StoreKit contract. Compiled out of Release.
+    var libraryActive: Bool { account?.hasLiveContract == true || ProcessInfo.processInfo.arguments.contains("-bellbot-preview-paid") }
+    #else
     var libraryActive: Bool { account?.hasLiveContract == true }
+    #endif
     var hasPaidAccess: Bool { libraryActive }
     /// The wall: only after this device's own store was read and nothing is paid.
     var requiresPurchase: Bool { account?.checked == true && !hasPaidAccess }

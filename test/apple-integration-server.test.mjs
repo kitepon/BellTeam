@@ -129,3 +129,15 @@ test('旧/不正/未知通知の注入は製品通知と区別し、再接続rea
   assert.equal((await f.get('/test/proof')).events.length, 1)
   third.abort.abort()
 })
+
+test('Apple結合入口はアプリのPOST回答だけを実OwnerQuestionsへ通し、試験用の返事を同じ会話へ残す', { timeout: 15000 }, async t => {
+  const f = await fixture(t)
+  const question = await f.get('/test/question?bot=bot-three')
+  const post = await fetch(f.url + '/api/owner-questions/' + question.id + '/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ choice: 'はい' }) })
+  assert.equal(post.status, 200)
+  assert.equal((await post.json()).question.status, 'answered')
+  const items = (await f.get('/api/bots/bot-three/messages')).items
+  assert.ok(items.some(x => x.message?.includes('[fixture reply]') && x.message.includes(question.id)))
+  // 他の書込みは従来どおり405。
+  assert.equal((await fetch(f.url + '/api/bots/bot-three/messages', { method: 'POST', body: '{}' })).status, 405)
+})
