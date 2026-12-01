@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T09:10:51Z",
-  "expiresAt": "2026-12-08T09:10:51Z",
+  "publishedAt": "2026-12-01T10:05:09Z",
+  "expiresAt": "2026-12-08T10:05:09Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3ffcfd451802ee79ea20d1805870e33b9a43d891",
-      "versionId": "8691da5849715da7f0555804889b52851c0a7260154264d986e5d1da9fd069c0",
+      "sourceCommit": "a1a582ed269f2473ccad3bd3033d679392cb253d",
+      "versionId": "1bdb657b2a3a50a90c68455388f4db098da783a810cd4086767ef273ed26b7b8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T061641Z/lattice-3ffcfd451802ee79ea20d1805870e33b9a43d891-linux-amd64.tar.gz",
-          "bytes": 15386453,
-          "sha256": "8691da5849715da7f0555804889b52851c0a7260154264d986e5d1da9fd069c0"
+          "bytes": 15393684,
+          "sha256": "1bdb657b2a3a50a90c68455388f4db098da783a810cd4086767ef273ed26b7b8",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T100323Z/lattice-a1a582ed269f2473ccad3bd3033d679392cb253d-linux-amd64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T061641Z/lattice-3ffcfd451802ee79ea20d1805870e33b9a43d891-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "03f05460c63645b9416d92242331f538c757723a0a59813d2a0ba20656d39b9a"
+          "bytes": 10855,
+          "sha256": "6399d5040533859fb3ae8c07e4f5c40c279b2af20923d28f17d8c7f47c730176",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T100323Z/lattice-a1a582ed269f2473ccad3bd3033d679392cb253d-linux-amd64.tar.gz.sigstore.json"
         },
-        "signerCommit": "3ffcfd451802ee79ea20d1805870e33b9a43d891"
+        "signerCommit": "a1a582ed269f2473ccad3bd3033d679392cb253d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice 0.117.0 で、完了条件から工程を組み立てる plan backchain を使えます。"
+        "余分な工程の指摘を、判断を担当する代表所有者へ引き渡せます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3ffcfd451802ee79ea20d1805870e33b9a43d891",
-      "versionId": "b94059b7007975107d33e9e9487d98e3063c3e906fdfa82bc03b25b5b43073c3",
+      "sourceCommit": "a1a582ed269f2473ccad3bd3033d679392cb253d",
+      "versionId": "ef56ac6515bd160f528832dd9a22f3af502f60114ad7875dc000382d253825a3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T061641Z/lattice-3ffcfd451802ee79ea20d1805870e33b9a43d891-linux-arm64.tar.gz",
-          "bytes": 15386453,
-          "sha256": "b94059b7007975107d33e9e9487d98e3063c3e906fdfa82bc03b25b5b43073c3"
+          "bytes": 15393684,
+          "sha256": "ef56ac6515bd160f528832dd9a22f3af502f60114ad7875dc000382d253825a3",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T100323Z/lattice-a1a582ed269f2473ccad3bd3033d679392cb253d-linux-arm64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T061641Z/lattice-3ffcfd451802ee79ea20d1805870e33b9a43d891-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11184,
-          "sha256": "0be5715866beb533c43ab8af71fee7b4d091ce8e763fad813233cff4c07bb8d7"
+          "bytes": 10949,
+          "sha256": "a094051bd24c9291843d808bb49c69f4d993a1dffa959bf3abee1b793e3b0fae",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T100323Z/lattice-a1a582ed269f2473ccad3bd3033d679392cb253d-linux-arm64.tar.gz.sigstore.json"
         },
-        "signerCommit": "3ffcfd451802ee79ea20d1805870e33b9a43d891"
+        "signerCommit": "a1a582ed269f2473ccad3bd3033d679392cb253d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice 0.117.0 で、完了条件から工程を組み立てる plan backchain を使えます。"
+        "余分な工程の指摘を、判断を担当する代表所有者へ引き渡せます。"
       ]
     },
     {
