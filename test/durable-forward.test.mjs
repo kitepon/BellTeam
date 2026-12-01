@@ -79,6 +79,18 @@ test('a forward of a message with images copies them and dispatches the bytes; u
   assert.ok(before >= 1)
 })
 
+test('a client that closes mid-body gets no 500 and nothing reaches the messenger (BugHub 6c6db2ae)', async () => {
+  const calls = []
+  const api = createBotConversationApi({ bots: new Map([['bot-a', {}]]), transport: {}, messagePage: async () => ({}), messenger: { enqueueUserTurn: async input => calls.push(input) } })
+  const request = new Readable({ read() {} })
+  Object.assign(request, { method: 'POST' })
+  const run = api(request, {}, new URL('http://x/api/bots/bot-a/messages'))
+  request.push('{"message":"par')
+  request.destroy(Object.assign(new Error('aborted'), { code: 'ECONNRESET' }))
+  assert.equal(await run, undefined)
+  assert.deepEqual(calls, [])
+})
+
 test('the HTTP edge answers an origin refusal with its 4xx instead of 500', async () => {
   assert.deepEqual(originFailure(Object.assign(new Error('FORWARD_SOURCE_NOT_FOUND'), { code: 'FORWARD_SOURCE_NOT_FOUND', status: 404 })), { status: 404, error: 'FORWARD_SOURCE_NOT_FOUND' })
   assert.equal(originFailure(new Error('boom')), null)
