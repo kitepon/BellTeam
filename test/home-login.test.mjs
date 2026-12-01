@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createHomeLogin, migrateLegacyHome } from '../src/usage/home-login.mjs'
 import { createHomeFront } from '../src/home-login-front.mjs'
+import { validateUsageRequest } from '../src/usage/process-schema.mjs'
 
 // The vendored library files are byte-identical to the accepted release v0.19.3 (selfhosted-form 1.0.3; contract 1.34); a repin changes these two lines.
 const PINS = {
@@ -34,7 +35,11 @@ async function setup({ operatorStatus = { prove: 200, check: 200 } } = {}) {
   const clock = { t: Date.now() }
   const home = createHomeLogin({ path: join(dir, 'login-home.json'), operator: 'https://operator.test/auth/v1', fetch: operatorFetch, now: () => clock.t })
   const methods = { 'home.handle': p => home.handle(p), 'home.sweep': p => home.sweep(p), 'home.setupCode': () => home.setupCode(), 'home.publish': () => home.publish(), 'home.console': p => home.console(p) }
-  const front = createHomeFront({ call: (name, params) => methods[name](params), markerPath: join(dir, 'login-enforced'), print: line => prints.push(line), now: () => clock.t, setTimer: () => ({ unref() {} }), clearTimer() {} })
+  const call = (name, params) => {
+    validateUsageRequest(name, params, { kind: 'system', botId: null })
+    return methods[name](params)
+  }
+  const front = createHomeFront({ call, markerPath: join(dir, 'login-enforced'), print: line => prints.push(line), now: () => clock.t, setTimer: () => ({ unref() {} }), clearTimer() {} })
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://x')
     if (await front.route(request, response, url)) return
