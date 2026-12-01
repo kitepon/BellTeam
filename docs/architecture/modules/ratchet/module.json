@@ -2,7 +2,7 @@
   "title": "Ratchet共通ルール評価",
   "owner": "ギルティ",
   "botId": "bot-79aa6ed7",
-  "scope": "BellTeam共通ルール（版付き）の事前評価部品: 固定した上流Ratchet、ルール、評価ラッパー、Claude/Codex/Cursor向けread-only harness entries。警告のみ・評価不能時は素通し・コマンド本文を保存しない。CLIファイルへの書込と署名配布はモリー、main採用はエピネル、製品試験はセンチ、本番はトロニー",
+  "scope": "版を固定した無改造の上流Ratchetと、BellTeam共通ルール（版付き）・固定設定・Claude/Codex/Cursor向けread-only harness entries。警告のみ。CLIファイルへの書込と署名配布はモリー、main採用はエピネル、製品試験はセンチ、本番はトロニー",
   "external": false,
   "provides": [
     "bellteam.harness-entries.v1 (ratchet)"

@@ -15,6 +15,6 @@ fetch() { # fetch <dest-bin-dir>
 if [ "${1:-}" = "--in-tree" ]; then fetch "$here/bin"; exit 0; fi
 root=$1; ver=$2; dest="$root/$ver"
 [ -e "$dest" ] && { echo "$dest exists" >&2; exit 1; }
-mkdir -p "$dest/bin" "$dest/rules"
-cp "$here/bin/bellteam-ratchet.mjs" "$dest/bin/"; cp "$here/rules/bellteam-rules.md" "$dest/rules/"; cp "$here/harness-entries.json" "$here/VERSION" "$dest/"
+mkdir -p "$dest/bin" "$dest/rules" "$dest/config"
+cp "$here/rules/bellteam-rules.md" "$dest/rules/"; cp "$here/config/user-guidance" "$dest/config/"; cp "$here/harness-entries.json" "$here/VERSION" "$dest/"
 fetch "$dest/bin"; chmod -R a-w "$dest"; ln -sfn "$ver" "$root/current"
