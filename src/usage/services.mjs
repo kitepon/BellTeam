@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { FeatureSettings, RateLimitFallbackSettings } from '../feature-settings.mjs'
 import { retiredHarness } from '../retired-harness.mjs'
@@ -12,7 +12,7 @@ import { Subscriptions } from '../subscriptions.mjs'
 import { authReceipt, authUi } from '../auth-ui.mjs'
 import { usageError, validateUsageRequest } from './process-schema.mjs'
 import { BackgroundAgentSettings } from './background-agent-settings.mjs'
-import { createHomeLogin } from './home-login.mjs'
+import { createHomeLogin, migrateLegacyHome } from './home-login.mjs'
 
 const clone = value => structuredClone(value)
 const receiptKeys = ['loggedIn', 'slot', 'account_label', 'schema', 'status', 'session_id', 'url', 'user_code', 'input_required', 'message']
@@ -59,7 +59,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const homePath = join(root, 'state/login-home.json')
   if (environment.BELLTEAM_HOME_OPERATOR) {
     mkdirSync(join(root, 'state'), { recursive: true, mode: 0o700 })
-    try { copyFileSync(join(root, 'shared/login-home.json'), homePath, 1) } catch (error) { if (!['ENOENT', 'EEXIST', 'EACCES'].includes(error.code)) throw error }
+    migrateLegacyHome({ from: join(root, 'shared/login-home.json'), to: homePath })
   }
   const home = environment.BELLTEAM_HOME_OPERATOR ? createHomeLogin({ path: homePath, operator: environment.BELLTEAM_HOME_OPERATOR }) : null
   const homeReady = () => home ?? (() => { throw usageError('SESSION_STORE_UNAVAILABLE') })()
