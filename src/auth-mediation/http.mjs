@@ -168,11 +168,12 @@ export const forgetTokens = () => { tokens.clear(); accessTokens.clear(); qtsSes
 // keeps it in memory, adds it as a bearer, and keeps a NEWER refresh token (one the provider returned, or one captured from a code exchange) in the state file; the item's own value wins when
 // it is changed. Fields: http_oauth_token_url (https, default Google), http_oauth_client_id, http_oauth_client_secret, http_secret = the refresh token, http_oauth_scope optional.
 const accessTokens = new Map()
-const refreshKey = (item, fields) => createHash('sha256').update(JSON.stringify([item, fields.http_oauth_token_url, fields.http_oauth_client_auth, fields.http_oauth_client_id, fields.http_oauth_client_secret, createHash('sha256').update(fields.http_secret ?? '').digest('hex')])).digest('hex') // a changed secret or refresh token is another key
+const refreshKey = (item, fields) => createHash('sha256').update(JSON.stringify([item, fields.http_oauth_token_url, fields.http_oauth_client_auth, fields.http_oauth_refresh_extra, fields.http_oauth_client_id, fields.http_oauth_client_secret, createHash('sha256').update(fields.http_secret ?? '').digest('hex')])).digest('hex') // a changed secret or refresh token is another key
 async function oauthRefreshBearer(fields, item, state, fetchImpl, fresh) {
   const tokenUrl = fields.http_oauth_token_url ?? 'https://oauth2.googleapis.com/token'
   let url; try { url = new URL(tokenUrl) } catch { throw refuse('The key item has no usable token URL.') }
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !fields.http_secret || Boolean(fields.http_oauth_client_id) !== Boolean(fields.http_oauth_client_secret)) throw refuse('The key item has no credential.')
+  if (fields.http_oauth_refresh_extra !== undefined && (!/^[\x21-\x7e]{1,1024}$/u.test(fields.http_oauth_refresh_extra) || [...new URLSearchParams(fields.http_oauth_refresh_extra).keys()].some(k => !/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/u.test(k) || ['refresh_token', 'grant_type', 'client_id', 'client_secret'].includes(k)))) throw refuse('The key item has an extra refresh field that is not allowed.')
   if (fields.http_oauth_client_auth !== undefined && (fields.http_oauth_client_auth !== 'basic' && fields.http_oauth_client_auth !== 'form' || fields.http_oauth_client_auth === 'basic' && !fields.http_oauth_client_id)) throw refuse('The key item has no usable client authentication.')
   const key = refreshKey(item, fields), kept = accessTokens.get(key)
   const secrets = [fields.http_oauth_client_secret, fields.http_secret].filter(Boolean)
@@ -195,6 +196,8 @@ async function oauthRefreshFetch(fields, item, state, fetchImpl, url, key, secre
   const basicHeader = basic ? 'Basic ' + Buffer.from(`${formEncode(fields.http_oauth_client_id)}:${formEncode(fields.http_oauth_client_secret)}`).toString('base64') : null
   if (basicHeader) secrets.push(basicHeader.slice(6))
   const form = basic ? new URLSearchParams({ refresh_token: refreshToken, grant_type: 'refresh_token' }) : fields.http_oauth_client_id ? new URLSearchParams({ client_id: fields.http_oauth_client_id, client_secret: fields.http_oauth_client_secret, refresh_token: refreshToken, grant_type: 'refresh_token' }) : new URLSearchParams({ refresh_token: refreshToken }) // Plaud: the refresh token is the only field
+  // fixed extra fields of the item (Money Forward: resource=<MCP resource URL>, RFC 8707), form-encoded; never the grant's own fields
+  if (fields.http_oauth_refresh_extra !== undefined) for (const [k, v] of new URLSearchParams(fields.http_oauth_refresh_extra)) { if (form.has(k)) throw refuse('The key item has an extra refresh field that is not allowed.'); form.append(k, v) }
   let response, parsed = null
   try {
     const tokenHeaders = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', ...(basicHeader ? { authorization: basicHeader } : {}), ...(/^[\x21-\x7e ]{1,200}$/u.test(fields.http_oauth_user_agent ?? '') ? { 'user-agent': fields.http_oauth_user_agent } : {}) }
