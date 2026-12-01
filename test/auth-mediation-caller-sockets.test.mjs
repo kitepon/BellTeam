@@ -120,3 +120,17 @@ test('a malformed protected child (a file, a symlink) keeps the identity reserve
   assert.deepEqual(hosted.status().serving, ['moomoo-live']); assert.deepEqual(hosted.status().failed, { books: 'malformed', 'moomoo-japan': 'malformed' })
   assert.deepEqual(events.sort(), [['books', 'malformed'], ['moomoo-japan', 'malformed']]) // visible (the body logs it as one JSON line)
 })
+
+test('bellteam-push (APNs and FCM signing): default names include it; with a protected folder only that socket signs, the legacy relay unit is refused; with none the legacy route is unchanged', async t => {
+  const { BODY_CALLERS } = await import('../src/auth-mediation-caller-sockets.mjs'); assert.ok(BODY_CALLERS.includes('bellteam-push'))
+  const dir = await setup(t), seen = [], root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'), unit = join(root, 'bellteam-push', 'bellteam-push.sock')
+  const facade = { keyuse: async p => (seen.push(p), { outcome: 'granted', data: 'AA==' }) }
+  const absent = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['bellteam-push'], streamDir: join(dir, '.s0') }); await absent.start(); t.after(() => absent.close())
+  assert.deepEqual([...await absent.units()], []); assert.deepEqual(absent.status().serving, []) // no protected folder: Apple notifications keep the legacy route
+  await mkdir(join(physicalRoot, 'bellteam-push'), { recursive: true, mode: 0o750 })
+  const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['bellteam-push'], streamDir: join(dir, '.s1') }); await hosted.start(); t.after(() => hosted.close())
+  const physical = join(physicalRoot, 'bellteam-push', 'bellteam-push.sock'); assert.equal((await stat(physical)).mode & 0o777, 0o660); assert.deepEqual([...await hosted.units()], [unit])
+  for (const name of ['apns', 'fcm']) assert.equal(JSON.parse(await ask(physical, JSON.stringify({ op: 'sign', name, data: 'AA==' }) + '\n')).outcome, 'granted')
+  assert.deepEqual(seen.map(p => [p.unit, p.via]), [[unit, 'caller-socket'], [unit, 'caller-socket']]) // the legacy unit stays the identity: grants and audit unchanged
+  const legacy = await relayAnswer({ via: 'caller-socket', peer: null, unit, request: { op: 'sign', name: 'fcm', data: 'AA==' } }, facade, await hosted.units()); assert.equal(legacy.outcome, 'unknown-caller'); assert.equal(seen.length, 2)
+})
