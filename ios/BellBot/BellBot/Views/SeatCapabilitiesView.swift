@@ -373,8 +373,8 @@ struct ChatSeatControlBar: View {
                 if capabilities.seat.temporaryAvailability != .available {
                     Text("稼働中の席を確認できないため、モード変更と席の詳細は現在利用できません。")
                 } else {
-                    capabilityReason("モード変更", operation: .modeSelection, routeError: modeUnavailable)
-                    capabilityReason("席の詳細", operation: .inspection, routeError: inspectionUnavailable)
+                    capabilityReason(String(localized: "モード変更"), operation: .modeSelection, routeError: modeUnavailable)
+                    capabilityReason(String(localized: "席の詳細"), operation: .inspection, routeError: inspectionUnavailable)
                 }
             } else {
                 Text("席で使える操作を確認しています。")
@@ -718,7 +718,7 @@ private struct SeatInspectionSheet: View {
                 ChatTarget.bot(bot.id).path + "/seat-control",
                 body: SeatControlMcpRequest(type: "mcp_reconnect", serverName: serverName, enabled: nil)
             )
-            actionNotice = "\(serverName) に再接続を要求しました。"
+            actionNotice = String(localized: "\(serverName) に再接続を要求しました。")
             await load()
         } catch {
             errorText = error.localizedDescription
