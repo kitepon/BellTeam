@@ -69,6 +69,10 @@
     {
       "module": "rtk",
       "port": "harness-entries.json"
+    },
+    {
+      "module": "ratchet",
+      "port": "bellteam.harness-entries.v1 (ratchet)"
     }
   ],
   "source": [
@@ -85,6 +89,7 @@
     "src/run-user-tool.mjs",
     "src/run-aiterm-mcp.mjs",
     "src/harness-entries.mjs",
+    "config/harness-products.json",
     "src/run-seat-aiterm-launch.mjs",
     "src/rtk-hooks.mjs",
     "src/aiterm-hooks.mjs",

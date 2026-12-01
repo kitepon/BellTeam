@@ -174,6 +174,7 @@ flowchart LR
   m_runtime -->|"MCP /mcp"| m_bridge
   m_runtime -->|"registration v1 (item in RTK harness-entries.json)"| m_testgate
   m_runtime -->|"harness-entries.json"| m_rtk
+  m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet["Ratchet"]
   m_terminals -->|"bin: aiterm-remote-terminal"| m_aiterm
   m_usage -->|"MCP tools (stdio)"| m_aiterm
   m_windows -->|"HTTP/SSE"| m_integration
