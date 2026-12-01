@@ -257,7 +257,7 @@ public sealed partial class SettingsWindow
 
         async Task ResetAsync(string slot, ObservedAccountLimit[] observed)
         {
-            var scopes = string.Join("、", observed.Select(limit => limit.Scope == "all" ? AppStrings.ClaudeReset_AllModels : limit.Scope));
+            var scopes = string.Join(AppStrings.ApprovalsWindow_Answered_5, observed.Select(limit => limit.Scope == "all" ? AppStrings.ClaudeReset_AllModels : limit.Scope));
             var confirmation = new ConfirmationWindow(AppStrings.ClaudeReset_Action, AppStrings.ClaudeReset_Confirm(AccountText.SlotName(slot), scopes), AppStrings.ClaudeReset_Action) { Owner = DialogOwner };
             if (confirmation.ShowDialog() != true || token.IsCancellationRequested) return;
 
