@@ -363,7 +363,8 @@ export class RemoteSeats {
         let result
         // remote-route.md: a seat launched on `remote` has no session map in Aiterm; every call that names it carries the route.
         if (name === 'agent_stop' && Array.isArray(args.session_ids)) return remote.routes.stop(next => client.call(name, next, options), args)
-        args = await remote.routes.withRoute(args)
+        // Aiterm's agent_goal has no `remote` argument (goal-configuration-auth-remote.md): its strict schema refuses it (GOAL_OPERATION_UNCONFIRMED).
+        if (name !== 'agent_goal') args = await remote.routes.withRoute(args)
         try { result = await client.call(name, args, options) } catch (error) {
           // Aiterm refuses before contacting the terminal, so the same call is issued once more after the load (R13).
           if (!KEY_RELOAD.has(reloadCode(error)) || typeof args.session_id !== 'string' || !await remote.reloadKey(args.session_id)) throw error

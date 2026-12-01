@@ -58,6 +58,14 @@ test('every call that names a seat launched on remote carries the route; other s
     [['pty_send', args.session_name, 'remote'], ['pty_send', 'local-seat', null], ['pty_list', undefined, null]])
 })
 
+test('agent_goal goes by session alone: Aiterm has no remote argument on it', async () => {
+  const { seats, calls, client } = fixture()
+  await seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
+  calls.length = 0
+  await client.call('agent_goal', { session_id: args.session_name, action: 'inspect' })
+  assert.deepEqual(calls, [['agent_goal', { session_id: args.session_name, action: 'inspect' }]])
+})
+
 test('agent_stop is split by route and the answers are merged', async () => {
   const { seats, calls, client } = fixture({ stop: a => ({ structuredContent: { status: a.remote ? 'sent' : 'idle', targets: a.session_ids.map(id => ({ session_id: id, status: a.remote ? 'sent' : 'idle' })) } }) })
   await seats.prepare(bot, args, { slot: null, harness: 'claude-code' })

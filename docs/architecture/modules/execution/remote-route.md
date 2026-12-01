@@ -21,7 +21,7 @@ flowchart LR
   subgraph AT["Aiterm (stateless about routes)"]
     ENS["ensure_forward{id, to:127.0.0.1:D} -> P, ready_at"]
     LAUNCH["agent_launch remote + ssh + mcp_config unchanged + env_vars"]
-    TOOLS["pty_*, agent_wait, agent_configure, agent_goal, agent_stop, stream_*, image_read with remote"]
+    TOOLS["pty_*, agent_wait, agent_configure, agent_stop, stream_*, image_read with remote; agent_goal by session only"]
   end
   TGT --> PREP
   PREP -->|id = binding ref| ENS
@@ -64,7 +64,7 @@ No new guard: the only protection is "never fall back to `terminal` for a `remot
 ## Answers from Elegg (2026-11-23) and what they change
 
 - `wait_process` needs NO `remote` from BellTeam: a relayed call with `remote` (agent_launch, pty_send, pty_read) returns `wait_process` as `{executable: "ssh", args: [pinned ssh argv built from that remote, then the machine's own aiterm-wait command]}`; its exit code and JSON line come back unchanged; the follow flag is `--input-ref` for a machine >= 0.70.105. BellTeam's parent runs that argv as its own process, so **the identity agent socket and the known_hosts file named in `remote.ssh` must still exist while the wait runs** (the per-terminal agent and the rewritten known_hosts file are terminals' to keep; a rewrite at every target must not remove the file under a running wait: Crust to confirm).
-- Calls that DO need `remote` (a seat with no binding is found only through it): pty_send, pty_read, pty_key, pty_observe, pty_close, pty_list, claude_turn, agent_goal, agent_configure, agent_stop (optional `remote`, one for every listed id), stream_read, stream_send (machine >= 0.70.84, else `REMOTE_AITERM_TOO_OLD`), image_read. `image_put` is the relay's own call and is never sent: `pty_send` with `image` and `remote` uploads. These are exactly the calls the injection in `AitermClient.call` covers.
+- Calls that DO need `remote` (a seat with no binding is found only through it): pty_send, pty_read, pty_key, pty_observe, pty_close, pty_list, claude_turn, agent_configure, agent_stop (optional `remote`, one for every listed id), stream_read, stream_send (machine >= 0.70.84, else `REMOTE_AITERM_TOO_OLD`), image_read. `image_put` is the relay's own call and is never sent: `pty_send` with `image` and `remote` uploads. These are exactly the calls the injection in `AitermClient.call` covers. `agent_goal` is the exception: Aiterm has no `remote` argument on it (its strict input schema refuses the key; goal-configuration-auth-remote.md), so it is sent by `session_id` alone and never injected.
 - Per-terminal `pty_list({remote, include})` rows are the same as the local ones (the machine's own Aiterm builds them; `launch_id` and `limit_end` are ordinary fields). A machine older than 0.70.108 ignores `include`: read `result.remote_version`, and missing `turn` / `own_work` means "not readable", never idle.
 - Cost: every `remote` call starts a fresh Aiterm process on the machine over ssh (a binding keeps a warm one). So the seat view keeps ONE `pty_list` per machine in flight (two readers of one seat leave one with `turn: null`, the span lock) and the ssh + start time is budgeted inside the tick (a slow terminal does not delay the others; its rows stay "not read" for that tick).
 - The Windows terminal (fox) runs the pinned ssh path from 0.70.112 on (before that it started `aiterm-wait` from PATH): the switch of a Windows terminal needs 0.70.112 on that machine.
