@@ -279,25 +279,26 @@ const base64url = value => Buffer.from(value).toString('base64url')
 // {"op":"sign","name":<item>,"data":<base64 bytes>} -> {"outcome":"granted","data":<base64 raw r||s>}. "denied" / "unknown-caller" / "not-registered" = refused,
 // any other answer, no answer within the timeout, or a signature that is not 64 bytes = failed.
 export const AUTH_CALLER_SOCKET = '/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/callers/bellteam-push/bellteam-push.sock'
-export function authSign({ socket = process.env.BELLTEAM_AUTH_CALLER_SOCKET ?? AUTH_CALLER_SOCKET, timeoutMs = 10000 } = {}) {
+// FCM (RS256, 2026-12-02) uses the same door: lengths [256, 384, 512] (RSA 2048/3072/4096) and prefix 'FCM' give FCM_SIGN_REFUSED / FCM_SIGN_FAILED.
+export function authSign({ socket = process.env.BELLTEAM_AUTH_CALLER_SOCKET ?? AUTH_CALLER_SOCKET, timeoutMs = 10000, lengths = [64], prefix = 'APNS' } = {}) {
   return (name, bytes) => new Promise((resolve, reject) => {
-    const done = (error, value) => { clearTimeout(timer); connection.destroy(); error ? reject(pushError(error)) : resolve(value) }
+    const done = (error, value) => { clearTimeout(timer); connection.destroy(); error ? reject(pushError(`${prefix}_${error}`)) : resolve(value) }
     const connection = netConnect(socket)
-    const timer = setTimeout(() => done('APNS_SIGN_FAILED'), timeoutMs)
+    const timer = setTimeout(() => done('SIGN_FAILED'), timeoutMs)
     let line = ''
     connection.setEncoding('utf8')
-    connection.on('error', () => done('APNS_SIGN_FAILED'))
-    connection.on('close', () => done('APNS_SIGN_FAILED'))
+    connection.on('error', () => done('SIGN_FAILED'))
+    connection.on('close', () => done('SIGN_FAILED'))
     connection.on('connect', () => connection.write(JSON.stringify({ op: 'sign', name, data: Buffer.from(bytes).toString('base64') }) + '\n'))
     connection.on('data', chunk => {
       line += chunk
-      if (line.length > 4096) return done('APNS_SIGN_FAILED')
+      if (line.length > 4096) return done('SIGN_FAILED')
       if (!line.includes('\n')) return
       let answer
-      try { answer = JSON.parse(line.split('\n')[0]) } catch { return done('APNS_SIGN_FAILED') }
-      if (['denied', 'unknown-caller', 'not-registered'].includes(answer?.outcome)) return done('APNS_SIGN_REFUSED')
+      try { answer = JSON.parse(line.split('\n')[0]) } catch { return done('SIGN_FAILED') }
+      if (['denied', 'unknown-caller', 'not-registered'].includes(answer?.outcome)) return done('SIGN_REFUSED')
       const signature = answer?.outcome === 'granted' && typeof answer.data === 'string' ? Buffer.from(answer.data, 'base64') : null
-      if (signature?.length !== 64) return done('APNS_SIGN_FAILED')
+      if (!lengths.includes(signature?.length)) return done('SIGN_FAILED')
       done(null, signature)
     })
   })

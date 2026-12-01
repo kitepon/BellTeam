@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { importPKCS8, SignJWT } from 'jose'
-import { NotificationRelayProvider } from './push-notifications.mjs'
+import { authSign, NotificationRelayProvider } from './push-notifications.mjs'
 import { FCM_CHANNEL, fcmError, validateFcmDevice, validateFcmToken } from './usage/fcm-schema.mjs'
 
 // Fixed endpoints: nothing in the service account file chooses where the key or the token is sent.
@@ -13,6 +13,8 @@ const MESSAGES = {
   FCM_CONFIG_INVALID: 'Android通知の設定（shared/tools/fcm/config.json）の形が正しくありません。',
   FCM_KEY_UNAVAILABLE: 'Android通知の鍵（Firebaseのサービスアカウント）のファイルを読めませんでした。',
   FCM_KEY_INVALID: 'Android通知の鍵（Firebaseのサービスアカウント）の中身が正しくありません。Firebaseから取得したJSONをそのまま保存し直してください。',
+  FCM_SIGN_REFUSED: 'Android通知の署名を認証仲介が断りました。署名の項目と許可を確認してください。',
+  FCM_SIGN_FAILED: 'Android通知の署名を認証仲介から受け取れませんでした。',
   FCM_STATE_INVALID: 'Android端末の登録ファイルを読めませんでした。',
 }
 const DEFAULT_MESSAGE = 'Android通知の設定・送信を確認できませんでした。設定と診断情報を確認してください。'
@@ -42,14 +44,19 @@ export function fcmMessage(event, device) {
 
 export class FcmProvider {
   // serviceAccount is the parsed Firebase key; only project_id, client_email and private_key are used.
-  static async create(serviceAccount, { fetch: request = fetch } = {}) {
-    const { type, project_id: project, client_email: email, private_key: key } = serviceAccount ?? {}
+  static async create(serviceAccount, { fetch: request = fetch, sign } = {}) {
+    const { type, project_id: project, client_email: email, private_key: key, sign: item } = serviceAccount ?? {}
     if (type !== 'service_account' || !/^[a-z][a-z0-9-]{4,29}$/u.test(project ?? '') || !/^[^\s@]+@[^\s@]+$/u.test(email ?? '')) throw fcmError('FCM_KEY_INVALID')
+    // Signing through the auth module: no key here. A bad item name is a config error; a refused sign shows at the first send, so APNs and the relay start regardless.
+    if (item !== undefined) {
+      if (!/^\w[\w. -]{0,99}$/u.test(item) || typeof sign !== 'function') throw fcmError('FCM_CONFIG_INVALID')
+      return new FcmProvider({ project, email, sign: input => sign(item, Buffer.from(input)) }, request)
+    }
     try { return new FcmProvider({ project, email, key: await importPKCS8(key, 'RS256') }, request) }
     catch { throw fcmError('FCM_KEY_INVALID') }
   }
 
-  constructor({ project, email, key }, request) { this.project = project; this.email = email; this.key = key; this.request = request; this.access = null; this.expiresAt = 0 }
+  constructor({ project, email, key, sign }, request) { this.project = project; this.email = email; this.key = key; this.sign = sign; this.request = request; this.access = null; this.expiresAt = 0 }
 
   // One token request at a time: concurrent sends share the pending promise (the APNs token lesson).
   bearer() {
@@ -63,8 +70,11 @@ export class FcmProvider {
 
   async #fetchToken() {
     const now = Math.floor(Date.now() / 1000)
-    const assertion = await new SignJWT({ scope: SCOPE }).setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
-      .setIssuer(this.email).setAudience(TOKEN_URL).setIssuedAt(now).setExpirationTime(now + 3600).sign(this.key)
+    const claims = { scope: SCOPE, iss: this.email, aud: TOKEN_URL, iat: now, exp: now + 3600 }
+    const assertion = this.sign
+      ? await (async () => { const input = `${Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify(claims)).toString('base64url')}`; return `${input}.${(await this.sign(input)).toString('base64url')}` })()
+      : await new SignJWT({ scope: SCOPE }).setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
+        .setIssuer(this.email).setAudience(TOKEN_URL).setIssuedAt(now).setExpirationTime(now + 3600).sign(this.key)
     let response, body
     try {
       response = await this.request(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -93,12 +103,15 @@ export class FcmProvider {
   close() {}
 }
 
-// Only the operator relay builds this (services/notifications): shared config.json = {serviceAccount:{file}}, the Firebase key JSON beside it.
-export async function loadFcmProvider(directory, { fetch: request = fetch } = {}) {
+// Only the operator relay builds this (services/notifications): config.json = {serviceAccount:{project_id, client_email, sign}} (sign = the auth-mediation item whose RS256 key signs the Google JWT; no key on the host)
+// or, the older form, {serviceAccount:{file}} with the Firebase key JSON beside it.
+export async function loadFcmProvider(directory, { fetch: request = fetch, sign = authSign({ lengths: [256, 384, 512], prefix: 'FCM' }) } = {}) {
   let config
   try { config = JSON.parse(await readFile(join(directory, 'config.json'), 'utf8')) }
   catch (error) { if (error.code === 'ENOENT') return null; throw fcmError('FCM_CONFIG_INVALID') }
   const source = config?.serviceAccount
+  if (Object.keys(config ?? {}).join() === 'serviceAccount' && Object.keys(source ?? {}).sort().join() === 'client_email,project_id,sign')
+    return FcmProvider.create({ type: 'service_account', ...source }, { fetch: request, sign })
   if (Object.keys(config ?? {}).join() !== 'serviceAccount' || Object.keys(source ?? {}).join() !== 'file' || !/^[\w.-]+\.json$/u.test(source.file ?? '')) throw fcmError('FCM_CONFIG_INVALID')
   const text = await readFile(join(directory, source.file), 'utf8').catch(() => { throw fcmError('FCM_KEY_UNAVAILABLE') })
   let account
