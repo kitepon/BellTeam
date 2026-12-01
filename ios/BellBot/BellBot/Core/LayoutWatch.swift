@@ -29,6 +29,15 @@ struct LayoutRecord {
     var maxPassNs: UInt64 = 0
     var maxApplied: UInt64 = 0
     var maxMeasured: UInt64 = 0
+    /// Within the burst: passes that began with a different content height / bounds size / offset than the pass before, pin moves that changed the offset
+    /// (offset changes beyond these are the layout's own scroll adjustment), and finished passes that re-measured cells (self-invalidating sizing).
+    var burstContentChanged: UInt64 = 0
+    var burstBoundsChanged: UInt64 = 0
+    var burstOffsetChanged: UInt64 = 0
+    var burstPinMoves: UInt64 = 0
+    var burstMeasuredPasses: UInt64 = 0
+    /// Distance from the newest edge (hundredths of a point) the last pin move started from.
+    var lastPinDistance: Int64 = 0
 }
 
 final class LayoutWatch: @unchecked Sendable {
@@ -46,6 +55,7 @@ final class LayoutWatch: @unchecked Sendable {
     let previous: LayoutRecord
     private let record: UnsafeMutablePointer<LayoutRecord>
     private var timer: DispatchSourceTimer?
+    private var seen = (content: Int64(0), width: Int64(0), height: Int64(0), offset: Int64(0))
     var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
 
     init?(path: String, startsWatcher: Bool = true) {
@@ -81,7 +91,15 @@ final class LayoutWatch: @unchecked Sendable {
     func enter(rows: Int, contentHeight: CGFloat, offsetY: CGFloat, width: CGFloat, height: CGFloat, bottomInset: CGFloat) {
         let t = now()
         let r = record
-        if t &- r.pointee.lastExitTick > Self.burstGapNs { r.pointee.burstPasses = 0; r.pointee.burstNs = 0 }
+        if t &- r.pointee.lastExitTick > Self.burstGapNs { r.pointee.burstPasses = 0; r.pointee.burstNs = 0
+            r.pointee.burstContentChanged = 0; r.pointee.burstBoundsChanged = 0; r.pointee.burstOffsetChanged = 0
+            r.pointee.burstPinMoves = 0; r.pointee.burstMeasuredPasses = 0
+        }
+        let now = (content: Int64(contentHeight), width: Int64(width), height: Int64(height), offset: Int64(offsetY))
+        if now.content != seen.content { r.pointee.burstContentChanged &+= 1 }
+        if now.width != seen.width || now.height != seen.height { r.pointee.burstBoundsChanged &+= 1 }
+        if now.offset != seen.offset { r.pointee.burstOffsetChanged &+= 1 }
+        seen = now
         r.pointee.passes &+= 1
         r.pointee.rows = Int64(rows)
         r.pointee.contentHeight = Int64(contentHeight)
@@ -94,6 +112,12 @@ final class LayoutWatch: @unchecked Sendable {
         r.pointee.enterTick = t
         r.pointee.heartbeatTick = 0
         r.pointee.inLayout = 1
+    }
+
+    /// The pin to the newest edge moved the offset; `distance` is how far it was from that edge.
+    func pinMoved(distance: CGFloat) {
+        record.pointee.burstPinMoves &+= 1
+        record.pointee.lastPinDistance = Int64(distance * 100)
     }
 
     func applied() { if record.pointee.inLayout == 1 { record.pointee.applied &+= 1 } }
@@ -110,6 +134,7 @@ final class LayoutWatch: @unchecked Sendable {
         r.pointee.maxPassNs = max(r.pointee.maxPassNs, duration)
         r.pointee.maxApplied = max(r.pointee.maxApplied, r.pointee.applied)
         r.pointee.maxMeasured = max(r.pointee.maxMeasured, r.pointee.measured)
+        if r.pointee.measured > 0 { r.pointee.burstMeasuredPasses &+= 1 }
     }
 
     /// The previous launch's figures as diagnostic lines, only when it ended in a pass that never returned (seen running for a second or more),
@@ -132,6 +157,8 @@ final class LayoutWatch: @unchecked Sendable {
             "last_pass_bounds_w_pt=\(r.boundsWidth)", "last_pass_bounds_h_pt=\(r.boundsHeight)", "last_pass_bottom_inset_pt=\(r.bottomInset)",
             "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))",
             "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
+            "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
+            "burst_pin_moves=\(r.burstPinMoves)", "burst_measured_passes=\(r.burstMeasuredPasses)", "last_pin_distance_cpt=\(r.lastPinDistance)",
         ].joined(separator: "\n")
     }
 

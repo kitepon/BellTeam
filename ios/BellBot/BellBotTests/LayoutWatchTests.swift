@@ -63,6 +63,31 @@ final class LayoutWatchTests: XCTestCase {
         XCTAssertTrue(log.contains("max_applied_in_pass=20"))
     }
 
+    /// 連なりの原因の見分け：内容高さ・境界・位置の変化、ピンの移動、測り直しだけの周を数える。
+    func testBurstCountersTellTheTriggersApart() throws {
+        let w = try launch()
+        func pass(content: CGFloat, offset: CGFloat, measured: Int, pin: Bool) {
+            w.enter(rows: 100, contentHeight: content, offsetY: offset, width: 393, height: 700, bottomInset: 80)
+            for _ in 0..<measured { w.measured() }
+            if pin { w.pinMoved(distance: 1.25) }
+            tick += 40_000_000; w.exit(); tick += 1_000_000
+        }
+        pass(content: 5000, offset: 4200, measured: 0, pin: false)
+        for i in 0..<30 {
+            // 測り直しで内容高さが1ptずつ揺れ、ピンが毎回位置を動かし、境界は動かない。
+            pass(content: 5000 + CGFloat(i % 2 == 0 ? 1 : 0), offset: 4200 + CGFloat(i % 2 == 0 ? 1 : 0), measured: 8, pin: true)
+        }
+        let log = try XCTUnwrap(try relaunch())
+        XCTAssertTrue(log.contains("shape=sequential_layouts"), log)
+        XCTAssertTrue(log.contains("burst_passes=31"), log)
+        XCTAssertTrue(log.contains("burst_content_changed=31"), "最初の周（0から）と、毎周の1pt揺れ。\(log)")
+        XCTAssertTrue(log.contains("burst_bounds_changed=1"), "最初の周だけ")
+        XCTAssertTrue(log.contains("burst_offset_changed=31"), log)
+        XCTAssertTrue(log.contains("burst_pin_moves=30"), log)
+        XCTAssertTrue(log.contains("burst_measured_passes=30"), log)
+        XCTAssertTrue(log.contains("last_pin_distance_cpt=125"), log)
+    }
+
     func testOversizedVisibleSetIsToldApartFromBoth() throws {
         let watch = try launch()
         pass(watch, ms: 40, applied: 5000, rows: 5000)
