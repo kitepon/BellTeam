@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process'
 
 export const SEATS = Object.freeze(['blanc', 'noir', 'priv', 'ade', 'cocoa']), MAX_INPUT = 4096
-const EXIT = { stored: 0, exists: 3, 'not-stored': 2, unavailable: 2, invalid: 1, 'not-verified': 4 }
+export const EXIT = { stored: 0, exists: 3, 'not-stored': 2, unavailable: 2, invalid: 1, 'not-verified': 4 }
 const fail = status => Object.assign(new Error(status), { status })
 
 export function parsePair(raw) {
