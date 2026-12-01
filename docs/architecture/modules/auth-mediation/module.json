@@ -72,6 +72,7 @@
     "scripts/auth-mediation/auth",
     "scripts/auth-mediation/grant",
     "scripts/auth-mediation/opend-unlock.mjs",
-    "scripts/auth-mediation/books-intake-store.mjs"
+    "scripts/auth-mediation/books-intake-store.mjs",
+    "scripts/auth-mediation/books-custody-forward.mjs"
   ]
 }
