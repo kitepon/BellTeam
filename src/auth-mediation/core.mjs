@@ -197,7 +197,7 @@ export function createAuthCore({ store, items: itemCache, tokenState = null, run
       return { outcome: 'granted', ...result }
     } catch (error) { const code = error?.code?.startsWith?.('MAIL_') ? error.code : 'MAIL_NOT_SUBMITTED'; record(rec, 'error', { cache: found.hit ? 'hit' : 'miss', class: code, why: error?.why }); return { outcome: 'error', error: code, ...(SAFE_DETAIL.test(error?.why ?? '') ? { detail: error.why } : {}) } }
   }
-  // Gmail (F21): fixed Gmail API calls with the item's OAuth secrets. Grants "gmail <name> read" (list, get) and "gmail <name> sort" (modify). The audit has the action and the status only.
+  // Gmail (F21): fixed Gmail API calls with the item's OAuth secrets. Grants "gmail <name> read" (list, get, message) and "gmail <name> sort" (modify). The audit has the action and the status only.
   const gmailTokens = new Map()
   async function gmail(request) {
     const at = now(), policy = await store.read(), caller = await identify(request), item = `gmail ${request.name}`, name = `${item} ${request.action === 'modify' ? 'sort' : 'read'}`

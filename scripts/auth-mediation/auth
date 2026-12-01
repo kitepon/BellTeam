@@ -410,11 +410,11 @@ def ssh_main(argv):
 
 
 def gmail_main(argv):
-    """auth gmail list|get|modify NAME [--q Q] [--max-results N] [--page-token T] [--id ID] [--format full|metadata|minimal] [--add-labels A,B] [--remove-labels C]
+    """auth gmail list|get|message|modify NAME [--q Q] [--max-results N] [--page-token T] [--id ID] [--format full|metadata|minimal|raw (message only)] [--add-labels A,B] [--remove-labels C]
     The module holds the OAuth secrets and makes the fixed Gmail API call; Google's body is printed on stdout unchanged, exit 0 for status < 400, 22 for >= 400 (status on stderr), 1 refused, 2 error."""
     import argparse
     p = argparse.ArgumentParser(prog="auth gmail")
-    p.add_argument("action", choices=["list", "get", "modify"])
+    p.add_argument("action", choices=["list", "get", "message", "modify"])
     p.add_argument("name")
     for opt in ("q", "page-token", "id", "format", "add-labels", "remove-labels"):
         p.add_argument("--" + opt)
