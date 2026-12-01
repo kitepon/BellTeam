@@ -332,6 +332,21 @@ test('a launch refused by the swap files no report: BOT_LAUNCH_FAILED status hel
   await f.direct.close()
 })
 
+test('a continuation refused as superseded (typed not_started) files no delivery-failure report (BugHub 19f8721f)', async t => {
+  let seen = 0
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify() {
+      seen++
+      throw Object.assign(new Error('CONTINUATION_SUPERSEDED'), { code: 'CONTINUATION_SUPERSEDED', effect: 'not_started' })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'continue' }))
+  await settled(async () => seen > 0)
+  for (let n = 0; n < 20; n++) await tick()
+  assert.deepEqual(f.errors, [])
+  await f.direct.close()
+})
+
 test('an image refused for a remote seat ends failed (never queued, never unknown) and files no launch or tracking report (a463, BugHub 3beb1932/7681ba25)', async t => {
   const proof = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' }
   let seen = 0
