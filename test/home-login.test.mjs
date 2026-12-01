@@ -269,3 +269,19 @@ test('legacy Home document: only a trusted shared/ file moves, once, never over 
   await chmod(to, 0); assert.equal(move(), 'kept') // unreadable existing state is left alone, not replaced as if fresh
   await chmod(to, 0o600)
 })
+
+test('SEC-070: a stranger exhausting the code caps (per real peer) cannot stop the owner redeeming a console code; no session can mint another (SEC-074)', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'home-login-caps-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const home = createHomeLogin({ path: join(dir, 'login-home.json'), operator: 'https://console-only.invalid/auth/v1', fetch: async () => { throw new Error('no network') } })
+  const redeem = (code, peer) => home.handle({ method: 'POST', path: '/login/console', body: JSON.stringify({ code }), peer })
+  for (let i = 0; i < 10; i++) assert.ok([401, 403].includes((await redeem('wrong-' + i, 'stranger')).status))
+  assert.equal((await redeem('wrong-more', 'stranger')).status, 429) // the stranger's own peer is shed
+  const { code } = await home.console({ op: 'issue' })
+  const owner = await redeem(code, 'owner')
+  assert.equal(owner.status, 200) // another peer is not held by the stranger's cap
+  const { token } = JSON.parse(owner.body)
+  const minted = await home.handle({ method: 'POST', path: '/login/console', bearer: 'Bearer ' + token, body: JSON.stringify({ code: 'x' }), peer: 'owner' })
+  assert.notEqual(minted.status, 200) // a session token cannot turn into a new session
+  assert.equal((await home.console({ op: 'list' })).sessions?.length ?? (await home.console({ op: 'list' })).length, 1)
+})
