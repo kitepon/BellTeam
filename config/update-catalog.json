@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T10:11:24Z",
-  "expiresAt": "2026-12-08T10:11:24Z",
+  "publishedAt": "2026-12-01T10:41:24Z",
+  "expiresAt": "2026-12-08T10:41:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
-      "versionId": "sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d",
+      "sourceCommit": "aded2538332908075274b89a464e2b05e6ffcb12",
+      "versionId": "sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介を更新し、Books の更新処理と SSH 鍵利用の監査 ID に対応します。"
+        "OpenD と Books の専用接続を、通常席から分離された本体の窓口で受け付けます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
-      "versionId": "sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d",
+      "sourceCommit": "aded2538332908075274b89a464e2b05e6ffcb12",
+      "versionId": "sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3f5a214bcba2cfd4aa14f42cf6868e580918640fbfb0655baf55467f7fe41e06"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介を更新し、Books の更新処理と SSH 鍵利用の監査 ID に対応します。"
+        "OpenD と Books の専用接続を、通常席から分離された本体の窓口で受け付けます。"
       ]
     },
     {
