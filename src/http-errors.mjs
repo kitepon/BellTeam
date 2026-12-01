@@ -90,7 +90,8 @@ export async function respondHttpError(request, response, error, diagnostics, co
   if (/^(?:BOT|ROOM|SCHEDULE|MEMORY|KNOWLEDGE|SEARCH|OWNER)_/u.test(error.message)) return json(response, 400, { error: error.message })
   // fetchの失敗はスタックを持たない。どの要求が何で失敗したかを後から引けるよう、要求と原因の符号も残す（問い合わせ文字列は残さない）。
   const cause = error.cause?.code ?? error.cause?.message
-  process.stderr.write(`BellTeam HTTP error: ${request.method} ${String(request.url).split('?')[0]}${cause ? ` cause=${cause}` : ''}: ${error.stack ?? error.message}\n`)
+  const roster = context.roster
+  process.stderr.write(`BellTeam HTTP error: ${request.method} ${String(request.url).split('?')[0]}${roster ? ` request_id=${roster.requestId}` : ''}${cause ? ` cause=${cause}` : ''}: ${error.stack ?? error.message}\n`)
   if (diagnostics && request.url !== '/api/diagnostics') {
     try {
       const frames = String(error.stack ?? '').split('\n').slice(1)
@@ -98,9 +99,10 @@ export async function respondHttpError(request, response, error, diagnostics, co
         .map(line => line.replaceAll(process.cwd(), '<app>'))
       const report = await diagnostics.record({
         code: 'SERVER_HTTP_500', module: 'server',
-        diagnostic_log: `${error.constructor.name}\n${frames.join('\n')}\n${diagnosticRequestContext(request, frames, error)}`,
+        diagnostic_log: `${error.constructor.name}\n${frames.join('\n')}\n${diagnosticRequestContext(request, frames, error, roster && { ...roster, stage: context.stage, startedAt: context.startedAt })}`,
       })
       if (report) {
+        if (roster) response.setHeader('X-BellTeam-Request-Id', roster.requestId)
         response.setHeader('X-BellTeam-Diagnostic-Fingerprint', report.fingerprint)
         response.setHeader('X-BellTeam-Diagnostic-Occurrence-Count', String(report.occurrence_count))
         response.setHeader('X-BellTeam-Diagnostic-Received-At', report.diagnostic_log_received_at)

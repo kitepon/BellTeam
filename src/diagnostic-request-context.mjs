@@ -3,9 +3,22 @@ import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { authenticationPreflightFailure } from './agent-launch-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js'
+
+const commit = /^[a-f0-9]{40}$/u
+const digest = /^[a-f0-9]{64}$/u
+const httpStages = new Set(['url', 'authorize', 'members_authorization', 'seat_mcp', 'control', 'members_refresh', 'feature', 'static'])
+
+function runningIdentity(snapshot) {
+  if (snapshot?.available !== true) return 'unknown'
+  if (digest.test(snapshot.currentVersionId ?? '')) return `release:${snapshot.currentVersionId}`
+  if (snapshot.currentVersionId === null && commit.test(snapshot.builtinSourceCommit ?? ''))
+    return `builtin:${snapshot.builtinSourceCommit}`
+  return 'unknown'
+}
 
 // 要求の意味とHTTP処理で観測した失敗。本人の操作や配送結果は推定しない。
-export function diagnosticRequestContext({ method, url }, frames = [], error = null) {
+export function diagnosticRequestContext({ method, url }, frames = [], error = null, roster = null) {
   // 既に返された型付きreceiptの観測値だけを残す。本文から受付/未送信を推測しない。
   // 既存の集約キーは変えず、古いunknown報告を書き換えない。
   const execution = returnedExecutionError(error?.executionError) ?? returnedExecutionError(error)
@@ -79,6 +92,15 @@ export function diagnosticRequestContext({ method, url }, frames = [], error = n
     'http_status=500',
     `failure_stage=${stage}`,
     ...Object.entries(diagnosticFailureDetails(error)).map(([key, value]) => `${key}=${value}`),
+    ...(roster && operation === 'member_list_read' ? [
+      `request_id=${roster.requestId}`,
+      `request_started_at_ms=${roster.startedAt}`,
+      `http_stage=${httpStages.has(roster.stage) ? roster.stage : 'unknown'}`,
+      `body_source_commit=${commit.test(roster.runtime?.bodySourceCommit ?? '') ? roster.runtime.bodySourceCommit : 'unknown'}`,
+      `execution_identity=${runningIdentity(roster.runtime?.execution)}`,
+      `members_identity=${runningIdentity(roster.runtime?.members)}`,
+      ...(error instanceof McpError && error.code === ErrorCode.ConnectionClosed ? ['mcp_connection_error=MCP_CONNECTION_CLOSED'] : []),
+    ] : []),
     ...(mcpError ? [`mcp_error=${JSON.stringify(mcpError)}`] : []),
     ...(mcpRequest ? [`mcp_request=${JSON.stringify(mcpRequest)}`] : []),
     ...(preflight ? [
