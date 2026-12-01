@@ -15,7 +15,7 @@ export const BODY_CALLERS = Object.freeze(['books', 'moomoo-live', 'moomoo-japan
 const MAX_LINE = 13 * 1024 * 1024, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 64 * 1024 * 1024
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
-export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const servers = new Map(), open = new Set()
   let pending = 0, streams = 0, closed = false
   const unitOf = name => join(root, name, name + '.sock') // logical identity
@@ -25,15 +25,16 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
   const activated = new Set(), failed = new Map()
   const scanned = (async () => {
     for (const name of names) {
+      // Anything that exists there (a directory of another owner, a file, a symlink, an unreadable root) reserves the identity: only absence leaves the legacy route open.
       const info = await lstat(join(physicalRoot, name)).catch(error => (error.code === 'ENOENT' || error.code === 'ENOTDIR' ? null : 'unreadable'))
-      if (info === 'unreadable' || (info?.isDirectory() && info.uid === uid)) activated.add(name)
+      if (info) activated.add(name)
     }
   })()
 
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
   async function handle(connection, name) {
     open.add(connection); connection.on('error', () => connection.destroy()); connection.on('close', () => open.delete(connection))
-    let held = 0, listener = null, streamPath = null, taken = false
+    let held = 0, listener = null, streamPath = null, taken = false, joined = null
     try {
       const line = await new Promise((resolve, reject) => {
         let data = Buffer.alloc(0); const timer = setTimer(() => reject(new Error('slow')), LINE_MS)
@@ -58,12 +59,15 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
         streamPath = join(runs, randomUUID() + '.sock'); frame.stream = streamPath
         listener = createServer({ allowHalfOpen: true }); await new Promise((resolve, reject) => { listener.once('error', reject); listener.listen(streamPath, resolve) })
         await chmod(streamPath, 0o600)
+        // Armed BEFORE the facade call: the real child connects to the stream before it can answer granted, so a handler added after the reply would miss it.
+        joined = new Promise((resolve, reject) => { listener.once('connection', socket => { clearTimer(waiting); resolve(socket) }); const waiting = setTimer(() => reject(new Error('no stream')), ACCEPT_MS) })
+        joined.catch(() => {})
       }
       let guard; const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), ANSWER_MS); guard?.unref?.() })
       const reply = await Promise.race([relayAnswer(frame, facade), slow]).catch(bad).finally(() => clearTimer(guard))
       if (listener && reply?.outcome === 'granted') {
         connection.write(JSON.stringify(reply) + '\n')
-        const other = await new Promise((resolve, reject) => { const timer = setTimer(() => reject(new Error('no stream')), ACCEPT_MS); listener.once('connection', socket => { clearTimer(timer); resolve(socket) }) })
+        const other = await joined
         other.on('error', () => other.destroy())
         connection.pipe(other); other.pipe(connection)
         await new Promise(resolve => other.once('close', resolve))
@@ -101,7 +105,9 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
           await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
           await chmod(path, 0o660)
           servers.set(name, server); failed.delete(name)
-        } catch (error) { failed.set(name, error.code ?? error.message); if (server) server.close() }
+        } catch (error) { const reason = error.code ?? error.message; failed.set(name, reason); if (server) server.close(); try { onFailure(name, reason) } catch {} }
+      }
+      for (const name of activated) if (!servers.has(name) && !failed.has(name)) { failed.set(name, 'malformed'); try { onFailure(name, 'malformed') } catch {} // reserved but its folder is not a directory of this uid: visible, not served
       }
     },
     async close() {

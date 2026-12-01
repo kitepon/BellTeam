@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -55,7 +55,7 @@ test('every legacy ingress refuses a reserved unit, the host-socket line too (it
 
 test('an http-stream also gets a wire-valid private stream path', async t => {
   const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'); await mkdir(join(physicalRoot, 'books'), { recursive: true, mode: 0o750 })
-  let wire, problem; const facade = { http: async p => { wire = p; try { validateAuthMediationRequest('http', p, { generation: 'g1' }) } catch (error) { problem = error }; setImmediate(() => connect(p.stream).on('connect', function () { this.end() })); return { outcome: 'granted' } } }
+  let wire, problem; const facade = { http: async p => { wire = p; try { validateAuthMediationRequest('http', p, { generation: 'g1' }) } catch (error) { problem = error }; const c = connect(p.stream); await new Promise(resolve => c.once('connect', resolve)); c.end(); return { outcome: 'granted' } } }
   const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['books'], streamDir: join(dir, 'state', 'auth-mediation-streams') }); await hosted.start(); t.after(() => hosted.close())
   await ask(join(physicalRoot, 'books', 'books.sock'), JSON.stringify({ op: 'http-stream', name: 'n', method: 'GET', path: '/' }) + '\n')
   assert.equal(problem, undefined, String(problem)); assert.match(wire.stream, /\/auth-mediation-streams\/runs\/[a-f0-9-]{36}\.sock$/u)
@@ -77,7 +77,9 @@ test('a run through a body-hosted caller: the module child joins the stream sock
     assert.equal(p.unit, unit); assert.match(p.stream, /\/runs\/[a-f0-9-]{36}\.sock$/u)
     assert.doesNotThrow(() => validateAuthMediationRequest('run', p, { generation: 'g1' })) // the real parent/child wire check, not a mock
     assert.equal((await stat(streamDir)).mode & 0o777, 0o700); assert.equal((await stat(join(streamDir, 'runs'))).mode & 0o777, 0o700); assert.equal((await stat(p.stream)).mode & 0o777, 0o600)
-    setImmediate(() => { const c = connect(p.stream); c.on('connect', () => { c.write(Buffer.from('child-says-hi')); c.end() }); c.on('data', () => {}) })
+    // like the real startRun: the child connects to the stream BEFORE it can answer granted
+    const c = connect(p.stream); c.on('data', () => {}); await new Promise((resolve, reject) => { c.once('connect', resolve); c.once('error', reject) })
+    c.write(Buffer.from('child-says-hi')); c.end()
     return { outcome: 'granted' } } }
   const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['moomoo-live'], streamDir }); await hosted.start(); t.after(() => hosted.close())
   const out = await ask(physical, JSON.stringify({ op: 'run', name: 'moomoo-opend-unlock' }) + '\n')
@@ -105,4 +107,16 @@ test('activation is decided before any listener and kept: a protected folder res
       assert.equal((await locked.units()).size, 1) // cannot tell: the protected route wins, the legacy route stays closed
     } finally { await chmod(physicalRoot, 0o700) }
   }
+})
+
+test('a malformed protected child (a file, a symlink) keeps the identity reserved, is visible as failed, and the other callers still start', async t => {
+  const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'), events = []
+  await mkdir(physicalRoot, { recursive: true, mode: 0o750 })
+  await writeFile(join(physicalRoot, 'books'), 'not a directory'); await symlink(dir, join(physicalRoot, 'moomoo-japan')); await mkdir(join(physicalRoot, 'moomoo-live'), { mode: 0o750 })
+  const hosted = createAuthMediationCallerSockets({ facade: {}, root, physicalRoot, names: ['books', 'moomoo-japan', 'moomoo-live', 'moomoo-manual'], streamDir: join(dir, '.s'), onFailure: (name, reason) => events.push([name, reason]) })
+  t.after(() => hosted.close())
+  assert.deepEqual([...await hosted.units()].map(u => u.split('/').at(-2)).sort(), ['books', 'moomoo-japan', 'moomoo-live']) // reserved before start; moomoo-manual (absent) is not
+  await hosted.start()
+  assert.deepEqual(hosted.status().serving, ['moomoo-live']); assert.deepEqual(hosted.status().failed, { books: 'malformed', 'moomoo-japan': 'malformed' })
+  assert.deepEqual(events.sort(), [['books', 'malformed'], ['moomoo-japan', 'malformed']]) // visible (the body logs it as one JSON line)
 })
