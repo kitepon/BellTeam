@@ -18,6 +18,7 @@ import { createAccountsApi } from './http-accounts-api.mjs'
 import { createTerminalsApi } from './http-terminals-api.mjs'
 import { createRunningExclusionsApi } from './http-running-exclusions-api.mjs'
 import { createServer } from 'node:http'
+import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { crossSiteWrite, json } from './http-response.mjs'
@@ -36,7 +37,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, seatApprovals = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, seatApprovals = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -86,9 +87,13 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     logWriteRequest(request, response, writeLog)
     logReadRequest(request, response, writeLog)
     if (!internal) recordSlowOrAborted(request, response, diagnostics)
-    let membersContext
+    let membersContext, roster
     try {
       const url = new URL(request.url, 'http://bellteam.local')
+      if (!internal && request.method === 'GET' && url.pathname === '/api/bots') {
+        roster = { requestId: randomUUID(), runtime: null }
+        try { roster.runtime = rosterRuntime() } catch { /* Diagnostic metadata must not change the request. */ }
+      }
       if (request.method === 'GET' && url.pathname === '/healthz') return json(response, 200, { status: 'ok' })
       if (!internal && deviceRoles && (url.pathname === DEVICE_ROLE_BASE || url.pathname.startsWith(DEVICE_ROLE_BASE + '/')))
         return await deviceRoles(request, response, url)
@@ -163,7 +168,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       // a487: no browser UI behind this server; the public gateway answers non-API pages itself.
       return json(response, 404, { error: 'NOT_FOUND' })
     } catch (error) {
-      return respondHttpError(request, response, error, diagnostics, { stage, startedAt })
+      return respondHttpError(request, response, error, diagnostics, { stage, startedAt, roster })
     } finally {
       membersAuthorization?.releaseHttp(request)
     }

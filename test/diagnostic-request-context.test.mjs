@@ -4,10 +4,59 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js'
 import { Diagnostics, createDiagnosticsAdminServer } from '../src/diagnostics.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { diagnosticRequestContext } from '../src/diagnostic-request-context.mjs'
 import { AitermClient } from '../src/aiterm-client.mjs'
+
+test('member-list 500 joins the response to a bounded request and running identities', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-roster-context-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const file = join(root, 'diagnostics.json')
+  const diagnostics = new Diagnostics(file)
+  await diagnostics.initialize()
+  const body = 'a'.repeat(40)
+  const execution = 'b'.repeat(64)
+  const server = createBellTeamServer({
+    authorize: () => true,
+    bots: new Map(),
+    store: {},
+    diagnostics,
+    rosterRuntime: () => ({
+      bodySourceCommit: body,
+      execution: { available: true, currentVersionId: execution },
+      members: { available: false, currentVersionId: 'c'.repeat(64) },
+    }),
+    transport: { async runningBots() { throw new McpError(ErrorCode.ConnectionClosed, 'fixture') } },
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const ids = []
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/bots?private=query-value`, {
+        headers: { 'x-bellteam-request-id': 'untrusted-request-id' },
+      })
+      assert.equal(response.status, 500)
+      assert.deepEqual(await response.json(), { error: 'INTERNAL_ERROR' })
+      const requestId = response.headers.get('x-bellteam-request-id')
+      assert.match(requestId, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u)
+      ids.push(requestId)
+      assert.equal(response.headers.get('x-bellteam-diagnostic-occurrence-count'), String(attempt + 1))
+      const raw = await readFile(file, 'utf8')
+      for (const field of [
+        `request_id=${requestId}`, 'http_stage=feature', `body_source_commit=${body}`,
+        `execution_identity=release:${execution}`, 'members_identity=unknown',
+        'mcp_connection_error=MCP_CONNECTION_CLOSED',
+      ]) assert.ok(raw.includes(field), field)
+      assert.match(raw, /request_started_at_ms=[0-9]{13}/u)
+      assert.doesNotMatch(raw, /untrusted-request-id|query-value|cccccccc/u)
+    }
+    assert.notEqual(...ids)
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
 
 test('messages POST失敗をHTTPから管理診断へ渡し、診断原本に本文・query・認証・対象名を含めない', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-http-context-'))
@@ -161,8 +210,12 @@ test('MCP request evidence reaches persisted diagnostics without changing groupi
     const client = new AitermClient()
     client.connect = async () => { if (context.phase === 'connect') throw error }
     client.client = { async callTool() { throw error } }
-    await assert.rejects(client.call('pty_send', { session_id: 'PRIVATE_SESSION', text: 'PRIVATE_BODY' }), value => value === error)
-    const log = diagnosticRequestContext(request, [], error)
+    let captured
+    await assert.rejects(client.call('pty_send', { session_id: 'PRIVATE_SESSION', text: 'PRIVATE_BODY' }), value => {
+      captured = value
+      return context.phase === 'connect' ? value === error : Object.getPrototypeOf(value) === error
+    })
+    const log = diagnosticRequestContext(request, [], captured)
     assert.deepEqual(log.split('\n').filter(line => !line.startsWith('mcp_request=')), before.split('\n'))
     assert.deepEqual(JSON.parse(log.split('\n').find(line => line.startsWith('mcp_request=')).slice(12)), context)
     const row = await diagnostics.record({ code: 'SERVER_HTTP_500', module: 'server', diagnostic_log: log })

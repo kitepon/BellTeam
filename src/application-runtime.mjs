@@ -71,6 +71,11 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     diagnostics,
     administration,
     goals,
+    rosterRuntime: () => ({
+      bodySourceCommit: builtinSourceCommit,
+      execution: services.execution?.controller.snapshot(),
+      members: services.members?.controller.snapshot(),
+    }),
     terminals: () => services.terminals,
     runningExclusions: () => services.runningExclusions,
     seatApprovals: services.seatApprovals,
