@@ -68,7 +68,8 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
         return
       }
       // Only the initialization error of this saved setting goes (same epoch, same code); a newer error or an edited setting stays.
-      await setError(id, { code, recovered: true }, epoch)
+      // A usage module older than this body refuses the unknown key; the function is already back, so a refusal is only logged and never reaches the process.
+      try { await setError(id, { code, recovered: true }, epoch) } catch (failure) { process.stderr.write(`BellTeam: ${id}の復旧を設定へ反映できませんでした (${failure?.code ?? 'UNKNOWN'})\n`) }
       process.stderr.write(`BellTeam: ${id}を自動で再適用しました\n`)
     }, delay)
     timer.unref?.()

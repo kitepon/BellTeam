@@ -366,3 +366,23 @@ test('recovery clears only the same error: a newer different error stays', async
   await new Promise(resolve => setTimeout(resolve, 60))
   assert.equal(settings.errors.get('notifications').code, 'NEWER_FAILURE')
 })
+
+test('a usage module that refuses the recovered key is only logged: no unhandled rejection after a successful retry', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-feature-compat-'))
+  const settings = new FeatureSettings({ root, environment: {} })
+  await settings.initialize()
+  const rejected = [], onRejection = reason => rejected.push(reason)
+  process.on('unhandledRejection', onRejection)
+  const original = settings.setError.bind(settings)
+  settings.setError = (id, error) => { if (error?.recovered) throw Object.assign(new Error('USAGE_INPUT_INVALID'), { code: 'USAGE_INPUT_INVALID' }); return original(id, error) }
+  let n = 0
+  const features = createApplicationFeatures({ recoveryDelayMs: 5, home: join(root, 'home'), callBridgeHeaders: join(root, 'auth/headers'), environment: {},
+    aiterm: { command: 'synthetic-aiterm', args: [] },
+    services: { bots: new Map(), messenger: {}, settings, diagnostics: { async record() {} }, transport: {},
+      notifications: { async configure() { if (n++ === 0) throw Object.assign(new Error('x'), { code: 'PUSH_RELAY_RESPONSE_INVALID' }) } } }, notify() {} })
+  t.after(async () => { process.off('unhandledRejection', onRejection); await features.close(); await rm(root, { recursive: true, force: true }) })
+  await features.initialize()
+  await new Promise(resolve => setTimeout(resolve, 80))
+  assert.equal(n, 2)
+  assert.deepEqual(rejected, [])
+})
