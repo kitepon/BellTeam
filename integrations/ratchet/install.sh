@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Install the Ratchet module under a versioned directory and move "current" to it.
+# Usage: install.sh <tools-root>/ratchet <version-dir-name>   e.g. /srv/bellteam/shared/tools/ratchet v1
+#        install.sh --in-tree                                  only fetch the pinned binary next to the sources (tests)
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+url=$(awk '$1=="release"{print $2}' "$here/VERSION"); tsha=$(awk '$1=="tar_sha256"{print $2}' "$here/VERSION"); bsha=$(awk '$1=="bin_sha256"{print $2}' "$here/VERSION")
+fetch() { # fetch <dest-bin-dir>
+  local tmp; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
+  curl -fsSL "$url" -o "$tmp/r.tgz"
+  echo "$tsha  $tmp/r.tgz" | sha256sum -c - >/dev/null
+  tar xzf "$tmp/r.tgz" -C "$tmp"; install -m 755 "$tmp"/ratchet-*/ratchet "$1/ratchet"
+  echo "$bsha  $1/ratchet" | sha256sum -c - >/dev/null
+}
+if [ "${1:-}" = "--in-tree" ]; then fetch "$here/bin"; exit 0; fi
+root=$1; ver=$2; dest="$root/$ver"
+[ -e "$dest" ] && { echo "$dest exists" >&2; exit 1; }
+mkdir -p "$dest/bin" "$dest/rules"
+cp "$here/bin/bellteam-ratchet.mjs" "$dest/bin/"; cp "$here/rules/bellteam-rules.md" "$dest/rules/"; cp "$here/harness-entries.json" "$here/VERSION" "$dest/"
+fetch "$dest/bin"; chmod -R a-w "$dest"; ln -sfn "$ver" "$root/current"
