@@ -208,7 +208,7 @@ flowchart TD
   GW --> Body["body http-server<br/>/api/home/* は認証前に子へ"]
   Body -->|"home.handle{method,path,bearer,body,peer}"| Child["usage child<br/>createHomeHandler + createHomePart"]
   Child -->|"prove/take, ticket/check（匿名）"| Worker["Operator（BELLTEAM_HOME_OPERATOR。BellTeamは運営しない）"]
-  Child -->|"shared/login-home.json（原子的置換）"| File[("login-home.json")]
+  Child -->|"state/login-home.json（原子的置換）"| File[("login-home.json")]
   Child -->|"publish: homeLogin{bound,enforced,hashes}"| Row["body projection"]
   Row --> Guard["authorize: Legacyは従来どおり<br/>Enforcedはguard(set, headers)"]
   Row -->|"first enforced"| Marker[("state/login-enforced")]

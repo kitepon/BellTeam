@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { copyFileSync, mkdirSync } from 'node:fs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { FeatureSettings, RateLimitFallbackSettings } from '../feature-settings.mjs'
 import { retiredHarness } from '../retired-harness.mjs'
@@ -54,7 +55,13 @@ function volatileState(value) {
 export function createUsageServices({ root, bots, rooms, effect, onProjection = () => {}, secretProviders,
   environment = {}, seatRuntime = false, subscription = {} }) {
   // a485: mounted only when the operator is configured; without it every home call is unavailable and the body stays Legacy.
-  const home = environment.BELLTEAM_HOME_OPERATOR ? createHomeLogin({ path: join(root, 'shared/login-home.json'), operator: environment.BELLTEAM_HOME_OPERATOR }) : null
+  // Home's document lives in state/ (the Usage UID's writable volume; shared/ is not writable in the signed layout). A copy left in shared/ by a dev server moves once, never overwriting.
+  const homePath = join(root, 'state/login-home.json')
+  if (environment.BELLTEAM_HOME_OPERATOR) {
+    mkdirSync(join(root, 'state'), { recursive: true, mode: 0o700 })
+    try { copyFileSync(join(root, 'shared/login-home.json'), homePath, 1) } catch (error) { if (!['ENOENT', 'EEXIST', 'EACCES'].includes(error.code)) throw error }
+  }
+  const home = environment.BELLTEAM_HOME_OPERATOR ? createHomeLogin({ path: homePath, operator: environment.BELLTEAM_HOME_OPERATOR }) : null
   const homeReady = () => home ?? (() => { throw usageError('SESSION_STORE_UNAVAILABLE') })()
   let accepting = false, initialized = false, settingsReady = false, stopped = false, quiesced = false, wave = 0, revision = 0
   let settingsInitializing = false, initializing = false, subscriptionReady = false, subscriptionInitializing = false
