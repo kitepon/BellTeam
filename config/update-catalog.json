@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T14:18:37Z",
-  "expiresAt": "2026-12-08T14:18:37Z",
+  "publishedAt": "2026-12-01T14:32:18Z",
+  "expiresAt": "2026-12-08T14:32:18Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b553ec71b669a31ccbf960fe92679a5dd489d20c",
-      "versionId": "sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa",
+      "sourceCommit": "73fa59c9fb81d4282f7a51fe23e6778c3ba5a39f",
+      "versionId": "sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,21 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会話の送信を受け付ける前に接続が切れたときや、後続の配送が引き継いだとき、サーバー障害として扱う誤りを修正しました。",
-        "メンバー一覧の取得に失敗したとき、失敗した要求と実稼働版を診断記録で照合できるようにしました。"
+        "本体の計画停止で端末の鍵保持処理を終えたときに、異常終了の警告を出す誤りを修正しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b553ec71b669a31ccbf960fe92679a5dd489d20c",
-      "versionId": "sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa",
+      "sourceCommit": "73fa59c9fb81d4282f7a51fe23e6778c3ba5a39f",
+      "versionId": "sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -747,8 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会話の送信を受け付ける前に接続が切れたときや、後続の配送が引き継いだとき、サーバー障害として扱う誤りを修正しました。",
-        "メンバー一覧の取得に失敗したとき、失敗した要求と実稼働版を診断記録で照合できるようにしました。"
+        "本体の計画停止で端末の鍵保持処理を終えたときに、異常終了の警告を出す誤りを修正しました。"
       ]
     },
     {
