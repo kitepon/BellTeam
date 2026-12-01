@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T23:29:10Z",
-  "expiresAt": "2026-12-08T23:29:10Z",
+  "publishedAt": "2026-12-01T23:39:45Z",
+  "expiresAt": "2026-12-08T23:39:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
-      "versionId": "d29f9ae02341ab22dfdb0f9000b0d8135ecdf5ea1297ae178e113822fc1a1efe",
+      "sourceCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
+      "versionId": "1ab0852b0bc492e8869c336c49c541b336b8ba11459cf03d57c3139bd8ac4d7f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
+        "signerCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-amd64.tar.gz",
-          "sha256": "d29f9ae02341ab22dfdb0f9000b0d8135ecdf5ea1297ae178e113822fc1a1efe",
-          "bytes": 3897509
+          "bytes": 3897756,
+          "sha256": "1ab0852b0bc492e8869c336c49c541b336b8ba11459cf03d57c3139bd8ac4d7f",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-amd64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "548362862d78b398917ecf9eca64dddc8e7662c1eda21cbe6cfcab6525327131",
-          "bytes": 11067
+          "bytes": 10926,
+          "sha256": "62bc13e2491efba9cf69933687066dd0b10863003ba209b10ea8ca75b9f1c642",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-amd64.tar.gz.sigstore.json"
         }
       },
       "compatibility": {
@@ -517,30 +517,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "切断時に失敗した操作を個別に記録し、リモート席の目標をセッションから参照できるようにしました。",
-        "配送時の端末応答を最大180秒待ち、処理中の送信を早く打ち切らないようにしました。"
+        "再起動が、起動要求を送っていない古い待機処理で止まらないようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
-      "versionId": "d51ec6009b04a990efdb4442450a3f306fa71a815c5fe4dffd15fecfd6b7537c",
+      "sourceCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
+      "versionId": "bbf3c1dd8ec3e6ad004e6ed250b7099f963ce786c1b7749ceeb88039e5ed0502",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
+        "signerCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-arm64.tar.gz",
-          "sha256": "d51ec6009b04a990efdb4442450a3f306fa71a815c5fe4dffd15fecfd6b7537c",
-          "bytes": 3897509
+          "bytes": 3897756,
+          "sha256": "bbf3c1dd8ec3e6ad004e6ed250b7099f963ce786c1b7749ceeb88039e5ed0502",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-arm64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "1f74581a98e14ce1af5ac149521bb021ed1e03ea4bc7dcc996c4038c7215a30d",
-          "bytes": 11067
+          "bytes": 11036,
+          "sha256": "1e7788ff2a68ce68a6d39dd9f7d28f35000142d52f1dc7d3461968864b526450",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-arm64.tar.gz.sigstore.json"
         }
       },
       "compatibility": {
@@ -551,8 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "切断時に失敗した操作を個別に記録し、リモート席の目標をセッションから参照できるようにしました。",
-        "配送時の端末応答を最大180秒待ち、処理中の送信を早く打ち切らないようにしました。"
+        "再起動が、起動要求を送っていない古い待機処理で止まらないようにしました。"
       ]
     },
     {
@@ -707,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2e9c02b1040876ae46ecc965c86fe125899e483a",
-      "versionId": "sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "経理5席向けの接続情報を標準入力から受け取る保管用コマンドを候補に同梱しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2e9c02b1040876ae46ecc965c86fe125899e483a",
-      "versionId": "sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "経理5席向けの接続情報を標準入力から受け取る保管用コマンドを候補に同梱しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
@@ -891,25 +889,25 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
-      "versionId": "58b5572622fbb361f1feb4b00f3dce79b97f0a1da08b60efa04875dfb467373e",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-amd64.tar.gz",
-          "sha256": "58b5572622fbb361f1feb4b00f3dce79b97f0a1da08b60efa04875dfb467373e",
-          "bytes": 3742127
+          "bytes": 3741585,
+          "sha256": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "a9168dc9dbc4df3d61259e441a12425877f7b161fe045cd66fa359dd72ed970d",
-          "bytes": 11222
-        }
+          "bytes": 11171,
+          "sha256": "b0d10c14c6268f25837a0e8b7552b2fbb2a44ff146e4de07b8008f6e5224dd96",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz.sigstore.json"
+        },
+        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -921,30 +919,30 @@
         }
       },
       "changes": [
-        "会計用 Gmail の読み取りと完了処理を、項目に設定された対象ラベルに限定しました。"
+        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
-      "versionId": "941b5235e1cc1bcd5caee451221c6e2f30026ed453986d1302c5e7a55eab19a4",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-arm64.tar.gz",
-          "sha256": "941b5235e1cc1bcd5caee451221c6e2f30026ed453986d1302c5e7a55eab19a4",
-          "bytes": 3742127
+          "bytes": 3741585,
+          "sha256": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "4916ca9aedbb4cb48df2bf9ddbe9fa839abeeb4536482cd28982e661bc764fd5",
-          "bytes": 11030
-        }
+          "bytes": 11085,
+          "sha256": "21e2c0afc6eb3dcccdf56eb38f82f95b54c352d3b157fb506696a5b035cb92de",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz.sigstore.json"
+        },
+        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -956,7 +954,7 @@
         }
       },
       "changes": [
-        "会計用 Gmail の読み取りと完了処理を、項目に設定された対象ラベルに限定しました。"
+        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
       ]
     }
   ],
