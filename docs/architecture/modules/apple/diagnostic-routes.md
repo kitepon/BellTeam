@@ -56,3 +56,30 @@ flowchart TD
 
 - トークンが出る先は、設定した接続先のオリジンだけ。接続先の変更・サインアウトでは`BellAPI`が先にトークンを消し（`AppStore`の接続先変更は`api.sessionToken = nil`の後に`configure`）、`configure`も前と違う接続先でトークンを捨てる。リダイレクトは`SecretRedirectDelegate`が拒否するので、302の先へ`Authorization`が付くことはない。
 - 試験：`BellDiagnosticsTests.testDiagnosticsBearerStaysOnTheConfiguredOrigin`。
+
+## 会話一覧の配置記録（LayoutWatch）
+
+前面で終了を求められても配置が戻らない時（0x8BADF00D）、コードは最後まで走らないので、配置の後に出す行では残らない。数値だけを、配置の進行中に共有メモリのファイルへ書き、次の起動が読む。会話の中身・名前・識別子は書かない。
+
+```mermaid
+flowchart TD
+  Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
+  Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
+  Timer["1秒おきのタイマー&lt;br/&gt;配置が1秒以上続く間だけ heartbeat を書く"] --> Rec
+  Rec -->|"終了（強制終了を含む）後の次の起動"| Open["LayoutWatch.init が前回の記録を previous に退避し新しい記録で始める"]
+  Open --> Rep["LayoutWatch.report&lt;br/&gt;未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
+  Rep --> Conf["BellDiagnostics.configure が1起動1回 send(IOS_HANG, app)"]
+  Conf --> Srv["POST /api/diagnostics（既存のcode。サーバーの変更なし）"]
+  MK["MetricKit MXDiagnosticPayload（既存）&lt;br/&gt;次の起動後〜約24時間・コールスタック木24KBで切る"] --> Srv
+```
+
+| 項目 | 契約 |
+| --- | --- |
+| 受け取る時機 | 配置の記録は終了の次の起動の`configure`で即送る。MetricKitの診断は同じ終了に対して後から（最大約24時間後）届き、スタックの木だけを持つ。両者は同じ `IOS_HANG` に並ぶ。MetricKitの `app_build` と配置記録の `app_build` で突き合わせる |
+| 事件ごとの項目 | 記録の行はその1回の終了の値（`shape`・`unfinished_*`・`last_pass_*`・`burst_*`・`max_*`）。MXSignpostMetricなどの集計（回数・分布）は使わず、事件ごとの値と混ぜない |
+| `shape` | `unfinished_layout`：配置が戻らないまま終わり、1秒以上走り続けた目印がある。`unfinished_min_ms`が下限、`unfinished_applied`／`unfinished_measured`がその1回の中の進み具合。`sequential_layouts`：250ms未満の間隔で続いた終了済みの配置が20回以上・合計1秒以上（`burst_passes`・`burst_ms`、1回ずつは`max_pass_ms`）。`oversized_pass`：1回の配置で属性を当てたセルが300以上（`max_applied_in_pass`を行数`last_pass_rows`と比べる）。`slow_pass`：1回が1秒以上 |
+| 報告しない時 | 未完でも1秒の目印が付く前の終了、通常の配置だけの起動。読んだ後の起動は新しい記録から始まる |
+| 通常経路の重さ | 配置1回に時計1回・数値の書込み十数個、セルごとに加算1回、1秒おきの起床1回。診断の通信・ファイル読込みは配置の中で行わない |
+| 限界 | 配置が入れ子で再入すると内側のexitで外側の進行中が閉じる（計測では再入は無かった）。端末が電源断・OS更新で記録が消えた時は送れない |
+
+試験：[LayoutWatchTests.swift](../../../../ios/BellBot/BellBotTests/LayoutWatchTests.swift)（合成入力）、[ConversationScrollUITests.testKilledStalledLayoutIsReportedNumericOnlyAtTheNextLaunch](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift)（Debug専用の起動引数 `-bellbot-preview-layout-hang` で配置を止め、アプリを終了させ、再起動で送信を確認）。

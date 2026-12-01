@@ -106,6 +106,20 @@ BellBotTests 26ファイル、BellBotUITests 19ファイル、Tests 2ファイ�
 | [testDeniedExecutionTimeDoesNotStartHTTP](../../../../ios/BellBot/BellBotTests/BackgroundMessageSendTests.swift#L49) | OS枠拒否でoperation未開始、end無し |
 | [testCallerCancellationCancelsSendAndEndsExecutionTime](../../../../ios/BellBot/BellBotTests/BackgroundMessageSendTests.swift#L61) | caller取消を子へ伝えCancellationError、endを1回 |
 
+### LayoutWatchTests.swift
+
+対象：配置の数値記録。合成入力で、終了後に残る数値が未完1回・連続した多数回・多すぎるセルを見分けられることと、通常の使用では何も報告しないこと。
+
+| 試験関数 | 本文で確認した入力・状態・失敗時の契約 |
+| --- | --- |
+| testOneUnfinishedLayoutIsRecoveredAfterTermination | exitを呼ばずに終了 → 次の起動で shape=unfinished_layout、unfinished_min_ms、適用数・測定数 |
+| testManySequentialLayoutsAreToldApartFromOneUnfinished | 20ms×300回 → sequential_layouts、1回ずつは短い、未完ではない |
+| testOversizedVisibleSetIsToldApartFromBoth | 1回で5000セル → oversized_pass |
+| testOrdinaryUseLeavesNothingToReport / testAKillRightAfterEnteringIsNotReportedAsAStall | 通常と1秒前の終了は報告なし。読んだ後は前の数値を繰り返さない |
+| testPayloadIsNumbersAndFixedWordsOnly | 全行が `名前=数値または固定語` |
+| testRecoveredFiguresReachTheExistingReportPath | configureが1起動1回だけ IOS_HANG(app) で送る |
+| testOrdinaryPathCostPerPass | 1回あたりの費用（Debug実測）を出力し20µs未満 |
+
 ### BellDiagnosticsTests.swift
 
 対象：診断・SSE・予定の応答検査。補助型も同じファイルを読んだ。

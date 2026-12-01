@@ -93,11 +93,12 @@ let firstCap = 0
 let olderCap = 0
 let requests = []
 let diagnosticReports = []
+let diagnosticLogs = []
 const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   const path = url.pathname
   const json = (value, status = 200) => { response.statusCode = status; response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(value)) }
-  if (path === '/test/reset') { failBefore = url.searchParams.get('failBefore') === '1'; legacyServer = url.searchParams.get('legacyServer') === '1'; shortPage = url.searchParams.get('shortPage') === '1'; shortTotal = Number(url.searchParams.get('shortTotal') ?? shortMessages.length); for (const subscriber of subscribers) subscriber.end(); subscribers = []; firstDelay = 0; sendDelay = 0; replyRows = 0; beforeDelay = Number(url.searchParams.get('beforeDelay') ?? 0); firstCap = Number(url.searchParams.get('firstCap') ?? 0); olderCap = Number(url.searchParams.get('olderCap') ?? 0); requests = []; diagnosticReports = []; messages = url.searchParams.get('boundary') === '1' ? boundaryHistory.slice() : url.searchParams.get('thinking') === '1' ? [...history.slice(0, 12), thinkingRow] : url.searchParams.get('fold') === '1' ? foldHistory.slice() : history.slice(0, Number(url.searchParams.get('total') ?? 60)); return json({ ok: true }) }
+  if (path === '/test/reset') { failBefore = url.searchParams.get('failBefore') === '1'; legacyServer = url.searchParams.get('legacyServer') === '1'; shortPage = url.searchParams.get('shortPage') === '1'; shortTotal = Number(url.searchParams.get('shortTotal') ?? shortMessages.length); for (const subscriber of subscribers) subscriber.end(); subscribers = []; firstDelay = 0; sendDelay = 0; replyRows = 0; beforeDelay = Number(url.searchParams.get('beforeDelay') ?? 0); firstCap = Number(url.searchParams.get('firstCap') ?? 0); olderCap = Number(url.searchParams.get('olderCap') ?? 0); requests = []; diagnosticReports = []; diagnosticLogs = []; messages = url.searchParams.get('boundary') === '1' ? boundaryHistory.slice() : url.searchParams.get('thinking') === '1' ? [...history.slice(0, 12), thinkingRow] : url.searchParams.get('fold') === '1' ? foldHistory.slice() : history.slice(0, Number(url.searchParams.get('total') ?? 60)); return json({ ok: true }) }
   if (path === '/test/append') {
     const id = `m${String(messages.length + 1).padStart(3, '0')}`
     messages.push({ id, kind: 'message', direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date().toISOString(), message: `${id} 新着です。`, delivery: 'delivered' })
@@ -164,10 +165,10 @@ const server = createServer((request, response) => {
   if (path === '/api/diagnostics' && request.method === 'POST') {
     let body = ''
     request.on('data', chunk => { body += chunk })
-    request.on('end', () => { diagnosticReports.push(JSON.parse(body).code); json({ ok: true }) })
+    request.on('end', () => { const report = JSON.parse(body); diagnosticReports.push(report.code); diagnosticLogs.push(report.diagnostic_log ?? ''); json({ ok: true }) })
     return
   }
-  if (path === '/test/proof') return json({ failBefore, requests, diagnosticReports, subscribers: subscribers.length })
+  if (path === '/test/proof') return json({ failBefore, requests, diagnosticReports, diagnosticLogs, subscribers: subscribers.length })
   if (path === '/api/subscription') return json({ subscription: { productId: 'dev.kitepon.bellbot.monthly', environment: 'Production', accessMode: 'developer', setupComplete: true, entitled: false, state: 'none', autoRenewing: false } })
   if (path === '/api/settings') return json({ settings: [] })
   if (path === '/api/harness-auth') return json({ harnesses: [] })

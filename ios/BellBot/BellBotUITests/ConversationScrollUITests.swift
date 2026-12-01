@@ -176,6 +176,28 @@ final class ConversationScrollUITests: XCTestCase {
     }
 
     /// 最初の頁は1000件（本体の上限）。長く動いた機械席（1100行、うち590行は畳まれる道具の行）でも最新の行から開き、残りの過去も読む。
+    /// 固まった配置（合成：400セルへ属性を当てたまま戻らない）で終了させられても、次の起動が数値だけの記録を送る。
+    func testKilledStalledLayoutIsReportedNumericOnlyAtTheNextLaunch() throws {
+        try openConversation("ユキ", failBefore: false, extraArguments: ["-bellbot-preview-reporting", "-bellbot-preview-layout-hang"])
+        XCTAssertTrue(text("m060").waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 8)
+        app.terminate()
+        XCTAssertTrue(try diagnosticLogs().isEmpty, "終了前は何も送られていない")
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString, "-bellbot-preview-reporting"]
+        app.launch()
+        var logs: [String] = []
+        for _ in 0..<20 where logs.isEmpty { Thread.sleep(forTimeInterval: 0.5); logs = try diagnosticLogs() }
+        let log = try XCTUnwrap(logs.first, "次の起動が1件送る")
+        print("LAYOUTWATCH_RECOVERED\n\(log)")
+        XCTAssertEqual(logs.count, 1)
+        XCTAssertTrue(log.contains("shape=unfinished_layout"))
+        XCTAssertTrue(log.contains("unfinished_applied=400"))
+        let minMs = try XCTUnwrap(log.split(separator: "\n").first { $0.hasPrefix("unfinished_min_ms=") }.flatMap { Int($0.dropFirst("unfinished_min_ms=".count)) })
+        XCTAssertGreaterThanOrEqual(minMs, 1000, "1秒おきの目印が実時間で残る")
+        for line in log.split(separator: "\n") { XCTAssertNotNil(line.wholeMatch(of: /[a-z_]+=(-?[0-9]+|[a-z_]+)/), "数値と固定語だけ: \(line)") }
+        XCTAssertEqual(try diagnosticCodes(), ["IOS_HANG"])
+    }
+
     func testFirstPageOfAThousandRowsOpensAtTheNewestRow() throws {
         let started = Date()
         try openConversation("ユキ", failBefore: false, fold: true)
@@ -479,10 +501,11 @@ final class ConversationScrollUITests: XCTestCase {
     }
 
     private func openConversation(_ name: String, failBefore: Bool, total: Int = 60, events: Bool = false, shortPage: Bool = false, fold: Bool = false, beforeDelay: Int = 0,
-                                  firstCap: Int = 0, olderCap: Int = 0, thinking: Bool = false, boundary: Bool = false, billing: Bool = false) throws {
+                                  firstCap: Int = 0, olderCap: Int = 0, thinking: Bool = false, boundary: Bool = false, billing: Bool = false, extraArguments: [String] = []) throws {
         _ = try data("/test/reset?failBefore=\(failBefore ? 1 : 0)&total=\(total)&shortPage=\(shortPage ? 1 : 0)&fold=\(fold ? 1 : 0)&beforeDelay=\(beforeDelay)&firstCap=\(firstCap)&olderCap=\(olderCap)&thinking=\(thinking ? 1 : 0)&boundary=\(boundary ? 1 : 0)")
         app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString]
+        app.launchArguments += extraArguments
         if events { app.launchArguments.append("-bellbot-preview-events") }
         // 購読の状態を試験用サーバーから読む（開発者アクセス）。送信の入口の購読確認を通すため。
         if billing { app.launchArguments.append("-bellbot-preview-reporting") }
@@ -508,6 +531,16 @@ final class ConversationScrollUITests: XCTestCase {
     private func requests() throws -> [String] {
         let value = try XCTUnwrap(JSONSerialization.jsonObject(with: data("/test/proof")) as? [String: Any])
         return (value["requests"] as? [[String: String]] ?? []).compactMap { $0["query"] }
+    }
+
+    private func diagnosticLogs() throws -> [String] {
+        let value = try XCTUnwrap(JSONSerialization.jsonObject(with: data("/test/proof")) as? [String: Any])
+        return value["diagnosticLogs"] as? [String] ?? []
+    }
+
+    private func diagnosticCodes() throws -> [String] {
+        let value = try XCTUnwrap(JSONSerialization.jsonObject(with: data("/test/proof")) as? [String: Any])
+        return value["diagnosticReports"] as? [String] ?? []
     }
 
     private func data(_ path: String) throws -> Data {
