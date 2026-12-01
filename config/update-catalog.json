@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T14:41:55Z",
-  "expiresAt": "2026-12-08T14:41:55Z",
+  "publishedAt": "2026-12-01T15:29:38Z",
+  "expiresAt": "2026-12-08T15:29:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "73fa59c9fb81d4282f7a51fe23e6778c3ba5a39f",
-      "versionId": "sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の計画停止で端末の鍵保持処理を終えたときに、異常終了の警告を出す誤りを修正しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "73fa59c9fb81d4282f7a51fe23e6778c3ba5a39f",
-      "versionId": "sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:42a73d4d31fbe5fef2c35dab51d07dac4769aa95b2fa7a46a4ab26f86cb25c90"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の計画停止で端末の鍵保持処理を終えたときに、異常終了の警告を出す誤りを修正しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
