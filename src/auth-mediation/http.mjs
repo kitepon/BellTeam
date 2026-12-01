@@ -61,7 +61,7 @@ function addCredential(fields, url, headers, request) {
   }
   if (!secret) throw refuse('The key item has no credential.')
   if (how === 'bearer') headers.authorization = `Bearer ${secret}`
-  else if (how === 'basic') headers.authorization = `Basic ${Buffer.from(secret).toString('base64')}`
+  else if (how === 'basic') { const b64 = Buffer.from(secret).toString('base64'); headers.authorization = `Basic ${b64}`; return { secrets: [secret, b64] } }
   else if (/^header:[A-Za-z0-9-]{1,64}$/u.test(how)) headers[how.slice(7).toLowerCase()] = secret
   else if (/^query:[A-Za-z0-9_.-]{1,64}$/u.test(how)) url.searchParams.set(how.slice(6), secret)
   else throw refuse('The key item names no way to add the credential.')
@@ -168,37 +168,50 @@ export const forgetTokens = () => { tokens.clear(); accessTokens.clear(); qtsSes
 // keeps it in memory, adds it as a bearer, and keeps a NEWER refresh token (one the provider returned, or one captured from a code exchange) in the state file; the item's own value wins when
 // it is changed. Fields: http_oauth_token_url (https, default Google), http_oauth_client_id, http_oauth_client_secret, http_secret = the refresh token, http_oauth_scope optional.
 const accessTokens = new Map()
-const refreshKey = (item, fields) => createHash('sha256').update(JSON.stringify([item, fields.http_oauth_token_url, fields.http_oauth_client_id, fields.http_oauth_client_secret, createHash('sha256').update(fields.http_secret ?? '').digest('hex')])).digest('hex') // a changed secret or refresh token is another key
+const refreshKey = (item, fields) => createHash('sha256').update(JSON.stringify([item, fields.http_oauth_token_url, fields.http_oauth_client_auth, fields.http_oauth_client_id, fields.http_oauth_client_secret, createHash('sha256').update(fields.http_secret ?? '').digest('hex')])).digest('hex') // a changed secret or refresh token is another key
 async function oauthRefreshBearer(fields, item, state, fetchImpl, fresh) {
   const tokenUrl = fields.http_oauth_token_url ?? 'https://oauth2.googleapis.com/token'
   let url; try { url = new URL(tokenUrl) } catch { throw refuse('The key item has no usable token URL.') }
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !fields.http_secret || Boolean(fields.http_oauth_client_id) !== Boolean(fields.http_oauth_client_secret)) throw refuse('The key item has no credential.')
+  if (fields.http_oauth_client_auth !== undefined && (fields.http_oauth_client_auth !== 'basic' && fields.http_oauth_client_auth !== 'form' || fields.http_oauth_client_auth === 'basic' && !fields.http_oauth_client_id)) throw refuse('The key item has no usable client authentication.')
   const key = refreshKey(item, fields), kept = accessTokens.get(key)
   const secrets = [fields.http_oauth_client_secret, fields.http_secret].filter(Boolean)
   if (!fresh && kept && kept.until > Date.now()) return { token: kept.token, secrets: [...secrets, kept.token], drop: () => accessTokens.delete(key) }
+  if (!fresh && state) { // an access token a code exchange handed to the module (kept with its refresh token) serves until it expires
+    const stored = await state.update(async all => { const e = all[item]; return e?.access && e.access.until > Date.now() && (e.base === '*' || e.base === createHash('sha256').update(fields.http_secret).digest('hex')) ? e.access : null })
+    if (stored) { accessTokens.set(key, { token: stored.token, until: stored.until }); return { token: stored.token, secrets: [...secrets, stored.token], drop: () => accessTokens.delete(key) } }
+  }
   // one refresh at a time per item: a provider that rotates the refresh token (Plaud) would refuse the second of two parallel refreshes with the same old token
   if (refreshing.has(key)) { const shared = await refreshing.get(key); if (!fresh || shared.fresh) return shared.value }
   const task = oauthRefreshFetch(fields, item, state, fetchImpl, url, key, secrets).then(value => ({ value, fresh: true }))
   refreshing.set(key, task); try { return (await task).value } finally { if (refreshing.get(key) === task) refreshing.delete(key) }
 }
 const refreshing = new Map()
+const formEncode = value => encodeURIComponent(value).replace(/%20/gu, '+')
 async function oauthRefreshFetch(fields, item, state, fetchImpl, url, key, secrets) {
   const itemBase = createHash('sha256').update(fields.http_secret).digest('hex')
   const refreshToken = state ? await state.update(async all => { const mine = all[item]; if (!mine || (mine.base !== '*' && mine.base !== itemBase)) all[item] = { base: itemBase, token: fields.http_secret }; else if (mine.base === '*') mine.base = itemBase; return all[item].token }) : fields.http_secret
-  const form = fields.http_oauth_client_id ? new URLSearchParams({ client_id: fields.http_oauth_client_id, client_secret: fields.http_oauth_client_secret, refresh_token: refreshToken, grant_type: 'refresh_token' }) : new URLSearchParams({ refresh_token: refreshToken }) // Plaud: the refresh token is the only field
+  const basic = fields.http_oauth_client_auth === 'basic' // Money Forward (Books): client id and secret in a Basic header, not in the form (RFC 6749 2.3.1: each form-url-encoded)
+  const basicHeader = basic ? 'Basic ' + Buffer.from(`${formEncode(fields.http_oauth_client_id)}:${formEncode(fields.http_oauth_client_secret)}`).toString('base64') : null
+  if (basicHeader) secrets.push(basicHeader.slice(6))
+  const form = basic ? new URLSearchParams({ refresh_token: refreshToken, grant_type: 'refresh_token' }) : fields.http_oauth_client_id ? new URLSearchParams({ client_id: fields.http_oauth_client_id, client_secret: fields.http_oauth_client_secret, refresh_token: refreshToken, grant_type: 'refresh_token' }) : new URLSearchParams({ refresh_token: refreshToken }) // Plaud: the refresh token is the only field
   let response, parsed = null
   try {
-    const tokenHeaders = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', ...(/^[\x21-\x7e ]{1,200}$/u.test(fields.http_oauth_user_agent ?? '') ? { 'user-agent': fields.http_oauth_user_agent } : {}) }
+    const tokenHeaders = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', ...(basicHeader ? { authorization: basicHeader } : {}), ...(/^[\x21-\x7e ]{1,200}$/u.test(fields.http_oauth_user_agent ?? '') ? { 'user-agent': fields.http_oauth_user_agent } : {}) }
     response = await fetchImpl(url, { method: 'POST', headers: tokenHeaders, body: form.toString(), redirect: 'manual', signal: AbortSignal.timeout(30000) })
     parsed = JSON.parse((await response.text()).slice(0, TOKEN_BODY_MAX))
   } catch { throw Object.assign(new Error('The token request failed.'), { code: 'HTTP_FAILED' }) }
   if (!response.ok || typeof parsed?.access_token !== 'string' || !parsed.access_token) throw Object.assign(new Error('The token request failed.'), { code: 'HTTP_FAILED' })
-  if (state && typeof parsed.refresh_token === 'string' && parsed.refresh_token && parsed.refresh_token !== refreshToken) await state.update(async all => { all[item] = { base: itemBase, token: parsed.refresh_token } })
+  if (state) await state.update(async all => { // a refresh makes any stored access token stale
+    if (typeof parsed.refresh_token === 'string' && parsed.refresh_token && parsed.refresh_token !== refreshToken) all[item] = { base: itemBase, token: parsed.refresh_token }
+    else if (all[item]?.access) delete all[item].access
+  })
   let seconds = Number.isFinite(parsed.expires_in) ? Math.min(Math.max(parsed.expires_in - 120, 0), 86400) : 1800
   if (fields.cache_seconds !== undefined && Number.isFinite(Number(fields.cache_seconds))) seconds = Math.min(seconds, Number(fields.cache_seconds))
   if (seconds > 0) accessTokens.set(key, { token: parsed.access_token, until: Date.now() + seconds * 1000 })
   return { token: parsed.access_token, secrets: [...secrets, refreshToken, parsed.access_token, ...(typeof parsed.refresh_token === 'string' ? [parsed.refresh_token] : [])], drop: () => accessTokens.delete(key) }
 }
+const accessSeconds = expiresIn => Math.min(Math.max((Number.isFinite(expiresIn) ? expiresIn : 1800) - 120, 0), 86400)
 // A code exchange whose answer carries a refresh token: the module keeps it for the named refresh item and the caller only sees "[stored]" (re-consent, no secret reaches the caller).
 async function captureRefresh(fields, bodyBuffer, state) {
   if (!fields.http_capture_for || !state || !/^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$/u.test(fields.http_capture_for)) return bodyBuffer
@@ -206,12 +219,15 @@ async function captureRefresh(fields, bodyBuffer, state) {
     const text = bodyBuffer.toString('utf8'), m = /(?:^|[&\s"'])refresh_token(?:=|"?\s*:\s*"?)([A-Za-z0-9._~%\-\/+]{8,})/u.exec(text) // a provider answering in form encoding
     if (!m) return bodyBuffer
     let token = m[1]; try { token = decodeURIComponent(m[1]) } catch {}
-    await state.update(async all => { all[fields.http_capture_for] = { base: '*', token } })
-    return Buffer.from(text.split(m[1]).join('[stored]'))
+    const am = /(?:^|[&\s"'])access_token=([A-Za-z0-9._~%\-\/+]{8,})/u.exec(text), exp = /(?:^|&)expires_in=(\d{1,8})(?:&|$)/u.exec(text)
+    let access; if (am) { try { access = decodeURIComponent(am[1]) } catch { access = am[1] } }
+    await state.update(async all => { all[fields.http_capture_for] = { base: '*', token, ...(access ? { access: { token: access, until: Date.now() + accessSeconds(exp ? Number(exp[1]) : undefined) * 1000 } } : {}) } })
+    return Buffer.from(text.split(m[1]).join('[stored]').split(am?.[1] ?? '\0').join('[stored]'))
   }
   if (typeof parsed?.refresh_token !== 'string' || !parsed.refresh_token) return bodyBuffer
-  await state.update(async all => { all[fields.http_capture_for] = { base: '*', token: parsed.refresh_token } })
-  parsed.refresh_token = '[stored]'
+  const access = typeof parsed.access_token === 'string' && parsed.access_token ? { token: parsed.access_token, until: Date.now() + accessSeconds(parsed.expires_in) * 1000 } : null
+  await state.update(async all => { all[fields.http_capture_for] = { base: '*', token: parsed.refresh_token, ...(access ? { access } : {}) } })
+  parsed.refresh_token = '[stored]'; if (access) parsed.access_token = '[stored]'
   return Buffer.from(JSON.stringify(parsed))
 }
 
