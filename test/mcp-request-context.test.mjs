@@ -32,6 +32,17 @@ for (const [label, error] of [
   })
 }
 
+test('one SDK close error shared by two pending calls keeps each call\'s own provenance', async () => {
+  const shared = new McpError(ErrorCode.ConnectionClosed, 'Connection closed')
+  const client = new AitermClient()
+  client.client = { callTool({ name }) { return Promise.reject(shared) } }
+  const [list, send] = await Promise.all([client.call('pty_list').catch(e => e), client.call('pty_send').catch(e => e)])
+  assert.equal(list, shared, 'the first call still throws the original exception')
+  assert.deepEqual(mcpRequestContext(list), { phase: 'call', tool: 'pty_list', outcome: 'unknown' })
+  assert.deepEqual(mcpRequestContext(send), { phase: 'call', tool: 'pty_send', outcome: 'unknown' })
+  assert.ok(send instanceof McpError && send.code === ErrorCode.ConnectionClosed && send.message === shared.message)
+})
+
 test('connection failure precedes call and carries no outcome', async () => {
   const client = new AitermClient(), error = new Error('connect')
   let calls = 0
