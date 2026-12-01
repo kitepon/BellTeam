@@ -170,7 +170,7 @@ public sealed class SettingsTests
         var options = Assert.IsAssignableFrom<IEnumerable<FormOption>>(combo.ItemsSource);
         Assert.Equal(["codex", "claude", "grok", "cursor", "antigravity"], options.Select(option => option.Id));
         FormUi.SelectId(combo, "antigravity");
-        Assert.Equal(LinuxStrings.MemberHarness_Antigravity, Assert.IsType<FormOption>(combo.SelectedItem).Label);
+        Assert.Equal("Antigravity", Assert.IsType<FormOption>(combo.SelectedItem).Label);
         Assert.Equal("antigravity", picker.Apply(initial).Fields()["harness"]);
         window.Close();
         return Task.CompletedTask;
