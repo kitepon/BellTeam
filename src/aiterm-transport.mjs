@@ -633,7 +633,9 @@ export class AitermTransport {
     const ready = options.membersLease ? null : this.client.environmentReady?.(bot.project)
     return Promise.resolve(ready).then(() => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
-      return this.activity.waking.track(bot.id, this.wakeNow(bot, { ...options, membersLease }))
+      this.sessionState.launchIssued.delete(bot.id)
+      const waking = this.wakeNow(bot, { ...options, membersLease }).finally(() => this.sessionState.launchIssued.delete(bot.id))
+      return this.activity.waking.track(bot.id, waking)
     }, options))
   }
 
@@ -1092,7 +1094,8 @@ export class AitermTransport {
     const previousJobs = [...this.activity.jobs].filter(job => job.bot.id === bot.id)
     const previousWatch = this.activity.watches.get(bot.id)
     const previousChanges = [...(this.sessionChanges.get(bot.id) ?? [])]
-    const previousWake = this.activity.waking.get(bot.id)
+    // A wake that has not issued its launch has nothing to return and may never settle (stuck before the RPC): restart must not wait for it.
+    const previousWake = this.sessionState.launchIssued.has(bot.id) ? this.activity.waking.get(bot.id) : undefined
     // a446: the waiter sees our close before pty_close returns; a 'closed' wait from here on is this close, not a tracking failure.
     for (const job of previousJobs) job.seatClosing = true
     const closed = (closure, closedSession) => {
