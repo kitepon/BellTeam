@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-11-30T23:36:32Z",
-  "expiresAt": "2026-12-07T23:36:32Z",
+  "publishedAt": "2026-12-01T00:52:22Z",
+  "expiresAt": "2026-12-08T00:52:22Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
-      "versionId": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e",
+      "sourceCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362",
+      "versionId": "9ac3d275208e79a394b236c5f703bc56a01fd82e75e76fd711ac31273733fd67",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
-          "bytes": 90810,
-          "sha256": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-amd64.tar.gz",
+          "bytes": 91764,
+          "sha256": "9ac3d275208e79a394b236c5f703bc56a01fd82e75e76fd711ac31273733fd67"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10764,
-          "sha256": "486e2cf515233eac91bcd16eaa8384a96e048361f9c922ba3835a44a8ab20e25"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "c8063f8643395391faa89e1dbd7d54973cf9b93ad1cfa6fb538c83f79532b584"
         },
-        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
+        "signerCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
+        "隔離ラボのコンソール認証で、持ち主とセッションを正規の保存先に保存します。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
-      "versionId": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9",
+      "sourceCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362",
+      "versionId": "4a82e8b8b198dee5d15505a5f73ef61fa4235e6adfa82b7004052edc5250899f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
-          "bytes": 90810,
-          "sha256": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-arm64.tar.gz",
+          "bytes": 91764,
+          "sha256": "4a82e8b8b198dee5d15505a5f73ef61fa4235e6adfa82b7004052edc5250899f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10964,
-          "sha256": "79f36bfb5eea38d1fead34d4e51ba2b82b1e0e8cc8f8c872b37d4f76b45fabe9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11011,
+          "sha256": "012d1c52bd661ea7f9b154b572cc91613af587e73703d345143056f5f5afdd82"
         },
-        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
+        "signerCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
+        "隔離ラボのコンソール認証で、持ち主とセッションを正規の保存先に保存します。"
       ]
     },
     {
