@@ -7,16 +7,28 @@ import { relayAnswer } from './auth-mediation-relay.mjs'
 // Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
 // The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
 // socket: a process of uid 1000 is "other" unless the host put it in the folder's group (group_add), so a seat is refused by the kernel and cannot chmod or replace the endpoint.
-// The path is the caller's identity, as on the relay; the frame goes to the same relayAnswer and facade, so grants and audit are unchanged.
-export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers'
+// The caller's identity stays the LOGICAL unit (the legacy path, a fixed alias per name: grants and audit are unchanged); the socket itself lives in a PHYSICAL root only the body and the
+// callers' groups can reach (a separate persistent bind: the shared callers parent is owned by the seat uid, so it cannot be the protected place). The frame goes to the same relayAnswer and facade.
+export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
+export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
 export const BODY_CALLERS = Object.freeze(['books', 'moomoo-live', 'moomoo-japan', 'moomoo-manual'])
 const MAX_LINE = 13 * 1024 * 1024, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 64 * 1024 * 1024
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
-export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const servers = new Map(), open = new Set()
   let pending = 0, streams = 0, closed = false
-  const unitOf = name => join(root, name, name + '.sock')
+  const unitOf = name => join(root, name, name + '.sock') // logical identity
+  const pathOf = name => join(physicalRoot, name, name + '.sock') // where the socket is
+  // Activated = the host gave this caller a protected folder owned by this uid. Decided once, before any listener is up, and kept for the life of the process: from that moment the logical
+  // unit is reserved at every legacy ingress (also while the listener is pending, restarting or stopped), so a restart never reopens the legacy route. Only absence means "not activated".
+  const activated = new Set()
+  const scanned = (async () => {
+    for (const name of names) {
+      const info = await lstat(join(physicalRoot, name)).catch(error => (error.code === 'ENOENT' || error.code === 'ENOTDIR' ? null : 'unreadable'))
+      if (info === 'unreadable' || (info?.isDirectory() && info.uid === uid)) activated.add(name)
+    }
+  })()
 
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
   async function handle(connection, name) {
@@ -65,19 +77,20 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, n
   }
 
   async function prepared(name) {
-    const info = await lstat(join(root, name)).catch(() => null)
+    const info = await lstat(join(physicalRoot, name)).catch(() => null)
     return Boolean(info?.isDirectory() && info.uid === uid)
   }
 
   return {
-    // The units this body serves (the relay endpoint refuses frames that name them: they could only be forged).
-    units: () => new Set([...servers.keys()].map(unitOf)),
-    status: () => ({ serving: [...servers.keys()] }),
-    // Only a caller whose folder the host gave to this uid is served here; the others stay on the relay (legacy), so nothing is cut before the host moves it.
+    // The logical units reserved (the relay endpoint refuses frames that name them: they could only be forged). Resolves after the activation scan, never before.
+    units: async () => { await scanned; return new Set([...activated].map(unitOf)) },
+    status: () => ({ serving: [...servers.keys()], activated: [...activated] }),
+    // Only a caller whose protected folder the host gave to this uid is served here; the others stay on the relay (legacy), so nothing is cut before the host moves it.
     async start() {
+      await scanned
       for (const name of names) {
         if (closed || servers.has(name) || !(await prepared(name))) continue
-        const path = unitOf(name), old = await lstat(path).catch(() => null)
+        const path = pathOf(name), old = await lstat(path).catch(() => null)
         if (old) { if (!old.isSocket() || old.uid !== uid) continue; await rm(path) }
         const server = createServer({ allowHalfOpen: true }, connection => void handle(connection, name))
         await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
@@ -89,7 +102,7 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, n
       closed = true
       for (const connection of open) connection.destroy()
       await Promise.all([...servers.values()].map(server => new Promise(resolve => server.close(resolve))))
-      for (const name of servers.keys()) await rm(unitOf(name), { force: true }).catch(() => {})
+      for (const name of servers.keys()) await rm(pathOf(name), { force: true }).catch(() => {})
       servers.clear()
     },
   }

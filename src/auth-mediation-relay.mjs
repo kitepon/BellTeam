@@ -104,7 +104,7 @@ export async function relayAnswer(frame, facade, refused = new Set()) {
   return bad()
 }
 
-export function createAuthMediationRelay({ root, facade, hostedUnits = () => new Set(), relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
+export function createAuthMediationRelay({ root, facade, hostedUnits = async () => new Set(), relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
   setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
   const path = join(root, 'state', RELAY_SOCKET)
   let server = null, opening = null, child = null, closed = false, started = false
@@ -129,7 +129,7 @@ export function createAuthMediationRelay({ root, facade, hostedUnits = () => new
           const frame = JSON.parse(data.subarray(0, end).toString('utf8'))
           let guard
           const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), answerMs); guard?.unref?.() })
-          reply = await Promise.race([relayAnswer(frame, facade, hostedUnits()), slow]).finally(() => clearTimer(guard))
+          reply = await Promise.race([relayAnswer(frame, facade, await hostedUnits()), slow]).finally(() => clearTimer(guard))
         }
       } catch { reply = bad() }
       if (!connection.destroyed) connection.end(JSON.stringify(reply) + '\n')

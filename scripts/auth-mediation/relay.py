@@ -13,9 +13,6 @@ SOCKETS = (("container-socket", "container.sock", 0o666), ("host-socket", "host.
 CALLERS = ("mmobank", "auctionbot", "reminderbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "poly-daily", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "approval-box-test", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual")
 # A caller whose socket only its own service account may open: socket 0660 and the folder is NOT re-chmodded (the host prepares it once: group = the service group, setgid, 0750;
 # a socket made there inherits that group). Unprepared, the folder is 0750 owned by the relay's uid: only that uid can open it.
-# BODY_HOSTED: callers the body serves itself once the host gave their folder to another uid (the relay's uid is every seat's and every worker's uid, so only a different owner keeps a seat out).
-# The relay leaves such a folder and its socket alone; a folder still owned by the relay's uid stays here (legacy), so the host decides when a caller moves.
-BODY_HOSTED = ("books", "moomoo-live", "moomoo-japan", "moomoo-manual")
 RESTRICTED = {"bellteam-push": 0o660, "bellteam-body": 0o660, "moomoo-live": 0o660, "moomoo-japan": 0o660, "moomoo-manual": 0o660}  # moomoo-*: the OpenD unlock run, one socket per worker container (host prepares each folder: group = the worker's service group)
 
 
@@ -221,15 +218,8 @@ def main():
     os.makedirs(os.path.join(DIR, "run-sockets"), mode=0o1777, exist_ok=True)
     os.chmod(os.path.join(DIR, "run-sockets"), 0o1777)
     paths = [os.path.join(DIR, name) for _, name, _ in SOCKETS]
-    def hosted(name):
-        try:
-            return name in BODY_HOSTED and os.stat(os.path.join(DIR, "callers", name)).st_uid != os.getuid()
-        except OSError:
-            return False
-
-    served = [name for name in CALLERS if not hosted(name)]
-    callers = [os.path.join(DIR, "callers", name, name + ".sock") for name in served]
-    for name, path in zip(served, callers):  # folders 0755 (a container mounts the caller's folder, so the socket survives a relay restart)
+    callers = [os.path.join(DIR, "callers", name, name + ".sock") for name in CALLERS]
+    for name, path in zip(CALLERS, callers):  # folders 0755 (a container mounts the caller's folder, so the socket survives a relay restart)
         folder = os.path.dirname(path)
         os.makedirs(folder, mode=0o750 if name in RESTRICTED else 0o755, exist_ok=True)
         os.chmod(os.path.dirname(folder), 0o755)
@@ -249,7 +239,7 @@ def main():
     signal.signal(signal.SIGINT, stop)
     for (via, _, mode), path in zip(SOCKETS, paths):
         threading.Thread(target=serve, args=(via, path, mode), daemon=True).start()
-    for name, path in zip(served, callers):
+    for name, path in zip(CALLERS, callers):
         threading.Thread(target=serve, args=("caller-socket", path, RESTRICTED.get(name, 0o666), path), daemon=True).start()
     print("auth-mediation relay ready", flush=True)
     signal.pause()
