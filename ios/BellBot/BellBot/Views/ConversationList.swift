@@ -503,7 +503,11 @@ final class ConversationCollectionView: UICollectionView {
 
     func pinToBottom() {
         let y = bottomOffset
-        if abs(contentOffset.y - y) > 0.5 { contentOffset = CGPoint(x: contentOffset.x, y: y) }
+        let distance = y - contentOffset.y
+        if abs(distance) > 0.5 {
+            LayoutWatch.shared?.pinMoved(distance: distance)
+            contentOffset = CGPoint(x: contentOffset.x, y: y)
+        }
     }
 
     override func adjustedContentInsetDidChange() {
