@@ -1,0 +1,139 @@
+import Darwin
+import Foundation
+import OSLog
+
+/// Numeric record of the conversation list's layout passes, kept in a file the app maps shared.
+/// A watchdog kill (0x8BADF00D) leaves no code running, so the figures are stored as the pass runs and the next launch reads them.
+/// Only counts, points and nanoseconds: no text, names or identifiers.
+struct LayoutRecord {
+    var magic: UInt64 = 0
+    var build: UInt64 = 0
+    var inLayout: UInt64 = 0
+    var enterTick: UInt64 = 0
+    /// Last tick (about 1 s apart) at which the pass was still running; a lower bound of how long a pass that never returned ran.
+    var heartbeatTick: UInt64 = 0
+    var lastExitTick: UInt64 = 0
+    var rows: Int64 = 0
+    var contentHeight: Int64 = 0
+    var offsetY: Int64 = 0
+    var boundsWidth: Int64 = 0
+    var boundsHeight: Int64 = 0
+    var bottomInset: Int64 = 0
+    /// Layout attributes applied to cells / cells measured in the pass in progress.
+    var applied: UInt64 = 0
+    var measured: UInt64 = 0
+    var passes: UInt64 = 0
+    /// Finished passes that followed one another with less than `burstGapNs` between them.
+    var burstPasses: UInt64 = 0
+    var burstNs: UInt64 = 0
+    var maxPassNs: UInt64 = 0
+    var maxApplied: UInt64 = 0
+    var maxMeasured: UInt64 = 0
+}
+
+final class LayoutWatch: @unchecked Sendable {
+    static let shared = LayoutWatch(path: defaultPath)
+    static let magic: UInt64 = 0x4C41_594F_5554_3031
+    static let burstGapNs: UInt64 = 250_000_000
+    static let stallNs: UInt64 = 1_000_000_000
+
+    static var defaultPath: String {
+        (FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory)
+            .appendingPathComponent("layout-watch.bin").path
+    }
+
+    /// What the previous launch left behind (zeros when there was none).
+    let previous: LayoutRecord
+    private let record: UnsafeMutablePointer<LayoutRecord>
+    private var timer: DispatchSourceTimer?
+    var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
+
+    init?(path: String, startsWatcher: Bool = true) {
+        let fd = open(path, O_RDWR | O_CREAT, 0o600)
+        guard fd >= 0 else { Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("layout watch file not opened"); return nil }
+        defer { close(fd) }
+        guard ftruncate(fd, 4096) == 0,
+              let map = mmap(nil, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0), map != MAP_FAILED else {
+            Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("layout watch file not mapped")
+            return nil
+        }
+        record = map.bindMemory(to: LayoutRecord.self, capacity: 1)
+        previous = record.pointee.magic == Self.magic ? record.pointee : LayoutRecord()
+        record.pointee = LayoutRecord(magic: Self.magic, build: UInt64(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0)
+        if startsWatcher { startWatcher() }
+    }
+
+    /// One wake a second; it only writes while a pass has been running for a second or more.
+    private func startWatcher() {
+        let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
+        timer.schedule(deadline: .now() + 1, repeating: 1, leeway: .milliseconds(500))
+        timer.setEventHandler { [unowned self] in watch() }
+        timer.resume()
+        self.timer = timer
+    }
+
+    func watch() {
+        guard record.pointee.inLayout == 1 else { return }
+        let t = now()
+        if t &- record.pointee.enterTick >= Self.stallNs { record.pointee.heartbeatTick = t }
+    }
+
+    func enter(rows: Int, contentHeight: CGFloat, offsetY: CGFloat, width: CGFloat, height: CGFloat, bottomInset: CGFloat) {
+        let t = now()
+        let r = record
+        if t &- r.pointee.lastExitTick > Self.burstGapNs { r.pointee.burstPasses = 0; r.pointee.burstNs = 0 }
+        r.pointee.passes &+= 1
+        r.pointee.rows = Int64(rows)
+        r.pointee.contentHeight = Int64(contentHeight)
+        r.pointee.offsetY = Int64(offsetY)
+        r.pointee.boundsWidth = Int64(width)
+        r.pointee.boundsHeight = Int64(height)
+        r.pointee.bottomInset = Int64(bottomInset)
+        r.pointee.applied = 0
+        r.pointee.measured = 0
+        r.pointee.enterTick = t
+        r.pointee.heartbeatTick = 0
+        r.pointee.inLayout = 1
+    }
+
+    func applied() { if record.pointee.inLayout == 1 { record.pointee.applied &+= 1 } }
+    func measured() { if record.pointee.inLayout == 1 { record.pointee.measured &+= 1 } }
+
+    func exit() {
+        let r = record
+        let t = now()
+        let duration = t &- r.pointee.enterTick
+        r.pointee.inLayout = 0
+        r.pointee.lastExitTick = t
+        r.pointee.burstPasses &+= 1
+        r.pointee.burstNs &+= duration
+        r.pointee.maxPassNs = max(r.pointee.maxPassNs, duration)
+        r.pointee.maxApplied = max(r.pointee.maxApplied, r.pointee.applied)
+        r.pointee.maxMeasured = max(r.pointee.maxMeasured, r.pointee.measured)
+    }
+
+    /// The previous launch's figures as diagnostic lines, only when it ended in a pass that never returned (seen running for a second or more),
+    /// ran as many back-to-back passes as to cost a second, had a pass of a second or more, or applied attributes to hundreds of cells in one pass.
+    static func report(_ r: LayoutRecord) -> String? {
+        guard r.passes > 0 else { return nil }
+        let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
+        let unfinished = r.inLayout == 1 && r.heartbeatTick > r.enterTick
+        let sequential = r.burstPasses >= 20 && r.burstNs >= stallNs
+        let oversized = r.maxApplied >= 300 || (unfinished && r.applied >= 300)
+        let slow = r.maxPassNs >= stallNs
+        guard unfinished || sequential || oversized || slow else { return nil }
+        let shape = unfinished ? "unfinished_layout" : sequential ? "sequential_layouts" : oversized ? "oversized_pass" : "slow_pass"
+        return [
+            "source=layout_watch", "shape=\(shape)", "app_build=\(r.build)",
+            "layout_unfinished=\(unfinished ? 1 : 0)",
+            "unfinished_min_ms=\(unfinished ? ms(r.heartbeatTick - r.enterTick) : 0)",
+            "unfinished_applied=\(unfinished ? r.applied : 0)", "unfinished_measured=\(unfinished ? r.measured : 0)",
+            "last_pass_rows=\(r.rows)", "last_pass_content_height_pt=\(r.contentHeight)", "last_pass_offset_y_pt=\(r.offsetY)",
+            "last_pass_bounds_w_pt=\(r.boundsWidth)", "last_pass_bounds_h_pt=\(r.boundsHeight)", "last_pass_bottom_inset_pt=\(r.bottomInset)",
+            "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))",
+            "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
+        ].joined(separator: "\n")
+    }
+
+    var recoveredLog: String? { Self.report(previous) }
+}

@@ -283,6 +283,8 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
     private var appStateRevision: UInt64 = 0
     private var backgroundEntries: UInt64 = 0
     private let onReport: ((String, String, String, String) -> Void)?
+    var layoutWatch = LayoutWatch.shared
+    private var layoutReported = false
 
     init(onReport: ((String, String, String, String) -> Void)? = nil) {
         self.onReport = onReport
@@ -315,6 +317,11 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         started = started || shouldStart
         lock.unlock()
         if shouldStart, onReport == nil { MXMetricManager.shared.add(self) }
+        // 前の起動が固まって終わった時の配置の数値を、次の起動でこの1回だけ送る（MetricKitの配信を待たない）。
+        if !layoutReported, reportingURL != nil || onReport != nil {
+            layoutReported = true
+            if let log = layoutWatch?.recoveredLog { send(code: "IOS_HANG", module: "app", version: Self.currentVersion, log: log) }
+        }
     }
 
     func updateSessionToken(_ token: String?) {

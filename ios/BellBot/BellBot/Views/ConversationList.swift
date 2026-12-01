@@ -462,6 +462,11 @@ private extension Array {
 final class ConversationCell: UICollectionViewCell {
     var row: ConversationRow?
 
+    override func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) {
+        super.apply(layoutAttributes)
+        LayoutWatch.shared?.applied()
+    }
+
     override func prepareForReuse() {
         super.prepareForReuse()
         contentView.layer.removeAllAnimations()
@@ -471,6 +476,7 @@ final class ConversationCell: UICollectionViewCell {
 
     /// 幅はレイアウトが決め、高さだけを中身から測る。
     override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
+        LayoutWatch.shared?.measured()
         let attributes = layoutAttributes.copy() as! UICollectionViewLayoutAttributes
         let size = contentView.systemLayoutSizeFitting(
             CGSize(width: layoutAttributes.size.width, height: UIView.layoutFittingCompressedSize.height),
@@ -505,11 +511,28 @@ final class ConversationCollectionView: UICollectionView {
         onInsetChange?()
     }
 
+    /// LayoutWatch は番号だけを共有メモリへ書く（OSが前面で終了を求めて待つ間に止まっても、次の起動で読める）。
     override func layoutSubviews() {
+        let watch = LayoutWatch.shared
+        watch?.enter(rows: numberOfSections > 0 ? numberOfItems(inSection: 0) : 0, contentHeight: contentSize.height,
+                     offsetY: contentOffset.y, width: bounds.width, height: bounds.height, bottomInset: contentInset.bottom)
+        defer { watch?.exit() }
+        #if DEBUG
+        // 試験用の合成入力：表示から3秒後の最初の配置が、400個のセルへ属性を当てたまま戻らない。
+        if Self.hangs, revealed, CACurrentMediaTime() - Self.revealedAt > 3 {
+            for _ in 0..<400 { watch?.applied() }
+            while true { Thread.sleep(forTimeInterval: 1) }
+        }
+        #endif
         super.layoutSubviews()
         if !revealed { scheduleReveal() }
         onLayout?()
     }
+
+    #if DEBUG
+    private static let hangs = ProcessInfo.processInfo.arguments.contains("-bellbot-preview-layout-hang")
+    private static var revealedAt = CACurrentMediaTime()
+    #endif
 
     /// 大きさが付いて行が見えた最初の配置の直後に、1回だけ見せる。
     private func scheduleReveal() {
@@ -518,6 +541,10 @@ final class ConversationCollectionView: UICollectionView {
         DispatchQueue.main.async { [weak self] in
             guard let self, !revealed else { return }
             revealed = true
+            #if DEBUG
+            Self.revealedAt = CACurrentMediaTime()
+            if Self.hangs { DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in self?.setNeedsLayout(); self?.layoutIfNeeded() } }
+            #endif
             onReveal?()
         }
     }
