@@ -13,6 +13,10 @@ SOCKETS = (("container-socket", "container.sock", 0o666), ("host-socket", "host.
 CALLERS = ("mmobank", "auctionbot", "reminderbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "poly-daily", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "approval-box-test", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual")
 # A caller whose socket only its own service account may open: socket 0660 and the folder is NOT re-chmodded (the host prepares it once: group = the service group, setgid, 0750;
 # a socket made there inherits that group). Unprepared, the folder is 0750 owned by the relay's uid: only that uid can open it.
+# GUARDED: callers whose folder the host has given to a dedicated group (folder group != the relay's own group). The relay's uid is every seat's uid, so no permission bit for the owner can keep a seat
+# out; instead the owner class gets nothing: socket 0060, folder 2070 (the relay opens its own folder only while it binds). Only members of that group connect (the worker containers, via group_add).
+# A folder still in the relay's own group keeps today's modes, so the host decides when a caller moves; nothing breaks before that.
+GUARDED = ("books", "moomoo-live", "moomoo-japan", "moomoo-manual")
 RESTRICTED = {"bellteam-push": 0o660, "bellteam-body": 0o660, "moomoo-live": 0o660, "moomoo-japan": 0o660, "moomoo-manual": 0o660}  # moomoo-*: the OpenD unlock run, one socket per worker container (host prepares each folder: group = the worker's service group)
 
 
@@ -198,12 +202,24 @@ def handle(conn, via, unit=None):
                     pass
 
 
+def group_only(path):
+    """True when the caller's folder was given to a dedicated group by the host (see GUARDED)."""
+    name = os.path.basename(path)[:-5]
+    return name in GUARDED and os.stat(os.path.dirname(path)).st_gid != os.getgid()
+
+
 def serve(via, path, mode, unit=None):
+    guarded = unit is not None and group_only(path)
+    folder = os.path.dirname(path)
+    if guarded:
+        os.chmod(folder, 0o2700)  # the owner opens its folder only to replace the socket
     if os.path.exists(path):
         os.unlink(path)
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     s.bind(path)
-    os.chmod(path, mode)
+    os.chmod(path, 0o060 if guarded else mode)
+    if guarded:
+        os.chmod(folder, 0o2070)  # owner class: nothing (this is every seat's uid); group: the callers
     s.listen(128)  # a burst of ssh clients (a monitor run opens dozens at once) must not overflow the queue
     while True:
         conn, _ = s.accept()
@@ -223,13 +239,15 @@ def main():
         folder = os.path.dirname(path)
         os.makedirs(folder, mode=0o750 if name in RESTRICTED else 0o755, exist_ok=True)
         os.chmod(os.path.dirname(folder), 0o755)
-        if name not in RESTRICTED:
+        if name not in RESTRICTED and not group_only(path):
             os.chmod(folder, 0o755)
     paths += callers
 
     def stop(*_):
         for p in paths:
             try:
+                if p in callers and group_only(p):
+                    os.chmod(os.path.dirname(p), 0o2700)
                 os.unlink(p)
             except OSError:
                 pass
