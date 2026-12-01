@@ -18,6 +18,8 @@ test('member-list 500 joins the response to a bounded request and running identi
   await diagnostics.initialize()
   const body = 'a'.repeat(40)
   const execution = 'b'.repeat(64)
+  const members = 'd'.repeat(40)
+  let membersAvailable = false
   const server = createBellTeamServer({
     authorize: () => true,
     bots: new Map(),
@@ -26,7 +28,7 @@ test('member-list 500 joins the response to a bounded request and running identi
     rosterRuntime: () => ({
       bodySourceCommit: body,
       execution: { available: true, currentVersionId: execution },
-      members: { available: false, currentVersionId: 'c'.repeat(64) },
+      members: { available: membersAvailable, currentVersionId: null, builtinSourceCommit: members },
     }),
     transport: { async runningBots() { throw new McpError(ErrorCode.ConnectionClosed, 'fixture') } },
   })
@@ -34,6 +36,7 @@ test('member-list 500 joins the response to a bounded request and running identi
   try {
     const ids = []
     for (let attempt = 0; attempt < 2; attempt++) {
+      membersAvailable = attempt === 1
       const response = await fetch(`http://127.0.0.1:${server.address().port}/api/bots?private=query-value`, {
         headers: { 'x-bellteam-request-id': 'untrusted-request-id' },
       })
@@ -46,11 +49,12 @@ test('member-list 500 joins the response to a bounded request and running identi
       const raw = await readFile(file, 'utf8')
       for (const field of [
         `request_id=${requestId}`, 'http_stage=feature', `body_source_commit=${body}`,
-        `execution_identity=release:${execution}`, 'members_identity=unknown',
+        `execution_identity=release:${execution}`,
+        `members_identity=${membersAvailable ? `builtin:${members}` : 'unknown'}`,
         'mcp_connection_error=MCP_CONNECTION_CLOSED',
       ]) assert.ok(raw.includes(field), field)
       assert.match(raw, /request_started_at_ms=[0-9]{13}/u)
-      assert.doesNotMatch(raw, /untrusted-request-id|query-value|cccccccc/u)
+      assert.doesNotMatch(raw, /untrusted-request-id|query-value/u)
     }
     assert.notEqual(...ids)
   } finally {
