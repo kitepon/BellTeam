@@ -327,3 +327,27 @@ test('Z-c起動/停止の接点: listen後・dispatch前に一度、失敗/期�
   assert.equal(early.runtime.server.listening, false)
   assert.equal(early.runtime.internalServer.listening, false)
 })
+
+test('a relay that answered badly at start is reapplied through the ordinary configure (the error text stays until the next save); a code that is not transient is not retried', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-feature-recover-'))
+  const settings = new FeatureSettings({ root, environment: {} })
+  await settings.initialize()
+  const calls = [], records = []
+  const run = async code => {
+    calls.length = 0
+    let n = 0
+    const features = createApplicationFeatures({ recoveryDelayMs: 5, home: join(root, 'home'), callBridgeHeaders: join(root, 'auth/headers'), environment: {},
+      aiterm: { command: 'synthetic-aiterm', args: [] },
+      services: { bots: new Map(), messenger: {}, settings, diagnostics: { async record(value) { records.push(value) } }, transport: {},
+        notifications: { async configure() { calls.push(++n); if (n === 1) throw Object.assign(new Error('x'), { code }) } } }, notify() {} })
+    await features.initialize()
+    const early = settings.errors.get('notifications')?.code ?? null
+    await new Promise(resolve => setTimeout(resolve, 60))
+    const late = settings.errors.get('notifications')?.code ?? null
+    await features.close()
+    return { early, late, calls: calls.length }
+  }
+  t.after(() => rm(root, { recursive: true, force: true }))
+  assert.deepEqual(await run('PUSH_RELAY_RESPONSE_INVALID'), { early: 'PUSH_RELAY_RESPONSE_INVALID', late: 'PUSH_RELAY_RESPONSE_INVALID', calls: 2 })
+  assert.deepEqual(await run('PUSH_NOT_CONFIGURED'), { early: 'PUSH_NOT_CONFIGURED', late: 'PUSH_NOT_CONFIGURED', calls: 1 })
+})
