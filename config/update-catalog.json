@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T01:11:50Z",
-  "expiresAt": "2026-12-08T01:11:50Z",
+  "publishedAt": "2026-12-01T01:14:28Z",
+  "expiresAt": "2026-12-08T01:14:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
-      "versionId": "sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367",
+      "sourceCommit": "8d7243c4872cd5e78865546d21866aaf6ee4bb58",
+      "versionId": "sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離ラボで指定の試験端末だけに接続する構成を提供します。"
+        "コンソール認証の通常HTTP要求を利用設定へ正しく渡します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
-      "versionId": "sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367",
+      "sourceCommit": "8d7243c4872cd5e78865546d21866aaf6ee4bb58",
+      "versionId": "sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離ラボで指定の試験端末だけに接続する構成を提供します。"
+        "コンソール認証の通常HTTP要求を利用設定へ正しく渡します。"
       ]
     },
     {
