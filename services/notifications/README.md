@@ -53,7 +53,7 @@ flowchart LR
 
 ## Android（FCM）
 
-`BELLTEAM_FCM_DIRECTORY` に運営のFirebaseサービスアカウントの設定（`config.json` と鍵のJSON、形式は [fcm-push](../../docs/architecture/modules/usage/fcm-push.md) の「Server configuration」）を置くと、`POST /v1/notifications/fcm/send` が有効になり、`GET /v1/notifications/status` に `android:true` が付く。無ければ従来の応答のまま。`{device,id,message}` を受け取って送る（`proof` は読まない）。`message` は閉じた形（利用者の端末のtokenとserver、固定チャンネル）だけを通す。Appleの経路は変えない。
+`BELLTEAM_FCM_DIRECTORY` に運営のFirebaseの設定 `config.json` を置く。形は `{"serviceAccount":{"project_id":…,"client_email":…,"sign":"<認証仲介の項目名>"}}`（秘密なし。署名はAPNsと同じ呼び口 `bellteam-push.sock` へ `{op:sign}` で頼み、項目 `signkey <name>` は `sign_alg` RS256、許可は `signkey <name> sign`。鍵はホストに置かない。2026-12-02）。起動時には署名せず、最初のAndroid送信で署名する。断られれば `FCM_SIGN_REFUSED`、答えが無い・形が違えば `FCM_SIGN_FAILED` でそのAndroid送信だけが失敗し、APNsと中継は動き続ける。旧形 `{"serviceAccount":{"file":…}}`（鍵のJSONを置く）も読めるが、鍵をホストに置くので使わない。これを置くと、`POST /v1/notifications/fcm/send` が有効になり、`GET /v1/notifications/status` に `android:true` が付く。無ければ従来の応答のまま。`{device,id,message}` を受け取って送る（`proof` は読まない）。`message` は閉じた形（利用者の端末のtokenとserver、固定チャンネル）だけを通す。Appleの経路は変えない。
 
 ## 検証の根拠
 

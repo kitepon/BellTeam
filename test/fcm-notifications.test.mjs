@@ -242,3 +242,27 @@ test('with the relay URL the child sends every device through the relay with no 
   await old.configure({ enabled: true, relayUrl: 'https://relay.example.com' })
   assert.equal(old.status().error.code, 'FCM_RELAY_UNSUPPORTED')
 })
+
+test('the relay signs the Google JWT through the auth module: no key on the host, the signature verifies, a refused sign keeps its fixed code', async t => {
+  const { createSign, generateKeyPairSync: gen } = await import('node:crypto')
+  const pair = gen('rsa', { modulusLength: 2048 })
+  const seen = []
+  const sign = async (item, bytes) => { seen.push([item, bytes.toString()]); return createSign('RSA-SHA256').update(bytes).sign(pair.privateKey) }
+  const directory = await mkdtemp(join(tmpdir(), 'bellteam-fcm-sign-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const nonsecret = { project_id: 'bell-test-1', client_email: account.client_email, sign: 'fcm-test' }
+  await writeFile(join(directory, 'config.json'), JSON.stringify({ serviceAccount: { ...nonsecret, extra: 1 } }))
+  await assert.rejects(loadFcmProvider(directory, { sign }), { code: 'FCM_CONFIG_INVALID' })
+  await writeFile(join(directory, 'config.json'), JSON.stringify({ serviceAccount: nonsecret }))
+  const fake = google()
+  const provider = await loadFcmProvider(directory, { fetch: fake.fetch, sign })
+  assert.deepEqual(seen, []) // nothing is signed at start: APNs and the relay start whatever the grant says
+  await provider.post({ message: { token: tokenA } })
+  assert.equal(fake.calls.oauth, 1); assert.equal(seen[0][0], 'fcm-test')
+  const [header, claims] = seen[0][1].split('.').map(part => JSON.parse(Buffer.from(part, 'base64url')))
+  assert.deepEqual(header, { alg: 'RS256', typ: 'JWT' })
+  assert.deepEqual([claims.iss, claims.aud, claims.scope], [account.client_email, 'https://oauth2.googleapis.com/token', 'https://www.googleapis.com/auth/firebase.messaging'])
+  const refused = await FcmProvider.create({ type: 'service_account', ...nonsecret }, { fetch: fake.fetch, sign: async () => { throw Object.assign(new Error('FCM_SIGN_REFUSED'), { code: 'FCM_SIGN_REFUSED' }) } })
+  await assert.rejects(refused.post({ message: { token: tokenA } }), { code: 'FCM_SIGN_REFUSED' })
+  await assert.rejects(FcmProvider.create({ type: 'service_account', ...nonsecret, sign: 'bad/name' }, { sign }), { code: 'FCM_CONFIG_INVALID' })
+})
