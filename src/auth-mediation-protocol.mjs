@@ -62,13 +62,13 @@ export function validateAuthMediationRequest(method, params, context) {
     && ((params.via === undefined || params.via === 'caller-socket') ? params.unit !== undefined : params.cwd !== undefined)
     && (params.aad === undefined || text(params.aad, 256)))
   else if (method === 'mail') check(mailRequestOk(params))
-  else if (method === 'gmail') check(authMediationObject(params, ['action', 'name', 'via'], ['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels', 'cwd', 'unit']) && ['list', 'get', 'modify'].includes(params.action)
+  else if (method === 'gmail') check(authMediationObject(params, ['action', 'name', 'via'], ['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels', 'cwd', 'unit']) && ['list', 'get', 'message', 'modify'].includes(params.action)
     && text(params.name, 128) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(params.name) && ['container-socket', 'host-socket', 'caller-socket'].includes(params.via) && (params.via === 'caller-socket' ? params.unit !== undefined : params.cwd !== undefined)
     && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit))
     && (params.q === undefined || text(params.q, 200) && !/[\x00-\x1f\x7f]/u.test(params.q)) && (params.max_results === undefined || Number.isInteger(params.max_results) && params.max_results >= 1 && params.max_results <= 50)
-    && (params.page_token === undefined || text(params.page_token, 200)) && (params.id === undefined || text(params.id, 40)) && (params.format === undefined || ['full', 'metadata', 'minimal'].includes(params.format))
+    && (params.page_token === undefined || text(params.page_token, 200)) && (params.id === undefined || text(params.id, 40)) && (params.format === undefined || ['full', 'metadata', 'minimal'].includes(params.format) || params.action === 'message' && params.format === 'raw')
     && ['add_labels', 'remove_labels'].every(k => params[k] === undefined || Array.isArray(params[k]) && params[k].length <= 8 && params[k].every(l => text(l, 64)))
-    && (params.action === 'list' ? ['id', 'format', 'add_labels', 'remove_labels'].every(k => params[k] === undefined) : params.action === 'get' ? ['q', 'max_results', 'page_token', 'add_labels', 'remove_labels'].every(k => params[k] === undefined) && params.id !== undefined
+    && (params.action === 'list' ? ['id', 'format', 'add_labels', 'remove_labels'].every(k => params[k] === undefined) : params.action === 'get' || params.action === 'message' ? ['q', 'max_results', 'page_token', 'add_labels', 'remove_labels'].every(k => params[k] === undefined) && params.id !== undefined
       : ['q', 'max_results', 'page_token', 'format'].every(k => params[k] === undefined) && params.id !== undefined))
   else if (method === 'run') check(authMediationObject(params, ['name', 'via', 'stream'], ['cwd', 'unit', 'botId']) && text(params.name, 128) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(params.name) && ['container-socket', 'host-socket', 'caller-socket'].includes(params.via)
     && /^\/[^\0]{1,400}\/runs\/[a-f0-9-]{36}\.sock$/u.test(params.stream) && (params.via === 'caller-socket' ? params.unit !== undefined : params.cwd !== undefined) && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit)) && (params.botId === undefined || botId(params.botId)))

@@ -80,3 +80,29 @@ test('gmail relay and protocol: per-action fields only; the transport names the 
   for (const bad of [{ ...base, action: 'list', id: 'abc' }, { ...base, action: 'get' }, { ...base, action: 'get', id: 'abc', q: 'x' }, { ...base, action: 'modify', id: 'a', format: 'full' }, { ...base, action: 'list', q: 'a\nb' }, { ...base, action: 'send' }])
     assert.throws(() => validateAuthMediationRequest('gmail', bad, ctx), /AUTH_MEDIATION_INVALID/u)
 })
+
+test('gmail read labels: list asks for the labels, get and message answer only mail that carries every one, raw needs the bound; Soda close = add Label_87, remove Label_88 and INBOX', async () => {
+  const bound = { ...ITEM, gmail_add_labels: 'Label_87', gmail_remove_labels: 'Label_88,INBOX', gmail_read_labels: 'Label_88' }
+  const mail = labelIds => new Response(JSON.stringify({ id: 'm1', labelIds, raw: 'UkZD' }), { status: 200 })
+  const t = setup({ item: bound, answer: { api: url => String(url).includes('/threads/ok1') ? new Response(JSON.stringify({ messages: [{ labelIds: ['Label_88', 'UNREAD'] }] }), { status: 200 })
+    : String(url).includes('/threads/bad1') ? new Response(JSON.stringify({ messages: [{ labelIds: ['Label_88'] }, { labelIds: ['INBOX'] }] }), { status: 200 })
+    : String(url).includes('/threads/none9') ? new Response('{"error":{"code":404}}', { status: 404 }) : String(url).includes('/messages/ok2') ? mail(['Label_88']) : String(url).includes('/messages/bad2') ? mail(['INBOX']) : new Response('{"threads":[]}', { status: 200 }) } })
+  await ask(t, { action: 'list', q: 'newer_than:1d' }); assert.equal(new URL(api(t)[0].url).searchParams.get('labelIds'), 'Label_88')
+  assert.equal((await ask(t, { action: 'get', id: 'ok1' })).status, 200)
+  assert.equal((await ask(t, { action: 'get', id: 'bad1' })).error, 'GMAIL_REJECTED')
+  const m = await ask(t, { action: 'message', id: 'ok2' }); assert.equal(m.status, 200); assert.equal(api(t).at(-1).url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/ok2?format=raw')
+  const bad = await ask(t, { action: 'message', id: 'bad2' }); assert.equal(bad.error, 'GMAIL_REJECTED'); assert.equal(bad.body, undefined)
+  const close = await ask(t, { action: 'modify', id: 'ok1', add_labels: ['Label_87'], remove_labels: ['Label_88', 'INBOX'] }); assert.equal(close.outcome, 'granted')
+  assert.deepEqual(JSON.parse(api(t).at(-1).body), { addLabelIds: ['Label_87'], removeLabelIds: ['Label_88', 'INBOX'] }) // UNREAD never touched
+  assert.equal((await ask(t, { action: 'modify', id: 'ok1', remove_labels: ['UNREAD'] })).error, 'GMAIL_REJECTED')
+  // a target outside Label_88 (or unreadable) makes no modification at all
+  for (const id of ['bad1', 'none9']) { const posts = api(t).filter(c => c.method === 'POST').length
+    const r = await ask(t, { action: 'modify', id, add_labels: ['Label_87'], remove_labels: ['Label_88', 'INBOX'] })
+    assert.ok(r.error === 'GMAIL_REJECTED' || r.status === 404, id); assert.equal(api(t).filter(c => c.method === 'POST').length, posts) }
+  const unbound = setup(); const before = unbound.calls.length
+  assert.equal((await ask(unbound, { action: 'message', id: 'a1' })).error, 'GMAIL_REJECTED'); assert.equal(unbound.calls.length, before)
+  const ctx = { generation: 'g1' }, base = { name: 'box', via: 'host-socket', cwd: '/c' }
+  assert.doesNotThrow(() => validateAuthMediationRequest('gmail', { ...base, action: 'message', id: 'a1', format: 'raw' }, ctx))
+  assert.throws(() => validateAuthMediationRequest('gmail', { ...base, action: 'get', id: 'a1', format: 'raw' }, ctx), /AUTH_MEDIATION_INVALID/u)
+  assert.throws(() => validateAuthMediationRequest('gmail', { ...base, action: 'message', q: 'x', id: 'a1' }, ctx), /AUTH_MEDIATION_INVALID/u)
+})
