@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 
 // Contracted producer rows; these fixtures do not claim live native acceptance.
-test('all four activity rows preserve parent waits and keep null-start rows observation-only', async t => {
+test('all five activity rows preserve parent waits and keep null-start rows observation-only', async t => {
   let clock = 720_000
   const epoch = 1_800_000_000_000, calls = []
-  const bots = ['codex', 'claude', 'grok', 'cursor'].map(harness => ({
+  const bots = ['codex', 'claude', 'grok', 'cursor', 'antigravity'].map(harness => ({
     id: `bot-${harness}`, session: `bot-${harness}`, harness,
   }))
   const rows = bots.map(bot => ({
     session_id: bot.id, launch_id: 'a'.repeat(32),
-    harness: bot.harness === 'claude' ? 'claude-code' : `${bot.harness}-cli`,
+    harness: bot.harness === 'claude' ? 'claude-code' : bot.harness === 'antigravity' ? 'antigravity-machine' : `${bot.harness}-cli`,
     turn: { state: 'running', turn_id: `${bot.harness}-parent`, started_at: new Date(epoch).toISOString(),
       event_cursor: null, interim_from: null, wait_process: null },
   }))
