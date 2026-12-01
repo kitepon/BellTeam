@@ -6,7 +6,7 @@ import { isLocalHostname } from '../server-address.mjs'
 import { writeHarnessConfig } from '../harness-config.mjs'
 
 // Feature settings own their listeners/configuration. They do not own Bot delivery state.
-export function createApplicationFeatures({ services, aiterm, home, callBridgeHeaders, environment = process.env, notify, configureHarnessConfig = writeHarnessConfig, usageContext = () => undefined }) {
+export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, aiterm, home, callBridgeHeaders, environment = process.env, notify, configureHarnessConfig = writeHarnessConfig, usageContext = () => undefined }) {
   const { bots, messenger, settings, diagnostics, notifications, transport } = services
   const setError = async (id, error, epoch) => {
     if (settings.configurationState) {
@@ -54,6 +54,25 @@ export function createApplicationFeatures({ services, aiterm, home, callBridgeHe
     }
     await configureHarnessConfig(bots, home, { aiterm: async () => aiterm, callBridge: config })
   }
+  // A relay that answered badly or not at all at start is usually back soon, and the saved setting stays on: reapply it through the ordinary configure
+  // (backoff 30 s to 5 min) until it works or the Owner saves a new value (a new epoch ends this). Only a relay answer that may be transient counts.
+  const transient = new Set(['PUSH_RELAY_RESPONSE_INVALID', 'PUSH_RELAY_CONNECTION_FAILED'])
+  const recoveries = new Set()
+  const recover = (id, epoch, delay = recoveryDelayMs) => {
+    const timer = setTimeout(async () => {
+      recoveries.delete(timer)
+      const state = settings.configurationState?.(id)
+      if (state?.epoch !== epoch) return
+      try { await notifications.configure(state?.configuration ?? settings.configuration(id)) } catch (error) {
+        if (transient.has(error.code)) recover(id, epoch, Math.min(delay * 2, 5 * 60_000))
+        return
+      }
+      // The function is back; the stale setting error stays until the next explicit save (a system callback never clears an error: usage-process.test.mjs).
+      process.stderr.write(`BellTeam: ${id}を自動で再適用しました\n`)
+    }, delay)
+    timer.unref?.()
+    recoveries.add(timer)
+  }
   const initialize = async () => {
     const initial = [['diagnostics', configureDiagnostics], ['callBridge', configureCalls], ['notifications', value => notifications.initialStatus ? notifications.initialStatus() : notifications.configure(value)]]
     for (const [id, apply] of initial) {
@@ -63,6 +82,7 @@ export function createApplicationFeatures({ services, aiterm, home, callBridgeHe
         await setError(id, error, state?.epoch)
         process.stderr.write(`BellTeam: ${id}の設定を反映できませんでした\n`)
         await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id })
+        if (id === 'notifications' && transient.has(error.code)) recover(id, state?.epoch)
       }
     }
     settings.onChange = async (id, config, { epoch } = {}) => {
@@ -104,6 +124,8 @@ export function createApplicationFeatures({ services, aiterm, home, callBridgeHe
     }
   }
   const close = async () => {
+    for (const timer of recoveries) clearTimeout(timer)
+    recoveries.clear()
     if (adminServer) await closeServer(adminServer)
     await closeCallBridge?.()
   }
