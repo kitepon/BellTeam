@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T01:14:28Z",
-  "expiresAt": "2026-12-08T01:14:28Z",
+  "publishedAt": "2026-12-01T01:46:55Z",
+  "expiresAt": "2026-12-08T01:46:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8d7243c4872cd5e78865546d21866aaf6ee4bb58",
-      "versionId": "sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8",
+      "sourceCommit": "6c28fbc3660f34a9f2d0961ce5589408c2f17181",
+      "versionId": "sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "コンソール認証の通常HTTP要求を利用設定へ正しく渡します。"
+        "コンソール認証を有効にしたサーバーを再起動できるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8d7243c4872cd5e78865546d21866aaf6ee4bb58",
-      "versionId": "sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8",
+      "sourceCommit": "6c28fbc3660f34a9f2d0961ce5589408c2f17181",
+      "versionId": "sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:415f142e84904ba2017ebd6f2965b46ae718e6a4e07e828b69c9f6c2360071a8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "コンソール認証の通常HTTP要求を利用設定へ正しく渡します。"
+        "コンソール認証を有効にしたサーバーを再起動できるようにします。"
       ]
     },
     {
