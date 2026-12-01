@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -219,7 +219,7 @@ test('usage child: home.* answers through the closed surface, only for the syste
   assert.equal(usageResultValid('home.sweep', await service.request('home.sweep', { used: [], streaming: [] }, system)), true)
   for (const actor of [{ kind: 'owner', botId: null }, { kind: 'bot', botId: 'bot-a' }]) await assert.rejects(service.request('home.setupCode', {}, actor), { code: 'USAGE_ACTOR_FORBIDDEN' })
   await assert.rejects(service.request('home.handle', { method: 'POST', path: '/x', peer: 'p', headers: { authorization: 'Bearer x' } }, system), { code: 'USAGE_INPUT_INVALID' }) // only the bearer value crosses
-  assert.match(await readFile(join(root, 'shared/login-home.json'), 'utf8'), /"nonceSecret"/u)
+  assert.match(await readFile(join(root, 'state/login-home.json'), 'utf8'), /"nonceSecret"/u)
 })
 
 test('usage child: without an operator every home call is unavailable (the body stays Legacy)', async t => {
@@ -242,4 +242,17 @@ test('an open event stream counts as use and is closed when its session ends', a
     assert.deepEqual(sweeps.at(-1).streaming, ['s1'])
     assert.equal(response.destroyed, true) // the second answer no longer holds s1
   } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+test('usage child: Home keeps its document in state/ and moves a dev-server copy from shared/ once without overwriting', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'home-login-move-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'shared'), { recursive: true })
+  await writeFile(join(root, 'shared/login-home.json'), '{"old":true}')
+  const make = () => createUsageServices({ root, bots: new Map(), rooms: new Map(), effect: async () => undefined, onProjection: () => {}, environment: { BELLTEAM_HOME_OPERATOR: 'https://console-only.invalid/auth/v1' } })
+  make()
+  assert.equal(await readFile(join(root, 'state/login-home.json'), 'utf8'), '{"old":true}')
+  await writeFile(join(root, 'state/login-home.json'), '{"new":true}')
+  make()
+  assert.equal(await readFile(join(root, 'state/login-home.json'), 'utf8'), '{"new":true}')
 })

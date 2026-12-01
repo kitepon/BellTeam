@@ -74,7 +74,7 @@ HTTP handlerは未一致の時だけfalseを返す。既存のstatus/JSON・pref
 | SecretRequests | state/secret-requests/*.json、state/secret-values/<toolId>/secrets/<id>（0600、新規作成）、private secret-sources/secret-credentials、state/secret-module-values/<handle>（0600、module-written。R7）、parent-only secret-native-credentials、busy、表示索引 |
 | OwnerQuestions | state/owner-questions/*.json、busy、表示索引。通知例外でも回答済み状態は残る |
 | PushNotifications | state/push-devices.json、provider/inflight/設定エラー。鍵は持たず、外部relayだけを通して送る（[notification-process](notification-process.md#通知の送り先は外部relayだけ2026-11-27-トロニー裁定)） |
-| HomeLogin（a485） | shared/login-home.json（0600・原子的置換・子だけが書く）：持ち主（アカウントkまたはconsole）・enforced・登録済み接続先・nonce秘密・セッション（tokenのhash・ticket・権利・最終使用）。bodyのstate/login-enforcedは一度書いたら消さないmarker。setup code/console codeはメモリだけ |
+| HomeLogin（a485） | state/login-home.json（0600・原子的置換・子だけが書く）：持ち主（アカウントkまたはconsole）・enforced・登録済み接続先・nonce秘密・セッション（tokenのhash・ticket・権利・最終使用）。bodyのstate/login-enforcedは一度書いたら消さないmarker。setup code/console codeはメモリだけ |
 | Subscriptions | 通常shared/subscription.json、seatRuntimeではstate/subscription.json。案内の完了（setupComplete・setup）だけ。課金の状態は持たない（a540）。旧形式のキーは読み戻し用に空で残す |
 
 秘密値と依頼状態は単一transactionではない。値ファイル作成後の状態保存失敗は「値が無い」と判断しない。保存先・永続形式・再送方針は今回変更しない。
