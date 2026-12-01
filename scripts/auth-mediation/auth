@@ -294,7 +294,7 @@ def serve_agent(recv, send, names, cwd):
         tried = name
         resp = ask({"op": op, "name": name, "cwd": cwd, **extra})
         if resp.get("outcome") != "granted":  # the module's or relay's own words (fixed texts, no data), so the log says denied / busy / not running
-            tried = f"{name} [{resp.get('outcome')}: {resp.get('error', '-')}]"
+            tried = f"{name} [{resp.get('outcome')}: {resp.get('error', '-')}; id {resp.get('request_id', '-')}]"  # the id is the module audit line's request_id (auth-admin audit --match <id>)
         return base64.b64decode(resp["data"]) if resp.get("outcome") == "granted" else None
 
     def read_exact(n):
