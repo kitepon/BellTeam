@@ -20,6 +20,7 @@ flowchart LR
   m_lattice["Lattice工程表 / フローラ"]
   m_members["メンバー・予定 / ベロータ"]
   m_memory["記憶・知識 / ビスケット"]
+  m_ratchet["Ratchet共通ルール評価 / ギルティ"]
   m_runtime["実行環境・更新復旧 / モリー"]
   m_terminals["端末接続 / クラスト"]
   m_usage["利用設定・通知 / ミカ"]
@@ -101,6 +102,7 @@ flowchart LR
   m_runtime -->|"image"| m_distribution
   m_runtime -->|"members-admission"| m_execution
   m_runtime -->|"runtime-artifact"| m_distribution
+  m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
   m_terminals -->|"settings"| m_usage
   m_usage -->|"registry"| m_members
   m_usage -->|"messages"| m_conversation
@@ -174,7 +176,6 @@ flowchart LR
   m_runtime -->|"MCP /mcp"| m_bridge
   m_runtime -->|"registration v1 (item in RTK harness-entries.json)"| m_testgate
   m_runtime -->|"harness-entries.json"| m_rtk
-  m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet["Ratchet"]
   m_terminals -->|"bin: aiterm-remote-terminal"| m_aiterm
   m_usage -->|"MCP tools (stdio)"| m_aiterm
   m_windows -->|"HTTP/SSE"| m_integration
