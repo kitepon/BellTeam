@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import { createModuleChildRestart } from './module-child-restart.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
 
@@ -59,6 +59,8 @@ export async function relayAnswer(frame, facade, refused = new Set()) {
     if (!peer || typeof peer !== 'object' || peer.uid !== SEAT_UID || !absolute(peer.cwd)) return { outcome: 'unknown-caller', error: 'The caller is not registered.' }
     if (!program(peer.program)) return bad()
   } else if (peer !== null && peer !== undefined) return bad()
+  // Host-socket lines name their unit in the cwd field (the folder the client claims): a reserved logical unit is refused here too, whatever the op.
+  if (!container && typeof request.cwd === 'string' && (refused.has(request.cwd) || refused.has(posix.normalize(request.cwd)))) return { outcome: 'unknown-caller', error: 'The caller is not registered.' }
   if (request.op === 'exec') {
     if (!words(request.command)) return bad()
     if (container) return facade.containerSocket({ command: request.command, cwd: peer.cwd })

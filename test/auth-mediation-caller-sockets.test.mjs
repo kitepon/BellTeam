@@ -36,6 +36,22 @@ test('the open relay endpoint refuses frames that name a body-hosted unit (forge
   assert.equal((await relayAnswer(frame('/srv/x/callers/mmobank/mmobank.sock'), facade, new Set([unit]))).outcome, 'granted')
 })
 
+test('every legacy ingress refuses a reserved unit, the host-socket line too (its unit is its cwd), and leaves unrelated callers and folders alone', async () => {
+  const calls = [], unit = '/srv/x/callers/books/books.sock', other = '/srv/x/callers/mmobank/mmobank.sock', refused = new Set([unit])
+  const facade = Object.fromEntries(['hostSocket', 'keyuse', 'gmail', 'mail', 'http', 'run', 'containerSocket'].map(m => [m, async p => (calls.push([m, p]), { outcome: 'granted' })]))
+  const host = (request, cwd) => relayAnswer({ via: 'host-socket', peer: null, request: { ...request, cwd } }, facade, refused)
+  const ops = [{ op: 'exec', command: ['x'] }, { op: 'wrap', name: 'k', data: 'AA==' }, { op: 'sign', name: 'k', data: 'AA==' }, { op: 'ssh-identity', name: 'k' }, { op: 'http', name: 'n', method: 'GET', path: '/' },
+    { op: 'run', name: 'n' }, { op: 'http-stream', name: 'n', method: 'GET', path: '/' }, { op: 'mail-send', name: 'n', to: ['a@b.c'], subject: 's', text: 't' }, { op: 'mail-read', name: 'n' }, { op: 'gmail-list', name: 'n' }]
+  for (const request of ops) {
+    for (const cwd of [unit, unit.replace('/books/', '/books/./'), unit.replace('/books/', '/x/../books/')]) assert.equal((await host(request, cwd)).outcome, 'unknown-caller', request.op + ' ' + cwd)
+    assert.equal((await host(request, other)).outcome, 'granted', request.op) // an unrelated unit is untouched
+  }
+  assert.equal(calls.length, ops.length)
+  assert.equal((await host({ op: 'exec', command: ['x'] }, '/home/kite/some-unit')).outcome, 'granted') // an ordinary unit folder is untouched
+  // the container socket never resolves a unit (its identity is the peer's cwd), so its path is unchanged
+  assert.equal((await relayAnswer({ via: 'container-socket', peer: { uid: 1000, cwd: '/srv/bellteam/bots/bot-a' }, request: { op: 'exec', command: ['x'] } }, facade, refused)).outcome, 'granted')
+})
+
 test('a run through a body-hosted caller: the module child joins the stream socket the body made, bytes flow both ways, the stream file is gone after', async t => {
   const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'); await mkdir(join(physicalRoot, 'moomoo-live'), { recursive: true, mode: 0o750 })
   const streamDir = join(dir, '.streams'), unit = join(root, 'moomoo-live', 'moomoo-live.sock'), physical = join(physicalRoot, 'moomoo-live', 'moomoo-live.sock')
@@ -56,8 +72,12 @@ test('activation is decided before any listener and kept: a protected folder res
   const hosted = createAuthMediationCallerSockets({ facade: {}, root, physicalRoot, names: ['moomoo-live', 'moomoo-japan'], streamDir: join(dir, '.s') })
   t.after(() => hosted.close())
   assert.deepEqual([...await hosted.units()], [join(root, 'moomoo-live', 'moomoo-live.sock')]) // asked BEFORE start(): the legacy endpoint already refuses it; moomoo-japan (absent) is not activated
+  const legacyHost = async () => relayAnswer({ via: 'host-socket', peer: null, request: { op: 'exec', command: ['x'], cwd: join(root, 'moomoo-live', 'moomoo-live.sock') } }, { hostSocket: async () => ({ outcome: 'granted' }) }, await hosted.units())
+  assert.equal((await legacyHost()).outcome, 'unknown-caller') // normal startup, listener not yet up: the legacy host line is already refused
   await hosted.start(); assert.deepEqual(hosted.status().serving, [])
+  assert.equal((await legacyHost()).outcome, 'unknown-caller') // failed bind
   await hosted.close(); assert.equal((await hosted.units()).size, 1) // not listening or stopped: still reserved
+  assert.equal((await legacyHost()).outcome, 'unknown-caller') // restart window
   if (process.getuid() !== 0) {
     await chmod(physicalRoot, 0o000)
     try {
