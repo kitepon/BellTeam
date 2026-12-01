@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T01:46:55Z",
-  "expiresAt": "2026-12-08T01:46:55Z",
+  "publishedAt": "2026-12-01T06:02:39Z",
+  "expiresAt": "2026-12-08T06:02:39Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362",
-      "versionId": "9ac3d275208e79a394b236c5f703bc56a01fd82e75e76fd711ac31273733fd67",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-amd64.tar.gz",
-          "bytes": 91764,
-          "sha256": "9ac3d275208e79a394b236c5f703bc56a01fd82e75e76fd711ac31273733fd67"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz",
+          "bytes": 90810,
+          "sha256": "dee892f2c336cef5fb5b9b36409b763998a360d91ded15b3a776fe48851ff81e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10952,
-          "sha256": "c8063f8643395391faa89e1dbd7d54973cf9b93ad1cfa6fb538c83f79532b584"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10764,
+          "sha256": "486e2cf515233eac91bcd16eaa8384a96e048361f9c922ba3835a44a8ab20e25"
         },
-        "signerCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "隔離ラボのコンソール認証で、持ち主とセッションを正規の保存先に保存します。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362",
-      "versionId": "4a82e8b8b198dee5d15505a5f73ef61fa4235e6adfa82b7004052edc5250899f",
+      "sourceCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c",
+      "versionId": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-arm64.tar.gz",
-          "bytes": 91764,
-          "sha256": "4a82e8b8b198dee5d15505a5f73ef61fa4235e6adfa82b7004052edc5250899f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz",
+          "bytes": 90810,
+          "sha256": "96ccad65f219cb80beb351e806a26d7f9022a358032f9b2f3e9085e637defec9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T005131Z/usage-97bccf5229a85d9ba2258ea127a02a6667ab5362-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11011,
-          "sha256": "012d1c52bd661ea7f9b154b572cc91613af587e73703d345143056f5f5afdd82"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T093339Z/usage-95a32ee93123f63174cb01c01a62629cdb1e1f2c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10964,
+          "sha256": "79f36bfb5eea38d1fead34d4e51ba2b82b1e0e8cc8f8c872b37d4f76b45fabe9"
         },
-        "signerCommit": "97bccf5229a85d9ba2258ea127a02a6667ab5362"
+        "signerCommit": "95a32ee93123f63174cb01c01a62629cdb1e1f2c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "隔離ラボのコンソール認証で、持ち主とセッションを正規の保存先に保存します。"
+        "利用上限に達したときの切り替え先と順番を、共通設定として保存できます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6c28fbc3660f34a9f2d0961ce5589408c2f17181",
-      "versionId": "sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258",
+      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
+      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "コンソール認証を有効にしたサーバーを再起動できるようにします。"
+        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6c28fbc3660f34a9f2d0961ce5589408c2f17181",
-      "versionId": "sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258",
+      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
+      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b92dfe3c56add0ef895724386c1de01e87266f9fc40e42945142ab29ad826258"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "コンソール認証を有効にしたサーバーを再起動できるようにします。"
+        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
-      "versionId": "440bd7ad9e137d5e373e3960a775d4c2adedb8e23d551abb25ee867da144f0f3",
+      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
+      "versionId": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-amd64.tar.gz",
-          "bytes": 3740766,
-          "sha256": "440bd7ad9e137d5e373e3960a775d4c2adedb8e23d551abb25ee867da144f0f3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
+          "bytes": 3740007,
+          "sha256": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11183,
-          "sha256": "70ebc2335c83b1d5e807052d4052d4fee0959c19eb1846f32788b380b04612d1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10940,
+          "sha256": "7e52dd50399e3bfbad864128276308dcbfc617ed1510566707af931610d80b3b"
         },
-        "signerCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd"
+        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "隔離ラボの登録済み担当者と試験用の鍵各1件を既存の認証仲介経路で扱います。"
+        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
-      "versionId": "7e8e112de3e7b0a0bc364ee4d6cacac7233901067e5430868ce2b152212791a8",
+      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
+      "versionId": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-arm64.tar.gz",
-          "bytes": 3740766,
-          "sha256": "7e8e112de3e7b0a0bc364ee4d6cacac7233901067e5430868ce2b152212791a8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
+          "bytes": 3740007,
+          "sha256": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11081,
-          "sha256": "ec564d08492618cdd824b73e1af91394732c1f553f84c22c51067a96bb32b5cd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11136,
+          "sha256": "f0545384df05c1fdde86ac96b04fcbc086372766f46c7e1f91021c1c51325df4"
         },
-        "signerCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd"
+        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "隔離ラボの登録済み担当者と試験用の鍵各1件を既存の認証仲介経路で扱います。"
+        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
       ]
     }
   ],
