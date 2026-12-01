@@ -151,3 +151,22 @@ test('auth ask: a full listen queue (EAGAIN) is waited out, not turned into a re
   assert.match(answer, /^000000050c00000000$/u) // the list reached the module after the queue drained (an empty key list, since it said denied): 0c, not a failure (05)
   assert.equal(log, 'auth agent: list ed: FileNotFoundError\n') // the second list, to a socket that is gone, is refused with one line and no data
 })
+
+test('ssh agent: a list that leaves out a refused key still answers with the zero-identity reply, and logs the refusal with the module audit id', () => {
+  const script = [
+    'import importlib.machinery as m, importlib.util as u, io, json, struct, sys',
+    'spec = m.SourceFileLoader("auth", sys.argv[1]); mod = u.module_from_spec(u.spec_from_loader("auth", spec)); spec.exec_module(mod)',
+    'answers = iter([{"outcome": "denied", "error": "This command is not permitted.", "request_id": "11111111-2222-3333-4444-555555555555"}])',
+    'mod.ask = lambda request: next(answers)',
+    'def run(names):',
+    '    req = b"\\x00\\x00\\x00\\x01\\x0b"; pos = [0]; out = []',
+    '    def recv(n): b = req[pos[0]:pos[0] + n]; pos[0] += n; return b',
+    '    sys.stderr = io.StringIO(); mod.serve_agent(recv, out.append, names, "/")',
+    '    return b"".join(out).hex(), sys.stderr.getvalue()',
+    'print(json.dumps({"denied": run(["ed"])}), file=sys.__stdout__)',
+  ].join('\n')
+  const r = spawnSync('python3', ['-I', '-c', script, AUTH], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr)
+  const { denied } = JSON.parse(r.stdout)
+  assert.equal(denied[0], '000000050c00000000') // the SSH reply is unchanged: zero identities, not a failure
+  assert.equal(denied[1], 'auth agent: list refused ed [denied: This command is not permitted.; id 11111111-2222-3333-4444-555555555555]: listed without it\n')
+})

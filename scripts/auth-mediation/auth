@@ -295,6 +295,7 @@ def serve_agent(recv, send, names, cwd):
         resp = ask({"op": op, "name": name, "cwd": cwd, **extra})
         if resp.get("outcome") != "granted":  # the module's or relay's own words (fixed texts, no data), so the log says denied / busy / not running
             tried = f"{name} [{resp.get('outcome')}: {resp.get('error', '-')}; id {resp.get('request_id', '-')}]"  # the id is the module audit line's request_id (auth-admin audit --match <id>)
+            refused.append(tried)  # a list that skips this key still answers success, so the refusal is logged on its own below
         return base64.b64decode(resp["data"]) if resp.get("outcome") == "granted" else None
 
     def read_exact(n):
@@ -316,7 +317,7 @@ def serve_agent(recv, send, names, cwd):
         body = read_exact(size)
         if body is None:
             return
-        out, why, tried = b"\x05", "not granted or key not listed", None  # SSH_AGENT_FAILURE
+        out, why, tried, refused = b"\x05", "not granted or key not listed", None, []  # SSH_AGENT_FAILURE
         try:
             if body[:1] == b"\x0b":  # list identities
                 keys = []
@@ -338,8 +339,9 @@ def serve_agent(recv, send, names, cwd):
                         out = b"\x0e" + struct.pack(">I", len(sig)) + sig
         except (OSError, ValueError, struct.error, KeyError) as e:
             out, why = b"\x05", type(e).__name__
-        if out == b"\x05":  # one line per failed list or sign, no data, so the holder log shows why the client was refused
-            print(f"auth agent: {'list' if body[:1] == b'\x0b' else 'sign' if body[:1] == b'\x0d' else 'other'} {tried or '-'}: {why}", file=sys.stderr, flush=True)
+        if out == b"\x05" or refused:  # one line per failed list or sign, or per list that left a refused key out; no data, so the holder log shows why. The SSH reply itself is unchanged.
+            kind = 'list' if body[:1] == b'\x0b' else 'sign' if body[:1] == b'\x0d' else 'other'
+            print(f"auth agent: {kind} {tried or '-'}: {why}" if out == b"\x05" else f"auth agent: {kind} refused {', '.join(refused)}: listed without it", file=sys.stderr, flush=True)
         send(struct.pack(">I", len(out)) + out)
 
 
