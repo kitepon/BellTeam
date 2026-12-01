@@ -108,9 +108,10 @@ test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面�
   let mutations = 0
   const backend = createServer(async (request, response) => {
     seen.push({ url: request.url, host: request.headers.host, auth: request.headers.authorization, method: request.method })
+    if (request.url === '/healthz') return response.end()
     if (request.url === '/api/session') {
-      response.setHeader('content-type', 'application/json')
-      return response.end(JSON.stringify({ authenticated: request.headers.authorization === 'synthetic' }))
+      response.writeHead(503, { 'content-type': 'application/json' })
+      return response.end(JSON.stringify({ error: 'SESSION_STORE_UNAVAILABLE' }))
     }
     const chunks = []
     for await (const chunk of request) chunks.push(chunk)
@@ -123,6 +124,8 @@ test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面�
   t.after(async () => { await gateway.close(); await new Promise(resolve => backend.close(resolve)); await rm(root, { recursive: true, force: true }) })
   await gateway.start()
   const base = `http://127.0.0.1:${gateway.address.port}`
+  assert.deepEqual(seen.map(({ url }) => url), ['/healthz'])
+  assert.equal((await fetch(base + '/api/session')).status, 503)
   // a487: the browser UI has ended. Any page that is not /api/* or /healthz is the one notice: no session read, no file, whatever the method or credentials.
   const NOTICE = 'BellTeamのブラウザ版は終了しました。\nBellTeamはアプリ（iPhone・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（https://github.com/kitepon/BellTeam 、MITライセンス）から自分でビルドしてください。\n'
   const before = seen.length
