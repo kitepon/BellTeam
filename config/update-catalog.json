@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T23:49:00Z",
-  "expiresAt": "2026-12-08T23:49:00Z",
+  "publishedAt": "2026-12-01T23:53:44Z",
+  "expiresAt": "2026-12-08T23:53:44Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
-      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
+      "sourceCommit": "dc06a195c4904e70be51c8c0be51b1656e47fa9d",
+      "versionId": "sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
+        "対応する席のツール実行前に、Ratchet が共通ルールについて助言できるようにしました。",
+        "通知中継の署名を専用ソケットへ分離し、ソーダ用の接続情報を専用の保管口へ渡す補助を追加しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
-      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
+      "sourceCommit": "dc06a195c4904e70be51c8c0be51b1656e47fa9d",
+      "versionId": "sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
+        "対応する席のツール実行前に、Ratchet が共通ルールについて助言できるようにしました。",
+        "通知中継の署名を専用ソケットへ分離し、ソーダ用の接続情報を専用の保管口へ渡す補助を追加しました。"
       ]
     },
     {
