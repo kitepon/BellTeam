@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T08:49:23Z",
-  "expiresAt": "2026-12-08T08:49:23Z",
+  "publishedAt": "2026-12-01T08:54:34Z",
+  "expiresAt": "2026-12-08T08:54:34Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "824400fa0fba2b3fa522a04ae444b455a5d1b700",
-      "versionId": "sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離試験用の OpenD 専用呼び出し口と暗号化された解除処理を同梱します。"
+        "認証仲介を更新し、Books の更新処理と SSH 鍵利用の監査 ID に対応します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "824400fa0fba2b3fa522a04ae444b455a5d1b700",
-      "versionId": "sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bc679698f2786df1b4b403f90b44655521faeffc348607daa89aabef717e8d9d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "隔離試験用の OpenD 専用呼び出し口と暗号化された解除処理を同梱します。"
+        "認証仲介を更新し、Books の更新処理と SSH 鍵利用の監査 ID に対応します。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
-          "bytes": 3740007,
-          "sha256": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea"
+          "bytes": 3741585,
+          "sha256": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10940,
-          "sha256": "7e52dd50399e3bfbad864128276308dcbfc617ed1510566707af931610d80b3b"
+          "bytes": 11171,
+          "sha256": "b0d10c14c6268f25837a0e8b7552b2fbb2a44ff146e4de07b8008f6e5224dd96",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz.sigstore.json"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
+        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139",
+      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
+      "versionId": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
-          "bytes": 3740007,
-          "sha256": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139"
+          "bytes": 3741585,
+          "sha256": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11136,
-          "sha256": "f0545384df05c1fdde86ac96b04fcbc086372766f46c7e1f91021c1c51325df4"
+          "bytes": 11085,
+          "sha256": "21e2c0afc6eb3dcccdf56eb38f82f95b54c352d3b157fb506696a5b035cb92de",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz.sigstore.json"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
+        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
       ]
     }
   ],
