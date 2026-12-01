@@ -26,7 +26,7 @@ sequenceDiagram
   Note over B,U: unbound: the body asks home.setupCode and prints it to its own stderr (docker logs); again when the last one is older than 9 min
   H->>App: reads the setup code from the server console (first binding only)
   App->>B: POST /api/home/login/nonce
-  B->>U: home.handle (path, bearer header, body, peer)
+  B->>U: home.handle (method, path, peer, optional bearer and body)
   U-->>App: {nonce} (stateless, 120 s)
   App->>W: sign in with Apple/Google, ProveStart(audience, nonce, ticketFor)
   W-->>App: proof code
@@ -227,6 +227,6 @@ Under reading 3 (design-reading3.md draft 0.2 sections 2 to 4) every device sign
 1. **Vendored, no npm.** The usage artifact is a closed inventory with Node built-ins only. The library's one-file ESM bundle (`home.mjs`) is stored as `src/usage/vendor/login-billing-home.mjs` and the guard (`home-guard.mjs`, 697 bytes) as `src/vendor/login-billing-home-guard.mjs` (the body runs it too), each with its release, version and sha256 in the header comment, both listed in `BUSINESS_FILES['usage']` (the guard also ships with the body image).
 2. **No new `ready` key, no new state-compatibility value.** The capability is the presence of the `homeLogin` projection row. `login-home.json` is a new optional file; a rolled-back usage never reads it, and the body's marker keeps the server from opening.
 3. **The child has no timer and no stderr to the log.** The sweep, the setup-code print and the console are body-driven system calls (`home.sweep`, `home.setupCode`, `home.console`); the child's answer carries the code, the body prints it.
-4. **The child sees no header or peer.** `home.handle` takes the bearer header only (not the whole header set), the body, the path and `x-bellteam-peer`; nothing else crosses.
+4. **Home request fields.** Integration passes the method, path and peer in `home.handle`. If present, it adds the Authorization header value and the body as strings. A missing header or empty body leaves its field absent before the parent validates the request.
 5. **Pending nonces are stateless, setup and console codes are in memory.** A usage exchange drops the last setup/console code; the body asks for a new setup code on its next tick, and the host runs `bellteam-console setup-code` or `issue` again.
 **Withdrawn by a540 (2026-11-23): the server sends no ticket or proof to the relay, overlays no entitlement and keeps no per-session state; read what follows as history.** 6. **Per-session entitlement is a body overlay.** `subscriptions.current` takes no session; the body reads `states[sessionId]` from the row for the session the guard named.

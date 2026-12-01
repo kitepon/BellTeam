@@ -71,7 +71,12 @@ export function createHomeFront({ call, enabled = true, markerPath, print = line
       chunks.push(chunk)
     }
     try {
-      const answer = await call('home.handle', { method: request.method, path: url.pathname.slice(HOME_PREFIX.length), bearer: bearerOf(request.headers), body: Buffer.concat(chunks).toString('utf8') || undefined, peer: peerOf(request) })
+      const bearer = bearerOf(request.headers)
+      const answer = await call('home.handle', {
+        method: request.method, path: url.pathname.slice(HOME_PREFIX.length), peer: peerOf(request),
+        ...(bearer === undefined ? {} : { bearer }),
+        ...(size ? { body: Buffer.concat(chunks).toString('utf8') } : {}),
+      })
       await accept(answer.row)
       if (answer.setupNeeded) await showSetupCode().catch(() => {}) // before the answer: the host can read a new code by the time the app asks
       response.writeHead(answer.status, answer.headers)
