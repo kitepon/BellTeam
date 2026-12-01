@@ -34,6 +34,8 @@ export class BotSessionState {
     this.stopVersions = new Map()
     this.stopSessions = new Map()
     this.sessionChanges = new Map()
+    // Bots whose current wake has issued its agent_launch; an explicit restart waits only for such a wake.
+    this.launchIssued = new Set()
   }
 
   requireStopVersion(botId, version) {
@@ -69,6 +71,7 @@ export class BotSessionState {
       if (name !== 'pty_close') this.assertWorkAllowed()
       if (['pty_close', 'agent_launch'].includes(name)) this.invalidateWork(bot.id)
       issued = true
+      if (name === 'agent_launch') this.launchIssued.add(bot.id)
       this.invalidateRunning()
       return execution ? execution.invoke(name, args, clientOptions) : this.call(name, args, clientOptions)
     }

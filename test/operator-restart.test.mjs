@@ -99,11 +99,22 @@ test('発行済み旧起動の返却を待ってその個体を閉じ、後着�
   let finishWake
   const waking = new Promise(resolve => { finishWake = resolve })
   f.transport.activity.waking.track(f.bot.id, waking)
+  f.transport.sessionState.launchIssued.add(f.bot.id)
   const pending = f.transport.restart(f.bot)
   await tick(); assert.deepEqual(f.calls, [])
   f.transport.sessions.set(f.bot.id, 'late-old-session'); finishWake()
   await f.entered
   assert.deepEqual(f.calls.map(c => [c.name, c.args.session_id]), [['pty_close', 'late-old-session']])
+  f.closeResolve(); await pending
+  assert.deepEqual(f.calls.map(c => c.name), ['pty_close', 'agent_launch'])
+})
+
+test('a wake that never issued its launch and never settles does not block the scoped restart', async t => {
+  const f = await fixture(t)
+  f.transport.activity.waking.track(f.bot.id, new Promise(() => {}))
+  const pending = f.transport.restart(f.bot)
+  await f.entered
+  assert.deepEqual(f.calls.map(c => [c.name, c.args.session_id]), [['pty_close', f.calls[0].args.session_id]])
   f.closeResolve(); await pending
   assert.deepEqual(f.calls.map(c => c.name), ['pty_close', 'agent_launch'])
 })
