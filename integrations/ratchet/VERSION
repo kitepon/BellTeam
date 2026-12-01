@@ -1,5 +1,5 @@
 ratchet v0.1.2
-release https://github.com/itsthecsguy/ratchet/releases/download/v0.1.2/ratchet-v0.1.2-x86_64-unknown-linux-gnu.tar.gz
-tar_sha256 b82f74367e4ac5bb8e85fcd43ed54d9176dc885e92cbd744c76acae9b3abfcd7
-bin_sha256 c0e6056aa58a5dd2b3751c0755d01fdf29f8059c133de3e8782d2238d8a0e02a
+release_base https://github.com/itsthecsguy/ratchet/releases/download/v0.1.2/ratchet-v0.1.2-
+x86_64 tar_sha256 b82f74367e4ac5bb8e85fcd43ed54d9176dc885e92cbd744c76acae9b3abfcd7 bin_sha256 c0e6056aa58a5dd2b3751c0755d01fdf29f8059c133de3e8782d2238d8a0e02a
+aarch64 tar_sha256 cd5524bc5140eab0e5968f280bf0ac0f0b266da035117fda25fd4ea2f7dfcc6a bin_sha256 cc7bc2fb876fe7db06fc480b007327be82e8cb38c9ebc8a85cc99bad0bdc47e6
 bellteam-rules v1

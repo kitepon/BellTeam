@@ -1,7 +1,7 @@
 import baseTest from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, statSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,14 +22,14 @@ const plainDir = join(work, 'plain'); mkdirSync(plainDir)
 const hookCommand = { claude: entries.hooks.claude.PreToolUse[0].hooks[0].command, codex: entries.hooks.codex.PreToolUse[0].hooks[0].command, cursor: entries.hooks.cursor.preToolUse[0].command }
 let n = 0
 const call = (h, cwd, command) => {
-  const state = join(work, 'state' + n++)
-  const line = hookCommand[h].replace(CUR + '/config', cfg).replace('/tmp/bellteam-ratchet', state).replace(CUR + '/bin/ratchet', bin)
+  const state = join(work, 'state' + n++); writeFileSync(state, '') // a file: the state directory cannot be created, as with /dev/null
+  const line = hookCommand[h].replace(CUR + '/config', cfg).replace('XDG_STATE_HOME=/dev/null', 'XDG_STATE_HOME=' + state).replace(CUR + '/bin/ratchet', bin)
   const r = spawnSync('bash', ['-c', line], { encoding: 'utf8', input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
   return { ...r, state }
 }
 
 test('entries call the upstream binary directly with fixed configuration only', () => {
-  for (const c of Object.values(hookCommand)) assert.match(c, new RegExp('^env RATCHET_CONFIG_DIR=' + CUR + '/config RATCHET_STATE_DIR=/tmp/bellteam-ratchet ' + CUR + '/bin/ratchet hook PreToolUse --harness (claude|codex|cursor)$'))
+  for (const c of Object.values(hookCommand)) assert.match(c, new RegExp('^env RATCHET_CONFIG_DIR=' + CUR + '/config XDG_STATE_HOME=/dev/null ' + CUR + '/bin/ratchet hook PreToolUse --harness (claude|codex|cursor)$'))
   assert.deepEqual(Object.keys(entries.hooks).sort(), ['claude', 'codex', 'cursor'])
 })
 
@@ -40,12 +40,22 @@ for (const h of ['claude', 'codex', 'cursor']) {
   })
   test(`Git workspace: ordinary commands are silent and leave no state, ${h}`, () => {
     const r = call(h, gitDir, 'sleep 5 && npm test')
-    assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ratchet:/); assert.equal(existsSync(r.state), false)
+    assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ratchet:/); assert.equal(statSync(r.state).isFile(), true)
   })
   test(`non-Git workspace: upstream gives no advice (documented limit), ${h}`, () => {
     const r = call(h, plainDir, 'gh run watch 123'); assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ratchet:/)
   })
 }
+
+test('a warning is shown while the command text is stored nowhere', () => {
+  const marker = 'MARKER' + Date.now()
+  for (const h of ['claude', 'codex', 'cursor']) for (let i = 0; i < 4; i++) {
+    const r = call(h, gitDir, 'gh run watch ' + marker)
+    assert.equal(r.status, 0); assert.match(r.stdout, /wait-ci-in-foreground/)
+  }
+  const found = spawnSync('grep', ['-rl', marker, work, join(process.env.HOME || '/nonexistent', '.local', 'state')], { encoding: 'utf8' }).stdout
+  assert.equal(found, '')
+})
 
 test('other prohibitions carry their alternative', () => {
   assert.match(call('claude', gitDir, 'sudo git pull').stdout, /repo owner/)

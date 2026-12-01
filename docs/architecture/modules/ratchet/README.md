@@ -6,7 +6,7 @@
 
 | 範囲 | 担当 | 窓口 |
 | --- | --- | --- |
-| 固定した上流 `bin/ratchet`（版とsha256は `VERSION`）、ルール、固定設定、entries | ギルティ | 公開: `bellteam.harness-entries.v1 (ratchet)`（`/srv/bellteam/shared/tools/ratchet/current/harness-entries.json`） |
+| 固定した上流 `bin/ratchet`（版と両アーキテクチャのsha256は `VERSION`）、ルール、固定設定、entries | ギルティ | 公開: `bellteam.harness-entries.v1 (ratchet)`（`/srv/bellteam/shared/tools/ratchet/current/harness-entries.json`） |
 | CLIファイルへの書込（唯一の書き手）、entries読取 | モリー（runtime） | 上の窓口を読む |
 | main採用 / 製品試験 / 本番 | エピネル / センチ / トロニー | |
 
@@ -24,7 +24,7 @@ flowchart LR
 
 ## データフロー（1回の呼び出し）
 
-1. harness が登録された hook コマンド `env RATCHET_CONFIG_DIR=<current>/config RATCHET_STATE_DIR=/tmp/bellteam-ratchet <current>/bin/ratchet hook PreToolUse --harness <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。環境変数は固定の設定で、ツール入力は書き換えない。
+1. harness が登録された hook コマンド `env RATCHET_CONFIG_DIR=<current>/config XDG_STATE_HOME=/dev/null <current>/bin/ratchet hook PreToolUse --harness <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。環境変数は固定の設定で、ツール入力は書き換えない。
 2. 上流が cwd から Git の作業ツリーを探し、`config/user-guidance`（公式の opt-in 一覧）が指すルールファイルを読む。
 3. 該当すれば、規則IDと代わりの手段を1文で含む助言JSONを返す。ツール呼び出しは続行される。該当なしは出力なし。
 4. 評価できない時（内部エラー、タイムアウト、不正入力）、上流は出力なし・終了値0。バイナリが無い時は hook コマンド自体が失敗するが、harness はツール呼び出しを止めない（終了値2以外は非ブロック）。
@@ -37,7 +37,8 @@ wait-ci-in-foreground（`gh run/workflow watch`、`--watch`、`watch gh|curl`。
 
 - **Git外の作業場**: 上流は Git の作業ツリーの外では何も評価しない。初回はGit管理下の作業場だけが対象。Git外へ広げるには上流の対応か、別途の承認が要る。
 - **ループ形の待機**: 上流は単純コマンドを1つずつ照合する。`for … do … sleep N; done` のような繰り返しは検出しない。初回は上のコマンド形だけ。
-- **保存されるもの**: 該当した呼び出しのコマンド先頭512バイトが `RATCHET_STATE_DIR`（`/tmp/bellteam-ratchet`、コンテナ再起動で消える）の `events.jsonl` に残る。該当なしの呼び出しは何も書かない。上流にこれを止める公式の設定は無い。
+- **保存されるもの**: 上流 v0.1.2 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
+- **対応アーキテクチャ**: Linux x86_64 と aarch64。`VERSION` に両方のリリースsha256と展開後バイナリのsha256を固定し、`install.sh` が `uname -m` で選ぶ。
 - **助言の長さ**: 助言は `say` の1文だけが表示される。
 - Antigravity は、runtime が実機で非ブロックの助言表示を確認するまで entries に含めない。Grok は上流アダプタが無い。
 
