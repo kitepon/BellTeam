@@ -71,6 +71,7 @@
     "scripts/auth-mediation/relay.py",
     "scripts/auth-mediation/auth",
     "scripts/auth-mediation/grant",
-    "scripts/auth-mediation/opend-unlock.mjs"
+    "scripts/auth-mediation/opend-unlock.mjs",
+    "scripts/auth-mediation/books-intake-store.mjs"
   ]
 }
