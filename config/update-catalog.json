@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T13:58:21Z",
-  "expiresAt": "2026-12-08T13:58:21Z",
+  "publishedAt": "2026-12-01T14:10:33Z",
+  "expiresAt": "2026-12-08T14:10:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
-      "versionId": "2d2227f9dac99fc59f7c351ecbdc96fbefa443941c464382dfa33c840e0bb3cb",
+      "sourceCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
+      "versionId": "d29f9ae02341ab22dfdb0f9000b0d8135ecdf5ea1297ae178e113822fc1a1efe",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
+        "signerCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-amd64.tar.gz",
-          "sha256": "2d2227f9dac99fc59f7c351ecbdc96fbefa443941c464382dfa33c840e0bb3cb",
-          "bytes": 3897056
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-amd64.tar.gz",
+          "sha256": "d29f9ae02341ab22dfdb0f9000b0d8135ecdf5ea1297ae178e113822fc1a1efe",
+          "bytes": 3897509
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "ffe6ebcf63a5d204d775e3a9eee0d594241d92f823276bfcf2074a30f57c956c",
-          "bytes": 11036
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "548362862d78b398917ecf9eca64dddc8e7662c1eda21cbe6cfcab6525327131",
+          "bytes": 11067
         }
       },
       "compatibility": {
@@ -517,29 +517,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Antigravity のマシン席について、メンバー一覧と作業グラフに稼働中・待機中の状態を表示します。"
+        "切断時に失敗した操作を個別に記録し、リモート席の目標をセッションから参照できるようにしました。",
+        "配送時の端末応答を最大180秒待ち、処理中の送信を早く打ち切らないようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
-      "versionId": "14187023ffe2fe4c262de60eb66a18200272041c6ff8942036345fb2ebc3950c",
+      "sourceCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
+      "versionId": "d51ec6009b04a990efdb4442450a3f306fa71a815c5fe4dffd15fecfd6b7537c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
+        "signerCommit": "6b2b43e033c88d1700245d9854bc568891d94328",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-arm64.tar.gz",
-          "sha256": "14187023ffe2fe4c262de60eb66a18200272041c6ff8942036345fb2ebc3950c",
-          "bytes": 3897056
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-arm64.tar.gz",
+          "sha256": "d51ec6009b04a990efdb4442450a3f306fa71a815c5fe4dffd15fecfd6b7537c",
+          "bytes": 3897509
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "b08e79fcb2bc88a0c4a4b6ab0d43cd8a62e271c4ec33a6da5d8705de09af7b62",
-          "bytes": 10758
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T140322Z/execution-6b2b43e033c88d1700245d9854bc568891d94328-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "1f74581a98e14ce1af5ac149521bb021ed1e03ea4bc7dcc996c4038c7215a30d",
+          "bytes": 11067
         }
       },
       "compatibility": {
@@ -550,7 +551,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Antigravity のマシン席について、メンバー一覧と作業グラフに稼働中・待機中の状態を表示します。"
+        "切断時に失敗した操作を個別に記録し、リモート席の目標をセッションから参照できるようにしました。",
+        "配送時の端末応答を最大180秒待ち、処理中の送信を早く打ち切らないようにしました。"
       ]
     },
     {
@@ -705,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2352c818604644b784b8d468b3c29e75711176bf",
-      "versionId": "sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f",
+      "sourceCommit": "b553ec71b669a31ccbf960fe92679a5dd489d20c",
+      "versionId": "sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +724,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "空のメッセージを送ったときは、サーバー障害ではなく入力エラーを返します。",
-        "通知中継の一時障害から復帰したとき、同じ設定に残ったエラー表示も解消します。"
+        "会話の送信を受け付ける前に接続が切れたときや、後続の配送が引き継いだとき、サーバー障害として扱う誤りを修正しました。",
+        "メンバー一覧の取得に失敗したとき、失敗した要求と実稼働版を診断記録で照合できるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2352c818604644b784b8d468b3c29e75711176bf",
-      "versionId": "sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f",
+      "sourceCommit": "b553ec71b669a31ccbf960fe92679a5dd489d20c",
+      "versionId": "sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e93a45383d146fa9dd18836c0188feb03cb75f8d92d2514aa142e97b828a23f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5c38480c3a8a6b209dbd983fff7a8747ceed69a0b95d65e78c58b34b2585a3aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +747,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "空のメッセージを送ったときは、サーバー障害ではなく入力エラーを返します。",
-        "通知中継の一時障害から復帰したとき、同じ設定に残ったエラー表示も解消します。"
+        "会話の送信を受け付ける前に接続が切れたときや、後続の配送が引き継いだとき、サーバー障害として扱う誤りを修正しました。",
+        "メンバー一覧の取得に失敗したとき、失敗した要求と実稼働版を診断記録で照合できるようにしました。"
       ]
     },
     {
