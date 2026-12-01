@@ -458,3 +458,22 @@ test('authSign speaks the caller-socket line protocol and maps every answer to a
   await assert.rejects(sign('apns-test', Buffer.from('x')), { code: 'APNS_SIGN_FAILED' })
   await assert.rejects(authSign({ socket: join(dir, 'missing.sock') })('apns-test', Buffer.from('x')), { code: 'APNS_SIGN_FAILED' })
 })
+
+test('a relay status failure keeps only the HTTP status and a fixed class in the diagnostic', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-push-class-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const reports = []
+  const failures = [
+    [() => new Response('<html>SECRET-BODY?token=abc</html>', { status: 502 }), 'PUSH_RELAY_RESPONSE_INVALID_HTTP_502_NOT_JSON'],
+    [() => Response.json({ error: { message: 'x' } }, { status: 503 }), 'PUSH_RELAY_RESPONSE_INVALID_HTTP_503_NO_ERROR_CODE'],
+    [() => Response.json({ configured: true, environments: [] }), 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_STATUS_SHAPE'],
+  ]
+  for (const [answer, expected] of failures) {
+    const service = new PushNotifications({ root, bots: new Map(), diagnostics: { async record(value) { reports.push(value) } }, fetch: async () => answer() })
+    await service.initialize()
+    await assert.rejects(service.configure({ enabled: true, relayUrl: 'http://127.0.0.1:18920' }), { code: 'PUSH_RELAY_RESPONSE_INVALID' }) // the apply error code stays bare
+    assert.equal(reports.at(-1).diagnostic_log, expected)
+    assert.equal(service.status().error.code, 'PUSH_RELAY_RESPONSE_INVALID')
+  }
+  assert.ok(!JSON.stringify(reports).match(/SECRET|token=/u))
+})
