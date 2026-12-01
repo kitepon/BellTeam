@@ -246,6 +246,7 @@ The row is the only copy of the forwarded content; nothing resolves the source a
 | --- | --- |
 | malformed `forward` / `share`, both, with `reply_to`, `share` without content | 400 `ORIGIN_INVALID`, nothing saved |
 | forward source not found or not forwardable | 404 `FORWARD_SOURCE_NOT_FOUND`, nothing saved |
+| empty message (`MESSAGE_REQUIRED`), disallowed fields (`MESSAGE_INPUT_INVALID`), Owner to Owner (`USER_TO_USER_NOT_ALLOWED`) → 400; unknown sender (`SENDER_NOT_FOUND`) → 404 | thrown by `DurableMessageReceipts.receive` with `code` and `status`; before this every one of them answered 500 and filed `SERVER_HTTP_500` (BugHub 1c014476, `/api/deliveries/direct`), nothing saved |
 | a refusal above on the direct path | thrown by `DurableMessageReceipts.receive` with `code` and `status`, answered as that 4xx by the HTTP edge (not a 500), nothing saved |
 | a file over 20 MiB, or more than 5 files | 413 `FILE_TOO_LARGE` / `TOO_MANY_FILES` with the limit in plain words, nothing saved; the sender sends a smaller file or splits it (protects the body parent from out-of-memory, INC-OOM 2026-11-10) |
 | malformed `files` | 400 `FILES_INVALID`, nothing saved |

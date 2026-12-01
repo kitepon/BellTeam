@@ -68,6 +68,14 @@ test('a forward of a message with images copies them and dispatches the bytes; u
   assert.equal(await count(), after)
   // a Bot sender cannot use them
   await assert.rejects(f.service.receive({ from: 'bot-a', target: 'bot-b', message: 'x', share: { text: 'a' } }), { code: 'MESSAGE_INPUT_INVALID' })
+  // a caller's empty or invalid input is a 4xx refusal, never the 500 that filed BugHub 1c014476 (nothing saved)
+  for (const [input, code, status] of [
+    [{ from: 'bot-a', target: 'bot-b', message: '' }, 'MESSAGE_REQUIRED', 400],
+    [{ from: 'bot-a', target: 'bot-b', message: 'x', share: { text: 'a' } }, 'MESSAGE_INPUT_INVALID', 400],
+    [{ from: 'user', target: 'user', message: 'x' }, 'USER_TO_USER_NOT_ALLOWED', 400],
+    [{ from: 'bot-none', target: 'bot-b', message: 'x' }, 'SENDER_NOT_FOUND', 404],
+  ]) await assert.rejects(f.service.receive(input), error => error.code === code && error.status === status)
+  assert.equal(await count(), after)
   assert.ok(before >= 1)
 })
 
