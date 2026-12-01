@@ -143,7 +143,7 @@ export function validateAuthMediationResult(method, value) {
     && (value.stdout === undefined || str(value.stdout)) && (value.stderr === undefined || str(value.stderr)) && (value.truncated === undefined || typeof value.truncated === 'boolean'))
   else if (method === 'admin') need(authMediationObject(value, ['outcome'], ['error', 'count', 'policy', 'token', 'lines']) && ['ok', 'denied', 'error'].includes(value.outcome)
     && (value.lines === undefined || list(value.lines, str)))
-  else if (method === 'keyuse') need(authMediationObject(value, ['outcome'], ['error', 'data']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
+  else if (method === 'keyuse') need(authMediationObject(value, ['outcome'], ['error', 'data', 'request_id']) && (value.request_id === undefined || str(value.request_id) && value.request_id.length <= 64) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.data === undefined || str(value.data) && value.data.length <= 4096))
   else if (method === 'mail') need(authMediationObject(value, ['outcome'], ['error', 'detail', 'message_id', 'folders', 'messages', 'truncated', 'flagged', 'moved', 'tls_verified']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)) && (value.detail === undefined || text(value.detail, 64)) && (value.message_id === undefined || str(value.message_id))
     && (value.folders === undefined || Array.isArray(value.folders) && value.folders.length <= 500) && (value.messages === undefined || Array.isArray(value.messages) && value.messages.length <= 50)

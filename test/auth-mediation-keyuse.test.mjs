@@ -24,7 +24,7 @@ function setup({ grants = ['wrapkey mm-v1 wrap', 'wrapkey mm-v1 unwrap'], stoppe
   const core = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}) })
   return { core, lines, reads: () => reads, tick: ms => { clock += ms } }
 }
-const call = (t, action, data, extra = {}) => t.core.keyuse({ action, name: 'mm-v1', data, unit: UNIT, ...extra })
+const call = async (t, action, data, extra = {}) => { const { request_id, ...answer } = await t.core.keyuse({ action, name: 'mm-v1', data, unit: UNIT, ...extra }); assert.ok(request_id); return answer }
 
 test('wrap then unwrap returns the same 32 bytes; the blob is not the key; aad binds it to its context', async () => {
   const t = setup()
@@ -81,12 +81,13 @@ test('caller-socket frames reach the facade as key use only, with the relay-name
     assert.deepEqual(await relayAnswer(f, facade), bad)
 })
 
-test('protocol: key use takes exactly its fields; a result carries only outcome, error and data', () => {
+test('protocol: key use takes exactly its fields; a result carries only outcome, error, data and the audit request_id', () => {
   const ctx = { generation: 'g1' }, ok = { action: 'unwrap', name: 'mm-v1', data: 'AAAA', unit: UNIT }
   assert.doesNotThrow(() => validateAuthMediationRequest('keyuse', { ...ok, aad: 'l1' }, ctx))
   for (const bad of [{ ...ok, action: 'verify' }, { ...ok, data: 'not base64!' }, { ...ok, unit: 'rel' }, { ...ok, name: '../x' }, { ...ok, extra: 1 }, { ...ok, aad: 'x'.repeat(257) }, { action: 'wrap', name: 'a', data: 'AA==' }])
     assert.throws(() => validateAuthMediationRequest('keyuse', bad, ctx), /AUTH_MEDIATION_INVALID/u)
   assert.doesNotThrow(() => validateAuthMediationResult('keyuse', { outcome: 'granted', data: 'AA==' }))
+  assert.doesNotThrow(() => validateAuthMediationResult('keyuse', { outcome: 'denied', request_id: 'abc' }))
   assert.throws(() => validateAuthMediationResult('keyuse', { outcome: 'granted', data: 'AA==', env: {} }))
 })
 

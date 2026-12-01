@@ -20,7 +20,7 @@ function setup(item, grants = ['signkey asc sign']) {
   const items = createItemCache({ runOp: async args => { if (args[2] !== 'signkey asc') throw new Error('x'); return itemJson(item) } })
   return { lines, core: createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({ 'bot-a': CWD }) }) }
 }
-const ask = (t, extra = {}) => t.core.keyuse({ action: 'sign', name: 'asc', data, via: 'host-socket', cwd: UNIT, unit: UNIT, ...extra })
+const ask = async (t, extra = {}) => { const { request_id, ...answer } = await t.core.keyuse({ action: 'sign', name: 'asc', data, via: 'host-socket', cwd: UNIT, unit: UNIT, ...extra }); assert.ok(request_id); return answer }
 
 test('sign: every algorithm gives a signature the public key (or the same secret) verifies; the answer is only the signature', async () => {
   const es = await ask(setup({ sign_key: pem(keys.es256.privateKey), sign_alg: 'ES256' }))
@@ -63,7 +63,7 @@ test('sign-digest: an RS256 key signs a SHA-256 digest the caller computed: the 
   for (const [f, d] of [[{ ...fields, sign_alg: 'ES256' }, digest], [{ sign_key: pem(keys.es256.privateKey), sign_alg: 'RS256' }, digest], [fields, Buffer.alloc(31)], [fields, Buffer.alloc(33)], [fields, Buffer.alloc(20)], [{ sign_alg: 'RS256' }, digest]])
     assert.throws(() => signDigest(f, d.toString('base64')), /KEYUSE_REFUSED/u)
   const t = setup(fields); const r = await t.core.keyuse({ action: 'sign-digest', name: 'asc', data: digest.toString('base64'), via: 'host-socket', cwd: UNIT, unit: UNIT })
-  assert.deepEqual(r, { outcome: 'granted', data: sig })
+  assert.deepEqual({ ...r, request_id: undefined }, { outcome: 'granted', data: sig, request_id: undefined })
 })
 
 test('relay: sign reaches the facade with the caller named by the transport; protocol takes it', async () => {

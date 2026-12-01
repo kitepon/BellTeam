@@ -94,19 +94,19 @@ export function createAuthCore({ store, items: itemCache, tokenState = null, run
   // Key use: the module uses the key inside itself and returns only the result (wrap or unwrap). Caller = the unit of the caller socket the relay named.
   // Same authorize and audit as resolve; the grant command is "wrapkey <name> wrap" or "wrapkey <name> unwrap"; the item is "wrapkey <name>" (field wrap_key).
   async function keyuse(request) {
-    const at = now(), policy = await store.read()
+    const at = now(), policy = await store.read(), request_id = randomUUID() // returned with every answer so a client log line matches one audit line
     // wrap / unwrap use the item "wrapkey <name>", sign the item "signkey <name>"; the grant command adds the action. The caller is named by the transport (caller socket unit, host folder, container peer folder).
     const caller = await identify(request), key = `${{ sign: 'signkey', 'sign-digest': 'signkey', 'ssh-identity': 'sshkey', 'ssh-sign': 'sshkey' }[request.action] ?? 'wrapkey'} ${request.name}`, name = `${key} ${request.action.startsWith('ssh-') || request.action === 'sign-digest' ? 'sign' : request.action}`
     const where = request.cwd ?? request.unit
-    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: caller ? callerKey(caller) : null, item: name, action: request.action, via: request.via ?? 'caller-socket', cwd: where, aad: request.aad }
-    if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
+    const rec = { time: at.toISOString(), request_id, caller: caller ? callerKey(caller) : null, item: name, action: request.action, via: request.via ?? 'caller-socket', cwd: where, aad: request.aad }
+    if (!caller) { record(rec, 'unknown-caller'); return { request_id, outcome: 'unknown-caller', error: 'The caller is not registered.' } }
     const verdict = authorize(policy, caller, name, where, at.getTime())
-    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(key); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
+    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(key); record(rec, verdict); return { request_id, outcome: verdict, error: REFUSALS[verdict] } }
     const found = await items.get(key, policy.vault, policy.cache_seconds)
-    if (!found) { record(rec, 'not-registered'); return { outcome: 'not-registered', error: NOT_REGISTERED } }
+    if (!found) { record(rec, 'not-registered'); return { request_id, outcome: 'not-registered', error: NOT_REGISTERED } }
     const cache = found.hit ? 'hit' : 'miss'
-    try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { outcome: 'granted', data } }
-    catch { record(rec, 'error', { cache }); return { outcome: 'error', error: `Cannot ${request.action}.` } }
+    try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { request_id, outcome: 'granted', data } }
+    catch { record(rec, 'error', { cache }); return { request_id, outcome: 'error', error: `Cannot ${request.action}.` } }
   }
   // Http (F14): the module makes the request with the credential added and returns the response. Grant command "http <name>"; item "http <name>".
   async function http(request) {
