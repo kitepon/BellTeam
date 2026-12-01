@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T21:19:39Z",
-  "expiresAt": "2026-12-08T21:19:39Z",
+  "publishedAt": "2026-12-01T23:29:10Z",
+  "expiresAt": "2026-12-08T23:29:10Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
-      "versionId": "sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b",
+      "sourceCommit": "2e9c02b1040876ae46ecc965c86fe125899e483a",
+      "versionId": "sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会計用 Gmail の原文取得を認証仲介へ渡せるようにしました。"
+        "経理5席向けの接続情報を標準入力から受け取る保管用コマンドを候補に同梱しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
-      "versionId": "sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b",
+      "sourceCommit": "2e9c02b1040876ae46ecc965c86fe125899e483a",
+      "versionId": "sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38de4f4b81def2254d8504121505b9eab7dd70a477467eabf4c61925c282d4f3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会計用 Gmail の原文取得を認証仲介へ渡せるようにしました。"
+        "経理5席向けの接続情報を標準入力から受け取る保管用コマンドを候補に同梱しました。"
       ]
     },
     {
