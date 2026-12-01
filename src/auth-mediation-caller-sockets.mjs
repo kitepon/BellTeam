@@ -1,0 +1,96 @@
+import { createServer } from 'node:net'
+import { randomUUID } from 'node:crypto'
+import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { relayAnswer } from './auth-mediation-relay.mjs'
+
+// Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
+// The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
+// socket: a process of uid 1000 is "other" unless the host put it in the folder's group (group_add), so a seat is refused by the kernel and cannot chmod or replace the endpoint.
+// The path is the caller's identity, as on the relay; the frame goes to the same relayAnswer and facade, so grants and audit are unchanged.
+export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers'
+export const BODY_CALLERS = Object.freeze(['books', 'moomoo-live', 'moomoo-japan', 'moomoo-manual'])
+const MAX_LINE = 13 * 1024 * 1024, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8, MAX_PENDING = 64 * 1024 * 1024
+const bad = () => ({ outcome: 'error', error: 'Bad request.' })
+
+export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+  const servers = new Map(), open = new Set()
+  let pending = 0, streams = 0, closed = false
+  const unitOf = name => join(root, name, name + '.sock')
+
+  // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
+  async function handle(connection, name) {
+    open.add(connection); connection.on('error', () => connection.destroy()); connection.on('close', () => open.delete(connection))
+    let held = 0, listener = null, streamPath = null, taken = false
+    try {
+      const line = await new Promise((resolve, reject) => {
+        let data = Buffer.alloc(0); const timer = setTimer(() => reject(new Error('slow')), LINE_MS)
+        const give = () => { connection.off('data', onData); clearTimer(timer) }
+        const onData = chunk => {
+          if (pending + chunk.length > MAX_PENDING) { give(); return reject(new Error('busy')) }
+          pending += chunk.length; held += chunk.length; data = Buffer.concat([data, chunk])
+          const end = data.indexOf(10)
+          if (end >= 0) { give(); resolve(data.subarray(0, end)) } else if (data.length > MAX_LINE) { give(); reject(new Error('long')) }
+        }
+        connection.on('data', onData); connection.once('close', () => reject(new Error('closed')))
+      }).finally(() => { pending -= held; held = 0 })
+      let request; try { request = JSON.parse(line.toString('utf8')) } catch { request = null }
+      if (!request || typeof request !== 'object' || Array.isArray(request)) return void connection.end(JSON.stringify(bad()) + '\n')
+      const frame = { via: 'caller-socket', peer: null, unit: unitOf(name), request }
+      if (request.op === 'run' || request.op === 'http-stream') {
+        if (streams >= MAX_STREAMS) return void connection.end(JSON.stringify({ outcome: 'error', error: 'The module is busy; try again.' }) + '\n')
+        streams++; taken = true
+        await mkdir(streamDir, { recursive: true, mode: 0o700 })
+        streamPath = join(streamDir, randomUUID() + '.sock'); frame.stream = streamPath
+        listener = createServer({ allowHalfOpen: true }); await new Promise((resolve, reject) => { listener.once('error', reject); listener.listen(streamPath, resolve) })
+        await chmod(streamPath, 0o600)
+      }
+      let guard; const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), ANSWER_MS); guard?.unref?.() })
+      const reply = await Promise.race([relayAnswer(frame, facade), slow]).catch(bad).finally(() => clearTimer(guard))
+      if (listener && reply?.outcome === 'granted') {
+        connection.write(JSON.stringify(reply) + '\n')
+        const other = await new Promise((resolve, reject) => { const timer = setTimer(() => reject(new Error('no stream')), ACCEPT_MS); listener.once('connection', socket => { clearTimer(timer); resolve(socket) }) })
+        other.on('error', () => other.destroy())
+        connection.pipe(other); other.pipe(connection)
+        await new Promise(resolve => other.once('close', resolve))
+        connection.destroy()
+      } else if (!connection.destroyed) connection.end(JSON.stringify(reply) + '\n')
+    } catch {
+      if (!connection.destroyed) connection.end(JSON.stringify(bad()) + '\n')
+    } finally {
+      pending -= held
+      if (taken) streams--
+      if (listener) { listener.close(); if (streamPath) rm(streamPath, { force: true }).catch(() => {}) }
+    }
+  }
+
+  async function prepared(name) {
+    const info = await lstat(join(root, name)).catch(() => null)
+    return Boolean(info?.isDirectory() && info.uid === uid)
+  }
+
+  return {
+    // The units this body serves (the relay endpoint refuses frames that name them: they could only be forged).
+    units: () => new Set([...servers.keys()].map(unitOf)),
+    status: () => ({ serving: [...servers.keys()] }),
+    // Only a caller whose folder the host gave to this uid is served here; the others stay on the relay (legacy), so nothing is cut before the host moves it.
+    async start() {
+      for (const name of names) {
+        if (closed || servers.has(name) || !(await prepared(name))) continue
+        const path = unitOf(name), old = await lstat(path).catch(() => null)
+        if (old) { if (!old.isSocket() || old.uid !== uid) continue; await rm(path) }
+        const server = createServer({ allowHalfOpen: true }, connection => void handle(connection, name))
+        await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
+        await chmod(path, 0o660)
+        servers.set(name, server)
+      }
+    },
+    async close() {
+      closed = true
+      for (const connection of open) connection.destroy()
+      await Promise.all([...servers.values()].map(server => new Promise(resolve => server.close(resolve))))
+      for (const name of servers.keys()) await rm(unitOf(name), { force: true }).catch(() => {})
+      servers.clear()
+    },
+  }
+}

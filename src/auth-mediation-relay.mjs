@@ -37,12 +37,14 @@ const gmailParams = request => ({ action: request.op.slice(6), name: request.nam
 const program = value => value === undefined || value === null || (typeof value === 'object' && absolute(value.path) && /^[a-f0-9]{64}$/u.test(value.sha256) && typeof value.sealed === 'boolean')
 
 // One relay frame -> one answer. Pure over the facade, so the mapping is testable without sockets.
-export async function relayAnswer(frame, facade) {
+// refused: units the body serves itself; their frames can only come from a forger on the open endpoint.
+export async function relayAnswer(frame, facade, refused = new Set()) {
   if (!frame || typeof frame !== 'object' || !['container-socket', 'host-socket', 'caller-socket'].includes(frame.via)) return bad()
   const { request, peer } = frame
   if (!request || typeof request !== 'object' || Array.isArray(request)) return bad()
   if (frame.via === 'caller-socket') {
     // A container product's own socket: its path is its identity (named by the relay, never by the client's line). Key use only; no exec, no admin.
+    if (refused.has(frame.unit)) return { outcome: 'unknown-caller', error: 'The caller is not registered.' }
     if (!absolute(frame.unit) || (peer !== null && peer !== undefined) || ![...KEY_OPS, 'http', 'http-stream', 'run', ...MAIL_OPS, ...GMAIL_OPS].includes(request.op)) return bad()
     if (request.op === 'http-stream') return facade.http({ ...httpParams(request), stream: frame.stream, via: 'caller-socket', unit: frame.unit })
     if (request.op === 'run') return facade.run({ ...runParams(request, frame), via: 'caller-socket', unit: frame.unit })
@@ -102,7 +104,7 @@ export async function relayAnswer(frame, facade) {
   return bad()
 }
 
-export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
+export function createAuthMediationRelay({ root, facade, hostedUnits = () => new Set(), relayScript = RELAY_SCRIPT, spawn = nodeSpawn, specFor = seatCommandSpec, onModuleRestartLimit,
   setTimer = setTimeout, clearTimer = clearTimeout, answerMs = ANSWER_MS }) {
   const path = join(root, 'state', RELAY_SOCKET)
   let server = null, opening = null, child = null, closed = false, started = false
@@ -127,7 +129,7 @@ export function createAuthMediationRelay({ root, facade, relayScript = RELAY_SCR
           const frame = JSON.parse(data.subarray(0, end).toString('utf8'))
           let guard
           const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), answerMs); guard?.unref?.() })
-          reply = await Promise.race([relayAnswer(frame, facade), slow]).finally(() => clearTimer(guard))
+          reply = await Promise.race([relayAnswer(frame, facade, hostedUnits()), slow]).finally(() => clearTimer(guard))
         }
       } catch { reply = bad() }
       if (!connection.destroyed) connection.end(JSON.stringify(reply) + '\n')
