@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T15:42:15Z",
-  "expiresAt": "2026-12-08T15:42:15Z",
+  "publishedAt": "2026-12-01T21:19:39Z",
+  "expiresAt": "2026-12-08T21:19:39Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
-      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
+      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
+      "versionId": "sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
+        "会計用 Gmail の原文取得を認証仲介へ渡せるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
-      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
+      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
+      "versionId": "sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:596fc1ea447e9723c97c37ea15321a8aa86290610b02982a7210c749af78451b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
+        "会計用 Gmail の原文取得を認証仲介へ渡せるようにしました。"
       ]
     },
     {
@@ -891,25 +891,25 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
-      "versionId": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
+      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
+      "versionId": "58b5572622fbb361f1feb4b00f3dce79b97f0a1da08b60efa04875dfb467373e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
         "archive": {
-          "bytes": 3741585,
-          "sha256": "aa9cb026d4a26e7f1a97635987915ab3249f2c2c7b022923004c88894259e16a",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-amd64.tar.gz",
+          "sha256": "58b5572622fbb361f1feb4b00f3dce79b97f0a1da08b60efa04875dfb467373e",
+          "bytes": 3742127
         },
         "bundle": {
-          "bytes": 11171,
-          "sha256": "b0d10c14c6268f25837a0e8b7552b2fbb2a44ff146e4de07b8008f6e5224dd96",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-amd64.tar.gz.sigstore.json"
-        },
-        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "a9168dc9dbc4df3d61259e441a12425877f7b161fe045cd66fa359dd72ed970d",
+          "bytes": 11222
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -921,30 +921,30 @@
         }
       },
       "changes": [
-        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
+        "会計用 Gmail の読み取りと完了処理を、項目に設定された対象ラベルに限定しました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4c140d60590af0b668d293aa5800467d18494d31",
-      "versionId": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
+      "sourceCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
+      "versionId": "941b5235e1cc1bcd5caee451221c6e2f30026ed453986d1302c5e7a55eab19a4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
+        "signerCommit": "5ee89edc2dce8933ff77d154490feafaf7f10597",
         "archive": {
-          "bytes": 3741585,
-          "sha256": "c5c56bf1382cb963810fbad583730e52778798e0a5ec65c456db8016f1309bd7",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-arm64.tar.gz",
+          "sha256": "941b5235e1cc1bcd5caee451221c6e2f30026ed453986d1302c5e7a55eab19a4",
+          "bytes": 3742127
         },
         "bundle": {
-          "bytes": 11085,
-          "sha256": "21e2c0afc6eb3dcccdf56eb38f82f95b54c352d3b157fb506696a5b035cb92de",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T083544Z/auth-mediation-4c140d60590af0b668d293aa5800467d18494d31-linux-arm64.tar.gz.sigstore.json"
-        },
-        "signerCommit": "4c140d60590af0b668d293aa5800467d18494d31"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T211754Z/auth-mediation-5ee89edc2dce8933ff77d154490feafaf7f10597-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "4916ca9aedbb4cb48df2bf9ddbe9fa839abeeb4536482cd28982e661bc764fd5",
+          "bytes": 11030
+        }
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -956,7 +956,7 @@
         }
       },
       "changes": [
-        "Books の認可コード交換と固定 resource 付き更新を仲介し、SSH 鍵利用の監査 ID を応答に含めます。"
+        "会計用 Gmail の読み取りと完了処理を、項目に設定された対象ラベルに限定しました。"
       ]
     }
   ],
