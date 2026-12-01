@@ -12,7 +12,7 @@ BELLTEAM_INTEGRATION_PORT=18893 node test/helpers/apple-integration-server.mjs
 -bellbot-preview -bellbot-preview-server http://127.0.0.1:18893 -bellbot-preview-events
 ```
 
-HTTP中継と製品サーバーは両方127.0.0.1だけへbindする。iOS Simulator/Macから使い、実機や外部公開は対象にしない。fixtureはOS一時領域へ作り、正常終了で削除する。SIGINT/SIGTERMで終了できる。APIのGETは実`createBellTeamServer`に通る。APIへの書込みは人工診断以外405で記録する。実Bot、Aitermプロセス、資格情報、実DB、予定実行へ接続しない。
+HTTP中継と製品サーバーは両方127.0.0.1だけへbindする。iOS Simulator/Macから使い、実機や外部公開は対象にしない。fixtureはOS一時領域へ作り、正常終了で削除する。SIGINT/SIGTERMで終了できる。APIのGETは実`createBellTeamServer`に通る。APIへの書込みは人工診断と`POST /api/owner-questions/<id>/answer`以外405で記録する。回答は実OwnerQuestionsへ通り、試験用の中継が回答のユーザー発言と「[fixture reply]」付きのBot返事を同じ会話履歴へ書く（製品のmessenger/提供元の実行ではない）。実Bot、Aitermプロセス、資格情報、実DB、予定実行へ接続しない。
 
 画面一覧は`PreviewFixtures.swift`のJSONから作り、bot-one=ユキ、bot-two=ハル、bot-three=ナギ、planning=計画室、ideas=アイデア室。各Bot初期2行のIDは`baseline-bot-one-1`等。room初期行は`baseline-planning-1`等。場面が返した`id`/`text`で表示や実GETの結果を照合する。
 

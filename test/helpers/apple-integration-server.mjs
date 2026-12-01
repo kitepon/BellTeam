@@ -12,7 +12,7 @@ import { promisify } from 'node:util'
 import { ConversationStore } from '../../src/conversation-store.mjs'
 import { RoomRegistry } from '../../src/room-registry.mjs'
 import { SecretRequests } from '../../src/secret-requests.mjs'
-import { OwnerQuestions } from '../../src/owner-questions.mjs'
+import { OwnerQuestions, ownerAnswerMessage } from '../../src/owner-questions.mjs'
 import { AitermTransport } from '../../src/aiterm-transport.mjs'
 import { normalizeSchedule } from '../../src/bot-registry.mjs'
 import { createBellTeamServer } from '../../src/http-server.mjs'
@@ -110,7 +110,10 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
     const store = new ConversationStore({ logPath })
     await store.timelineViews([...bots.keys()])
     const secretRequests = new SecretRequests({ root, bots, rooms, notify: async () => {} })
-    const ownerQuestions = new OwnerQuestions({ root, bots, notify: async () => {} })
+    // Test-only stand-in for messenger.enqueueUserTurn plus a seat reply: writes the owner answer and a marked fixture reply. Not a provider run.
+    const ownerQuestions = new OwnerQuestions({ root, bots, notify: async item => {
+      await appendFile(logPath, line(direct(`answer-${item.id}`, 'user', ownerAnswerMessage(item), { target: item.botId })) + line(direct(`reply-${item.id}`, item.botId, `[fixture reply] ${item.answer} を受け取りました。(${item.id})`)))
+    } })
     await secretRequests.initialize(); await ownerQuestions.initialize()
     const transport = new AitermTransport({ client: { async call(name) {
       cli.push({ name, at: Date.now() })
@@ -214,7 +217,8 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
     const record = { method: request.method, path: url.pathname, query: url.search, at: Date.now(), status: null }
     requests.push(record)
     // 製品の送信操作は試験シーンからだけ発生させる。端末が誤って送れば証拠へ残す。
-    if (!['GET', 'HEAD'].includes(request.method) && url.pathname !== '/api/diagnostics') {
+    const answerRoute = request.method === 'POST' && /^\/api\/owner-questions\/[^/]+\/answer$/u.test(url.pathname)
+    if (!['GET', 'HEAD'].includes(request.method) && url.pathname !== '/api/diagnostics' && !answerRoute) {
       record.status = 405
       return json(response, { error: 'FIXTURE_READ_ONLY_API' }, 405)
     }

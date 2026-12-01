@@ -448,6 +448,35 @@ final class ConversationAppearanceUITests: XCTestCase {
         app.terminate()
     }
 
+    /// Apple fixture proof only (test/helpers/apple-integration-server.mjs): the real answer route, a marked fixture reply; not a provider run.
+    /// Run: node test/helpers/apple-integration-server.mjs, then TEST_RUNNER_BELLTEAM_APPLE_FIXTURE=http://127.0.0.1:18893 on an iOS Simulator.
+    @MainActor
+    func testOwnerQuestionAnswerFromTheAppShowsTheFixtureReplyInTheSameConversation() async throws {
+        guard let server = ProcessInfo.processInfo.environment["BELLTEAM_APPLE_FIXTURE"] else {
+            throw XCTSkip("Apple結合試験サーバー（BELLTEAM_APPLE_FIXTURE）が必要です。")
+        }
+        _ = try await fixtureCall(server: server, path: "/test/reset")
+        let question = try await fixtureCall(server: server, path: "/test/question?bot=bot-three")
+        let id = try XCTUnwrap(question["id"] as? String)
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server, "-bellbot-preview-events", "-bellbot-preview-paid"]
+        app.launch()
+        defer { app.terminate() }
+        let member = app.staticTexts["ナギ"].firstMatch
+        XCTAssertTrue(member.waitForExistence(timeout: 15))
+        member.tap()
+        let choice = app.buttons["owner-question-choice-0"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 15))
+        choice.tap()
+        let answered = app.descendants(matching: .any)["owner-question-answer"].firstMatch
+        XCTAssertTrue(answered.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["回答: はい"].exists, "answered label: \(answered.label)")
+        let reply = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "[fixture reply]", id)).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 15), app.debugDescription)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "回答後の同じ会話（fixture返事）"; shot.lifetime = .keepAlways; add(shot)
+    }
+
     func testMessageLinkOpensInBrowser() {
         let app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview", "-bellbot-preview-chat"]
