@@ -26,6 +26,9 @@ export function createConversationApi({ bots, rooms, timeline }) {
   }
 }
 
+// readJson can legitimately return a falsy value (null, 0, false), so an abort needs its own marker.
+const ABORTED = Symbol('client aborted')
+
 export function createBotConversationApi({ bots, transport, messagePage, messenger }) {
   const exists = async id => {
     try { return bots.readMember ? Boolean(await readMemberSummary(bots, id)) : bots.has(id) }
@@ -45,8 +48,8 @@ export function createBotConversationApi({ bots, transport, messagePage, messeng
       if (request.method === 'GET') return json(response, 200, await messagePage('bots', botId, url))
       if (request.method === 'POST') {
         // The client closed before the whole body arrived: nothing was read, saved or accepted and no one can read an answer (BugHub 6c6db2ae).
-        const body = await readJson(request, MESSAGE_MAX_BYTES).catch(error => { if (error?.code === 'ECONNRESET' && error.message === 'aborted') return null; throw error })
-        if (!body) return
+        const body = await readJson(request, MESSAGE_MAX_BYTES).catch(error => { if (error?.code === 'ECONNRESET' && error.message === 'aborted') return ABORTED; throw error })
+        if (body === ABORTED) return
         const message = typeof body.message === 'string' ? body.message.trim() : ''
         const images = messageImages(body)
         const origin = readOrigin(body, images)

@@ -91,6 +91,15 @@ test('a client that closes mid-body gets no 500 and nothing reaches the messenge
   assert.deepEqual(calls, [])
 })
 
+test('a complete body that parses to a falsy value is still answered, not dropped as an abort', async () => {
+  const api = createBotConversationApi({ bots: new Map([['bot-a', {}]]), transport: {}, messagePage: async () => ({}), messenger: { enqueueUserTurn: async () => ({}) } })
+  const url = new URL('http://x/api/bots/bot-a/messages')
+  const reply = async text => { const out = []; await api(Object.assign(Readable.from([Buffer.from(text)]), { method: 'POST' }), { writeHead: status => out.push(status), end: body => out.push(body) }, url); return out }
+  assert.equal((await reply('0'))[0], 400)
+  assert.equal((await reply('""'))[0], 400)
+  await assert.rejects(reply('null'), TypeError) // unchanged: the edge turns it into its 500, it is never silently dropped
+})
+
 test('the HTTP edge answers an origin refusal with its 4xx instead of 500', async () => {
   assert.deepEqual(originFailure(Object.assign(new Error('FORWARD_SOURCE_NOT_FOUND'), { code: 'FORWARD_SOURCE_NOT_FOUND', status: 404 })), { status: 404, error: 'FORWARD_SOURCE_NOT_FOUND' })
   assert.equal(originFailure(new Error('boom')), null)
