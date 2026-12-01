@@ -7,7 +7,9 @@ import { returnedExecutionError } from './execution-error.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { requireFiles, resolveOrigin } from './origin-reference.mjs'
 
-const fail = code => { throw Object.assign(new Error(code), { code }) }
+// A caller's invalid input answers 4xx at the HTTP edge (forward.md); an unlisted code stays a server fault (500).
+const refusals = { MESSAGE_REQUIRED: 400, MESSAGE_INPUT_INVALID: 400, USER_TO_USER_NOT_ALLOWED: 400, SENDER_NOT_FOUND: 404 }
+const fail = code => { throw Object.assign(new Error(code), { code }, refusals[code] ? { status: refusals[code] } : {}) }
 
 // One parent instance owns this log; child writers use its registered append effect.
 const remoteKeys = 'botId,code,deliveryId,schema,terminalId'
