@@ -19,19 +19,6 @@ bad: gh workflow watch ci.yml
 bad: watch -n 30 gh run list
 ```
 
-## poll-loop-in-foreground
-A loop that repeats an external lookup with sleep is foreground polling. The evaluator hands such a loop to this rule as the marker command bellteam-poll-loop.
-
-```rule
-when: run
-level: warn
-deny: bellteam-poll-loop
-say: A foreground loop polling an external release or CI holds this seat: use set_schedule (connect a waiting task, or a repeating command schedule with notify=result); for a script you started, stay in its CLI session.
-ok: npm view left-pad version
-ok: sleep 5 && npm test
-bad: bellteam-poll-loop
-```
-
 ## no-sudo-git-in-user-repo
 Run git as the repo owner. Use sudo only for the privileged deploy step.
 

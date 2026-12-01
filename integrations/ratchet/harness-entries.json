@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.harness-entries.v1",
   "product": "ratchet",
-  "version": "ratchet 0.1.2 + bellteam-rules v1",
+  "version": "ratchet 0.1.2 + bellteam-rules v1 (unmodified upstream)",
   "mcpServers": {},
   "hooks": {
     "claude": {
@@ -11,7 +11,7 @@
           "hooks": [
             {
               "type": "command",
-              "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook claude"
+              "command": "env RATCHET_CONFIG_DIR=/srv/bellteam/shared/tools/ratchet/current/config XDG_STATE_HOME=/dev/null /srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook PreToolUse --harness claude"
             }
           ]
         }
@@ -24,7 +24,7 @@
           "hooks": [
             {
               "type": "command",
-              "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook codex"
+              "command": "env RATCHET_CONFIG_DIR=/srv/bellteam/shared/tools/ratchet/current/config XDG_STATE_HOME=/dev/null /srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook PreToolUse --harness codex"
             }
           ]
         }
@@ -33,7 +33,7 @@
     "cursor": {
       "preToolUse": [
         {
-          "command": "node /srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook cursor",
+          "command": "env RATCHET_CONFIG_DIR=/srv/bellteam/shared/tools/ratchet/current/config XDG_STATE_HOME=/dev/null /srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook PreToolUse --harness cursor",
           "matcher": "Shell"
         }
       ]
@@ -41,6 +41,7 @@
   },
   "owns": {
     "commandIncludes": [
+      "/srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook ",
       "/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs hook "
     ]
   }
