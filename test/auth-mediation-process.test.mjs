@@ -20,7 +20,7 @@ test('the real child, driven through the parent channel, effects and facade: rea
   t.after(() => rm(state, { recursive: true, force: true }))
   await writeFile(join(state, 'policy.json'), JSON.stringify({ version: 2, vault: 'v', cache_seconds: 3600, admins: [], bots: {}, units: {}, stopped: [] }), { mode: 0o600 })
   const entry = fileURLToPath(new URL('../src/auth-mediation-entry.mjs', import.meta.url))
-  const child = fork(entry, ['builtin'], { env: { PATH: process.env.PATH, AUTH_MEDIATION_STATE: state }, serialization: 'advanced', stdio: ['ignore', 'ignore', 'ignore', 'ipc'] })
+  const child = fork(entry, ['builtin'], { env: { PATH: process.env.PATH, AUTH_MEDIATION_STATE: state, AUTH_MEDIATION_LAB_ENROLLMENT: join(state, 'no-lab.json') }, serialization: 'advanced', stdio: ['ignore', 'ignore', 'ignore', 'ipc'] })
   t.after(() => child.kill('SIGKILL'))
   const bots = { listForClient: async () => [{ id: 'bot-a' }], projectPath: id => `/srv/bellteam/bots/${id}` }
   const asked = []

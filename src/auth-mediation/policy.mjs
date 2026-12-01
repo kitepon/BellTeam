@@ -4,8 +4,7 @@ import { open, readFile, writeFile, rename } from 'node:fs/promises'
 // Isolated lab only: the trusted launcher mounts this root-owned file with the one approved registered lab member and the one lab key item.
 // No file = the ordinary image (undefined); an unreadable or malformed file refuses to start (never a silent fallback to the production admins).
 export async function readLabEnrollment(path = '/run/bellteam-maintenance/auth-mediation-lab.json', owner = 0) {
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(error => { if (['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)) return null; throw error })
-  // shortcut: an unreadable launcher folder counts as no lab (a dev host without the private root); the real child is in the folder's group, upgrade if a lab can ever lose read access.
+  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(error => { if (['ENOENT', 'ENOTDIR'].includes(error.code)) return null; throw error }) // only absence is ordinary: EACCES or any other failure on a configured lab must not restore the fixed admins
   if (!file) return undefined
   try {
     const info = await file.stat()

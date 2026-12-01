@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -64,4 +64,17 @@ test('outside a lab the ordinary route is unchanged: production first admins, no
   const effect = async method => method === 'members.roots' ? { roots: { 'bot-a5022c62': '/seat/sakura', [LAB.botId]: MEMBER } } : assert.fail(method)
   assert.equal((await service.admin({ cwd: '/seat/sakura', verb: 'show', args: {} }, effect)).outcome, 'ok')
   assert.equal((await service.admin({ cwd: MEMBER, verb: 'show', args: {} }, effect)).outcome, 'denied')
+})
+
+// A configured lab whose enrollment cannot be read must never fall back to the ordinary admins and item source (root bypasses file modes, so skip there).
+test('unreadable enrollment is a refusal, not the ordinary image; absence stays ordinary', { skip: process.getuid() === 0 }, async () => {
+  const locked = join(dir, 'locked'), path = join(locked, 'auth-mediation-lab.json'), entry = new URL('../src/auth-mediation-entry.mjs', import.meta.url).pathname
+  await mkdir(locked); await writeFile(path, JSON.stringify(LAB), { mode: 0o644 })
+  const start = lab => spawnSync(process.execPath, [entry, 'builtin'], { env: { PATH: process.env.PATH, AUTH_MEDIATION_STATE: dir, AUTH_MEDIATION_LAB_ENROLLMENT: lab }, timeout: 1500, killSignal: 'SIGKILL', input: '' })
+  try {
+    await chmod(path, 0o000); await assert.rejects(readLabEnrollment(path, process.getuid()), { code: 'EACCES' }) // file unreadable
+    await chmod(path, 0o644); await chmod(locked, 0o000); await assert.rejects(readLabEnrollment(path, process.getuid()), { code: 'EACCES' }) // folder untraversable
+    assert.match(String(start(path).stderr), /AUTH_MEDIATION_START_FAILED/u) // the child refuses to start
+  } finally { await chmod(locked, 0o700) }
+  assert.doesNotMatch(String(start(join(dir, 'absent.json')).stderr), /AUTH_MEDIATION_START_FAILED/u) // no enrollment: ordinary start (it then waits on IPC and is stopped by the timeout)
 })
