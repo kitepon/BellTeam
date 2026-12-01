@@ -59,7 +59,7 @@ flowchart LR
 | `/healthz` | 変えない | 配布・監視 |
 | それ以外（`/`、`/index.html`、`/app.js`、`/sw.js`…） | 画面を返さず、410と終了のお知らせだけ。セッション確認もファイル読みもしない。`x-bellteam-gateway-version`に受付の版を載せ、列車の反映を外から確かめられる | なし |
 
-- 版交換のready確認（`http-gateway-process.mjs`）は新子の`/api/session`を1回読む（アプリが使う転送経路そのものを確かめる）。
+- 起動・版交換のready確認（`http-gateway-process.mjs`）は、新子専用のportを通じてBodyの `GET /healthz` を1回読む。利用者セッションの初期化前でも、実際の転送経路を確認できる。
 - 版交換の取り決め（子への`asset-version`送信と`asset-version-ack`）は変えない。画面資材が無いので子は形だけ確かめて即ackする（旧親は従来どおり待てる）。第4引数（過去版の資材root）は読まない。
 - 版交換の試験は、受付がどの版か（内蔵か署名版か）を画面の中身ではなく`x-bellteam-gateway-version`で見分ける。
 - 配布: web-gateway artifactは`web/`を含まない（`module_artifact_package.py`、`package-server.mjs`）。release検証が要るのは`payload/src/http-gateway.mjs`など受付のコードで、`payload/web/assets.mjs`は要らない（既存の旧releaseに残っていても害はない）。
