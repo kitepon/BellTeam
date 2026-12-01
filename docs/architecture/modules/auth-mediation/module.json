@@ -13,7 +13,8 @@
     "sign (a signature or MAC made inside the module; the key never leaves)",
     "ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves)",
     "mail send (the module logs in to the SMTP server and sends; only the result leaves)",
-    "gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves)"
+    "gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves)",
+    "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)"
   ],
   "uses": [
     {
@@ -67,6 +68,7 @@
     "src/auth-mediation-dispatcher.mjs",
     "src/auth-mediation-entry.mjs",
     "scripts/auth-mediation/relay.py",
-    "scripts/auth-mediation/grant"
+    "scripts/auth-mediation/grant",
+    "scripts/auth-mediation/opend-unlock.mjs"
   ]
 }
