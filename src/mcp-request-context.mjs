@@ -24,10 +24,15 @@ export function mcpRequestContext(error) {
 export const sendOutcomeUnknown = error => error?.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
   || String(error?.message).includes('再送しないでください')
 
+// Returns the error to throw. SDK 1.32.2 Client._onclose rejects every pending request with ONE McpError, so a second
+// capture on the same object would rewrite the first call's provenance (a pty_list read as pty_send). Such a shared
+// error is thrown as a per-call view of itself (same message, code, stack, instanceof); the first call keeps the original.
 export function captureMcpRequest(error, phase, tool) {
   const value = validate({ phase, tool, ...(phase === 'call' ? { outcome: 'unknown' } : {}) })
-  if (!value || !error || !['object', 'function'].includes(typeof error)) return
+  if (!value || !error || !['object', 'function'].includes(typeof error)) return error
+  const own = contexts.has(error) ? Object.create(error) : error
   // Frozen SDK errors must retain provenance without replacing the original exception.
-  contexts.set(error, value)
-  try { error.mcp_request = { ...value } } catch {}
+  contexts.set(own, value)
+  try { own.mcp_request = { ...value } } catch {}
+  return own
 }

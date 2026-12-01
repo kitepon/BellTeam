@@ -195,8 +195,7 @@ export class AitermClient {
     }
     if (!boundAuth && !boundConfiguration) {
       try { await this.connect() } catch (error) {
-        captureMcpRequest(error, 'connect', name)
-        throw error
+        throw captureMcpRequest(error, 'connect', name)
       }
     }
     const callClient = this.client
@@ -284,8 +283,7 @@ export class AitermClient {
     const issue = async () => {
       try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }) }
       catch (error) {
-        captureMcpRequest(error, 'call', name)
-        throw error
+        throw captureMcpRequest(error, 'call', name)
       }
     }
     let result = await issue()
