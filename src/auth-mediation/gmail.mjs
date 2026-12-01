@@ -49,6 +49,16 @@ export async function callGmail(fields, request, { tokens, name, fetchImpl = fet
     token = { value: parsed.access_token, until: now() + Math.max(60, Math.min(Number(parsed.expires_in) || 3600, 3600) - 60) * 1000 }
     tokens.set(name, token)
   }
+  if (readLabels.length && request.action === 'modify') { // a close only goes out for a thread that is in the bound labels now (checked just before; no check, no modification)
+    let before
+    try { before = await fetchImpl(ROOT + 'threads/' + request.id + '?format=minimal', { method: 'GET', headers: { authorization: 'Bearer ' + token.value }, redirect: 'manual', signal: AbortSignal.timeout(30000) }) }
+    catch { throw fail(GMAIL_FAILED, 'request') }
+    const seen = Buffer.from(await before.arrayBuffer())
+    if (before.status === 401) tokens.delete(name)
+    if (before.status !== 200) return { status: before.status, body: seen.subarray(0, BODY_MAX).toString('utf8').split(token.value).join('[redacted]') }
+    let parsed; try { parsed = JSON.parse(seen.toString('utf8')) } catch { throw fail(GMAIL_REJECTED, 'label') }
+    if (!Array.isArray(parsed?.messages) || !parsed.messages.length || !parsed.messages.every(m => readLabels.every(l => Array.isArray(m?.labelIds) && m.labelIds.includes(l)))) throw fail(GMAIL_REJECTED, 'label')
+  }
   let response
   try { response = await fetchImpl(url, { ...init, headers: { ...(init.headers ?? {}), authorization: 'Bearer ' + token.value }, redirect: 'manual', signal: AbortSignal.timeout(30000) }) }
   catch { throw fail(GMAIL_FAILED, 'request') }
