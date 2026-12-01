@@ -106,6 +106,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (!accepted && (evidence?.code === 'BOT_UPDATE_HOLD' || swapNotStarted(evidence))) return
       // a463: a designed refusal of the input (an image for a remote seat): the sender reads it in the failed status; not a launch or tracking failure.
       if (!accepted && evidence?.code === 'BOT_IMAGE_UNSUPPORTED') return
+      // harness-accounts.md "one continuation": a second delivery for an already claimed limit end is refused before any input
+      // (BugHub 19f8721f: 08:51 JST 11/28, the replacement continuations ran and delivered); a designed refusal, not a delivery failure.
+      if (!accepted && evidence?.code === 'CONTINUATION_SUPERSEDED' && evidence?.effect === 'not_started') return
       // a505c: a Lattice sweep prompt refused while the container's memory is full; the sweep asks again, the receipt says failed. Not a launch failure.
       if (!accepted && evidence?.code === 'BOT_MEMORY_PRESSURE') return
       // The status-stage failure object carries no mcp_request; the thrown error does (a444n).
