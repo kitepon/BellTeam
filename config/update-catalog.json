@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T11:12:15Z",
-  "expiresAt": "2026-12-08T11:12:15Z",
+  "publishedAt": "2026-12-01T12:56:30Z",
+  "expiresAt": "2026-12-08T12:56:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
-      "versionId": "956cc2927a6f9a6a20e85912618423f39376ee1ba3f1b95ae6f1e081420cae65",
+      "sourceCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
+      "versionId": "2d2227f9dac99fc59f7c351ecbdc96fbefa443941c464382dfa33c840e0bb3cb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+        "signerCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-amd64.tar.gz",
-          "sha256": "956cc2927a6f9a6a20e85912618423f39376ee1ba3f1b95ae6f1e081420cae65",
-          "bytes": 3897053
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-amd64.tar.gz",
+          "sha256": "2d2227f9dac99fc59f7c351ecbdc96fbefa443941c464382dfa33c840e0bb3cb",
+          "bytes": 3897056
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "394830e99afba3a03a6199b48af921ed34f03c37e59f737f3cea0bdb9d0aac08",
-          "bytes": 11087
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "ffe6ebcf63a5d204d775e3a9eee0d594241d92f823276bfcf2074a30f57c956c",
+          "bytes": 11036
         }
       },
       "compatibility": {
@@ -517,29 +517,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Claude の対象枠で、確認時に表示された利用上限だけを解除し、次の通常配送の枠選択に反映します。"
+        "Antigravity のマシン席について、メンバー一覧と作業グラフに稼働中・待機中の状態を表示します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
-      "versionId": "4a570d6c2f41672094f2933b87d9095818b9d74777b02d3d8c5e7fcb30caec6e",
+      "sourceCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
+      "versionId": "14187023ffe2fe4c262de60eb66a18200272041c6ff8942036345fb2ebc3950c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
+        "signerCommit": "9ee858b1d2fd9907bae1001ab144871a8b5148b9",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-arm64.tar.gz",
-          "sha256": "4a570d6c2f41672094f2933b87d9095818b9d74777b02d3d8c5e7fcb30caec6e",
-          "bytes": 3897053
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-arm64.tar.gz",
+          "sha256": "14187023ffe2fe4c262de60eb66a18200272041c6ff8942036345fb2ebc3950c",
+          "bytes": 3897056
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T232706Z/execution-f126133b0a8eb425e6bbedc57a2707460c9ff147-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "5125d3c2a05785c79ca9ce353f14081b18c691edf59a9c1097dd4773a96a2f6e",
-          "bytes": 10926
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T125605Z/execution-9ee858b1d2fd9907bae1001ab144871a8b5148b9-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "b08e79fcb2bc88a0c4a4b6ab0d43cd8a62e271c4ec33a6da5d8705de09af7b62",
+          "bytes": 10758
         }
       },
       "compatibility": {
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Claude の対象枠で、確認時に表示された利用上限だけを解除し、次の通常配送の枠選択に反映します。"
+        "Antigravity のマシン席について、メンバー一覧と作業グラフに稼働中・待機中の状態を表示します。"
       ]
     },
     {
