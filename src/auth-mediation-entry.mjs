@@ -1,4 +1,5 @@
 import { createAuthMediationService } from './auth-mediation/service.mjs'
+import { readLabEnrollment } from './auth-mediation/policy.mjs'
 import { stopAllRuns, stopRuns, sweepStaleRuns } from './auth-mediation/run.mjs'
 import { createAuthMediationDispatcher } from './auth-mediation-dispatcher.mjs'
 import { createAuthMediationChildChannel } from './auth-mediation-ipc.mjs'
@@ -13,6 +14,7 @@ try {
   const leave = () => void stopAllRuns().finally(() => process.exit(process.exitCode ?? 0))
   process.on('SIGTERM', leave); process.on('SIGINT', leave); process.on('disconnect', () => void stopAllRuns()); process.on('exit', () => stopRuns())
   const service = createAuthMediationService({ policyPath: `${AUTH_MEDIATION_STATE}/policy.json`, auditPath: `${AUTH_MEDIATION_STATE}/audit.jsonl`,
+    lab: await readLabEnrollment(),
     opExe: AUTH_MEDIATION_OP ?? '/srv/bellteam/shared/tools/onepassword/bin/op',
     firstAdmins: (AUTH_MEDIATION_ADMINS ?? '').split(',').filter(id => /^[a-z0-9][a-z0-9-]{0,63}$/u.test(id)) })
   createAuthMediationChildChannel({ dispatcher: createAuthMediationDispatcher({ core: service }) })

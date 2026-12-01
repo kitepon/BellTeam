@@ -13,7 +13,7 @@ const MAX_MCP_RUNS = 4
 const clip = text => text.length > CAP ? { text: text.slice(0, CAP), cut: true } : { text, cut: false }
 
 // Requests run side by side; each call's effect travels with it (AsyncLocalStorage), so a long run never blocks or mixes up another request.
-export function createAuthMediationService({ policyPath, auditPath, opExe, firstAdmins = [], appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined }) {
+export function createAuthMediationService({ policyPath, auditPath, opExe, firstAdmins = [], lab, appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined }) {
   const calls = new AsyncLocalStorage(), current = (method, params) => calls.getStore()(method, params)
   let adminTail = Promise.resolve(), mcpRuns = 0
   const withToken = async consume => {
@@ -21,8 +21,13 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
     if (got.unavailable) throw new Error('AUTH_NO_TOKEN')
     return consume(got.value)
   }
-  const items = createItemCache({ runOp: args => (runOp ?? opRunner({ exe: opExe, withToken }))(args) })
-  const core = createAuthCore({ realpath, store: createPolicyStore(policyPath, firstAdmins), items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
+  // Lab: the single secret of the existing custody slot (token.set on stdin, token.clear) is the one approved key item; no op, no other item.
+  const labOp = async args => {
+    if (args[0] !== 'item' || args[1] !== 'get' || args[2] !== lab.item) throw new Error('AUTH_LAB_ITEM_REFUSED')
+    return withToken(value => JSON.stringify({ fields: [{ label: 'ssh_key', value }] }))
+  }
+  const items = createItemCache({ runOp: args => (runOp ?? (lab ? labOp : opRunner({ exe: opExe, withToken })))(args) })
+  const core = createAuthCore({ realpath, store: createPolicyStore(policyPath, firstAdmins, lab), items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
     audit: line => appendLine(auditPath, JSON.stringify(line) + '\n') })
   const within = (effect, work) => calls.run(effect, work)
   // Admin verbs read, change and rewrite policy.json, so they run one after another.

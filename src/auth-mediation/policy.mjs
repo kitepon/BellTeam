@@ -1,4 +1,20 @@
-import { readFile, writeFile, rename } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { open, readFile, writeFile, rename } from 'node:fs/promises'
+
+// Isolated lab only: the trusted launcher mounts this root-owned file with the one approved registered lab member and the one lab key item.
+// No file = the ordinary image (undefined); an unreadable or malformed file refuses to start (never a silent fallback to the production admins).
+export async function readLabEnrollment(path = '/run/bellteam-maintenance/auth-mediation-lab.json', owner = 0) {
+  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(error => { if (['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)) return null; throw error })
+  // shortcut: an unreadable launcher folder counts as no lab (a dev host without the private root); the real child is in the folder's group, upgrade if a lab can ever lose read access.
+  if (!file) return undefined
+  try {
+    const info = await file.stat()
+    const value = info.isFile() && info.uid === owner && !(info.mode & 0o022) && info.size <= 1024 ? JSON.parse(await file.readFile('utf8')) : null
+    if (!value || Object.keys(value).sort().join(',') !== 'botId,item' || !/^bot-[a-f0-9]{8}$/u.test(value.botId) || !/^sshkey [a-z0-9][a-z0-9-]{0,63}$/u.test(value.item))
+      throw new Error('AUTH_LAB_ENROLLMENT_INVALID')
+    return value
+  } finally { await file.close() }
+}
 
 export const emptyPolicy = () => ({ version: 2, vault: '', cache_seconds: 3600, admins: [], bots: {}, units: {}, stopped: [] })
 
@@ -34,11 +50,12 @@ export function importV1(policy, v1, host) {
 }
 
 // firstAdmins: Bot IDs from the body's environment (seats cannot edit it). They are always administrators, so a new install can run token.set and import.
-export function createPolicyStore(path, firstAdmins = []) {
+// lab: the enrollment replaces the fixed first admins, so the production administrators have no power in a lab.
+export function createPolicyStore(path, firstAdmins = [], lab) {
   return {
     read: async () => {
       const policy = { ...emptyPolicy(), ...JSON.parse(await readFile(path, 'utf8').catch(error => error.code === 'ENOENT' ? '{}' : Promise.reject(error))) }
-      policy.admins = [...new Set([...policy.admins, ...firstAdmins])]
+      policy.admins = lab ? [lab.botId] : [...new Set([...policy.admins, ...firstAdmins])]
       return policy
     },
     write: async policy => { const tmp = path + '.tmp'; await writeFile(tmp, JSON.stringify(policy, null, 2), { mode: 0o600 }); await rename(tmp, path) },
