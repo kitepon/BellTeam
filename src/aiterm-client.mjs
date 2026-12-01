@@ -17,6 +17,10 @@ import { captureMcpRequest } from './mcp-request-context.mjs'
 import { captureMcpError } from './returned-mcp-error.mjs'
 import { configurationConnection, configurationError, markConfigurationNotIssued, CONFIGURATION_SCHEMA } from './configuration-request.mjs'
 
+// pty_send wakes a hibernated machine seat inside the call (Aiterm resume: ready wait 30 s, then input), so the SDK's default 60 s
+// can expire after the input was consumed and fail an accepted delivery (BugHub 7681ba25, 13:08 JST: failed at exactly 60.0 s, turn ended normally).
+const SEND_TIMEOUT_MS = 180_000
+
 // pty_list `include` support per connection (a532b2 stage 3).
 const INCLUDE_SUPPORT = new WeakMap()
 // seat_role (Aiterm >= 0.70.134): an Aiterm without it gets the same launch without it (the seat stays delegated, as before).
@@ -281,7 +285,7 @@ export class AitermClient {
     }
     admissionCheck?.()
     const issue = async () => {
-      try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }) }
+      try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS } : undefined) }
       catch (error) {
         throw captureMcpRequest(error, 'call', name)
       }
