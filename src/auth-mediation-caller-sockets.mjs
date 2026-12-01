@@ -22,7 +22,7 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
   const pathOf = name => join(physicalRoot, name, name + '.sock') // where the socket is
   // Activated = the host gave this caller a protected folder owned by this uid. Decided once, before any listener is up, and kept for the life of the process: from that moment the logical
   // unit is reserved at every legacy ingress (also while the listener is pending, restarting or stopped), so a restart never reopens the legacy route. Only absence means "not activated".
-  const activated = new Set()
+  const activated = new Set(), failed = new Map()
   const scanned = (async () => {
     for (const name of names) {
       const info = await lstat(join(physicalRoot, name)).catch(error => (error.code === 'ENOENT' || error.code === 'ENOTDIR' ? null : 'unreadable'))
@@ -52,8 +52,10 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
       if (request.op === 'run' || request.op === 'http-stream') {
         if (streams >= MAX_STREAMS) return void connection.end(JSON.stringify({ outcome: 'error', error: 'The module is busy; try again.' }) + '\n')
         streams++; taken = true
-        await mkdir(streamDir, { recursive: true, mode: 0o700 })
-        streamPath = join(streamDir, randomUUID() + '.sock'); frame.stream = streamPath
+        // The IPC contract takes a stream only as <folder>/runs/<uuid>.sock: both folders are private to this uid (the module child is the same uid), the socket 0600.
+        const runs = join(streamDir, 'runs')
+        for (const folder of [streamDir, runs]) { await mkdir(folder, { recursive: true, mode: 0o700 }); await chmod(folder, 0o700) }
+        streamPath = join(runs, randomUUID() + '.sock'); frame.stream = streamPath
         listener = createServer({ allowHalfOpen: true }); await new Promise((resolve, reject) => { listener.once('error', reject); listener.listen(streamPath, resolve) })
         await chmod(streamPath, 0o600)
       }
@@ -84,18 +86,22 @@ export function createAuthMediationCallerSockets({ facade, root = CALLER_ROOT, p
   return {
     // The logical units reserved (the relay endpoint refuses frames that name them: they could only be forged). Resolves after the activation scan, never before.
     units: async () => { await scanned; return new Set([...activated].map(unitOf)) },
-    status: () => ({ serving: [...servers.keys()], activated: [...activated] }),
+    status: () => ({ serving: [...servers.keys()], activated: [...activated], failed: Object.fromEntries(failed) }),
     // Only a caller whose protected folder the host gave to this uid is served here; the others stay on the relay (legacy), so nothing is cut before the host moves it.
     async start() {
       await scanned
       for (const name of names) {
+        // One caller's failure (a squatting entry, a failed bind) never stops the others; it stays reserved and shows in status().
         if (closed || servers.has(name) || !(await prepared(name))) continue
-        const path = pathOf(name), old = await lstat(path).catch(() => null)
-        if (old) { if (!old.isSocket() || old.uid !== uid) continue; await rm(path) }
-        const server = createServer({ allowHalfOpen: true }, connection => void handle(connection, name))
-        await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
-        await chmod(path, 0o660)
-        servers.set(name, server)
+        let server = null
+        try {
+          const path = pathOf(name), old = await lstat(path).catch(() => null)
+          if (old) { if (!old.isSocket() || old.uid !== uid) throw new Error('occupied'); await rm(path) }
+          server = createServer({ allowHalfOpen: true }, connection => void handle(connection, name))
+          await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
+          await chmod(path, 0o660)
+          servers.set(name, server); failed.delete(name)
+        } catch (error) { failed.set(name, error.code ?? error.message); if (server) server.close() }
       }
     },
     async close() {

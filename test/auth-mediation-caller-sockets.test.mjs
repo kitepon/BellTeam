@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createAuthMediationCallerSockets } from '../src/auth-mediation-caller-sockets.mjs'
 import { relayAnswer } from '../src/auth-mediation-relay.mjs'
+import { validateAuthMediationRequest } from '../src/auth-mediation-protocol.mjs'
 
 const ask = (path, line) => new Promise((resolve, reject) => { const c = connect(path); let out = ''; c.setEncoding('utf8'); c.on('error', reject); c.on('data', d => { out += d }); c.on('end', () => resolve(out)); c.on('connect', () => c.write(line)) })
 const setup = async t => { const dir = await mkdtemp(join(tmpdir(), 'body-callers-')); t.after(() => rm(dir, { recursive: true, force: true })); return dir }
@@ -52,18 +53,37 @@ test('every legacy ingress refuses a reserved unit, the host-socket line too (it
   assert.equal((await relayAnswer({ via: 'container-socket', peer: { uid: 1000, cwd: '/srv/bellteam/bots/bot-a' }, request: { op: 'exec', command: ['x'] } }, facade, refused)).outcome, 'granted')
 })
 
+test('an http-stream also gets a wire-valid private stream path', async t => {
+  const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'); await mkdir(join(physicalRoot, 'books'), { recursive: true, mode: 0o750 })
+  let wire, problem; const facade = { http: async p => { wire = p; try { validateAuthMediationRequest('http', p, { generation: 'g1' }) } catch (error) { problem = error }; setImmediate(() => connect(p.stream).on('connect', function () { this.end() })); return { outcome: 'granted' } } }
+  const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['books'], streamDir: join(dir, 'state', 'auth-mediation-streams') }); await hosted.start(); t.after(() => hosted.close())
+  await ask(join(physicalRoot, 'books', 'books.sock'), JSON.stringify({ op: 'http-stream', name: 'n', method: 'GET', path: '/' }) + '\n')
+  assert.equal(problem, undefined, String(problem)); assert.match(wire.stream, /\/auth-mediation-streams\/runs\/[a-f0-9-]{36}\.sock$/u)
+})
+
+test('one caller that cannot bind does not stop the others, and stays reserved', async t => {
+  const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected')
+  await mkdir(join(physicalRoot, 'books', 'books.sock'), { recursive: true }); await mkdir(join(physicalRoot, 'moomoo-live'), { recursive: true, mode: 0o750 }) // books: a directory squats on its socket path
+  const hosted = createAuthMediationCallerSockets({ facade: {}, root, physicalRoot, names: ['books', 'moomoo-live'], streamDir: join(dir, '.s') }); t.after(() => hosted.close())
+  await hosted.start()
+  assert.deepEqual(hosted.status().serving, ['moomoo-live']); assert.deepEqual(Object.keys(hosted.status().failed), ['books'])
+  assert.equal((await hosted.units()).size, 2)
+})
+
 test('a run through a body-hosted caller: the module child joins the stream socket the body made, bytes flow both ways, the stream file is gone after', async t => {
   const dir = await setup(t), root = join(dir, 'logical'), physicalRoot = join(dir, 'protected'); await mkdir(join(physicalRoot, 'moomoo-live'), { recursive: true, mode: 0o750 })
   const streamDir = join(dir, '.streams'), unit = join(root, 'moomoo-live', 'moomoo-live.sock'), physical = join(physicalRoot, 'moomoo-live', 'moomoo-live.sock')
   const facade = { run: async p => { // the module child: joins p.stream, sends one framed stdout line, then ends
-    assert.equal(p.unit, unit); assert.match(p.stream, /\.sock$/u)
+    assert.equal(p.unit, unit); assert.match(p.stream, /\/runs\/[a-f0-9-]{36}\.sock$/u)
+    assert.doesNotThrow(() => validateAuthMediationRequest('run', p, { generation: 'g1' })) // the real parent/child wire check, not a mock
+    assert.equal((await stat(streamDir)).mode & 0o777, 0o700); assert.equal((await stat(join(streamDir, 'runs'))).mode & 0o777, 0o700); assert.equal((await stat(p.stream)).mode & 0o777, 0o600)
     setImmediate(() => { const c = connect(p.stream); c.on('connect', () => { c.write(Buffer.from('child-says-hi')); c.end() }); c.on('data', () => {}) })
     return { outcome: 'granted' } } }
   const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, names: ['moomoo-live'], streamDir }); await hosted.start(); t.after(() => hosted.close())
   const out = await ask(physical, JSON.stringify({ op: 'run', name: 'moomoo-opend-unlock' }) + '\n')
   assert.equal(out, '{"outcome":"granted"}\nchild-says-hi')
   await new Promise(r => setTimeout(r, 100)); assert.equal((await stat(streamDir)).isDirectory(), true)
-  assert.equal(spawnSync('sh', ['-c', 'ls ' + streamDir + ' | wc -l'], { encoding: 'utf8' }).stdout.trim(), '0')
+  assert.equal(spawnSync('sh', ['-c', 'ls ' + join(streamDir, 'runs') + ' | wc -l'], { encoding: 'utf8' }).stdout.trim(), '0')
 })
 
 test('activation is decided before any listener and kept: a protected folder reserves its logical unit even when the listener cannot start or is stopped; absence is not activation; an unreadable root counts as activated', async t => {
