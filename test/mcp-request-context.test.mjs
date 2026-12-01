@@ -43,6 +43,15 @@ test('one SDK close error shared by two pending calls keeps each call\'s own pro
   assert.ok(send instanceof McpError && send.code === ErrorCode.ConnectionClosed && send.message === shared.message)
 })
 
+test('pty_send waits longer than the SDK default so a cold seat wake cannot expire an accepted send', async () => {
+  const seen = {}
+  const client = new AitermClient()
+  client.client = { async callTool({ name }, schema, options) { seen[name] = options?.timeout; return { content: [], structuredContent: {} } } }
+  await client.call('pty_send'); await client.call('pty_read')
+  assert.equal(seen.pty_send, 180_000)
+  assert.equal(seen.pty_read, undefined)
+})
+
 test('connection failure precedes call and carries no outcome', async () => {
   const client = new AitermClient(), error = new Error('connect')
   let calls = 0
