@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T00:52:22Z",
-  "expiresAt": "2026-12-08T00:52:22Z",
+  "publishedAt": "2026-12-01T01:11:50Z",
+  "expiresAt": "2026-12-08T01:11:50Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
-      "versionId": "sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14",
+      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
+      "versionId": "sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証済みの利用者が、Claude の選んだ枠の利用上限リセットを反映できます。"
+        "隔離ラボで指定の試験端末だけに接続する構成を提供します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f126133b0a8eb425e6bbedc57a2707460c9ff147",
-      "versionId": "sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14",
+      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
+      "versionId": "sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a0bbfabe75c3f88a83c1583ff4e9d3fa6926f101634e319a201b5d9076eae14"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a738abacffa50f17d3561d83c1f0c0abc6048c0a357a714fe0b36d30f167367"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証済みの利用者が、Claude の選んだ枠の利用上限リセットを反映できます。"
+        "隔離ラボで指定の試験端末だけに接続する構成を提供します。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea",
+      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
+      "versionId": "440bd7ad9e137d5e373e3960a775d4c2adedb8e23d551abb25ee867da144f0f3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz",
-          "bytes": 3740007,
-          "sha256": "eb95d0de22e141a3840b5527eb0c39f0db4dcc4733697d21058a96cd8902f7ea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-amd64.tar.gz",
+          "bytes": 3740766,
+          "sha256": "440bd7ad9e137d5e373e3960a775d4c2adedb8e23d551abb25ee867da144f0f3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10940,
-          "sha256": "7e52dd50399e3bfbad864128276308dcbfc617ed1510566707af931610d80b3b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11183,
+          "sha256": "70ebc2335c83b1d5e807052d4052d4fee0959c19eb1846f32788b380b04612d1"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,13 @@
         }
       },
       "changes": [
-        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
+        "隔離ラボの登録済み担当者と試験用の鍵各1件を既存の認証仲介経路で扱います。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd",
-      "versionId": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139",
+      "sourceCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd",
+      "versionId": "7e8e112de3e7b0a0bc364ee4d6cacac7233901067e5430868ce2b152212791a8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +933,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz",
-          "bytes": 3740007,
-          "sha256": "75a7f0ff2d688459fa868cf5a1df09a5696c243bea5f19da04c2866e823f7139"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-arm64.tar.gz",
+          "bytes": 3740766,
+          "sha256": "7e8e112de3e7b0a0bc364ee4d6cacac7233901067e5430868ce2b152212791a8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261128T142755Z/auth-mediation-12c9cffe75ef1f451590c89e64b701b118498dfd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11136,
-          "sha256": "f0545384df05c1fdde86ac96b04fcbc086372766f46c7e1f91021c1c51325df4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T010628Z/auth-mediation-af0fb44c3e4378e80dc0c6291017c680781727cd-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11081,
+          "sha256": "ec564d08492618cdd824b73e1af91394732c1f553f84c22c51067a96bb32b5cd"
         },
-        "signerCommit": "12c9cffe75ef1f451590c89e64b701b118498dfd"
+        "signerCommit": "af0fb44c3e4378e80dc0c6291017c680781727cd"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +954,7 @@
         }
       },
       "changes": [
-        "認証仲介の通信と、処理結果を返す際のエラー処理を修正します。"
+        "隔離ラボの登録済み担当者と試験用の鍵各1件を既存の認証仲介経路で扱います。"
       ]
     }
   ],
