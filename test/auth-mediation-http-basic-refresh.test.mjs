@@ -64,3 +64,18 @@ test('re-consent: a code exchange with Basic keeps BOTH tokens inside the module
   assert.equal(text(form), 'access_token=[stored]&refresh_token=[stored]&expires_in=3600')
   const k2 = JSON.parse(await readFile(f2, 'utf8'))['http mf']; assert.deepEqual([k2.token, k2.access.token], ['refresh-FORM-666666', 'access-FORM-555555'])
 })
+
+test('refresh extra: a fixed resource field joins the refresh form (Basic and form style), never replaces the grant fields, and a bad option is refused before any request', async () => {
+  const RES = 'https://mcp.books.example/v1', extra = 'resource=' + encodeURIComponent(RES)
+  const seen = []; const fetchImpl = async (url, o) => { seen.push(String(o.body ?? '')); return tokenAnswer({ access_token: 'access-x-777777', expires_in: 3600 }) }
+  const go = (fields, item) => callHttp({ ...fields, http_methods: 'GET' }, { method: 'GET', path: '/v1/offices' }, async (u, o) => String(u).endsWith('/token') ? fetchImpl(u, o) : new Response('ok'), { state: null, item })
+  forgetTokens(); await go({ ...REFRESH_ITEM, http_oauth_refresh_extra: extra }, 'http mf')
+  assert.equal(seen.at(-1), 'refresh_token=placeholder-refresh-0000&grant_type=refresh_token&resource=' + encodeURIComponent(RES)) // exactly one resource, after the grant fields
+  forgetTokens(); await go({ ...REFRESH_ITEM, http_oauth_client_auth: undefined, http_oauth_refresh_extra: extra }, 'http mf2')
+  assert.match(seen.at(-1), /^client_id=cid-mf-1&client_secret=[^&]+&refresh_token=placeholder-refresh-0000&grant_type=refresh_token&resource=/u)
+  const before = seen.length
+  for (const bad of ['grant_type=password', 'refresh_token=x', 'client_secret=y', 'client_id=z', 'bad key=1', 'a'.repeat(1025), 'two words=1 2']) {
+    forgetTokens(); await assert.rejects(go({ ...REFRESH_ITEM, http_oauth_refresh_extra: bad }, 'http mfb'), /extra refresh field/u)
+  }
+  assert.equal(seen.length, before) // none of them reached the token endpoint
+})
