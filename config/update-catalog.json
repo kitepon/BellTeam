@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T06:25:01Z",
-  "expiresAt": "2026-12-08T06:25:01Z",
+  "publishedAt": "2026-12-01T08:15:28Z",
+  "expiresAt": "2026-12-08T08:15:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
-      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
+      "sourceCommit": "1c6983f34d9246f7f260ff7957b86e08cc763376",
+      "versionId": "sha256:6e15a9359fa0bba55029aa49ffba2ad7a7e80c2f637137af927071fe5c15bfba",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e15a9359fa0bba55029aa49ffba2ad7a7e80c2f637137af927071fe5c15bfba"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
+        "隔離候補で OpenD の専用呼び出し口を確認できます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
-      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
+      "sourceCommit": "1c6983f34d9246f7f260ff7957b86e08cc763376",
+      "versionId": "sha256:6e15a9359fa0bba55029aa49ffba2ad7a7e80c2f637137af927071fe5c15bfba",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e15a9359fa0bba55029aa49ffba2ad7a7e80c2f637137af927071fe5c15bfba"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
+        "隔離候補で OpenD の専用呼び出し口を確認できます。"
       ]
     },
     {
