@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T06:25:01Z",
-  "expiresAt": "2026-12-08T06:25:01Z",
+  "publishedAt": "2026-12-01T08:26:33Z",
+  "expiresAt": "2026-12-08T08:26:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
-      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
+      "sourceCommit": "824400fa0fba2b3fa522a04ae444b455a5d1b700",
+      "versionId": "sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
+        "隔離試験用の OpenD 専用呼び出し口と暗号化された解除処理を同梱します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "bda087448c9e4298d47a815270d69358309b902a",
-      "versionId": "sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e",
+      "sourceCommit": "824400fa0fba2b3fa522a04ae444b455a5d1b700",
+      "versionId": "sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dca576c654d241cacaa03e46095639c5367094b0ac9a9c9de98ab67a277dfa2e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dfb54aa87d214e1d5708c7971cb703c09ccf76c33d1a1a3da46e75d5e32d286b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "長い Antigravity の記録から今回の返信を読み取り、会話に表示します。"
+        "隔離試験用の OpenD 専用呼び出し口と暗号化された解除処理を同梱します。"
       ]
     },
     {
