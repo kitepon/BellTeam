@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createHomeLogin } from '../src/usage/home-login.mjs'
+import { createHomeLogin, migrateLegacyHome } from '../src/usage/home-login.mjs'
 import { createHomeFront } from '../src/home-login-front.mjs'
 
 // The vendored library files are byte-identical to the accepted release v0.19.3 (selfhosted-form 1.0.3; contract 1.34); a repin changes these two lines.
@@ -244,15 +244,23 @@ test('an open event stream counts as use and is closed when its session ends', a
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
 
-test('usage child: Home keeps its document in state/ and moves a dev-server copy from shared/ once without overwriting', async t => {
+test('legacy Home document: only a trusted shared/ file moves, once, never over existing state', async t => {
   const root = await mkdtemp(join(tmpdir(), 'home-login-move-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  await mkdir(join(root, 'shared'), { recursive: true })
-  await writeFile(join(root, 'shared/login-home.json'), '{"old":true}')
-  const make = () => createUsageServices({ root, bots: new Map(), rooms: new Map(), effect: async () => undefined, onProjection: () => {}, environment: { BELLTEAM_HOME_OPERATOR: 'https://console-only.invalid/auth/v1' } })
-  make()
-  assert.equal(await readFile(join(root, 'state/login-home.json'), 'utf8'), '{"old":true}')
-  await writeFile(join(root, 'state/login-home.json'), '{"new":true}')
-  make()
-  assert.equal(await readFile(join(root, 'state/login-home.json'), 'utf8'), '{"new":true}')
+  await mkdir(join(root, 'shared'), { recursive: true }); await mkdir(join(root, 'state'), { recursive: true })
+  const from = join(root, 'shared/login-home.json'), to = join(root, 'state/login-home.json')
+  const good = JSON.stringify({ v: 1, owner: { console: true }, enforced: true, addresses: [], nonceSecret: 'x', setV: 1, sessions: [] })
+  const move = options => migrateLegacyHome({ from, to, ...options })
+  assert.equal(move(), 'none')
+  await writeFile(from, '{"old":true}', { mode: 0o600 }); assert.equal(move(), 'untrusted') // wrong shape
+  await writeFile(from, good, { mode: 0o666 }); await chmod(from, 0o666); assert.equal(move(), 'untrusted') // others can write
+  await chmod(from, 0o600); assert.equal(move({ uid: process.getuid() + 1 }), 'untrusted') // another owner
+  await rm(from); await writeFile(join(root, 'real'), good, { mode: 0o600 }); await symlink(join(root, 'real'), from); assert.equal(move(), 'untrusted') // symlink
+  await assert.rejects(access(to)) // nothing above became auth state
+  await rm(from); await writeFile(from, good, { mode: 0o600 }); assert.equal(move(), 'moved')
+  assert.equal(await readFile(to, 'utf8'), good)
+  await writeFile(from, good.replace('"x"', '"y"'), { mode: 0o600 }); assert.equal(move(), 'kept') // never overwrites
+  assert.equal(await readFile(to, 'utf8'), good)
+  await chmod(to, 0); assert.equal(move(), 'kept') // unreadable existing state is left alone, not replaced as if fresh
+  await chmod(to, 0o600)
 })
