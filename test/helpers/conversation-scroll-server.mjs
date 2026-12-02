@@ -51,6 +51,18 @@ const foldHistory = Array.from({ length: 1100 }, (_, index) => {
   return { ...base, kind: 'message', message: `${id} 短い返事です。` }
 })
 
+// 本番の機械席の形（fold_group tools：tool_useはfold_count 1、tool_resultは0）。道具の束が二つ、間に普通の行。
+const toolRow = (n, view, seq, extra) => ({ id: `g${String(n).padStart(2, '0')}`, direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date(Date.UTC(2026, 0, 1, 0, n)).toISOString(), delivery: 'delivered', kind: 'machine_event', ...extra(view, seq) })
+const toolGroupHistory = [
+  { id: 'g01', kind: 'message', direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date(Date.UTC(2026, 0, 1, 0, 1)).toISOString(), delivery: 'delivered', message: 'g01 調べます。' },
+  toolRow(2, 'tool_use', 169740, (view, seq) => ({ message: 'Bash ls -la', machine_event: { seq, view, display: 'fold', fold_group: 'tools', fold_count: 1, title: view, text: 'Bash ls -la', tool: { id: 't1', name: 'Bash', summary: 'ls -la' } } })),
+  toolRow(3, 'tool_result', 169741, (view, seq) => ({ message: 'total 8 結果の本文', machine_event: { seq, view, display: 'fold', fold_group: 'tools', fold_count: 0, title: view, text: 'total 8 結果の本文', tool: { id: 't1' } } })),
+  { id: 'g04', kind: 'message', direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date(Date.UTC(2026, 0, 1, 0, 4)).toISOString(), delivery: 'delivered', message: 'g04 続けて確認します。' },
+  toolRow(5, 'tool_use', 169800, (view, seq) => ({ message: 'Read a.txt', machine_event: { seq, view, display: 'fold', fold_group: 'tools', fold_count: 1, title: view, text: 'Read a.txt', tool: { id: 't2', name: 'Read', summary: 'a.txt' } } })),
+  toolRow(6, 'tool_result', 169806, (view, seq) => ({ message: '中身です', machine_event: { seq, view, display: 'fold', fold_group: 'tools', fold_count: 0, title: view, text: '中身です', tool: { id: 't2' } } })),
+  { id: 'g07', kind: 'message', direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date(Date.UTC(2026, 0, 1, 0, 7)).toISOString(), delivery: 'delivered', message: 'g07 終わりました。' },
+]
+
 // 頁の境目が畳んだ行の束の中にある履歴（働いている機械席でよく起きる）：m001〜m100は普通の行、m101〜m220は畳まれる道具の行（一つの束）、m221〜m223は普通の行。
 // 最初の頁を100行に絞ると m124〜m223 で、先頭 m124 は束の途中。過去の頁（m001〜m123）が届くと束の先頭が m101 に替わる。
 const boundaryHistory = Array.from({ length: 223 }, (_, index) => {
@@ -98,7 +110,7 @@ const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   const path = url.pathname
   const json = (value, status = 200) => { response.statusCode = status; response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(value)) }
-  if (path === '/test/reset') { failBefore = url.searchParams.get('failBefore') === '1'; legacyServer = url.searchParams.get('legacyServer') === '1'; shortPage = url.searchParams.get('shortPage') === '1'; shortTotal = Number(url.searchParams.get('shortTotal') ?? shortMessages.length); for (const subscriber of subscribers) subscriber.end(); subscribers = []; firstDelay = 0; sendDelay = 0; replyRows = 0; beforeDelay = Number(url.searchParams.get('beforeDelay') ?? 0); firstCap = Number(url.searchParams.get('firstCap') ?? 0); olderCap = Number(url.searchParams.get('olderCap') ?? 0); requests = []; diagnosticReports = []; diagnosticLogs = []; messages = url.searchParams.get('boundary') === '1' ? boundaryHistory.slice() : url.searchParams.get('thinking') === '1' ? [...history.slice(0, 12), thinkingRow] : url.searchParams.get('fold') === '1' ? foldHistory.slice() : history.slice(0, Number(url.searchParams.get('total') ?? 60)); return json({ ok: true }) }
+  if (path === '/test/reset') { failBefore = url.searchParams.get('failBefore') === '1'; legacyServer = url.searchParams.get('legacyServer') === '1'; shortPage = url.searchParams.get('shortPage') === '1'; shortTotal = Number(url.searchParams.get('shortTotal') ?? shortMessages.length); for (const subscriber of subscribers) subscriber.end(); subscribers = []; firstDelay = 0; sendDelay = 0; replyRows = 0; beforeDelay = Number(url.searchParams.get('beforeDelay') ?? 0); firstCap = Number(url.searchParams.get('firstCap') ?? 0); olderCap = Number(url.searchParams.get('olderCap') ?? 0); requests = []; diagnosticReports = []; diagnosticLogs = []; messages = url.searchParams.get('toolgroup') === '1' ? toolGroupHistory.slice() : url.searchParams.get('boundary') === '1' ? boundaryHistory.slice() : url.searchParams.get('thinking') === '1' ? [...history.slice(0, 12), thinkingRow] : url.searchParams.get('fold') === '1' ? foldHistory.slice() : history.slice(0, Number(url.searchParams.get('total') ?? 60)); return json({ ok: true }) }
   if (path === '/test/append') {
     const id = `m${String(messages.length + 1).padStart(3, '0')}`
     messages.push({ id, kind: 'message', direction: 'incoming', sender: { id: 'bot-one', name: 'ユキ' }, at: new Date().toISOString(), message: `${id} 新着です。`, delivery: 'delivered' })

@@ -14,6 +14,14 @@ final class MachineEventTests: XCTestCase {
         ["id": id, "kind": "machine_event", "direction": "incoming", "at": "2026-11-20T11:00:00Z", "message": "m", "machine_event": event]
     }
 
+    func testToolInputIsReadOnlyFromTheInputField() throws {
+        let tool: [String: Any] = ["id": "t1", "name": "mcp", "summary": "mcp", "input": "ls -la"]
+        let withInput = try decode([row("me-2-0", ["seq": 2, "view": "tool_use", "display": "fold", "fold_group": "tools", "fold_count": 1, "tool": tool])])[0]
+        XCTAssertEqual(withInput.machineEvent?.tool?.input, "ls -la")
+        let without = try decode([row("me-3-0", ["seq": 3, "view": "tool_use", "display": "fold", "tool": ["name": "mcp", "summary": "mcp"]])])[0]
+        XCTAssertNil(without.machineEvent?.tool?.input)
+    }
+
     func testQuestionRowDecodesAndKeepsItsRequest() throws {
         let questions: [[String: Any]] = [["header": "方式", "question": "どちらにしますか？", "multiSelect": true, "allowOther": true,
                                            "options": [["index": 1, "label": "A", "description": NSNull()], ["index": 2, "label": "B", "description": "説明"]]]]

@@ -198,6 +198,22 @@ final class ConversationScrollUITests: XCTestCase {
         XCTAssertEqual(try diagnosticCodes(), ["IOS_HANG"])
     }
 
+    /// 道具の束は履歴の読み込みで1行に畳まれて描かれ、タップで開き、もう一度で閉じる（本番の形：fold_group tools、tool_use=1・tool_result=0）。
+    func testToolGroupDrawsFoldedAndExpandsOnHistoryLoad() throws {
+        try openConversation("ユキ", failBefore: false, toolGroup: true)
+        XCTAssertTrue(text("g07").waitForExistence(timeout: 10))
+        let first = app.buttons["machine-fold-g02"], second = app.buttons["machine-fold-g05"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "最初の道具の束が畳んだ1行で出る")
+        XCTAssertTrue(second.exists, "二つ目の束も出る")
+        XCTAssertTrue(first.label.contains("Bash ls -la"), "束の行は道具1件の要約: \(first.label)")
+        XCTAssertFalse(app.staticTexts["total 8 結果の本文"].exists)
+        first.tap()
+        XCTAssertTrue(app.staticTexts["total 8 結果の本文"].waitForExistence(timeout: 5) || app.textViews["total 8 結果の本文"].waitForExistence(timeout: 2), "タップで結果の本文が開く")
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "tool-group-open"; shot.lifetime = .keepAlways; add(shot)
+        first.tap()
+        XCTAssertFalse(app.staticTexts["total 8 結果の本文"].exists, "もう一度で閉じる")
+    }
+
     func testFirstPageOfAThousandRowsOpensAtTheNewestRow() throws {
         let started = Date()
         try openConversation("ユキ", failBefore: false, fold: true)
@@ -534,8 +550,8 @@ final class ConversationScrollUITests: XCTestCase {
     }
 
     private func openConversation(_ name: String, failBefore: Bool, total: Int = 60, events: Bool = false, shortPage: Bool = false, fold: Bool = false, beforeDelay: Int = 0,
-                                  firstCap: Int = 0, olderCap: Int = 0, thinking: Bool = false, boundary: Bool = false, billing: Bool = false, extraArguments: [String] = []) throws {
-        _ = try data("/test/reset?failBefore=\(failBefore ? 1 : 0)&total=\(total)&shortPage=\(shortPage ? 1 : 0)&fold=\(fold ? 1 : 0)&beforeDelay=\(beforeDelay)&firstCap=\(firstCap)&olderCap=\(olderCap)&thinking=\(thinking ? 1 : 0)&boundary=\(boundary ? 1 : 0)")
+                                  firstCap: Int = 0, olderCap: Int = 0, thinking: Bool = false, boundary: Bool = false, toolGroup: Bool = false, billing: Bool = false, extraArguments: [String] = []) throws {
+        _ = try data("/test/reset?toolgroup=\(toolGroup ? 1 : 0)&failBefore=\(failBefore ? 1 : 0)&total=\(total)&shortPage=\(shortPage ? 1 : 0)&fold=\(fold ? 1 : 0)&beforeDelay=\(beforeDelay)&firstCap=\(firstCap)&olderCap=\(olderCap)&thinking=\(thinking ? 1 : 0)&boundary=\(boundary ? 1 : 0)")
         app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString]
         app.launchArguments += extraArguments

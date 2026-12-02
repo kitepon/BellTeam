@@ -317,7 +317,8 @@ private struct ConversationContent: View {
                 OwnerQuestionCard(question: question, state: cards.questionState(for: message.id))
             } else if let event = message.machineEvent, !event.isBubble, thinkingText == nil {
                 MachineEventRow(message: message, event: event, state: event.request.map { cards.machineState(for: $0.requestId) },
-                                fold: event.display == "fold" ? cards.foldState(for: message.id) : nil)
+                                fold: event.display == "fold" ? cards.foldState(for: message.id) : nil,
+                                live: isLiveToolGroup(message, event: event, selectedBot: selectedBot))
             } else {
                 MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
                            senderBot: senderBot, replyLabel: label, api: store.api, thinking: thinkingText != nil,
@@ -331,6 +332,12 @@ private struct ConversationContent: View {
                     .equatable()
             }
         }
+    }
+
+    /// The group that ends the loaded history while the seat is working.
+    private func isLiveToolGroup(_ message: TimelineMessage, event: MachineEvent, selectedBot: Bot?) -> Bool {
+        guard event.display == "fold", selectedBot?.isWorking == true, let last = timeline.receivedMessages.last?.id else { return false }
+        return message.id == last || event.attached.last?.id == last
     }
 
     private func replyLabel(for message: TimelineMessage, botsByID: [String: Bot]) -> String? {
@@ -410,9 +417,12 @@ private struct ConversationContent: View {
         .padding(.top, 60)
     }
 
-    private var queueStrip: some View {
+    @ViewBuilder private var queueStrip: some View {
         let displayItems = QueueItem.displayItems(queue)
-        return VStack(alignment: .leading, spacing: 9) {
+        if !target.isRoom {
+            directWorkingLine(displayItems)
+        } else {
+        VStack(alignment: .leading, spacing: 9) {
             ForEach(displayItems) { item in
                 HStack(spacing: 9) {
                     ProgressView().controlSize(.mini)
@@ -436,6 +446,25 @@ private struct ConversationContent: View {
         .padding(14)
         .frame(maxWidth: .infinity)
         .background(BellTheme.violetLight.opacity(0.65), in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    /// Direct chat: one small left-aligned line, the server's workingWord with only the trailing dots changing.
+    private func directWorkingLine(_ items: [QueueItem]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(items) { item in
+                if item.status == "queued" {
+                    Text("送信待ち")
+                } else {
+                    WorkingWordLine(word: item.workingWord ?? String(localized: "処理中"))
+                }
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(BellTheme.muted)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .accessibilityIdentifier("working-word-line")
     }
 
     private func isStopRow(_ item: QueueItem, in displayItems: [QueueItem]) -> Bool {
@@ -506,10 +535,6 @@ private struct ConversationContent: View {
     private var composer: some View {
         VStack(spacing: 8) {
             if let room { targetPicker(room) }
-            if case .bot(let id) = target { ChatGoalBar(botId: id) }
-            if !target.isRoom, let bot {
-                ChatSeatControlBar(bot: bot).id(store.conversationGeneration)
-            }
             if let replyingTo { replyBar(replyingTo) }
             ConversationInput(draft: store.draft(for: target), sending: sending, hasAttachments: !attachments.isEmpty,
                               onSend: { Task { await send() } },
@@ -541,6 +566,11 @@ private struct ConversationContent: View {
             .padding(.vertical, 5)
             .background(BellTheme.canvas, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(BellTheme.line))
+            // Goal and saved settings sit directly under the input, so they stay inside the keyboard-aware composer.
+            if case .bot(let id) = target { ChatGoalBar(botId: id) }
+            if !target.isRoom, let bot {
+                ChatSeatControlBar(bot: bot).id(store.conversationGeneration)
+            }
         }
         .padding(.horizontal, 15)
         .padding(.top, 11)
@@ -1441,6 +1471,18 @@ private struct ReplyQuoteBar: View {
 }
 
 /// 「分身」: a row of the read-only fork inquiry (conversation fork-inquiry.md "Records and display").
+/// The server's working word with only its trailing dots changing (no spinner, no pill, no bot name).
+private struct WorkingWordLine: View {
+    let word: String
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let dots = Int(context.date.timeIntervalSinceReferenceDate / 0.5) % 4
+            // The invisible full-width dots keep the word from shifting as the dots change.
+            (Text(word) + Text(String(repeating: ".", count: dots)) + Text(String(repeating: ".", count: 3 - dots)).foregroundStyle(.clear))
+        }
+    }
+}
+
 private struct ForkSeatBadge: View {
     var body: some View {
         Label("分身", systemImage: "arrow.triangle.branch")

@@ -24,12 +24,14 @@ struct MachineEventRow: View {
     let event: MachineEvent
     let state: MachineRequestCardState?
     let fold: MachineFoldState?
+    /// The newest group of a working seat: its header shows the latest tool input.
+    var live = false
 
     var body: some View {
         if let request = event.request, let state {
             MachineRequestCard(botId: message.sender?.id, event: event, request: request, state: state)
         } else if event.display == "fold", let fold {
-            MachineFoldLine(botId: message.sender?.id, members: [message] + event.attached, state: fold)
+            MachineFoldLine(botId: message.sender?.id, members: [message] + event.attached, state: fold, live: live)
         } else {
             shown
         }
@@ -74,10 +76,13 @@ struct MachineFoldLine: View {
     let botId: String?
     let members: [TimelineMessage]
     @ObservedObject var state: MachineFoldState
+    var live = false
     @EnvironmentObject private var store: AppStore
 
     /// n = fold_countの合計（無ければ1）。n>1は「group ×n」、n==1は道具1件の行（仲間が複数ならfold_count 1の仲間のmessage）、n==0は「group ×仲間の数」。
     private var summary: String {
+        // While the group runs, the header is the last tool_use's own input; a result never replaces it, and no input keeps the count.
+        if live, let input = members.last(where: { $0.machineEvent?.view == "tool_use" })?.machineEvent?.tool?.input, !input.isEmpty { return input }
         let n = members.reduce(0) { $0 + ($1.machineEvent?.foldCount ?? 1) }
         if n > 1 || (n == 0 && members.count > 1) { return "\(members[0].machineEvent?.foldGroup ?? "") ×\(n > 1 ? n : members.count)" }
         let one = members.first { ($0.machineEvent?.foldCount ?? 1) == 1 } ?? members[0]
