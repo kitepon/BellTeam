@@ -2650,7 +2650,12 @@ export class AitermTransport {
             // delivery-details.md (a49 / a67): a hibernated record holds the conversation; wakeNow resumes it and only
             // closes + starts fresh on an answered resume refusal (resumeRefusal). An unconfirmed launch outcome
             // (e.g. AGENT_LAUNCH_UNCONFIRMED) must never fall through to close the seat using the pre-launch observation.
-            if (live && observed.state === 'hibernated') {
+            // A hibernated seat of another harness (e.g. claude-machine after switching to antigravity) cannot be resumed
+            // under the new harness; close it and launch fresh instead of failing with AGENT_RESUME_CONFLICT.
+            const targetHarness = fallbackSession(bot.id, session) ? null : HARNESS.get(bot.harness)
+            const hibernatedSameHarness = !observed.harness || !targetHarness
+              || baseHarness(observed.harness) === baseHarness(targetHarness)
+            if (live && observed.state === 'hibernated' && hibernatedSameHarness) {
               check()
               return this.wake(bot, { setupTest, membersLease: lease, admissionCheck: check, job: executionJob, priorObservation: observed })
             }
@@ -2660,7 +2665,7 @@ export class AitermTransport {
               // A seat whose resume already failed/unconfirmed (agentResumeResult) has no healthy live conversation to hibernate,
               // so close it directly and start fresh instead of preserving the broken resume state.
               let hibernated = false
-              if (live && observed.pane_alive !== false && !refusal.agentResumeResult) {
+              if (live && observed.state !== 'hibernated' && observed.pane_alive !== false && !refusal.agentResumeResult) {
                 try { await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true }); hibernated = true }
                 catch (error) {
                   if (error?.aitermResponseReturned !== true && error?.effect !== 'not_started') throw error
