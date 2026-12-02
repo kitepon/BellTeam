@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Fixed command for the Auth Mediation item `run cf-soda-intake-issue` (Sakura's seat is the only caller).
+One self-contained file: standard library + the openssl CLI. It imports no Books code and reads no worktree or sandbox.
+The policy rules below are Cocoa's (kitepon-dev-business 0a60afb, deploy/cloudflare.py policies_for / policy_matches,
+and docs/soda-fixed-issuer-policy.md), embedded as constants so the signed package is the whole closure.
 
-Wire contract (stdin/stdout of the run stream, one JSON object per line):
-  in : {"action":"issue","recipient_public_key":<PEM RSA-3072 public key>}   (key checked before any Cloudflare call)
-  out: {"sealed_pair":<base64 RSA-OAEP ciphertext>}   (SHA-256, MGF1 SHA-256, empty label; plaintext = compact UTF-8 JSON
-       {"client_id":...,"client_secret":...}; the only line that carries the secret, and only sealed)
-  in : {"stored":true|false}                           (Sakura's writer result)
-  out: {"status":"activated","token_id":...,"client_id":...}   exit 0, after policy readback
-       or {"status":<reason>[,"token_id","client_id"]}          exit 1 (nonsecret only)
-Rules: one name, one year (8760h); refuse before issuing if the Books app or policy baseline differs (Cocoa's
-policy_matches) or a token with the same name exists; retire only the token just created if the writer refuses or
-times out; once storage is confirmed the token is never deleted here (reconcile by token_id).
-Credential: the item's secret fields arrive as env CF_AUTH_KEY and CF_AUTH_EMAIL (names to match in the item).
+Wire (one JSON object per line on the run stream):
+  in : {"action":"issue","recipient_public_key":<PEM RSA-3072 public key>}      (key checked before any Cloudflare call)
+  out: {"sealed_pair":<base64 RSA-OAEP, SHA-256, MGF1 SHA-256, empty label of compact {"client_id","client_secret"}>}
+  in : {"stored":true|false}
+  out: {"status":...,"token_id","client_id","evidence":{...}} (nonsecret; exit 0 only for activated / already_installed)
+Statuses: activated, already_installed (nothing created), bad_request, bad_public_key, app_mismatch, baseline_mismatch,
+check_failed, reconcile_policy_count, reconcile_policy_shape, reconcile_token_state, reconcile_token_without_policy,
+issue_failed, pair_too_large, seal_failed, writer_timeout, not_stored, retire_failed, policy_failed, credential_missing.
+Credential: the item's secret fields arrive as env CF_AUTH_KEY and CF_AUTH_EMAIL. Requests go only to the pinned origin and
+to the approved method/path list in allowed(); redirects are refused.
 """
 import base64
 import json
 import os
+import re
 import select
 import subprocess
 import sys
@@ -25,15 +28,65 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-BOOKS = Path('/srv/bellteam/bots/bot-3def09fa/work/kitepon-dev-business/apps/kitepon-books')
-PIN = '0a60afb'  # Cocoa's merged policy/issuance flow; any other commit is refused
-FOLDER = Path('/srv/bellteam/bots/bot-3def09fa/work/soda-issue-sandbox')  # shortcut: nonsecret sandbox copy; point at the real config dir when it is reachable
+ORIGIN = 'https://api.cloudflare.com/client/v4'
+ACCOUNT = '3014a7be1b1364bb4a35dd65204c1d82'
+APP_ID = 'ae1f5392-da76-44cc-89b1-f302636905ea'
+APP_NAME = 'Kitepon Books'
+HOSTNAME = 'books.kitepon.dev'
+AGENT_TOKEN_ID = 'ad08ad4a-c374-426f-ab2b-16b9de294705'
+DEVELOPER_TOKEN_ID = '013c8d89-7594-4dc1-8971-8179e00c6938'
 NAME = 'Kitepon Books soda intake'
+DURATION = '8760h'
+OWNER_EMAIL_FILE = Path('/var/lib/soda-intake/owner-email')  # shortcut: Rai's package places the Owner address (nonsecret, 0700 state) once; the code never repeats it
 FIRST_LINE_WAIT = 30
 STORED_WAIT = 60
 KEY_BITS = 3072
 OAEP_MAX = KEY_BITS // 8 - 2 * 32 - 2  # RSA-OAEP SHA-256 plaintext limit
-OPENSSL = ['openssl']  # shortcut: no python crypto library on the host, so the openssl CLI seals the pair; the secret goes through stdin only
+OPENSSL = ['openssl']
+PER_PAGE = 50
+MAX_PAGES = 100
+
+A = '/accounts/%s/access' % ACCOUNT
+UUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+LIST = r'\?per_page=%d&page=\d{1,3}' % PER_PAGE
+ALLOWED = [
+    ('GET', re.compile(re.escape(A + '/apps') + LIST)),
+    ('GET', re.compile(re.escape(A + '/apps/' + APP_ID + '/policies') + LIST)),
+    ('GET', re.compile(re.escape(A + '/service_tokens') + LIST)),
+    ('GET', re.compile(re.escape(A + '/service_tokens/') + UUID)),
+    ('POST', re.compile(re.escape(A + '/service_tokens'))),
+    ('POST', re.compile(re.escape(A + '/apps/' + APP_ID + '/policies'))),
+]
+
+
+def allowed(method, path, minted=None):
+    if method == 'DELETE':  # only the token this run just created
+        return minted is not None and path == A + '/service_tokens/' + minted
+    return any(method == m and p.fullmatch(path) for m, p in ALLOWED)
+
+
+def policies_expected(owner_email, soda_token_id=None):
+    policies = [
+        {'name': 'Kitepon Books owner', 'decision': 'allow', 'precedence': 2,
+         'include': [{'email': {'email': owner_email}}], 'exclude': [], 'require': []},
+        {'name': 'Kitepon Books agent', 'decision': 'non_identity', 'precedence': 1,
+         'include': [{'service_token': {'token_id': AGENT_TOKEN_ID}}], 'exclude': [], 'require': []},
+        {'name': 'Kitepon Books developer', 'decision': 'non_identity', 'precedence': 3,
+         'include': [{'service_token': {'token_id': DEVELOPER_TOKEN_ID}}], 'exclude': [], 'require': []},
+    ]
+    if soda_token_id is not None:
+        policies.append({'name': NAME, 'decision': 'non_identity', 'precedence': 4,
+                         'include': [{'service_token': {'token_id': soda_token_id}}], 'exclude': [], 'require': []})
+    return policies
+
+
+def shape(policies):
+    return {(p['name'], p['decision'], p['precedence'], json.dumps(p['include'], sort_keys=True)) for p in policies}
+
+
+def policy_matches(actual, expected):
+    return (len(actual) == len(expected) and shape(actual) == shape(expected)
+            and not any(p.get('exclude') or p.get('require') for p in actual))
 
 
 class Lines:
@@ -57,30 +110,45 @@ class Lines:
         return line.decode('utf-8', 'replace')
 
 
-class KeyCloudflare:
-    """Cloudflare API with the key and email the item hands to this process only."""
-    def __init__(self, key, email):
-        self.headers = {'X-Auth-Key': key, 'X-Auth-Email': email, 'Content-Type': 'application/json'}
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
 
-    def api(self, path, method='GET', body=None):
-        request = urllib.request.Request('https://api.cloudflare.com/client/v4' + path, method=method,
-            data=json.dumps(body).encode() if body is not None else None, headers=self.headers)
+
+def https_transport(key, email):
+    headers = {'X-Auth-Key': key, 'X-Auth-Email': email, 'Content-Type': 'application/json'}
+    opener = urllib.request.build_opener(NoRedirect)
+
+    def send(method, path, body):
+        request = urllib.request.Request(ORIGIN + path, method=method, headers=headers,
+                                         data=json.dumps(body).encode() if body is not None else None)
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with opener.open(request, timeout=30) as response:
                 result = json.load(response)
         except urllib.error.HTTPError as exc:
             raise RuntimeError('Cloudflare API HTTP %s' % exc.code) from None
         if not result.get('success'):
             raise RuntimeError('Cloudflare API refused')
         return result['result']
+    return send
 
 
-PER_PAGE = 50
-MAX_PAGES = 100
+class Cloudflare:
+    """Every request passes allowed(); the transport only ever sees approved method/path pairs."""
+    def __init__(self, transport):
+        self.transport, self.minted = transport, None
+
+    def api(self, path, method='GET', body=None):
+        if not allowed(method, path, self.minted):
+            raise RuntimeError('request not on the approved list')
+        result = self.transport(method, path, body)
+        if method == 'POST' and path == A + '/service_tokens':
+            self.minted = result['id']
+        return result
 
 
 def listing(cf, path):
-    """Every item of a Cloudflare list: pages until a short page; more than MAX_PAGES raises (the caller refuses)."""
+    """Every item of a list: pages until a short page; more than MAX_PAGES raises (the caller refuses)."""
     items = []
     for page in range(1, MAX_PAGES + 1):
         got = cf.api('%s?per_page=%d&page=%d' % (path, PER_PAGE, page))
@@ -123,9 +191,20 @@ def seal(pem, data):
     return base64.b64encode(r.stdout).decode()
 
 
-def run(books, cf, settings, folder, stdin, stdout, stored_wait=STORED_WAIT, first_wait=FIRST_LINE_WAIT):
+def soda_token_id(policy):
+    """Token id of a soda policy that has exactly the include shape we create, else None."""
+    include = policy.get('include')
+    if (isinstance(include, list) and len(include) == 1 and isinstance(include[0], dict) and set(include[0]) == {'service_token'}
+            and isinstance(include[0]['service_token'], dict) and set(include[0]['service_token']) == {'token_id'}):
+        return include[0]['service_token']['token_id']
+    return None
+
+
+def run(cf, owner_email, stdin, stdout, stored_wait=STORED_WAIT, first_wait=FIRST_LINE_WAIT):
+    evidence = {}
+
     def finish(status, code=1, **extra):
-        stdout.write(json.dumps({'status': status, **extra}) + '\n')
+        stdout.write(json.dumps({'status': status, **extra, **({'evidence': evidence} if evidence else {})}) + '\n')
         stdout.flush()
         return code
 
@@ -135,38 +214,45 @@ def run(books, cf, settings, folder, stdin, stdout, stored_wait=STORED_WAIT, fir
     pem = request['recipient_public_key']
     if not isinstance(pem, str) or not valid_public_key(pem):
         return finish('bad_public_key')
-    base = '/accounts/%s/access' % settings['account_id']
     try:
-        matches = [a for a in listing(cf, base + '/apps') if a.get('domain') == settings['hostname']]
-        if len(matches) != 1 or matches[0].get('name') != 'Kitepon Books':
+        apps = listing(cf, A + '/apps')
+        policies = listing(cf, A + '/apps/' + APP_ID + '/policies')
+        tokens = listing(cf, A + '/service_tokens')
+        evidence['lists'] = {'apps': len(apps), 'policies': len(policies), 'service_tokens': len(tokens)}
+        matches = [a for a in apps if a.get('domain') == HOSTNAME]
+        if len(matches) != 1 or matches[0].get('id') != APP_ID or matches[0].get('name') != APP_NAME:
             return finish('app_mismatch')
-        if (folder / 'intake-service-token.json').exists():
-            return finish('already_recorded')
-        original = json.loads((folder / 'service-token.json').read_text())
-        cf.api(base + '/service_tokens/' + original['id'])
-        developer = books.saved_token(folder, 'developer-service-token.json')
-        scoped = books.scoped_tokens(folder)
-        for item in [developer] + list(scoped.values()):
-            if item is not None:
-                cf.api(base + '/service_tokens/' + item['id'])
-        if any(t.get('name') == NAME for t in listing(cf, base + '/service_tokens')):
-            return finish('duplicate_token')
-        app_id = matches[0]['id']
-        baseline = books.policies_for(settings, original, developer, None, scoped)
-        if not books.policy_matches(cf.api(base + '/apps/' + app_id + '/policies'), baseline):
+        for tid in (AGENT_TOKEN_ID, DEVELOPER_TOKEN_ID):
+            cf.api(A + '/service_tokens/' + tid)
+        named = [t.get('id') for t in tokens if t.get('name') == NAME]
+        soda = [p for p in policies if p.get('name') == NAME]
+        if len(soda) > 1:
+            return finish('reconcile_policy_count')
+        if soda:
+            sid = soda_token_id(soda[0])
+            if sid is None or not re.fullmatch(UUID, sid) or not policy_matches(policies, policies_expected(owner_email, sid)):
+                return finish('reconcile_policy_shape')
+            if named != [sid]:
+                return finish('reconcile_token_state', token_id=sid)
+            existing = cf.api(A + '/service_tokens/' + sid)
+            evidence['readback'] = {'policies': len(policies), 'token': True}
+            return finish('already_installed', 0, token_id=sid, client_id=existing.get('client_id'))
+        if named:
+            return finish('reconcile_token_without_policy', token_ids=named)
+        if not policy_matches(policies, policies_expected(owner_email)):
             return finish('baseline_mismatch')
     except Exception:
         return finish('check_failed')
 
     try:
-        token = cf.api(base + '/service_tokens', 'POST', {'name': NAME, 'duration': '8760h'})
+        token = cf.api(A + '/service_tokens', 'POST', {'name': NAME, 'duration': DURATION})
     except Exception:
         return finish('issue_failed')
     pair = json.dumps({'client_id': token['client_id'], 'client_secret': token['client_secret']}, separators=(',', ':')).encode()
 
     def retire(status):
         try:
-            cf.api(base + '/service_tokens/' + token['id'], 'DELETE')
+            cf.api(A + '/service_tokens/' + token['id'], 'DELETE')
         except Exception:
             return finish('retire_failed', token_id=token['id'], client_id=token['client_id'])
         return finish(status)
@@ -185,32 +271,27 @@ def run(books, cf, settings, folder, stdin, stdout, stored_wait=STORED_WAIT, fir
     if reply != {'stored': True}:
         return retire('not_stored')
     # storage confirmed: from here the token is never deleted by this command
-    meta = {'id': token['id'], 'client_id': token['client_id']}
     try:
-        books.write_private(folder / 'intake-service-token.json', meta)
-        expected = books.policies_for(settings, original, developer, meta, scoped)
-        cf.api(base + '/apps/' + app_id + '/policies', 'POST', next(p for p in expected if p['name'] == NAME))
-        if not books.policy_matches(cf.api(base + '/apps/' + app_id + '/policies'), expected):
+        expected = policies_expected(owner_email, token['id'])
+        cf.api(A + '/apps/' + APP_ID + '/policies', 'POST', expected[-1])
+        policies = listing(cf, A + '/apps/' + APP_ID + '/policies')
+        tokens = listing(cf, A + '/service_tokens')
+        cf.api(A + '/service_tokens/' + token['id'])
+        evidence['lists'] = {'apps': evidence['lists']['apps'], 'policies': len(policies), 'service_tokens': len(tokens)}
+        if not policy_matches(policies, expected) or [t.get('id') for t in tokens if t.get('name') == NAME] != [token['id']]:
             raise RuntimeError('readback differs')
     except Exception:
-        return finish('policy_failed', token_id=meta['id'], client_id=meta['client_id'])
-    return finish('activated', 0, token_id=meta['id'], client_id=meta['client_id'])
+        return finish('policy_failed', token_id=token['id'], client_id=token['client_id'])
+    evidence['readback'] = {'policies': len(policies), 'token': True}
+    return finish('activated', 0, token_id=token['id'], client_id=token['client_id'])
 
 
 def main():
-    sys.path.insert(0, str(BOOKS))
-    head = subprocess.run(['git', '-C', str(BOOKS), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
-    if not head.startswith(PIN):
-        print(json.dumps({'status': 'code_not_pinned'}))
-        return 1
-    from deploy import cloudflare as books
-    os.umask(0o077)
-    settings = json.loads((FOLDER / 'settings.json').read_text())
     key, email = os.environ.get('CF_AUTH_KEY'), os.environ.get('CF_AUTH_EMAIL')
     if not key or not email:
         print(json.dumps({'status': 'credential_missing'}))
         return 1
-    return run(books, KeyCloudflare(key, email), settings, FOLDER, Lines(sys.stdin.fileno()), sys.stdout)
+    return run(Cloudflare(https_transport(key, email)), OWNER_EMAIL_FILE.read_text().strip(), Lines(sys.stdin.fileno()), sys.stdout)
 
 
 if __name__ == '__main__':
