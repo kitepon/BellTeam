@@ -874,6 +874,7 @@ private struct ConversationContent: View {
             errorText = String(localized: "返信者の自動選択は未設定です。入力欄の上で返信するメンバーを選んでください。")
             return
         }
+        BellKeyboard.dismissOnSubmit()
         sending = true
         defer { sending = false }
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -1,6 +1,17 @@
 import UniformTypeIdentifiers
 import SwiftUI
 import UIKit
+import GameController
+
+enum BellKeyboard {
+    /// A valid submit ends text entry: close the soft keyboard now, not after the seat answers. A hardware keyboard keeps its focus (Return sends and the next line is typed at once); Mac has no soft keyboard.
+    @MainActor static func dismissOnSubmit() {
+        #if !targetEnvironment(macCatalyst)
+        guard GCKeyboard.coalesced == nil else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        #endif
+    }
+}
 
 struct ConversationInput<AttachmentButton: View>: View {
     @ObservedObject var draft: ConversationDraft

@@ -240,6 +240,37 @@ final class ConversationScrollUITests: XCTestCase {
         XCTAssertFalse(app.buttons["新着メッセージ"].exists, "追い続けていて新着ボタンは出ない")
     }
 
+    /// 入力完了（text-input-complete-keyboard）：受け付けた送信は、席の答えを待たずにキーボードを閉じる。購読で戻された送信も閉じ、下書きは戻って編集を続けられる。
+    private func keyboardGone(timeout: TimeInterval = 3) -> Bool {
+        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)], timeout: timeout) == .completed
+    }
+
+    func testValidSendClosesTheKeyboardWithoutWaitingForTheSeat() throws {
+        try openConversation("ユキ", failBefore: false, total: 30, events: true, billing: true)
+        _ = try data("/test/config?sendDelay=8000")
+        let input = app.textViews["message-input"]
+        input.tap()
+        input.typeText("閉じる確認")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "入力中はキーボードが出ている")
+        app.buttons["送信"].tap()
+        XCTAssertTrue(keyboardGone(), "送信の受け付けが8秒遅れても、押した直後にキーボードが閉じる")
+    }
+
+    func testRefusedSendClosesTheKeyboardAndKeepsTheDraftEditable() throws {
+        try openConversation("ユキ", failBefore: false, total: 30, events: true)
+        let input = app.textViews["message-input"]
+        input.tap()
+        input.typeText("戻る下書き")
+        app.buttons["送信"].tap()
+        XCTAssertTrue(keyboardGone(), "購読で戻された送信もキーボードを閉じる")
+        let draft = NSPredicate(format: "value == %@", "戻る下書き")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: draft, object: input)], timeout: 5), .completed, "下書きは入力欄へ戻る")
+        input.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "押せば編集を続けられる")
+        input.typeText("続き")
+        XCTAssertEqual((input.value as? String)?.count, "戻る下書き続き".count, "戻った下書きに続けて打てる")
+    }
+
     func testSendFromTheNewestEndKeepsFollowingTheSeatsReply() throws { try sendFollowsTheSeatsReply(fromReadingOlder: false) }
 
     func testSendFromReadingOlderMovesToTheNewestEndAndKeepsFollowingTheSeatsReply() throws { try sendFollowsTheSeatsReply(fromReadingOlder: true) }

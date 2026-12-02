@@ -322,6 +322,7 @@ struct MachineRequestCard: View {
 
     private func send(_ body: MachineAnswerBody) async {
         guard !state.sending else { return }
+        BellKeyboard.dismissOnSubmit()
         state.sending = true
         defer { state.sending = false }
         do {
