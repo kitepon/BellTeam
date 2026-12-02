@@ -50,3 +50,22 @@ test('the body-side Aiterm launch marker resets oom_score_adj to 0; an unmarked 
   assert.equal(await adj('BELLTEAM_OOM_BIAS=0', 'X=1'), '0')
   assert.equal(await adj('X=1'), '1000')
 })
+
+test('the seat wrapper loads an env.sh that leaves a background job without waiting, and a TERM during env.sh stops its process group', async t => {
+  const { spawn } = await import('node:child_process'), { mkdtemp, mkdir, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os'), { join } = await import('node:path'), { fileURLToPath } = await import('node:url')
+  if (process.getuid() !== 1000) return t.skip('wrapper requires the seat UID')
+  const root = await mkdtemp(join(tmpdir(), 'envwrap-')); t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'environment'))
+  const wrapper = fileURLToPath(new URL('../src/run-seat-command.mjs', import.meta.url))
+  const start = () => spawn(process.execPath, [wrapper, root, '--', '/bin/echo', 'ran'], { env: { PATH: '/usr/bin:/bin', HOME: root }, stdio: ['ignore', 'pipe', 'ignore'] })
+  const finished = child => new Promise(resolve => { let out = ''; child.stdout.on('data', d => { out += d }); child.once('close', code => resolve({ code, out })) })
+  await writeFile(join(root, 'environment/env.sh'), '( cd "$BELLTEAM_PROJECT" && sleep 3 >/dev/null 2>&1 < /dev/null & )\n')
+  const began = Date.now(), ok = await finished(start())
+  assert.deepEqual([ok.code, ok.out], [0, 'ran\n']); assert.ok(Date.now() - began < 2000, 'waited for the background job')
+  await writeFile(join(root, 'environment/env.sh'), 'sleep 30\n')
+  const child = start(), done = finished(child)
+  await new Promise(resolve => setTimeout(resolve, 400)); child.kill('SIGTERM')
+  const cancelled = Date.now(); await done
+  assert.ok(Date.now() - cancelled < 3000, 'TERM did not stop the env.sh process group')
+})

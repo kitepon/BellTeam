@@ -68,7 +68,15 @@ export async function removeSeatClaudeCopies(bots, { report = message => process
 }
 
 // env.shはBot自身が所有するシェル設定。値をツール引数やログへ出さない。
-export async function loadBotEnvironment(project, inherited = process.env) {
+// run(command, args, { cwd, env, stdio }) resolves { code } when the process EXITS (not when its pipes close); the seat wrapper passes its own
+// that also kills the process group on cancel.
+const exitOf = (command, args, options) => new Promise((resolve, reject) => {
+  const child = spawn(command, args, options)
+  child.once('error', reject)
+  child.once('exit', (code, signal) => resolve({ code: code ?? signal }))
+})
+
+export async function loadBotEnvironment(project, inherited = process.env, { run = exitOf } = {}) {
   const env = baseBotEnvironment(project, inherited)
   const path = join(project, 'environment/env.sh')
   if (!await exists(path)) return env
@@ -80,14 +88,10 @@ export async function loadBotEnvironment(project, inherited = process.env) {
     const log = await open(errors, 'w', 0o600)
     let code
     try {
-      code = await new Promise((resolve, reject) => {
-        const child = spawn('bash', ['--noprofile', '--norc', '-c',
-          'set -ae\n. "$1" >&2\nexec "$2" -e \'require("node:fs").writeFileSync(process.argv[1], JSON.stringify(process.env))\' "$3"',
-          'bellteam-environment', path, process.execPath, result,
-        ], { cwd: project, env, stdio: ['ignore', 'ignore', log.fd] })
-        child.once('error', reject)
-        child.once('exit', (exitCode, signal) => resolve(exitCode ?? signal))
-      })
+      code = (await run('bash', ['--noprofile', '--norc', '-c',
+        'set -ae\n. "$1" >&2\nexec "$2" -e \'require("node:fs").writeFileSync(process.argv[1], JSON.stringify(process.env))\' "$3"',
+        'bellteam-environment', path, process.execPath, result,
+      ], { cwd: project, env, stdio: ['ignore', 'ignore', log.fd] })).code
     } finally { await log.close() }
     if (code !== 0) throw new Error(`Command failed: bellteam-environment (${code})\n${(await readFile(errors, 'utf8')).slice(-4096)}`)
     return checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited)
