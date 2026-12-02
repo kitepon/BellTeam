@@ -119,6 +119,21 @@ test('a wake that never issued its launch and never settles does not block the s
   assert.deepEqual(f.calls.map(c => c.name), ['pty_close', 'agent_launch'])
 })
 
+test('a stopped delivery waiting on a wake that never issued its launch ends as BOT_STOPPED; an issued launch is still awaited', async t => {
+  const f = await fixture(t)
+  const stuck = new Promise(() => {})
+  const job = { controller: new AbortController() }
+  const waiting = f.transport.untilJobStopped(f.bot, job, stuck)
+  job.controller.abort()
+  await assert.rejects(waiting, { code: 'BOT_STOPPED' })
+  const issuedJob = { controller: new AbortController() }
+  f.transport.sessionState.launchIssued.add(f.bot.id)
+  let late; const issued = new Promise(resolve => { late = resolve })
+  const held = f.transport.untilJobStopped(f.bot, issuedJob, issued)
+  issuedJob.controller.abort(); late('woke')
+  assert.equal(await held, 'woke')
+})
+
 test('member DELETE closes a turn that never ends (first-run screen) and ends its delivery, like restart (lab 2026-11-12)', async t => {
   const f = await fixture(t)
   let startWait; const waiting = new Promise(resolve => { startWait = resolve })

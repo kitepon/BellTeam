@@ -23,6 +23,7 @@ import { ACCOUNT_SLOTS } from './harness-accounts.mjs'
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
+import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
@@ -631,12 +632,23 @@ export class AitermTransport {
     const version = this.captureStopVersion(bot)
     // setup.sh待ちはmembers leaseを取る前に行う。起動直後の一斉wakeでlease枠を埋めない。
     const ready = options.membersLease ? null : this.client.environmentReady?.(bot.project)
-    return Promise.resolve(ready).then(() => this.memberOperation(bot, async membersLease => {
+    const pending = Promise.resolve(ready).then(() => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
       this.sessionState.launchIssued.delete(bot.id)
       const waking = this.wakeNow(bot, { ...options, membersLease }).finally(() => this.sessionState.launchIssued.delete(bot.id))
       return this.activity.waking.track(bot.id, waking)
     }, options))
+    return options.job ? this.untilJobStopped(bot, options.job, pending) : pending
+  }
+
+  // A stopped delivery whose wake never issued its launch has nothing to wait for: end it as BOT_STOPPED (no receipt, no resend) so the
+  // seat's FIFO moves on. Once agent_launch was issued the wake is still awaited (a late launch must be closed, not overlapped).
+  untilJobStopped(bot, job, pending) {
+    return new Promise((resolve, reject) => {
+      pending.then(resolve, reject)
+      const stop = () => { if (!this.sessionState.launchIssued.has(bot.id)) reject(stoppedError()) }
+      if (job.controller.signal.aborted) stop(); else job.controller.signal.addEventListener('abort', stop, { once: true })
+    })
   }
 
   // a505c (memory-budget.md): while the container's memory is full, a Lattice sweep prompt that would start a cold seat is refused. The sweep
