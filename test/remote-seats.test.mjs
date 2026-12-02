@@ -176,6 +176,7 @@ test('one launch path: the same agent_launch with terminal + cwd; the checkpoint
     await assert.rejects(transport.wakeNow(member, { membersLease: 'L', admissionCheck: () => { if (!admitted) throw code('ADMISSION_CHANGED') } }), { code: 'ADMISSION_CHANGED' })
     assert.equal(calls.some(call => call.name === 'agent_launch'), false)
     assert.ok(remote.log.some(entry => entry.op === 'revoke'), 'the unused credential is revoked')
+    assert.deepEqual(remote.log.filter(entry => entry.op === 'revoke').map(entry => entry.request.ref), [{ opaque: true }], 'only that issue is revoked (RS04 ref)')
     admitted = true
     remote.log.length = 0
     const session = await transport.wakeNow(member, { membersLease: 'L', admissionCheck: () => {} })
@@ -815,7 +816,7 @@ test('the fresh registered Fox fixture uses machine mode while other bindings ke
   t.after(() => declined.close())
   await assert.rejects(declined.wake(member), { code: 'REMOTE_AITERM_TOO_OLD' })
   assert.deepEqual(harnesses, ['codex-machine'])
-  assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id }])
+  assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id, ref: { opaque: true } }])
 })
 
 test('Remote Antigravity requests Turbo and preserves the old receiver refusal', async t => {
