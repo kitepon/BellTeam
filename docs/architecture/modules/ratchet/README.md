@@ -16,18 +16,22 @@
 flowchart LR
   Rules[rules/bellteam-rules.md v1] --> List[config/user-guidance]
   List -->|RATCHET_CONFIG_DIR| Up[上流 bin/ratchet 無改造]
+  Hook[bin/bellteam-ratchet.mjs 警告ラッパー] -->|元のstdinとcwd| Up
+  Up -->|ネイティブ警告| Hook
   Up -.->|harness-entries.json| Runtime[runtime 単一書込口]
   Runtime -->|PreToolUse 登録| Harness[Claude / Codex / Cursor]
-  Harness -->|hook stdin| Up
-  Up -->|助言JSON（警告のみ）| Harness
+  Harness -->|hook stdin| Hook
+  Hook -->|出力は最大1件（警告のみ）| Harness
 ```
 
 ## データフロー（1回の呼び出し）
 
-1. harness が登録された hook コマンド `env RATCHET_CONFIG_DIR=<current>/config XDG_STATE_HOME=/dev/null <current>/bin/ratchet hook PreToolUse --harness <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。環境変数は固定の設定で、ツール入力は書き換えない。
-2. 上流が cwd から Git の作業ツリーを探し、`config/user-guidance`（公式の opt-in 一覧）が指すルールファイルを読む。
-3. 該当すれば、規則IDと代わりの手段を1文で含む助言JSONを返す。ツール呼び出しは続行される。該当なしは出力なし。
-4. 評価できない時（内部エラー、タイムアウト、不正入力）、上流は出力なし・終了値0。バイナリが無い時は hook コマンド自体が失敗するが、harness はツール呼び出しを止めない（終了値2以外は非ブロック）。
+1. harness が登録された hook コマンド `node <current>/bin/bellteam-ratchet.mjs hook <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。
+2. ラッパーは元のバイト列と作業場所をそのまま上流 `bin/ratchet hook PreToolUse --harness <h>` へ渡す。固定の環境変数は `RATCHET_CONFIG_DIR=<current>/config`（公式の opt-in 一覧）と `XDG_STATE_HOME=/dev/null`（状態を書かせない）。ツール入力は書き換えない。
+3. 上流の結果を先に採る。上流が既に外部待ちを警告していれば、それだけを返す（重ねない）。上流が止める判定を返した場合もそのまま返す。
+4. 上流が警告していない時だけ、ラッパーが同じコマンド全体を調べる。`for/while/until` のループが、明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に、警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
+5. 出力は最大1件。形は既存のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`。ツール呼び出しは止まらない。
+6. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
 ## ルール（すべて警告）
 
@@ -35,8 +39,8 @@ wait-ci-in-foreground（`gh run/workflow watch`、`--watch`、`watch gh|curl`。
 
 ## 上流の制限（初回の範囲）
 
-- **Git外の作業場**: 上流は Git の作業ツリーの外では何も評価しない。初回はGit管理下の作業場だけが対象。Git外へ広げるには上流の対応か、別途の承認が要る。
-- **ループ形の待機**: 上流 v0.1.2 は単純コマンドを1つずつ照合し、`$(…)` や `bash -c` の中のコマンドも個別に見えるが、同じ行のコマンド同士を結ぶ公式のルール項目は無い。そのため `for … npm view … sleep 17 … done` の外側の形は検出しない（`sleep` や `npm view` だけを禁じると単発の照会や短い待機も止まるため、それはしない）。この禁止はルールファイルの文章として残し、機械で検出するのは `gh run/workflow watch`、`gh … --watch`、`watch gh|curl` だけ。
+- **Git外の作業場**: 上流の標準ルール（`gh run watch` 等、sudo git、再帰 chown、OSパッケージ導入）はGit外では評価されない。ラッパーのループ警告はGitの内外を問わず働く。
+- **ループ形の待機**: 上流 v0.1.2 は単純コマンドを1つずつ照合し、同じ行のコマンドを結ぶルール項目が無い。そのためループ全体の検出は BellTeam 側のラッパーが持つ（上の手順4）。文字列の目安で、シェルの解析ではない。見えないもの: `sleep $n` のような変数、呼ばれたスクリプトや関数の中の照会、複数回のツール呼び出しに分かれたループ。宛先が曖昧な待ち（社内サービス名など）は警告しない。
 - **保存されるもの**: 上流 v0.1.2 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
 - **対応アーキテクチャ**: Linux x86_64 と aarch64。`VERSION` に両方のリリースsha256と展開後バイナリのsha256を固定し、`install.sh` が `uname -m` で選ぶ。
 - **助言の長さ**: 助言は `say` の1文だけが表示される。

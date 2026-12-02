@@ -1,12 +1,12 @@
 import baseTest from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, statSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// Runs the registered hook commands of harness-entries.json as the harness would, against the unmodified upstream binary.
+// Runs the registered hook commands of harness-entries.json as the harness would: the BellTeam wrapper over the unmodified upstream binary.
 // The binary comes from integrations/ratchet/install.sh --in-tree (not in git).
 const mod = join(dirname(fileURLToPath(import.meta.url)), '..', 'integrations', 'ratchet')
 const bin = join(mod, 'bin', 'ratchet')
@@ -18,64 +18,88 @@ const cfg = join(work, 'cfg'); mkdirSync(cfg)
 writeFileSync(join(cfg, 'user-guidance'), join(mod, 'rules', 'bellteam-rules.md') + '\n')
 const gitDir = join(work, 'repo'); mkdirSync(join(gitDir, '.git'), { recursive: true })
 const plainDir = join(work, 'plain'); mkdirSync(plainDir)
-
 const hookCommand = { claude: entries.hooks.claude.PreToolUse[0].hooks[0].command, codex: entries.hooks.codex.PreToolUse[0].hooks[0].command, cursor: entries.hooks.cursor.preToolUse[0].command }
-let n = 0
-const call = (h, cwd, command) => {
-  const state = join(work, 'state' + n++); writeFileSync(state, '') // a file: the state directory cannot be created, as with /dev/null
-  const line = hookCommand[h].replace(CUR + '/config', cfg).replace('XDG_STATE_HOME=/dev/null', 'XDG_STATE_HOME=' + state).replace(CUR + '/bin/ratchet', bin)
-  const r = spawnSync('bash', ['-c', line], { encoding: 'utf8', input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
-  return { ...r, state }
-}
+const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand[h].replace(CUR, mod).replace('/bin/', '/bin/')], { cwd, encoding: 'utf8',
+  env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
+  input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
+const msg = (r) => { if (!r.stdout) return ''; const o = JSON.parse(r.stdout); return o.systemMessage ?? o.user_message ?? '' } // one JSON object or nothing
+const HARNESS = ['claude', 'codex', 'cursor']
 
-test('entries call the upstream binary directly with fixed configuration only', () => {
-  for (const c of Object.values(hookCommand)) assert.match(c, new RegExp('^env RATCHET_CONFIG_DIR=' + CUR + '/config XDG_STATE_HOME=/dev/null ' + CUR + '/bin/ratchet hook PreToolUse --harness (claude|codex|cursor)$'))
+test('entries run the BellTeam wrapper on the existing hook, one per harness', () => {
+  for (const [h, c] of Object.entries(hookCommand)) assert.equal(c, `node ${CUR}/bin/bellteam-ratchet.mjs hook ${h}`)
   assert.deepEqual(Object.keys(entries.hooks).sort(), ['claude', 'codex', 'cursor'])
 })
 
-for (const h of ['claude', 'codex', 'cursor']) {
-  test(`Git workspace: warning with the wait route, then the call proceeds, ${h}`, () => {
-    const r = call(h, gitDir, 'gh run watch 123')
-    assert.equal(r.status, 0); assert.match(r.stdout, /wait-ci-in-foreground.*set_schedule/); assert.doesNotMatch(r.stdout, /deny|block"/)
-  })
-  test(`Git workspace: ordinary commands are silent and leave no state, ${h}`, () => {
-    const r = call(h, gitDir, 'sleep 5 && npm test')
-    assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ratchet:/); assert.equal(statSync(r.state).isFile(), true)
-  })
-  test(`non-Git workspace: upstream gives no advice (documented limit), ${h}`, () => {
-    const r = call(h, plainDir, 'gh run watch 123'); assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /ratchet:/)
-  })
-}
-
-test('a warning is shown while the command text is stored nowhere', () => {
-  const marker = 'MARKER' + Date.now()
-  for (const h of ['claude', 'codex', 'cursor']) for (let i = 0; i < 4; i++) {
-    const r = call(h, gitDir, 'gh run watch ' + marker)
-    assert.equal(r.status, 0); assert.match(r.stdout, /wait-ci-in-foreground/)
+const WARN = [
+  'for i in $(seq 1 40); do v=$(npm view @scope/pkg version); [ "$v" = "1.2.3" ] && break; echo waiting; sleep 17; done',
+  'while true; do gh run list --limit 1; sleep 30; done',
+  'until curl -sf https://registry.npmjs.org/x/1.2.3; do sleep 10; done',
+  "bash -c 'for i in 1 2 3; do npm view x version; sleep 17; done'",
+  'while ! gh release view v1.2.3; do sleep 60; done',
+]
+const QUIET = [
+  'npm view @scope/pkg version', 'sleep 2 && npm test', 'sleep 5', 'sleep 30 && ./deploy-check.sh',
+  'while kill -0 4242; do sleep 5; done',
+  'until curl -sf http://localhost:3000/health; do sleep 2; done',
+  'until curl -sf http://svc:8080/health; do sleep 15; done', // internal service: ambiguous destination stays quiet
+  'until curl -sf http://svc.internal:8080/health; do sleep 15; done',
+  'until curl -sf http://10.0.0.5/health; do sleep 15; done',
+  'until curl -sf "$URL"; do sleep 15; done',
+  'echo "for i in 1 2; do npm view x; sleep 17; done"', 'git commit -m "loop: for i; do npm view x; sleep 17; done"',
+  'for f in *.md; do wc -l $f; done; npm view x version', 'npm view x version; for f in a b; do sleep 1; done',
+  'for i in 1 2 3; do npm test && break; sleep 2; done', 'for i in 1 2 3; do make test && break; sleep 15; done',
+  'for pr in 1 2 3; do gh pr view $pr; sleep 1; done',
+]
+for (const [kind, cwd] of [['Git', gitDir], ['non-Git', plainDir]])
+  for (const h of HARNESS) {
+    test(`${kind}, ${h}: polling loops warn once with the wait route; the call is not blocked`, () => {
+      for (const c of WARN) {
+        const r = call(h, cwd, c); assert.equal(r.status, 0)
+        const o = JSON.parse(r.stdout); assert.match(msg(r), /poll-loop-in-foreground.*set_schedule/); assert.equal(msg(r).split('poll-loop-in-foreground').length, 2, c)
+        if (h === 'cursor') assert.equal(o.permission, 'allow')
+      }
+    })
+    test(`${kind}, ${h}: ordinary, local, quoted and ambiguous commands stay silent`, () => {
+      for (const c of QUIET) { const r = call(h, cwd, c); assert.equal(r.status, 0); assert.doesNotMatch(msg(r), /ratchet:|bellteam:/, c) }
+    })
   }
-  const found = spawnSync('grep', ['-rl', marker, work, join(process.env.HOME || '/nonexistent', '.local', 'state')], { encoding: 'utf8' }).stdout
-  assert.equal(found, '')
+
+for (const h of HARNESS) test(`native warning preserved and not doubled, ${h}`, () => {
+  assert.match(msg(call(h, gitDir, 'gh run watch 123')), /ratchet: \[wait-ci-in-foreground\]/)
+  const both = msg(call(h, gitDir, 'while true; do gh run watch 1; sleep 30; done'))
+  assert.match(both, /ratchet: \[wait-ci-in-foreground\]/); assert.doesNotMatch(both, /bellteam:/)
+  assert.doesNotMatch(msg(call(h, plainDir, 'gh run watch 123')), /ratchet:/) // upstream is silent outside Git (documented)
 })
 
-test('other prohibitions carry their alternative', () => {
-  assert.match(call('claude', gitDir, 'sudo git pull').stdout, /repo owner/)
-  assert.match(call('claude', gitDir, 'chown -R a:a /srv').stdout, /tracked sources/)
-  assert.match(call('claude', gitDir, 'sudo apt-get install jq').stdout, /bot-environment/)
+test('other native prohibitions still carry their alternative', () => {
+  assert.match(msg(call('claude', gitDir, 'sudo git pull')), /repo owner/)
+  assert.match(msg(call('claude', gitDir, 'chown -R a:a /srv')), /tracked sources/)
+  assert.match(msg(call('claude', gitDir, 'sudo apt-get install jq')), /bot-environment/)
 })
 
-test('native coverage: the outer for/npm view/sleep loop is not seen by v0.1.2 (recorded limit), its watcher forms are', () => {
-  const incident = 'for i in $(seq 1 40); do v=$(npm view @scope/pkg version); [ "$v" = "1.2.3" ] && break; echo waiting; sleep 17; done'
-  for (const h of ['claude', 'codex', 'cursor']) {
-    assert.doesNotMatch(call(h, gitDir, incident).stdout, /ratchet:/)
-    assert.match(call(h, gitDir, 'gh pr checks 9 --watch').stdout, /set_schedule/)
+test('upstream gets the original bytes and cwd; the wrapper stores nothing', () => {
+  const stub = join(work, 'stub.sh'); writeFileSync(stub, '#!/bin/bash\ncat > "$STUB_OUT/in"; pwd > "$STUB_OUT/cwd"\n'); chmodSync(stub, 0o755)
+  const out = join(work, 'stubout'); mkdirSync(out)
+  const loop = WARN[0]
+  const r = call('claude', gitDir, loop, { BELLTEAM_RATCHET_BIN: stub, STUB_OUT: out })
+  const sent = JSON.stringify({ session_id: 's', cwd: gitDir, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: loop }, command: loop, tool_use_id: 'u' })
+  assert.equal(readFileSync(join(out, 'in'), 'utf8'), sent)
+  assert.equal(readFileSync(join(out, 'cwd'), 'utf8').trim(), gitDir)
+  assert.match(msg(r), /poll-loop-in-foreground/) // upstream said nothing: the BellTeam warning is the one output
+})
+
+test('works when started through a symlinked directory (the registered current/ path)', () => {
+  const link = join(work, 'current'); spawnSync('ln', ['-sfn', mod, link])
+  const r = spawnSync('node', [join(link, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg },
+    input: JSON.stringify({ session_id: 's', cwd: plainDir, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: WARN[0] }, tool_use_id: 'u' }) })
+  assert.match(r.stdout, /poll-loop-in-foreground/)
+})
+
+test('upstream unavailable: ordinary commands run silently, the loop warning still appears once', () => {
+  const dead = { BELLTEAM_RATCHET_BIN: '/nonexistent' }
+  for (const h of HARNESS) {
+    const q = call(h, gitDir, 'sleep 5 && npm test', dead); assert.equal(q.status, 0); assert.doesNotMatch(msg(q), /ratchet:|bellteam:/)
+    assert.match(msg(call(h, gitDir, WARN[0], dead)), /poll-loop-in-foreground/)
   }
-})
-
-test('single lookup and a loop over local work are not flagged (no custom loop matcher)', () => {
-  for (const c of ['npm view @scope/pkg version', 'while kill -0 4242; do sleep 5; done']) assert.doesNotMatch(call('claude', gitDir, c).stdout, /ratchet:/)
-})
-
-test('unavailable binary: the harness runs the tool call (hook command fails, no advice)', () => {
-  const r = spawnSync('bash', ['-c', hookCommand.claude.replace(CUR + '/bin/ratchet', '/nonexistent')], { encoding: 'utf8', input: '{}' })
-  assert.equal(r.stdout, '')
+  const bad = spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { input: 'not json', encoding: 'utf8' }); assert.equal(bad.status, 0); assert.equal(bad.stdout, '')
 })
