@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-01T23:53:44Z",
-  "expiresAt": "2026-12-08T23:53:44Z",
+  "publishedAt": "2026-12-02T00:14:56Z",
+  "expiresAt": "2026-12-09T00:14:56Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
-      "versionId": "1ab0852b0bc492e8869c336c49c541b336b8ba11459cf03d57c3139bd8ac4d7f",
+      "sourceCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
+      "versionId": "09f725134fa58ad4421d88c6e29d9cb46d811ab95bb38b8ce6327dcc1b4c22d0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
+        "signerCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
         "archive": {
-          "bytes": 3897756,
-          "sha256": "1ab0852b0bc492e8869c336c49c541b336b8ba11459cf03d57c3139bd8ac4d7f",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-amd64.tar.gz"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-amd64.tar.gz",
+          "sha256": "09f725134fa58ad4421d88c6e29d9cb46d811ab95bb38b8ce6327dcc1b4c22d0",
+          "bytes": 3898020
         },
         "bundle": {
-          "bytes": 10926,
-          "sha256": "62bc13e2491efba9cf69933687066dd0b10863003ba209b10ea8ca75b9f1c642",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-amd64.tar.gz.sigstore.json"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "b224d69eaeeceb781c83df603303c64822fb1402fe2316e1aaae6683d9b9d535",
+          "bytes": 11036
         }
       },
       "compatibility": {
@@ -517,29 +517,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再起動が、起動要求を送っていない古い待機処理で止まらないようにしました。"
+        "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
-      "versionId": "bbf3c1dd8ec3e6ad004e6ed250b7099f963ce786c1b7749ceeb88039e5ed0502",
+      "sourceCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
+      "versionId": "b33f5151d95daaaa50ab424cc20692d840475082f2d952a26124385ea094c065",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "55fedad0b8ed61909c431bab470e39f15ef69675",
+        "signerCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
         "archive": {
-          "bytes": 3897756,
-          "sha256": "bbf3c1dd8ec3e6ad004e6ed250b7099f963ce786c1b7749ceeb88039e5ed0502",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-arm64.tar.gz"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-arm64.tar.gz",
+          "sha256": "b33f5151d95daaaa50ab424cc20692d840475082f2d952a26124385ea094c065",
+          "bytes": 3898020
         },
         "bundle": {
-          "bytes": 11036,
-          "sha256": "1e7788ff2a68ce68a6d39dd9f7d28f35000142d52f1dc7d3461968864b526450",
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T233901Z/execution-55fedad0b8ed61909c431bab470e39f15ef69675-linux-arm64.tar.gz.sigstore.json"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "f0d98c4587935f7679086b165b9cb1cd209b70129ee6035e4b5fb760423c916a",
+          "bytes": 11036
         }
       },
       "compatibility": {
@@ -550,7 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "再起動が、起動要求を送っていない古い待機処理で止まらないようにしました。"
+        "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dc06a195c4904e70be51c8c0be51b1656e47fa9d",
-      "versionId": "sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "対応する席のツール実行前に、Ratchet が共通ルールについて助言できるようにしました。",
-        "通知中継の署名を専用ソケットへ分離し、ソーダ用の接続情報を専用の保管口へ渡す補助を追加しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dc06a195c4904e70be51c8c0be51b1656e47fa9d",
-      "versionId": "sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b",
+      "sourceCommit": "8cde43da70619301ecf80e83517310523e4de0bb",
+      "versionId": "sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ec705043a6da389789e409fb37f7ebf8ad6b8805458c27e744c18f33d24f2e0b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f2dfd526dee1fe194f067fac5c74e5212622c3117ee9ac793b887fe2b2978c21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "対応する席のツール実行前に、Ratchet が共通ルールについて助言できるようにしました。",
-        "通知中継の署名を専用ソケットへ分離し、ソーダ用の接続情報を専用の保管口へ渡す補助を追加しました。"
+        "専用入口を承認済みの切替枠で設定できるよう、現行の修正を引き継いだ本体を配布します。"
       ]
     },
     {
