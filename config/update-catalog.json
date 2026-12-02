@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T17:03:15Z",
-  "expiresAt": "2026-12-09T17:03:15Z",
+  "publishedAt": "2026-12-02T23:36:17Z",
+  "expiresAt": "2026-12-09T23:36:17Z",
   "releases": [
     {
       "componentId": "usage",
@@ -289,24 +289,24 @@
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "37a8989aafab332199fa0f5723ea57c6cdb4d6e2b4b3dde57853f31400ca9ebc",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "a5dd40971bab899ff09d3a57fe390d7347af4e010f956e59b8bac638734bf165",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
-          "bytes": 4667390,
-          "sha256": "37a8989aafab332199fa0f5723ea57c6cdb4d6e2b4b3dde57853f31400ca9ebc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
+          "bytes": 4679821,
+          "sha256": "a5dd40971bab899ff09d3a57fe390d7347af4e010f956e59b8bac638734bf165"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10759,
-          "sha256": "ee35d4621c4ab4b7dbce72391933353f3750cad6aae8385c6757c61147e57153"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11213,
+          "sha256": "2540ab42c606b20639e16efe7995ae486b702fc75c258105ba1f98d6195bee6d"
         }
       },
       "compatibility": {
@@ -316,29 +316,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "機械操作の既存通知を、現在のプロフィール形式に対応させます。"
+        "通知中継が、認証仲介の署名で鍵なしの FCM を使えるようにしました。",
+        "復旧した通知中継の設定エラーを消し、診断の分類を残します。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "b899fc6d26b01c66d1cd4e6e212dc608633ea9d7af56ae131836a977dd1fdfbd",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "d22c8a594b55299689c2e86c8b5f9c3d415c641c28dfa1f619a5f59655cc8ce3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
-          "bytes": 4667390,
-          "sha256": "b899fc6d26b01c66d1cd4e6e212dc608633ea9d7af56ae131836a977dd1fdfbd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
+          "bytes": 4679821,
+          "sha256": "d22c8a594b55299689c2e86c8b5f9c3d415c641c28dfa1f619a5f59655cc8ce3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231420Z/notifications-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10802,
-          "sha256": "aecb5b4315a3d61ad5f2cbd5a21d19468547afe9020de39fb9ad650aed8b0dbd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10994,
+          "sha256": "e7feecd97763bedff2bc119d0c8891aee54c6a8de3f7523a84ba4cafdd9466f5"
         }
       },
       "compatibility": {
@@ -348,13 +349,14 @@
         "containerUpdate": null
       },
       "changes": [
-        "機械操作の既存通知を、現在のプロフィール形式に対応させます。"
+        "通知中継が、認証仲介の署名で鍵なしの FCM を使えるようにしました。",
+        "復旧した通知中継の設定エラーを消し、診断の分類を残します。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "e646a1f3c4b2c5684e00903be7ec4b95147afc41161abb0b169fa09e893da8dc",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "abd360f7de533a97848d0f6bfc4130dc8cfff04532867acd1d7e2ec60bc19c76",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -362,16 +364,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052535Z/diagnostics-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-amd64.tar.gz",
-          "bytes": 3711877,
-          "sha256": "e646a1f3c4b2c5684e00903be7ec4b95147afc41161abb0b169fa09e893da8dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233428Z/diagnostics-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
+          "bytes": 3711922,
+          "sha256": "abd360f7de533a97848d0f6bfc4130dc8cfff04532867acd1d7e2ec60bc19c76"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052535Z/diagnostics-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11303,
-          "sha256": "1e5915afcdeee9b19c3df4e774577df33b9261104cd0f6de13c47e1296ca7ded"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233428Z/diagnostics-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "6a66cf0e35b952096cf51ff47c021b32f5d0ba3e1bc96519ab52ad446425341a"
         },
-        "signerCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f"
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -384,13 +386,13 @@
         }
       },
       "changes": [
-        "Codex 機械モードの診断で起動種別を正しく扱います。"
+        "Antigravity の機械実行と ACP 中継の起動失敗の分類を診断に反映します。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f",
-      "versionId": "d81f576acd307d17714750c39d7bb83afdea89166c47d830414cbce8525832e6",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "0ce63188e54c5398259bcd85a684b3245ce58625d2fdd51d612f99c5b494f447",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -398,16 +400,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052535Z/diagnostics-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-arm64.tar.gz",
-          "bytes": 3711877,
-          "sha256": "d81f576acd307d17714750c39d7bb83afdea89166c47d830414cbce8525832e6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233428Z/diagnostics-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
+          "bytes": 3711922,
+          "sha256": "0ce63188e54c5398259bcd85a684b3245ce58625d2fdd51d612f99c5b494f447"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261129T052535Z/diagnostics-a4d7c2eb4b7c270e19258173f88188a15eabae8f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11299,
-          "sha256": "d85aefd0abdbb14edae3dad99ebe7f29135454062e4cb2e7bfff9963bac87109"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233428Z/diagnostics-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11174,
+          "sha256": "1b7d27bceb6738b8bbdd518a442fe162a98d094b72bc805a0540197803f139ff"
         },
-        "signerCommit": "a4d7c2eb4b7c270e19258173f88188a15eabae8f"
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -420,29 +422,29 @@
         }
       },
       "changes": [
-        "Codex 機械モードの診断で起動種別を正しく扱います。"
+        "Antigravity の機械実行と ACP 中継の起動失敗の分類を診断に反映します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "4fdf302f389f2f8cf08759fa93f04c0ec1eb71feaf3844b86e75a852cea111b6",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "cf3756a3cdff37d0a8642d07e0ff760a722a60aa52e4a2b6189ba49b306e8e8f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
-          "bytes": 4667970,
-          "sha256": "4fdf302f389f2f8cf08759fa93f04c0ec1eb71feaf3844b86e75a852cea111b6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
+          "bytes": 4680319,
+          "sha256": "cf3756a3cdff37d0a8642d07e0ff760a722a60aa52e4a2b6189ba49b306e8e8f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "1bec7df31e3796b650dc4268c4384ad08dc84111b4393d652fc514c22a04d984"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11052,
+          "sha256": "c37696a382252284bce36d72deb520a0c2b8daa714ac2fcf1ce7011432d3dfc1"
         }
       },
       "compatibility": {
@@ -452,29 +454,31 @@
         "containerUpdate": null
       },
       "changes": [
-        "機械席の既存の公開接続を、現在のプロフィール形式に対応させます。"
+        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
+        "名簿の500エラーを要求ID・段階・実行中の身元で追えるようにし、本文の途中で閉じた接続を静かに終えます。",
+        "観測した Claude の上限解除時刻を Owner HTTP に出し、復旧した通知中継の設定エラーを消します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "3d5241f544dd49fb1d608105bb67f125e555f38c0f9320a36cef8e226735256c",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "1c78b1aa373fd82484c52b41db858f6c663b615f4c913d81ab73cb1e7ffb5823",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
-          "bytes": 4667970,
-          "sha256": "3d5241f544dd49fb1d608105bb67f125e555f38c0f9320a36cef8e226735256c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
+          "bytes": 4680319,
+          "sha256": "1c78b1aa373fd82484c52b41db858f6c663b615f4c913d81ab73cb1e7ffb5823"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231428Z/web-gateway-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10864,
-          "sha256": "5fbb516ad9fae747728018323603e4a972e2a5b2f33aec698923f59643555aca"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11068,
+          "sha256": "3dc44694a17e66ab0bd045ae604f96a81f14c680e36c31788fbcc3d3ad444781"
         }
       },
       "compatibility": {
@@ -484,29 +488,31 @@
         "containerUpdate": null
       },
       "changes": [
-        "機械席の既存の公開接続を、現在のプロフィール形式に対応させます。"
+        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
+        "名簿の500エラーを要求ID・段階・実行中の身元で追えるようにし、本文の途中で閉じた接続を静かに終えます。",
+        "観測した Claude の上限解除時刻を Owner HTTP に出し、復旧した通知中継の設定エラーを消します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b9d805260d9066e664095ea1e9d1e9ac1255dd45",
-      "versionId": "4e68c9ee45a010778e53a3db12751380b94e867d2bd9e46d06395da0e4f32121",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "eca2eb633122368234b8162a70107f3bb7d62578e91d344c8d76e6eeb1f7fd0b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "b9d805260d9066e664095ea1e9d1e9ac1255dd45",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T120252Z/execution-b9d805260d9066e664095ea1e9d1e9ac1255dd45-linux-amd64.tar.gz",
-          "sha256": "4e68c9ee45a010778e53a3db12751380b94e867d2bd9e46d06395da0e4f32121",
-          "bytes": 3898998
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
+          "bytes": 3899187,
+          "sha256": "eca2eb633122368234b8162a70107f3bb7d62578e91d344c8d76e6eeb1f7fd0b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T120252Z/execution-b9d805260d9066e664095ea1e9d1e9ac1255dd45-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "9d06f8d40d23e2327319c5562afed5ed7d5d4e3e009fb0cfda31bca690a04906",
-          "bytes": 10758
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11224,
+          "sha256": "8fa5427b28b933cf1e70979fe5af9d0957bfb6a412829b1df0853b7b54f0d69c"
         }
       },
       "compatibility": {
@@ -517,31 +523,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "休止中にCLIを切り替えた席への最初の配送を、切り替え後のCLIに届けます。",
-        "ゴール非対応のCLIを使う席では、休止中もゴール欄を表示しません。",
-        "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
+        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
+        "席の起動が確定した後に、新しい認証を有効にします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b9d805260d9066e664095ea1e9d1e9ac1255dd45",
-      "versionId": "9e50c7bd18c3e09b916fb8fb3308fcf6f9f496e9e8680a370d7b1c430e040282",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "137b19d27148ae71f582e3edf783b72fbac320b95c010fdd9adefc34ab87195c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "b9d805260d9066e664095ea1e9d1e9ac1255dd45",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T120252Z/execution-b9d805260d9066e664095ea1e9d1e9ac1255dd45-linux-arm64.tar.gz",
-          "sha256": "9e50c7bd18c3e09b916fb8fb3308fcf6f9f496e9e8680a370d7b1c430e040282",
-          "bytes": 3898998
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
+          "bytes": 3899187,
+          "sha256": "137b19d27148ae71f582e3edf783b72fbac320b95c010fdd9adefc34ab87195c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T120252Z/execution-b9d805260d9066e664095ea1e9d1e9ac1255dd45-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "0c7fb9c1dfd4839e73c971f2b867532dcd0065b6ac6fc6cef1f7de5e42883565",
-          "bytes": 10805
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10942,
+          "sha256": "f665c3bb18872e3de3839f2a7c20dc14797744c6558765737aafda291ba4b8e9"
         }
       },
       "compatibility": {
@@ -552,31 +557,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "休止中にCLIを切り替えた席への最初の配送を、切り替え後のCLIに届けます。",
-        "ゴール非対応のCLIを使う席では、休止中もゴール欄を表示しません。",
-        "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
+        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
+        "席の起動が確定した後に、新しい認証を有効にします。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "031afbf376c4e35bc97bf894e38d8fa344b6a7323e221e7a15a682bc5118731c",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "6926914da39926e6ff54042a46ebab0f8db192f40ce629629bd175a20be70a76",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz",
-          "bytes": 4673761,
-          "sha256": "031afbf376c4e35bc97bf894e38d8fa344b6a7323e221e7a15a682bc5118731c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
+          "bytes": 4686309,
+          "sha256": "6926914da39926e6ff54042a46ebab0f8db192f40ce629629bd175a20be70a76"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "4ef7a4d51fa4c1d8e09046f4e9fae7fe8aa6d9c79bc547dc9863bdac3d9a2e67"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "cabb0dcf7bb8aad3e37213325715595d57102d87174c43a839225769c0d6bc11"
         }
       },
       "compatibility": {
@@ -594,29 +598,30 @@
         }
       },
       "changes": [
-        "機械と会話の動作方式および実行方式のプロフィールを、既存メンバーと合わせて公開します。"
+        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
+        "席への送信に180秒のSDK要求期限を設け、共有エラー時も呼び出しごとの終了記録を保ちます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
-      "versionId": "8682d19ec008d95659ef60b36d38feb6be65150dcfc561efe33e8215294a96c8",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "fad8ca7a0b89cc76ddf7e1cd3bacaa88122af8a88a53e92ec20c2bd0e51855f6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "415ea4ff49d2471b962a68ec11fb8fc56bd39302",
+        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz",
-          "bytes": 4673761,
-          "sha256": "8682d19ec008d95659ef60b36d38feb6be65150dcfc561efe33e8215294a96c8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
+          "bytes": 4686309,
+          "sha256": "fad8ca7a0b89cc76ddf7e1cd3bacaa88122af8a88a53e92ec20c2bd0e51855f6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261130T231414Z/members-415ea4ff49d2471b962a68ec11fb8fc56bd39302-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10859,
-          "sha256": "2072c295f189450f2f0491fa0d15ac5c37d26cf3d74e7a5eb5c080e64da84344"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10855,
+          "sha256": "84c7f217f6e2f800b51e465ebb35eda98052d9506e997cccc0d97508d737c3e0"
         }
       },
       "compatibility": {
@@ -634,7 +639,8 @@
         }
       },
       "changes": [
-        "機械と会話の動作方式および実行方式のプロフィールを、既存メンバーと合わせて公開します。"
+        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
+        "席への送信に180秒のSDK要求期限を設け、共有エラー時も呼び出しごとの終了記録を保ちます。"
       ]
     },
     {
@@ -709,15 +715,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1d119f92c41a465f7f8e6af67a635df4b73ef048",
-      "versionId": "sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,21 +732,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の一回きりのタイマーと、サーバー再起動後に残った古い背景タスクを正しく終わらせるよう、席の実行基盤を更新しました。",
-        "Antigravity のキャンセル済みタスクと、完了済みの読み取りで誤って開くタスクを起こさないよう直しました。"
+        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
+        "席の起動が確定した後に、新しい認証を有効にして古い認証を終わらせます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1d119f92c41a465f7f8e6af67a635df4b73ef048",
-      "versionId": "sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17",
+      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+      "versionId": "sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,8 +755,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の一回きりのタイマーと、サーバー再起動後に残った古い背景タスクを正しく終わらせるよう、席の実行基盤を更新しました。",
-        "Antigravity のキャンセル済みタスクと、完了済みの読み取りで誤って開くタスクを起こさないよう直しました。"
+        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
+        "席の起動が確定した後に、新しい認証を有効にして古い認証を終わらせます。"
       ]
     },
     {
