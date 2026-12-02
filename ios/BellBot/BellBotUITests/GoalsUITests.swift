@@ -547,6 +547,15 @@ final class GoalsUITests: XCTestCase {
         clickOrTap(app.buttons["goal-clear-bot-one"])
         XCTAssertTrue(app.buttons["goal-clear-bot-one"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(pill.label.contains("ゴールは設定されていません"))
+        // The unset goal is a small pill under the input; keyboard open for the layout capture.
+        let input = app.textViews["message-input"]
+        clickOrTap(pill) // collapse the card: the capture shows the small unset pill
+        if input.exists { input.tap(); input.typeText("Hello") }
+        Thread.sleep(forTimeInterval: 1.5) // let the keyboard animation finish
+        let unset = XCTAttachment(screenshot: app.screenshot())
+        unset.name = "unset-goal-keyboard-open"
+        unset.lifetime = .keepAlways
+        add(unset)
         let proofURL = try XCTUnwrap(URL(string: url + "/test/proof"))
         let (data, _) = try await URLSession.shared.data(from: proofURL)
         let proof = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])

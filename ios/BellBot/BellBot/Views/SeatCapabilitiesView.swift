@@ -377,8 +377,8 @@ struct ChatSeatControlBar: View {
             if let capabilityNotice {
                 Text(capabilityNotice).accessibilityIdentifier("seat-capability-reason")
             } else if let capabilities, capabilities.seat.temporaryAvailability == .available {
-                capabilityReason(String(localized: "モード変更"), operation: .modeSelection, routeError: modeUnavailable)
-                capabilityReason(String(localized: "席の詳細"), operation: .inspection, routeError: inspectionUnavailable)
+                if let modeUnavailable { Text(modeUnavailable) }
+                if let inspectionUnavailable { Text(inspectionUnavailable) }
             }
             if !planSupported {
                 Text("GrokはPlanモードに対応していません。")
@@ -415,14 +415,6 @@ struct ChatSeatControlBar: View {
         let connection: Int
     }
 
-    @ViewBuilder private func capabilityReason(_ label: String, operation: SeatCapabilities.Operation, routeError: String?) -> some View {
-        if let routeError {
-            Text(routeError)
-        } else if let status = capabilities?.status(for: operation), status != .supported {
-            Text("\(label)：\(status.title)")
-        }
-    }
-
     private func readCapabilities() async {
         capabilities = nil
         capabilityNotice = nil
@@ -441,8 +433,7 @@ struct ChatSeatControlBar: View {
                 if Task.isCancelled { return }
                 switch error {
                 case BellAPIError.httpStatus(404, _, _):
-                    capabilityNotice = String(localized: "このBellTeamでは席のモード変更と詳細を利用できません。")
-                    return
+                    return // an older body: the modes show as plain saved values, with no standing explanation
                 case _ where BellAPIError.isAuthenticationError(error):
                     store.requireLogin(for: error)
                     return
