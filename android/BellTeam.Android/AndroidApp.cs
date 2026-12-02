@@ -9,5 +9,5 @@ using Avalonia.Android;
 namespace BellTeam.Android;
 
 // LAN servers are plain http (docs/linux-architecture.md: LAN HTTP connections need no login); Android blocks cleartext unless the app says so.
-[Application(UsesCleartextTraffic = true)]
+[Application(UsesCleartextTraffic = true, Icon = "@mipmap/ic_launcher", Label = "BellTeam")]
 public sealed class AndroidApp(IntPtr handle, JniHandleOwnership ownership) : AvaloniaAndroidApplication<App>(handle, ownership) { }
