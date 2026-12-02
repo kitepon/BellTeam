@@ -255,6 +255,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private static string Empty(string value, string replacement = "未設定") => string.IsNullOrWhiteSpace(value) ? replacement : value;
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<bool>? ScrollToBottom;
+    // Raised once the server has accepted a send; the window uses it to close the touch keyboard.
+    public event Action? SendAccepted;
     private void Changed([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new(name));
@@ -621,7 +623,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var acceptedId = await current.SendAsync(target, content.Text, content.Images, target.IsRoom && content.Targets.Length != 0 ? content.Targets : null, token, content.Quote?.Id, content.Selection);
             foreach (var image in content.Images) attachmentPreviews.Remove(image);
             if (api == current) ChangePending(key, echo, echo with { AcceptedId = acceptedId });
-            draft.CompleteSend(); DraftChanged();
+            draft.CompleteSend(); DraftChanged(); SendAccepted?.Invoke();
         }
         catch (Exception error)
         {
