@@ -8,13 +8,16 @@ struct MachineEvent: Decodable, Equatable {
         let id: String?
         let name: String?
         let summary: String?
+        /// The input the supplier actually gave, one display-safe line. Absent when none (machine-stream.md「Live tool input preview」). `summary` is not an input for every harness.
+        let input: String?
 
-        private enum CodingKeys: String, CodingKey { case id, name, summary }
+        private enum CodingKeys: String, CodingKey { case id, name, summary, input }
         init(from decoder: Decoder) {
             let c = try? decoder.container(keyedBy: CodingKeys.self)
             id = (try? c?.decodeIfPresent(String.self, forKey: .id)) ?? nil
             name = (try? c?.decodeIfPresent(String.self, forKey: .name)) ?? nil
             summary = (try? c?.decodeIfPresent(String.self, forKey: .summary)) ?? nil
+            input = (try? c?.decodeIfPresent(String.self, forKey: .input)) ?? nil
         }
     }
 

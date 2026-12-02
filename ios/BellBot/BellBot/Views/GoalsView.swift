@@ -186,6 +186,11 @@ struct ChatGoalBar: View {
         if snapshot.availability == .unavailable && !snapshot.seatIdle { return snapshot.message ?? unread }
         return nil
     }
+    /// No goal set: a much smaller, quieter pill that keeps its tap target.
+    private var unset: Bool {
+        guard goals.loaded, !goals.needsRefresh, let snapshot else { return false }
+        return snapshot.seatIdle || (snapshot.availability == .available && snapshot.goal == nil)
+    }
     private var elapsed: String? {
         guard snapshot?.availability == .available, let goal = snapshot?.goal else { return nil }
         return goal.elapsedText ?? String(localized: "時間未取得")
@@ -233,11 +238,12 @@ struct ChatGoalBar: View {
                         Text(pill.title).lineLimit(1)
                         if let elapsed { Text(elapsed).lineLimit(1).foregroundStyle(BellTheme.muted) }
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BellTheme.ink)
-                    .padding(.horizontal, 15).padding(.vertical, 8)
+                    .font(unset ? .caption2 : .subheadline.weight(.semibold))
+                    .foregroundStyle(unset ? BellTheme.muted : BellTheme.ink)
+                    .padding(.horizontal, unset ? 8 : 15).padding(.vertical, unset ? 3 : 8)
                     .background(.regularMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(BellTheme.line))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("chat-goal-pill")

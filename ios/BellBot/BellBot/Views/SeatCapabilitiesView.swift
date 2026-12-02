@@ -301,42 +301,48 @@ struct ChatSeatControlBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("保存設定")
-                .font(.caption2)
-                .foregroundStyle(BellTheme.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    Button {
-                        Task { await updateModes(interactionMode: isPlan ? "default" : "plan", runtimeMode: bot.runtimeMode) }
-                    } label: {
-                        Label(isPlan ? String(localized: "Plan") : String(localized: "標準"),
-                              systemImage: isPlan ? "map.fill" : "map")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(isPlan ? BellTheme.violet.opacity(0.18) : BellTheme.canvas,
-                                        in: Capsule())
-                            .overlay(Capsule().strokeBorder(isPlan ? BellTheme.violet : BellTheme.line))
-                            .foregroundStyle(!planSupported ? BellTheme.muted : (isPlan ? BellTheme.violet : BellTheme.ink))
+                    // Switchable modes are buttons; where the capability contract cannot switch them they are plain saved values.
+                    let planLabel = Label(isPlan ? String(localized: "Plan") : String(localized: "Plan オフ"),
+                                          systemImage: isPlan ? "map.fill" : "map")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isPlan ? BellTheme.violet : BellTheme.ink)
+                    if canSelectModes && planSupported {
+                        Button {
+                            Task { await updateModes(interactionMode: isPlan ? "default" : "plan", runtimeMode: bot.runtimeMode) }
+                        } label: {
+                            planLabel
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(isPlan ? BellTheme.violet.opacity(0.18) : BellTheme.canvas, in: Capsule())
+                                .overlay(Capsule().strokeBorder(isPlan ? BellTheme.violet : BellTheme.line))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                        .accessibilityIdentifier("seat-mode-plan-toggle")
+                    } else {
+                        planLabel.accessibilityIdentifier("seat-mode-plan-toggle")
                     }
-                    .buttonStyle(.plain)
-                    .disabled(busy || !canSelectModes || !planSupported)
-                    .accessibilityIdentifier("seat-mode-plan-toggle")
 
-                    Button {
-                        Task { await updateModes(interactionMode: bot.interactionMode, runtimeMode: isSupervised ? "turbo" : "supervised") }
-                    } label: {
-                        Label(isSupervised ? String(localized: "確認あり") : String(localized: "Turbo"),
-                              systemImage: isSupervised ? "hand.raised.fill" : "bolt.fill")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(isSupervised ? Color.orange.opacity(0.16) : BellTheme.mint.opacity(0.16),
-                                        in: Capsule())
-                            .overlay(Capsule().strokeBorder(isSupervised ? Color.orange : BellTheme.mint))
-                            .foregroundStyle(isSupervised ? Color.orange : BellTheme.ink)
+                    let runtimeLabel = Label(isSupervised ? String(localized: "確認あり") : String(localized: "Turbo"),
+                                             systemImage: isSupervised ? "hand.raised.fill" : "bolt.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isSupervised ? Color.orange : BellTheme.ink)
+                    if canSelectModes {
+                        Button {
+                            Task { await updateModes(interactionMode: bot.interactionMode, runtimeMode: isSupervised ? "turbo" : "supervised") }
+                        } label: {
+                            runtimeLabel
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(isSupervised ? Color.orange.opacity(0.16) : BellTheme.mint.opacity(0.16), in: Capsule())
+                                .overlay(Capsule().strokeBorder(isSupervised ? Color.orange : BellTheme.mint))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                        .accessibilityIdentifier("seat-mode-runtime-toggle")
+                    } else {
+                        runtimeLabel.accessibilityIdentifier("seat-mode-runtime-toggle")
                     }
-                    .buttonStyle(.plain)
-                    .disabled(busy || !canSelectModes)
-                    .accessibilityIdentifier("seat-mode-runtime-toggle")
 
                     Button { showingModelSheet = true } label: {
                         HStack(spacing: 4) {
@@ -353,31 +359,26 @@ struct ChatSeatControlBar: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("seat-inline-model-button")
 
-                    Button { showingInspectSheet = true } label: {
-                        Label(String(localized: "席の状態"), systemImage: "gauge.with.dots.needle.33percent")
-                            .font(.caption.weight(.medium))
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(BellTheme.canvas, in: Capsule())
-                            .overlay(Capsule().strokeBorder(BellTheme.line))
-                            .foregroundStyle(BellTheme.muted)
+                    if canInspect {
+                        Button { showingInspectSheet = true } label: {
+                            Label(String(localized: "席の状態"), systemImage: "gauge.with.dots.needle.33percent")
+                                .font(.caption.weight(.medium))
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(BellTheme.canvas, in: Capsule())
+                                .overlay(Capsule().strokeBorder(BellTheme.line))
+                                .foregroundStyle(BellTheme.muted)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("seat-inspect-button")
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!canInspect)
-                    .accessibilityIdentifier("seat-inspect-button")
                 }
                 .padding(.horizontal, 2)
             }
             if let capabilityNotice {
                 Text(capabilityNotice).accessibilityIdentifier("seat-capability-reason")
-            } else if let capabilities {
-                if capabilities.seat.temporaryAvailability != .available {
-                    Text("稼働中の席を確認できないため、モード変更と席の詳細は現在利用できません。")
-                } else {
-                    capabilityReason(String(localized: "モード変更"), operation: .modeSelection, routeError: modeUnavailable)
-                    capabilityReason(String(localized: "席の詳細"), operation: .inspection, routeError: inspectionUnavailable)
-                }
-            } else {
-                Text("席で使える操作を確認しています。")
+            } else if let capabilities, capabilities.seat.temporaryAvailability == .available {
+                capabilityReason(String(localized: "モード変更"), operation: .modeSelection, routeError: modeUnavailable)
+                capabilityReason(String(localized: "席の詳細"), operation: .inspection, routeError: inspectionUnavailable)
             }
             if !planSupported {
                 Text("GrokはPlanモードに対応していません。")

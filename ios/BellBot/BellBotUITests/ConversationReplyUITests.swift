@@ -30,9 +30,10 @@ final class ConversationReplyUITests: XCTestCase {
     func testLegacySeatRoutesLeaveChatAndProfileUsable() throws {
         let reason = app.staticTexts["seat-capability-reason"]
         XCTAssertTrue(reason.waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["seat-mode-plan-toggle"].isEnabled)
-        XCTAssertFalse(app.buttons["seat-mode-runtime-toggle"].isEnabled)
-        XCTAssertFalse(app.buttons["seat-inspect-button"].isEnabled)
+        // Modes the capability contract cannot switch are plain saved values, not buttons.
+        XCTAssertFalse(app.buttons["seat-mode-plan-toggle"].exists)
+        XCTAssertFalse(app.buttons["seat-mode-runtime-toggle"].exists)
+        XCTAssertFalse(app.buttons["seat-inspect-button"].exists)
         let input = app.textViews["message-input"]
         input.tap()
         input.typeText("Legacy chat works")
