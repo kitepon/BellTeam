@@ -47,6 +47,18 @@ export function createSeatCredentials({ path }) {
       tokens.set(ref, token)
       return ref
     },
+    // Launch succeeded: mark this issue's token active (used: true) and retire any older prev token,
+    // even before the new seat makes its first MCP call.
+    activate({ sessionName, ref } = {}) {
+      if (typeof sessionName !== 'string') throw invalid()
+      const token = tokens.get(ref)
+      if (!token) throw invalid()
+      const digest = hash(token)
+      return change(seats => {
+        const entry = seats[sessionName]
+        if (entry?.hash === digest) seats[sessionName] = { ...entry, used: true, prev: undefined }
+      })
+    },
     // Without ref: the seat is closed, every token of the name goes. With ref: that issue's launch never started, so only it
     // goes and the previous (running) token is current again.
     revoke({ sessionName, ref }) {

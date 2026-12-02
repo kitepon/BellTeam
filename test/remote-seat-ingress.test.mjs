@@ -65,6 +65,29 @@ test('seat credential: a launch that never started revokes only its own token', 
   assert.equal(await credentials.verify(`Bearer ${credentials.reveal(first)}`), null)
 })
 
+test('seat credential: activate marks the launched token active before first use and retires prev', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'seat-cred-act-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const credentials = createSeatCredentials({ path: join(root, 'c.json') })
+  const base = { botId: 'bot-aa', sessionName: 'bot-aa-1st-k2', terminalId: 'rabbit-linux' }
+  const firstRef = await credentials.issue(base)
+  const first = credentials.reveal(firstRef)
+  await credentials.activate({ sessionName: base.sessionName, ref: firstRef })
+  // Even without a prior verify() call, a subsequent failed launch preserves firstRef because activate marked it used.
+  const failedRef = await credentials.issue(base)
+  const failed = credentials.reveal(failedRef)
+  await credentials.revoke({ sessionName: base.sessionName, ref: failedRef })
+  assert.equal(await credentials.verify(`Bearer ${failed}`), null)
+  assert.equal((await credentials.verify(`Bearer ${first}`)).sessionName, base.sessionName)
+  // Activating a replacement launch retires the previous token immediately.
+  const nextRef = await credentials.issue(base)
+  const next = credentials.reveal(nextRef)
+  await credentials.activate({ sessionName: base.sessionName, ref: nextRef })
+  assert.equal(await credentials.verify(`Bearer ${first}`), null)
+  assert.equal((await credentials.verify(`Bearer ${next}`)).sessionName, base.sessionName)
+  assert.throws(() => credentials.activate({ sessionName: base.sessionName, ref: {} }), /SEAT_CREDENTIAL_INVALID/)
+})
+
 test('remote ingress: seat comes from the credential, never the caller header', async t => {
   const root = await mkdtemp(join(tmpdir(), 'seat-ingress-'))
   t.after(() => rm(root, { recursive: true, force: true }))
