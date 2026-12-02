@@ -123,6 +123,14 @@ test('席に出来たClaude Codeの写しとその入口だけを片付け、席
   assert.equal(reports.length, 1)
 })
 
+test('env.sh that leaves a background job holding its output does not stop loading (Rapunzel 2026-12-02)', async t => {
+  const { a } = await fixture(t)
+  await writeFile(join(a, 'environment/env.sh'), 'export KEPT=yes\n( cd "$BELLTEAM_PROJECT" && sleep 3 >/dev/null 2>&1 < /dev/null & )\n')
+  const started = Date.now()
+  assert.equal((await loadBotEnvironment(a)).KEPT, 'yes')
+  assert.ok(Date.now() - started < 2000, 'the loader waited for the background job')
+})
+
 test('復元はenv.shより先に実行でき、失敗したBotのログを残して次のBotへ進む', async t => {
   const { bots, a, b } = await fixture(t)
   await writeFile(join(a, 'environment/env.sh'), '. ./not-created-yet\n')
