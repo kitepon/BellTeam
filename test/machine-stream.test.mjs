@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { MachineStream, project, toolSummary } from '../src/machine-stream.mjs'
+import { MachineStream, project, toolSummary, displayOf, omittedOf } from '../src/machine-stream.mjs'
 import { createSeatRequestApi } from '../src/http-seat-request-api.mjs'
 import { createMessageViews } from '../src/http-messages.mjs'
 import { listRecent } from '../src/members/profiles-http.mjs'
@@ -48,6 +48,32 @@ test('project: tool.detail carries supplier edit diffs and command exit codes on
   assert.deepEqual(item('item/completed', { type: 'fileChange', id: 'f', changes: [{ path: '/a', diff: '@@ -1 +1 @@' }] }).detail.files, [{ path: '/a', diff: '@@ -1 +1 @@' }])
   assert.equal(item('item/started', { type: 'commandExecution', id: 'c', command: 'ls' }).detail, undefined)
   assert.equal(item('item/completed', { type: 'commandExecution', id: 'c', command: 'ls' }).detail, undefined)
+})
+
+test('project: a Codex hook/completed warning entry is one shown system row; other hook events stay omitted (Ratchet wait-ci-in-foreground, seq 6017 shape)', () => {
+  const run = (entries, status = 'completed') => J({ method: 'hook/completed', params: { threadId: 't', turnId: 'u', run: { id: 'h', eventName: 'preToolUse', status, statusMessage: null, entries } } })
+  const [warn] = project(run([{ kind: 'warning', text: 'wait-ci-in-foreground: do not wait on CI in the foreground' }]), 'codex-machine')
+  assert.equal(warn.view, 'system')
+  assert.equal(warn.title, 'hook warning')
+  assert.equal(warn.text, 'wait-ci-in-foreground: do not wait on CI in the foreground')
+  assert.equal(displayOf(warn), 'show')
+  assert.equal(omittedOf(warn), false)
+  assert.equal(project(run([{ kind: 'warning', text: 'a' }, { kind: 'warning', text: 'b' }]), 'codex-machine')[0].text, 'a\nb')
+  for (const entries of [[], [{ kind: 'context', text: 'x' }], [{ kind: 'warning', text: '  ' }], undefined]) {
+    const [other] = project(run(entries), 'codex-machine')
+    assert.equal(other.view, 'unknown')
+    assert.equal(omittedOf(other), true)
+  }
+  assert.equal(project(J({ method: 'hook/started', params: { run: { entries: [{ kind: 'warning', text: 'w' }] } } }), 'codex-machine')[0].view, 'unknown')
+})
+
+test('a Codex hook warning reaches the Bot timeline once, in its turn; the other hook notifications stay off the page', async t => {
+  const { ms } = await service(t)
+  const hook = entries => J({ method: 'hook/completed', params: { threadId: 't', turnId: 'u', run: { id: 'h', eventName: 'preToolUse', status: 'completed', entries } } })
+  await ms.ingest({ ...env([hook([]), hook([{ kind: 'warning', text: 'wait-ci-in-foreground' }]), hook([])], null, 'codex:300'), harness: 'codex-machine' })
+  const rows = ms.timeline({ botId: 'bot-d' })
+  assert.equal(rows.filter(r => r.machine_event.text === 'wait-ci-in-foreground').length, 1)
+  assert.equal(rows.length, 1)
 })
 
 test('project: every kind has a view; unknown and non-JSON are shown, never dropped', () => {

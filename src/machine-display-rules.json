@@ -39,6 +39,11 @@
       "display": "show"
     },
     {
+      "view": "system",
+      "title": "hook warning",
+      "display": "show"
+    },
+    {
       "view": "result",
       "is_error": true,
       "display": "show"
@@ -77,6 +82,10 @@
     {
       "view": "system",
       "is_error": true
+    },
+    {
+      "view": "system",
+      "title": "hook warning"
     },
     {
       "view": "result",
