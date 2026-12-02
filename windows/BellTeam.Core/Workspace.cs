@@ -183,6 +183,13 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private QueueItem[] SelectedQueue => selected is { } entry ? QueueItem.DisplayItems(queue.Where(item => entry.Target.IsRoom ? item.Context == "room" && item.ContextId == entry.Target.Id : item.BotId == entry.Target.Id)) : [];
     public string ActivityText => selected is { } entry ? string.Join('\n', SelectedQueue.Select(item => item.Line(entry.Name))) : "";
     public bool HasActivity => SelectedQueue.Length != 0;
+    // The active tool run (machine-stream.md "Live tool input preview"): the seat is working and nothing after the run is shown, a result, or another tool call.
+    public bool IsLiveToolRun(TimelineMessage head)
+    {
+        if (!SelectedQueue.Any(item => item.Status == "running")) return false;
+        var at = Messages.ToList().FindIndex(item => item.Message.Id == head.Id);
+        return at >= 0 && Messages.Skip(at + 1).All(item => item.Message.MachineEvent is { IsFolded: true, View: not ("result" or "tool_use") });
+    }
     // One line per running/queued delivery; a room line carries the member's stop button (Mac queueStrip).
     public ActivityRow[] ActivityRows
     {

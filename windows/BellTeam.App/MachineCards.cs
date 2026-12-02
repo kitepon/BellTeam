@@ -18,8 +18,11 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
     // Open or closed is the app's own and is not stored; it survives a redraw of the same row.
     private readonly HashSet<string> open = [];
     private readonly Dictionary<string, string> raw = [];
+    private TimelineMessage? last; private string lastSender = ""; private bool live; private bool watching;
     public void Update(TimelineMessage message, string sender)
     {
+        last = message; lastSender = sender;
+        if (!watching) { watching = true; workspace.PropertyChanged += Redraw; Unloaded += (_, _) => { workspace.PropertyChanged -= Redraw; watching = false; }; }
         var entry = message.MachineEvent!;
         var kind = entry is { Request: not null, View: "question" or "approval" } ? entry.View : "line";
         if (shape != kind)
@@ -33,9 +36,17 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
         }
         if (card is not null) { card.Update(entry, sender); return; }
         var stack = new StackPanel();
-        if (entry.IsFolded) stack.Children.Add(Fold(message, [message, .. entry.Folded]));
+        live = entry.IsFolded && workspace.IsLiveToolRun(message);
+        if (entry.IsFolded) stack.Children.Add(Fold(message, [message, .. entry.Folded], live));
         else stack.Children.Add(Note(message, entry));
         Content = new CappedRow { Child = stack, HorizontalAlignment = HorizontalAlignment.Left };
+    }
+
+    // The live header follows the seat's working state without a new history read.
+    private void Redraw(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is not (nameof(Workspace.ActivityRows) or nameof(Workspace.HasActivity)) || last is not { MachineEvent.IsFolded: true } message) return;
+        if (workspace.IsLiveToolRun(message) != live) Update(message, lastSender);
     }
 
     private static string FirstLine(string text) => text.Split('\n')[0];
@@ -94,11 +105,11 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
     private static TextBox Selectable(TextBlock body) => new() { Text = body.Text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = body.FontSize, FontStyle = body.FontStyle, Foreground = body.Foreground, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), Margin = new Thickness(0) };
 
     // One collapsed line (a run of one fold_group is one line "group ×n"); a tap or click opens it to the full text and closes it again.
-    private FrameworkElement Fold(TimelineMessage head, TimelineMessage[] members)
+    private FrameworkElement Fold(TimelineMessage head, TimelineMessage[] members, bool liveRun = false)
     {
         var key = head.Id; var isOpen = open.Contains(key);
         var entry = head.MachineEvent!;
-        var label = Timeline.FoldLabel(members);
+        var label = Timeline.FoldLabel(members, liveRun);
         var line = new StackPanel { Orientation = Orientation.Horizontal };
         var chevron = Glyph(isOpen ? "\uE70D" : "\uE76C", 10);
         line.Children.Add(chevron); line.Children.Add(new TextBlock { Text = label, FontSize = 13, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 700, VerticalAlignment = VerticalAlignment.Center });
