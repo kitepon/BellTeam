@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T00:26:50Z",
-  "expiresAt": "2026-12-09T00:26:50Z",
+  "publishedAt": "2026-12-02T00:39:11Z",
+  "expiresAt": "2026-12-09T00:39:11Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "804328ab489917a1d23ed3cb693bec0eab0dd62c",
-      "versionId": "sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a",
+      "sourceCommit": "fcf0bc94e6a0a8a6ccaabb4c8a893e167a850132",
+      "versionId": "sha256:296562483c05933f08d7d065f85a6477daefb7c54ec6c4d5ade08a1e7a2c0235",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:296562483c05933f08d7d065f85a6477daefb7c54ec6c4d5ade08a1e7a2c0235"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,6 +722,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "Soda の Cloudflare 接続を発行する固定補助を署名済み本体に同梱します。",
         "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
         "通知中継・ソーダの専用入口と、採用済みの停止済み配送の修正を引き継ぎます。"
@@ -729,15 +730,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "804328ab489917a1d23ed3cb693bec0eab0dd62c",
-      "versionId": "sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a",
+      "sourceCommit": "fcf0bc94e6a0a8a6ccaabb4c8a893e167a850132",
+      "versionId": "sha256:296562483c05933f08d7d065f85a6477daefb7c54ec6c4d5ade08a1e7a2c0235",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:296562483c05933f08d7d065f85a6477daefb7c54ec6c4d5ade08a1e7a2c0235"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,6 +747,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "Soda の Cloudflare 接続を発行する固定補助を署名済み本体に同梱します。",
         "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
         "通知中継・ソーダの専用入口と、採用済みの停止済み配送の修正を引き継ぎます。"
