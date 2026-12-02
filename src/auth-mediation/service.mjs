@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { createReadStream } from 'node:fs'
 import { appendFile, readFile } from 'node:fs/promises'
+import { createInterface } from 'node:readline'
 import { createAuthCore } from './core.mjs'
 import { createTokenState, forgetTokens } from './http.mjs'
 import { createItemCache, opRunner } from './items.mjs'
@@ -64,11 +66,15 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
         // The audit file is readable only by the body, so operators read it through this verb (admins only, last N lines, no values are in it).
         if ((await core.admin(params.botId, 'show')).outcome !== 'ok') return { outcome: 'denied', error: 'Not an administrator.' }
         const last = Math.min(Math.max(Number.isInteger(params.args?.last) ? params.args.last : 50, 1), 500)
-        const text = await readFile(auditPath, 'utf8').catch(error => error.code === 'ENOENT' ? '' : Promise.reject(error))
         // Optional filters, applied before the last-N cut so an old event is reachable: since = ISO time (lines at or after it), match = text the line must contain (a caller, an item, an outcome).
+        // The file is read line by line and only the last N kept: the audit grows with every request and is never read whole into memory.
         const { since, match } = params.args ?? {}
         const keep = line => (typeof match !== 'string' || !match || line.includes(match)) && (typeof since !== 'string' || !since || (() => { try { return JSON.parse(line).time >= since } catch { return false } })())
-        return { outcome: 'ok', lines: text.split('\n').filter(Boolean).filter(keep).slice(-last) }
+        const lines = []
+        try {
+          for await (const line of createInterface({ input: createReadStream(auditPath, { encoding: 'utf8' }), crlfDelay: Infinity })) if (line && keep(line)) { lines.push(line); if (lines.length > last) lines.shift() }
+        } catch (error) { if (error.code !== 'ENOENT') throw error }
+        return { outcome: 'ok', lines }
       }
       return core.admin(params.botId, params.verb, params.args ?? {}, input.program)
     })),
