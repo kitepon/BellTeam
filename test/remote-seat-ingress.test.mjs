@@ -27,12 +27,42 @@ test('seat credential: hashed at rest, opaque ref, replace and revoke', async t 
   const restarted = createSeatCredentials({ path })
   assert.deepEqual(await restarted.verify(`Bearer ${token}`), { sessionName: 'bot-aa-2nd-k1', botId: 'bot-aa', terminalId: 'owner-macbook', kind: 'main' })
   assert.throws(() => restarted.reveal(ref), /SEAT_CREDENTIAL_INVALID/)
+  await credentials.verify(`Bearer ${token}`) // the running seat's first call, on the live store
   const second = credentials.reveal(await credentials.issue({ botId: 'bot-aa', sessionName: 'bot-aa-2nd-k1', terminalId: 'owner-macbook' }))
-  assert.equal(await credentials.verify(`Bearer ${token}`), null)
+  // The running seat keeps its token until the new one is first used.
+  assert.equal((await credentials.verify(`Bearer ${token}`)).sessionName, 'bot-aa-2nd-k1')
   assert.equal((await credentials.verify(`Bearer ${second}`)).sessionName, 'bot-aa-2nd-k1')
+  assert.equal(await credentials.verify(`Bearer ${token}`), null)
   await credentials.revoke({ sessionName: 'bot-aa-2nd-k1' })
   assert.equal(await credentials.verify(`Bearer ${second}`), null)
   await assert.rejects(credentials.issue({ botId: 'bot-aa', sessionName: '../x', terminalId: 'owner-macbook' }), /SEAT_CREDENTIAL_INVALID/)
+})
+
+test('seat credential: a launch that never started revokes only its own token', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'seat-cred-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const credentials = createSeatCredentials({ path: join(root, 'c.json') })
+  const base = { botId: 'bot-aa', sessionName: 'bot-aa-1st-k1', terminalId: 'rabbit-linux' }
+  const liveRef = await credentials.issue(base)
+  const live = credentials.reveal(liveRef)
+  await credentials.verify(`Bearer ${live}`)
+  const failedRef = await credentials.issue(base)
+  const failed = credentials.reveal(failedRef)
+  await credentials.revoke({ sessionName: base.sessionName, ref: failedRef })
+  assert.equal((await credentials.verify(`Bearer ${live}`)).sessionName, base.sessionName)
+  assert.equal(await credentials.verify(`Bearer ${failed}`), null)
+  // Two failed launches in a row still leave the running seat's token.
+  const a = await credentials.issue(base), b = await credentials.issue(base)
+  await credentials.revoke({ sessionName: base.sessionName, ref: b })
+  await credentials.revoke({ sessionName: base.sessionName, ref: a })
+  assert.equal((await credentials.verify(`Bearer ${live}`)).sessionName, base.sessionName)
+  // Closing the seat (no ref) removes it.
+  await credentials.revoke({ sessionName: base.sessionName })
+  assert.equal(await credentials.verify(`Bearer ${live}`), null)
+  // A first launch that fails leaves nothing.
+  const first = await credentials.issue(base)
+  await credentials.revoke({ sessionName: base.sessionName, ref: first })
+  assert.equal(await credentials.verify(`Bearer ${credentials.reveal(first)}`), null)
 })
 
 test('remote ingress: seat comes from the credential, never the caller header', async t => {
