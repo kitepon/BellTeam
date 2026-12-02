@@ -111,12 +111,12 @@ export class RemoteSeats {
   // seat MCP config. Values never pass here; the credential stays a reference until the seat launcher's private env.
   async prepare(bot, args, { shortTermMemory, context, slot, harness, kind = 'main' }) {
     const sessionName = args.session_name
-    let issued = false
+    let issuedRef = null
     try {
       const { terminal, remote, forward, cwd, accountOwner } = await this.target(bot, harness)
       const { text } = await this.launchContext(bot.id, { sessionName, shortTermMemory }, context)
       const { url, credentialRef } = await this.ingress.seatCredential.issue({ botId: bot.id, sessionName, terminalId: bot.terminalId, ...(kind === 'fork' ? { kind } : {}) })
-      issued = true
+      issuedRef = credentialRef
       // remote-route.md: a terminal switched to `remote` gets its forward ensured first; the seat URLs then name P. Any failure here
       // launches this seat on `terminal` as before (same id, same keeper, same P).
       const route = await this.ensureRoute(bot, { remote, forward, url })
@@ -157,10 +157,10 @@ export class RemoteSeats {
         // The seat launcher forwards exactly these names (Molly #793); the login value still comes only from claudeLogin.
         privateEnv: { names: ['BELLTEAM_MCP_TOKEN', ...(claudeLogin ? ['CLAUDE_CODE_OAUTH_TOKEN'] : []), ...Object.keys(gitIdentityEnv())],
           resolve: async () => ({ BELLTEAM_MCP_TOKEN: await this.ingress.seatCredential.reveal(credentialRef), ...gitIdentityEnv() }) },
-        revoke: () => this.revoke(sessionName),
+        revoke: () => this.revoke(sessionName, credentialRef),
       }
     } catch (error) {
-      if (issued) await this.revoke(sessionName)
+      if (issuedRef) await this.revoke(sessionName, issuedRef)
       // terminals' own target() failure already armed its observer.
       // A fork's refusal goes back to its asker; the main seat's queue and launch notice are not touched (execution/fork.md).
       // terminals' C8 auth check (codex/grok) refuses in Aiterm's shape: notice only, no observer (exit = the member's next drain).
@@ -331,9 +331,10 @@ export class RemoteSeats {
     this.notice(bot, { code: 'CODE_MODE_SKIPPED', action })
   }
 
-  revoke(sessionName) {
+  // ref: only that issue's token goes (a failed relaunch keeps the running seat's own); none = the seat is closed, all tokens go (RS04).
+  revoke(sessionName, ref) {
     this.routes.remove(sessionName)
-    return Promise.resolve(this.ingress.seatCredential.revoke({ sessionName })).catch(() => {})
+    return Promise.resolve(this.ingress.seatCredential.revoke({ sessionName, ...(ref ? { ref } : {}) })).catch(() => {})
   }
 
   wait({ id, terminalId }) {

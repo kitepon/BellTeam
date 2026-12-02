@@ -59,7 +59,7 @@ In memory: `RemoteSeats.seats: Map<sessionName, {sessionName, botId, launchId, c
 
 Every OS (Mac, Linux, Windows; Elegg/Crust 2026-11-10) uses this same launch with no per-OS branch: `cwd` is the terminal's native form (Windows `X:\...`) and passes through untouched, Aiterm picks the runtime from the terminal's actual platform, and a declared/actual mismatch is Aiterm's coded `TERMINAL_OS_MISMATCH` (a launch refusal, Launch notice). terminals' top-level `target.os` is read only for the Owner's login text (`loginAction`).
 
-A credential issued for a launch that never issued `agent_launch` (or failed `not_started`/`not_issued`) is revoked. A successful `pty_close` of a remote session revokes its credential. Another seat of the same Bot under another name (account-slot move, #750/#756) is untouched until its own `pty_close`; a reissue for the same name replaces the token.
+A credential issued for a launch that never issued `agent_launch` (or failed `not_started`/`not_issued`) is revoked with that issue's `credentialRef` (`seatCredential.revoke({sessionName, ref})`, RS04), so the running seat of the same name keeps its own token; a seat close (`closed`, fork close) passes no ref and every token of the name goes. A successful `pty_close` of a remote session revokes its credential. Another seat of the same Bot under another name (account-slot move, #750/#756) is untouched until its own `pty_close`; a reissue for the same name replaces the token.
 
 Wrong-target guard (kept): a remote member with no terminals/ingress ports (older parent) throws `TERMINALS_UNAVAILABLE`, `effect: not_started`. Protects: starting in the server folder. Exit: the next body start with the ports drains the same queued ID.
 
