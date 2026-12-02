@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T11:21:10Z",
-  "expiresAt": "2026-12-09T11:21:10Z",
+  "publishedAt": "2026-12-02T11:31:25Z",
+  "expiresAt": "2026-12-09T11:31:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -489,24 +489,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
-      "versionId": "09f725134fa58ad4421d88c6e29d9cb46d811ab95bb38b8ce6327dcc1b4c22d0",
+      "sourceCommit": "a4efa171e32e078eff308b2a6c800973df8f480d",
+      "versionId": "65665643205290131514de2b2833b588c861bba25495a8afcfd1e4967144c6ce",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
+        "signerCommit": "a4efa171e32e078eff308b2a6c800973df8f480d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-amd64.tar.gz",
-          "sha256": "09f725134fa58ad4421d88c6e29d9cb46d811ab95bb38b8ce6327dcc1b4c22d0",
-          "bytes": 3898020
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T113058Z/execution-a4efa171e32e078eff308b2a6c800973df8f480d-linux-amd64.tar.gz",
+          "sha256": "65665643205290131514de2b2833b588c861bba25495a8afcfd1e4967144c6ce",
+          "bytes": 3898594
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "b224d69eaeeceb781c83df603303c64822fb1402fe2316e1aaae6683d9b9d535",
-          "bytes": 11036
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T113058Z/execution-a4efa171e32e078eff308b2a6c800973df8f480d-linux-amd64.tar.gz.sigstore.json",
+          "sha256": "b0a91d0783aab03129b77bfc3648025f548060484c179886a6cf182faeeb6421",
+          "bytes": 11161
         }
       },
       "compatibility": {
@@ -517,29 +517,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
+        "休止中に別のCLIへ変更された席を、設定したCLIで起動します。",
         "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
-      "versionId": "b33f5151d95daaaa50ab424cc20692d840475082f2d952a26124385ea094c065",
+      "sourceCommit": "a4efa171e32e078eff308b2a6c800973df8f480d",
+      "versionId": "b8e3e56a17ff6329db2f8bac69912beb85f98e1664a7bc565bbf84888a697baa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "ba59cc3cf57906490200163fb3c487d45f7cdc59",
+        "signerCommit": "a4efa171e32e078eff308b2a6c800973df8f480d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-arm64.tar.gz",
-          "sha256": "b33f5151d95daaaa50ab424cc20692d840475082f2d952a26124385ea094c065",
-          "bytes": 3898020
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T113058Z/execution-a4efa171e32e078eff308b2a6c800973df8f480d-linux-arm64.tar.gz",
+          "sha256": "b8e3e56a17ff6329db2f8bac69912beb85f98e1664a7bc565bbf84888a697baa",
+          "bytes": 3898594
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T001417Z/execution-ba59cc3cf57906490200163fb3c487d45f7cdc59-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "f0d98c4587935f7679086b165b9cb1cd209b70129ee6035e4b5fb760423c916a",
-          "bytes": 11036
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T113058Z/execution-a4efa171e32e078eff308b2a6c800973df8f480d-linux-arm64.tar.gz.sigstore.json",
+          "sha256": "dc98e88db88083cc76e6f9ff4353ecaef9dbc2aed82dd2b8a4f6dc2a273909a7",
+          "bytes": 11177
         }
       },
       "compatibility": {
@@ -550,6 +551,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
+        "休止中に別のCLIへ変更された席を、設定したCLIで起動します。",
         "停止済みの配送が、起動要求を送っていない古い待機処理を待ち続ける問題を修正しました。"
       ]
     },
