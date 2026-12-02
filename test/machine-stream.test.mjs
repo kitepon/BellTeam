@@ -76,6 +76,33 @@ test('a Codex hook warning reaches the Bot timeline once, in its turn; the other
   assert.equal(rows.length, 1)
 })
 
+test('project: tool.input carries only the input the supplier gave (Claude, Codex, ACP); absent otherwise', () => {
+  const tool = (line, harness) => project(J(line), harness, harness === 'cursor-machine' ? { acp_live: true } : undefined)[0].tool
+  assert.equal(tool({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'Bash', input: { command: 'ls -la' } }] } }).input, 'ls -la')
+  assert.equal(tool({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'Mcp', input: { a: 1 } }] } }).input, '{"a":1}')
+  assert.equal('input' in tool({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'X', input: {} }] } }), false)
+  assert.equal('input' in tool({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'X' }] } }), false)
+  const item = data => tool({ method: 'item/started', params: { item: data } }, 'codex-machine')
+  assert.equal(item({ type: 'commandExecution', id: 'c', command: 'npm test' }).input, 'npm test')
+  assert.equal(item({ type: 'mcpToolCall', id: 'm', server: 's', tool: 'search', arguments: { query: 'cats' } }).input, 'cats')
+  const noArgs = item({ type: 'mcpToolCall', id: 'm', server: 's', tool: 'search', arguments: null })
+  assert.equal(noArgs.summary, 'search') // unchanged
+  assert.equal('input' in noArgs, false) // a tool name is not an input
+  const acp = update => tool({ method: 'session/update', params: { update: { sessionUpdate: 'tool_call', toolCallId: 'a', title: 'Run ls', kind: 'execute', ...update } } }, 'cursor-machine')
+  assert.equal(acp({ rawInput: { command: 'ls' } }).input, 'ls')
+  const bare = acp({})
+  assert.equal(bare.summary, 'execute')
+  assert.equal('input' in bare, false) // a kind/title is not an input
+})
+
+test('tool.input reaches the Bot timeline row with the folded tool_use', async t => {
+  const { ms } = await service(t, undefined, keepAll)
+  await ms.ingest(env([J({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'u1', name: 'Bash', input: { command: 'make test' } }] } })], null, 'L1:1'))
+  const [row] = ms.timeline({ botId: 'bot-d' })
+  assert.equal(row.machine_event.tool.input, 'make test')
+  assert.equal(row.machine_event.tool.summary, 'make test')
+})
+
 test('project: every kind has a view; unknown and non-JSON are shown, never dropped', () => {
   const views = line => project(typeof line === 'string' ? line : J(line)).map(p => p.view)
   assert.deepEqual(views({ type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'x' }, { type: 'text', text: 'hi' }, { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls' } }] } }), ['thinking', 'words', 'tool_use'])

@@ -555,3 +555,15 @@ flowchart LR
 
 - `{ kind: "edit", files: [{ path, old_text?, new_text?, diff?, truncated? }] }`: Claude `Edit` / `MultiEdit` / `Write` on the `tool_use` (`old_string`/`new_string`/`content` of the input); Codex `fileChange` on the completed `tool_result` (`changes[].diff`); ACP `diff` content (`oldText`/`newText`). Each text is cut at 20000 characters (`truncated: true`).
 - `{ kind: "command", exit_code }`: Codex `commandExecution` completed with an integer `exitCode`. Claude and ACP supply no exit code, so none is shown.
+
+## Live tool input preview (chat-live-tool-input)
+
+`machine_event.tool.input` is optional and additive (old apps ignore it; `tool.summary`, ids, order, fold groups and expansion are unchanged). It is the one display-safe line of the input the supplier actually gave the tool, computed at read time by the same rule and the same 200-character cut as `tool.summary` (the first of `command`, `file_path`, `pattern`... of an object, else its compact JSON). It is **absent** when the supplier gave no input (empty `{}`/`[]`, `null`, missing): an app then keeps the count. A title, a kind, a tool name, a result or a raw event is never put there.
+
+| Harness | Source of `tool.input` | Not available |
+| --- | --- | --- |
+| Claude | `tool_use.input` | none |
+| Codex | `commandExecution.command`; `mcpToolCall.arguments`; `fileChange` paths | an MCP call without `arguments` (`tool.summary` still holds the tool name, as before, but it is not an input) |
+| ACP (Cursor, Grok, Antigravity) | `tool_call.rawInput` / the completed or failed update's `rawInput` | a `tool_call` without `rawInput` (`tool.summary` is the kind, `name` the title: neither is an input); a later in-progress `tool_call_update` carrying `rawInput` is not projected |
+
+Active group for the collapsed header: the existing tool run (see Tool calls fold); it is the live one while its last member has no later `show` entry and no turn `result`, and the Bot is working. The header previews the `tool.input` of the newest `tool_use` in the run, and a click still expands the same run. A closed run keeps its count and order. No new signal is added.

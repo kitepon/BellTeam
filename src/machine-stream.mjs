@@ -22,6 +22,8 @@ export function toolSummary(input, max = 200) {
   const where = first === 'pattern' && str(input.path) ? ` in ${input.path}` : ''
   return cut(`${input[first].trim()}${where}`, max)[0]
 }
+// chat-live-tool-input: tool.input is the one display-safe line of the input the supplier actually gave the tool (never the title, a tool name, the output or the raw event); absent when it gave none.
+const inputOf = value => { const line = value === undefined || value === null ? '' : toolSummary(value); return line && line !== '{}' && line !== '[]' ? { input: line } : {} }
 // a t3-tool-details: optional tool.detail, supplier facts only (a verified file edit, a command's exit code); absent when the supplier gives none, the plain row stands.
 const DETAIL_MAX = 20000
 const limited = value => { const [t, truncated] = cut(value, DETAIL_MAX); return truncated ? { t, truncated } : { t } }
@@ -95,7 +97,7 @@ export function project(line, harness, record) {
       const parts = blocks(value.message?.content).map(block => {
         if (block?.type === 'text') return part({ view: 'words', title: null, text: block.text ?? '', shown_elsewhere: true })
         if (block?.type === 'thinking') return part({ view: 'thinking', title: block.thinking?.trim() ? 'thinking' : 'thinking (no text)', text: block.thinking ?? '' })
-        if (block?.type === 'tool_use') return part({ view: 'tool_use', title: block.name ?? 'tool', text: '', tool: withDetail({ id: str(block.id), name: str(block.name), summary: toolSummary(block.input) }, claudeEdit(block.name, block.input)) })
+        if (block?.type === 'tool_use') return part({ view: 'tool_use', title: block.name ?? 'tool', text: '', tool: withDetail({ id: str(block.id), name: str(block.name), summary: toolSummary(block.input), ...inputOf(block.input) }, claudeEdit(block.name, block.input)) })
         return unknown(str(block?.type) ?? 'assistant')
       })
       return parts.length ? parts : [unknown('assistant')]
@@ -206,7 +208,7 @@ function projectAcp(value, line, record) {
   if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
     const name = str(update.title) ?? 'Tool'
     const content = Array.isArray(update.content) ? update.content : []
-    const tool = withDetail({ name, id: str(update.toolCallId), summary: str(update.kind) ?? '' }, acpEdit(content))
+    const tool = withDetail({ name, id: str(update.toolCallId), summary: str(update.kind) ?? '', ...inputOf(update.rawInput) }, acpEdit(content))
     const output = content.flatMap(value => value?.type === 'content' && value.content?.type === 'text' ? [value.content.text] : []).join('\n')
     parts.push(part(subtype === 'tool_call' ? 'tool_use' : 'tool_result', name, output, { tool, is_error: update.status === 'failed' }))
   } else if (aiterm === 'prompt_completed') {
@@ -268,7 +270,7 @@ function projectCodex({ method, params, aiterm, id }, line, record) {
       const done = method === 'item/completed'
       const detail = !done ? null : itemType === 'fileChange' ? codexEdit(item.changes)
         : itemType === 'commandExecution' && Number.isSafeInteger(item.exitCode) ? { kind: 'command', exit_code: item.exitCode } : null
-      const tool = withDetail({ name, id: str(item.id), summary: toolSummary(item.command ?? item.tool ?? paths) }, detail)
+      const tool = withDetail({ name, id: str(item.id), summary: toolSummary(item.command ?? item.tool ?? paths), ...inputOf(item.command ?? (itemType === 'mcpToolCall' ? item.arguments : paths)) }, detail)
       return method === 'item/started'
         ? part('tool_use', name, '', { tool })
         : part('tool_result', name, resultText(item.aggregatedOutput ?? item.result ?? item.error ?? ''), {
