@@ -58,6 +58,7 @@ struct OwnerQuestionCard: View {
 
     private func answer(_ body: OwnerAnswerBody) async {
         guard !state.sending else { return }
+        BellKeyboard.dismissOnSubmit()
         state.sending = true
         defer { state.sending = false }
         do {

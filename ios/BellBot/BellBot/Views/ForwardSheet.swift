@@ -142,6 +142,7 @@ struct ForwardSheet: View {
 
     private func send() async {
         guard let pick, ready else { return }
+        BellKeyboard.dismissOnSubmit()
         sending = true
         errorText = nil
         defer { sending = false }
