@@ -28,8 +28,8 @@ flowchart LR
 
 1. harness が登録された hook コマンド `node <current>/bin/bellteam-ratchet.mjs hook <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。
 2. ラッパーは元のバイト列と作業場所をそのまま上流 `bin/ratchet hook PreToolUse --harness <h>` へ渡す。固定の環境変数は `RATCHET_CONFIG_DIR=<current>/config`（公式の opt-in 一覧）と `XDG_STATE_HOME=/dev/null`（状態を書かせない）。ツール入力は書き換えない。
-3. 上流の結果を先に採る。上流が既に外部待ちを警告していれば、それだけを返す（重ねない）。上流が止める判定を返した場合もそのまま返す。
-4. 上流が警告していない時だけ、ラッパーが同じコマンド全体を調べる。`for/while/until` のループが、明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に、警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
+3. 上流が何か返したら（警告でも判定でも）そのまま返し、何も足さない。Cursor の何もない許可（`{"permission":"allow"}` だけ）は無警告として扱う。
+4. 上流が無警告の時だけ、ラッパーが同じコマンド全体を調べる。`for/while/until` のループが、明らかに外部の照会と10秒以上の `sleep` を同じループ内に持つ場合に、警告を1件足す。外部の照会: `npm view|info|show`、`pnpm view|info`、`yarn info`、`pip index`、`docker manifest|pull`、`gh run|pr|release|api|workflow`、公開ホスト名（ドットを含み、`localhost`・私的アドレス・`.local`/`.internal`/`.svc` 等でない）への `curl`/`wget`。宛先が曖昧（URL無し、変数、ドット無しのホスト名、私的名・アドレス）なら警告しない。`sh -c` は1段展開し、`echo`/`printf`/`grep`/コミットメッセージの文章は無視する。ネットワーク照会はしない。
 5. 出力は最大1件。形は既存のまま: Claude/Codex は `systemMessage`、Cursor は `permission: allow` + `user_message`。ツール呼び出しは止まらない。
 6. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。何も保存しない。
 
