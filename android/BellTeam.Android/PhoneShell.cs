@@ -59,6 +59,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private StackPanel? messageStack;
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 16, PlaceholderText = AndroidStrings.PhoneShell_composer_1 };
     private readonly SeatControlBar seatControlBar = new();
+    private readonly GoalPill goalPill = new();
+    private readonly WorkingLine workingLine = new();
     private readonly Button send = new() { Classes = { "plain" }, Content = AndroidStrings.PhoneShell_send_1, Background = BellTheme.Violet, Foreground = Brushes.White, Padding = new Thickness(18, 10) };
     private readonly Button stopCurrent = new() { Classes = { "plain" }, Background = BellTheme.Red, Width = 44, Height = 44, CornerRadius = new CornerRadius(22), Padding = default, VerticalAlignment = VerticalAlignment.Bottom, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), IsVisible = false,
         Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White } };
@@ -129,7 +131,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var cancelQuote = new Button { Classes = { "plain" }, Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), Background = Brushes.Transparent, Content = Icons.Draw(Icons.Close, 16, BellTheme.Muted) };
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, quoteBar, seatControlBar, pill } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
         seatApprovalBar.Attach(model); Grid.SetRow(seatApprovalBar, 1); seatApprovalBar.VerticalAlignment = VerticalAlignment.Top;
@@ -475,6 +477,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         {
             case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
             case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; edit.IsVisible = model.Selected is { IsMember: true }; UpdateSeatControls(); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
             case nameof(LinuxWorkspace.NeedsLogin):
@@ -494,8 +497,13 @@ public sealed class PhoneShell : UserControl, IMessageHost
         }
     }
 
-    private void UpdateSeatControls() => seatControlBar.Attach(model,
-        model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null);
+    private void UpdateSeatControls()
+    {
+        var botId = model.Connected && model.Selected is { Target: { IsRoom: false } target } ? target.Id : null;
+        goalPill.Attach(model, botId, this);
+        seatControlBar.Attach(model, botId);
+        workingLine.Set(model.DirectWorkingWord);
+    }
 
     private void QueueListRebuild()
     {

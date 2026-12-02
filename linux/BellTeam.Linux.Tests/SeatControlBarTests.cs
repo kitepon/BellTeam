@@ -43,10 +43,11 @@ public sealed class SeatControlBarTests
         var bar = new SeatControlBar();
         bar.Attach(workspace, "b1");
 
-        var label = legacyServer ? LinuxStrings.SeatControl_ServerUnsupported : LinuxStrings.SeatControl_LiveModeUnsupported;
-        await Until(() => HasLine(bar, label));
-        Assert.False(ButtonWith(bar, "標準").IsEnabled);
-        Assert.False(ButtonWith(bar, "Turbo").IsEnabled);
+        await Until(() => !ButtonWith(bar, "Turbo").IsHitTestVisible);
+        Assert.False(ButtonWith(bar, LinuxStrings.SeatControl_PlanOff).IsHitTestVisible);
+        // Unswitchable modes are plain status: no border, no hit target, and no standing paragraph.
+        Assert.False(ButtonWith(bar, "Turbo").IsHitTestVisible);
+        Assert.DoesNotContain(bar.GetLogicalDescendants().OfType<TextBlock>(), line => line.IsVisible && line.Text is { Length: > 0 });
         Click(bar, "席の状態");
         await Until(() => HasLine(bar, LinuxStrings.SeatControl_InspectionUnsupported));
         Assert.Equal(0, server.InspectionRequests);

@@ -96,6 +96,12 @@ flowchart LR
   picker -->|Catalog restrictions and localized effort| bar
 ```
 
+### Composer band layout
+
+In a direct chat the band under the message list reads, top to bottom: the working line, the input, the goal chip, the saved-settings strip. The working line (`WorkingLine`) is one small left-aligned line of the server's `workingWord` (Core `Workspace.DirectWorkingWord`; queued or plain "processing" when the server sends none) whose trailing dots are the only moving part; it has no pill, spinner or bot name, and rooms keep their per-member queue strip with stop buttons. An unset goal is a small quiet chip that keeps its tap target; a set goal is the full capsule; both open the existing goal card. The strip shows saved modes as `Plan オフ` / `Plan オン` (Plan and the Turbo / 確認あり approval axis are independent). A mode the seat cannot switch (capability `unsupported`, missing member, legacy server, or a harness without Plan) is plain text with no border or hit target; a switchable mode is a button with the existing write and receipt. There is no standing availability paragraph; only a failed capability read or a missing member shows a line.
+
+The tool group header (`MachineEntry`) stays one collapsed line with its chevron. While the group is the newest row of a working seat, the header is the latest `tool_use` member's display-safe input line `machine_event.tool.input` (Core `Timeline.FoldLabel(members, live)` with `Workspace.IsLiveToolRun`, shared with Windows; never `summary`, which some suppliers fill with the tool name or kind); a result member never replaces it, and without such an input the count label stays. A completed group keeps its summary and count. The field and its per-harness rule are owned by the conversation module ([machine-stream.md](architecture/modules/conversation/machine-stream.md) "Live tool input preview").
+
 The inline picker shares the profile editor's model and Fast rules. It keeps the CLI default as an empty ID, clears an effort the next model cannot use, displays localized effort labels and allows switching Fast off when it is already enabled. Failed writes show their error and require an explicit retry.
 
 ### Structured tool details in conversation history

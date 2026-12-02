@@ -708,8 +708,6 @@
   <data name="SeatControl_Inspection" xml:space="preserve"><value>席の状態</value></data>
   <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>{0} の席の状態</value><comment>{0} = member name;</comment></data>
   <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>この席の稼働中の設定は取得できません。</value></data>
-  <data name="SeatControl_LiveModeUnconfirmed" xml:space="preserve"><value>稼働中の席でモードを切り替えられるか未確認です。</value></data>
-  <data name="SeatControl_LiveModeUnsupported" xml:space="preserve"><value>この席はモード切替に対応していません。</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>席の状態を取得中…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>席の MCP サーバー</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} のモデル設定</value><comment>{0} = member name;</comment></data>
@@ -720,9 +718,9 @@
   <data name="SeatControl_SavedModel" xml:space="preserve"><value>保存済みモデル {0} · エフォート {1}</value><comment>{0} = saved model; {1} = saved effort;</comment></data>
   <data name="SeatControl_SavedModes" xml:space="preserve"><value>保存済みモード {0} · {1}</value><comment>{0} = saved interaction mode; {1} = saved runtime mode;</comment></data>
   <data name="SeatControl_SavedOnly" xml:space="preserve"><value>モードを保存しました。稼働中の席への反映は未確認です。</value></data>
-  <data name="SeatControl_ServerUnsupported" xml:space="preserve"><value>このサーバーは席の操作に対応していません。</value></data>
   <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>モデル設定を保存しました。</value></data>
-  <data name="SeatControl_Standard" xml:space="preserve"><value>標準</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan オフ</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan オン</value></data>
   <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>モードを保存し、稼働中の席に送信しました。</value></data>
   <data name="SeatControl_Supervised" xml:space="preserve"><value>確認あり</value></data>
   <data name="SeatControl_Unavailable" xml:space="preserve"><value>席の状態を取得できませんでした。{0}</value><comment>{0} = failure message;</comment></data>

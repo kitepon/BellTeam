@@ -214,7 +214,7 @@ public sealed class GoalPill : StackPanel
     public string? BotId => botId;
     public GoalModel? Model => goals;
     public Task LoadTask { get; private set; } = Task.CompletedTask;
-    public GoalPill() { HorizontalAlignment = HorizontalAlignment.Stretch; IsVisible = false; Margin = new Thickness(0, 0, 0, 8); }
+    public GoalPill() { HorizontalAlignment = HorizontalAlignment.Stretch; IsVisible = false; Margin = new Thickness(0, 6, 0, 0); }
 
     // A member conversation shows the pill; a room (null) hides it and drops the read.
     public void Attach(LinuxWorkspace owner, string? member, ISheetHost sheetHost)
@@ -273,13 +273,16 @@ public sealed class GoalPill : StackPanel
             var update = FormKit.LinkButton(LinuxStrings.GoalViews_Render_12, Reload, enabled: !goals.Loading && !goals.Mutating); update.HorizontalAlignment = HorizontalAlignment.Center; update.Margin = new Thickness(0, 6, 0, 0);
             details.Children.Add(update); Children.Add(details);
         }
+        // An unset goal is a small quiet chip that keeps its tap target; a set goal is the full capsule.
+        var unset = snapshot is { Goal: null };
+        var ink = unset ? BellTheme.Muted : BellTheme.Ink; var size = unset ? 11 : 13;
         var label = new StackPanel { Orientation = Orientation.Horizontal };
-        var icon = Icons.Draw(Icons.Target, 14, BellTheme.Ink, thickness: 2); icon.Margin = new Thickness(0, 0, 7, 0); label.Children.Add(icon);
-        label.Children.Add(new TextBlock { Text = Title(goals, botId), FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, TextTrimming = TextTrimming.CharacterEllipsis });
+        var icon = Icons.Draw(Icons.Target, unset ? 11 : 14, ink, thickness: 2); icon.Margin = new Thickness(0, 0, unset ? 5 : 7, 0); label.Children.Add(icon);
+        label.Children.Add(new TextBlock { Text = Title(goals, botId), FontSize = size, FontWeight = unset ? FontWeight.Normal : FontWeight.SemiBold, Foreground = ink, TextTrimming = TextTrimming.CharacterEllipsis });
         if (snapshot is { Availability: GoalAvailability.Available, Goal: not null } && snapshot.PillElapsed is { } elapsed)
             label.Children.Add(new TextBlock { Text = elapsed, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, Margin = new Thickness(7, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
-        var capsule = new Border { Child = label, CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 8), Background = new SolidColorBrush(Color.FromArgb(0xE0, 0xF6, 0xF6, 0xF9)), BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1) };
-        var pill = new Button { Classes = { "plain" }, Content = capsule, HorizontalAlignment = HorizontalAlignment.Center, Padding = default, Margin = default, BorderThickness = default, Background = Brushes.Transparent, CornerRadius = new CornerRadius(99) };
+        var capsule = new Border { Child = label, CornerRadius = new CornerRadius(99), Padding = unset ? new Thickness(9, 3) : new Thickness(12, 6), Background = new SolidColorBrush(Color.FromArgb(0xE0, 0xF6, 0xF6, 0xF9)), BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1) };
+        var pill = new Button { Classes = { "plain" }, Content = capsule, HorizontalAlignment = HorizontalAlignment.Left, Padding = default, Margin = default, BorderThickness = default, Background = Brushes.Transparent, CornerRadius = new CornerRadius(99) };
         AutomationProperties.SetAutomationId(pill, "chat-goal-pill"); AutomationProperties.SetName(pill, Title(goals, botId));
         pill.Click += (_, _) => { expanded = !expanded; shown = null; Render(); };
         Children.Add(pill);
