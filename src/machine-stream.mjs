@@ -276,6 +276,13 @@ function projectCodex({ method, params, aiterm, id }, line, record) {
         })
     }
   }
+  // Codex 0.170 hook/completed (HookCompletedNotification): a hook's warning entries are the advisory the Owner must see once, in the original turn.
+  // Other hook entries and the other hook notifications stay as before (unknown, omitted).
+  if (method === 'hook/completed') {
+    const warning = (Array.isArray(params?.run?.entries) ? params.run.entries : [])
+      .filter(entry => entry?.kind === 'warning' && typeof entry.text === 'string' && entry.text.trim()).map(entry => entry.text).join('\n')
+    if (warning) return part('system', 'hook warning', warning)
+  }
   if (method === 'turn/started' || method === 'thread/status/changed') return part('system', type)
   if (method === 'turn/completed') {
     const status = str(params?.turn?.status)
