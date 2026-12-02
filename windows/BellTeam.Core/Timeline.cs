@@ -78,8 +78,10 @@ public static class Timeline
     }
     // The label of a line of one fold_group (machine-stream.md): n is the sum of fold_count (1 when absent). n > 1: "<group> ×<n>"; n = 1: the entry's own message when the line is one entry, else the message
     // of the member with fold_count 1; n = 0: "<group> ×<members>".
-    public static string FoldLabel(IReadOnlyList<TimelineMessage> members)
+    // live: the run is the active one (Workspace.IsLiveToolRun); its header then shows the newest tool_use's input instead of the count, and keeps the count when no input came.
+    public static string FoldLabel(IReadOnlyList<TimelineMessage> members, bool live = false)
     {
+        if (live && members.LastOrDefault(member => member.MachineEvent is { View: "tool_use", Tool.Input.Length: > 0 })?.MachineEvent?.Tool?.Input is { } input) return input;
         var head = members[0].MachineEvent!; var n = members.Sum(member => member.MachineEvent!.FoldCount ?? 1);
         if (members.Count == 1) return members[0].Message ?? "";
         return n == 1 ? members.First(member => (member.MachineEvent!.FoldCount ?? 1) == 1).Message ?? "" : $"{head.FoldGroup} ×{(n == 0 ? members.Count : n)}";

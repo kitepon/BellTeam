@@ -254,6 +254,8 @@ public sealed record MachineTool
     public string? Id { get; init; }
     public string? Name { get; init; }
     public string? Summary { get; init; }
+    // The display-safe line of the input the supplier actually gave (machine-stream.md "Live tool input preview"); absent when none was given. Never a result.
+    public string? Input { get; init; }
     public MachineToolDetail? Detail { get; init; }
 }
 

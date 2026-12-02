@@ -13,13 +13,13 @@ public sealed class MachineEventTests
 {
     private const string Question = """{"id":"me-7-0","kind":"machine_event","direction":"incoming","at":"2026-11-20T11:00:00Z","message":"question","sender":{"id":"bot-a","name":"ベル"},"machine_event":{"seq":7,"part":0,"launch_id":"l","type":"control_request","subtype":"can_use_tool","view":"question","display":"show","title":"AskUserQuestion","text":"","truncated":false,"request":{"request_id":"r1","status":"pending","questions":[{"header":"方式","question":"どちらにしますか","multiSelect":false,"allowOther":true,"options":[{"index":1,"label":"A","description":"早い"},{"index":2,"label":"B","description":null}]},{"header":null,"question":"足すものは","multiSelect":true,"allowOther":true,"options":[{"index":1,"label":"X","description":null},{"index":2,"label":"Y","description":null}]}]}}}""";
     private static TimelineMessage Row(string json = Question) => JsonSerializer.Deserialize<TimelineMessage>(json, BellApi.Json)!;
-    private static TimelineMessage Event(string id, string view, string display, string? toolId = null, string? group = null, bool elsewhere = false, string text = "", bool truncated = false, int? count = null)
+    private static TimelineMessage Event(string id, string view, string display, string? toolId = null, string? group = null, bool elsewhere = false, string text = "", bool truncated = false, int? count = null, string? input = null)
     {
         var entry = new Dictionary<string, object?> { ["seq"] = 1, ["view"] = view, ["display"] = display, ["title"] = view, ["text"] = text, ["truncated"] = truncated };
         if (elsewhere) entry["shown_elsewhere"] = true;
         if (group is not null) entry["fold_group"] = group;
         if (count is not null) entry["fold_count"] = count;
-        if (toolId is not null) entry["tool"] = new { id = toolId };
+        if (toolId is not null) entry["tool"] = new { id = toolId, input };
         return Row(JsonSerializer.Serialize(new { id, kind = "machine_event", direction = "incoming", at = "2026-11-20T11:00:00Z", message = view + ": " + text, sender = new { id = "bot-a", name = "ベル" }, machine_event = entry }));
     }
 
@@ -117,6 +117,18 @@ public sealed class MachineEventTests
             var empty = new MachineEntry(workspace); empty.Update(Event("e", "thinking", "fold", text: "") with { Message = "thinking (no text)" }, "ベル");
             Assert.Single(LogicalTree.Find<Button>(empty)); Assert.Equal(Visibility.Collapsed, ((UIElement)((FrameworkElement)LogicalTree.Find<TextBox>(empty).Single().Parent).Parent).Visibility);
         });
+    }
+
+    // chat-live-tool-input: only a live run shows the newest tool_use's input; a closed run keeps its count; no input keeps the count; a result never replaces the input.
+    [Fact]
+    public void ALiveRunShowsTheNewestToolInputAndOtherwiseKeepsTheCount()
+    {
+        TimelineMessage Tool(string id, string? input) => Event(id, "tool_use", "fold", "t" + id, "tools", text: "Bash", count: 1, input: input);
+        var run = Timeline.VisibleMachine([Tool("a", "git status"), Event("r", "tool_result", "fold", "ta", "tools", count: 0), Tool("b", "dotnet test"), Event("r2", "tool_result", "fold", "tb", "tools", count: 0)]);
+        var members = Timeline.Expand(run).ToArray();
+        Assert.Equal("dotnet test", Timeline.FoldLabel(members, live: true));
+        Assert.Equal("tools ×2", Timeline.FoldLabel(members));
+        Assert.Equal("tools ×2", Timeline.FoldLabel([Tool("a", null), Tool("b", null)], live: true));
     }
 
     // a471-tune-tools: a run of one fold_group is one closed line; n = sum of fold_count (absent counts 1). The hooks between two tools do not split them.
