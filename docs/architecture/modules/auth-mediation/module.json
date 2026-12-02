@@ -73,6 +73,10 @@
     "scripts/auth-mediation/grant",
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/books-intake-store.mjs",
-    "scripts/auth-mediation/books-custody-forward.mjs"
+    "scripts/auth-mediation/books-custody-forward.mjs",
+    "scripts/auth-mediation/soda-intake/soda_intake_wrapper.py",
+    "scripts/auth-mediation/soda-intake/soda_intake_issuer.py",
+    "scripts/auth-mediation/soda-intake/deploy/cloudflare.py",
+    "scripts/auth-mediation/soda-intake/deploy/credentials.py"
   ]
 }
