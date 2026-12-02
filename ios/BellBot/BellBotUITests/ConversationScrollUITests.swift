@@ -226,8 +226,10 @@ final class ConversationScrollUITests: XCTestCase {
         app.buttons["送信"].tap()
         let pending = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'message-text-local-pending-' OR identifier BEGINSWITH 'message-text-sent-'")).firstMatch
         XCTAssertTrue(pending.waitForExistence(timeout: 5), "送った吹き出しが一覧に入る")
-        Thread.sleep(forTimeInterval: 0.5)
-        XCTAssertTrue(onScreen(pending), "送った直後、吹き出しが最新の端に見える")
+        // 一覧は見えない行を作らないため、送った行が最新の端に来るのを短く待つ（受け付けでIDが替わる間は見つからない瞬間がある）。
+        var shown = false
+        for _ in 0..<20 { if onScreen(pending) { shown = true; break }; Thread.sleep(forTimeInterval: 0.25) }
+        XCTAssertTrue(shown, "送った直後、吹き出しが最新の端に見える")
         let last = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'r024' OR value CONTAINS 'r024'")).firstMatch
         for second in 0..<30 {
             if onScreen(last) { break }
@@ -508,7 +510,7 @@ final class ConversationScrollUITests: XCTestCase {
         app.launchArguments += extraArguments
         if events { app.launchArguments.append("-bellbot-preview-events") }
         // 購読の状態を試験用サーバーから読む（開発者アクセス）。送信の入口の購読確認を通すため。
-        if billing { app.launchArguments.append("-bellbot-preview-reporting") }
+        if billing { app.launchArguments.append("-bellbot-preview-reporting"); app.launchArguments.append("-bellbot-preview-paid") }
         app.launch()
         let member = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         XCTAssertTrue(member.waitForExistence(timeout: 10))
