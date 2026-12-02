@@ -208,6 +208,41 @@ test('Antigravity does not fall back or replace a saved seat after a pre-launch 
   assert.deepEqual(calls, [['agent_launch', 'antigravity-machine'], ['agent_launch', 'antigravity-machine']])
 })
 
+test('dispatch closes a hibernated seat of another harness before launching antigravity', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'antigravity-cross-harness-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const bot = { id: 'bot-ingrid', session: 'bot-ingrid-1st-mx3x1zqi', harness: 'antigravity', model: 'gemini-4-carbon-high', reasoningEffort: 'high', project }
+  const calls = []
+  let sent = 0
+  const transport = new AitermTransport({
+    handoffContext: async () => '',
+    client: {
+      async call(name, args) {
+        calls.push([name, args])
+        if (name === 'pty_send') {
+          if (sent++ === 0) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated'), { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true })
+          return { structuredContent: { schema: 'aiterm.pty-send-result.v1', session_id: args.session_id, launch_id: 'b'.repeat(32), input_id: 'in1', accepted: true } }
+        }
+        if (name === 'pty_observe') {
+          return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: bot.session, exists: true, state: 'hibernated', harness: 'claude-machine', launch_id: 'a'.repeat(32), pane_alive: false } }
+        }
+        if (name === 'pty_close') {
+          return { structuredContent: { schema: 'aiterm.pty-close-result.v1', session_id: args.session_id, outcome: 'closed' } }
+        }
+        if (name === 'agent_launch') {
+          return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, harness: 'antigravity-machine', launch_id: 'b'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+        }
+        throw new Error(`unexpected tool ${name}`)
+      },
+    },
+  })
+  t.after(() => transport.close())
+  await transport.dispatch(bot, 'hello', [])
+  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send'])
+  assert.equal(calls[2][1].hibernate, undefined)
+  assert.equal(calls[3][1].harness, 'antigravity-machine')
+})
+
 test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved machine launch', async t => {
   const project = await mkdtemp(join(tmpdir(), 'optional-acp-'))
   t.after(() => rm(project, { recursive: true, force: true }))
