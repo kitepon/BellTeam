@@ -63,6 +63,14 @@ test('other prohibitions carry their alternative', () => {
   assert.match(call('claude', gitDir, 'sudo apt-get install jq').stdout, /bot-environment/)
 })
 
+test('native coverage: the outer for/npm view/sleep loop is not seen by v0.1.2 (recorded limit), its watcher forms are', () => {
+  const incident = 'for i in $(seq 1 40); do v=$(npm view @scope/pkg version); [ "$v" = "1.2.3" ] && break; echo waiting; sleep 17; done'
+  for (const h of ['claude', 'codex', 'cursor']) {
+    assert.doesNotMatch(call(h, gitDir, incident).stdout, /ratchet:/)
+    assert.match(call(h, gitDir, 'gh pr checks 9 --watch').stdout, /set_schedule/)
+  }
+})
+
 test('single lookup and a loop over local work are not flagged (no custom loop matcher)', () => {
   for (const c of ['npm view @scope/pkg version', 'while kill -0 4242; do sleep 5; done']) assert.doesNotMatch(call('claude', gitDir, c).stdout, /ratchet:/)
 })
