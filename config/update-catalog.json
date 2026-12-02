@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T12:15:23Z",
-  "expiresAt": "2026-12-09T12:15:23Z",
+  "publishedAt": "2026-12-02T17:03:15Z",
+  "expiresAt": "2026-12-09T17:03:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "653196f2288241731b6c2f334a427a0cab2c8946",
-      "versionId": "sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed",
+      "sourceCommit": "1d119f92c41a465f7f8e6af67a635df4b73ef048",
+      "versionId": "sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,27 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "実行中のツールが受け取った入力の一行表示を、対応するアプリの会話履歴とライブ更新へ届けます。",
-        "対応するCLIで、外部サービスの公開を繰り返し待つ操作に警告を1件表示します。",
-        "上流Ratchetが応答した場合はその応答を維持します。",
-        "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
-        "環境の読み込み中も、既存の席コマンドの取消が働きます。",
-        "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
-        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
-        "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
+        "Antigravity の一回きりのタイマーと、サーバー再起動後に残った古い背景タスクを正しく終わらせるよう、席の実行基盤を更新しました。",
+        "Antigravity のキャンセル済みタスクと、完了済みの読み取りで誤って開くタスクを起こさないよう直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "653196f2288241731b6c2f334a427a0cab2c8946",
-      "versionId": "sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed",
+      "sourceCommit": "1d119f92c41a465f7f8e6af67a635df4b73ef048",
+      "versionId": "sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cae651a73d5e9b31a49a2aa5019f24ae404699ab25b25f7bddbae6a86ac0ef17"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -755,14 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "実行中のツールが受け取った入力の一行表示を、対応するアプリの会話履歴とライブ更新へ届けます。",
-        "対応するCLIで、外部サービスの公開を繰り返し待つ操作に警告を1件表示します。",
-        "上流Ratchetが応答した場合はその応答を維持します。",
-        "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
-        "環境の読み込み中も、既存の席コマンドの取消が働きます。",
-        "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
-        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
-        "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
+        "Antigravity の一回きりのタイマーと、サーバー再起動後に残った古い背景タスクを正しく終わらせるよう、席の実行基盤を更新しました。",
+        "Antigravity のキャンセル済みタスクと、完了済みの読み取りで誤って開くタスクを起こさないよう直しました。"
       ]
     },
     {
