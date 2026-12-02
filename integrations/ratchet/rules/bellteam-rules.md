@@ -5,6 +5,8 @@ Source of truth for the shared rules. Every rule is warn level: it shows advice 
 ## wait-ci-in-foreground
 Do not poll CI or a release in the foreground. An external event is waited on with a connected schedule.
 
+The same holds for a for, while or until loop that repeats an external lookup (npm view, gh, curl) with sleep: use a connected schedule for a release or CI, and stay in the existing CLI session for a script you started yourself. Ratchet v0.1.2 judges each simple command alone, so only the watcher forms below are machine-checked; short or single lookups and sleeps stay allowed.
+
 ```rule
 when: run
 level: warn
