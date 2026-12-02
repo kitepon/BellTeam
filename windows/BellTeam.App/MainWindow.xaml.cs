@@ -87,6 +87,10 @@ public partial class MainWindow : Window, IInspectorHost
         model.UpdatesChanged += () => _ = RefreshUpdateNoticeAsync();
         // a485 7c: a request for this app's hand arrives on the stream; a failed read is tried again when the stream next reads everything.
         PreviewKeyDown += Window_KeyDown;
+        // The touch keyboard follows keyboard focus; it is closed after an accepted send only when the last pointer was a finger or pen.
+        PreviewTouchDown += (_, _) => touchDriven = true;
+        PreviewMouseDown += (_, e) => touchDriven = e.StylusDevice is not null;
+        model.SendAccepted += () => { if (touchDriven && Composer.IsKeyboardFocused) Keyboard.ClearFocus(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
         Activated += (_, _) => { GoalBar.Reload(); (page as GoalsWindow)?.Reload(); };
         StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) model.ReturnToProfile(); };
@@ -128,6 +132,7 @@ public partial class MainWindow : Window, IInspectorHost
         try { await model.SetPinnedAsync(entry.Target.Id, !entry.Pinned); }
         catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(AppStrings.MainWindow_xaml_Pin_Click_1(error.Message)); }
     }
+    private bool touchDriven;
     private async void Send_Click(object sender, RoutedEventArgs e) => await model.SendAsync();
     // a471-scrollback (machine-stream.md "History pages of a long stream"): older pages are read from the scroll motion, before the Owner runs out of rows, never only when the list is empty.
     // Speed is how fast the view moves up (px/s, smoothed); only a user's move counts (a move that comes with an extent change is the anchor or a new row).
