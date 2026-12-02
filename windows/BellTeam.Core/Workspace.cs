@@ -190,6 +190,9 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var at = Messages.ToList().FindIndex(item => item.Message.Id == head.Id);
         return at >= 0 && Messages.Skip(at + 1).All(item => item.Message.MachineEvent is { IsFolded: true, View: not ("result" or "tool_use") });
     }
+    // A direct chat's running line: the server's workingWord (or the plain queued/running word); null when idle or in a room. The view adds the moving dots.
+    public string? DirectWorkingWord => selected is { Target.IsRoom: false } && SelectedQueue.FirstOrDefault(item => item.IsActive) is { } item
+        ? item.Status == "queued" ? CoreStrings.QueueState_Line_1 : item.WorkingWord is { Length: > 0 } word ? word : CoreStrings.QueueState_Line_2 : null;
     // One line per running/queued delivery; a room line carries the member's stop button (Mac queueStrip).
     public ActivityRow[] ActivityRows
     {

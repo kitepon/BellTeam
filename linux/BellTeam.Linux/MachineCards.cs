@@ -171,6 +171,16 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
     private readonly HashSet<string> open = [];
     private readonly Dictionary<string, string> raw = [];
     private TimelineMessage? last;
+    private bool live;
+
+    // The live header follows the seat's working state without a new history read (the same rule as the Windows MachineEntry).
+    private void LiveChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is not (nameof(LinuxWorkspace.ActivityRows) or nameof(LinuxWorkspace.HasActivity)) || last is not { MachineEvent.IsFolded: true } message) return;
+        if (workspace.IsLiveToolRun(message) != live) Update(message);
+    }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); workspace.PropertyChanged += LiveChanged; }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { workspace.PropertyChanged -= LiveChanged; base.OnDetachedFromVisualTree(e); }
 
     internal static bool IsEntry(MachineEvent machine) => !MachineRequestCard.IsCard(machine) &&
         (machine.IsFolded || machine.View == "tool_use" ||
@@ -178,7 +188,7 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
 
     public void Update(TimelineMessage message)
     {
-        last = message; var entry = message.MachineEvent!;
+        last = message; var entry = message.MachineEvent!; live = entry.IsFolded && workspace.IsLiveToolRun(message);
         Control line = entry.IsFolded ? Fold(message, [message, .. entry.Folded]) : ToolUse(message, entry);
         Child = new CappedRow { Child = line, HorizontalAlignment = HorizontalAlignment.Left };
     }
@@ -252,7 +262,7 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
     }
 
     // A run of one fold_group is one line; one entry opens to its text, several to a closed line per member.
-    private StackPanel Fold(TimelineMessage head, TimelineMessage[] members) => Line(head.Id, Timeline.FoldLabel(members), () =>
+    private StackPanel Fold(TimelineMessage head, TimelineMessage[] members) => Line(head.Id, Timeline.FoldLabel(members, live), () =>
     {
         var body = new StackPanel { Margin = new Thickness(26, 0, 8, 6) };
         if (members.Length == 1) body.Children.Add(Opened(members[0]));

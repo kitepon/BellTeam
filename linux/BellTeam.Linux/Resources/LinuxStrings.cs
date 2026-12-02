@@ -710,8 +710,6 @@ internal static class LinuxStrings
     public static string SeatControl_Inspection => Get("SeatControl_Inspection");
     public static string SeatControl_InspectionTitle(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_InspectionTitle"), a0);
     public static string SeatControl_InspectionUnsupported => Get("SeatControl_InspectionUnsupported");
-    public static string SeatControl_LiveModeUnconfirmed => Get("SeatControl_LiveModeUnconfirmed");
-    public static string SeatControl_LiveModeUnsupported => Get("SeatControl_LiveModeUnsupported");
     public static string SeatControl_LoadingInspection => Get("SeatControl_LoadingInspection");
     public static string SeatControl_McpTitle => Get("SeatControl_McpTitle");
     public static string SeatControl_ModelTitle(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_ModelTitle"), a0);
@@ -722,9 +720,9 @@ internal static class LinuxStrings
     public static string SeatControl_SavedModel(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_SavedModel"), a0, a1);
     public static string SeatControl_SavedModes(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_SavedModes"), a0, a1);
     public static string SeatControl_SavedOnly => Get("SeatControl_SavedOnly");
-    public static string SeatControl_ServerUnsupported => Get("SeatControl_ServerUnsupported");
     public static string SeatControl_SettingsSaved => Get("SeatControl_SettingsSaved");
-    public static string SeatControl_Standard => Get("SeatControl_Standard");
+    public static string SeatControl_PlanOff => Get("SeatControl_PlanOff");
+    public static string SeatControl_PlanOn => Get("SeatControl_PlanOn");
     public static string SeatControl_SubmittedLive => Get("SeatControl_SubmittedLive");
     public static string SeatControl_Supervised => Get("SeatControl_Supervised");
     public static string SeatControl_Unavailable(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_Unavailable"), a0);

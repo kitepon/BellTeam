@@ -7,6 +7,18 @@ namespace BellTeam.Linux;
 public sealed class WorkingWordTests
 {
     [Fact]
+    public Task TheDirectChatLineIsTheServersWordWithOnlyTrailingDotsAndHidesWhenIdle() => Ui.Run(() =>
+    {
+        var line = new WorkingLine();
+        line.Set("Moonwalking");
+        Assert.True(line.IsVisible);
+        Assert.Equal("Moonwalking.", line.Text);
+        line.Set(null);
+        Assert.False(line.IsVisible);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public void ARunningRowShowsTheServersWordAndAnOlderServerKeepsTheOldLine()
     {
         var response = JsonSerializer.Deserialize<QueueResponse>("""{"items":[{"id":"1","botId":"a","botName":"ユキ","status":"running","workingWord":"Mulling"},{"id":"2","botId":"a","botName":"ユキ","status":"queued"},{"id":"3","botId":"b","botName":"ベル","status":"running"}]}""", BellApi.Json)!;

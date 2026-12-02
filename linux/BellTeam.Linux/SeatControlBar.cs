@@ -82,13 +82,17 @@ public sealed class SeatControlBar : StackPanel
         var plan = (lastMode?.InteractionMode ?? bot.InteractionMode) == "plan";
         var supervised = (lastMode?.RuntimeMode ?? bot.RuntimeMode) == "supervised";
         var planSupported = SeatControlApi.PlanSupported(bot.Harness);
-        planBtn.Content = plan ? "Plan" : LinuxStrings.SeatControl_Standard;
+        // Modes the seat cannot switch read as plain status; switchable ones stay buttons (Plan オフ is the standard, Turbo and 確認あり are the separate approval axis).
+        var switchable = !missingEndpoint && capabilityStatus != SeatCapabilitiesReadStatus.MemberMissing && Capability("mode_selection") != "unsupported";
+        planBtn.Content = plan ? LinuxStrings.SeatControl_PlanOn : LinuxStrings.SeatControl_PlanOff;
         planBtn.IsEnabled = CanSetModes && planSupported;
+        AsStatus(planBtn, !(switchable && planSupported));
         planBtn.BorderBrush = plan ? BellTheme.Violet : BellTheme.Line;
         planBtn.Foreground = !planSupported ? BellTheme.Muted : (plan ? BellTheme.Violet : BellTheme.Ink);
         ToolTip.SetTip(planBtn, planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported);
         runtimeBtn.Content = supervised ? LinuxStrings.SeatControl_Supervised : "Turbo";
         runtimeBtn.IsEnabled = CanSetModes;
+        AsStatus(runtimeBtn, !switchable);
         runtimeBtn.BorderBrush = supervised ? Brushes.DarkOrange : BellTheme.Line;
         runtimeBtn.Foreground = supervised ? Brushes.DarkOrange : BellTheme.Ink;
         var label = string.IsNullOrEmpty(bot.Model) ? LinuxStrings.SeatControl_DefaultModel : bot.Model;
@@ -97,14 +101,17 @@ public sealed class SeatControlBar : StackPanel
         modelBtn.Content = label;
         modelBtn.IsEnabled = !busy;
         inspectBtn.Content = LinuxStrings.SeatControl_Inspection;
-        var unavailable = capabilityError ?? (Capability("mode_selection") switch
-        {
-            "unsupported" => LinuxStrings.SeatControl_LiveModeUnsupported,
-            "unavailable" => LinuxStrings.SeatControl_LiveModeUnconfirmed,
-            _ => null,
-        });
-        availability.Text = unavailable ?? (planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported);
-        availability.IsVisible = availability.Text is not null;
+        availability.Text = capabilityError;
+        availability.IsVisible = capabilityError is not null;
+    }
+
+    private static void AsStatus(Button button, bool status)
+    {
+        button.IsHitTestVisible = button.Focusable = !status;
+        if (status) button.IsEnabled = true; // the disabled template would paint a grey pill; a status stays plain text
+        button.BorderThickness = new Thickness(status ? 0 : 1);
+        button.Background = status ? Brushes.Transparent : BellTheme.Canvas;
+        if (status) button.Foreground = BellTheme.Muted;
     }
 
     private async Task ReadCapabilitiesAsync(SeatTarget seat)
@@ -119,9 +126,7 @@ public sealed class SeatControlBar : StackPanel
             missingEndpoint = result.Status == SeatCapabilitiesReadStatus.RouteUnavailable;
             capabilityError = result.Status switch
             {
-                SeatCapabilitiesReadStatus.RouteUnavailable => LinuxStrings.SeatControl_ServerUnsupported,
                 SeatCapabilitiesReadStatus.MemberMissing => LinuxStrings.SeatCapabilitiesWindow_ShowResult_4,
-                SeatCapabilitiesReadStatus.ObservationUnavailable when capabilities?.Capabilities is null => LinuxStrings.SeatControl_LiveModeUnconfirmed,
                 _ => null,
             };
         }
@@ -309,7 +314,7 @@ public sealed class SeatControlBar : StackPanel
         content.Children.Add(Line(LinuxStrings.SeatControl_InspectionTitle(bot.DisplayName)));
         content.Children.Add(Line(LinuxStrings.SeatControl_SavedModel(
             string.IsNullOrEmpty(bot.Model) ? LinuxStrings.MemberEditors_Render_1 : bot.Model, EffortText.Label(bot.ReasoningEffort))));
-        var plan = (info?.InteractionMode ?? lastMode?.InteractionMode ?? bot.InteractionMode) == "plan" ? "Plan" : LinuxStrings.SeatControl_Standard;
+        var plan = (info?.InteractionMode ?? lastMode?.InteractionMode ?? bot.InteractionMode) == "plan" ? LinuxStrings.SeatControl_PlanOn : LinuxStrings.SeatControl_PlanOff;
         var runtime = (info?.RuntimeMode ?? lastMode?.RuntimeMode ?? bot.RuntimeMode) == "supervised" ? LinuxStrings.SeatControl_Supervised : "Turbo";
         content.Children.Add(Line(LinuxStrings.SeatControl_SavedModes(plan, runtime)));
         if (info?.Harness is { } harness)
