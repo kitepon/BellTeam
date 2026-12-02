@@ -406,11 +406,10 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       // RS05: the listener is retried here while it is down, so a seat is never launched toward a dead MCP.
       await remoteSeatListener.ensureFor(terminalId)
       const origin = `http://127.0.0.1:${remoteSeatPort(environment)}`
-      // A new launch of this seat replaces the old one; its user-tool hosts end with it.
-      userToolRelay.closeSeat(sessionName)
       return { url: `${origin}${REMOTE_SEAT_MCP_PATH}`, credentialRef: await seatCredentials.issue({ botId, sessionName, terminalId, kind }) }
     },
-    revoke: ({ sessionName }) => { userToolRelay.closeSeat(sessionName); return seatCredentials.revoke({ sessionName }) },
+    activate: ({ sessionName, ref }) => { userToolRelay.closeSeat(sessionName); return seatCredentials.activate({ sessionName, ref }) },
+    revoke: ({ sessionName, ref }) => { if (ref === undefined) userToolRelay.closeSeat(sessionName); return seatCredentials.revoke({ sessionName, ...(ref !== undefined ? { ref } : {}) }) },
     // RS03: only execution's seat launch call uses this, to put the value into the launcher's stdin privateEnv.
     reveal: credentialRef => seatCredentials.reveal(credentialRef),
     // RS13: execution calls this before launching on a secret-backed terminal (target.credential {handle, revision}).

@@ -884,3 +884,66 @@ test('Cursor fixture is read-only and preserves recorded mode on its exact regis
     assert.deepEqual(Object.keys(calls[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
   })
 })
+
+test('two-phase credential (ref): refused relaunch keeps live token, route, and user tools; resume-refusal retry retires abandoned token on activate', async t => {
+  const { createSeatCredentials } = await import('../src/seat-credentials.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'remote-two-phase-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const credentials = createSeatCredentials({ path: join(root, 'seat-credentials.json') })
+  const closedTools = []
+  const ingress = { seatCredential: {
+    async issue(request) { return { url: 'http://127.0.0.1:4183/api/seat-mcp', credentialRef: await credentials.issue(request) } },
+    activate: ({ sessionName, ref }) => { closedTools.push(sessionName); return credentials.activate({ sessionName, ref }) },
+    revoke: ({ sessionName, ref }) => { if (ref === undefined) closedTools.push(sessionName); return credentials.revoke({ sessionName, ...(ref !== undefined ? { ref } : {}) }) },
+    reveal: ref => credentials.reveal(ref),
+  } }
+  const terminals = {
+    connection: { async target(request) { return { terminal, cwd: request.projectRoot, accountOwner: 'owner' } } },
+    watch() { return () => {} },
+  }
+  const seats = new RemoteSeats({ terminals, ingress, launchContext: async () => ({ text: 'RULES', revision: 'r1' }) })
+  // Initial launch succeeds -> token1 is active and route is registered.
+  const first = await seats.prepare(bot, launchArgs, { slot: '1st', harness: 'claude-code' })
+  const token1 = (await first.privateEnv.resolve()).BELLTEAM_MCP_TOKEN
+  seats.routes.add(launchArgs.session_name, bot.terminalId, { remote: { host: 'mac' }, forward: { id: 'f1' } })
+  await first.activate()
+  seats.launched(bot, { session_id: launchArgs.session_name, launch_id: 'a'.repeat(32) }, { route: { remote: { host: 'mac' } } })
+  assert.equal((await credentials.verify(`Bearer ${token1}`)).sessionName, launchArgs.session_name)
+  assert.equal(closedTools.length, 1)
+
+  // Refused relaunch revokes only its own ref: live token, route, and user-tool hosts all stay intact.
+  const failed = await seats.prepare(bot, launchArgs, { slot: '1st', harness: 'claude-code' })
+  const token2 = (await failed.privateEnv.resolve()).BELLTEAM_MCP_TOKEN
+  await failed.revoke()
+  assert.equal(await credentials.verify(`Bearer ${token2}`), null)
+  assert.equal((await credentials.verify(`Bearer ${token1}`)).sessionName, launchArgs.session_name)
+  assert.equal(seats.routes.sessions.get(launchArgs.session_name), bot.terminalId)
+  assert.equal(closedTools.length, 1)
+
+  // Resume-refusal retry (wakeNow reprepare): first attempt fails with AGENT_RESUME_FAILED, pty_close revokes all,
+  // reprepare issues token4 and fresh launch succeeds -> activate promotes token4 and retires abandoned tokens.
+  let launches = 0
+  const seenTokens = []
+  const client = seats.route({
+    async launchOptions() { return {} },
+    async call(name, args, options) {
+      if (name === 'agent_launch') {
+        launches += 1
+        seenTokens.push((await options.privateEnv.resolve()).BELLTEAM_MCP_TOKEN)
+        if (launches === 1) throw Object.assign(code('AGENT_RESUME_FAILED'), { aitermResponseReturned: true, effect: 'not_started' })
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, launch_id: 'b'.repeat(32), startup: { status: 'ready' } } }
+      }
+      if (name === 'pty_close') return { isError: false, structuredContent: { outcome: 'closed' } }
+      return { structuredContent: {} }
+    },
+  })
+  const member = { ...bot, harness: 'claude', project: root, session: launchArgs.session_name }
+  const transport = new AitermTransport({ remoteSeats: seats, client, captureRuntime: async () => ({ generation: null }) })
+  t.after(() => transport.close())
+  await transport.wake(member)
+  assert.equal(launches, 2)
+  assert.equal(seenTokens.length, 2)
+  assert.equal(await credentials.verify(`Bearer ${token1}`), null)
+  assert.equal(await credentials.verify(`Bearer ${seenTokens[0]}`), null, 'abandoned pre-retry token is retired')
+  assert.equal((await credentials.verify(`Bearer ${seenTokens[1]}`)).sessionName, launchArgs.session_name, 'fresh launch token is active')
+})

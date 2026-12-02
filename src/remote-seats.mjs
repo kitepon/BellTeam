@@ -120,8 +120,7 @@ export class RemoteSeats {
       // remote-route.md: a terminal switched to `remote` gets its forward ensured first; the seat URLs then name P. Any failure here
       // launches this seat on `terminal` as before (same id, same keeper, same P).
       const route = await this.ensureRoute(bot, { remote, forward, url })
-      // A relaunch of the same name on `terminal` (fallback, or the terminal is not switched) ends an older route of that name.
-      if (route) this.routes.add(sessionName, bot.terminalId, route); else this.routes.remove(sessionName)
+      if (route) this.routes.add(sessionName, bot.terminalId, route)
       const seatUrl = route?.url ?? url
       const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', ...SEAT_MCP_LAUNCH_HEADERS }
       // remote-user-tools.md U4: the Bot's user-global MCP servers of this harness, each through the same seat listener.
@@ -157,6 +156,7 @@ export class RemoteSeats {
         // The seat launcher forwards exactly these names (Molly #793); the login value still comes only from claudeLogin.
         privateEnv: { names: ['BELLTEAM_MCP_TOKEN', ...(claudeLogin ? ['CLAUDE_CODE_OAUTH_TOKEN'] : []), ...Object.keys(gitIdentityEnv())],
           resolve: async () => ({ BELLTEAM_MCP_TOKEN: await this.ingress.seatCredential.reveal(credentialRef), ...gitIdentityEnv() }) },
+        activate: () => this.activate(sessionName, credentialRef),
         revoke: () => this.revoke(sessionName, credentialRef),
       }
     } catch (error) {
@@ -239,9 +239,11 @@ export class RemoteSeats {
 
   // After a successful launch receipt. Only an entry of the same name is replaced; another seat of this Bot under another name
   // (account-slot move, #750/#756) stays until its explicit pty_close.
-  launched(bot, receipt) {
+  launched(bot, receipt, { route } = {}) {
     const sessionName = receipt?.session_id
     if (typeof sessionName !== 'string') return
+    // A confirmed launch on legacy `terminal` (no `remote` route) ends any older remote route of that name.
+    if (route === null) this.routes.remove(sessionName)
     // remote-user-tools.md (a138): the terminal's own same-name server won (dropped) or BellTeam's managed one replaced it.
     for (const kind of ['dropped', 'replaced']) {
       const names = receipt.caller_mcp?.[kind]
@@ -331,9 +333,14 @@ export class RemoteSeats {
     this.notice(bot, { code: 'CODE_MODE_SKIPPED', action })
   }
 
-  // ref: only that issue's token goes (a failed relaunch keeps the running seat's own); none = the seat is closed, all tokens go (RS04).
+  activate(sessionName, ref) {
+    if (typeof this.ingress.seatCredential.activate !== 'function') return Promise.resolve()
+    return Promise.resolve(this.ingress.seatCredential.activate({ sessionName, ref })).catch(() => {})
+  }
+
+  // ref: only that issue's token goes (a failed relaunch keeps the running seat's own and its route); none = the seat is closed, all tokens go (RS04).
   revoke(sessionName, ref) {
-    this.routes.remove(sessionName)
+    if (!ref) this.routes.remove(sessionName)
     return Promise.resolve(this.ingress.seatCredential.revoke({ sessionName, ...(ref ? { ref } : {}) })).catch(() => {})
   }
 

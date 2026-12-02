@@ -832,7 +832,10 @@ export class AitermTransport {
         }
       }
       if (selectedAcp && !machineSkipped) requireAcpReceipt(launch?.structuredContent, launchArgs.session_name, selectedAcp)
-      if (remote) this.remoteSeats.launched(bot, launch?.structuredContent)
+      if (remote) {
+        await remote.activate?.()
+        this.remoteSeats.launched(bot, launch?.structuredContent, { route: remote.route ?? null })
+      }
       if (remote && codeModeSkipped) this.remoteSeats.codeModeSkipped(bot, codeModeSkipped)
       // remote-seat.md "Claude machine mode": the fallback shows the plain notice; the next machine launch clears it.
       // An Aiterm that strips the unknown key starts a TUI seat and sends no receipt field: the same notice as a too-old terminal.
@@ -2454,7 +2457,7 @@ export class AitermTransport {
       if (issued) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
         process.stderr.write(`BellTeam fork: close failed: ${sessionName}: ${error.message}\n`))
       native.release()
-      await remote?.revoke()
+      if (remote) await this.remoteSeats.revoke(sessionName)
       this.activity.forks.delete(sessionName)
       this.activity.emit({ bot })
     }
@@ -2486,6 +2489,7 @@ export class AitermTransport {
       receipt = launch?.structuredContent
       // Protects the project folder: only a launch Aiterm proved write-banned counts as a fork.
       if (!receipt?.fork_of?.write_ban || !receipt.wait_process) throw forkUnavailable()
+      if (remote) await remote.activate?.()
       await onStatus?.('running')
     } catch (error) {
       // Aiterm returns its fork_from refusals only as text "aiterm: FORK_*: ..." (no _meta code); they come before any seat.

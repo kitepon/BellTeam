@@ -81,12 +81,16 @@ test('agent_stop is split by route and the answers are merged', async () => {
   assert.equal(Boolean(calls[0][1].remote), true)
 })
 
-test('a relaunch of the same name on terminal ends its route', async () => {
+test('a relaunch of the same name on terminal ends its route once launched', async () => {
   let failing = false
   const { seats, calls, client } = fixture({ ensure: async () => { if (failing) throw new Error('down'); return { structuredContent: { port: 41999 } } } })
   await seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
   failing = true
-  await seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
+  const fallback = await seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
+  calls.length = 0
+  await client.call('pty_send', { session_id: args.session_name, text: 'x' })
+  assert.equal(Boolean(calls[0][1].remote), true, 'route stays intact until the fallback launch succeeds')
+  seats.launched(bot, { session_id: args.session_name }, { route: fallback.route ?? null })
   calls.length = 0
   await client.call('pty_send', { session_id: args.session_name, text: 'x' })
   assert.equal(calls[0][1].remote, undefined)
