@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T07:36:47Z",
-  "expiresAt": "2026-12-09T07:36:47Z",
+  "publishedAt": "2026-12-02T11:10:59Z",
+  "expiresAt": "2026-12-09T11:10:59Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3612059d69e995296e8ed48c2c6e834cdfbb9dc2",
-      "versionId": "sha256:64a54a54576bfe7ad077e65cc085bb08e3a487037909f5a879d375e33c1ac02b",
+      "sourceCommit": "653196f2288241731b6c2f334a427a0cab2c8946",
+      "versionId": "sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:64a54a54576bfe7ad077e65cc085bb08e3a487037909f5a879d375e33c1ac02b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,6 +722,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "実行中のツールが受け取った入力の一行表示を、対応するアプリの会話履歴とライブ更新へ届けます。",
         "対応するCLIで、外部サービスの公開を繰り返し待つ操作に警告を1件表示します。",
         "上流Ratchetが応答した場合はその応答を維持します。",
         "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
@@ -733,15 +734,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3612059d69e995296e8ed48c2c6e834cdfbb9dc2",
-      "versionId": "sha256:64a54a54576bfe7ad077e65cc085bb08e3a487037909f5a879d375e33c1ac02b",
+      "sourceCommit": "653196f2288241731b6c2f334a427a0cab2c8946",
+      "versionId": "sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:64a54a54576bfe7ad077e65cc085bb08e3a487037909f5a879d375e33c1ac02b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7b66f5c2da3053ac48b465fbe254b33f3590ade3d512db233fecfeab6efcb5ed"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -750,6 +751,7 @@
         "containerUpdate": 1
       },
       "changes": [
+        "実行中のツールが受け取った入力の一行表示を、対応するアプリの会話履歴とライブ更新へ届けます。",
         "対応するCLIで、外部サービスの公開を繰り返し待つ操作に警告を1件表示します。",
         "上流Ratchetが応答した場合はその応答を維持します。",
         "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
