@@ -149,7 +149,7 @@ test('auth ask: a full listen queue (EAGAIN) is waited out, not turned into a re
   const r = spawnSync('python3', ['-I', '-c', script, dir, AUTH], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr)
   const { answer, log } = JSON.parse(r.stdout)
   assert.match(answer, /^000000050c00000000$/u) // the list reached the module after the queue drained (an empty key list, since it said denied): 0c, not a failure (05)
-  assert.equal(log, 'auth agent: list ed: FileNotFoundError\n') // the second list, to a socket that is gone, is refused with one line and no data
+  assert.match(log, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ auth agent: list ed: FileNotFoundError\n$/u) // the second list, to a socket that is gone, is refused with one line and no data
 })
 
 test('ssh agent: a list that leaves out a refused key still answers with the zero-identity reply, and logs the refusal with the module audit id', () => {
@@ -168,5 +168,5 @@ test('ssh agent: a list that leaves out a refused key still answers with the zer
   const r = spawnSync('python3', ['-I', '-c', script, AUTH], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr)
   const { denied } = JSON.parse(r.stdout)
   assert.equal(denied[0], '000000050c00000000') // the SSH reply is unchanged: zero identities, not a failure
-  assert.equal(denied[1], 'auth agent: list refused ed [denied: This command is not permitted.; id 11111111-2222-3333-4444-555555555555]: listed without it\n')
+  assert.equal(denied[1].replace(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ /u, ''), 'auth agent: list refused ed [denied: This command is not permitted.; id 11111111-2222-3333-4444-555555555555]: listed without it\n')
 })

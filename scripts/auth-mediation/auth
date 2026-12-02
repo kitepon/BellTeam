@@ -341,7 +341,8 @@ def serve_agent(recv, send, names, cwd):
             out, why = b"\x05", type(e).__name__
         if out == b"\x05" or refused:  # one line per failed list or sign, or per list that left a refused key out; no data, so the holder log shows why. The SSH reply itself is unchanged.
             kind = 'list' if body[:1] == b'\x0b' else 'sign' if body[:1] == b'\x0d' else 'other'
-            print(f"auth agent: {kind} {tried or '-'}: {why}" if out == b"\x05" else f"auth agent: {kind} refused {', '.join(refused)}: listed without it", file=sys.stderr, flush=True)
+            stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # UTC to the second, so a holder log line can be matched to a monitor failure and to the audit line's time
+            print(f"{stamp} auth agent: {kind} {tried or '-'}: {why}" if out == b"\x05" else f"{stamp} auth agent: {kind} refused {', '.join(refused)}: listed without it", file=sys.stderr, flush=True)
         send(struct.pack(">I", len(out)) + out)
 
 
