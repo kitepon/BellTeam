@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T00:54:30Z",
-  "expiresAt": "2026-12-09T00:54:30Z",
+  "publishedAt": "2026-12-02T04:04:13Z",
+  "expiresAt": "2026-12-09T04:04:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "125b0915cee87eb8997171f10d39fea5fc6e8a00",
-      "versionId": "sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d",
+      "sourceCommit": "04ffb190a07bf27d17b7b9cdf31ec882aea99eca",
+      "versionId": "sha256:101a36d1ab8905263dcbd25f1d666ac952893c2664f2676af29d4430129d1378",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:101a36d1ab8905263dcbd25f1d666ac952893c2664f2676af29d4430129d1378"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,6 +722,8 @@
         "containerUpdate": 1
       },
       "changes": [
+        "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
+        "環境の読み込み中も、既存の席コマンドの取消が働きます。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
         "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
@@ -729,15 +731,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "125b0915cee87eb8997171f10d39fea5fc6e8a00",
-      "versionId": "sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d",
+      "sourceCommit": "04ffb190a07bf27d17b7b9cdf31ec882aea99eca",
+      "versionId": "sha256:101a36d1ab8905263dcbd25f1d666ac952893c2664f2676af29d4430129d1378",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:101a36d1ab8905263dcbd25f1d666ac952893c2664f2676af29d4430129d1378"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,6 +748,8 @@
         "containerUpdate": 1
       },
       "changes": [
+        "席の環境設定がバックグラウンド処理を起動しても、環境の読み込みを終えて席を起動できるようにします。",
+        "環境の読み込み中も、既存の席コマンドの取消が働きます。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
         "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
