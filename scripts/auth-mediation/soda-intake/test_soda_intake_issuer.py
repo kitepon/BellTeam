@@ -245,6 +245,20 @@ class T(unittest.TestCase):
         self.assertEqual(s.ORIGIN, 'https://api.cloudflare.com/client/v4')
         self.assertIsNone(s.NoRedirect().redirect_request(None, None, 302, 'x', {}, 'https://evil.example/'))
 
+    def test_owner_email_comes_from_the_env_file(self):
+        p = Path(KD, 'owner-email')
+        p.write_text(OWNER + '\n')
+        self.assertEqual(s.owner_email({'OWNER_EMAIL_FILE': str(p)}), OWNER)
+        p.write_text('\n')
+        for env in [{}, {'OWNER_EMAIL_FILE': str(p)}, {'OWNER_EMAIL_FILE': KD + '/absent'}]:
+            self.assertIsNone(s.owner_email(env))
+
+    def test_main_stops_without_owner_email_before_any_request(self):
+        env = {k: v for k, v in os.environ.items() if k != 'OWNER_EMAIL_FILE'}
+        env.update({'CF_AUTH_KEY': 'k', 'CF_AUTH_EMAIL': 'e@example.invalid'})
+        r = subprocess.run([sys.executable, '-s', s.__file__], env=env, input='', capture_output=True, text=True, timeout=20)
+        self.assertEqual((r.returncode, json.loads(r.stdout)), (1, {'status': 'owner_email_missing'}))
+
     def test_closure_imports_nothing_from_books(self):
         src = Path(s.__file__).read_text()
         self.assertNotIn('deploy', src.split('"""', 2)[2].replace('deploy/cloudflare.py', ''))

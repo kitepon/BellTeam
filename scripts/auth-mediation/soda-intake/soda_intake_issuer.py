@@ -11,8 +11,9 @@ Wire (one JSON object per line on the run stream):
   out: {"status":...,"token_id","client_id","evidence":{...}} (nonsecret; exit 0 only for activated / already_installed)
 Statuses: activated, already_installed (nothing created), bad_request, bad_public_key, app_mismatch, baseline_mismatch,
 check_failed, reconcile_policy_count, reconcile_policy_shape, reconcile_token_state, reconcile_token_without_policy,
-issue_failed, pair_too_large, seal_failed, writer_timeout, not_stored, retire_failed, policy_failed, credential_missing.
-Credential: the item's secret fields arrive as env CF_AUTH_KEY and CF_AUTH_EMAIL. Requests go only to the pinned origin and
+issue_failed, pair_too_large, seal_failed, writer_timeout, not_stored, retire_failed, policy_failed, credential_missing, owner_email_missing.
+Credential: the item's secret fields arrive as env CF_AUTH_KEY and CF_AUTH_EMAIL; env OWNER_EMAIL_FILE is the path of a file holding
+the Owner address (the run item's run_file_OWNER_EMAIL_FILE; the code never repeats the address). Requests go only to the pinned origin and
 to the approved method/path list in allowed(); redirects are refused.
 """
 import base64
@@ -26,7 +27,6 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 ORIGIN = 'https://api.cloudflare.com/client/v4'
 ACCOUNT = '3014a7be1b1364bb4a35dd65204c1d82'
@@ -37,7 +37,6 @@ AGENT_TOKEN_ID = 'ad08ad4a-c374-426f-ab2b-16b9de294705'
 DEVELOPER_TOKEN_ID = '013c8d89-7594-4dc1-8971-8179e00c6938'
 NAME = 'Kitepon Books soda intake'
 DURATION = '8760h'
-OWNER_EMAIL_FILE = Path('/var/lib/soda-intake/owner-email')  # shortcut: Rai's package places the Owner address (nonsecret, 0700 state) once; the code never repeats it
 FIRST_LINE_WAIT = 30
 STORED_WAIT = 60
 KEY_BITS = 3072
@@ -286,12 +285,25 @@ def run(cf, owner_email, stdin, stdout, stored_wait=STORED_WAIT, first_wait=FIRS
     return finish('activated', 0, token_id=token['id'], client_id=token['client_id'])
 
 
+def owner_email(environ):
+    """The Owner address from the file named by env OWNER_EMAIL_FILE, or None when unset, unreadable or empty."""
+    try:
+        with open(environ['OWNER_EMAIL_FILE']) as f:
+            return f.read().strip() or None
+    except (KeyError, OSError):
+        return None
+
+
 def main():
     key, email = os.environ.get('CF_AUTH_KEY'), os.environ.get('CF_AUTH_EMAIL')
     if not key or not email:
         print(json.dumps({'status': 'credential_missing'}))
         return 1
-    return run(Cloudflare(https_transport(key, email)), OWNER_EMAIL_FILE.read_text().strip(), Lines(sys.stdin.fileno()), sys.stdout)
+    owner = owner_email(os.environ)
+    if owner is None:
+        print(json.dumps({'status': 'owner_email_missing'}))
+        return 1
+    return run(Cloudflare(https_transport(key, email)), owner, Lines(sys.stdin.fileno()), sys.stdout)
 
 
 if __name__ == '__main__':
