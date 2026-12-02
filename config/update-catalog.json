@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T00:26:50Z",
-  "expiresAt": "2026-12-09T00:26:50Z",
+  "publishedAt": "2026-12-02T00:54:30Z",
+  "expiresAt": "2026-12-09T00:54:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "804328ab489917a1d23ed3cb693bec0eab0dd62c",
-      "versionId": "sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a",
+      "sourceCommit": "125b0915cee87eb8997171f10d39fea5fc6e8a00",
+      "versionId": "sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
-        "通知中継・ソーダの専用入口と、採用済みの停止済み配送の修正を引き継ぎます。"
+        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
+        "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "804328ab489917a1d23ed3cb693bec0eab0dd62c",
-      "versionId": "sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a",
+      "sourceCommit": "125b0915cee87eb8997171f10d39fea5fc6e8a00",
+      "versionId": "sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:68dfeb1a26921def352d36effef8e84cf3ef7324e8a333c20a53ab83d4a6c15a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c2588b0c775c01536506cde14a98bf3f4aec003638d55a4bd1df3d2ebd0eb59d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +746,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
         "Codex のツール実行前に出た Ratchet の警告を会話履歴に表示します。",
-        "通知中継・ソーダの専用入口と、採用済みの停止済み配送の修正を引き継ぎます。"
+        "認証仲介の呼び出しに失敗したとき、操作名・エラーの分類・照合用の識別子を記録します。",
+        "会計用 Gmail のラベル制限と通知中継の保護入口を引き継ぎます。"
       ]
     },
     {
