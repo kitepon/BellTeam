@@ -71,6 +71,26 @@ for (const h of HARNESS) test(`native warning preserved and not doubled, ${h}`, 
   assert.doesNotMatch(msg(call(h, plainDir, 'gh run watch 123')), /ratchet:/) // upstream is silent outside Git (documented)
 })
 
+const OVERLAP = 'sudo git pull; for i in 1 2 3; do v=$(npm view @example/dummy version); sleep 17; done'
+for (const h of HARNESS) test(`overlap: a native warning is forwarded unchanged and nothing is appended, ${h}`, () => {
+  const native = msg(call(h, gitDir, 'sudo git pull'))
+  const both = call(h, gitDir, OVERLAP)
+  assert.match(native, /no-sudo-git-in-user-repo/)
+  assert.equal(msg(both), native); assert.doesNotMatch(both.stdout, /bellteam:|poll-loop/)
+  assert.equal(JSON.stringify(JSON.parse(both.stdout)), JSON.stringify(JSON.parse(call(h, gitDir, 'sudo git pull').stdout))) // same object, same fields
+})
+
+test('overlap outside Git: upstream is silent, so the one loop warning is returned', () => {
+  for (const h of HARNESS) assert.equal(msg(call(h, plainDir, OVERLAP)).split('poll-loop-in-foreground').length, 2)
+})
+
+test('a native denial is forwarded as is and nothing is appended', () => {
+  const stub = join(work, 'deny.sh'); const deny = '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"native"}}'
+  writeFileSync(stub, "#!/bin/bash\ncat >/dev/null; printf '%s' '" + deny + "'\n"); chmodSync(stub, 0o755)
+  const r = call('claude', gitDir, WARN[0], { BELLTEAM_RATCHET_BIN: stub })
+  assert.equal(r.stdout, deny); assert.equal(r.status, 0)
+})
+
 test('other native prohibitions still carry their alternative', () => {
   assert.match(msg(call('claude', gitDir, 'sudo git pull')), /repo owner/)
   assert.match(msg(call('claude', gitDir, 'chown -R a:a /srv')), /tracked sources/)

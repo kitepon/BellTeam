@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // BellTeam warning wrapper on the existing single hook: node bellteam-ratchet.mjs hook <claude|codex|cursor>
-// Stock Ratchet gets the original stdin bytes and cwd; its native result comes first. Then one BellTeam warning is added only for
-// a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more. Warning only, at most one output,
+// Stock Ratchet gets the original stdin bytes and cwd; any native response is forwarded unchanged. Only when upstream is silent, one
+// BellTeam warning is returned for a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more. Warning only, at most one output,
 // exit 0 always; nothing is stored. shortcut: text heuristic, not a shell parse; see docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, realpathSync } from 'node:fs'
@@ -36,19 +36,11 @@ function main() {
       env: { ...process.env, RATCHET_CONFIG_DIR: process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config'), XDG_STATE_HOME: '/dev/null' } })
     if (r.status === 0) native = r.stdout || ''
   } catch {}
-  let out = native.trim(), hit = false
-  try { const i = JSON.parse(raw.toString()); hit = pollLoop(i.tool_input?.command ?? i.command) } catch {}
-  if (hit) {
-    let o = {}; try { o = out ? JSON.parse(out) : {} } catch { hit = false }
-    const field = harness === 'cursor' ? 'user_message' : 'systemMessage'
-    if (hit && !(o.permission === 'deny' || o.decision === 'block' || o.hookSpecificOutput?.permissionDecision === 'deny')) {
-      const have = o[field] || ''
-      if (!/\[(wait-ci|poll-loop)-in-foreground\]/.test(have)) { // the native warning already covers this wait: keep it, add nothing
-        o[field] = have ? have + '\n' + WARNING : WARNING
-        if (harness === 'cursor') o.permission = o.permission || 'allow'
-        out = JSON.stringify(o)
-      }
-    }
+  let out = native.trim() // any native response (warning or decision) is forwarded unchanged
+  const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
+  if (!out || bareAllow(out)) { // silent allow: add the one BellTeam warning, in the harness's existing form
+    let hit = false; try { const i = JSON.parse(raw.toString()); hit = pollLoop(i.tool_input?.command ?? i.command) } catch {}
+    if (hit) out = JSON.stringify(harness === 'cursor' ? { permission: 'allow', user_message: WARNING } : { systemMessage: WARNING })
   }
   if (out) process.stdout.write(out)
 }
