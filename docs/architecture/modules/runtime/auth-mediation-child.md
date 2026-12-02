@@ -42,6 +42,7 @@ flowchart LR
     CSock["container socket: SO_PEERCRED pid -> /proc/PID/cwd"]
     HSock["host.sock 0600 (shared mount)"]
     Fac["auth-mediation facade: roots exec, admin"]
+    Log["Body stderr: typed root failures"]
     Eff["effects: secrets.* (fixed scope), seat.run, members.roots"]
     Proc["auth-mediation-process (createModuleProcess, supervision, restart)"]
     Runner["seat-process runner + secretEnv (O2)"]
@@ -57,6 +58,7 @@ flowchart LR
   Host --> HSock --> Fac
   Admin --> Fac
   Fac --> Proc --> Core
+  Fac -->|"controller rejection"| Log
   Core -->|"effect inside a root call"| Eff
   Eff --> Usage
   Eff --> Mem
@@ -65,6 +67,8 @@ flowchart LR
 ```
 
 ## Data flow
+
+On a rejected controller request, the facade writes one JSON line to Body stderr with the component, root method and typed error code. It adds `request_id` when the error carries a valid audit UUID. The event includes no request parameters, exception message or stack. The existing caller fallback still applies, with one controller call and no retry.
 
 | Step | From -> to | Data | Notes |
 | --- | --- | --- | --- |

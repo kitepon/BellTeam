@@ -1,13 +1,19 @@
 // Parent side of the auth-mediation child (docs/architecture/modules/runtime/auth-mediation-child.md).
-// One root call per request; the facade fills what the parent knows (the seat's project root) and turns "the module is not running" into an audited-by-nobody answer
-// every client already understands: outcome "error", never a direct read of 1Password by the client.
+// One root call per request. The facade fills the seat's project root and keeps the established client fallback on controller errors.
 const NOT_RUNNING = 'the authentication module is not running'
 const clean = value => Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined))
 
 export function createAuthMediationFacade({ controller, bots }) {
-  const call = (method, params) => Promise.resolve().then(() => controller.request(method, params))
+  const call = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => {
+    const code = typeof error?.code === 'string' && /^[A-Z_0-9]{1,100}$/u.test(error.code) ? error.code : 'AUTH_MEDIATION_OPERATION_FAILED'
+    const requestId = error?.request_id
+    const report = { component: 'auth-mediation', method, code }
+    if (typeof requestId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(requestId)) report.request_id = requestId
+    try { console.error(JSON.stringify(report)) } catch {}
+    throw error
+  })
   const resolve = params => call('resolve', clean(params)).catch(error => {
-    // A refused request (bad shape) is the caller's mistake; everything else means the child is not serving.
+    // The client uses the same fallback for controller failures other than invalid requests.
     if (error?.code === 'AUTH_MEDIATION_INVALID') return { outcome: 'error', error: 'request invalid' }
     return { outcome: 'error', error: NOT_RUNNING }
   })

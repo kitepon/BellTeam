@@ -87,6 +87,21 @@ test('facade: the MCP path fills the Bot root as cwd, the sockets pass the facts
   assert.equal((await bad.exec({ botId: 'bot-aaa', command: [] })).error, 'request invalid')
 })
 
+test('facade logs typed controller failures without exposing request data or changing the response', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  const requestId = 'd15c35de-6780-4085-bebe-768c216837f8'
+  const request = t.mock.fn(() => { throw Object.assign(new Error('fixture exception detail'), {
+    code: 'AUTH_MEDIATION_IPC_ACK_TIMEOUT', request_id: requestId,
+  }) })
+  const facade = createAuthMediationFacade({ controller: { request }, bots })
+  assert.deepEqual(await facade.admin({ botId: 'bot-aaa', verb: 'audit', args: { match: 'fixture request detail' } }),
+    { outcome: 'error', error: 'the authentication module is not running' })
+  assert.equal(request.mock.callCount(), 1)
+  assert.deepEqual(log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line)), [
+    { component: 'auth-mediation', method: 'admin', code: 'AUTH_MEDIATION_IPC_ACK_TIMEOUT', request_id: requestId },
+  ])
+})
+
 test('seat.run through the real runner and sudo: value arrives in the environment, cwd applies, the secret is in no argv', { skip: process.getuid?.() !== 1000 }, async () => {
   const effect = createAuthMediationEffects({ bots: { ...bots, projectPath: () => '/tmp' }, seatRunner: project => createSeatProcessRunner(project, { environment: 'base' }) })
   const out = await effect('seat.run', { botId: 'bot-aaa', cwd: '/tmp', argv: ['sh', '-c', 'printf "%s|%s" "$SYNTH_TOKEN" "$(pwd)"'], env: { SYNTH_TOKEN: 'real-path-value' }, timeoutMs: 20000 })
