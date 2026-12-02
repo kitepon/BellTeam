@@ -49,14 +49,15 @@ for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => {
 async function run(command, args, options, capture = false) {
   if (stopping) throw Error('STOPPED')
   return new Promise((resolve, reject) => {
+    // stdio from the caller means files, not pipes: wait for exit, never for pipes a leaked background job may hold.
     const child = spawn(command, args, { ...options, detached: true,
-      stdio: capture ? ['ignore', 'pipe', 'ignore'] : 'inherit' })
+      stdio: options?.stdio ?? (capture ? ['ignore', 'pipe', 'ignore'] : 'inherit') })
     const running = { child, timer: null }
     active = running
     const output = []
-    if (capture) child.stdout.on('data', chunk => output.push(chunk))
+    if (capture && child.stdout) child.stdout.on('data', chunk => output.push(chunk))
     child.once('error', reject)
-    child.once('close', async (code, signal) => {
+    child.once(options?.stdio ? 'exit' : 'close', async (code, signal) => {
       // A leader can exit while its group remains alive without holding stdio.
       // Cancel escalation only when the group is already absent; otherwise
       // wait for the signal-time escalation before this wrapper exits.
