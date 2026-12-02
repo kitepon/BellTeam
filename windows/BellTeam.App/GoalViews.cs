@@ -227,7 +227,7 @@ public sealed class GoalPill : StackPanel
     public string? BotId => botId;
     public GoalModel? Model => goals;
     public Task LoadTask { get; private set; } = Task.CompletedTask;
-    public GoalPill() { HorizontalAlignment = HorizontalAlignment.Stretch; Visibility = Visibility.Collapsed; Margin = new Thickness(0, 0, 0, 8); }
+    public GoalPill() { HorizontalAlignment = HorizontalAlignment.Stretch; Visibility = Visibility.Collapsed; Margin = new Thickness(0, 6, 0, 0); }
 
     // A member conversation shows the pill; a room (null) hides it and drops the read.
     public void Attach(Workspace owner, string? member, IInspectorHost sheetHost)
@@ -289,14 +289,15 @@ public sealed class GoalPill : StackPanel
             Children.Add(details);
         }
         var label = new StackPanel { Orientation = Orientation.Horizontal };
+        var small = pill.Tone == GoalPillTone.Muted; // an unset goal stays a small, quiet target
         var tint = pill.Tone switch { GoalPillTone.Violet => SettingsUi.Violet, GoalPillTone.Orange => SettingsUi.Orange, _ => GoalUi.Brush("Muted") };
         if (pill.Tone == GoalPillTone.Orange) label.Children.Add(new TextBlock { Text = "\u26A0", FontSize = 13, Foreground = tint, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center });
-        else label.Children.Add(new TargetIcon(14) { Stroke = tint, Margin = new Thickness(0, 0, 7, 0) });
-        label.Children.Add(new TextBlock { Text = pill.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = GoalUi.Brush("Ink"), TextTrimming = TextTrimming.CharacterEllipsis });
+        else label.Children.Add(new TargetIcon(small ? 11 : 14) { Stroke = tint, Margin = new Thickness(0, 0, small ? 5 : 7, 0) });
+        label.Children.Add(new TextBlock { Text = pill.Title, FontSize = small ? 11 : 13, FontWeight = small ? FontWeights.Normal : FontWeights.SemiBold, Foreground = small ? GoalUi.Brush("Muted") : GoalUi.Brush("Ink"), TextTrimming = TextTrimming.CharacterEllipsis });
         if (snapshot is { Availability: GoalAvailability.Available, Goal: not null } && snapshot.PillElapsed is { } elapsed)
             label.Children.Add(new TextBlock { Text = elapsed, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = GoalUi.Brush("Muted"), Margin = new Thickness(7, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
-        var capsule = new Border { Child = label, CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 8, 15, 8), Background = new SolidColorBrush(Color.FromArgb(0xE0, 0xF6, 0xF6, 0xF9)), BorderBrush = GoalUi.Brush("Line"), BorderThickness = new Thickness(1) };
-        var button = new Button { Content = capsule, HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(0), Margin = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent };
+        var capsule = new Border { Child = label, CornerRadius = new CornerRadius(99), Padding = small ? new Thickness(9, 3, 9, 3) : new Thickness(15, 8, 15, 8), Background = new SolidColorBrush(Color.FromArgb(0xE0, 0xF6, 0xF6, 0xF9)), BorderBrush = GoalUi.Brush("Line"), BorderThickness = new Thickness(1) };
+        var button = new Button { Content = capsule, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(0), Margin = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent };
         var template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
         button.Template = template; button.Cursor = Cursors.Hand;
         System.Windows.Automation.AutomationProperties.SetAutomationId(button, "chat-goal-pill");

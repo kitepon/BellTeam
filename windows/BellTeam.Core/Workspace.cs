@@ -190,7 +190,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         {
             if (selected is not { } entry) return [];
             var display = SelectedQueue;
-            return display.Select(item => new ActivityRow(item.Line(entry.Name), QueueItem.IsStopRow(item, display, entry.Target.IsRoom, entry.Room?.MemberIds ?? []) ? item.BotId : null, item.BotName ?? entry.Name, item.BotId is { } id && id == stoppingBotId)).ToArray();
+            return display.Select(item => new ActivityRow(entry.Target.IsRoom ? item.Line(entry.Name) : item.StatusText, QueueItem.IsStopRow(item, display, entry.Target.IsRoom, entry.Room?.MemberIds ?? []) ? item.BotId : null, item.BotName ?? entry.Name, item.BotId is { } id && id == stoppingBotId)).ToArray();
         }
     }
     public bool StopEnabled => stoppingBotId is null;

@@ -71,6 +71,13 @@ public sealed class EditorTests
         await Task.CompletedTask;
     }
 
+    [Fact]
+    public void RunningWordKeepsItsStemAndOnlyTheTrailingDotsChange()
+    {
+        Assert.Equal("Moonwalking.", DotsText.Frame("Moonwalking…", 1));
+        Assert.Equal("Moonwalking...", DotsText.Frame("Moonwalking...", 3));
+    }
+
     [Theory]
     [InlineData("codex", "supported")]
     [InlineData("grok", "supported")]
@@ -139,8 +146,9 @@ public sealed class EditorTests
             Assert.Equal(Visibility.Visible, bar.Visibility);
             Assert.True(chats > 0);
             var supported = capabilityStatus == "supported";
-            Assert.Equal(supported && harness == "codex", Find("標準").IsEnabled);
-            Assert.Equal(supported, Find("Turbo").IsEnabled);
+            Assert.Equal(supported && harness == "codex", Find("Plan オフ").Visibility == Visibility.Visible);
+            Assert.Equal(supported, Find("Turbo").Visibility == Visibility.Visible);
+            Assert.True(Shows("Plan オフ") && Shows("Turbo")); // switchable or not, the saved modes are always readable
             Assert.True(Find("席の状態").IsEnabled);
             Click("席の状態");
             if (capabilityStatus is not null)
@@ -152,9 +160,8 @@ public sealed class EditorTests
             Click("席の状態");
             if (!supported)
             {
-                Assert.True(Shows(capabilityStatus is null
-                    ? "このサーバーでは席操作の対応状況を取得できません"
-                    : "モード変更はこの席に未対応です"));
+                if (capabilityStatus is null) Assert.True(Shows("このサーバーでは席操作の対応状況を取得できません"));
+                else Assert.False(Shows("未対応です"));
                 Await(workspace.Management.GetBotAsync("bot-bell"));
                 Await(workspace.Management.SaveBotAsync("bot-bell", new() { ["profileText"] = "normal profile" }));
                 Assert.Equal("""{"profileText":"normal profile"}""", savedPatch);
@@ -163,7 +170,7 @@ public sealed class EditorTests
             }
             else
             {
-                if (harness == "grok") Assert.True(Shows("GrokはPlanモードに未対応"));
+                if (harness == "grok") Assert.Contains("GrokはPlanモードに未対応", Texts(bar).Single(line => line.Text == "Plan オフ").ToolTip as string);
                 Click("Turbo");
                 Assert.True(Shows("設定を保存しました。稼働中の席への反映は確認できていません"));
                 appliedLive = true;
