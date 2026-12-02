@@ -88,6 +88,13 @@ test('upstream gets the original bytes and cwd; the wrapper stores nothing', () 
   assert.match(msg(r), /poll-loop-in-foreground/) // upstream said nothing: the BellTeam warning is the one output
 })
 
+test('works when started through a symlinked directory (the registered current/ path)', () => {
+  const link = join(work, 'current'); spawnSync('ln', ['-sfn', mod, link])
+  const r = spawnSync('node', [join(link, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { encoding: 'utf8', env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg },
+    input: JSON.stringify({ session_id: 's', cwd: plainDir, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: WARN[0] }, tool_use_id: 'u' }) })
+  assert.match(r.stdout, /poll-loop-in-foreground/)
+})
+
 test('upstream unavailable: ordinary commands run silently, the loop warning still appears once', () => {
   const dead = { BELLTEAM_RATCHET_BIN: '/nonexistent' }
   for (const h of HARNESS) {

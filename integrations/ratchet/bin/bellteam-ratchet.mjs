@@ -4,7 +4,7 @@
 // a loop (for/while/until) that repeats a clearly external lookup with sleep of 10 s or more. Warning only, at most one output,
 // exit 0 always; nothing is stored. shortcut: text heuristic, not a shell parse; see docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -52,4 +52,4 @@ function main() {
   }
   if (out) process.stdout.write(out)
 }
-if (process.argv[1] && import.meta.url === 'file://' + process.argv[1]) try { main() } catch {}
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink
