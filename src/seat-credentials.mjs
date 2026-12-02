@@ -37,14 +37,30 @@ export function createSeatCredentials({ path }) {
       if (![botId, sessionName, terminalId].every(value => typeof value === 'string' && SESSION.test(value))) throw invalid()
       if (kind !== 'main' && kind !== 'fork') throw invalid()
       const token = randomBytes(32).toString('base64url')
-      await change(seats => { seats[sessionName] = { hash: hash(token), botId, terminalId, ...(kind === 'fork' ? { kind } : {}), issuedAt: new Date().toISOString() } })
+      // The seat that already runs keeps its token (prev) until the new one is first used: a launch that never starts must not lock it out.
+      await change(seats => {
+        const old = seats[sessionName]
+        const prev = old ? (old.used ? old.hash : old.prev) : undefined
+        seats[sessionName] = { hash: hash(token), ...(prev ? { prev } : {}), botId, terminalId, ...(kind === 'fork' ? { kind } : {}), issuedAt: new Date().toISOString() }
+      })
       const ref = Object.freeze({ toJSON: () => '[seat credential]', toString: () => '[seat credential]' })
       tokens.set(ref, token)
       return ref
     },
-    revoke({ sessionName }) {
+    // Without ref: the seat is closed, every token of the name goes. With ref: that issue's launch never started, so only it
+    // goes and the previous (running) token is current again.
+    revoke({ sessionName, ref }) {
       if (typeof sessionName !== 'string') throw invalid()
-      return change(seats => { delete seats[sessionName] })
+      const token = ref === undefined ? null : tokens.get(ref)
+      if (ref !== undefined && !token) throw invalid()
+      return change(seats => {
+        const entry = seats[sessionName]
+        if (!token) delete seats[sessionName]
+        else if (entry?.hash === hash(token)) {
+          if (entry.prev) seats[sessionName] = { ...entry, hash: entry.prev, used: true, prev: undefined }
+          else delete seats[sessionName]
+        }
+      })
     },
     reveal(ref) {
       const token = tokens.get(ref)
@@ -56,8 +72,12 @@ export function createSeatCredentials({ path }) {
       const token = typeof header === 'string' ? /^Bearer ([A-Za-z0-9_-]{43})$/u.exec(header)?.[1] : null
       if (!token) return null
       const digest = hash(token)
-      const entry = Object.entries((await load()).seats).find(([, seat]) => seat.hash === digest)
-      return entry ? { sessionName: entry[0], botId: entry[1].botId, terminalId: entry[1].terminalId, kind: entry[1].kind ?? 'main' } : null
+      const entry = Object.entries((await load()).seats).find(([, seat]) => seat.hash === digest || seat.prev === digest)
+      if (!entry) return null
+      const [sessionName, seat] = entry
+      // First use of the new token: the launch took, so the older one ends.
+      if (seat.hash === digest && (!seat.used || seat.prev)) await change(seats => { if (seats[sessionName]?.hash === digest) seats[sessionName] = { ...seats[sessionName], used: true, prev: undefined } }).catch(() => {})
+      return { sessionName, botId: seat.botId, terminalId: seat.terminalId, kind: seat.kind ?? 'main' }
     },
   })
 }
