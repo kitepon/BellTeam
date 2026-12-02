@@ -115,7 +115,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
         latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; }; Avalonia.Automation.AutomationProperties.SetName(latest, AndroidStrings.PhoneShell_PhoneShell_3);
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
-        send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null) DismissKeyboard(); };
+        send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
         search.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; DismissKeyboard(); } };
         Avalonia.Automation.AutomationProperties.SetName(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
