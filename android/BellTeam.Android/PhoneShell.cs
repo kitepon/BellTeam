@@ -115,7 +115,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
         latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; }; Avalonia.Automation.AutomationProperties.SetName(latest, AndroidStrings.PhoneShell_PhoneShell_3);
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
-        send.Click += (_, _) => _ = model.SendAsync();
+        send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null) DismissKeyboard(); };
+        // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
+        search.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; DismissKeyboard(); } };
         Avalonia.Automation.AutomationProperties.SetName(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
         ToolTip.SetTip(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Click += (_, _) => _ = model.StopCurrentAsync();
@@ -164,6 +166,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
         AttachedToVisualTree += (_, _) => Attached();
         Loaded += (_, _) => _ = BeginAfterAccountAsync();
     }
+
+    // Clearing focus closes the soft keyboard (Avalonia drops the IME client); a draft the send rejected keeps its focus and its text.
+    private void DismissKeyboard() { Focusable = true; Focus(); }
 
     // The whole field plus some room under it, not only the caret line, so the field and the button below it are not left under the keyboard.
     private static void Reveal(Control? field) => field?.BringIntoView(new Rect(0, 0, field.Bounds.Width, field.Bounds.Height + 140));
