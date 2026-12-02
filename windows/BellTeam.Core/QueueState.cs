@@ -14,7 +14,8 @@ public sealed record QueueItem
     public string? WorkingWord { get; init; }
     public static QueueItem[] DisplayItems(IEnumerable<QueueItem> items)
         => items.DistinctBy(item => (item.BotId is not null, item.BotId ?? item.Id, item.BotId is null ? "" : item.Steered == true ? "running" : item.Status)).ToArray();
-    public string Line(string fallbackName) => $"{BotName ?? fallbackName} · {(Status == "queued" ? CoreStrings.QueueState_Line_1 : WorkingWord is { Length: > 0 } word ? word + "…" : CoreStrings.QueueState_Line_2)}";
+    public string StatusText => Status == "queued" ? CoreStrings.QueueState_Line_1 : WorkingWord is { Length: > 0 } word ? word + "…" : CoreStrings.QueueState_Line_2;
+    public string Line(string fallbackName) => $"{BotName ?? fallbackName} · {StatusText}";
     public bool IsActive => Status is "running" or "queued";
     // A room row gets the stop button only for the first active row of a member of that room.
     public static bool IsStopRow(QueueItem item, IReadOnlyList<QueueItem> display, bool isRoom, IEnumerable<string> roomMemberIds)

@@ -15,7 +15,9 @@ public sealed class SeatControlBar : StackPanel
     private readonly Button inspectBtn = PillButton();
     private readonly TextBlock errorText = new() { FontSize = 11, Foreground = Brushes.Crimson, Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
     private readonly Border panelHost = new() { Visibility = Visibility.Collapsed, Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Margin = new Thickness(0, 6, 0, 0) };
-    private readonly TextBlock availabilityText = new() { FontSize = 11, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap };
+    // Saved modes as plain words where the seat cannot switch them (no button look, no standing explanation).
+    private readonly TextBlock planText = StatusText(), runtimeText = StatusText();
+    private readonly TextBlock capabilityText = new() { FontSize = 11, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private readonly TextBlock receiptText = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly Button retryBtn = PillButton();
     private Workspace? workspace;
@@ -33,7 +35,7 @@ public sealed class SeatControlBar : StackPanel
     public SeatControlBar()
     {
         Orientation = Orientation.Vertical;
-        Margin = new Thickness(0, 0, 0, 6);
+        Margin = new Thickness(0, 4, 0, 0);
         Visibility = Visibility.Collapsed;
 
         planBtn.Click += async (_, _) => await TogglePlanAsync();
@@ -42,7 +44,7 @@ public sealed class SeatControlBar : StackPanel
         inspectBtn.Click += async (_, _) => await TogglePanelAsync("inspect");
 
         var pills = new WrapPanel { Orientation = Orientation.Horizontal };
-        foreach (var b in new[] { planBtn, runtimeBtn, modelBtn, inspectBtn })
+        foreach (var b in new FrameworkElement[] { planBtn, planText, runtimeBtn, runtimeText, modelBtn, inspectBtn })
         {
             b.Margin = new Thickness(0, 0, 6, 4);
             pills.Children.Add(b);
@@ -51,7 +53,7 @@ public sealed class SeatControlBar : StackPanel
         retryBtn.Click += async (_, _) => await ReadCapabilitiesAsync();
         pills.Children.Add(retryBtn);
         Children.Add(pills);
-        Children.Add(availabilityText);
+        Children.Add(capabilityText);
         Children.Add(receiptText);
         Children.Add(errorText);
         Children.Add(panelHost);
@@ -147,12 +149,19 @@ public sealed class SeatControlBar : StackPanel
         planBtn.Content = isPlan ? "Plan" : AppStrings.SeatControlBar_Refresh_1;
         planBtn.IsEnabled = !busy && !readingCapabilities && modeAvailable && planSupported;
         planBtn.BorderBrush = isPlan ? new SolidColorBrush(Color.FromRgb(0x61, 0x47, 0xD4)) : new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8));
-        planBtn.ToolTip = planSupported ? AppStrings.SeatControlBar_Refresh_2 : AppStrings.SeatControlBar_Refresh_3;
+        planBtn.ToolTip = AppStrings.SeatControlBar_Refresh_2;
+        var planSwitchable = modeAvailable && planSupported;
+        planBtn.Visibility = planSwitchable ? Visibility.Visible : Visibility.Collapsed;
+        planText.Text = planBtn.Content as string; planText.ToolTip = planSupported ? null : AppStrings.SeatControlBar_Refresh_3;
+        planText.Visibility = planSwitchable ? Visibility.Collapsed : Visibility.Visible;
 
         runtimeBtn.Content = isSupervised ? AppStrings.SeatControlBar_Refresh_4 : "Turbo";
         runtimeBtn.IsEnabled = !busy && !readingCapabilities && modeAvailable;
         runtimeBtn.BorderBrush = isSupervised ? Brushes.DarkOrange : new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8));
         runtimeBtn.ToolTip = AppStrings.SeatControlBar_Refresh_5;
+        runtimeBtn.Visibility = modeAvailable ? Visibility.Visible : Visibility.Collapsed;
+        runtimeText.Text = runtimeBtn.Content as string;
+        runtimeText.Visibility = modeAvailable ? Visibility.Collapsed : Visibility.Visible;
 
         var modelLabel = string.IsNullOrEmpty(bot.Model) ? AppStrings.SeatControlBar_Refresh_6 : bot.Model;
         if (!string.IsNullOrEmpty(bot.ReasoningEffort)) modelLabel += $" · {EffortText.Label(bot.ReasoningEffort)}";
@@ -165,9 +174,9 @@ public sealed class SeatControlBar : StackPanel
         inspectBtn.IsEnabled = !busy && !readingCapabilities;
         retryBtn.IsEnabled = !readingCapabilities;
         retryBtn.Visibility = capabilityError is not null ? Visibility.Visible : Visibility.Collapsed;
-        var details = readingCapabilities ? AppStrings.SeatControlBar_Refresh_9
-            : capabilityError ?? UnavailableLabel("mode_selection", AppStrings.SeatControlBar_Refresh_10);
-        availabilityText.Text = string.Join(" ", new[] { details, planSupported ? null : AppStrings.SeatControlBar_Refresh_3 }.Where(part => !string.IsNullOrEmpty(part)));
+        // Only a failed read is worth a sentence; "cannot switch" is shown by the plain-text modes themselves.
+        capabilityText.Text = capabilityError ?? "";
+        capabilityText.Visibility = capabilityError is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ClearError()
@@ -465,6 +474,7 @@ public sealed class SeatControlBar : StackPanel
     private static TextBlock DetailLine(string value, Thickness margin = default) => new()
         { Text = value, FontSize = 12, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = margin };
 
+    private static TextBlock StatusText() => new() { FontSize = 12, Foreground = Brushes.DimGray, VerticalAlignment = VerticalAlignment.Center };
     private static Button PillButton() => new()
     {
         FontSize = 12,

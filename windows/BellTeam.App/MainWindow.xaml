@@ -53,12 +53,15 @@
         <local:BottomAnchoredScroller x:Name="MessageHost"><StackPanel>
           <ItemsControl x:Name="MessageList" ItemsSource="{Binding Messages}"><ItemsControl.ItemTemplate><DataTemplate><local:MessageCard Message="{Binding Message}" Workspace="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" Author="{Binding DataContext.Title, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,0,17"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
           <!-- Mac queueStrip: one line per running or queued delivery; in a room each member's line has its own stop button. -->
-          <Border x:Name="QueueStrip" Background="#A6E8E0FF" CornerRadius="16" Padding="14,9.5" Visibility="{Binding HasActivity, Converter={StaticResource Visible}}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_9}">
+          <Border x:Name="QueueStrip" Padding="2,4" Visibility="{Binding HasActivity, Converter={StaticResource Visible}}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_9}">
+            <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding IsRoom}" Value="True"><Setter Property="Background" Value="#A6E8E0FF"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="14,9.5"/></DataTrigger></Style.Triggers></Style></Border.Style>
             <ItemsControl ItemsSource="{Binding ActivityRows}"><ItemsControl.ItemTemplate><DataTemplate>
               <DockPanel Margin="0,4.5">
                 <Button DockPanel.Dock="Right" Content="{Binding StopLabel}" Tag="{Binding}" Click="StopBot_Click" Margin="8,0,0,0" Padding="10,3" FontSize="13" FontWeight="Normal" Foreground="{StaticResource Ink}" IsEnabled="{Binding DataContext.StopEnabled, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="{Binding Name, StringFormat={}{0}の今の動作を止める}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding StopBotId}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
-                <local:Spinner DockPanel.Dock="Left" Stroke="{StaticResource Violet}" Margin="0,0,9,0"/>
-                <TextBlock Text="{Binding Text}" FontSize="14" FontWeight="Medium" Foreground="{StaticResource Violet}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <local:Spinner DockPanel.Dock="Left" Stroke="{StaticResource Violet}" Margin="0,0,9,0" Visibility="{Binding DataContext.IsRoom, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}}"/>
+                <local:DotsText Source="{Binding Text}" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap">
+                  <local:DotsText.Style><Style TargetType="local:DotsText"><Style.Triggers><DataTrigger Binding="{Binding DataContext.IsRoom, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Medium"/><Setter Property="Foreground" Value="{StaticResource Violet}"/></DataTrigger></Style.Triggers></Style></local:DotsText.Style>
+                </local:DotsText>
               </DockPanel>
             </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
           </Border>
@@ -92,9 +95,6 @@
             <Button Grid.Column="1" Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Click="CancelQuote_Click" Style="{StaticResource QuietButton}" Width="32" Height="32" Padding="0" Margin="8,0,0,0" ToolTip="{x:Static i18n:AppStrings.MainWindow_ToolTip_1_9}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_ToolTip_1_9}"/>
           </Grid>
         </Border>
-        <!-- Mac ChatGoalBar: the goal capsule of a member conversation. -->
-        <local:GoalPill x:Name="GoalBar"/>
-        <local:SeatControlBar x:Name="SeatControlBar"/>
         <Border Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="24" Padding="8,5">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <Button Content="&#xE723;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource Violet}" Click="Attach_Click" IsEnabled="{Binding CanAttach}" Style="{StaticResource QuietButton}" Width="40" Height="40" Padding="0" Margin="0,0,12,0" VerticalAlignment="Bottom" ToolTip="{x:Static i18n:AppStrings.MainWindow_ToolTip_1_10}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_xaml_Attach_Click_2}"/>
@@ -103,6 +103,9 @@
             <Button Grid.Column="3" Style="{StaticResource CircleButton}" Background="{StaticResource Violet}" IsEnabled="{Binding CanSend}" Click="Send_Click" ToolTip="{x:Static i18n:AppStrings.MainWindow_ToolTip_1_13}" AutomationProperties.Name="{Binding SendLabel}"><TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17" FontWeight="Bold" Foreground="White"/></Button>
           </Grid>
         </Border>
+        <!-- Direct chat: the goal and the saved settings sit directly under the input. -->
+        <local:GoalPill x:Name="GoalBar"/>
+        <local:SeatControlBar x:Name="SeatControlBar"/>
       </StackPanel></Border>
       </StackPanel>
     </Grid>
