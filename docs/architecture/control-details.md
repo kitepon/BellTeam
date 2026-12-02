@@ -103,6 +103,7 @@ flowchart TD
   Observe -->|"動いている"| Call
   Observe -->|"動いていない"| Idle
   Targets -->|"動いている席なし<br/>（行なし・休止行・paneなし）"| Idle["unavailable + reason=seat_idle<br/>休止中の文言。診断なし"]
+  Idle -->|"保存CLIがゴール非対応（antigravity・cursor）"| Unsupported["unsupported（動いている席と同じ値・文言）<br/>reason null・capabilitiesすべてfalse"]
   Change["Ownerの変更操作"] --> Gate["操作権限と必要なAI受付を確認"]
   Gate --> Expected["現在launchと画面のbindingを照合"]
   Targets --> Call["Aiterm agent_goal"]
@@ -118,7 +119,7 @@ flowchart TD
 | 関数 | 正本と保持条件 |
 | --- | --- |
 | `list/goalTargets` | 一覧だけpty_listで既存対象をまとめて読む。端末の席（`isRemoteBot`、remote-seat.md）は本体のpty_listに行が出ない（Aitermは端末の席をsession名で端末へ転送するだけ）ので、行で判断せず、launch_idなしの対象として個別generation（pty_observe、端末へ転送）へ回す。作業中の端末の席を休止中と出さない（Centi lab 2026-11-12、chart a05）。agent_goalも端末へ転送されるまで（Aiterm、Elegg）は、動いている端末の席はread_failedになり得る。launch_idなしの旧返却だけ個別generationへ。存在しない席を起こさない。行なしと、`current_command`がAitermの休止状態名（stopping/hibernated/resuming/failed/unknown/vanished）の行は動いている席ではないので対象にせず、agent_goalを呼ばない |
-| `generation/inspect` | pty_observeのsession/exists/launchを検証。`exists=false`・`pane_alive=false`・休止行（reason `agent_*`）は席が動いていない状態としてseat_idle。指定対象を読む前後でsessionが変わればunavailable（read_failed） |
+| `generation/inspect` | pty_observeのsession/exists/launchを検証。`exists=false`・`pane_alive=false`・休止行（reason `agent_*`）は席が動いていない状態としてseat_idle。指定対象を読む前後でsessionが変わればunavailable（read_failed）。保存CLI（bot.harness）がclaude/codex/grok以外（antigravity・cursor）なら、席が動いていなくてもseat_idleにせずunsupportedを最初から返す（2026-12-02 Owner報告 Apple 220: 動いている時だけ非表示になる不整合）。公開snapshotの形・availability値集合は変えない（既存の`unsupported`と同じ） |
 | 公開snapshotの`reason`（2026-11-12追加） | 加算fieldだけで`availability`の値集合は変えない（Apple 1.0.6とWindows 0.4.7はavailabilityを閉じた列挙でdecodeする）。`seat_idle`＝席が今動いていない通常状態。messageは「休止中です。メッセージを送ると再開します。」で、診断を記録しない。`read_failed`＝本当の取得失敗で、従来のmessageと診断のまま。available/unsupportedは`null`。clientは`reason=seat_idle`だけを休止中表示にし、それ以外のunavailableは失敗表示を保つ |
 | `mutate` | origin=userのみ。create/edit/resumeはadmitWork、pause/clearは停止中も操作可能。expected session/launch/threadをnativeへ渡す |
 | `call` | v1/v2返却、mutation/readback、field capability、Codex/Claude/Grok別native形を検証。typedエラー結果も同じ検証に通す。Grokの`current_status`は任意（2026-11-12 a08、Elegg合意。Aiterm a09以降のinspectは入力せず`goal={kind,native}`だけを返す）。あれば従来どおり厳密に検証してそのまま渡す。無ければ公開snapshotの`goal.current_status`を保存済みnativeから`goal detail`形で埋める（Trony ruling a08: 出荷済みApple/Windows/Webのdecode形を変えない）: `status`＝`native.status`が`active`ならActive、それ以外はPaused（出荷済みclientはActive/Pausedだけをdecodeする）、`phase`/`tokens_used`/`phase_display`＝null、`status_display`＝「進行中/一時停止/予算上限（保存時点）」、未知の値は原文（64字まで）+「（保存時点）」、`budget_display`＝「保存時点 <tokens_used_high_water> / <token_budget> tokens」、`elapsed_display`＝`native.elapsed_ms`。公開契約: grok-cliの`current_status`は最後に保存された状態で、画面からの新しい読み取りではない。`observedAt`はAitermの読み取り時刻のまま。`native.status`は開いた文字列（Grok 1.0.77: `budget_limited`ほか。Elegg a09）。pause/resume判定は`current_status`が無い時`active`→active、`user_paused`→paused、それ以外はどちらでもない（pause/resume不可） |

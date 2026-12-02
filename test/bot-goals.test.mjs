@@ -239,6 +239,17 @@ test('V2 MCP isErrorのunknownを保持し、goal省略をnullや成功にしな
   assert.equal(Object.hasOwn(result.snapshot, 'goal'), false); assert.equal(f.calls.length, 1)
 })
 
+test('ゴール非対応CLIの休止席も、動いている席と同じunsupportedを最初から返す（対応CLIはseat_idleのまま）', async () => {
+  const agy = { id: 'bot-agy', session: 'agy-seat', harness: 'antigravity' }
+  const listed = await fixture({ runningBots: async () => new Set() }).service.list([agy, bot])
+  assert.deepEqual([listed[0].availability, listed[0].reason, listed[0].binding, listed[0].message], ['unsupported', null, null, 'このメンバーではゴール機能をまだ利用できません。'])
+  assert.deepEqual(Object.values(listed[0].capabilities), [false, false, false, false, false, false])
+  assert.deepEqual([listed[1].availability, listed[1].reason], ['unavailable', 'seat_idle'])
+  const { service, calls } = fixture({ observe: async () => ({ schema: 'aiterm.pty-observe-result.v1', session_id: 'agy-seat', exists: false, launch_id: null }) })
+  const snapshot = await service.inspect(agy)
+  assert.deepEqual([snapshot.availability, snapshot.reason], ['unsupported', null]); assert.equal(calls.length, 0)
+})
+
 test('動いていない席はseat_idleの休止中、本当の取得失敗はread_failedで分ける', async () => {
   const closed = { ...bot, id: 'closed', session: 'closed-seat' }
   const listed = await fixture({ runningBots: async () => new Set([bot.id]) }).service.list([bot, closed])

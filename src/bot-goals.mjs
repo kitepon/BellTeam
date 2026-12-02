@@ -12,6 +12,9 @@ const failure = (code, status, message) => Object.assign(new Error(message), { c
 const failedMessage = 'ゴールの状態を取得できません。更新して確認してください。'
 // The seat is not running now: a normal state, not a read failure. The next send resumes it.
 const idleMessage = '休止中です。メッセージを送ると再開します。'
+const unsupportedMessage = 'このメンバーではゴール機能をまだ利用できません。'
+// Saved harnesses whose CLI has a goal; any other (antigravity, cursor) is unsupported whether or not its seat runs.
+const goalHarnesses = new Set(['claude', 'codex', 'grok'])
 const validLaunch = id => typeof id === 'string' && /^[0-9a-f]{32}$/u.test(id)
 const validGoal = (goal, thread) => goal === null || goal && goal.threadId === thread
   && typeof goal.objective === 'string' && goal.objective.trim() && statuses.has(goal.status)
@@ -95,6 +98,13 @@ export class BotGoals {
     return { botId: bot.id, availability: 'unavailable', reason, capabilities, fieldCapabilities: fieldCapabilities(capabilities), binding: null,
       observedAt: this.now(), message: reason === 'seat_idle' ? idleMessage : failedMessage }
   }
+  // A seat that is not running: unsupported for a harness without goals (same as when it runs), seat_idle otherwise.
+  idle(bot) {
+    if (goalHarnesses.has(bot.harness)) return this.unavailable(bot, 'seat_idle')
+    const capabilities = noCapabilities()
+    return { botId: bot.id, availability: 'unsupported', reason: null, capabilities, fieldCapabilities: fieldCapabilities(capabilities), binding: null,
+      observedAt: this.now(), message: unsupportedMessage }
+  }
   async list(bots) {
     if (!bots.length) return []
     let targets
@@ -102,7 +112,7 @@ export class BotGoals {
     catch (error) { await this.reportError(error); return bots.map(bot => this.unavailable(bot)) }
     return Promise.all(bots.map(bot => {
       const target = targets.get(bot.id)
-      if (!target) return this.unavailable(bot, 'seat_idle')
+      if (!target) return this.idle(bot)
       if (!Object.hasOwn(target, 'launch_id')) return this.inspect(bot)
       return validLaunch(target.launch_id) ? this.inspect(bot, target) : this.unavailable(bot)
     }))
@@ -176,7 +186,7 @@ export class BotGoals {
       ...(Object.hasOwn(result, 'native_history') ? { nativeHistory: structuredClone(result.native_history) } : {}),
       observedAt: result.observed_at,
       message: availability === 'available' ? null : availability === 'unsupported'
-        ? 'このメンバーではゴール機能をまだ利用できません。' : failedMessage }
+        ? unsupportedMessage : failedMessage }
   }
   async inspect(bot, target = null) {
     try {
@@ -186,7 +196,7 @@ export class BotGoals {
     }
     catch (error) {
       if (error.code !== 'GOAL_UNAVAILABLE') await this.reportError(error)
-      return this.unavailable(bot, error.seatIdle ? 'seat_idle' : 'read_failed')
+      return error.seatIdle ? this.idle(bot) : this.unavailable(bot, 'read_failed')
     }
   }
   async mutate(bot, input, { origin } = {}) {
