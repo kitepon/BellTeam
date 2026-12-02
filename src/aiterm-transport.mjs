@@ -2568,6 +2568,14 @@ export class AitermTransport {
     return observed
   }
 
+  // The last launch of this session ran another base harness than the saved one: only then is the seat observed before the send.
+  async hibernatedOtherHarness(bot, session) {
+    const recorded = (await this.readRuntimeLaunches())[session]?.harness
+    const target = fallbackSession(bot.id, session) ? null : HARNESS.get(bot.harness)
+    if (!recorded || !target || baseHarness(recorded) === baseHarness(target)) return false
+    return (await this.observeForDispatch(bot))?.state === 'hibernated'
+  }
+
   async dispatch(bot, message, images, { setupTest = false, check: checkAdmission = () => {}, executionJob, membersLease, files = [], accountContinuation = null } = {}) {
     const check = checkAdmission
     bot = this.resolveBot?.(bot.id) ?? bot
@@ -2615,6 +2623,10 @@ export class AitermTransport {
       try {
         if (executionJob) executionJob.deliveryStage = 'BOT_SEND_FAILED'
         if (executionJob) executionJob.nativeSession = session
+        // Aiterm's pty_send resumes a hibernated record under its SAVED harness and accepts the input, so a harness change never meets
+        // the refusal below: a hibernated seat of another harness takes the refusal's recovery (close, start fresh) before any send.
+        if (await this.hibernatedOtherHarness(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness'),
+          { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
       } catch (error) {
         check()
@@ -2653,7 +2665,7 @@ export class AitermTransport {
             // A hibernated seat of another harness (e.g. claude-machine after switching to antigravity) cannot be resumed
             // under the new harness; close it and launch fresh instead of failing with AGENT_RESUME_CONFLICT.
             const targetHarness = fallbackSession(bot.id, session) ? null : HARNESS.get(bot.harness)
-            const hibernatedSameHarness = !observed.harness || !targetHarness
+            const hibernatedSameHarness = !observed?.harness || !targetHarness
               || baseHarness(observed.harness) === baseHarness(targetHarness)
             if (live && observed.state === 'hibernated' && hibernatedSameHarness) {
               check()
