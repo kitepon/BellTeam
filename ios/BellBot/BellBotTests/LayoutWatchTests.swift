@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import BellBot
 
@@ -151,5 +152,41 @@ final class LayoutWatchTests: XCTestCase {
         let perPassNs = Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - start) / Double(passes)
         print("LAYOUTWATCH_COST_NS_PER_PASS=\(perPassNs)")
         XCTAssertLessThan(perPassNs, 20_000, "Debugビルドでも1回の配置（実測で100ms以上）の0.02%未満")
+    }
+
+    @MainActor
+    func testPinToBottomSkipsRepeatedSameTargetAfterBoundsBounce() {
+        let layout = FixedContentHeightLayout(height: 136_731)
+        let view = ConversationCollectionView(frame: CGRect(x: 0, y: 0, width: 382, height: 145), collectionViewLayout: layout)
+        view.contentInset.bottom = 18
+        view.contentOffset = CGPoint(x: 0, y: 136_602)
+
+        XCTAssertTrue(view.pinToBottom())
+        XCTAssertEqual(view.contentOffset.y, 136_604, accuracy: 0.01)
+
+        // Simulate bounds bounce (145 -> 147 -> 145) clamping offset back to 136602 with unchanged content/inset/target.
+        view.contentOffset = CGPoint(x: 0, y: 136_602)
+        XCTAssertFalse(view.pinToBottom(), "同一の(内容高さ・下余白・移動先)への再移動を繰り返さない")
+        XCTAssertEqual(view.contentOffset.y, 136_602, accuracy: 0.01)
+
+        // New content growth must still follow the newest edge.
+        layout.fixedContentHeight = 136_800
+        XCTAssertTrue(view.pinToBottom())
+        XCTAssertEqual(view.contentOffset.y, 136_673, accuracy: 0.01)
+
+        // Explicit reset (user scroll / scrollToBottom) allows pinning to the same target again.
+        view.contentOffset = CGPoint(x: 0, y: 136_670)
+        view.resetPinTarget()
+        XCTAssertTrue(view.pinToBottom())
+        XCTAssertEqual(view.contentOffset.y, 136_673, accuracy: 0.01)
+    }
+}
+
+private final class FixedContentHeightLayout: UICollectionViewLayout {
+    var fixedContentHeight: CGFloat
+    init(height: CGFloat) { self.fixedContentHeight = height; super.init() }
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+    override var collectionViewContentSize: CGSize {
+        CGSize(width: collectionView?.bounds.width ?? 382, height: fixedContentHeight)
     }
 }

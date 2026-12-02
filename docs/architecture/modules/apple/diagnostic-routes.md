@@ -65,7 +65,7 @@ flowchart TD
 flowchart TD
   Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
   Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
-  Pin["ConversationCollectionView.pinToBottom&lt;br/&gt;位置を動かした時だけ pinMoved(distance)"] --> Rec
+  Pin["ConversationList.Coordinator.schedulePinIfNeeded → ConversationCollectionView.pinToBottom&lt;br/&gt;layoutSubviews の外（次の主キュー）で1回へ束ねて移動。同一の(内容高さ・下余白・移動先)への再移動は行わず、動いた時だけ pinMoved(distance)"] --> Rec
   Timer["1秒おきのタイマー&lt;br/&gt;配置が1秒以上続く間だけ heartbeat を書く"] --> Rec
   Rec -->|"終了（強制終了を含む）後の次の起動"| Open["LayoutWatch.init が前回の記録を previous に退避し新しい記録で始める"]
   Open --> Rep["LayoutWatch.report&lt;br/&gt;未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]

@@ -146,6 +146,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         /// 最新の端に固定している（利用者が最新の端にいる／送信・最新へで移った）間。内容が伸びても（新しい行・測り直された行の高さ・余白）、同じ配置の中で最新の端へ合わせ直す。
         /// 利用者の指・慣性が最新の端から離れた時だけ外れる。内容の変化では外れない：行の高さは入れた後に測り直されて伸びるので、距離で決めると伸びた分だけ「最新の端にいない」と見なして追えなくなる（build 178 の送信後）。
         private var pinned = true
+        private var pinScheduled = false
         private var shown: Set<ConversationRow> = []
         private var prepared: Set<String> = []
         private var preparing = false
@@ -168,12 +169,12 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                 return cell
             }
             view.onLayout = { [weak self] in
-                self?.pinIfNeeded()
+                self?.schedulePinIfNeeded()
                 self?.prefetchIfLow()
             }
             view.onReveal = { [weak self] in self?.reveal() }
             // キーボードや入力欄で下の余白が変わる時、末尾にいたなら末尾に残す（レイアウトはこれを自動では補わない）。
-            view.onInsetChange = { [weak self] in self?.pinIfNeeded() }
+            view.onInsetChange = { [weak self] in self?.schedulePinIfNeeded() }
             #if targetEnvironment(macCatalyst)
             wheel = WheelScrollSmoother(scrollView: view, onStart: {}, onStop: { [weak self] in self?.report() })
             #endif
@@ -263,6 +264,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                 }
                 atBottom = true
                 pinned = true
+                view.resetPinTarget()
             } else {
                 // 位置はレイアウトが保つ：末尾にいれば末尾のまま、上を読んでいれば見ている行のまま。アプリはスクロールを指示しない。
                 UIView.performWithoutAnimation {
@@ -323,7 +325,18 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             }
         }
 
-        /// 固定している間、内容が伸びて最新の端から離れたら、その場で（アニメーション無し・行き先を持たず）最新の端へ合わせ直す。
+        /// 固定している間、内容が伸びて最新の端から離れたら、配置の外（次の周）で最新の端へ合わせ直す。
+        /// layoutSubviews の中で同期的に contentOffset を動かすと、bounds 往復と噛み合って同期レイアウト循環（0x8BADF00D）を起こすため、次の周へ逃がして1回へ束ねる。
+        private func schedulePinIfNeeded() {
+            guard pinned, !pinScheduled, let view, !view.isDragging, !view.isDecelerating, view.distanceFromBottom > 0.5 else { return }
+            pinScheduled = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.pinScheduled = false
+                self.pinIfNeeded()
+            }
+        }
+
         private func pinIfNeeded() {
             guard pinned, let view, !view.isDragging, !view.isDecelerating, view.distanceFromBottom > 0.5 else { return }
             view.pinToBottom()
@@ -334,6 +347,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         func scrollToBottom() {
             guard let view, let count = dataSource?.snapshot?.itemIdentifiers.count, count > 0 else { return }
             pinned = true
+            view.resetPinTarget()
             UIView.performWithoutAnimation {
                 view.layoutIfNeeded()
                 layout?.restoreContentOffset(with: ChatLayoutPositionSnapshot(indexPath: IndexPath(item: count - 1, section: 0), edge: .bottom))
@@ -447,7 +461,10 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             userDriven = userDriven || wheel?.isActive == true
             #endif
             // 固定の入り切りは利用者の動きだけで決める（内容が伸びた分の距離では決めない）。
-            if userDriven { pinned = view.distanceFromBottom <= 48 }
+            if userDriven {
+                pinned = view.distanceFromBottom <= 48
+                view.resetPinTarget()
+            }
             guard userDriven else { return }
             prefetchRequested = false
             prefetchIfLow(moving: true)
@@ -501,13 +518,34 @@ final class ConversationCollectionView: UICollectionView {
 
     var distanceFromBottom: CGFloat { bottomOffset - contentOffset.y }
 
-    func pinToBottom() {
+    struct PinTarget: Equatable {
+        let contentHeightCpt: Int
+        let bottomInsetCpt: Int
+        let targetYCpt: Int
+
+        init(contentHeight: CGFloat, bottomInset: CGFloat, targetY: CGFloat) {
+            contentHeightCpt = Int((contentHeight * 100).rounded())
+            bottomInsetCpt = Int((bottomInset * 100).rounded())
+            targetYCpt = Int((targetY * 100).rounded())
+        }
+    }
+
+    private var lastPinTarget: PinTarget?
+
+    func resetPinTarget() { lastPinTarget = nil }
+
+    @discardableResult
+    func pinToBottom() -> Bool {
         let y = bottomOffset
         let distance = y - contentOffset.y
-        if abs(distance) > 0.5 {
-            LayoutWatch.shared?.pinMoved(distance: distance)
-            contentOffset = CGPoint(x: contentOffset.x, y: y)
-        }
+        guard abs(distance) > 0.5 else { return false }
+        let target = PinTarget(contentHeight: collectionViewLayout.collectionViewContentSize.height,
+                               bottomInset: adjustedContentInset.bottom, targetY: y)
+        guard target != lastPinTarget else { return false }
+        lastPinTarget = target
+        LayoutWatch.shared?.pinMoved(distance: distance)
+        contentOffset = CGPoint(x: contentOffset.x, y: y)
+        return true
     }
 
     override func adjustedContentInsetDidChange() {
