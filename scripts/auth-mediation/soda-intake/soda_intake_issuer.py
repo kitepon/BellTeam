@@ -11,12 +11,14 @@ Wire (one JSON object per line on the run stream):
   out: {"status":...,"token_id","client_id","evidence":{...}} (nonsecret; exit 0 only for activated / already_installed)
 Statuses: activated, already_installed (nothing created), bad_request, bad_public_key, app_mismatch, baseline_mismatch,
 check_failed, reconcile_policy_count, reconcile_policy_shape, reconcile_token_state, reconcile_token_without_policy,
-issue_failed, pair_too_large, seal_failed, writer_timeout, not_stored, retire_failed, policy_failed, credential_missing, owner_email_missing.
+issue_failed, pair_too_large, seal_failed, writer_timeout, not_stored, retire_failed, policy_failed, credential_missing, owner_email_missing, owner_email_mismatch.
 Credential: the item's secret fields arrive as env CF_AUTH_KEY and CF_AUTH_EMAIL; env OWNER_EMAIL_FILE is the path of a file holding
-the Owner address (the run item's run_file_OWNER_EMAIL_FILE; the code never repeats the address). Requests go only to the pinned origin and
+the Owner address (the run item's run_file_OWNER_EMAIL_FILE); its sha256 must equal OWNER_EMAIL_SHA256, else owner_email_mismatch and
+nothing is called. The code never repeats the address. Requests go only to the pinned origin and
 to the approved method/path list in allowed(); redirects are refused.
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -37,13 +39,14 @@ AGENT_TOKEN_ID = 'ad08ad4a-c374-426f-ab2b-16b9de294705'
 DEVELOPER_TOKEN_ID = '013c8d89-7594-4dc1-8971-8179e00c6938'
 NAME = 'Kitepon Books soda intake'
 DURATION = '8760h'
+OWNER_EMAIL_SHA256 = 'd02ba3a7b99b3e6d81baf5bcda408b1ac69856b2861ed3979514ed19904b4769'  # sha256 of settings.allowed_email, lowercased and trimmed (Cocoa, from production settings.json)
 FIRST_LINE_WAIT = 30
 STORED_WAIT = 60
 KEY_BITS = 3072
 OAEP_MAX = KEY_BITS // 8 - 2 * 32 - 2  # RSA-OAEP SHA-256 plaintext limit
 OPENSSL = ['openssl']
 PER_PAGE = 50
-MAX_PAGES = 100
+MAX_PAGES = 50  # Cocoa's PR #121: result_info.total_pages is the authority; more than this many pages is refused
 
 A = '/accounts/%s/access' % ACCOUNT
 UUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -128,7 +131,7 @@ def https_transport(key, email):
             raise RuntimeError('Cloudflare API HTTP %s' % exc.code) from None
         if not result.get('success'):
             raise RuntimeError('Cloudflare API refused')
-        return result['result']
+        return result
     return send
 
 
@@ -140,21 +143,35 @@ class Cloudflare:
     def api(self, path, method='GET', body=None):
         if not allowed(method, path, self.minted):
             raise RuntimeError('request not on the approved list')
-        result = self.transport(method, path, body)
+        result = self.transport(method, path, body)['result']
         if method == 'POST' and path == A + '/service_tokens':
             self.minted = result['id']
         return result
 
+    def page(self, path):
+        """One approved GET list page as the whole payload (result and result_info)."""
+        if not allowed('GET', path):
+            raise RuntimeError('request not on the approved list')
+        return self.transport('GET', path, None)
+
 
 def listing(cf, path):
-    """Every item of a list: pages until a short page; more than MAX_PAGES raises (the caller refuses)."""
-    items = []
-    for page in range(1, MAX_PAGES + 1):
-        got = cf.api('%s?per_page=%d&page=%d' % (path, PER_PAGE, page))
-        items += got
-        if len(got) < PER_PAGE:
-            return items
-    raise RuntimeError('list too long')
+    """Every item of a list. result_info.total_pages of page 1 is the authority (more than MAX_PAGES raises), then every
+    page is read; total_count, when given, must equal what was read. No result_info on a full page raises: it could be cut."""
+    first = cf.page('%s?per_page=%d&page=1' % (path, PER_PAGE))
+    items, info = list(first['result']), first.get('result_info') or {}
+    pages = info.get('total_pages')
+    if pages is None:
+        if len(items) >= PER_PAGE:
+            raise RuntimeError('list may be cut')
+        pages = 1
+    if not isinstance(pages, int) or pages < 1 or pages > MAX_PAGES:
+        raise RuntimeError('list too long or unreadable')
+    for page in range(2, pages + 1):
+        items += cf.page('%s?per_page=%d&page=%d' % (path, PER_PAGE, page))['result']
+    if 'total_count' in info and info['total_count'] != len(items):
+        raise RuntimeError('list incomplete')
+    return items
 
 
 def parse(line):
@@ -302,6 +319,9 @@ def main():
     owner = owner_email(os.environ)
     if owner is None:
         print(json.dumps({'status': 'owner_email_missing'}))
+        return 1
+    if hashlib.sha256(owner.lower().encode()).hexdigest() != OWNER_EMAIL_SHA256:
+        print(json.dumps({'status': 'owner_email_mismatch'}))
         return 1
     return run(Cloudflare(https_transport(key, email)), owner, Lines(sys.stdin.fileno()), sys.stdout)
 

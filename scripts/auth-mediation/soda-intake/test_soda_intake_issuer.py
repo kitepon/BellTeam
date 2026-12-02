@@ -31,23 +31,39 @@ class Fake:
                     [{'id': s.APP_ID, 'name': s.APP_NAME, 'domain': s.HOSTNAME}]
         self.policies = s.policies_expected(OWNER) if policies is None else policies
 
-    @staticmethod
-    def page(path, items):
+    info = True
+    count_off = 0
+    pages_override = None
+
+    def page(self, path, items):
         q = dict(x.split('=') for x in path.split('?')[1].split('&'))
         n, p = int(q['per_page']), int(q['page'])
-        return items[(p - 1) * n:p * n]
+        payload = {'success': True, 'result': items[(p - 1) * n:p * n]}
+        if self.info:
+            payload['result_info'] = {'page': p, 'per_page': n, 'total_count': len(items) + self.count_off,
+                                      'total_pages': self.pages_override or max(1, -(-len(items) // n))}
+        return payload
 
     def __call__(self, method, path, body):
         self.calls.append((method, path))
-        if self.endless and method == 'GET' and '?' in path:
-            return [{'id': 'z', 'name': 'z', 'domain': 'z'}] * s.PER_PAGE
         base = path.split('?')[0]
-        if method == 'GET' and base == A + '/apps':
+        if method != 'GET' or '?' not in path:
+            return {'success': True, 'result': self.single(method, path, base, body)}
+        return self.listed(method, path, base)
+
+    def listed(self, method, path, base):
+        if self.endless:
+            self.pages_override = 51
+            self.info = True
+        if base == A + '/apps':
             return self.page(path, self.apps)
-        if method == 'GET' and base == A + '/apps/' + s.APP_ID + '/policies':
+        if base == A + '/apps/' + s.APP_ID + '/policies':
             return self.page(path, self.policies)
-        if method == 'GET' and base == A + '/service_tokens':
+        if base == A + '/service_tokens':
             return self.page(path, self.tokens)
+        raise AssertionError((method, path))
+
+    def single(self, method, path, base, body):
         if method == 'GET' and base.startswith(A + '/service_tokens/'):
             tid = base.rsplit('/', 1)[1]
             if tid in self.missing:
@@ -184,11 +200,37 @@ class T(unittest.TestCase):
         self.assertEqual(out[-1]['status'], 'activated')
         self.assertEqual(out[-1]['evidence']['lists']['apps'], 61)
 
-    def test_endless_list_is_refused(self):
+    def test_more_than_50_pages_is_refused(self):
         f = Fake(endless=True)
         code, out, _ = drive(f, [REQ])
         self.assertEqual(out[0]['status'], 'check_failed')
         self.assertFalse(posts(f))
+
+    def test_total_pages_is_the_authority_not_a_short_page(self):
+        f = Fake(extra_tokens=[{'id': '%08d-0000-0000-0000-000000000000' % i, 'name': 't%d' % i} for i in range(10)] + [{'id': OLD, 'name': s.NAME}])
+        f.pages_override = 3  # page 1 holds 13 items (short), the API still says 3 pages: pages 2 and 3 are read (empty here), nothing breaks
+        code, out, _ = drive(f, [REQ])
+        self.assertEqual(out[0]['status'], 'reconcile_token_without_policy')
+        self.assertIn(('GET', A + '/service_tokens?per_page=50&page=3'), f.calls)
+
+    def test_exactly_50_pages_allowed_and_total_count_must_match(self):
+        f = Fake(extra_tokens=[{'id': '%08d-0000-0000-0000-000000000000' % i, 'name': 't%d' % i} for i in range(2400)])
+        self.assertEqual(drive(f, [REQ, '{"stored":true}'], wait=0.5)[1][-1]['status'], 'activated')
+        f = Fake()
+        f.count_off = 1
+        self.assertEqual(drive(f, [REQ])[1][0]['status'], 'check_failed')
+        self.assertFalse(posts(f))
+
+    def test_full_page_without_result_info_is_refused(self):
+        f = Fake(extra_apps=60)
+        f.info = False
+        self.assertEqual(drive(f, [REQ])[1][0]['status'], 'check_failed')
+        self.assertFalse(posts(f))
+
+    def test_short_page_without_result_info_is_one_page(self):
+        f = Fake()
+        f.info = False
+        self.assertEqual(drive(f, [REQ, '{"stored":true}'])[1][-1]['status'], 'activated')
 
     def test_baseline_mismatches_refused_before_issue(self):
         extra = s.policies_expected(OWNER) + [{'name': 'Other', 'decision': 'allow', 'precedence': 9, 'include': [], 'exclude': [], 'require': []}]
@@ -252,6 +294,18 @@ class T(unittest.TestCase):
         p.write_text('\n')
         for env in [{}, {'OWNER_EMAIL_FILE': str(p)}, {'OWNER_EMAIL_FILE': KD + '/absent'}]:
             self.assertIsNone(s.owner_email(env))
+
+    def test_main_stops_on_owner_email_hash_mismatch_before_any_request(self):
+        p = Path(KD, 'wrong-owner')
+        p.write_text('someone.else@example.invalid\n')
+        env = {k: v for k, v in os.environ.items()}
+        env.update({'CF_AUTH_KEY': 'k', 'CF_AUTH_EMAIL': 'e@example.invalid', 'OWNER_EMAIL_FILE': str(p)})
+        r = subprocess.run([sys.executable, '-s', s.__file__], env=env, input='', capture_output=True, text=True, timeout=20)
+        self.assertEqual((r.returncode, json.loads(r.stdout)), (1, {'status': 'owner_email_mismatch'}))
+
+    def test_owner_hash_is_cocoas_constant_and_the_source_has_no_address(self):
+        self.assertEqual(s.OWNER_EMAIL_SHA256, 'd02ba3a7b99b3e6d81baf5bcda408b1ac69856b2861ed3979514ed19904b4769')
+        self.assertNotIn('@', Path(s.__file__).read_text().replace('@example', ''))
 
     def test_main_stops_without_owner_email_before_any_request(self):
         env = {k: v for k, v in os.environ.items() if k != 'OWNER_EMAIL_FILE'}
