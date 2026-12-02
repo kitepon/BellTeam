@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -241,6 +241,39 @@ test('dispatch closes a hibernated seat of another harness before launching anti
   assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send'])
   assert.equal(calls[2][1].hibernate, undefined)
   assert.equal(calls[3][1].harness, 'antigravity-machine')
+})
+
+test('dispatch closes a hibernated codex seat before sending when the saved harness is claude (pty_send would resume it)', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'cross-harness-send-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const runtimeLaunchesPath = join(project, 'launches.json')
+  await writeFile(runtimeLaunchesPath, JSON.stringify({ launches: { 'bot-guide': { harness: 'codex-cli' } } }))
+  const bot = { id: 'bot-guide', session: 'bot-guide', harness: 'claude', project }
+  const calls = []
+  const transport = new AitermTransport({
+    runtimeLaunchesPath,
+    handoffContext: async () => '',
+    client: {
+      async call(name, args) {
+        calls.push([name, args])
+        if (name === 'pty_observe') {
+          return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: bot.session, exists: true, state: 'hibernated', harness: 'codex-cli', launch_id: 'a'.repeat(32), pane_alive: false } }
+        }
+        if (name === 'pty_close') return { structuredContent: { schema: 'aiterm.pty-close-result.v1', session_id: args.session_id, outcome: 'closed' } }
+        if (name === 'agent_launch') {
+          return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name, harness: args.harness, launch_id: 'b'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+        }
+        if (name === 'pty_send') return { structuredContent: { schema: 'aiterm.pty-send-result.v1', session_id: args.session_id, launch_id: 'b'.repeat(32), input_id: 'in1', accepted: true } }
+        throw new Error(`unexpected tool ${name}`)
+      },
+    },
+  })
+  t.after(() => transport.close())
+  await transport.dispatch(bot, 'hello', [])
+  const names = calls.map(([name]) => name)
+  assert.ok(names.indexOf('pty_close') < names.indexOf('pty_send'), names.join())
+  assert.equal(names.filter(name => name === 'pty_send').length, 1)
+  assert.equal(calls.find(([name]) => name === 'agent_launch')[1].harness, 'claude-machine')
 })
 
 test('Grok and Cursor use ACP only for a proved fresh seat or a matching saved machine launch', async t => {
