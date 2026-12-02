@@ -274,3 +274,21 @@ test('利用者の置き場（HOMEの.local）の中のClaude Codeは、起動�
   assert.equal(await readFile(join(place, 'bin/claude'), 'utf8'), 'shared')
   assert.ok(reports.some(message => message.includes('bot-alias') && message.includes('置き場')))
 })
+
+test('env.shが背景サブシェルで常駐プロセスを起こしても、loadBotEnvironmentはFDのEOF待ちで固まらない', async t => {
+  const { a } = await fixture(t)
+  const pidFile = join(a, 'bg.pid')
+  await writeFile(join(a, 'environment/env.sh'), [
+    'export BG_ENV_MARKER="ok"',
+    `( cd "$BELLTEAM_PROJECT" && setsid sh -c 'echo $$ > "$1"; exec sleep 30' _ "${pidFile}" >/dev/null 2>&1 < /dev/null & )`,
+    '',
+  ].join('\n'))
+  t.after(async () => {
+    const pid = Number((await readFile(pidFile, 'utf8').catch(() => '')).trim())
+    if (Number.isInteger(pid) && pid > 0) try { process.kill(pid, 'SIGKILL') } catch {}
+  })
+  const started = Date.now()
+  const env = await loadBotEnvironment(a)
+  assert.equal(env.BG_ENV_MARKER, 'ok')
+  assert.ok(Date.now() - started < 5000, '背景子プロセスがFDを継いでも即座に返る')
+})

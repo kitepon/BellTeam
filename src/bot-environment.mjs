@@ -1,13 +1,12 @@
-import { execFile, spawn } from 'node:child_process'
-import { access, mkdir, open, realpath, rm, rmdir } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { access, mkdir, mkdtemp, open, readFile, realpath, rm, rmdir } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { checkResumeEnvironment } from './resume-policy.mjs'
 
-const exec = promisify(execFile)
 const root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam'
 // GitHubの認証とgit設定は全Botで共有する（オーナー裁定 2026-09-25）。HOMEは再設置で作り直すので永続領域を指す。
 const github = join(root, 'shared/tools/github')
@@ -69,14 +68,48 @@ export async function removeSeatClaudeCopies(bots, { report = message => process
 }
 
 // env.shはBot自身が所有するシェル設定。値をツール引数やログへ出さない。
-export async function loadBotEnvironment(project, inherited = process.env, { run = exec } = {}) {
+// `. "$1" >&2` で親のstdoutをbashの退避FDへ残すと、env.shが背景子プロセスを起した時にFDが開いたままになりexecFileがEOF待ちで固まる。
+// 一時ファイルへ書き出して子プロセスのexitで抜けることで、背景子プロセスがFDを継いでも起動を止めない。
+async function runBotEnvironmentScript(project, path, env) {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-env-'))
+  const out = join(dir, 'env.json')
+  try {
+    return await new Promise((resolve, reject) => {
+      const child = spawn('bash', ['--noprofile', '--norc', '-c',
+        'set -ae\n. "$1" >&2\nexec "$2" -e \'require("node:fs").writeFileSync(process.argv[1], JSON.stringify(process.env), { mode: 0o600 })\' "$3"',
+        'bellteam-environment', path, process.execPath, out,
+      ], { cwd: project, env, stdio: ['ignore', 'ignore', 'pipe'] })
+      let stderr = ''
+      child.stderr.setEncoding('utf8')
+      child.stderr.on('data', chunk => { if (stderr.length < 65536) stderr += chunk })
+      child.once('error', reject)
+      child.once('exit', (code, signal) => {
+        setImmediate(async () => {
+          child.stderr.destroy()
+          if (code !== 0) {
+            const detail = stderr.trim()
+            return reject(new Error(detail || `env.sh exited with ${signal ? `signal ${signal}` : `code ${code}`}`))
+          }
+          try { resolve(await readFile(out, 'utf8')) }
+          catch (error) { reject(error) }
+        })
+      })
+    })
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
+export async function loadBotEnvironment(project, inherited = process.env, { run } = {}) {
   const env = baseBotEnvironment(project, inherited)
   const path = join(project, 'environment/env.sh')
   if (!await exists(path)) return env
-  const { stdout } = await run('bash', ['--noprofile', '--norc', '-c',
-    'set -ae\n. "$1" >&2\nexec "$2" -e \'process.stdout.write(JSON.stringify(process.env))\'',
-    'bellteam-environment', path, process.execPath,
-  ], { cwd: project, env })
+  const stdout = run
+    ? (await run('bash', ['--noprofile', '--norc', '-c',
+      'set -ae\n. "$1" >&2\nexec "$2" -e \'process.stdout.write(JSON.stringify(process.env))\'',
+      'bellteam-environment', path, process.execPath,
+    ], { cwd: project, env })).stdout
+    : await runBotEnvironmentScript(project, path, env)
   return checkResumeEnvironment(runtimeEnvironment(JSON.parse(stdout), env.BELLTEAM_HOME), inherited)
 }
 
