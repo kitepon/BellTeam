@@ -173,6 +173,7 @@ final class LocalAccountTests: XCTestCase {
 
     func testTheGuidanceIsBellTeamsOwnWordForWord() {
         XCTAssertEqual(LocalAccount.signInGuidance, "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
+        XCTAssertEqual(LocalAccount.firstUseGuidance, "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
         XCTAssertEqual(LocalAccount.qrGuidance, "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
     }
 
