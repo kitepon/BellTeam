@@ -95,7 +95,7 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
   const maintenance = new Map()
@@ -396,6 +396,25 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
 
   const target = request => track(() => targetNow(request ?? {}))
+
+  // Option A (2026-12-03): usage's use_secret for a Bot with a terminal. Which terminal and folder is members' record of that Bot, never the
+  // caller's; the value is the stdin of one pinned ssh (README "Run on the Bot's own terminal"). Errors carry fixed codes only.
+  const RUN_MAX_MS = 10 * 60 * 1000
+  const runError = code => Object.assign(new Error(code), { code, effect: 'not_started' })
+  const runOnTerminalStdin = request => track(async () => {
+    const { botId, terminalId, cwd, command, args = [], stdin, timeoutMs = RUN_MAX_MS } = request ?? {}
+    if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256 || !args.every(value => typeof value === 'string' && !value.includes('\0'))
+      || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
+    const own = typeof botId === 'string' && typeof memberTerminal === 'function' ? await Promise.resolve(memberTerminal(botId)).catch(() => null) : null
+    if (!own?.terminalId || own.terminalId !== terminalId || own.projectRoot !== cwd) throw runError('TERMINAL_NOT_REGISTERED')
+    if (disposed || typeof native.runRemote !== 'function') throw runError('TERMINAL_UNAVAILABLE')
+    const record = await registry.target(terminalId).catch(() => null)
+    if (!record) throw runError('TERMINAL_NOT_REGISTERED')
+    if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED')
+    const built = await remoteForNow(terminalId)
+    if (!built.remote) throw runError('TERMINAL_UNAVAILABLE')
+    return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
+  })
   // One run per terminal at a time: overlapping callers share the answer, so two reloads of the agent (delete, then add) never race and
   // a caller never sees AGENT_EMPTY for a moment after a body restart (Epinel, #2426).
   const remoteForRuns = new Map()
@@ -584,6 +603,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   return {
     target,
     remoteFor,
+    runOnTerminalStdin,
     check,
     folder,
     folders,

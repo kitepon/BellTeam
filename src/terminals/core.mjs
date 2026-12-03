@@ -32,7 +32,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     // a532b4 stages 2-3: the host trust copy, the per-terminal agent and the known_hosts file (absent on a native that lacks them: the paths stay off)
     connectRemote: request => native().connectRemote(request), containerAitermVersion: () => native().containerAitermVersion(),
     exportBinding: request => native().exportBinding(request), loadAgent: request => native().loadAgent(request),
-    agentHeld: request => native().agentHeld(request), agentSocket: request => native().agentSocket(request), trustFile: request => native().trustFile(request) }
+    runRemote: request => native().runRemote(request), agentHeld: request => native().agentHeld(request), agentSocket: request => native().agentSocket(request), trustFile: request => native().trustFile(request) }
   const connection = createTerminalConnection({ registry, secrets, native: lazyNative, ...options })
   connection.onAvailable(({ terminalId }) => publish({ terminalId, reachable: true, observedAt: new Date().toISOString() }))
   const unwatchCredentials = credentials?.watchCredentials?.(event => {

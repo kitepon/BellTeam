@@ -374,7 +374,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     return spawn(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
   } })
   terminals = createTerminalsCore ? createTerminalsCore({ stateRoot: join(root, 'state'), credentials: usageAssembly?.credentials ?? null,
-    keyReader, report: report => diagnostics.record(report) }) : null
+    keyReader, memberTerminal: async botId => { await bots.refresh?.(); const bot = bots.get(botId); return bot?.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : null },
+    report: report => diagnostics.record(report) }) : null
   // RS11: native SSH credential status comes from Elegg's one-shot UID 1000 bin; usage validates the DTO.
   if (terminals && usageAssembly?.credentials?.setNativeProvider) usageAssembly.credentials.setNativeProvider({ status: ref => remoteTerminalStatus(root, ref) })
   // RS12: bind an Aiterm-held key ref to a registered terminal; the target comes from the record, never the caller.

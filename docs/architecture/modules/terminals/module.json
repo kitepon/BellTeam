@@ -19,6 +19,10 @@
       "port": "settings"
     },
     {
+      "module": "members",
+      "port": "registry"
+    },
+    {
       "module": "aiterm",
       "port": "bin: aiterm-remote-terminal"
     }

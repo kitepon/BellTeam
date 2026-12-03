@@ -143,6 +143,26 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
       return cli(['provision', '--ref', ref])
     },
 
+    // Option A (2026-12-03): one command in the Bot's project folder over the pinned ssh. The value is this process's stdin only; the
+    // command line holds the folder, the command and its args (no secret). The error keeps a fixed code, never ssh's text.
+    async runRemote({ remote, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024 }) {
+      const quote = word => `'${String(word).replaceAll("'", "'\\''")}'`
+      const { host, user, port, ssh } = remote
+      const options = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${ssh.known_hosts_file}`,
+        ...(ssh.host_key_alias ? ['-o', `HostKeyAlias=${ssh.host_key_alias}`] : []), '-o', `IdentityAgent=${ssh.identity_agent}`,
+        '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes', '-p', String(port)]
+      let result
+      try {
+        result = await run('/usr/bin/env', ['ssh', ...options, `${user}@${host}`, '--', `cd ${quote(cwd)} && exec ${[command, ...args].map(quote).join(' ')}`],
+          { input, acceptNonzero: true, maxBuffer, signal: AbortSignal.timeout(timeoutMs) })
+      } catch (error) {
+        const code = error?.code === 'ABORT_ERR' ? 'TERMINAL_TIMEOUT' : error?.code === 'SEAT_BUFFER_EXCEEDED' ? 'OUTPUT_TOO_LARGE' : 'TERMINAL_UNAVAILABLE'
+        throw Object.assign(new Error(code), { code })
+      }
+      if (result.code === 255) throw Object.assign(new Error('TERMINAL_UNAVAILABLE'), { code: 'TERMINAL_UNAVAILABLE' }) // ssh itself failed
+      return { exitCode: result.code, stdout: result.stdout, stderr: result.stderr }
+    },
+
     // S4: one password-only attempt against the trusted host; the password is raw stdin only (never argv/env/logs).
     async authorizeKey({ ref, password }) {
       if (typeof password !== 'string') throw Object.assign(new Error('Unsupported credential'), { code: 'CREDENTIAL_UNUSABLE' })
