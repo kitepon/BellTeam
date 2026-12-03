@@ -984,4 +984,33 @@
   <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>相関図の応答を読めませんでした。再接続しています…</value><comment> | sites: WorkGraphView.cs:124 UpdateStatus: statement | ja chars: 25</comment></data>
   <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>一部の情報を取得できていません</value><comment> | sites: WorkGraphView.cs:125 UpdateStatus: statement | ja chars: 15</comment></data>
   <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>メインの窓を開けませんでした: {0}</value><comment>{0} = error.Message;  | sites: WorkGraphWindow.cs:96 OpenAsync: openError = ...;  | ja chars: 19</comment></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>あなたとチーム</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AIとメンバー</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>通知と表示</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>接続と外部連携</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>サーバー管理</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>アカウントと端末引き継ぎ</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AIの認証と切替</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>チーム補助AI</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>外部連携</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>詳細設定</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>利用と課金・機種変更</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>チームが守るあなたの決まり</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>チーム全体に適用する禁止ルール</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>AIアカウントの認証と利用制限時の切替</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>仕事の要約とルームの返信者自動選択</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話連携・1Passwordなどの外部サービス</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>診断連携などの詳細設定</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ルームの返信者自動選択</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>サーバーの通知送信</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>外部接続（Cloudflare Access）</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AIの思考表示</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>診断と不具合記録</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>保存しています…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0}件の反映エラー</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0}件有効</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>未設定</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>設定済み</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>反映エラー</value></data>
 </root>

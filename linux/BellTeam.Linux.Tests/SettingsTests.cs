@@ -175,4 +175,19 @@ public sealed class SettingsTests
         window.Close();
         return Task.CompletedTask;
     });
+
+    [Fact]
+    public void CanonicalSixSectionsIncludeProhibitionRulesAndStandaloneStop()
+    {
+        var sections = SettingsPageInfo.Sections;
+        Assert.Equal(7, sections.Length);
+        Assert.Equal(["あなたとチーム", "AIとメンバー", "通知と表示", "接続と外部連携", "サーバー管理", "アカウントと端末引き継ぎ", null], sections.Select(s => s.Heading));
+        Assert.Equal([SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules], sections[0].Pages);
+        Assert.Equal([SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals], sections[1].Pages);
+        Assert.Equal([SettingsPage.Notifications, SettingsPage.Display], sections[2].Pages);
+        Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations], sections[3].Pages);
+        Assert.Equal([SettingsPage.Update, SettingsPage.Advanced], sections[4].Pages);
+        Assert.Equal([SettingsPage.Billing, SettingsPage.About], sections[5].Pages);
+        Assert.Equal([SettingsPage.Stop], sections[6].Pages);
+    }
 }

@@ -8,43 +8,109 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Ai, Terminals, Features, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback }
+public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback }
 
-// Category list content of the Mac SettingsView (SettingsPage enum), copied verbatim from the Windows app.
+public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
+
+// Category list content of the canonical 6-section Settings layout across all clients.
 public static class SettingsPageInfo
 {
+    public static readonly SettingsSection[] Sections =
+    [
+        new(LinuxStrings.Settings_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules]),
+        new(LinuxStrings.Settings_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),
+        new(LinuxStrings.Settings_Section_3, [SettingsPage.Notifications, SettingsPage.Display]),
+        new(LinuxStrings.Settings_Section_4, [SettingsPage.Connection, SettingsPage.Integrations]),
+        new(LinuxStrings.Settings_Section_5, [SettingsPage.Update, SettingsPage.Advanced]),
+        new(LinuxStrings.Settings_Section_6, [SettingsPage.Billing, SettingsPage.About]),
+        new(null, [SettingsPage.Stop])
+    ];
     public static readonly SettingsPage[][] Groups =
     [
-        [SettingsPage.Ai, SettingsPage.Fallback, SettingsPage.Terminals, SettingsPage.Features, SettingsPage.Notifications],
-        [SettingsPage.Connection, SettingsPage.Display],
-        [SettingsPage.Billing, SettingsPage.Update, SettingsPage.About],
+        [SettingsPage.Rules, SettingsPage.RatchetRules],
+        [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals],
+        [SettingsPage.Notifications, SettingsPage.Display],
+        [SettingsPage.Connection, SettingsPage.Integrations],
+        [SettingsPage.Update, SettingsPage.Advanced],
+        [SettingsPage.Billing, SettingsPage.About],
         [SettingsPage.Stop]
     ];
     public static string Title(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Title,
-        SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16, SettingsPage.Ai => LinuxStrings.SettingsUi_Title_2, SettingsPage.Terminals => LinuxStrings.SettingsUi_Title_3, SettingsPage.Features => LinuxStrings.SettingsPages_FeaturesPageAsync_1, SettingsPage.Notifications => LinuxStrings.SettingsUi_Title_5, SettingsPage.Connection => LinuxStrings.LatticeWindow_LatticeChartPage_3,
-        SettingsPage.Display => LinuxStrings.SettingsUi_Title_7, SettingsPage.Billing => LinuxStrings.SettingsUi_Title_8, SettingsPage.Update => LinuxStrings.MainWindow_BuildUpdateBadge_2, SettingsPage.About => LinuxStrings.SettingsUi_Title_10, _ => LinuxStrings.SettingsUi_Title_11
+        SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16,
+        SettingsPage.Rules => LinuxStrings.SettingsEditors_RefreshRows_2,
+        SettingsPage.RatchetRules => LinuxStrings.SettingsRatchetRules_Title,
+        SettingsPage.Ai => LinuxStrings.Settings_Title_Ai,
+        SettingsPage.Summary => LinuxStrings.Settings_Title_Summary,
+        SettingsPage.Terminals => LinuxStrings.SettingsUi_Title_3,
+        SettingsPage.Features => LinuxStrings.SettingsPages_FeaturesPageAsync_1,
+        SettingsPage.Integrations => LinuxStrings.Settings_Title_Integrations,
+        SettingsPage.Advanced => LinuxStrings.Settings_Title_Advanced,
+        SettingsPage.Notifications => LinuxStrings.SettingsUi_Title_5,
+        SettingsPage.Connection => LinuxStrings.LatticeWindow_LatticeChartPage_3,
+        SettingsPage.Display => LinuxStrings.SettingsUi_Title_7,
+        SettingsPage.Billing => LinuxStrings.Settings_Title_Billing,
+        SettingsPage.Update => LinuxStrings.MainWindow_BuildUpdateBadge_2,
+        SettingsPage.About => LinuxStrings.SettingsUi_Title_10,
+        _ => LinuxStrings.SettingsUi_Title_11
     };
     public static string Detail(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Detail,
-        SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1, SettingsPage.Ai => LinuxStrings.SettingsUi_Detail_2, SettingsPage.Terminals => LinuxStrings.SettingsUi_Detail_3, SettingsPage.Features => LinuxStrings.SettingsUi_Detail_4,
-        SettingsPage.Notifications => LinuxStrings.SettingsUi_Detail_5, SettingsPage.Connection => LinuxStrings.SettingsUi_Detail_6, SettingsPage.Display => LinuxStrings.SettingsUi_Detail_7,
-        SettingsPage.Billing => LinuxStrings.SettingsUi_Detail_8, SettingsPage.Update => LinuxStrings.SettingsUi_Detail_9, SettingsPage.About => LinuxStrings.SettingsUi_Detail_10, _ => LinuxStrings.SettingsUi_Detail_11
+        SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1,
+        SettingsPage.Rules => LinuxStrings.Settings_Detail_Rules,
+        SettingsPage.RatchetRules => LinuxStrings.Settings_Detail_RatchetRules,
+        SettingsPage.Ai => LinuxStrings.Settings_Detail_Ai,
+        SettingsPage.Summary => LinuxStrings.Settings_Detail_Summary,
+        SettingsPage.Terminals => LinuxStrings.SettingsUi_Detail_3,
+        SettingsPage.Features => LinuxStrings.SettingsUi_Detail_4,
+        SettingsPage.Integrations => LinuxStrings.Settings_Detail_Integrations,
+        SettingsPage.Advanced => LinuxStrings.Settings_Detail_Advanced,
+        SettingsPage.Notifications => LinuxStrings.SettingsUi_Detail_5,
+        SettingsPage.Connection => LinuxStrings.SettingsUi_Detail_6,
+        SettingsPage.Display => LinuxStrings.SettingsUi_Detail_7,
+        SettingsPage.Billing => LinuxStrings.SettingsUi_Detail_8,
+        SettingsPage.Update => LinuxStrings.SettingsUi_Detail_9,
+        SettingsPage.About => LinuxStrings.SettingsUi_Detail_10,
+        _ => LinuxStrings.SettingsUi_Detail_11
     };
     public static string Glyph(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => SettingsIcons.Fallback,
-        SettingsPage.Profile => SettingsIcons.Person, SettingsPage.Ai => Icons.Sparkle, SettingsPage.Terminals => SettingsIcons.Laptop, SettingsPage.Features => SettingsIcons.Sliders, SettingsPage.Notifications => SettingsIcons.Bell, SettingsPage.Connection => SettingsIcons.Globe,
-        SettingsPage.Display => SettingsIcons.Display, SettingsPage.Billing => SettingsIcons.Card, SettingsPage.Update => SettingsIcons.Download, SettingsPage.About => SettingsIcons.Info, _ => ""
+        SettingsPage.Profile => SettingsIcons.Person,
+        SettingsPage.Rules => SettingsIcons.List,
+        SettingsPage.RatchetRules => SettingsIcons.Shield,
+        SettingsPage.Ai => Icons.Sparkle,
+        SettingsPage.Summary => SettingsIcons.Bolt,
+        SettingsPage.Terminals => SettingsIcons.Laptop,
+        SettingsPage.Features or SettingsPage.Integrations or SettingsPage.Advanced => SettingsIcons.Sliders,
+        SettingsPage.Notifications => SettingsIcons.Bell,
+        SettingsPage.Connection => SettingsIcons.Globe,
+        SettingsPage.Display => SettingsIcons.Display,
+        SettingsPage.Billing => SettingsIcons.Card,
+        SettingsPage.Update => SettingsIcons.Download,
+        SettingsPage.About => SettingsIcons.Info,
+        _ => ""
     };
     public static Color Tint(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => Color.FromRgb(0x58, 0x56, 0xD6),
-        SettingsPage.Profile => Color.FromRgb(0x61, 0x47, 0xD4), SettingsPage.Ai => Color.FromRgb(0xAF, 0x52, 0xDE), SettingsPage.Terminals => Color.FromRgb(0x32, 0xAD, 0xE6), SettingsPage.Features => Color.FromRgb(0xFF, 0x95, 0x00),
-        SettingsPage.Notifications => Color.FromRgb(0xFF, 0x3B, 0x30), SettingsPage.Connection => Color.FromRgb(0x00, 0x7A, 0xFF), SettingsPage.Display => Color.FromRgb(0x58, 0x56, 0xD6),
-        SettingsPage.Billing => Color.FromRgb(0x34, 0xC7, 0x59), SettingsPage.Update => Color.FromRgb(0x30, 0xB0, 0xC7), SettingsPage.About => Color.FromRgb(0x8E, 0x8E, 0x93), _ => Color.FromRgb(0xFF, 0x3B, 0x30)
+        SettingsPage.Profile => Color.FromRgb(0x61, 0x47, 0xD4),
+        SettingsPage.Rules => Color.FromRgb(0xA2, 0x84, 0x5E),
+        SettingsPage.RatchetRules => Color.FromRgb(0xE1, 0x1D, 0x48),
+        SettingsPage.Ai => Color.FromRgb(0xAF, 0x52, 0xDE),
+        SettingsPage.Summary => Color.FromRgb(0xFF, 0x2D, 0x55),
+        SettingsPage.Terminals => Color.FromRgb(0x32, 0xAD, 0xE6),
+        SettingsPage.Features or SettingsPage.Integrations => Color.FromRgb(0xFF, 0x95, 0x00),
+        SettingsPage.Advanced => Color.FromRgb(0x00, 0xC7, 0xBE),
+        SettingsPage.Notifications => Color.FromRgb(0xFF, 0x3B, 0x30),
+        SettingsPage.Connection => Color.FromRgb(0x00, 0x7A, 0xFF),
+        SettingsPage.Display => Color.FromRgb(0x58, 0x56, 0xD6),
+        SettingsPage.Billing => Color.FromRgb(0x34, 0xC7, 0x59),
+        SettingsPage.Update => Color.FromRgb(0x30, 0xB0, 0xC7),
+        SettingsPage.About => Color.FromRgb(0x8E, 0x8E, 0x93),
+        _ => Color.FromRgb(0xFF, 0x3B, 0x30)
     };
 }
 
