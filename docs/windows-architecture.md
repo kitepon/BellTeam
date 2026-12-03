@@ -98,7 +98,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Launch[起動] -->|保存した接続先がない| Setup[BellTeamを始める<br/>接続先の入力・導入ガイドのシート（AIに任せるカード・URLと依頼文をコピー）]
+  Launch[起動] -->|保存した接続先がない| Setup[BellTeamを始める<br/>ローカルサーバー localhost:18891 の自動検出・ワンタップ接続・接続先の入力・導入ガイドのシート（AIに任せるカード・URLと依頼文をコピー）]
   Launch -->|ある| Opening[BellTeamを開いています]
   Setup -->|続ける| Opening
   Opening -->|GET /api/session が失敗| Failure[BellTeamにつながりません<br/>接続先・もう一度試す（接続しています…）・接続先を変更（確認つき）・詳細]

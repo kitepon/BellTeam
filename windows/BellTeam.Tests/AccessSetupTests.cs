@@ -209,6 +209,24 @@ public sealed class AccessSetupTests
         });
     }
     [Fact]
+    public void ServerSetupOffersOneTapConnectWhenLocalhostResponds()
+    {
+        RunSta(() =>
+        {
+            var connected = new List<string>();
+            var view = new ServerSetupView(text => connected.Add(text), () => { }, probeLocalServer: _ => Task.FromResult(true));
+            Assert.False(view.LocalConnectVisible);
+            Await(view.ProbeLocalAsync());
+            Assert.True(view.LocalConnectVisible);
+            Click(view, AppStrings.StartupViews_ServerSetupView_LocalConnect);
+            Assert.Equal([ServerSetupView.LocalDefaultUrl], connected);
+
+            var absent = new ServerSetupView(text => connected.Add(text), () => { }, probeLocalServer: _ => Task.FromResult(false));
+            Await(absent.ProbeLocalAsync());
+            Assert.False(absent.LocalConnectVisible);
+        });
+    }
+    [Fact]
     public void GuideCopiesTheRepositoryUrlAndRequestThenSaysCopied()
     {
         RunSta(() =>

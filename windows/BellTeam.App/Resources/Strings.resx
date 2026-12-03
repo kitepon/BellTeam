@@ -1040,4 +1040,6 @@
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>外部接続（Cloudflare Access）</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AIの思考表示</value></data>
   <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>診断と不具合記録</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>このPCで動いているBellTeamが見つかりました</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>このPCのBellTeamに接続</value></data>
 </root>
