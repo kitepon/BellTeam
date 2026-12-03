@@ -521,6 +521,37 @@ case "$endpoint" in
   *) url="http://$endpoint" ;;
 esac
 printf '\nBellTeamを起動しました。BellTeamのアプリの接続先に %s を指定してください（ブラウザ版は終了しました）。\n' "$url"
+lan_ip=
+if [ -n "${BELLTEAM_INSTALL_LAN_IP-}" ]; then
+  lan_ip=$BELLTEAM_INSTALL_LAN_IP
+else
+  lan_ip=$(
+    (
+      if command -v ipconfig >/dev/null 2>&1; then
+        for iface in en0 en1; do
+          ipconfig getifaddr "$iface" 2>/dev/null && exit 0
+        done
+      fi
+      if command -v ip >/dev/null 2>&1; then
+        ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}'
+      elif command -v hostname >/dev/null 2>&1; then
+        hostname -I 2>/dev/null | awk '{print $1}'
+      fi
+    ) 2>/dev/null || :
+  )
+fi
+lan_ip=$(printf '%s' "$lan_ip" | tr -d '\r\n' | awk '{print $1}')
 printf 'iPhone・iPad・別のMacなどからは、このマシンのLANアドレスの%s番へ接続できます。\n' "$port"
+case "$lan_ip" in
+  127.*|0.*|'') ;;
+  [0-9]*.[0-9]*.[0-9]*.[0-9]*)
+    lan_url="http://${lan_ip}:${port}"
+    printf 'このマシンのLAN接続先候補: %s\n' "$lan_url"
+    if { [ -t 1 ] || [ "${BELLTEAM_INSTALL_QR-}" = 1 ]; } && [ "${BELLTEAM_INSTALL_QR-}" != 0 ] && command -v qrencode >/dev/null 2>&1; then
+      printf '\nスマホのアプリで接続先を入力する代わりに、下のQRコードも使えます（%s）:\n' "$lan_url"
+      qrencode -t ANSIUTF8 "$lan_url" 2>/dev/null || :
+    fi
+    ;;
+esac
 printf 'アプリで最初に使うAIを選び、公式サイトで認証すると、案内役との会話が始まります。\n'
 printf '保存設定: %s\n' "$saved"
