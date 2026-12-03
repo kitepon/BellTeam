@@ -124,8 +124,9 @@ struct BackgroundAgentEditor: View {
                     Button("再読み込み") { Task { await load() } }.disabled(loading)
                 }
             }
+            RelocatedFeatureFormSection(header: String(localized: "応答の振り分け"), featureID: "routing")
         }
-        .navigationTitle("仕事の要約を書くAI")
+        .navigationTitle("チーム補助AI")
         .settingsSubPage()
         .task { await load() }
     }

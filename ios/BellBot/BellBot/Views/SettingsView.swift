@@ -1,32 +1,46 @@
 import SwiftUI
 
+/// One titled section of the settings home (canonical 6-section structure + standalone bottom 全体停止).
+struct SettingsSection: Identifiable, Hashable {
+    let id: String
+    let title: String?
+    let pages: [SettingsPage]
+}
+
 /// One settings category: its own page, reached from the category list (iPhone) or the sidebar (iPad/Mac).
 enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
-    case profile, ai, fallback, summary, terminals, onepassword, notifications, rules, ratchet, features, exclusions, connection, display, billing, update, about, stop
+    case profile, rules, ratchet, ai, summary, terminals, notifications, display, connection, integrations, update, advanced, billing, about, stop
 
     var id: String { rawValue }
 
-    /// Category groups in list order; 全体停止 stays alone at the bottom.
-    static let groups: [[SettingsPage]] = [[.ai, .fallback, .summary, .terminals, .onepassword, .notifications, .features, .exclusions], [.rules, .ratchet],
-                                           [.connection, .display], [.billing, .update, .about], [.stop]]
+    /// Canonical 6 sections in list order; 全体停止 stays alone at the bottom.
+    static let sections: [SettingsSection] = [
+        SettingsSection(id: "you-and-team", title: String(localized: "あなたとチーム"), pages: [.profile, .rules, .ratchet]),
+        SettingsSection(id: "ai-and-members", title: String(localized: "AIとメンバー"), pages: [.ai, .summary, .terminals]),
+        SettingsSection(id: "notifications-and-display", title: String(localized: "通知と表示"), pages: [.notifications, .display]),
+        SettingsSection(id: "connection-and-integrations", title: String(localized: "接続と外部連携"), pages: [.connection, .integrations]),
+        SettingsSection(id: "server-management", title: String(localized: "サーバー管理"), pages: [.update, .advanced]),
+        SettingsSection(id: "account-and-handover", title: String(localized: "アカウントと端末引き継ぎ"), pages: [.billing, .about]),
+        SettingsSection(id: "emergency-stop", title: nil, pages: [.stop]),
+    ]
+
+    static var groups: [[SettingsPage]] { sections.map(\.pages) }
 
     var title: String {
         switch self {
         case .profile: String(localized: "プロフィール")
-        case .ai: String(localized: "AIの認証")
-        case .fallback: String(localized: "フォールバック")
-        case .summary: String(localized: "仕事の要約を書くAI")
-        case .terminals: String(localized: "端末")
-        case .onepassword: "1Password"
-        case .notifications: String(localized: "通知")
         case .rules: String(localized: "チームの決まり")
         case .ratchet: String(localized: "禁止ルール")
-        case .features: String(localized: "追加機能")
-        case .exclusions: String(localized: "稼働中に数えない処理")
-        case .connection: String(localized: "接続")
+        case .ai: String(localized: "AIの認証と切替")
+        case .summary: String(localized: "チーム補助AI")
+        case .terminals: String(localized: "端末")
+        case .notifications: String(localized: "通知")
         case .display: String(localized: "表示")
-        case .billing: String(localized: "利用と課金")
+        case .connection: String(localized: "接続")
+        case .integrations: String(localized: "外部連携")
         case .update: String(localized: "アップデート")
+        case .advanced: String(localized: "詳細設定")
+        case .billing: String(localized: "利用と課金・機種変更")
         case .about: String(localized: "このアプリについて")
         case .stop: String(localized: "全体停止")
         }
@@ -36,20 +50,18 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     var detail: String {
         switch self {
         case .profile: String(localized: "名前・写真・紹介文")
-        case .ai: String(localized: "AIのアカウントを認証し直す")
-        case .fallback: String(localized: "利用制限に達したときに切り替えるAI")
-        case .summary: String(localized: "メンバー一覧の「今の仕事」を書くAI")
-        case .terminals: String(localized: "メンバーの席を動かすMac・Windows・Linuxと、その鍵")
-        case .onepassword: String(localized: "1Passwordの鍵をメンバーが使えるようにする")
-        case .notifications: String(localized: "メンバーからの連絡をこの端末に届ける")
         case .rules: String(localized: "チームが守るあなたの決まり")
         case .ratchet: String(localized: "AIが実行・書き込みの前に守らされる禁止ルール")
-        case .features: String(localized: "通知の送信などを使うための設定")
-        case .exclusions: String(localized: "作業中に数えないメンバーの処理")
-        case .connection: String(localized: "つないでいるサーバーとログイン方法")
-        case .display: String(localized: "会話を開く時の動き")
-        case .billing: String(localized: "アプリでAIを使うための月額購読")
+        case .ai: String(localized: "AIの認証と利用制限時の切り替え先")
+        case .summary: String(localized: "仕事の要約を書くAIとルームの応答振り分け")
+        case .terminals: String(localized: "メンバーの席を動かすMac・Windows・Linuxと、その鍵")
+        case .notifications: String(localized: "メンバーからの連絡をこの端末に届ける")
+        case .display: String(localized: "会話の開き方と思考の表示")
+        case .connection: String(localized: "つないでいるサーバー・ログイン方法・外部アクセス")
+        case .integrations: String(localized: "1Passwordや通話ブリッジなどの外部連携")
         case .update: String(localized: "サーバーの部品を最新にする")
+        case .advanced: String(localized: "稼働中に数えない処理と不具合の記録送信")
+        case .billing: String(localized: "購読の確認・購入・機種変更の引き継ぎ")
         case .about: String(localized: "アプリの版")
         case .stop: String(localized: "全員のAIの動作をまとめて止める")
         }
@@ -58,20 +70,18 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     var symbol: String {
         switch self {
         case .profile: "person.crop.circle.fill"
-        case .ai: "sparkles"
-        case .fallback: "arrow.triangle.branch"
-        case .summary: "text.badge.star"
-        case .terminals: "desktopcomputer"
-        case .onepassword: "key.fill"
-        case .notifications: "bell.badge.fill"
         case .rules: "list.bullet.rectangle.fill"
         case .ratchet: "hand.raised.fill"
-        case .features: "puzzlepiece.extension.fill"
-        case .exclusions: "moon.zzz.fill"
-        case .connection: "network"
+        case .ai: "sparkles"
+        case .summary: "text.badge.star"
+        case .terminals: "desktopcomputer"
+        case .notifications: "bell.badge.fill"
         case .display: "rectangle.stack.fill"
-        case .billing: "creditcard.fill"
+        case .connection: "network"
+        case .integrations: "puzzlepiece.extension.fill"
         case .update: "arrow.down.circle.fill"
+        case .advanced: "slider.horizontal.3"
+        case .billing: "creditcard.fill"
         case .about: "info.circle.fill"
         case .stop: "stop.circle.fill"
         }
@@ -80,20 +90,18 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     var tint: Color {
         switch self {
         case .profile: BellTheme.violet
-        case .ai: .purple
-        case .fallback: .indigo
-        case .summary: .pink
-        case .terminals: .cyan
-        case .onepassword: .blue
-        case .notifications: .red
         case .rules: .brown
         case .ratchet: .pink
-        case .features: .orange
-        case .exclusions: .mint
-        case .connection: .blue
+        case .ai: .purple
+        case .summary: .pink
+        case .terminals: .cyan
+        case .notifications: .red
         case .display: .indigo
-        case .billing: .green
+        case .connection: .blue
+        case .integrations: .blue
         case .update: .teal
+        case .advanced: .mint
+        case .billing: .green
         case .about: .gray
         case .stop: .red
         }
@@ -151,16 +159,17 @@ private struct SettingsPhoneView: View {
                     // An AI's login screen sits one step under the AI page, so back lands on the list of AIs.
                     if case .authentication = route { path = [.page(.ai), route] } else { path = [route] }
                 }
-                Section {
-                    NavigationLink(value: SettingsRoute.page(.profile)) { SettingsProfileRow(large: true) }
-                        .accessibilityIdentifier(SettingsPage.profile.accessibilityID)
-                }
-                ForEach(SettingsPage.groups, id: \.self) { group in
+                ForEach(SettingsPage.sections) { section in
                     Section {
-                        ForEach(group) { page in
-                            NavigationLink(value: SettingsRoute.page(page)) { SettingsCategoryRow(page: page) }
-                                .accessibilityIdentifier(page.accessibilityID)
+                        ForEach(section.pages) { page in
+                            NavigationLink(value: SettingsRoute.page(page)) {
+                                if page == .profile { SettingsProfileRow(large: true) }
+                                else { SettingsCategoryRow(page: page) }
+                            }
+                            .accessibilityIdentifier(page.accessibilityID)
                         }
+                    } header: {
+                        if let title = section.title { BellSectionHeader(title) }
                     }
                 }
             }
@@ -186,13 +195,18 @@ private struct SettingsSplitView: View {
                     }
                     pendingRoute = route
                 }
-                Section { SettingsProfileRow(large: false).tag(SettingsPage.profile) }
-                ForEach(SettingsPage.groups, id: \.self) { group in
+                ForEach(SettingsPage.sections) { section in
                     Section {
-                        ForEach(group) { page in
-                            SettingsCategoryRow(page: page).tag(page)
-                                .accessibilityIdentifier(page.accessibilityID)
+                        ForEach(section.pages) { page in
+                            Group {
+                                if page == .profile { SettingsProfileRow(large: false) }
+                                else { SettingsCategoryRow(page: page) }
+                            }
+                            .tag(page)
+                            .accessibilityIdentifier(page.accessibilityID)
                         }
+                    } header: {
+                        if let title = section.title { BellSectionHeader(title) }
                     }
                 }
             }
@@ -271,8 +285,9 @@ private struct SettingsCategoryRow: View {
     #endif
 
     private var status: SettingsStatus {
+        if let live = home.status(for: page, store: store) { return live }
         if page == .display { return SettingsStatus(line: opening == .fade ? String(localized: "フェードインだけ") : String(localized: "下から順に浮き上がる")) }
-        return home.status(for: page, store: store) ?? SettingsStatus(line: page.detail)
+        return SettingsStatus(line: page.detail)
     }
 
     var body: some View {
@@ -451,24 +466,26 @@ struct SettingsPageView: View {
         Group {
             switch page {
             case .profile: ProfileEditor()
-            case .ai: SettingsCardPage(page: page) { HarnessAuthenticationList() }
-            case .fallback: RateLimitFallbackView().id(store.serverURL)
-            case .summary: BackgroundAgentEditor()
-            case .terminals: TerminalListPage()
-            case .onepassword: OnePasswordPage()
-            case .notifications: NotificationSettingsPage()
             case .rules: UserRulesPage()
             case .ratchet: RatchetRulesPage()
-            case .features: SettingsCardPage(page: page) { FeatureSettingsList() }
-            case .exclusions: RunningExclusionsPage()
-            case .connection: ConnectionSettingsPage()
+            case .ai:
+                SettingsCardPage(page: page) {
+                    HarnessAuthenticationList()
+                    RateLimitFallbackView().id(store.serverURL)
+                }
+            case .summary: BackgroundAgentEditor()
+            case .terminals: TerminalListPage()
+            case .notifications: NotificationSettingsPage()
             case .display: DisplaySettingsPage()
-            case .billing: SettingsCardPage(page: page) { StoreAccountCard(); SubscriptionCard() }
+            case .connection: ConnectionSettingsPage()
+            case .integrations: IntegrationsSettingsPage()
             case .update:
                 ScrollView {
                     if navigator != nil { Text(page.title).font(.title2.bold()).frame(maxWidth: 620, alignment: .leading).padding(.horizontal, 18).padding(.top, 18) }
                     UpdateContent(updates: store.updates)
                 }.background(BellTheme.canvas)
+            case .advanced: AdvancedSettingsPage()
+            case .billing: SettingsCardPage(page: page) { StoreAccountCard(); SubscriptionCard() }
             case .about: AboutSettingsPage()
             case .stop: StopSettingsPage()
             }
@@ -516,6 +533,7 @@ private struct ConnectionSettingsPage: View {
             }
             if store.usesHomeSessions { HomeSessionsSection(model: store.homeSessions) }
             if store.usesServerSessions { ServerSessionsSection(model: store.serverSessions) }
+            RelocatedFeatureFormSection(header: String(localized: "外部からのアクセス"), featureID: "cloudflare")
             Section {
                 Button("別のサーバーにつなぎ直す", systemImage: "arrow.triangle.2.circlepath") { confirmingChange = true }
                     .accessibilityIdentifier("connection-change-server")
@@ -555,6 +573,7 @@ private struct DisplaySettingsPage: View {
             } footer: {
                 Text("会話を開き直すと反映します。").font(BellTheme.secondaryFont)
             }
+            RelocatedFeatureFormSection(header: String(localized: "会話の表示機能"), featureID: "thinkingDisplay")
         }
         .settingsSubPage()
     }
@@ -596,9 +615,36 @@ private struct NotificationSettingsPage: View {
         } content: {
             Text("本文や秘密の値は通知に表示しません。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            RelocatedFeatureCard(featureIDs: ["notifications"])
         }
         .task { await notifications.refreshAuthorization() }
         .sheet(item: $editingServerFeature) { FeatureSettingSheet(setting: $0).environmentObject(store).bellEditorSheet() }
+    }
+}
+
+private struct IntegrationsSettingsPage: View {
+    var body: some View {
+        SettingsCardPage(page: .integrations) {
+            RelocatedFeatureCard(
+                featureIDs: ["onePassword", "callBridge"],
+                emptyText: String(localized: "このサーバーでは外部連携を設定できません。")
+            )
+        }
+    }
+}
+
+private struct AdvancedSettingsPage: View {
+    @EnvironmentObject private var home: SettingsHomeState
+
+    var body: some View {
+        SettingsCardPage(page: .advanced) {
+            if home.exclusions == .unreadable {
+                SettingsMainButton(title: "読み直す", identifier: "exclusions-reload") { Task { await home.loadExclusions() } }
+            }
+        } content: {
+            RunningExclusionsPage()
+            RelocatedFeatureCard(advancedOnly: true)
+        }
     }
 }
 

@@ -10,11 +10,10 @@ struct RunningExclusionsPage: View {
     @State private var notice: String?
 
     var body: some View {
-        SettingsCardPage(page: .exclusions) {
-            if home.exclusions == .unreadable {
-                SettingsMainButton(title: "読み直す", identifier: "exclusions-reload") { Task { await home.loadExclusions() } }
-            }
-        } content: {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("稼働中に数えない処理")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text("ここにある処理が動いていても、メンバーを作業中に数えません。メンバーが出した提案を、あなたがApproval Boxで承認した時だけ載ります。")
                 .font(BellTheme.detailFont).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -26,6 +25,7 @@ struct RunningExclusionsPage: View {
             case .listed(let list): content(list)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .task { await home.loadExclusions() }
         .confirmationDialog("「\(confirming?.words ?? "")」を一覧から外しますか？", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible, presenting: confirming) { entry in
@@ -96,7 +96,7 @@ struct RunningExclusionsPage: View {
     private func card<Lines: View>(_ entry: RunningExclusionEntry, @ViewBuilder lines: () -> Lines) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: entry.isProcess ? "terminal" : "person.crop.circle").foregroundStyle(SettingsPage.exclusions.tint)
+                Image(systemName: entry.isProcess ? "terminal" : "person.crop.circle").foregroundStyle(SettingsPage.advanced.tint)
                 Text(entry.words)
                     .font(entry.isProcess ? .system(.body, design: .monospaced).weight(.semibold) : .headline)
                     .textSelection(.enabled)

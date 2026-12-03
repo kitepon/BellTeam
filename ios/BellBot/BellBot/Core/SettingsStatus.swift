@@ -125,11 +125,11 @@ enum SettingsSummary {
                                 : .authentication(harness: worst.harnessID, slot: worst.slot))
     }
 
-    // MARK: 1Password
+    // MARK: 外部連携（1Password・CallBridge）
 
     /// nil setting: the server does not return the item yet (or at all); the old calm line stays.
     static func onePassword(_ setting: FeatureSetting?) -> SettingsStatus {
-        guard let setting else { return SettingsStatus(line: SettingsPage.onepassword.detail) }
+        guard let setting else { return SettingsStatus(line: SettingsPage.integrations.detail) }
         let state = OnePasswordState(setting)
         switch state {
         case .connected:
@@ -139,8 +139,49 @@ enum SettingsSummary {
             return SettingsStatus(line: String(localized: "まだ連携していません"), badge: state.badgeText, tone: .gray)
         case .failed:
             return SettingsStatus(line: setting.error?.message ?? String(localized: "連携できませんでした"), badge: state.badgeText, tone: .orange,
-                                  needsAttention: true, attentionRoute: .page(.onepassword))
+                                  needsAttention: true, attentionRoute: .page(.integrations))
         }
+    }
+
+    static func integrations(_ settings: [FeatureSetting]) -> SettingsStatus {
+        let onePass = settings.first { $0.id == "onePassword" }
+        let callBridge = settings.first { $0.id == "callBridge" }
+        let items = [onePass, callBridge].compactMap { $0 }
+        guard !items.isEmpty else { return SettingsStatus(line: SettingsPage.integrations.detail) }
+        if let onePass, OnePasswordState(onePass) == .failed { return onePassword(onePass) }
+        if let callBridge, let error = callBridge.error {
+            return SettingsStatus(line: error.message, badge: String(localized: "失敗"), tone: .orange,
+                                  needsAttention: true, attentionRoute: .page(.integrations))
+        }
+        var active: [String] = []
+        if let onePass, OnePasswordState(onePass) == .connected { active.append("1Password") }
+        if let callBridge, callBridge.status == "enabled" { active.append(callBridge.title) }
+        if !active.isEmpty {
+            return SettingsStatus(line: String(localized: "\(active.joined(separator: "・"))を連携中"), badge: String(localized: "連携中"), tone: .green)
+        }
+        return SettingsStatus(line: String(localized: "まだ連携していません"), badge: String(localized: "未連携"), tone: .gray)
+    }
+
+    /// Feature IDs already placed in their dedicated settings pages (or retired).
+    static let placedFeatureIDs: Set<String> = ["onePassword", "routing", "notifications", "thinkingDisplay", "cloudflare", "callBridge", "diagnostics", "webPush"]
+
+    static func advancedFeatures(in settings: [FeatureSetting]) -> [FeatureSetting] {
+        settings.filter { $0.id == "diagnostics" || !placedFeatureIDs.contains($0.id) }
+    }
+
+    static func advanced(exclusions: RunningExclusionsRead?, settings: [FeatureSetting]) -> SettingsStatus {
+        let extras = advancedFeatures(in: settings)
+        if let failed = extras.first(where: { $0.error != nil }) {
+            return SettingsStatus(line: failed.error?.message ?? String(localized: "反映できていない機能があります"), badge: String(localized: "失敗"), tone: .orange,
+                                  needsAttention: true, attentionRoute: .page(.advanced))
+        }
+        return runningExclusions(exclusions)
+    }
+
+    static func featureError(_ setting: FeatureSetting?, page: SettingsPage) -> SettingsStatus? {
+        guard let error = setting?.error else { return nil }
+        return SettingsStatus(line: error.message, badge: String(localized: "失敗"), tone: .orange,
+                              needsAttention: true, attentionRoute: .page(page))
     }
 
     // MARK: 通知
@@ -250,7 +291,7 @@ enum SettingsSummary {
         }
     }
 
-    // MARK: チームの決まり・追加機能
+    // MARK: チームの決まり
 
     static func rules(_ text: String?, unreadable: Bool) -> SettingsStatus {
         guard let text else {
@@ -263,23 +304,5 @@ enum SettingsSummary {
         if document.isEmpty { return SettingsStatus(line: String(localized: "まだ決まりがありません"), badge: String(localized: "未設定"), tone: .gray) }
         let line = document.ruleCount > 0 ? String(localized: "\(document.ruleCount)件の決まり") : String(localized: "\(document.plainLines.count)行の決まり")
         return SettingsStatus(line: line, badge: String(localized: "設定済み"), tone: .green)
-    }
-
-    /// The feature list without 1Password (its own item).
-    static func features(_ settings: [FeatureSetting]) -> SettingsStatus {
-        let rest = settings.filter { $0.id != "onePassword" }
-        guard !rest.isEmpty else { return SettingsStatus(line: SettingsPage.features.detail) }
-        let failed = rest.filter { $0.error != nil }.count
-        if failed > 0 {
-            return SettingsStatus(line: String(localized: "反映できていない機能が\(failed)件あります"), badge: String(localized: "失敗"), tone: .orange,
-                                  needsAttention: true, attentionRoute: .page(.features))
-        }
-        let enabled = rest.filter { $0.status == "enabled" }.count
-        let off = rest.filter { $0.status == "disabled" }.count
-        let unset = rest.count - enabled - off
-        let line = [enabled > 0 ? String(localized: "\(enabled)つ使用中") : nil, unset > 0 ? String(localized: "\(unset)つ未設定") : nil, off > 0 ? String(localized: "\(off)つオフ") : nil]
-            .compactMap { $0 }.joined(separator: "・")
-        return SettingsStatus(line: line.isEmpty ? String(localized: "使用中の機能はありません") : line, badge: enabled > 0 ? String(localized: "設定済み") : String(localized: "未設定"),
-                              tone: enabled > 0 ? .green : .gray)
     }
 }

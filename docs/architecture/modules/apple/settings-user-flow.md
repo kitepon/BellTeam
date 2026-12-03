@@ -10,64 +10,67 @@
 
 | # | したいこと | 入口の項目 | 終わった状態 |
 | --- | --- | --- | --- |
-| U1 | AIが動かない・止まった。認証し直したい | AIの認証 | そのAI（Claudeは1st/2nd）が「認証済み」 |
+| U1 | AIが動かない・止まった。認証し直したい | AIの認証と切替 | そのAI（Claudeは1st/2nd）が「認証済み」 |
 | U2 | メンバーを外のMac/PCで動かしたい・動かない | 端末 | 端末が「つながる」、鍵が「設定済み」 |
-| U3 | 1Passwordの鍵を使いたい | 1Password | 「連携中」、読める保管庫が分かる |
+| U3 | 1Passwordの鍵や通話ブリッジを使いたい | 外部連携 | 「連携中」、読める保管庫が分かる |
 | U4 | メンバーからの連絡をこの端末に通知したい | 通知 | 「この端末に届きます」 |
 | U5 | サーバーを最新にしたい | アップデート | 「すべて最新です」 |
 | U6 | 全員のAIを今すぐ止めたい・再開したい | 全体停止 | 「停止中」／「動作中」 |
-| U7 | 名前・写真・チームの決まりを直したい | プロフィール | 保存済み |
-| U8 | 要約を書くAIを選びたい | 仕事の要約を書くAI | 保存済み |
-| U9 | 購読を確かめる・買う | 利用と課金 | 「有効」 |
-| U10 | 別のサーバーへ・ログアウト | 接続 | 接続先の選択画面 |
-| U12 | 利用制限に達したときに切り替えるAIを決める | フォールバック | 保存済み |
-| U11 | 会話の開き方・版を見る | 表示／このアプリについて | — |
+| U7 | 名前・写真・チームの決まり・禁止ルールを直したい | プロフィール／チームの決まり／禁止ルール | 保存済み |
+| U8 | 要約を書くAIや応答振り分けを選びたい | チーム補助AI | 保存済み |
+| U9 | 購読を確かめる・買う・機種変更を引き継ぐ | 利用と課金・機種変更 | 「有効」 |
+| U10 | 別のサーバーへ・ログアウト・Cloudflare設定 | 接続 | 接続先の選択画面／保存済み |
+| U12 | 利用制限に達したときに切り替えるAIを決める | AIの認証と切替 | 保存済み |
+| U11 | 会話の開き方・思考の表示・版を見る | 表示／このアプリについて | — |
 
 ## 2. 機能図（項目・ページと、読む／書くサーバーの状態）
 
 ```mermaid
 flowchart TD
   Home["設定のホーム<br/>（iPhone: 一覧 / Mac: 左の列）"] --> Attn["要対応の帯<br/>失敗・ログインが必要・更新あり・停止中を上に集める"]
-  Home --> P["プロフィール"]
-  Home --> AI["AIの認証"]
-  Home --> FB["フォールバック"] --> FBEDIT["Pattern list → Edit ordered steps → Save"]
-  Home --> SUM["仕事の要約を書くAI"]
-  Home --> T["端末"]
-  Home --> OP["1Password"]
-  Home --> N["通知"]
-  Home --> RU["チームの決まり"]
-  Home --> FE["追加機能（通知の送信など、残りの機能設定）"]
-  Home --> EX["稼働中に数えない処理（a64）"]
-  Home --> UP["アップデート"]
-  Home --> B["利用と課金"]
-  Home --> C["接続"]
-  Home --> D["表示"]
-  Home --> A["このアプリについて"]
-  Home --> S["全体停止"]
+  Home --> S1["あなたとチーム"]
+  S1 --> P["プロフィール"]
+  S1 --> RU["チームの決まり"]
+  S1 --> RA["禁止ルール"]
+  Home --> S2["AIとメンバー"]
+  S2 --> AI["AIの認証と切替"]
   AI --> AIR["AIごとの行（Claudeは1st/2nd）"] --> AIV["認証の画面<br/>状態機械は requests-and-auth.md"]
+  AI --> FBEDIT["フォールバック（Pattern list → Edit → Save）"]
+  S2 --> SUM["チーム補助AI<br/>（仕事の要約を書くAI + routing）"]
+  S2 --> T["端末"]
   T --> TR["端末の行"] --> TD["端末の詳細<br/>接続先・つながるか・ホスト鍵・鍵"]
   T --> TA["端末を追加"]
-  OP --> OPE["連携の画面（token・案内・結果）"]
-  UP --> UPV["更新の画面（計画→実行→結果）"]
+  Home --> S3["通知と表示"]
+  S3 --> N["通知（端末登録 + notifications）"]
+  S3 --> D["表示（会話の開き方 + thinkingDisplay）"]
+  Home --> S4["接続と外部連携"]
+  S4 --> C["接続（サーバー・セッション + cloudflare）"]
+  S4 --> INT["外部連携（1Password + callBridge）"] --> OPE["連携の画面"]
+  Home --> S5["サーバー管理"]
+  S5 --> UP["アップデート"] --> UPV["更新の画面（計画→実行→結果）"]
+  S5 --> ADV["詳細設定<br/>（稼働中に数えない処理 a64 + diagnostics）"]
+  Home --> S6["アカウントと端末引き継ぎ"]
+  S6 --> B["利用と課金・機種変更"]
+  S6 --> A["このアプリについて"]
+  Home --> S["全体停止"]
 ```
 
 | 項目 | 何をする | 読む（GET・SSE） | 書く（変更） | 状態の持ち主 |
 | --- | --- | --- | --- | --- |
 | プロフィール | 名前・紹介・写真・リンクを直す | `store.owner`、SSE `owner` | `PATCH /api/owner` | サーバー（Owner） |
 | チームの決まり | 決まりを項目ごとに読み、全文を編集する | `GET /api/user-rules`（ホームとページが同じ値を共有） | `PUT /api/user-rules` | サーバー（規範） |
-| 稼働中に数えない処理（a64） | 承認済みの項目と答え待ちの提案を見る。Ownerが一覧から外す | `GET /api/running-exclusions`（ホームとページが同じ値を共有。設定を開いた時・前面に戻った時・ページを開いた時・外した後。SSEは無い）、名前は`store.bots` | `DELETE /api/running-exclusions/:id` | サーバー（execution [current work](../execution/current-work.md) "Owner read and remove (a62)"） |
-| 追加機能 | 通知の送信など、1Password以外の機能設定 | `GET /api/settings`の`settings` | `PATCH /api/settings/:id` | サーバー |
-| AIの認証 | AIごとの公式認証の状態を見て、認証し直す | `GET /api/harness-auth`、`GET /api/harness-auth/:h[?slot=2nd]`（各行・画面、進行中は3秒ごと）、`GET /api/accounts`（上限・使用中のメンバー・`signedOutAt`）、SSE `settings` | `POST /api/harness-auth/:h/{start,input,cancel}[?slot=2nd]` | サーバー（Aiterm・公式CLI） |
-| 仕事の要約を書くAI | 要約用のAI・モデル・エフォートを選ぶ | `GET /api/settings`の`backgroundAgent`、`GET /api/models` | `PATCH /api/settings/backgroundAgent` | サーバー |
-| フォールバック | チーム共通のパターンを追加・編集・並べ替え・削除する | `GET /api/settings/rateLimitFallback`、`GET /api/models` | `PATCH /api/settings/rateLimitFallback` | サーバー（Usage） |
+| 禁止ルール | AIが実行・書き込みの前に守らされる禁止ルール | `GET /api/ratchet-rules` | `PUT/DELETE /api/ratchet-rules` | サーバー |
+| AIの認証と切替 | AIごとの公式認証と、利用制限時のフォールバック | `GET /api/harness-auth`、`GET /api/harness-auth/:h[?slot=2nd]`、`GET /api/accounts`、`GET /api/settings/rateLimitFallback`、`GET /api/models`、SSE `settings` | `POST /api/harness-auth/:h/{start,input,cancel}[?slot=2nd]`、`PATCH /api/settings/rateLimitFallback` | サーバー（Aiterm・公式CLI・Usage） |
+| チーム補助AI | 要約用のAI・モデル・エフォートと応答振り分け（`routing`） | `GET /api/settings`の`backgroundAgent`・`routing`、`GET /api/models` | `PATCH /api/settings/backgroundAgent`、`PATCH /api/settings/routing` | サーバー |
 | 端末 | 外のMac/PCの登録・つながるか・鍵 | `GET /api/terminals`、`GET /api/terminals/:id/folders` | `PUT/DELETE /api/terminals/:id`、`POST …/check`、`…/trust`、`…/keys`、`…/authorize` | サーバー（つながるかは確認した時だけ） |
-| 1Password | service account tokenで連携する | `GET /api/settings`の`onePassword` | `PATCH /api/settings/onePassword` | サーバー |
-| 通知 | この端末を通知先にする | `GET /api/settings`（通知の送信が有効か）、端末の通知許可（OS）、`BellNotifications`の登録結果 | `POST /api/notifications/register` | サーバーの機能設定＋この端末 |
+| 通知 | この端末を通知先にし、サーバーの通知送信（`notifications`）を設定する | `GET /api/settings`（通知の送信）、端末の通知許可（OS）、`BellNotifications`の登録結果 | `POST /api/notifications/register`、`PATCH /api/settings/notifications` | サーバーの機能設定＋この端末 |
+| 表示 | 会話の開き方と思考の表示（`thinkingDisplay`） | 端末のAppStorage、`GET /api/settings`の`thinkingDisplay` | 端末のAppStorage、`PATCH /api/settings/thinkingDisplay` | この端末＋サーバー |
+| 接続 | 接続先・ログイン方法・セッション管理・外部アクセス（`cloudflare`） | `store.serverURL`、`store.authMode`、`GET /api/settings`の`cloudflare` | 接続先の破棄、`PATCH /api/settings/cloudflare` | この端末＋サーバー |
+| 外部連携 | 1Password連携（`onePassword`）と通話ブリッジ（`callBridge`） | `GET /api/settings`の`onePassword`・`callBridge` | `PATCH /api/settings/onePassword`、`PATCH /api/settings/callBridge` | サーバー |
 | アップデート | サーバーの部品を最新にする | `GET /api/updates`、保存した要求IDのGET、SSE `updates` | `POST /api/updates/plans`、`POST /api/updates/operations` | サーバー |
-| 利用と課金 | 購読の状態・購入・復元・管理/解約 | `GET /api/subscription`、StoreKit | `POST /api/subscription/verify`、`POST /api/subscription/stripe/manage`、StoreKitの購入 | App Store＋サーバー |
-| 接続 | 接続先とログイン方法を見る・変える | `store.serverURL`、`store.authMode` | 接続先の破棄（`POST /api/notifications/unregister`→端末の保存を消す） | この端末 |
-| 表示 | 会話の開き方 | 端末のAppStorage | 端末のAppStorage | この端末 |
-| このアプリについて | 版・接続先 | Bundle | — | この端末 |
+| 詳細設定 | 稼働中に数えない処理（a64）と不具合記録送信（`diagnostics`、その他未知の機能。廃止済み`webPush`は除外） | `GET /api/running-exclusions`、`GET /api/settings`の`diagnostics` | `DELETE /api/running-exclusions/:id`、`PATCH /api/settings/diagnostics` | サーバー |
+| 利用と課金・機種変更 | 購読の状態・購入・復元・管理/解約・機種変更の引き継ぎ | `GET /api/subscription`、StoreKit | `POST /api/subscription/verify`、`POST /api/subscription/stripe/manage`、StoreKitの購入 | App Store＋サーバー |
+| このアプリについて | 版 | Bundle | — | この端末 |
 | 全体停止 | 全員のAIを止める・再開 | `GET /api/ai-control`、SSE `ai-control` | `PATCH /api/ai-control` | サーバー |
 
 ### Fallback page
@@ -97,7 +100,14 @@ An invalid draft explains what to fix. A home with no effort filter overlaps eve
 - 状態を読めない時に「未設定」「未認証」と書かない。読めないことを言う。
 - 札は設定のどこでも`BellBadge(text:tone:symbol:)`（`Design/BellTheme.swift`、色は`SettingsTone`：灰・緑・紫・橙）一つで出す。状態の語を色付きの文字だけで出さない（未設定も他の札と同じ形の灰の札）。
 - 実装：行の一行と札は`SettingsSummary`（`Core/SettingsStatus.swift`）の純関数が決め、ホームの読み込みは`SettingsHomeState`（`Views/SettingsHome.swift`）が設定を開いた時・前面に戻った時・SSEで行う。AIの認証の札の語は行・画面と同じ`AuthenticationProgress`の語（ログインが必要・コード待ち等）を使う。
-- 一覧の順：[AIの認証・仕事の要約を書くAI・端末・1Password・通知・追加機能・稼働中に数えない処理]、[チームの決まり]、[接続・表示]、[利用と課金・アップデート・このアプリについて]、[全体停止]。プロフィールは最上段。
+- 一覧の順（6セクション＋独立最下部）：
+  1. **あなたとチーム**：プロフィール・チームの決まり・禁止ルール
+  2. **AIとメンバー**：AIの認証と切替・チーム補助AI・端末
+  3. **通知と表示**：通知・表示
+  4. **接続と外部連携**：接続・外部連携
+  5. **サーバー管理**：アップデート・詳細設定
+  6. **アカウントと端末引き継ぎ**：利用と課金・機種変更・このアプリについて
+  - （独立最下部）：全体停止
 
 ## 4. 利用者の導線（状態遷移）
 

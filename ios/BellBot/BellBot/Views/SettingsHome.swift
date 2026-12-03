@@ -195,23 +195,31 @@ final class SettingsHomeState: ObservableObject {
         return .decide(serverEnabled: store.notificationsEnabled, authorization: notifications.authorization, registered: notifications.registered)
     }
 
-    /// nil: nothing live for this page (profile, 接続, 表示, このアプリについて show their own value).
+    /// nil: nothing live for this page (profile and normal display show their own value).
     func status(for page: SettingsPage, store: AppStore) -> SettingsStatus? {
         switch page {
-        case .profile, .display, .fallback: return nil
+        case .profile: return nil
         case .ai: return aiAnswered ? SettingsSummary.ai(aiEntries) : SettingsStatus(line: page.detail)
-        case .summary: return SettingsSummary.summaryAgent(store.backgroundAgent, catalog: modelCatalog)
+        case .summary:
+            if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "routing" }, page: .summary) { return errorStatus }
+            return SettingsSummary.summaryAgent(store.backgroundAgent, catalog: modelCatalog)
         case .terminals: return SettingsSummary.terminals(store.terminals.state)
-        case .onepassword:
-            return SettingsSummary.onePassword(store.featureSettings.first { $0.id == "onePassword" })
+        case .integrations: return SettingsSummary.integrations(store.featureSettings)
         case .notifications:
             let notifications = BellNotifications.shared
-            return SettingsSummary.notifications(notificationState, failed: notifications.failure != nil)
+            let base = SettingsSummary.notifications(notificationState, failed: notifications.failure != nil)
+            if base.needsAttention { return base }
+            if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "notifications" }, page: .notifications) { return errorStatus }
+            return base
+        case .display:
+            if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "thinkingDisplay" }, page: .display) { return errorStatus }
+            return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
         case .ratchet: return SettingsStatus(line: page.detail)
-        case .features: return SettingsSummary.features(store.featureSettings)
-        case .exclusions: return SettingsSummary.runningExclusions(exclusions)
-        case .connection: return SettingsStatus(line: store.serverURL?.host ?? String(localized: "未設定"))
+        case .advanced: return SettingsSummary.advanced(exclusions: exclusions, settings: store.featureSettings)
+        case .connection:
+            if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "cloudflare" }, page: .connection) { return errorStatus }
+            return SettingsStatus(line: store.serverURL?.host ?? String(localized: "未設定"))
         case .billing: return SettingsSummary.billing(store.billing.presentation)
         case .update:
             let content = UpdateContent(updates: store.updates)
@@ -230,7 +238,7 @@ final class SettingsHomeState: ObservableObject {
 
     /// 要対応: every item in a failed, re-login, unreadable, update-available or stopped state, in list order.
     func attention(store: AppStore) -> [Attention] {
-        SettingsPage.groups.flatMap { $0 }.compactMap { page in
+        SettingsPage.sections.flatMap(\.pages).compactMap { page in
             guard let status = status(for: page, store: store), status.needsAttention else { return nil }
             return Attention(page: page, status: status)
         }
