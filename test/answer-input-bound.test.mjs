@@ -37,7 +37,12 @@ test('a steer that started the next turn binds its answer read to its input_ref 
   assert.deepEqual(calls.pop(), { session_id: 'bot-fixture', agent_transcript: true })
   await transport.readTurnAnswer(delivery({ interimFrom: 'x', inputRef }), { turn_id: null, operation_id: null, steer: { placement: 'unknown' } }, client)
   assert.deepEqual(calls.pop(), { session_id: 'bot-fixture', agent_transcript: true })
-  // Codex and the other harnesses bind by turn_id; input_ref is Claude-only.
+  // ACP machine harnesses (antigravity-machine, cursor-machine, grok-machine) also bind next_turn steers by input_ref.
+  for (const harness of ['antigravity-machine', 'cursor-machine', 'grok-machine']) {
+    await transport.readTurnAnswer({ ...delivery({ interimFrom: 'x', inputRef }), receipt: { mode: 'agent_steer', vendor: harness.split('-')[0], harness } }, nextTurn, client)
+    assert.deepEqual(calls.pop(), { session_id: 'bot-fixture', agent_transcript: true, input_ref: inputRef })
+  }
+  // Codex and non-ACP harnesses bind without input_ref.
   await transport.readTurnAnswer({ ...delivery({ interimFrom: 'x', inputRef }), receipt: { mode: 'agent_steer', vendor: 'codex' } }, nextTurn, client)
   assert.deepEqual(calls.pop(), { session_id: 'bot-fixture', agent_transcript: true })
 })
