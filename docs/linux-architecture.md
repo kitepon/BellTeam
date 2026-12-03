@@ -140,6 +140,31 @@ The request and response follow the [Usage settings contract](architecture/modul
 
 Screenshots with fixture data: [Linux list](assets/screenshots/linux/linux-rate-limit-fallback.png), [Android list](assets/screenshots/android/android-rate-limit-fallback.png), and [Android editor](assets/screenshots/android/android-rate-limit-fallback-edit.png).
 
+
+## Prohibition Rules settings
+
+Linux and Android open the same Avalonia view from the Profile page, below the team rules. It follows the Windows view ([Prohibition Rules in Settings](windows-architecture.md)) and the [web contract](architecture/modules/web/ratchet-rules-api.md), on the shared Core client `BellTeam.Core/RatchetRules.cs` (not changed here).
+
+```mermaid
+flowchart LR
+  profile[SettingsWindow Profile page] --> open[Prohibition Rules button]
+  open --> view[RatchetRulesEditor sub page]
+  view --> core[Core RatchetRules: ReadAsync, ValidateAsync, SaveAsync]
+  core --> api[BellApi: GET, POST validate, PUT /api/ratchet-rules]
+  api --> core
+  core --> view
+  view --> builtin[Built-in rules: read-only list]
+  view --> custom[Custom rules: one text box]
+  custom --> check[Validate: errors with line, nothing saved]
+  custom --> save[Save with expect = last hash]
+  save --> saved[Saved: new hash and a saved note]
+  save --> conflict[Conflict: keep the draft, reload or overwrite with the latest hash]
+  save --> invalid[Invalid: errors with line, nothing saved]
+  save --> lost[Reply lost: read, same text means saved, otherwise keep the draft]
+```
+
+The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clears the last check result and the saved note only when the text really changed. A failed read retries on the shared capped backoff without a count limit; a refusal (owner only, old server) stops and shows why. Leaving the page, closing Settings or leaving the connection cancels the pending request. A write whose answer was lost is never resent. On Android the page is the compact Settings list's Profile page, so the view is the same.
+
 ## データの流れ
 
 ```mermaid

@@ -11,6 +11,10 @@
     {
       "module": "integration",
       "port": "HTTP/SSE"
+    },
+    {
+      "module": "web",
+      "port": "ratchet-rules-api"
     }
   ],
   "source": [

@@ -77,6 +77,7 @@ public sealed partial class SettingsWindow
             content.Children.Add(FormSection(LinuxStrings.SettingsPages_ProfilePageAsync_11, group));
             var rules = Field(LinuxStrings.SettingsPages_ProfilePageAsync_12, originalRules, multiline: true, minHeight: 180);
             content.Children.Add(FormSection(LinuxStrings.SettingsPages_ProfilePageAsync_12, new GroupCard(Row(rules.Element)), LinuxStrings.SettingsPages_ProfilePageAsync_14));
+            content.Children.Add(QuietButton(LinuxStrings.SettingsRatchetRules_Title, OpenRatchetRules, new Thickness(20, 14, 0, 0), 10));
             var notice = new StackPanel(); content.Children.Add(notice);
             save.IsEnabled = true;
             save.Click += async (_, _) =>
