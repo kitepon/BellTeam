@@ -53,7 +53,7 @@ public sealed partial class SettingsWindow
         try
         {
             var api = workspace.Planning;
-            var original = (await api.OwnerAsync(token)).Owner; var originalRules = (await api.RulesAsync(token)).Text; token.ThrowIfCancellationRequested();
+            var original = (await api.OwnerAsync(token)).Owner; token.ThrowIfCancellationRequested();
             UpdateProfileRow(original); content.Children.Clear();
             var avatar = new AvatarPicker(original.Avatar, name: original.Name, quiet: true) { HorizontalAlignment = HorizontalAlignment.Center }; InitialLoads.Add(avatar.LoadAsync());
             var name = Field(LinuxStrings.MemberEditors_Build_1, original.Name); var profile = Field(LinuxStrings.MemberEditors_Build_16, original.Profile, multiline: true);
@@ -75,9 +75,6 @@ public sealed partial class SettingsWindow
             }
             foreach (var link in original.Links) AddLink(link);
             content.Children.Add(FormSection(LinuxStrings.SettingsPages_ProfilePageAsync_11, group));
-            var rules = Field(LinuxStrings.SettingsPages_ProfilePageAsync_12, originalRules, multiline: true, minHeight: 180);
-            content.Children.Add(FormSection(LinuxStrings.SettingsPages_ProfilePageAsync_12, new GroupCard(Row(rules.Element)), LinuxStrings.SettingsPages_ProfilePageAsync_14));
-            content.Children.Add(QuietButton(LinuxStrings.SettingsRatchetRules_Title, OpenRatchetRules, new Thickness(20, 14, 0, 0), 10));
             var notice = new StackPanel(); content.Children.Add(notice);
             save.IsEnabled = true;
             save.Click += async (_, _) =>
@@ -91,11 +88,6 @@ public sealed partial class SettingsWindow
                     var edited = original with { Name = name.Box.Text ?? "", Profile = profile.Box.Text ?? "", Avatar = avatar.Value, XUrl = x.Box.Text ?? "", GithubUrl = github.Box.Text ?? "", Links = links.Select(link => new OwnerLink(link.Label.Text ?? "", link.Url.Text ?? "")).ToArray() };
                     var changes = edited.ChangesFrom(original);
                     if (changes.Count != 0) { await api.SaveOwnerAsync(changes, Token); original = edited; UpdateProfileRow(edited); }
-                    if (TextContent.Normalize(rules.Box.Text ?? "") != TextContent.Normalize(originalRules))
-                    {
-                        try { originalRules = (await api.SaveRulesAsync(rules.Box.Text ?? "", Token)).Text; }
-                        catch (Exception error) when (error is not OperationCanceledException) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_ProfilePageAsync_16(error.Message))); return; }
-                    }
                     var saved = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 10, 0, 0), Children = { Glyph(Icons.Check, 16, Green), Text(LinuxStrings.SettingsPages_ProfilePageAsync_17, 14, Green) } }; notice.Children.Add(saved);
                 }
                 catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
@@ -128,7 +120,7 @@ public sealed partial class SettingsWindow
                 try
                 {
                     var text = rules.Box.Text ?? "";
-                    if (text != originalRules) { await workspace.Planning.SaveRulesAsync(text, Token); originalRules = text; rulesText = text; RefreshRows(); }
+                    if (TextContent.Normalize(text) != TextContent.Normalize(originalRules)) { originalRules = (await workspace.Planning.SaveRulesAsync(text, Token)).Text; rulesText = originalRules; RefreshRows(); }
                     var saved = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 10, 0, 0), Children = { Glyph(Icons.Check, 16, Green), Text(LinuxStrings.SettingsPages_ProfilePageAsync_17, 14, Green) } }; notice.Children.Add(saved);
                 }
                 catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
@@ -398,25 +390,6 @@ public sealed partial class SettingsWindow
         return Row(grid);
     }
 
-    // ---- 追加機能 ----
-    private async Task FeaturesPageAsync(CancellationToken token)
-    {
-        var page = NewPage(SettingsPage.Features);
-        var card = new StackPanel(); card.Children.Add(CardTitle(SettingsIcons.Sliders, LinuxStrings.SettingsPages_FeaturesPageAsync_1));
-        card.Children.Add(Text(LinuxStrings.SettingsPages_FeaturesPageAsync_2, 14, Muted, null, new Thickness(0, 10, 0, 0)));
-        var holder = Card(card); holder.Margin = new Thickness(0, 16, 0, 0); page.Children.Add(holder);
-        var line = Loading(LinuxStrings.FeatureEditor_InitializeAsync_1); card.Children.Add(line);
-        try
-        {
-            var features = await workspace.Planning.FeaturesAsync(token); token.ThrowIfCancellationRequested(); card.Children.Remove(line);
-            this.features = features; RefreshRows();
-            foreach (var feature in features.Where(item => item.Id != "webPush"))
-                card.Children.Add(FeatureRowItem(feature));
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
-    }
-
     private Border FeatureRowItem(FeatureSetting feature)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -506,22 +479,25 @@ public sealed partial class SettingsWindow
     private async Task NotificationsPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Notifications);
-        var group = new GroupCard();
-        if (notifications is null) { group.Add(Row(LabeledRow(LinuxStrings.SettingsPages_NotificationsPage_1, LinuxStrings.SettingsPages_NotificationsPage_2))); page.Children.Add(FormSection(LinuxStrings.SettingsPages_NotificationsPage_3, group)); }
-        else
+        if (!Compact)
         {
-            var status = LabeledRow(LinuxStrings.SettingsPages_NotificationsPage_1, notifications.Status, notifications.Error is null ? Secondary : Red); group.Add(Row(status));
-            var toggle = Switch("#34C759"); toggle.IsChecked = notifications.Enabled; AutomationProperties.SetName(toggle, LinuxStrings.SettingsPages_NotificationsPage_5);
-            var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }; line.Children.Add(Text(LinuxStrings.SettingsPages_NotificationsPage_5, 13, Violet, null)); Grid.SetColumn(toggle, 1); line.Children.Add(toggle);
-            group.Add(Row(line));
-            toggle.Click += async (_, _) =>
+            var group = new GroupCard();
+            if (notifications is null) { group.Add(Row(LabeledRow(LinuxStrings.SettingsPages_NotificationsPage_1, LinuxStrings.SettingsPages_NotificationsPage_2))); page.Children.Add(FormSection(LinuxStrings.SettingsPages_NotificationsPage_3, group)); }
+            else
             {
-                var next = toggle.IsChecked; toggle.IsEnabled = false;
-                await notifications.SetEnabledAsync(next);
-                toggle.IsChecked = notifications.Enabled; toggle.IsEnabled = true;
-                var text = (TextBlock)status.Children[1]; text.Text = notifications.Status; text.Foreground = notifications.Error is null ? Secondary : Red;
-            };
-            page.Children.Add(FormSection(LinuxStrings.SettingsPages_NotificationsPage_3, group));
+                var status = LabeledRow(LinuxStrings.SettingsPages_NotificationsPage_1, notifications.Status, notifications.Error is null ? Secondary : Red); group.Add(Row(status));
+                var toggle = Switch("#34C759"); toggle.IsChecked = notifications.Enabled; AutomationProperties.SetName(toggle, LinuxStrings.SettingsPages_NotificationsPage_5);
+                var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }; line.Children.Add(Text(LinuxStrings.SettingsPages_NotificationsPage_5, 13, Violet, null)); Grid.SetColumn(toggle, 1); line.Children.Add(toggle);
+                group.Add(Row(line));
+                toggle.Click += async (_, _) =>
+                {
+                    var next = toggle.IsChecked; toggle.IsEnabled = false;
+                    await notifications.SetEnabledAsync(next);
+                    toggle.IsChecked = notifications.Enabled; toggle.IsEnabled = true;
+                    var text = (TextBlock)status.Children[1]; text.Text = notifications.Status; text.Foreground = notifications.Error is null ? Secondary : Red;
+                };
+                page.Children.Add(FormSection(LinuxStrings.SettingsPages_NotificationsPage_3, group));
+            }
         }
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_ServerNotifications, token, "notifications");
     }
@@ -530,10 +506,13 @@ public sealed partial class SettingsWindow
     private async Task ConnectionPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Connection);
-        var host = new Uri(workspace.Server).Host; var cloudflare = workspace.AuthMode == "cloudflare";
-        page.Children.Add(FormSection(LinuxStrings.SettingsPages_ConnectionPage_1, new GroupCard(Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_2, host.Length == 0 ? LinuxStrings.FeatureEditor_InitializeAsync_7 : host)), Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_4, cloudflare ? "Cloudflare Access" : LinuxStrings.SettingsPages_ConnectionPage_5)))));
-        page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.Refresh, LinuxStrings.SettingsPages_ConnectionPage_6, Violet, changeServer))), LinuxStrings.SettingsPages_ConnectionPage_7));
-        if (cloudflare) page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.SignOut, LinuxStrings.SettingsPages_ConnectionPage_8, Red, signOut)))));
+        if (!Compact)
+        {
+            var host = new Uri(workspace.Server).Host; var cloudflare = workspace.AuthMode == "cloudflare";
+            page.Children.Add(FormSection(LinuxStrings.SettingsPages_ConnectionPage_1, new GroupCard(Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_2, host.Length == 0 ? LinuxStrings.FeatureEditor_InitializeAsync_7 : host)), Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_4, cloudflare ? "Cloudflare Access" : LinuxStrings.SettingsPages_ConnectionPage_5)))));
+            page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.Refresh, LinuxStrings.SettingsPages_ConnectionPage_6, Violet, changeServer))), LinuxStrings.SettingsPages_ConnectionPage_7));
+            if (cloudflare) page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.SignOut, LinuxStrings.SettingsPages_ConnectionPage_8, Red, signOut)))));
+        }
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_Cloudflare, token, "cloudflare");
     }
 

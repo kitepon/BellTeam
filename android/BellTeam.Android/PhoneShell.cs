@@ -263,8 +263,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
     {
         if (!model.Connected) return;
         var window = new SettingsWindow(model, () => { CloseAllPages(); ShowStartup(StartupPhase.Setup); }, new StoredNotificationSwitch(settings), async () => { var end = HomeSessionEnd.Begin(model, tokens); CloseAllPages(); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } },
-            // The app draws these itself (Google Play rows, the sign-in, the version); notifications are desktop (freedesktop) only.
-            [BellTeam.Linux.SettingsPage.Connection, BellTeam.Linux.SettingsPage.Billing, BellTeam.Linux.SettingsPage.About, BellTeam.Linux.SettingsPage.Notifications]);
+            // The app draws Billing and About itself on PhoneSettingsPage; Connection and Notifications stay reachable in compact mode so Android can configure server-side cloudflare and notifications (desktop-only rows inside them are hidden when Compact is true).
+            [BellTeam.Linux.SettingsPage.Billing, BellTeam.Linux.SettingsPage.About]);
         window.Show(); await window.InitializeAsync();
         if (open is { } page) await window.SelectAsync(page);
     }

@@ -122,7 +122,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token),
                 SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token),
-                SettingsPage.Features => FeaturesPageAsync(token), SettingsPage.Integrations => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
+                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
                 SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token),
                 SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
@@ -197,8 +197,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         SettingsPage.Ai => aiAnswered ? SettingsSummary.Ai(aiEntries) : Calm(page),
         SettingsPage.Summary => SettingsSummary.SummaryAgent(backgroundAgent, modelCatalog),
         SettingsPage.Terminals => SettingsSummary.Terminals(workspace.Terminals.State, workspace.Terminals.Terminals),
-        SettingsPage.Features => features is null ? Calm(page) : SettingsSummary.Features(features),
-        SettingsPage.Integrations => features is null ? Calm(page) : IntegrationsStatus(features),
+        SettingsPage.Integrations or SettingsPage.Features => features is null ? Calm(page) : IntegrationsStatus(features),
         SettingsPage.Advanced => features is null ? Calm(page) : AdvancedStatus(features),
         SettingsPage.Notifications => notifications is null ? Calm(page) : SettingsSummary.Notifications(notifications.Enabled ? NotificationState.Registered : NotificationState.Unregistered, failed: notifications.Error is not null),
         SettingsPage.Connection => new(ServerHost),

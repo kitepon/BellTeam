@@ -30,7 +30,7 @@ internal static class SettingsRender
         var lower = kind.EndsWith("-lower", StringComparison.Ordinal); if (lower) kind = kind[..^"-lower".Length];
         if (kind is "settings") window.ShowSettings();
         else if (kind.StartsWith("settings-", StringComparison.Ordinal) && Enum.TryParse<SettingsPage>(kind["settings-".Length..], ignoreCase: true, out var page)) window.ShowSettings(page);
-        else if (kind.StartsWith("onepassword-", StringComparison.Ordinal)) window.ShowSettings(SettingsPage.Features);
+        else if (kind.StartsWith("onepassword-", StringComparison.Ordinal)) window.ShowSettings(SettingsPage.Integrations);
         else throw new ArgumentException("未対応のページです。" + Launcher.Usage);
         await window.PageReady;
         if (kind.StartsWith("onepassword-", StringComparison.Ordinal)) await (window.SettingsPageWindow ?? throw new BellApiException("設定を開けませんでした。")).OpenOnePasswordForRender(kind["onepassword-".Length..]);
