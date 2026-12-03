@@ -68,7 +68,7 @@ flowchart TD
   Finish --> Session["cookie同期 → GET /api/session<br/>authenticatedを確認して初期状態へ"]
 ```
 
-[LoginView.swift](../../../../ios/BellBot/BellBot/Views/LoginView.swift#L4)にはServerSetupViewも定義される。addressは画面内、導入ガイドsheetを閉じても同じaddressを保持。導入ガイドは同梱文書の表示・コピー/共有であり、接続処理は行わない。setServerAddressは接続先が変わると編集draft・会話page・画像draft・削除待ち・AI停止状態を整理し、UserDefaultsへURLを書いてbootstrapする。bootstrap内部の接続失敗はphase.failureへ入り、入力画面へthrowで返す検証エラーと区別される。
+[LoginView.swift](../../../../ios/BellBot/BellBot/Views/LoginView.swift#L4)にはServerSetupViewも定義される。addressは画面内、導入ガイドsheetを閉じても同じaddressを保持。Mac Catalyst環境では表示時に読み取り専用の `GET http://localhost:18891/api/session`（1.5秒タイムアウト、画面離脱でキャンセル、`LocalServerProbe`）を1回だけプローブし、応答があれば「このMacのBellTeamに接続」ワンタップボタンを表示する。導入ガイドは同梱文書の表示・コピー/共有であり、接続処理は行わない。setServerAddressは接続先が変わると編集draft・会話page・画像draft・削除待ち・AI停止状態を整理し、UserDefaultsへURLを書いてbootstrapする。bootstrap内部の接続失敗はphase.failureへ入り、入力画面へthrowで返す検証エラーと区別される。
 
 | 境界 | 確認した契約 |
 | --- | --- |
