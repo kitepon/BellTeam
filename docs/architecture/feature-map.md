@@ -104,7 +104,9 @@ flowchart LR
   m_runtime -->|"runtime-artifact"| m_distribution
   m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
   m_terminals -->|"settings"| m_usage
+  m_terminals -->|"registry"| m_members
   m_usage -->|"registry"| m_members
+  m_usage -->|"connection"| m_terminals
   m_usage -->|"messages"| m_conversation
   m_usage -->|"cli-registration"| m_runtime
   m_usage -->|"diagnostics"| m_integration
@@ -115,6 +117,7 @@ flowchart LR
   m_usage -->|"accounts"| m_execution
   m_usage -->|"sign (a signature or MAC made inside the module; the key never leaves)"| m_auth_mediation
   m_web -->|"HTTP/SSE"| m_integration
+  m_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
   m_work_graph -->|"observation"| m_execution
   m_work_graph -->|"registry"| m_members
   m_work_graph -->|"history"| m_conversation
@@ -213,7 +216,7 @@ flowchart LR
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
 | [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
-| [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway |
+| [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway / ratchet-rules-api |
 | [Windowsアプリ](modules/windows/README.md) | アニス | public |
 | [相関図](modules/work-graph/README.md) | アークレンジャー・ブラック | work-graph |
 

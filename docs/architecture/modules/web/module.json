@@ -2,21 +2,29 @@
   "title": "Web受付（アプリ用の公開入口）",
   "owner": "アドミ",
   "botId": "bot-1f622329",
-  "scope": "ネイティブアプリが使う公開入口（web-gateway）: /api/*と/healthzの転送、終了のお知らせ、版交換の内蔵版選択/採用と固有adapter。ブラウザ画面は2026-11-22に終了。役割文言の改訂はトロニー",
+  "scope": "ネイティブアプリが使う公開入口（web-gateway）: /api/*と/healthzの転送、終了のお知らせ、版交換の内蔵版選択/採用と固有adapter、設定画面向けの禁止ルールAPI（/api/ratchet-rules）。ブラウザ画面は2026-11-22に終了。役割文言の改訂はトロニー",
   "external": false,
   "provides": [
-    "gateway"
+    "gateway",
+    "ratchet-rules-api"
   ],
   "uses": [
     {
       "module": "integration",
       "port": "HTTP/SSE"
+    },
+    {
+      "module": "ratchet",
+      "port": "bellteam.ratchet-rules.v1 (ratchet)"
     }
   ],
   "source": [
     "src/http-gateway.mjs",
     "src/http-gateway-entry.mjs",
     "src/http-gateway-process.mjs",
-    "src/web-gateway-update-adapter.mjs"
+    "src/web-gateway-update-adapter.mjs",
+    "src/http-ratchet-rules-api.mjs",
+    "src/ratchet-rules-port.mjs",
+    "test/ratchet-rules-api.test.mjs"
   ]
 }
