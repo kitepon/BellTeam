@@ -134,3 +134,39 @@ test('オーナーの通常HTTPだけが初期認証の選択と同bindingの専
   }
   assert.deepEqual(calls, [['select', 'claude'], ['input', input]])
 })
+
+test('未導入AIを選ぶとHTTP境界から自動でCLI導入を開始し、導入済みAIでは開始しない', async t => {
+  const calls = []
+  let state = 'not_installed'
+  const snapshot = () => ({ phase: 'authenticate', harness: 'codex', install: { state, busy: state === 'installing' } })
+  const { base } = await listen(t, { authorize: () => true, onboarding: {
+    select: async harness => { calls.push(['select', harness]); return snapshot() },
+    install: async () => { calls.push(['install']); state = 'installing'; return snapshot() },
+    snapshot,
+  } })
+  const auto = await fetch(`${base}/api/setup/harness`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ harness: 'codex' }) })
+  assert.equal(auto.status, 200)
+  assert.equal((await auto.json()).install.state, 'installing')
+  assert.deepEqual(calls, [['select', 'codex'], ['install']])
+
+  calls.length = 0
+  state = 'installed'
+  const ready = await fetch(`${base}/api/setup/harness`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ harness: 'codex' }) })
+  assert.equal(ready.status, 200)
+  assert.equal((await ready.json()).install.state, 'installed')
+  assert.deepEqual(calls, [['select', 'codex']])
+})
+
+test('未導入AI選択時の自動CLI導入が即失敗してもPOST /api/setup/harnessは200と最新スナップショットを返す', async t => {
+  const snapshot = { phase: 'authenticate', harness: 'codex', install: { state: 'not_installed', busy: false }, auth: { status: 'blocked', message: 'Codexがまだ入っていません。' } }
+  const { base } = await listen(t, { authorize: () => true, onboarding: {
+    select: async () => snapshot,
+    install: async () => { const error = new Error('unsupported'); error.code = 'CLI_INSTALL_UNSUPPORTED'; error.status = 409; throw error },
+    snapshot: () => snapshot,
+  } })
+  const res = await fetch(`${base}/api/setup/harness`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ harness: 'codex' }) })
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.phase, 'authenticate')
+  assert.equal(body.install.state, 'not_installed')
+})
