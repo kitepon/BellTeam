@@ -73,3 +73,7 @@ publishing. Per-architecture tags and the OCI index for this request use the
 `-rabbit-cursor-070126` suffix, so the automatically built tags are independent.
 The usual candidate tag and signed prerelease catalog can carry the immutable
 index digest to the already authorized product lab.
+
+### Installer completion LAN URL & graceful QR output (`distribution/server/install.sh`)
+
+After the normal completion line (`iPhone・iPad・別のMacなどからは、このマシンのLANアドレスの<port>番へ接続できます。`), `install.sh` performs best-effort IPv4 detection (or reads `BELLTEAM_INSTALL_LAN_IP` when set), validates strict 4-octet numeric IPv4 while excluding `127.*`, `0.*`, and link-local `169.254.*`, and prints `このマシンのLAN接続先候補: http://<LAN-IP>:<port>`. When stdout is a TTY (or `BELLTEAM_INSTALL_QR=1`), `BELLTEAM_INSTALL_QR` is not `0`, and `qrencode` is installed, it additionally prints an ANSI UTF-8 QR code for that URL. Missing tools, non-TTY output, or invalid/unresolvable IPs never fail or block installation.
