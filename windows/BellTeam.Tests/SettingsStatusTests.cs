@@ -207,7 +207,7 @@ public sealed class SettingsStatusTests
     [Fact]
     public void PagesKeepTheMacOrderAndWording()
     {
-        Assert.Equal(15, Enum.GetValues<SettingsPage>().Length);
+        Assert.Equal(18, Enum.GetValues<SettingsPage>().Length);
         Assert.Equal(["チームの決まり", "禁止ルール"], SettingsPages.Groups[0].Select(SettingsPages.Title));
         Assert.Equal(["AIの認証と切替", "チーム補助AI", "端末"], SettingsPages.Groups[1].Select(SettingsPages.Title));
         Assert.Equal([SettingsPage.Stop], SettingsPages.Groups[^1]);

@@ -1030,4 +1030,9 @@ internal static class AppStrings
     public static string SeatControlBar_SetModesAsync_3 => Get("SeatControlBar_SetModesAsync_3");
     public static string SeatControlBar_UnavailableLabel_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControlBar_UnavailableLabel_1"), a0);
     public static string SeatControlBar_UnavailableLabel_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControlBar_UnavailableLabel_2"), a0);
+    public static string SettingsPages_Heading_Routing => Get("SettingsPages_Heading_Routing");
+    public static string SettingsPages_Heading_ServerNotifications => Get("SettingsPages_Heading_ServerNotifications");
+    public static string SettingsPages_Heading_Cloudflare => Get("SettingsPages_Heading_Cloudflare");
+    public static string SettingsPages_Heading_ThinkingDisplay => Get("SettingsPages_Heading_ThinkingDisplay");
+    public static string SettingsPages_Heading_Diagnostics => Get("SettingsPages_Heading_Diagnostics");
 }
