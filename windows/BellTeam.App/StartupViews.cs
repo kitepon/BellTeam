@@ -174,15 +174,21 @@ internal sealed class StartupFailureView : StartupBackdrop
 // Mac ServerSetupView.
 internal sealed class ServerSetupView : StartupBackdrop
 {
+    public const string LocalDefaultUrl = "http://localhost:18891";
     private readonly Action<string> connect;
+    private readonly Func<CancellationToken, Task<bool>> probeLocalServer;
     private readonly TextBox address = new() { Style = null, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly TextBlock error = MacUi.Text("", 10, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
+    private readonly Border localCard;
+    private CancellationTokenSource? probeCts;
     public string Address { get => address.Text; set => address.Text = value; }
     public string? ErrorText => error.Visibility == Visibility.Visible ? error.Text : null;
+    public bool LocalConnectVisible => localCard.Visibility == Visibility.Visible;
     // connect validates and starts the connection; a thrown error is shown under the field (the Mac errorText).
-    public ServerSetupView(Action<string> connect, Action openGuide, string initial = "")
+    public ServerSetupView(Action<string> connect, Action openGuide, string initial = "", Func<CancellationToken, Task<bool>>? probeLocalServer = null)
     {
-        this.connect = connect; address.Text = initial; error.Visibility = Visibility.Collapsed;
+        this.connect = connect; this.probeLocalServer = probeLocalServer ?? DefaultProbeLocalAsync;
+        address.Text = initial; error.Visibility = Visibility.Collapsed;
         var column = new StackPanel();
         column.Children.Add(Portrait(106, 30));
         column.Children.Add(MacUi.Text(AppStrings.OnboardingView_Render_1, 37, MacUi.Ink, FontWeights.Bold, new Thickness(0, 22, 0, 0)));
@@ -194,6 +200,16 @@ internal sealed class ServerSetupView : StartupBackdrop
         var chevron = MacUi.Glyph("", 12); Grid.SetColumn(chevron, 2); guide.Children.Add(chevron);
         var guideButton = MacUi.Bare(MacUi.Card(guide, new Thickness(20)), openGuide, AppStrings.StartupViews_ServerSetupView_3); guideButton.Margin = new Thickness(0, 22, 0, 0);
         System.Windows.Automation.AutomationProperties.SetAutomationId(guideButton, "server-installation-guide"); column.Children.Add(guideButton);
+        var localContent = new StackPanel();
+        localContent.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_LocalFound, 13, MacUi.Ink, FontWeights.Bold));
+        localContent.Children.Add(MacUi.Text(LocalDefaultUrl, 11, MacUi.Muted, margin: new Thickness(0, 4, 0, 12)));
+        var localBtn = MacUi.Prominent(AppStrings.StartupViews_ServerSetupView_LocalConnect, () => { address.Text = LocalDefaultUrl; Continue(); });
+        System.Windows.Automation.AutomationProperties.SetAutomationId(localBtn, "server-local-connect");
+        localContent.Children.Add(localBtn);
+        localCard = MacUi.Card(localContent, new Thickness(18));
+        localCard.Margin = new Thickness(0, 22, 0, 0);
+        localCard.Visibility = Visibility.Collapsed;
+        column.Children.Add(localCard);
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_6, 13, MacUi.Ink, FontWeights.Bold, new Thickness(0, 30, 0, 0)));
         column.Children.Add(MacUi.Text(AppStrings.StartupViews_ServerSetupView_7, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
         var field = new Grid(); var placeholder = MacUi.Text(AppStrings.StartupViews_ServerSetupView_8, 13, new SolidColorBrush(Color.FromRgb(0xC4, 0xC4, 0xC8))); placeholder.IsHitTestVisible = false; placeholder.VerticalAlignment = VerticalAlignment.Center;
@@ -211,6 +227,26 @@ internal sealed class ServerSetupView : StartupBackdrop
         var plate = new Border { Child = MacUi.Bare(fill, Continue, AppStrings.StartupViews_ServerSetupView_10), Background = MacUi.ButtonFill, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 22, 0, 0) };
         column.Children.Add(plate);
         Children.Add(Scroll(column, 460, new Thickness(30, 68, 30, 40)));
+        Loaded += (_, _) => _ = ProbeLocalAsync();
+        Unloaded += (_, _) => { probeCts?.Cancel(); probeCts?.Dispose(); probeCts = null; };
+    }
+    public async Task ProbeLocalAsync()
+    {
+        probeCts?.Cancel(); probeCts?.Dispose();
+        var cts = probeCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(1500));
+        try
+        {
+            var reachable = await probeLocalServer(cts.Token);
+            if (!cts.IsCancellationRequested && reachable) localCard.Visibility = Visibility.Visible;
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception) { }
+    }
+    private static async Task<bool> DefaultProbeLocalAsync(CancellationToken token)
+    {
+        using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMilliseconds(1500) };
+        using var response = await http.GetAsync(LocalDefaultUrl + "/api/session", token);
+        return response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.Unauthorized;
     }
     public void Continue()
     {

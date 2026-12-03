@@ -1035,4 +1035,6 @@ internal static class AppStrings
     public static string SettingsPages_Heading_Cloudflare => Get("SettingsPages_Heading_Cloudflare");
     public static string SettingsPages_Heading_ThinkingDisplay => Get("SettingsPages_Heading_ThinkingDisplay");
     public static string SettingsPages_Heading_Diagnostics => Get("SettingsPages_Heading_Diagnostics");
+    public static string StartupViews_ServerSetupView_LocalFound => Get("StartupViews_ServerSetupView_LocalFound");
+    public static string StartupViews_ServerSetupView_LocalConnect => Get("StartupViews_ServerSetupView_LocalConnect");
 }
