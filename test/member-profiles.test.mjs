@@ -25,7 +25,7 @@ test('専用プロフィール受付は通常保存と実行設定の公開confi
   const state = { state: 'failed', effect: 'possible' }
   const viewed = await callBellTeamTool({ ...context, name: 'get_self', internalUrl: 'http://synthetic', botView: value => ({ ...value, configurationApplication: state }) })
   assert.equal(viewed.bot.hasAvatar, true)
-  assert.equal(viewed.bot.avatarUrl, 'http://synthetic/api/bots/bot-a/avatar')
+  assert.equal(viewed.bot.avatarUrl, undefined)
   assert.equal(Object.hasOwn(viewed.bot, 'avatar'), false)
   assert.deepEqual(viewed.bot.configurationApplication, state)
   await assert.rejects(callMemberTool({ ...context, name: 'get_bot', args: { botId: 'absent' } }), /BOT_NOT_FOUND/u)
@@ -91,7 +91,7 @@ test('HTTP profile/avatar and MCP self use fresh full profiles rather than image
   bots.set(bot.id, { id: bot.id, name: bot.name })
   bots.refresh = async () => bots
   const result = await callBellTeamTool({ name: 'get_self', from: bot.id, registry: bots, internalUrl: 'http://synthetic' })
-  assert.equal(result.bot.hasAvatar, true); assert.equal(result.bot.avatarUrl, 'http://synthetic/api/bots/bot-a/avatar')
+  assert.equal(result.bot.hasAvatar, true); assert.equal(result.bot.avatarUrl, undefined)
   const unavailable = Object.assign(new Error('MEMBERS_UNAVAILABLE'), { code: 'MEMBERS_UNAVAILABLE', status: 503 })
   bots.readMember = async () => { throw unavailable }
   await assert.rejects(api({ method: 'GET' }, response(), new URL('http://synthetic/api/bots/bot-a')), error => error === unavailable)

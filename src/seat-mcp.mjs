@@ -8,6 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
 
 import { bellTeamTools, callBellTeamTool, forkWritesProject } from './mcp-tools.mjs'
+import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -194,7 +195,8 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         return result.value
       } : scopedTools.configure
       const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, name: call.params.name, arguments: call.params.arguments, from }))
-      return { content: [{ type: 'text', text: JSON.stringify(value) }],
+      const image = value?.[MCP_IMAGE]
+      return { content: [{ type: 'text', text: JSON.stringify(value) }, ...(image ? [{ type: 'image', ...image }] : [])],
         ...(handoffMetadata && !fullExtra.signal.aborted ? { _meta: { 'ai.aiterm/handoff.v1': handoffMetadata } } : {}),
       }
     })

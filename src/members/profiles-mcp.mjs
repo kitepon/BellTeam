@@ -4,6 +4,10 @@ import { objectSchema } from '../mcp-schema.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
 
+// A tool result may carry one image under this key. JSON.stringify skips symbols, so only the seat (seat-mcp.mjs) turns it into an MCP image block.
+export const MCP_IMAGE = Symbol.for('bellteam.mcp.image')
+const AVATAR_KINDS = ['small', 'large']
+
 export const memberReadTools = [
   {
     name: 'list_bots',
@@ -12,13 +16,21 @@ export const memberReadTools = [
   },
   {
     name: 'get_bot',
-    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無、CLI種別を取得する。画像本体は返さず、avatarUrlから取得する。',
+    description: '指定したBellTeam Botの名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 } }, ['botId']),
   },
   {
     name: 'get_self',
-    description: '自分の名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無、CLI種別を取得する。画像本体は返さず、avatarUrlから取得する。稼働中の設定変更に対する適用記録がある場合だけ、返却するbotにconfigurationApplicationを含める。そのstateはpendingが保存受付・適用待ち、acceptedが設定適用の受付完了、failedが適用処理の失敗（結果不明を含む）を表す。acceptedは次ターンの実モデルを測定した証明ではない。',
+    description: '自分の名前、プロフィール、性格（考え方）、口調、役職、役割、アバターの有無（hasAvatar小/hasAvatarLarge大）、CLI種別を取得する。画像本体は返さず、見るにはget_avatarを使う。稼働中の設定変更に対する適用記録がある場合だけ、返却するbotにconfigurationApplicationを含める。そのstateはpendingが保存受付・適用待ち、acceptedが設定適用の受付完了、failedが適用処理の失敗（結果不明を含む）を表す。acceptedは次ターンの実モデルを測定した証明ではない。',
     inputSchema: objectSchema({}),
+  },
+  {
+    name: 'get_avatar',
+    description: 'Botのアバター画像を小(small)・大(large)別に見る。botId省略時は自分。画像が設定済みなら画像と、hasAvatar/hasLargeAvatar/fallbackFromSmall/mimeType/bytesを返す。largeは専用の大が未設定なら小を返し、fallbackFromSmallがtrueになる。未設定なら画像は付かない。',
+    inputSchema: objectSchema({
+      botId: { type: 'string', minLength: 1 },
+      kind: { type: 'string', enum: AVATAR_KINDS, description: 'small=小、large=大' },
+    }, ['kind']),
   },
   {
     name: 'get_owner_profile',
@@ -80,9 +92,10 @@ export const memberWriteTools = [
   },
   {
     name: 'set_avatar',
-    description: 'コンテナ内の画像ファイルをアップロードし、指定したBotのアバターに設定する。botId省略時は自分へ設定する。',
+    description: 'コンテナ内の画像ファイルをアップロードし、指定したBotのアバターに設定する。botId省略時は自分へ設定する。kindで小(small、既定)と大(large)を別々の画像として設定でき、指定した側だけを変えるもう一方は触らない。切り抜きの記録は消え、画像はそのまま表示される。相対パスは呼出元Botのプロジェクトからの相対で、コンテナ上の席だけ読める（別端末の席のファイルは読めない）。',
     inputSchema: objectSchema({
       botId: { type: 'string', minLength: 1 },
+      kind: { type: 'string', enum: AVATAR_KINDS, description: 'small=小（既定）、large=大' },
       path: { type: 'string', minLength: 1, description: 'PNG、JPEG、WebP、GIF画像のファイルパス' },
     }, ['path']),
   },
@@ -143,9 +156,11 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     const botId = args.botId ?? from
     const source = await resolveBotImagePath(registry.get(from), args.path)
     const mime = avatarMime(source)
-    const avatar = `data:${mime};base64,${(await readFile(source)).toString('base64')}`
-    return { bot: await registry.update(botId, { avatar }) }
+    const image = `data:${mime};base64,${(await readFile(source)).toString('base64')}`
+    // The registry clears the stale crop/source of the field it changes; the other slot is never in the changes.
+    return { bot: await registry.update(botId, { [avatarKind(args.kind) === 'large' ? 'avatarLarge' : 'avatar']: image }) }
   }
+  if (name === 'get_avatar') return getAvatar({ args, from, registry })
   // C6: always the caller's own project; `from` is the ingress-resolved botId, never an argument.
   if (name === 'list_member_docs') return { files: await registry.docs.list(from) }
   if (name === 'read_member_doc') return registry.docs.read(from, args.path)
@@ -156,6 +171,26 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     return { bot }
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
+}
+
+function avatarKind(kind = 'small') {
+  if (!AVATAR_KINDS.includes(kind)) throw Object.assign(new Error('BOT_AVATAR_KIND_INVALID'), { code: 'BOT_AVATAR_KIND_INVALID', status: 400 })
+  return kind
+}
+
+async function getAvatar({ args, from, registry }) {
+  const botId = args.botId ?? from
+  const kind = avatarKind(args.kind)
+  const bot = registry.readMember ? await registry.readMember(botId) : requireBot(registry, botId)
+  const small = bot.avatar || '', dedicated = bot.avatarLarge || ''
+  const image = kind === 'large' && dedicated ? dedicated : small
+  const match = /^data:([^;]+);base64,(.+)$/u.exec(image)
+  return {
+    botId, kind, hasAvatar: Boolean(small), hasLargeAvatar: Boolean(dedicated),
+    fallbackFromSmall: kind === 'large' && !dedicated && Boolean(small),
+    mimeType: match?.[1] ?? null, bytes: match ? Buffer.from(match[2], 'base64').length : 0,
+    ...(match ? { [MCP_IMAGE]: { data: match[2], mimeType: match[1] } } : {}),
+  }
 }
 
 function requireBot(registry, id) {

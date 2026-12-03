@@ -142,15 +142,15 @@ function withMemoryLengthNotice(memory, content) {
 function withoutAvatarBody(value, avatarUrl) {
   if (!value || typeof value !== 'object' || !Object.hasOwn(value, 'avatar')) return value
   const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = value
-  const hasAvatar = typeof avatar === 'string' && avatar !== ''
-  return { ...rest, hasAvatar, ...(hasAvatar && avatarUrl ? { avatarUrl } : {}) }
+  const has = image => typeof image === 'string' && image !== ''
+  return { ...rest, hasAvatar: has(avatar), ...(Object.hasOwn(value, 'avatarLarge') ? { hasAvatarLarge: has(avatarLarge) } : {}), ...(has(avatar) && avatarUrl ? { avatarUrl } : {}) }
 }
 
 export async function callBellTeamTool({ internalUrl = '', ...context }) {
   const result = await runBellTeamTool(context)
   if (!result || typeof result !== 'object' || Array.isArray(result)) return result
   const shaped = { ...result }
-  if (shaped.bot) shaped.bot = withoutAvatarBody(shaped.bot, internalUrl && `${internalUrl}/api/bots/${shaped.bot.id}/avatar`)
+  if (shaped.bot) shaped.bot = withoutAvatarBody(shaped.bot)
   if (shaped.owner) shaped.owner = withoutAvatarBody(shaped.owner, internalUrl && `${internalUrl}/api/owner/avatar`)
   if (shaped.room) shaped.room = withoutAvatarBody(shaped.room)
   if (Array.isArray(shaped.rooms)) shaped.rooms = shaped.rooms.map(room => withoutAvatarBody(room))
