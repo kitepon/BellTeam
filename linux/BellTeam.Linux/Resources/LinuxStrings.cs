@@ -1011,4 +1011,6 @@ internal static class LinuxStrings
     public static string Settings_Status_Unconfigured => Get("Settings_Status_Unconfigured");
     public static string Settings_Status_Configured => Get("Settings_Status_Configured");
     public static string Settings_Status_ApplyError => Get("Settings_Status_ApplyError");
+    public static string StartupViews_LocalServerDetected => Get("StartupViews_LocalServerDetected");
+    public static string StartupViews_LocalServerConnect => Get("StartupViews_LocalServerConnect");
 }
