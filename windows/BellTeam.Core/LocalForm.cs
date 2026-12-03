@@ -108,6 +108,7 @@ public static class LocalFormText
         // 0.21.1 changed the QR hash and the add's nonce: a 0.21.0 (or older) device against a 0.21.1 one ends here, so the person is told to update both.
         "request_invalid" or "other_request" => OutdatedPeer,
         "other_account" => Of(LocalFormOutcome.AnotherAccount),
+        "signer_not_parent" => CoreStrings.LocalForm_Failure_12,   // contract 1.68 11.12: read the QR with the parent device
         "request_expired" or "request_gone" => Of(LocalFormOutcome.Ended),
         "device_refused" => CoreStrings.LocalForm_Failure_1,
         "connection_closed" => CoreStrings.LocalForm_Failure_2,
