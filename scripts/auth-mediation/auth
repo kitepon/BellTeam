@@ -411,13 +411,14 @@ def ssh_main(argv):
 
 
 def gmail_main(argv):
-    """auth gmail list|get|message|modify NAME [--q Q] [--max-results N] [--page-token T] [--id ID] [--format full|metadata|minimal|raw (message only)] [--add-labels A,B] [--remove-labels C]
+    """auth gmail list|get|message|modify|send NAME [--q Q] [--max-results N] [--page-token T] [--id ID] [--format full|metadata|minimal|raw (message only)] [--add-labels A,B] [--remove-labels C]
+    send: plain text body on stdin, --to A,B --subject S [--from-name N] [--reply-to R] [--in-reply-to '<id@host>' [--thread-id ID]]; the module builds and sends the message (users.messages.send) and prints Google's answer.
     The module holds the OAuth secrets and makes the fixed Gmail API call; Google's body is printed on stdout unchanged, exit 0 for status < 400, 22 for >= 400 (status on stderr), 1 refused, 2 error."""
     import argparse
     p = argparse.ArgumentParser(prog="auth gmail")
-    p.add_argument("action", choices=["list", "get", "message", "modify"])
+    p.add_argument("action", choices=["list", "get", "message", "modify", "send"])
     p.add_argument("name")
-    for opt in ("q", "page-token", "id", "format", "add-labels", "remove-labels"):
+    for opt in ("q", "page-token", "id", "format", "add-labels", "remove-labels", "to", "subject", "from-name", "reply-to", "in-reply-to", "thread-id"):
         p.add_argument("--" + opt)
     p.add_argument("--max-results", type=int)
     a = p.parse_args(argv)
@@ -425,9 +426,15 @@ def gmail_main(argv):
     for key, value in (("q", a.q), ("max_results", a.max_results), ("page_token", a.page_token), ("id", a.id), ("format", a.format)):
         if value is not None:
             request[key] = value
-    for key, value in (("add_labels", a.add_labels), ("remove_labels", a.remove_labels)):
+    for key, value in (("add_labels", a.add_labels), ("remove_labels", a.remove_labels), ("to", a.to)):
         if value:
             request[key] = value.split(",")
+    if a.action == "send":
+        request["subject"] = a.subject or ""
+        request["text"] = sys.stdin.read()
+        for key, value in (("from_name", a.from_name), ("reply_to", a.reply_to), ("in_reply_to", a.in_reply_to), ("thread_id", a.thread_id)):
+            if value:
+                request[key] = value
     try:
         resp = ask(request)
     except (OSError, ValueError):

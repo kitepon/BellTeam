@@ -6,16 +6,16 @@ import { connect as tlsConnect } from 'node:tls'
 // Failure classes the caller can act on: MAIL_NOT_SUBMITTED (retry is safe), MAIL_REJECTED (do not retry), MAIL_UNKNOWN (the connection ended after the message was sent: never retry).
 export const MAIL_NOT_SUBMITTED = 'MAIL_NOT_SUBMITTED', MAIL_REJECTED = 'MAIL_REJECTED', MAIL_UNKNOWN = 'MAIL_UNKNOWN'
 const fail = (code, why) => Object.assign(new Error(code), { code, why })
-const ADDRESS = /^[^\s<>()@",;:\\\0]+@[^\s<>()@",;:\\\0]+\.[^\s<>()@",;:\\\0]+$/u
-const clean = (value, max) => typeof value === 'string' && value.length <= max && !/[\r\n\0]/u.test(value)
+export const ADDRESS = /^[^\s<>()@",;:\\\0]+@[^\s<>()@",;:\\\0]+\.[^\s<>()@",;:\\\0]+$/u
+export const clean = (value, max) => typeof value === 'string' && value.length <= max && !/[\r\n\0]/u.test(value)
 const STEP_MS = 20000, TOTAL_MS = 40000
 
 // Pure: the message as CRLF text, base64 bodies (any characters survive), non-ASCII header text as RFC 2047 words.
-export function buildMessage({ fromAddress, fromName, to, replyTo, subject, text, html, messageId, date = new Date() }) {
+export function buildMessage({ fromAddress, fromName, to, replyTo, inReplyTo, subject, text, html, messageId, date = new Date() }) {
   const words = value => /^[\x20-\x7e]*$/u.test(value) ? value : [...value].reduce((parts, ch) => { const last = parts.at(-1); if (last && Buffer.byteLength(last + ch) <= 42) parts[parts.length - 1] = last + ch; else parts.push(ch); return parts }, []).map(part => `=?UTF-8?B?${Buffer.from(part).toString('base64')}?=`).join(' ')
   const b64 = body => Buffer.from(body, 'utf8').toString('base64').replace(/(.{76})/gu, '$1\r\n').replace(/\r\n$/u, '')
   const head = [`From: ${fromName ? `${/^[\x20-\x7e]*$/u.test(fromName) ? `"${fromName.replace(/(["\\])/gu, '\\$1')}"` : words(fromName)} ` : ''}<${fromAddress}>`, `To: ${to.map(a => `<${a}>`).join(', ')}`,
-    ...(replyTo ? [`Reply-To: <${replyTo}>`] : []), `Subject: ${words(subject)}`, `Date: ${date.toUTCString()}`, `Message-ID: ${messageId}`, 'MIME-Version: 1.0']
+    ...(replyTo ? [`Reply-To: <${replyTo}>`] : []), ...(inReplyTo ? [`In-Reply-To: ${inReplyTo}`, `References: ${inReplyTo}`] : []), `Subject: ${words(subject)}`, `Date: ${date.toUTCString()}`, `Message-ID: ${messageId}`, 'MIME-Version: 1.0']
   const part = (type, body) => [`Content-Type: ${type}; charset=utf-8`, 'Content-Transfer-Encoding: base64', '', b64(body)].join('\r\n')
   if (!html) return [...head, part('text/plain', text)].join('\r\n') + '\r\n'
   const boundary = '=_' + randomUUID()

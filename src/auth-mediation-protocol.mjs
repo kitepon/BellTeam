@@ -41,6 +41,13 @@ function mailRequestOk(params) {
     && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit)) && MAIL_RULES[params.action](params)
 }
 
+function gmailSendOk(p) {
+  return authMediationObject(p, ['action', 'name', 'via', 'to', 'subject', 'text'], ['from_name', 'reply_to', 'in_reply_to', 'thread_id', 'cwd', 'unit']) && text(p.name, 128) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(p.name)
+    && ['container-socket', 'host-socket', 'caller-socket'].includes(p.via) && (p.via === 'caller-socket' ? p.unit !== undefined : p.cwd !== undefined) && (p.cwd === undefined || path(p.cwd)) && (p.unit === undefined || path(p.unit))
+    && Array.isArray(p.to) && p.to.length >= 1 && p.to.length <= 10 && p.to.every(a => text(a, 254)) && text(p.subject, 256) && str(p.text) && p.text.length <= 32768
+    && ['from_name', 'reply_to', 'in_reply_to', 'thread_id'].every(k => p[k] === undefined || text(p[k], 254))
+}
+
 export function validateAuthMediationRequest(method, params, context) {
   const check = condition => { if (!condition) throw authMediationError('AUTH_MEDIATION_INVALID') }
   check(authMediationObject(context, ['generation']) && validAuthMediationGeneration(context.generation) && AUTH_MEDIATION_METHODS.includes(method))
@@ -62,6 +69,7 @@ export function validateAuthMediationRequest(method, params, context) {
     && ((params.via === undefined || params.via === 'caller-socket') ? params.unit !== undefined : params.cwd !== undefined)
     && (params.aad === undefined || text(params.aad, 256)))
   else if (method === 'mail') check(mailRequestOk(params))
+  else if (method === 'gmail' && params?.action === 'send') check(gmailSendOk(params))
   else if (method === 'gmail') check(authMediationObject(params, ['action', 'name', 'via'], ['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels', 'cwd', 'unit']) && ['list', 'get', 'message', 'modify'].includes(params.action)
     && text(params.name, 128) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(params.name) && ['container-socket', 'host-socket', 'caller-socket'].includes(params.via) && (params.via === 'caller-socket' ? params.unit !== undefined : params.cwd !== undefined)
     && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit))
