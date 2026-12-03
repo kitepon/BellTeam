@@ -244,9 +244,10 @@ public sealed class OnePasswordTests
             var failed = Item("enabled", true, $$"""{"code":"ONEPASSWORD_TOKEN_REJECTED","message":"{{Rejected}}"}""");
             var plain = """{"id":"calendar","title":"カレンダー","enabled":false,"status":"disabled","fields":[]}""";
             var server = new Server { Settings = List(plain, failed) }; using var workspace = server.Workspace(); Await(workspace.ConnectAsync("http://localhost", listen: false));
-            // 1Password is its own settings item (settings-user-flow B8): 追加機能 lists the rest, the item's row and the 要対応 band carry its failure.
-            var window = new SettingsWindow(workspace); Await(window.InitializeAsync(SettingsPage.Features)); Pump();
-            var texts = Texts(window); Assert.DoesNotContain("1Password連携", texts); Assert.Contains("カレンダー", texts); Assert.Contains("オフ", texts);
+            // Under the canonical 6-section layout, 1Password連携 lives under 外部連携 (Integrations) and its failure surfaces in ItemStatus and the 要対応 band.
+            var window = new SettingsWindow(workspace); Await(window.InitializeAsync(SettingsPage.Integrations)); Pump();
+            var texts = Texts(window); Assert.Contains("1Password連携", texts); Assert.Contains(Rejected, texts); Assert.DoesNotContain("カレンダー", texts);
+            Assert.Equal(SettingsTone.Orange, window.ItemStatus(SettingsPage.Integrations).Tone); Assert.True(window.ItemStatus(SettingsPage.Integrations).NeedsAttention);
             Assert.Equal(SettingsTone.Orange, window.ItemStatus(SettingsPage.OnePassword).Tone); Assert.Equal(Rejected, window.ItemStatus(SettingsPage.OnePassword).Line); Assert.True(window.ItemStatus(SettingsPage.OnePassword).NeedsAttention);
             Await(window.SelectAsync(SettingsPage.OnePassword)); Pump();
             texts = Texts(window); Assert.Contains("失敗", texts); Assert.Contains(Rejected, texts); Assert.DoesNotContain("反映エラー", texts); window.Close();
