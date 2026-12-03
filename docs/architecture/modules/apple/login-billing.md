@@ -45,7 +45,7 @@ flowchart TD
   Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」"]
 ```
 
-iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：参加ボタンの前に`signInLocal`を置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合し、ライブラリの版は変えない。文言：Layer 1は`LocalAccount.firstUseGuidance`、Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。試験の識別子：`first-screen-apple`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
+iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：参加ボタンの前に`signInLocal`を置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合し、ライブラリの版は変えない。Layer 1の主カードの先頭に、ストアの初回無料特典を`LocalAccount.freePeriodNotice`（識別子`first-screen-free-period`）で告げる。文言は実際の特典（ASC購読6816773787のFREE_TRIAL・1か月・日本・終了日なし）に合わせ、製品側に試用状態は持たない。特典を変えたらこの文言も同じ差分で変える。文言：Layer 1は`LocalAccount.firstUseGuidance`、Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。試験の識別子：`first-screen-apple`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
 ## 機種変更の必須3点（契約1.69 11.13）
 

@@ -69,6 +69,8 @@ struct FirstApprovalView: View {
             .frame(maxWidth: .infinity)
             if joining { joinChoice } else {
                 VStack(alignment: .leading, spacing: 14) {
+                    Text(LocalAccount.freePeriodNotice).font(.subheadline.weight(.semibold)).foregroundStyle(BellTheme.ink)
+                        .accessibilityIdentifier("first-screen-free-period")
                     Text(LocalAccount.firstUseGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         .accessibilityIdentifier("first-screen-signin-guidance")
                     Button { Task { await account.startAsParent() } } label: { Text("Appleでサインイン（はじめて使う）").frame(maxWidth: .infinity) }
