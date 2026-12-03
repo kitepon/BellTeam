@@ -10,8 +10,8 @@ function machineQuotaSource(receipt, result) {
   if (receipt.harness === 'grok-machine' && receipt.vendor === 'grok' && evidence?.source === 'grok_acp'
     && evidence.reason === 'subscription:free-usage-exhausted') return evidence.source
   if (receipt.harness === 'antigravity-machine' && receipt.vendor === 'antigravity' && result.outcome === 'rate_limited'
-    && evidence?.source === 'antigravity_acp' && evidence.group === 'third_party'
-    && evidence.reason === 'third_party_quota_reached') return evidence.source
+    && evidence?.source === 'antigravity_acp' && (evidence.group === 'third_party' && evidence.reason === 'third_party_quota_reached'
+      || evidence.group === 'individual' && evidence.reason === 'individual_quota_reached')) return evidence.source
   return null
 }
 
@@ -36,7 +36,8 @@ export function recoverableTurnFailure(receipt, result) {
   } else return null
   return structuredClone({ category: failure.category, execution: failure.execution, terminal: true,
     future_effects: 'unknown', boundary, session_id: result.session_id, launch_id: result.launch_id,
-    ...(quotaSource ? { quotaSource, vendor: receipt.vendor, ...(result.quota_exhaustion?.group ? { quotaGroup: result.quota_exhaustion.group } : {}) } : {}) })
+    ...(quotaSource ? { quotaSource, vendor: receipt.vendor, ...(result.quota_exhaustion?.group ? { quotaGroup: result.quota_exhaustion.group } : {}),
+      ...(typeof result.reset_at === 'string' && Number.isFinite(Date.parse(result.reset_at)) ? { quotaResetAt: result.reset_at } : {}) } : {}) })
 }
 
 export class CapacityContinuation {
@@ -88,6 +89,13 @@ export class CapacityContinuation {
       await context.accountLimit.recorded.catch(() => {})
       guard()
       this.transport.recoverAccount(context.bot.id)
+      return
+    }
+    // A saved non-Claude home whose own account is exhausted (bound Antigravity individual quota) moves to its configured fallback.
+    if (context.failure?.quotaExceeded && context.failure.quotaGroup === 'individual' && this.transport?.startHomeFallback) {
+      if (!await this.transport.startHomeFallback(context.bot, context.failure)) return
+      context.reconfigured?.(); guard(); state.sent++
+      await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId })
       return
     }
     // Another harness only with Aiterm's terminal-failure proof; an account limit alone ends here.

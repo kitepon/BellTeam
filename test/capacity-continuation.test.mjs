@@ -26,17 +26,17 @@ async function sent(f, n) {
   assert.equal(f.calls.filter(x => x.name === 'pty_send').length, n)
 }
 
-async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x => x, accounts = null, rateLimitFallback = null, launchOnDemand = false, waitResult = null } = {}) {
+async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x => x, accounts = null, rateLimitFallback = null, launchOnDemand = false, waitResult = null, home = null } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'capacity-continuation-')); t.after(() => rm(root, { recursive: true, force: true }))
   const bot = { id: 'bot-synthetic', name: 'Synthetic', session: 'bot-synthetic', project: root,
-    harness: 'claude', model: 'fable', reasoningEffort: 'high', fastMode: false }
+    harness: 'claude', model: 'fable', reasoningEffort: 'high', fastMode: false, ...home?.bot }
   const bots = new Map([[bot.id, bot]]), calls = [], receipts = new Map(), moves = new Set()
   bots.refresh = async () => {}
   bots.previewUpdate = async (id, changes) => ({ ...bots.get(id), ...changes })
   bots.update = async (id, changes) => { const value = { ...bots.get(id), ...changes }; bots.set(id, value); return value }
   // Limit ends after the real clock: the engine records each accepted input at real time, and a limit end before it is not due.
   let sends = 0, enabled = true, last = null
-  const launched = new Map([[bot.session, { harness: 'claude-code', launchId: 'a'.repeat(32) }]])
+  const launched = new Map([[bot.session, { harness: home?.seat ?? 'claude-code', launchId: 'a'.repeat(32), vendorSessionId: home?.vendorSessionId }]])
   const epoch = Date.now() + 3_600_000
   const client = { launchOptions: async () => ({}), async call(name, args, options = {}) {
     options.admissionCheck?.(); calls.push({ name, args, login: options.claudeLogin ?? null })
@@ -506,4 +506,58 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
   ])
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
+})
+
+test('bound Antigravity individual quota moves a saved Gemini home to its configured fallback once and returns home after the reset', async t => {
+  const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
+  const resetAt = new Date(Date.now() + 600).toISOString()
+  const quota = (receipt, overrides = {}) => {
+    const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
+    return { ...bound, outcome: 'rate_limited', rate_limit: '⚠ Individual quota reached. Resets in 1h14m15s.', reset_at: resetAt, error: null, error_kind: null,
+      vendor_session_id: vendorSessionId, turn_id: turn, quota_exhaustion: { source: 'antigravity_acp', group: 'individual', reason: 'individual_quota_reached' },
+      failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } }, ...overrides }
+  }
+  const record = { revision: randomUUID(), patterns: [{ steps: [
+    { harness: 'antigravity', model: 'gemini-4-neon-medium' }, { harness: 'claude', model: 'opus', reasoningEffort: 'medium' },
+  ] }] }
+  const f = await fixture(t, { launchOnDemand: true, rateLimitFallback: async () => record,
+    home: { bot: { harness: 'antigravity', model: 'gemini-4-neon-medium', reasoningEffort: 'medium' }, seat: 'antigravity-machine', vendorSessionId },
+    waitResult: async (n, receipt) => n === 1 ? quota(receipt) : { outcome: 'done', turn_id: `turn-${n}` } })
+  const sends = () => f.calls.filter(x => x.name === 'pty_send' && x.accepted)
+  const launches = () => f.calls.filter(x => x.name === 'agent_launch')
+  await f.start(); await f.settle()
+  const fallback = f.bots.get(f.bot.id).session
+  assert.match(fallback, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  assert.equal(sends().length, 2, 'one continuation message, the original input is not replayed')
+  assert.doesNotMatch(sends()[1].args.text, /ORIGINAL_PRIVATE_BODY/)
+  assert.deepEqual(launches().map(x => x.args.harness), ['claude-machine'])
+  const saved = f.bots.get(f.bot.id)
+  assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort], ['antigravity', 'gemini-4-neon-medium', 'medium'])
+  // Before the reset the next delivery stays on the fallback seat.
+  await f.start(); await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, fallback)
+  // After the reset the next delivery at an idle boundary returns to the home seat.
+  await new Promise(resolve => setTimeout(resolve, 700))
+  await f.start(); await f.settle()
+  assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
+  assert.equal(sends().at(-1).args.session_id, 'bot-synthetic')
+})
+
+test('Antigravity individual quota with another vendor session or no saved fallback keeps the home seat', async t => {
+  const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
+  const quota = (receipt, vendor) => {
+    const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
+    return { ...bound, outcome: 'rate_limited', rate_limit: 'Individual quota reached', reset_at: null, error: null, error_kind: null,
+      vendor_session_id: vendor, turn_id: turn, quota_exhaustion: { source: 'antigravity_acp', group: 'individual', reason: 'individual_quota_reached' },
+      failure: { ...bound.failure, boundary: { ...bound.failure.boundary, turn_id: turn } } }
+  }
+  const home = { bot: { harness: 'antigravity', model: 'gemini-4-neon-medium', reasoningEffort: 'medium' }, seat: 'antigravity-machine', vendorSessionId }
+  for (const [vendor, record] of [['other-vendor-session', { revision: randomUUID(), patterns: [{ steps: [
+    { harness: 'antigravity', model: 'gemini-4-neon-medium' }, { harness: 'claude', model: 'opus' }] }] }], [vendorSessionId, { revision: randomUUID(), patterns: [] }]]) {
+    const f = await fixture(t, { launchOnDemand: true, rateLimitFallback: async () => record, home,
+      waitResult: async (n, receipt) => quota(receipt, vendor) })
+    await f.start(); await f.settle()
+    assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
+    assert.equal(f.calls.filter(x => x.name === 'pty_send' && x.accepted).length, 1)
+  }
 })
