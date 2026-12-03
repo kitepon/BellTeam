@@ -45,4 +45,26 @@ public sealed class StartupFlowTests
         Assert.IsType<LoginView>(window.StartupContent);
         window.Close(); workspace.Dispose();
     });
+
+    [Fact]
+    public Task ServerSetupOffersOneTapConnectWhenLocalhostResponds() => Ui.Run(async () =>
+    {
+        string? connected = null;
+        var view = new ServerSetupView(url => connected = url, () => { }, probeLocal: _ => Task.FromResult(true));
+        await view.ProbeTask;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(view.LocalOfferVisible);
+        view.ConnectLocal();
+        Assert.Equal(ServerSetupView.DefaultLocalServerUrl, connected);
+        Assert.Equal(ServerSetupView.DefaultLocalServerUrl, view.Address);
+    });
+
+    [Fact]
+    public Task ServerSetupHidesLocalOfferWhenLocalhostDoesNotRespond() => Ui.Run(async () =>
+    {
+        var view = new ServerSetupView(_ => { }, () => { }, probeLocal: _ => Task.FromResult(false));
+        await view.ProbeTask;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(view.LocalOfferVisible);
+    });
 }

@@ -157,14 +157,15 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
                 var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("30,*,Auto") };
                 var tile = SettingsUi.Tile(page, 30); tile.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(tile);
                 var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-                var title = SettingsUi.Text(SettingsPageInfo.Title(page), 14, page == SettingsPage.Stop ? SettingsUi.Red : SettingsUi.Ink, FontWeight.Medium);
+                var rowTitle = Compact && page == SettingsPage.Connection ? LinuxStrings.Settings_Heading_Cloudflare : SettingsPageInfo.Title(page);
+                var title = SettingsUi.Text(rowTitle, 14, page == SettingsPage.Stop ? SettingsUi.Red : SettingsUi.Ink, FontWeight.Medium);
                 // Every row is one title line and one state line, so all rows have the same height.
                 var detail = SettingsUi.Text(SettingsPageInfo.Detail(page), 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)); detail.TextWrapping = TextWrapping.NoWrap; detail.TextTrimming = TextTrimming.CharacterEllipsis;
                 labels.Children.Add(title); labels.Children.Add(detail); Track(page, title, detail);
                 Grid.SetColumn(labels, 1); grid.Children.Add(labels);
                 var badge = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false }; Grid.SetColumn(badge, 2); grid.Children.Add(badge);
                 rowStates[page] = (detail, badge);
-                list.Children.Add(CategoryRow(page, SettingsPageInfo.Title(page), grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0))); first = false;
+                list.Children.Add(CategoryRow(page, rowTitle, grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0))); first = false;
             }
             sectionIndex++;
         }

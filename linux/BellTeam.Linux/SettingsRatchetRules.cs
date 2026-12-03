@@ -10,23 +10,13 @@ namespace BellTeam.Linux;
 
 public sealed partial class SettingsWindow
 {
-    // Prohibition Rules (docs/architecture/modules/web/ratchet-rules-api.md): top-level page under あなたとチーム; also reachable from Profile/Rules for backward compatibility.
+    // Prohibition Rules (docs/architecture/modules/web/ratchet-rules-api.md): top-level page under あなたとチーム.
     private async Task RatchetRulesPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.RatchetRules);
         var editor = new RatchetRulesEditor(workspace, token, saving => Busy = saving);
         page.Children.Add(editor);
         await editor.LoadAsync();
-    }
-
-    private void OpenRatchetRules()
-    {
-        if (lifetime is null || inSubPage || selected != SettingsPage.Profile) return;
-        var page = NewPage(null, scroll: false);
-        var editor = new RatchetRulesEditor(workspace, lifetime.Token, saving => Busy = saving);
-        page.Children.Add(editor);
-        ShowSubPage(LinuxStrings.SettingsRatchetRules_Title, new ScrollViewer { Content = page, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }, Reopen);
-        _ = editor.LoadAsync();
     }
 }
 

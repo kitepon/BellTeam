@@ -1013,4 +1013,6 @@
   <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>未設定</value></data>
   <data name="Settings_Status_Configured" xml:space="preserve"><value>設定済み</value></data>
   <data name="Settings_Status_ApplyError" xml:space="preserve"><value>反映エラー</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>このPCで動いているBellTeamが見つかりました</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>このPCのBellTeamに接続</value></data>
 </root>

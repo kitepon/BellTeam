@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using Avalonia;
@@ -9,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using BellTeam.Core;
 
 namespace BellTeam.Linux;
@@ -134,19 +136,40 @@ internal sealed class PaywallView : StartupBackdrop
 // Mac ServerSetupView.
 internal sealed class ServerSetupView : StartupBackdrop
 {
+    internal const string DefaultLocalServerUrl = "http://localhost:18891";
     private readonly Action<string> connect;
     private readonly TextBox address = new() { Classes = { "bare" }, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center, PlaceholderText = LinuxStrings.StartupViews_address_1 };
     private readonly TextBlock error = MacUi.Text("", 10, BellTheme.Red, margin: new Thickness(0, 22, 0, 0));
+    private readonly Border localOfferCard;
+    private readonly Button localConnectButton;
+    private readonly CancellationTokenSource probeLife = new();
     public string Address { get => address.Text ?? ""; set => address.Text = value; }
     public string? ErrorText => error.IsVisible ? error.Text : null;
+    internal bool LocalOfferVisible => localOfferCard.IsVisible;
+    internal Button LocalConnectButton => localConnectButton;
+    internal Task ProbeTask { get; }
+
     // connect validates and starts the connection; a thrown error is shown under the field (the Mac errorText).
-    public ServerSetupView(Action<string> connect, Action openGuide, string initial = "")
+    // probeLocal (optional for tests) defaults to a read-only GET http://localhost:18891/api/session (1.5s timeout) on Linux desktop, skipped on Android.
+    public ServerSetupView(Action<string> connect, Action openGuide, string initial = "", Func<CancellationToken, Task<bool>>? probeLocal = null)
     {
         this.connect = connect; address.Text = initial; error.IsVisible = false;
         var column = new StackPanel();
         var portrait = Portrait(106, 30); portrait.HorizontalAlignment = HorizontalAlignment.Left; portrait.Width = portrait.Height = 106; column.Children.Add(portrait);
         column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_1, 37, BellTheme.Ink, FontWeight.Bold, new Thickness(0, 22, 0, 0)));
         column.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_2, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
+
+        var localBox = new StackPanel { Spacing = 10 };
+        localBox.Children.Add(MacUi.Text(LinuxStrings.StartupViews_LocalServerDetected, 13, BellTheme.Ink, FontWeight.Bold));
+        localBox.Children.Add(MacUi.Text(DefaultLocalServerUrl, 12, BellTheme.Muted));
+        localConnectButton = MacUi.Prominent(LinuxStrings.StartupViews_LocalServerConnect, ConnectLocal);
+        localConnectButton.Name = "server-local-connect";
+        localBox.Children.Add(localConnectButton);
+        localOfferCard = MacUi.Card(localBox, new Thickness(18));
+        localOfferCard.Margin = new Thickness(0, 22, 0, 0);
+        localOfferCard.IsVisible = false;
+        column.Children.Add(localOfferCard);
+
         var guide = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         var box = Icons.Draw(Icons.Book, 22); box.Margin = new Thickness(0, 0, 16, 0); guide.Children.Add(box);
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; words.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_3, 13, BellTheme.Ink, FontWeight.Bold)); words.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_4, 11, BellTheme.Ink, margin: new Thickness(0, 6, 0, 0)));
@@ -167,12 +190,43 @@ internal sealed class ServerSetupView : StartupBackdrop
         var plate = new Border { Child = MacUi.Bare(fill, Continue, LinuxStrings.StartupViews_ServerSetupView_9), Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 4), Margin = new Thickness(0, 22, 0, 0) };
         column.Children.Add(plate);
         Children.Add(Scroll(column, 460, new Thickness(30, 68, 30, 40)));
+
+        DetachedFromVisualTree += (_, _) => probeLife.Cancel();
+        var probe = probeLocal ?? (OperatingSystem.IsAndroid() ? static _ => Task.FromResult(false) : ProbeDefaultLocalAsync);
+        ProbeTask = RunLocalProbeAsync(probe);
     }
+
+    internal void ConnectLocal()
+    {
+        Address = DefaultLocalServerUrl;
+        Continue();
+    }
+
     public void Continue()
     {
         error.IsVisible = false;
         try { connect(Address); }
         catch (Exception failure) { error.Text = failure.Message; error.IsVisible = true; }
+    }
+
+    private async Task RunLocalProbeAsync(Func<CancellationToken, Task<bool>> probe)
+    {
+        try
+        {
+            var found = await probe(probeLife.Token);
+            if (!found || probeLife.IsCancellationRequested) return;
+            if (Dispatcher.UIThread.CheckAccess()) localOfferCard.IsVisible = true;
+            else await Dispatcher.UIThread.InvokeAsync(() => { if (!probeLife.IsCancellationRequested) localOfferCard.IsVisible = true; });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception) { }
+    }
+
+    private static async Task<bool> ProbeDefaultLocalAsync(CancellationToken token)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1500) };
+        using var response = await client.GetAsync(DefaultLocalServerUrl + "/api/session", HttpCompletionOption.ResponseHeadersRead, token);
+        return (int)response.StatusCode is >= 200 and < 500;
     }
 }
 
