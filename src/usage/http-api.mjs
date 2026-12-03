@@ -27,7 +27,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         '/api/setup/harness': async () => {
           const selected = await onboarding.select(body.harness, await context('onboarding.select'))
           if (selected?.install?.state === 'not_installed' && typeof onboarding.install === 'function') {
-            await started(onboarding.install(await context('onboarding.install')))
+            try { await started(onboarding.install(await context('onboarding.install'))) } catch {}
             return typeof onboarding.snapshot === 'function' ? onboarding.snapshot() : selected
           }
           return selected
