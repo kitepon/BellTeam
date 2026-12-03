@@ -6,7 +6,7 @@ import test from 'node:test'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 import { authMediationTools, authMediationToolHandlers } from '../src/auth-mediation/mcp.mjs'
 import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
-import { authMediationEffectTimeout, authMediationRootTimeout } from '../src/auth-mediation-ipc.mjs'
+import { authMediationEffectTimeout, authMediationRootTimeout, createSlots } from '../src/auth-mediation-ipc.mjs'
 import { validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
   validateAuthMediationReady, AUTH_MEDIATION_STATE_COMPATIBILITY } from '../src/auth-mediation-protocol.mjs'
 
@@ -150,6 +150,15 @@ test('a long MCP run does not block a socket caller, and each call keeps its own
   const quick = await dispatcher.dispatch('resolve', { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }, { generation }, fast)
   assert.equal(quick.outcome, 'granted'); assert.deepEqual(quick.env, { API_KEY: SECRET })
   release(); assert.equal((await run).stdout, 'done')
+})
+
+test('slots: at most 8 run at once, the ninth waits in order and starts when one ends', async () => {
+  const slots = createSlots(8), order = []
+  await Promise.all(Array.from({ length: 8 }, slots.acquire))
+  const waiting = [9, 10].map(n => slots.acquire().then(() => order.push(n)))
+  await new Promise(r => setTimeout(r, 10)); assert.deepEqual(order, [])
+  slots.release(); await waiting[0]; assert.deepEqual(order, [9])
+  slots.release(); await waiting[1]; assert.deepEqual(order, [9, 10])
 })
 
 test('at most 4 MCP runs at once; the fifth answers at once, a socket caller is not affected, and a slot frees when a run ends', async () => {
