@@ -387,6 +387,9 @@
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windowsのファイアウォールの確認が出たら、許可してください。</value><comment> | sites: LocalForm.cs:59 Firewall: - | ja chars: 33</comment></data>
   <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>本アプリケーションを使用するには、iPhone、iPad、Mac、Android等の購読済みの端末で、サインイン後に表示されるQRコードを読み取る必要があります。</value><comment> | sites: LocalForm.cs:71 FirstSignInChildOnly: - | ja chars: 81</comment></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。</value><comment> | sites: LocalForm.cs:69 FirstSignIn: - | ja chars: 64</comment></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>戻る</value><comment>contract 1.68 11.12 layer 2 back; LocalForm.cs JoinBack</comment></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>別の端末から参加する</value><comment>contract 1.68 11.12 layer 1 child join button; LocalForm.cs JoinFromOther</comment></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、「別の端末から参加する」を選んでください。</value><comment>contract 1.68 11.12 layer 1 guidance for existing users; LocalForm.cs JoinLead</comment></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QRを出す（Google）</value><comment> | sites: LocalForm.cs:48 Google: - | ja chars: 13</comment></data>
   <data name="LocalForm_Lead_1" xml:space="preserve"><value>この端末にQRを出します。2台は同じネットワーク（同じLAN）につないでください。</value><comment> | sites: LocalForm.cs:47 Lead: - | ja chars: 41</comment></data>
   <data name="LocalForm_NewQr_1" xml:space="preserve"><value>新しいQRを出す</value><comment> | sites: LocalForm.cs:58 NewQr: - | ja chars: 8</comment></data>

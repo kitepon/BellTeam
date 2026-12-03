@@ -80,16 +80,20 @@ public sealed class AccountCard : StackPanel
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }
 
-    // One try: Google signs in on this phone (Apple is the paying iPhone's own sign-in), then the QR waits for the phone that holds the purchase; every failure ends the try with its sentence and the next step is a new QR.
+    private bool joining;   // contract 1.68 11.12 layer 2: the child-join screen (Apple and Google), opened without any sign-in
+
+    // Layer 1, the parent button: Google signs in on this phone (the store's own vendor). A listed account (freeAccounts, store "free": Play's reviewer) is paid by its sign-in alone.
+    private Task ParentAsync() => RunAsync(async local =>
+    {
+        attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
+        await local.SignInLocalAsync(MainActivity.Current).WaitAsync(attempt.Token);
+        if (local.PaidUntil() is { } listed) { paid = listed; notice = LocalFormText.PaidOk; }
+    });
+
+    // Layer 2, one try: makeRequest signs in once itself (never SignInLocalAsync first), then the QR waits for the parent device; every failure ends the try with its sentence and the next step is a new QR.
     private Task RequestAsync(string provider) => RunAsync(async local =>
     {
         attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
-        if (provider == "google")
-        {
-            await local.SignInLocalAsync(MainActivity.Current).WaitAsync(attempt.Token);
-            // A listed account (freeAccounts, store "free": Play's reviewer) is paid by its sign-in alone: no QR to wait for.
-            if (local.PaidUntil() is { } listed) { paid = listed; notice = LocalFormText.PaidOk; return; }
-        }
         request = await local.MakeRequestAsync(MainActivity.Current, provider, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
         paid = await request.AwaitPaidAsync().WaitAsync(attempt.Token); notice = LocalFormText.PaidOk;
     });
@@ -113,15 +117,31 @@ public sealed class AccountCard : StackPanel
         Children.Add(icon); Children.Add(name); Children.Add(purpose);
         var inner = new StackPanel();
         if (notice is not null) inner.Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 0, 0, 8)));
-        inner.Children.Add(Text(LocalFormText.FirstSignIn, 14, Secondary));
-        // Apple's rule: its button is black and the first, and the only black one; Google's is white with a hairline, as on Windows.
-        foreach (var (label, provider, look) in new[] { (SignInText.Apple, "apple", Look.Apple), (SignInText.Google, "google", Look.Google) })
-        { var way = Button(label, () => RequestAsync(provider), look); way.HorizontalAlignment = HorizontalAlignment.Stretch; way.HorizontalContentAlignment = HorizontalAlignment.Center; inner.Children.Add(way); }
+        foreach (var way in Ways(stretch: true)) inner.Children.Add(way);   // Apple's rule: its button is black and the first, and the only black one
         if (busy && attempt is { } signing) { inner.Children.Add(Text(SignInText.Waiting, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
         if (PurchaseButton() is { } buy) Children.Add(buy);
     }
+
+    // Contract 1.68 11.12 (the Owner 2026-12-03): layer 1 = this store's own vendor (Google) beside 「別の端末から参加する」, no sign-in needed to join; layer 2 = Apple and Google, each one makeRequest.
+    private IEnumerable<Control> Ways(bool stretch)
+    {
+        if (!joining)
+        {
+            yield return Text(LocalFormText.JoinLead, 13, Secondary, null, new Thickness(0, 6, 0, 8));
+            yield return Way(LocalFormText.Google, ParentAsync, Look.Google, stretch);
+            yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
+            yield break;
+        }
+        yield return Text(LocalFormText.FirstSignIn, 13, Secondary, null, new Thickness(0, 6, 0, 8));   // Apple's rule: its button is black and the first
+        yield return Way(SignInText.Apple, () => RequestAsync("apple"), Look.Apple, stretch);
+        yield return Way(SignInText.Google, () => RequestAsync("google"), Look.Google, stretch);
+        yield return Way(LocalFormText.JoinBack, () => { joining = false; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
+    }
+
+    private Button Way(string label, Func<Task> click, Look look, bool stretch)
+    { var way = Button(label, click, look); if (stretch) { way.HorizontalAlignment = HorizontalAlignment.Stretch; way.HorizontalContentAlignment = HorizontalAlignment.Center; } return way; }
 
     // Only a phone can buy: the Play product, when it can be read (the same button as the settings card).
     private Button? PurchaseButton()
@@ -176,9 +196,7 @@ public sealed class AccountCard : StackPanel
             }
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));
             Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
-            Children.Add(Text(LocalFormText.FirstSignIn, 13, Ink, null, new Thickness(0, 6, 0, 0)));
-            Children.Add(Button(LocalFormText.Google, () => RequestAsync("google"), Look.Primary));
-            Children.Add(Button(LocalFormText.Apple, () => RequestAsync("apple"), Look.Primary));
+            foreach (var way in Ways(stretch: false)) Children.Add(way);
         }
         // Apple's sign-in runs in a browser tab that gives no signal when the person closes it: the library waits for the return, so this is the way out.
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
