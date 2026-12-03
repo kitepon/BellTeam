@@ -156,6 +156,9 @@ final class LocalAccount: ObservableObject {
     static let signInGuidance = String(localized: "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
     static let qrGuidance = String(localized: "親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。")
 
+    /// Layer 1 (contract 1.68 11.12): beside the child join button, so a person already using another device does not start a second entry.
+    static let firstUseGuidance = String(localized: "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
+
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
 
@@ -240,6 +243,16 @@ final class LocalAccount: ObservableObject {
             case .cancelled: break
             case .pending: self.message = String(localized: "Appleで購入の承認を待っています。")
             }
+        }
+    }
+
+    /// Layer 1 parent button (contract 1.68 11.12): this device's own store vendor signs in, then the entry starts (start reads the store). No QR; a device that pays opens the app.
+    func startAsParent() async {
+        await run {
+            try await self.form.signInLocal("apple")
+            UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
+            await self.start()
+            self.message = self.hasLiveContract ? String(localized: "購読を確認しました。") : String(localized: "Appleでサインインしました。購読はまだありません。下の「購読する」で始められます。")
         }
     }
 

@@ -25,6 +25,7 @@ struct FirstApprovalView: View {
         @ObservedObject var account: LocalAccount
         @EnvironmentObject private var store: AppStore
         @State private var confirmingChange = false
+        @State private var joining = false
 
         var body: some View {
             ZStack {
@@ -53,7 +54,8 @@ struct FirstApprovalView: View {
             }
         }
 
-        /// Before sign-in: the app, what it is for, the Owner's first-sign-in text, the sign-in buttons (Core wording, shared with every client). One tap signs in and shows the QR, so the sign-in sheet comes once.
+        /// Layer 1 (contract 1.68 11.12, parent one layer / child two layers): this device's own vendor (Apple) as the parent, beside the child join button.
+        /// No sign-in stands before the join button. Google is not offered here: an iPhone, iPad or Mac cannot pay through Google Play (Owner 2026-12-03); Google lives in Layer 2.
         @ViewBuilder private var signIn: some View {
             VStack(spacing: 8) {
                 Image("BellAppIcon").resizable().scaledToFit().frame(width: 88, height: 88)
@@ -63,17 +65,35 @@ struct FirstApprovalView: View {
                 Text(FirstScreenWords.purpose).font(.subheadline).foregroundStyle(BellTheme.muted)
             }
             .frame(maxWidth: .infinity)
+            if joining { joinChoice } else {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(LocalAccount.firstUseGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                        .accessibilityIdentifier("first-screen-signin-guidance")
+                    Button { Task { await account.startAsParent() } } label: { Text("Appleでサインイン（はじめて使う）").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
+                        .disabled(account.busy).accessibilityIdentifier("first-screen-apple")
+                    Button { joining = true } label: { Text("別の端末から参加する").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).controlSize(.large)
+                        .disabled(account.busy).accessibilityIdentifier("first-screen-join")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
+            }
+        }
+
+        /// Layer 2: the child picks Apple or Google; one tap makes the single request (it signs in once itself) and shows the QR.
+        @ViewBuilder private var joinChoice: some View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                    .accessibilityIdentifier("first-screen-signin-guidance")
+                    .accessibilityIdentifier("first-screen-join-guidance")
                 Button { Task { await account.showRequest("apple") } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
-                    .disabled(account.busy).accessibilityIdentifier("first-screen-apple")
+                    .disabled(account.busy).accessibilityIdentifier("first-screen-join-apple")
                 if account.offersGoogle {
                     Button { Task { await account.showRequest("google") } } label: { Text("Googleでサインイン").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
-                        .disabled(account.busy).accessibilityIdentifier("first-screen-google")
+                        .disabled(account.busy).accessibilityIdentifier("first-screen-join-google")
                 }
+                Button("戻る") { joining = false }.buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("first-screen-join-back")
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()
         }

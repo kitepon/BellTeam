@@ -25,7 +25,7 @@ flowchart TD
   Own -->|有効| Paid["paid（期限つき）→ アプリを開く・共有拡張へ期限を書く"]
   Own -->|無い| Acc["受け取った返事: paidUntil（再確認）"]
   Acc -->|有効| Paid
-  Acc -->|無い・終了| Wall["最初の画面（FirstApprovalView）: サインイン→QR / 購読する"]
+  Acc -->|無い・終了| Wall["最初の画面 Layer 1（FirstApprovalView）: Appleでサインイン（親）／別の端末から参加する（子）／購読する"]
   Wall --> Buy["購読する: purchaseLocal（この端末のStore）"] --> Own
   Wall --> Req["QRを出す: makeRequest(apple|google)<br/>Appleサインイン（シート）→ 同じLANでQR"]
   Req -->|"購読しているiPhoneが直接返す"| Acc2["awaitPaid → accept（署名・同一アカウントを自分で確かめる）→ 保存"]
@@ -34,6 +34,18 @@ flowchart TD
   Ap -->|"signin_required（このスマホがサインインしていない）"| SI["signInLocal(apple)（Appleのシート）→ 同じQRでもう一度answer（1回だけ。承認の問いは1回で、答えは2回目へ持ち越す。終わりは根のアラート: 返事を送った（題「別の端末を承認しました」）／理由とコード（題「承認できませんでした」。購読のない端末も、この題で「この端末には購読がありません」）。全OS同じ仕様: 承認のあとは必ず結果の1行）"]
   SI --> Ap
 ```
+
+## 最初の画面の置き方（契約1.68 11.12：親は一層、子は二層）
+
+```mermaid
+flowchart TD
+  L1["Layer 1（根の最初の画面）: 親の「Appleでサインイン（はじめて使う）」と子の「別の端末から参加する」を並べる。先のサインインは無い。Googleは出さない"] -->|親| Parent["LocalAccount.startAsParent: signInLocal(apple) → start（Storeを読む）。QRは出さない"]
+  L1 -->|子| L2["Layer 2: Apple／Googleを選ぶ（Googleは本体にGoogleクライアントIDがある時だけ）"]
+  L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回）→ QRと参加コード"]
+  Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」"]
+```
+
+iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：参加ボタンの前に`signInLocal`を置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合し、ライブラリの版は変えない。文言：Layer 1は`LocalAccount.firstUseGuidance`、Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。試験の識別子：`first-screen-apple`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
 ## 参加コードと戻りのリンク（login-billing 1.60・1.61。Android #2714 と同じ）
 
