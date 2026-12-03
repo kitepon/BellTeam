@@ -8,7 +8,15 @@ namespace BellTeam.App;
 
 public sealed partial class SettingsWindow
 {
-    // Prohibition Rules (ratchet-rules-api.md): opened from the Rules page; the built-in rules are read-only, the custom text is edited here.
+    // Prohibition Rules (ratchet-rules-api.md): top-level page under あなたとチーム; also reachable from Rules for backward compatibility.
+    private async Task RatchetRulesPageAsync(CancellationToken token)
+    {
+        var page = NewPage(SettingsPage.RatchetRules);
+        var editor = new RatchetRulesEditor(workspace, token, saving => Busy = saving);
+        page.Children.Add(editor);
+        await editor.LoadAsync();
+    }
+
     internal async Task OpenRatchetRulesAsync()
     {
         if (lifetime is null || inSubPage || selected != SettingsPage.Rules) return;

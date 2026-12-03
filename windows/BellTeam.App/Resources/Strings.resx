@@ -1035,4 +1035,9 @@
   <data name="MachineTool_After" xml:space="preserve"><value>変更後</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>表示できる長さを超えたため、一部を省略しました。</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>終了コード {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>ルームの返信者自動選択</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>サーバーの通知送信</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>外部接続（Cloudflare Access）</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AIの思考表示</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>診断と不具合記録</value></data>
 </root>

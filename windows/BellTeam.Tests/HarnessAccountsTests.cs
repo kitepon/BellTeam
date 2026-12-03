@@ -296,8 +296,8 @@ public sealed class HarnessAccountsTests
             var texts = Texts(window);
             Assert.Contains("Claude 1つ目のアカウント", texts); Assert.Contains("a@example.com", texts); Assert.Contains("認証済みです。", texts);
             Assert.Contains(texts, text => text.StartsWith("⚠ 上限中・"));
-            Assert.Equal(SettingsPage.Ai, window.Selected); Assert.Contains("AIの認証", texts);   // the list is still there
-            var back = Descendants<Button>(window).Single(button => button.Content as string == "‹ AIの認証");
+            Assert.Equal(SettingsPage.Ai, window.Selected); Assert.Contains("AIの認証と切替", texts);   // the list is still there
+            var back = Descendants<Button>(window).Single(button => button.Content as string == "‹ AIの認証と切替");
             back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump(); Pump();
             Assert.DoesNotContain("認証済みです。", Texts(window)); Assert.Contains("2つ目のアカウント", Texts(window)); window.Close();
         });

@@ -97,8 +97,9 @@ public sealed partial class SettingsWindow : EditorWindow
             await (page switch
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token),
-                SettingsPage.OnePassword => OnePasswordPageAsync(token), SettingsPage.Notifications => NotificationsPage(), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.Features => FeaturesPageAsync(token),
-                SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPage(), SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
+                SettingsPage.OnePassword => OnePasswordPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token),
+                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
+                SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token), SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -133,16 +134,23 @@ public sealed partial class SettingsWindow : EditorWindow
         var list = new StackPanel { Margin = new Thickness(0, 50, 0, 16) };
         list.Children.Add(attentionBand);
         profileAvatar.Entry = OwnerEntry(null); profileAvatar.Workspace = workspace;
-        var profile = new Grid(); profile.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) }); profile.ColumnDefinitions.Add(new ColumnDefinition());
-        profile.Children.Add(profileAvatar);
-        var text = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; text.Children.Add(profileName); text.Children.Add(SettingsUi.Text(SettingsPageInfo.Title(SettingsPage.Profile), 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)));
-        Grid.SetColumn(text, 1); profile.Children.Add(text);
-        list.Children.Add(CategoryRow(SettingsPage.Profile, SettingsPageInfo.Title(SettingsPage.Profile) + " " + workspace.OwnerName, profile, new Thickness(0, 2, 0, 0)));
-        foreach (var group in SettingsPageInfo.Groups)
+        var sectionIndex = 0;
+        foreach (var section in SettingsPageInfo.Sections)
         {
+            if (section.Heading is { Length: > 0 } heading)
+                list.Children.Add(SettingsUi.Text(heading, 11, SettingsUi.Secondary, FontWeights.SemiBold, new Thickness(18, sectionIndex == 0 ? 4 : 14, 12, 4)));
             var first = true;
-            foreach (var page in group)
+            foreach (var page in section.Pages)
             {
+                if (page == SettingsPage.Profile)
+                {
+                    var profile = new Grid(); profile.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) }); profile.ColumnDefinitions.Add(new ColumnDefinition());
+                    profile.Children.Add(profileAvatar);
+                    var text = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; text.Children.Add(profileName); text.Children.Add(SettingsUi.Text(SettingsPageInfo.Title(SettingsPage.Profile), 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)));
+                    Grid.SetColumn(text, 1); profile.Children.Add(text);
+                    list.Children.Add(CategoryRow(SettingsPage.Profile, SettingsPageInfo.Title(SettingsPage.Profile) + " " + workspace.OwnerName, profile, new Thickness(0, 2, 0, 0)));
+                    first = false; continue;
+                }
                 var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.Children.Add(SettingsUi.Tile(page, 30));
                 var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -154,8 +162,9 @@ public sealed partial class SettingsWindow : EditorWindow
                 Grid.SetColumn(labels, 1); grid.Children.Add(labels);
                 var badge = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false }; Grid.SetColumn(badge, 2); grid.Children.Add(badge);
                 rowStates[page] = (line, badge);
-                list.Children.Add(CategoryRow(page, SettingsPageInfo.Title(page), grid, new Thickness(0, first ? 10 : 0, 0, 0))); first = false;
+                list.Children.Add(CategoryRow(page, SettingsPageInfo.Title(page), grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0))); first = false;
             }
+            sectionIndex++;
         }
         return new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     }
@@ -182,7 +191,9 @@ public sealed partial class SettingsWindow : EditorWindow
         SettingsPage.OnePassword => SettingsSummary.OnePassword(features?.FirstOrDefault(item => item.Id == OnePasswordItem.Id)),
         SettingsPage.Notifications => notifications is null ? new(SettingsPageInfo.Detail(page)) : SettingsSummary.Notifications(notifications.Enabled ? NotificationState.Registered : NotificationState.Unregistered, failed: notifications.Error is not null),
         SettingsPage.Rules => SettingsSummary.Rules(rulesText, rulesUnreadable),
-        SettingsPage.Features => SettingsSummary.Features(features ?? []),
+        SettingsPage.RatchetRules => new(SettingsPageInfo.Detail(page)),
+        SettingsPage.Integrations or SettingsPage.Features => SettingsSummary.Integrations(features ?? []),
+        SettingsPage.Advanced => SettingsSummary.Advanced(exclusions, exclusionsUnreadable, features ?? []),
         SettingsPage.Connection => new(ServerHost),
         SettingsPage.Display => new(DisplayChoiceText),
         SettingsPage.Update => update is { } known ? SettingsSummary.Update(known.Kind, known.Title) : new(SettingsPageInfo.Detail(page)),

@@ -58,7 +58,7 @@ public sealed class SettingsFallbackTests
                 Assert.Equal("high", steps[1].GetProperty("reasoningEffort").GetString());
                 Assert.Contains("保存しました。", Texts(settings));
 
-                Click(settings, "‹ AIの認証");
+                Click(settings, "‹ AIの認証と切替");
                 Click(settings, Title);
                 Assert.Equal(2, server.Reads);
                 Assert.Equal(Next, server.Record.Revision);
@@ -135,7 +135,7 @@ public sealed class SettingsFallbackTests
                 var shown = string.Join("\n", Texts(Assert.Single(Controls<FallbackEditor>(settings))));
                 Assert.True(shown.Contains("このサーバーの版ではフォールバックを設定できません。", StringComparison.Ordinal), shown);
                 Assert.DoesNotContain(Controls<Button>(settings), button => button.Content is "保存");
-                Click(settings, "‹ AIの認証");
+                Click(settings, "‹ AIの認証と切替");
                 Assert.Equal(SettingsPage.Ai, settings.Selected);
                 Assert.True(FindButton(settings, Title).IsEnabled);
                 Assert.Empty(server.Writes);
