@@ -513,6 +513,35 @@ flowchart LR
 ```
 
 
+## Prohibition Rules in Settings
+
+```mermaid
+flowchart LR
+  Rules[Settings / Rules page] --> Editor[Prohibition Rules view]
+  Editor -->|GET| Core[Shared Core RatchetRules client]
+  Core -->|builtin rules read-only; custom text and hash| Editor
+  Editor -->|POST validate with the draft| Core
+  Core -->|ok or errors with line| Editor
+  Editor -->|Explicit save with expect = last hash| Core
+  Core <-->|GET, POST validate, PUT /api/ratchet-rules| Web[web ratchet-rules-api]
+  Core -->|Saved with new hash| Editor
+  Core -->|Conflict with current hash| Choice[Keep the draft: read latest or save over it with that hash]
+  Core -->|Invalid with errors| Editor
+  Core -->|Lost reply| Verify[Read: same text means saved, otherwise keep the draft]
+  Choice --> Editor
+  Verify --> Editor
+```
+
+The Rules page has a Prohibition Rules button. The sub page shows the built-in
+rules read-only (id, level, reason, fix) and one text box for the custom rules,
+with Validate and Save. The shared client (`BellTeam.Core/RatchetRules.cs`) maps
+the three answers a save can get (Saved, Conflict, Invalid) and throws
+`BellApiException` for the rest; Linux and Android call it as is. Typing clears
+the last check result. A failed read retries on the capped backoff without a
+count limit; a refusal (owner only, old server) stops. A write whose answer was
+lost is never resent: the view reads the rules and compares. The [web contract](architecture/modules/web/ratchet-rules-api.md)
+owns validation, the hash and persistence.
+
 ## Rate-limit fallback in Settings
 
 ```mermaid

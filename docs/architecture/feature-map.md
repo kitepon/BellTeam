@@ -149,6 +149,7 @@ flowchart LR
   m_testgate["testgate / シラツル"]
   m_throughline["Throughline / リヴァリン"]
   m_usage["利用設定・通知 / ミカ"]
+  m_web["Web受付（アプリ用の公開入口） / アドミ"]
   m_windows["Windowsアプリ / アニス"]
   m_android -->|"HTTP/SSE"| m_integration
   m_apple -->|"HTTP/SSE"| m_integration
@@ -182,6 +183,7 @@ flowchart LR
   m_terminals -->|"bin: aiterm-remote-terminal"| m_aiterm
   m_usage -->|"MCP tools (stdio)"| m_aiterm
   m_windows -->|"HTTP/SSE"| m_integration
+  m_windows -->|"ratchet-rules-api"| m_web
   m_windows -->|"auth-exec (MCP auth_exec; container socket; main-server host socket)"| m_auth_mediation
 ```
 
