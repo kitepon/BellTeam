@@ -19,6 +19,7 @@ flowchart TD
   Page --> Terminals["端末: TerminalListPage<br/>terminals.md"]
   Page --> OnePw["1Password: OnePasswordPage / OnePasswordSettingEditor"]
   Page --> Rules["チームの決まり: UserRulesPage<br/>読む表示 + 全文編集のsheet"]
+  Page --> Ratchet["禁止ルール: RatchetRulesPage<br/>組み込み（読むだけ）と追加（全文編集のsheet）"]
   Page --> Features["追加機能: FeatureSettingsList / Editor（1Passwordを除く）"]
   Page --> Push["通知: NotificationSettingsPage<br/>4状態と状態ごとの主ボタン1つ"]
   Page --> Session["接続: host・ログイン方法<br/>AppStore.changeServer / signOut"]
@@ -78,6 +79,24 @@ OwnerResponseを受けても、その戻り値を直接store.ownerへ適用し�
 ### チームの決まり（規範）
 
 `Views/UserRulesView.swift`。テキストの正本はサーバーの`/api/user-rules`で、`SettingsHomeState.rulesText`が一か所で持つ（ホームの行・ページ・編集sheetが共有）。ページは`UserRulesDocument.parse`（`Core/UserRules.swift`）でRULES形式を読む：`SECTION <topic>`の見出し、`RULE <id>`の項目、`PURPOSE/FACT/WHEN/DO/MAY/NEVER/WHY/DEFAULT/YOU ARE`の節の行（字下げした続きの行は直前の節へ連結、`FORMAT`の説明と`RULES … v1`の行は決まりでない）。形式でない行（普通の箇条書き）はそのまま出す。「編集する」は全文エディタのsheetを開き、保存は`PUT /api/user-rules`（診断pathは`/api/user-rules`、PUT）。失敗は「決まりを保存できませんでした。入力は残っています。プロフィールには影響しません」とボタンの下に出す。節の複数が1行に並ぶ書き方は1つの節として出す（形式が区切りを定めるまで）。
+
+### 禁止ルール（Ratchet）
+
+`Views/RatchetRulesView.swift`・`Core/RatchetRules.swift`。ページが自分の状態（`RatchetRulesSnapshot`）を持ち、`GET /api/ratchet-rules`で組み込み（読み取り専用のカード）と追加（`custom.text`・`custom.hash`・カード）を読む。契約の正本は[web/ratchet-rules-api.md](../web/ratchet-rules-api.md)（アドミ）。ファイルは触らず、ほかの製品の内部を読まない。
+
+```mermaid
+flowchart LR
+  Page["RatchetRulesPage<br/>GET /api/ratchet-rules"] --> Edit["RatchetRulesEditor（sheet）<br/>追加ルールの全文"]
+  Edit -->|検査する: POST .../validate| Result["errors[{line,message}] か「問題ありません」"]
+  Edit -->|保存: PUT {text, expect=読んだhash}| Out{"RatchetSaveOutcome"}
+  Out -->|200 saved| Page
+  Out -->|409 conflict| Latest["GETし直して最新を持つ。入力は残す"]
+  Latest -->|最新の内容に置き換える| Edit
+  Latest -->|入力した内容で上書きする: expectを最新hashへ| Edit
+  Out -->|422 invalid| Errors["行ごとの errors を表示。保存されない"]
+```
+
+保存の答えは`BellAPI.saveRatchetRules`が`loginResponse`で状態と本文を取り、`RatchetSaveOutcome.read`が200/409/422だけを契約の答えとして読む（既存の`put`は409/422の本文を捨てるため使わない）。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー（結果が確かでない時は「操作の結果を確認できませんでした」）。保存成功は`PUT`の`hash`・`rules`と送った全文でページを更新して閉じ、ページに「保存しました。次のツール呼び出しから効きます。」を出す。要求の間は入力欄と閉じるボタンを止める。読み込みの失敗は理由と「読み直す」。ホームの一覧の行は固定の一行（ライブ状態なし）。iPhone・iPad・Macは同じ画面（`SettingsPage.ratchet`、`settings-row-ratchet`）。
 
 ## AIControlCard
 

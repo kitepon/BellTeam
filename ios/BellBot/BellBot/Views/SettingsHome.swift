@@ -208,6 +208,7 @@ final class SettingsHomeState: ObservableObject {
             let notifications = BellNotifications.shared
             return SettingsSummary.notifications(notificationState, failed: notifications.failure != nil)
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
+        case .ratchet: return SettingsStatus(line: page.detail)
         case .features: return SettingsSummary.features(store.featureSettings)
         case .exclusions: return SettingsSummary.runningExclusions(exclusions)
         case .connection: return SettingsStatus(line: store.serverURL?.host ?? String(localized: "未設定"))
