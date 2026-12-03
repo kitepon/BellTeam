@@ -10,11 +10,33 @@
 | CLIファイルへの書込（唯一の書き手）、entries読取 | モリー（runtime） | 上の窓口を読む |
 | main採用 / 製品試験 / 本番 | エピネル / センチ / トロニー | |
 
+## 公開窓口
+
+- `bellteam.harness-entries.v1 (ratchet)`: 登録用の read-only entries（runtime が読む）。
+- `bellteam.ratchet-rules.v1 (ratchet)`: 禁止ルールの閲覧・検証・更新（設定画面の API が使う）。CLI `node <current>/bin/bellteam-ratchet-rules.mjs get | validate | put [--expect <hash>]`。入力は標準入力のテキスト、出力は1件のJSON（終了値0＝実行できた、`ok` で成否。2＝使い方・内部エラー）。
+
+## ルール窓口（bellteam.ratchet-rules.v1）
+
+| 項目 | 内容 |
+| --- | --- |
+| 組込みルール | `rules/bellteam-rules.md`（版管理・読み取り専用）。`get` が全文と要約（id/level/when/say/fix/match/ok/bad）を返す |
+| 追加ルール（編集可） | `/srv/bellteam/state/ratchet-rules/custom-rules.md`（`BELLTEAM_RATCHET_CUSTOM_RULES` で差替え可）。書き手は本体（`put`）だけ、席は読むだけ。`config/user-guidance` の2行目に載っており、無ければ追加ルールなしとして扱う |
+| `get` | `{builtin:{text,rules}, custom:{text,hash,path,rules}}`。`hash` は本文の sha256、ファイル無しは `none` |
+| `validate` | 保存せずに検査して `{ok, errors:[{code,line,message}], rules}` |
+| `put [--expect <hash>]` | 検査に通った時だけ、同じディレクトリの一時ファイルから `rename` で原子的に置換。直前の版を `custom-rules.md.prev` に1つ残す。`--expect` が現在の hash と違えば `{ok:false, conflict:true, hash}`。空テキストで追加ルールを全消去 |
+| 検査 | 64 KiB 以下／NUL なし／`ratchet lint --json` の error なし（構文・正規表現・ok/bad の例）／`when` は run・write・read／`level` は shadow・warn・enforce／`kind:`・`check:`・`command:` は不可／id は重複不可で、組込みと同じ id は不可（組込みが優先され無視されるため）／`enforce` は `say:`（守る対象）と `fix:`（回復手順）が必須 |
+| 反映 | hook は呼び出しごとに `config/user-guidance` が指す2つのファイルを読む。保存した変更は次のツール呼び出しから効く。検査に通らないテキストは保存されないので、hook は壊れない |
+
+使う側（設定画面の API）は `get` で読み、編集後に `validate`、保存は `put --expect <get の hash>`。誰が・いつ変えたかの記録と認可は呼び出し側（API）の責任。
+
 ## 機能図
 
 ```mermaid
 flowchart LR
   Rules[rules/bellteam-rules.md v1] --> List[config/user-guidance]
+  Custom[state/ratchet-rules/custom-rules.md] --> List
+  Port[bin/bellteam-ratchet-rules.mjs get/validate/put] -->|検査後に原子的に置換| Custom
+  Settings[設定画面のAPI] -->|bellteam.ratchet-rules.v1| Port
   List -->|RATCHET_CONFIG_DIR| Up[上流 bin/ratchet 無改造]
   Hook[bin/bellteam-ratchet.mjs 警告ラッパー] -->|元のstdinとcwd| Up
   Up -->|ネイティブ警告| Hook

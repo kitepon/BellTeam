@@ -206,7 +206,7 @@ flowchart LR
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
 | [メンバー・予定](modules/members/README.md) | ベロータ | registry / schedules / instructions / docs |
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
-| [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) |
+| [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
 | [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / privilege / maintenance |

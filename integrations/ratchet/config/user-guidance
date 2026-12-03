@@ -1,2 +1,3 @@
-# Ratchet user-guidance list (documented opt-in): the BellTeam shared rules, loaded in every Git repository.
+# Ratchet user-guidance list (documented opt-in): the BellTeam shared rules, then the Owner-editable custom rules (missing file = no custom rules).
 /srv/bellteam/shared/tools/ratchet/current/rules/bellteam-rules.md
+/srv/bellteam/state/ratchet-rules/custom-rules.md
