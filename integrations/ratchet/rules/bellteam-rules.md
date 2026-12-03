@@ -1,6 +1,6 @@
 # BellTeam Ratchet rules (v1)
 
-Source of truth for the shared rules. Every rule is warn level: it shows advice and the tool call still runs.
+Source of truth for the shared rules. Advice rules are warn level: they show advice and the tool call still runs. A blocking rule names its protection and its recovery route.
 
 ## wait-ci-in-foreground
 Do not poll CI or a release in the foreground. An external event is waited on with a connected schedule.
@@ -55,4 +55,21 @@ pattern: \bsudo\s+(apt|apt-get|dpkg)\s+.*\b(install|-i)\b
 say: A seat does not install OS packages: Install under your project (/app/docs/bot-environment.md).
 ok: apt list --installed
 bad: sudo apt-get install -y jq
+```
+
+## no-abx-receive-in-seat
+BellTeam delivers Approval Box answers to the seat by itself, so the standalone receiver is never started from a seat. Protection: a receiver run as a background or waiting command holds the turn (a 14 minute stall) and the seat's replies never reach BellTeam chat. Recovery: file the request with request_decision, tell the Owner with ask_owner or chat, and end the turn; the answer arrives as a new prompt.
+
+```rule
+when: run
+level: enforce
+pattern: ^(?:(?:nohup|setsid|exec|time|timeout\s+\S+|env\s+\S+=\S+)\s+)*(?:(?:node|nodejs|bun|deno)\s+(?:--(?:no-warnings|experimental-\S+)\s+)*)?\S*approval-box-receive\.mjs\b
+say: BellTeam delivers Approval Box answers itself, and a started receiver stalls the seat: file request_decision, notify the Owner, and end the turn.
+fix: request_decision, then end the turn; the answer arrives as a new prompt
+ok: cat integrations/approval-box-receive.mjs
+ok: node --check approval-box-receive.mjs
+ok: grep -n receive approval-box-receive.mjs
+bad: node approval-box-receive.mjs
+bad: nohup node /srv/bellteam/shared/tools/approval-box/approval-box-receive.mjs --wait
+bad: ./approval-box-receive.mjs
 ```

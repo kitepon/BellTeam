@@ -37,6 +37,22 @@
           "matcher": "Shell"
         }
       ]
+    },
+    "antigravity": {
+      "ratchet": {
+        "PreToolUse": [
+          {
+            "matcher": "run_command",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "env RATCHET_CONFIG_DIR=/srv/bellteam/shared/tools/ratchet/current/config XDG_STATE_HOME=/dev/null /srv/bellteam/shared/tools/ratchet/current/bin/ratchet hook PreToolUse --harness antigravity",
+                "timeout": 5
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "owns": {
