@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-03T13:04:46Z",
-  "expiresAt": "2026-12-10T13:04:46Z",
+  "publishedAt": "2026-12-03T13:25:34Z",
+  "expiresAt": "2026-12-10T13:25:34Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
-      "versionId": "sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0",
+      "sourceCommit": "96c0d2b8ff5a24982ea860e1181a78062bce4786",
+      "versionId": "sha256:2cc750c2948f7d280d514d6702b571f22128027a27a72868049fa9bb1b502007",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2cc750c2948f7d280d514d6702b571f22128027a27a72868049fa9bb1b502007"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定画面で禁止ルールを見て編集するための、Ratchet ルールの受け口を加えました。席の中で approval-box-receive.mjs を止める規則と、Antigravity の hooks.json の項目も入っています。"
+        "Antigravity の ACP 席で、ターンの途中でも同時に steer（操り直し）を受け付けるようにしました（aiterm-mcp 0.70.149）。",
+        "Windows のログインで、署名元が親でないときの表示を整えました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
-      "versionId": "sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0",
+      "sourceCommit": "96c0d2b8ff5a24982ea860e1181a78062bce4786",
+      "versionId": "sha256:2cc750c2948f7d280d514d6702b571f22128027a27a72868049fa9bb1b502007",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2cc750c2948f7d280d514d6702b571f22128027a27a72868049fa9bb1b502007"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定画面で禁止ルールを見て編集するための、Ratchet ルールの受け口を加えました。席の中で approval-box-receive.mjs を止める規則と、Antigravity の hooks.json の項目も入っています。"
+        "Antigravity の ACP 席で、ターンの途中でも同時に steer（操り直し）を受け付けるようにしました（aiterm-mcp 0.70.149）。",
+        "Windows のログインで、署名元が親でないときの表示を整えました。"
       ]
     },
     {
