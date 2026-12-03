@@ -19,6 +19,10 @@
       "port": "registry"
     },
     {
+      "module": "terminals",
+      "port": "connection"
+    },
+    {
       "module": "conversation",
       "port": "messages"
     },

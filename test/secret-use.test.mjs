@@ -49,3 +49,20 @@ test('internal /use binds the user to the resolved seat, ignores a spoofed body 
   assert.deepEqual([fork.status, (await fork.json()).error], [403, 'FORK_PROJECT_WRITE_REFUSED'])
   assert.equal(calls.length, 1)
 })
+
+test('use_secret for a Bot with a terminalId runs on its terminal with the value as stdin only; others stay local; no port refuses', async () => {
+  const items = { mine: { botId: 'bot-r', status: 'submitted', oneTime: true }, loc: { botId: 'bot-l', status: 'submitted' } }
+  const calls = [], local = []
+  const members = { 'bot-r': { terminalId: 'rabbit', projectRoot: '/home/k/BellTeam/r' } }
+  const make = terminals => createSecretUse({ secretRequests: { get: id => items[id], resolveValue: async () => 'tok-9\n' }, projectPath: id => `/srv/bots/${id}`,
+    runner: project => async (command, args, options) => { local.push([project, command, options.input]); return { stdout: '', stderr: '', code: 0, signal: null } },
+    terminals, memberTerminal: async botId => members[botId] ?? null })
+  const use = make({ runOnTerminalStdin: async request => { calls.push(request); return { exitCode: 2, stdout: 'x tok-9', stderr: 'y' } } })
+  assert.deepEqual(await use('mine', { botId: 'bot-r', command: 'adb', args: ['shell'] }), { exitCode: 2, signal: null, stdout: 'x [secret]', stderr: 'y', oneTime: true })
+  assert.deepEqual(calls, [{ botId: 'bot-r', terminalId: 'rabbit', cwd: '/home/k/BellTeam/r', command: 'adb', args: ['shell'], stdin: 'tok-9\n', timeoutMs: 600000 }])
+  assert.deepEqual(local, []) // the container never ran it
+  await use('loc', { botId: 'bot-l', command: 'true' })
+  assert.deepEqual(local, [['/srv/bots/bot-l', 'true', 'tok-9\n']]); assert.equal(calls.length, 1)
+  await assert.rejects(make(null)('mine', { botId: 'bot-r', command: 'adb' }), { code: 'SECRET_USE_UNAVAILABLE', status: 503 })
+  assert.equal(local.length, 1)
+})

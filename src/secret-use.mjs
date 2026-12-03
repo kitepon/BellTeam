@@ -8,7 +8,9 @@ const TIMEOUT_MS = 10 * 60 * 1000
 // command in that Bot's own seat (seat UID, own project). It never enters MCP arguments or the reply.
 // botId is the seat the HTTP ingress resolved, never a body field. With the usage facade, reading the
 // request and resolving the value each take a fresh method-limited system capability.
-export function createSecretUse({ secretRequests, systemContext = null, projectPath, runner = createSeatProcessRunner }) {
+// A Bot whose members profile has a terminalId (remote seat, Owner Option A 2026-12-03) runs on that terminal through terminals :: connection.runOnTerminalStdin;
+// the value is that call's stdin only. Without the port such a Bot is refused (SECRET_USE_UNAVAILABLE), never run inside the container.
+export function createSecretUse({ secretRequests, systemContext = null, projectPath, runner = createSeatProcessRunner, terminals = null, memberTerminal = null }) {
   const read = id => systemContext ? secretRequests.read(id, systemContext('secrets.get')) : secretRequests.get(id)
   const resolveValue = id => secretRequests.resolveValue(id, systemContext?.('secrets.resolveRequest'))
   return async (id, { botId, command, args = [] } = {}) => {
@@ -17,13 +19,17 @@ export function createSecretUse({ secretRequests, systemContext = null, projectP
     const item = await read(id)
     if (typeof botId !== 'string' || item?.botId !== botId) throw failure('SECRET_REQUEST_NOT_FOUND', 404)
     if (item.status !== 'submitted') throw failure('SECRET_REQUEST_CLOSED', 409)
-    const run = runner(projectPath(botId))
+    const own = memberTerminal ? await memberTerminal(botId) : null
+    if (own?.terminalId && typeof terminals?.runOnTerminalStdin !== 'function') throw failure('SECRET_USE_UNAVAILABLE', 503)
+    const run = own?.terminalId ? null : runner(projectPath(botId))
     let value = await resolveValue(id)
     try {
-      const result = await run(command, args, { input: value, acceptNonzero: true, maxBuffer: MAX_OUTPUT, signal: AbortSignal.timeout(TIMEOUT_MS) })
+      const result = run
+        ? await run(command, args, { input: value, acceptNonzero: true, maxBuffer: MAX_OUTPUT, signal: AbortSignal.timeout(TIMEOUT_MS) })
+        : await terminals.runOnTerminalStdin({ botId, terminalId: own.terminalId, cwd: own.projectRoot, command, args, stdin: value, timeoutMs: TIMEOUT_MS })
       const secret = value.trim()
       const mask = text => secret ? text.split(secret).join('[secret]') : text
-      return { exitCode: result.code, signal: result.signal, stdout: mask(result.stdout), stderr: mask(result.stderr), oneTime: Boolean(item.oneTime) }
+      return { exitCode: result.code ?? result.exitCode, signal: result.signal ?? null, stdout: mask(result.stdout), stderr: mask(result.stderr), oneTime: Boolean(item.oneTime) }
     } finally { value = null }
   }
 }
