@@ -1,7 +1,10 @@
 // Gmail inside the module (README F21): the module holds the OAuth client and refresh token, exchanges them for a short-lived access token (kept in memory only)
-// and makes a few fixed calls for the user "me". The caller gets Google's status and body unchanged, never the token.
+// and makes a few fixed calls for the user "me" (send: one messages.send, the module builds the message; the item opts in with gmail_send_from). The caller gets Google's status and body unchanged, never the token.
 const ROOT = 'https://gmail.googleapis.com/gmail/v1/users/me/', TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const BODY_MAX = 1048576
+import { randomUUID } from 'node:crypto'
+import { ADDRESS, clean, buildMessage } from './mail.mjs'
+const MESSAGE_ID = /^<[^<>\s@]{1,100}@[^<>\s@]{1,100}>$/u
 export const GMAIL_REJECTED = 'GMAIL_REJECTED', GMAIL_FAILED = 'GMAIL_FAILED', GMAIL_AUTH = 'GMAIL_AUTH'
 const fail = (code, why) => Object.assign(new Error(code), { code, why })
 const list = value => (value ?? '').split(',').map(v => v.trim()).filter(Boolean)
@@ -14,7 +17,7 @@ export async function callGmail(fields, request, { tokens, name, fetchImpl = fet
   // gmail_read_labels (optional): reads are bound to these labels. Google has no per-label scope, so the module enforces it: list asks for them, get/message answer only mail that carries every one.
   const readLabels = list(fields.gmail_read_labels)
   if (!readLabels.every(l => LABEL.test(l))) throw fail(GMAIL_REJECTED, 'item')
-  const url = new URL(ROOT + (request.action === 'message' ? 'messages' : 'threads')); let init = { method: 'GET' }
+  let url = new URL(ROOT + (request.action === 'message' ? 'messages' : 'threads')); let init = { method: 'GET' }
   if (request.action === 'list') {
     if (request.q !== undefined && !(typeof request.q === 'string' && request.q.length <= 200 && /^[\x20-\x7e]*$/u.test(request.q))) throw fail(GMAIL_REJECTED, 'q')
     if (request.max_results !== undefined && !(Number.isInteger(request.max_results) && request.max_results >= 1 && request.max_results <= 50)) throw fail(GMAIL_REJECTED, 'max_results')
@@ -38,6 +41,17 @@ export async function callGmail(fields, request, { tokens, name, fetchImpl = fet
       url.pathname += '/modify'
       init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(add.length ? { addLabelIds: add } : {}), ...(remove.length ? { removeLabelIds: remove } : {}) }) }
     }
+  } else if (request.action === 'send') {
+    // The item must opt in (gmail_send_from = the account's own address). gmail_allowed_to (exact addresses, case-insensitive): when set, every recipient must be on it; set but empty refuses all.
+    const from = fields.gmail_send_from, { to, subject, text, from_name: fromName, reply_to: replyTo, in_reply_to: inReplyTo, thread_id: threadId } = request
+    if (!ADDRESS.test(from ?? '')) throw fail(GMAIL_REJECTED, 'item')
+    if (!Array.isArray(to) || to.length < 1 || to.length > 10 || !to.every(a => clean(a, 254) && ADDRESS.test(a)) || !clean(subject, 256) || typeof text !== 'string' || Buffer.byteLength(text) > 32768
+      || (fromName !== undefined && !clean(fromName, 100)) || (replyTo !== undefined && !(clean(replyTo, 254) && ADDRESS.test(replyTo))) || (inReplyTo !== undefined && !MESSAGE_ID.test(inReplyTo))
+      || (threadId !== undefined && !/^[A-Za-z0-9]{1,40}$/u.test(threadId))) throw fail(GMAIL_REJECTED, 'message')
+    if (fields.gmail_allowed_to !== undefined && !to.every(a => list(fields.gmail_allowed_to).map(v => v.toLowerCase()).includes(a.toLowerCase()))) throw fail(GMAIL_REJECTED, 'recipient')
+    const raw = buildMessage({ fromAddress: from, fromName, to, replyTo, inReplyTo, subject, text, messageId: `<${randomUUID()}@${from.split('@')[1]}>`, date: new Date(now()) })
+    url = new URL(ROOT + 'messages/send')
+    init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ raw: Buffer.from(raw).toString('base64url'), ...(threadId ? { threadId } : {}) }) }
   } else throw fail(GMAIL_REJECTED, 'action')
   let token = tokens.get(name)
   if (!token || token.until <= now()) {
@@ -61,7 +75,7 @@ export async function callGmail(fields, request, { tokens, name, fetchImpl = fet
   }
   let response
   try { response = await fetchImpl(url, { ...init, headers: { ...(init.headers ?? {}), authorization: 'Bearer ' + token.value }, redirect: 'manual', signal: AbortSignal.timeout(30000) }) }
-  catch { throw fail(GMAIL_FAILED, 'request') }
+  catch { throw fail(GMAIL_FAILED, request.action === 'send' ? 'unknown' : 'request') } // a send that failed in flight may have gone out: never retry it blind
   if (response.status === 401) tokens.delete(name) // the next call gets a fresh token
   const text = Buffer.from(await response.arrayBuffer()), cut = text.length > BODY_MAX
   if (readLabels.length && response.status === 200 && (request.action === 'get' || request.action === 'message')) {

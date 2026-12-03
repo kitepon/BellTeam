@@ -32,8 +32,8 @@ const checkParams = request => ({ action: 'check', name: request.name, protocol:
 const mailParams = request => request.op === 'mail-read' ? readParams(request) : request.op === 'mail-sort' ? sortParams(request) : request.op === 'mail-check' ? checkParams(request) : ({ action: 'send', name: request.name, to: request.to, subject: request.subject, text: request.text, ...(request.html === undefined ? {} : { html: request.html }),
   ...(request.from_name === undefined ? {} : { from_name: request.from_name }), ...(request.reply_to === undefined ? {} : { reply_to: request.reply_to }) })
 // The client's gmail line -> the child's gmail params (the transport fills who is calling).
-const GMAIL_OPS = ['gmail-list', 'gmail-get', 'gmail-message', 'gmail-modify']
-const gmailParams = request => ({ action: request.op.slice(6), name: request.name, ...Object.fromEntries(['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels'].filter(k => request[k] !== undefined).map(k => [k, request[k]])) })
+const GMAIL_OPS = ['gmail-list', 'gmail-get', 'gmail-message', 'gmail-modify', 'gmail-send']
+const gmailParams = request => ({ action: request.op.slice(6), name: request.name, ...Object.fromEntries(['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels', 'to', 'subject', 'text', 'from_name', 'reply_to', 'in_reply_to', 'thread_id'].filter(k => request[k] !== undefined).map(k => [k, request[k]])) })
 const program = value => value === undefined || value === null || (typeof value === 'object' && absolute(value.path) && /^[a-f0-9]{64}$/u.test(value.sha256) && typeof value.sealed === 'boolean')
 
 // One relay frame -> one answer. Pure over the facade, so the mapping is testable without sockets.

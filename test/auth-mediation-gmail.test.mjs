@@ -106,3 +106,30 @@ test('gmail read labels: list asks for the labels, get and message answer only m
   assert.throws(() => validateAuthMediationRequest('gmail', { ...base, action: 'get', id: 'a1', format: 'raw' }, ctx), /AUTH_MEDIATION_INVALID/u)
   assert.throws(() => validateAuthMediationRequest('gmail', { ...base, action: 'message', q: 'x', id: 'a1' }, ctx), /AUTH_MEDIATION_INVALID/u)
 })
+
+test('gmail send: the item must opt in (gmail_send_from), the module builds the message, recipients obey gmail_allowed_to, replies carry In-Reply-To and the thread; audit has action and status only', async () => {
+  const item = { ...ITEM, gmail_send_from: 'kitepon@gmail.com', gmail_allowed_to: 'Owner@Example.com' }
+  const t = setup({ item, grants: ['gmail box send'], answer: { api: () => new Response('{"id":"m9","threadId":"th1"}', { status: 200 }) } })
+  const ok = await ask(t, { action: 'send', to: ['owner@example.com'], subject: 'Hi', text: 'line1\nline2', from_name: 'Phantom', reply_to: 'quolu@kitepon.dev', in_reply_to: '<abc@mail.example>', thread_id: 'th1' })
+  assert.deepEqual(ok, { outcome: 'granted', status: 200, body: '{"id":"m9","threadId":"th1"}' })
+  const sent = api(t)[0]; assert.equal(sent.url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'); assert.equal(sent.method, 'POST')
+  const body = JSON.parse(sent.body), mime = Buffer.from(body.raw, 'base64url').toString('utf8')
+  assert.equal(body.threadId, 'th1'); assert.match(mime, /^From: "Phantom" <kitepon@gmail.com>\r\nTo: <owner@example.com>\r\nReply-To: <quolu@kitepon.dev>\r\nIn-Reply-To: <abc@mail.example>\r\nReferences: <abc@mail.example>\r\nSubject: Hi\r\n/u)
+  const before = t.calls.length
+  for (const extra of [{ to: ['other@example.com'] }, { to: [] }, { to: ['a@b.co', 'bad address'] }, { subject: 'a\r\nBcc: x@y.zz' }, { from_name: 'x\nBcc: y@z.zz' }, { in_reply_to: 'abc' }, { thread_id: '../x' }, { text: 'x'.repeat(32769) }, { text: 5 }])
+    assert.equal((await ask(t, { action: 'send', to: ['owner@example.com'], subject: 'Hi', text: 'x', ...extra })).error, 'GMAIL_REJECTED', JSON.stringify(extra).slice(0, 60))
+  assert.equal(t.calls.length, before) // every refusal happens before any Google call
+  assert.equal((await ask(setup({ grants: ['gmail box send'] }), { action: 'send', to: ['a@b.co'], subject: 's', text: 't' })).error, 'GMAIL_REJECTED') // item without gmail_send_from
+  assert.equal((await ask(setup({ item, grants: ['gmail box read'] }), { action: 'send', to: ['owner@example.com'], subject: 's', text: 't' })).outcome, 'denied') // a read grant does not send
+  const lost = await ask(setup({ item, grants: ['gmail box send'], answer: { api: () => { throw new Error('reset') } } }), { action: 'send', to: ['owner@example.com'], subject: 's', text: 't' })
+  assert.deepEqual([lost.error, lost.detail], ['GMAIL_FAILED', 'unknown'])
+  await new Promise(res => setImmediate(res)); const log = JSON.stringify(t.lines)
+  for (const secret of ['owner@example.com', 'line1', 'Hi', 'rtoken', 'ya29']) assert.ok(!log.includes(secret), secret)
+  assert.deepEqual(t.lines[0] && [t.lines[0].item, t.lines[0].action, t.lines[0].status, t.lines[0].outcome], ['gmail box send', 'send', 200, 'granted'])
+  const ctx = { generation: 'g1' }, seen = [], base = { name: 'box', via: 'host-socket', cwd: '/c' }
+  await relayAnswer({ via: 'host-socket', peer: null, request: { op: 'gmail-send', name: 'box', cwd: '/c', to: ['a@b.co'], subject: 's', text: 't', junk: 1 } }, { gmail: async p => (seen.push(p), { outcome: 'granted', status: 200, body: '{}' }) })
+  assert.deepEqual(seen[0], { action: 'send', name: 'box', to: ['a@b.co'], subject: 's', text: 't', via: 'host-socket', cwd: '/c', unit: '/c' })
+  assert.doesNotThrow(() => validateAuthMediationRequest('gmail', { ...base, action: 'send', to: ['a@b.co'], subject: 's', text: 't' }, ctx))
+  for (const bad of [{ ...base, action: 'send', subject: 's', text: 't' }, { ...base, action: 'send', to: ['a@b.co'], subject: 's', text: 't', id: 'x' }, { ...base, action: 'send', to: Array(11).fill('a@b.co'), subject: 's', text: 't' }])
+    assert.throws(() => validateAuthMediationRequest('gmail', bad, ctx), /AUTH_MEDIATION_INVALID/u)
+})
