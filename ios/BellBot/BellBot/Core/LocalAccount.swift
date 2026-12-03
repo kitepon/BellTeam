@@ -159,6 +159,9 @@ final class LocalAccount: ObservableObject {
     /// Layer 1 (contract 1.68 11.12): beside the child join button, so a person already using another device does not start a second entry.
     static let firstUseGuidance = String(localized: "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
 
+    /// Layer 1 (contract 1.68/1.69 11.12, Owner addendum 2026-12-03): the App Store introductory offer, announced on the main screen. Matches the store: ASC 6816773787 has one FREE_TRIAL, ONE_MONTH, JPN, no end date.
+    static let freePeriodNotice = String(localized: "最初の1か月は無料です（App Storeの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。")
+
     /// Purchase-time warning (contract 1.69 11.13 rule 1), shown above every 購読する button before the store purchase. Four points: privacy reason, all-devices-lost disclaimer, child registration advice, device replacement.
     enum PurchaseWarning {
         static let title = String(localized: "購読する前に、必ずお読みください")
