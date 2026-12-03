@@ -1,28 +1,28 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-03T14:36:57Z",
-  "expiresAt": "2026-12-10T14:36:57Z",
+  "publishedAt": "2026-12-03T21:57:06Z",
+  "expiresAt": "2026-12-10T21:57:06Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
-      "versionId": "b9eda0616d069ddcaaf3694c576b823eca7c7863ed832068fe6c05d673e6ca9c",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "b3009f4cb6776ea2aedb04ec5acad621567a26f30fe576c383779e771ecb7156",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
+        "signerCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-amd64.tar.gz",
-          "sha256": "b9eda0616d069ddcaaf3694c576b823eca7c7863ed832068fe6c05d673e6ca9c",
-          "bytes": 91853
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215542Z/usage-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-amd64.tar.gz",
+          "bytes": 92285,
+          "sha256": "b3009f4cb6776ea2aedb04ec5acad621567a26f30fe576c383779e771ecb7156"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "5ddd4fc9dd03dd7af844d2b1b15eac1928973ff73260ee4e7e8b4cb6c575b8e0",
-          "bytes": 11050
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215542Z/usage-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "daaa26dc2e8ce13b4b6518624671202ba494ba4e989847a4fc0a0179f96b3457"
         }
       },
       "compatibility": {
@@ -47,29 +47,29 @@
         }
       },
       "changes": [
-        "通知中継が復帰したとき、同じ保存設定に残った起動時のエラーを消せるようにしました。"
+        "初回の案内で、利用状況の導入を自動で進め、チーム向けの案内を先に出すようにしました。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
-      "versionId": "7124d631fea5bfec6a83dfd6ae15df5708a63d3871a0e301d575f0c9b964d9f0",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "68077c69413dda171f0504e2b6b084f88f8a003c38656126234aa3f22095e289",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "927fc31480a269ac8c490ce49d21f65a08d2ed39",
+        "signerCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-arm64.tar.gz",
-          "sha256": "7124d631fea5bfec6a83dfd6ae15df5708a63d3871a0e301d575f0c9b964d9f0",
-          "bytes": 91853
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215542Z/usage-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-arm64.tar.gz",
+          "bytes": 92285,
+          "sha256": "68077c69413dda171f0504e2b6b084f88f8a003c38656126234aa3f22095e289"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261201T133430Z/usage-927fc31480a269ac8c490ce49d21f65a08d2ed39-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "5d03d1021e657e040a99c2652da0ae11fdb3a5db992ded0190b0fad6f9ae798c",
-          "bytes": 11003
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215542Z/usage-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11050,
+          "sha256": "775463404a214f4dd2e9f6e181b495d39f2b72ec5ff51194c03092befa704f11"
         }
       },
       "compatibility": {
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "通知中継が復帰したとき、同じ保存設定に残った起動時のエラーを消せるようにしました。"
+        "初回の案内で、利用状況の導入を自動で進め、チーム向けの案内を先に出すようにしました。"
       ]
     },
     {
@@ -427,24 +427,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
-      "versionId": "07ab63f274191d4bbc256c581a64dc7a0c7b8c493a1783aacc7c87a459b6dd5e",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "1fe052d47e24761d04a9dae638ba3c0648cc4cb532f735d72c890d0f4afe6d3e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
+        "signerCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T143556Z/web-gateway-6a6e225408b61d313e929622c9d57e07be53d020-linux-amd64.tar.gz",
-          "bytes": 4684987,
-          "sha256": "07ab63f274191d4bbc256c581a64dc7a0c7b8c493a1783aacc7c87a459b6dd5e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215555Z/web-gateway-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-amd64.tar.gz",
+          "bytes": 4685446,
+          "sha256": "1fe052d47e24761d04a9dae638ba3c0648cc4cb532f735d72c890d0f4afe6d3e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T143556Z/web-gateway-6a6e225408b61d313e929622c9d57e07be53d020-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "b73ad834f4b23843368a42e9ee40e86882c8dccbc39745615e2a4e35557c3fab"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215555Z/web-gateway-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11005,
+          "sha256": "adc3a1357a48d9e53c075c4c54cca9c95ece6855a431a74a91d3778759a888c5"
         }
       },
       "compatibility": {
@@ -454,29 +454,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "MCP の小さいアバターと大きいアバターの別設定に合わせて、Web 受付側の読み込みを更新しました。"
+        "初回の案内の更新に合わせて、Web 受付側の読み込みを更新しました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
-      "versionId": "455dcdf70e511e378dcc17c8be1188eb52bf419c2cd4e1c45071b5b5561d7a71",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "e89971a8120d219828d185a7f2f0f720e676a1c26cdabf3bd9019a4ef3e74a33",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
+        "signerCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T143556Z/web-gateway-6a6e225408b61d313e929622c9d57e07be53d020-linux-arm64.tar.gz",
-          "bytes": 4684987,
-          "sha256": "455dcdf70e511e378dcc17c8be1188eb52bf419c2cd4e1c45071b5b5561d7a71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215555Z/web-gateway-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-arm64.tar.gz",
+          "bytes": 4685446,
+          "sha256": "e89971a8120d219828d185a7f2f0f720e676a1c26cdabf3bd9019a4ef3e74a33"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T143556Z/web-gateway-6a6e225408b61d313e929622c9d57e07be53d020-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "c2c260aab5ad54b48a797b503c464b1f6db0c09749f1aa9f2929665eb22f8d7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T215555Z/web-gateway-a41e134e04c6cddb92d3ca69fea35c37b50b0980-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11205,
+          "sha256": "ec8a31665a345f69b36e15bb0e103098f902711b06941cb28caf475e48ac0193"
         }
       },
       "compatibility": {
@@ -486,7 +486,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "MCP の小さいアバターと大きいアバターの別設定に合わせて、Web 受付側の読み込みを更新しました。"
+        "初回の案内の更新に合わせて、Web 受付側の読み込みを更新しました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
-      "versionId": "sha256:9e60e3ee103e10671d4816e5c76602fba167bc74acec686d2176215a7242920d",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "sha256:ed0d1d21afaafe978bcb23a6363b08f2a805cf348d0e33f31ac85f505ee0520c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e60e3ee103e10671d4816e5c76602fba167bc74acec686d2176215a7242920d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ed0d1d21afaafe978bcb23a6363b08f2a805cf348d0e33f31ac85f505ee0520c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "MCP から、Bot の小さいアバターと大きいアバターを別々に設定・確認できるようにしました。"
+        "初回の案内で、利用状況の導入を自動で進め、チーム向けの案内を先に出すようにしました。",
+        "サーバー導入スクリプトが、同じ LAN の URL を表示し、端末だけで使える QR を出せる場合は出すようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6a6e225408b61d313e929622c9d57e07be53d020",
-      "versionId": "sha256:9e60e3ee103e10671d4816e5c76602fba167bc74acec686d2176215a7242920d",
+      "sourceCommit": "a41e134e04c6cddb92d3ca69fea35c37b50b0980",
+      "versionId": "sha256:ed0d1d21afaafe978bcb23a6363b08f2a805cf348d0e33f31ac85f505ee0520c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e60e3ee103e10671d4816e5c76602fba167bc74acec686d2176215a7242920d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ed0d1d21afaafe978bcb23a6363b08f2a805cf348d0e33f31ac85f505ee0520c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "MCP から、Bot の小さいアバターと大きいアバターを別々に設定・確認できるようにしました。"
+        "初回の案内で、利用状況の導入を自動で進め、チーム向けの案内を先に出すようにしました。",
+        "サーバー導入スクリプトが、同じ LAN の URL を表示し、端末だけで使える QR を出せる場合は出すようにしました。"
       ]
     },
     {
