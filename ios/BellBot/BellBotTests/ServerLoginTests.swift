@@ -193,6 +193,26 @@ final class ServerLoginTests: XCTestCase {
         XCTAssertEqual(api.sessionToken, "keep-me")
         if case .checking = store.phase {} else { XCTFail("準備中の表示のまま待つ") }
     }
+
+    func testLocalServerProbeReturnsTrueForReachableStatusesAndFalseForServerError() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ServerLoginProtocol.self]
+        let session = URLSession(configuration: configuration)
+        let baseURL = URL(string: "https://server-login.test.invalid")!
+
+        ServerLoginProtocol.script["GET /api/session"] = [
+            .json(200, #"{"authenticated":false,"authMode":"local"}"#),
+            .json(401, #"{"error":"UNAUTHORIZED"}"#),
+            .json(503, #"{"error":"UNAVAILABLE"}"#),
+        ]
+        let ok = await LocalServerProbe.isReachable(baseURL: baseURL, session: session)
+        let authRequired = await LocalServerProbe.isReachable(baseURL: baseURL, session: session)
+        let unavailable = await LocalServerProbe.isReachable(baseURL: baseURL, session: session)
+        XCTAssertTrue(ok)
+        XCTAssertTrue(authRequired)
+        XCTAssertFalse(unavailable)
+        XCTAssertEqual(ServerLoginProtocol.count("GET /api/session"), 3)
+    }
 }
 
 private final class ServerLoginProtocol: URLProtocol {

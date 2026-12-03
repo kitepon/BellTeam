@@ -1,11 +1,45 @@
 import SwiftUI
 import WebKit
 
+/// Read-only probe for a local BellTeam server on Mac Catalyst (`GET http://localhost:18891/api/session`, 1.5s timeout).
+enum LocalServerProbe {
+    static let defaultAddress = "http://localhost:18891"
+    static let defaultURL = URL(string: defaultAddress)!
+
+    static func isReachable(baseURL: URL = defaultURL, session: URLSession? = nil) async -> Bool {
+        let endpoint = baseURL.appending(path: "api/session")
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 1.5
+        let client: URLSession
+        let ownsSession: Bool
+        if let session {
+            client = session
+            ownsSession = false
+        } else {
+            let config = URLSessionConfiguration.ephemeral
+            config.timeoutIntervalForRequest = 1.5
+            config.timeoutIntervalForResource = 1.5
+            client = URLSession(configuration: config)
+            ownsSession = true
+        }
+        defer { if ownsSession { client.invalidateAndCancel() } }
+        do {
+            let (_, response) = try await client.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return false }
+            return (200..<500).contains(http.statusCode)
+        } catch {
+            return false
+        }
+    }
+}
+
 struct ServerSetupView: View {
     @EnvironmentObject private var store: AppStore
     @State private var address = ""
     @State private var errorText: String?
     @State private var showingInstallationGuide = false
+    @State private var localServerDetected = false
 
     var body: some View {
         ZStack {
@@ -22,6 +56,40 @@ struct ServerSetupView: View {
                         .foregroundStyle(BellTheme.ink)
                     Text("自分のPCやサーバーでBellTeamを動かし、このアプリから接続して使います。")
                         .foregroundStyle(BellTheme.muted)
+                    if localServerDetected {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("このMacで動いているBellTeamが見つかりました")
+                                .font(.headline)
+                                .foregroundStyle(BellTheme.ink)
+                            Text(LocalServerProbe.defaultAddress)
+                                .font(.subheadline)
+                                .foregroundStyle(BellTheme.muted)
+                            Button {
+                                address = LocalServerProbe.defaultAddress
+                                Task {
+                                    do {
+                                        errorText = nil
+                                        try await store.setServerAddress(LocalServerProbe.defaultAddress)
+                                    } catch { errorText = error.localizedDescription }
+                                }
+                            } label: {
+                                HStack {
+                                    Text("このMacのBellTeamに接続")
+                                    Spacer()
+                                    Image(systemName: "arrow.right")
+                                }
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 18)
+                                .frame(height: 50)
+                                .background(BellTheme.violet, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("server-local-connect")
+                        }
+                        .padding(20)
+                        .bellCard()
+                    }
                     Button { showingInstallationGuide = true } label: {
                         HStack(spacing: 16) {
                             Image(systemName: "shippingbox").font(.title2)
@@ -80,6 +148,12 @@ struct ServerSetupView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .sheet(isPresented: $showingInstallationGuide) { ServerInstallationGuide() }
+        #if targetEnvironment(macCatalyst)
+        .task {
+            let detected = await LocalServerProbe.isReachable()
+            if !Task.isCancelled { localServerDetected = detected }
+        }
+        #endif
     }
 }
 
