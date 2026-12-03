@@ -591,7 +591,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   })
   if (!usageAssembly) await secretRequests.initialize()
   if (seatRuntime) secretRequests.useValue = createSecretUse({ projectPath: id => bots.projectPath(id),
-    secretRequests: usage?.secretRequests ?? secretRequests, systemContext: usageAssembly?.systemContext ?? null })
+    secretRequests: usage?.secretRequests ?? secretRequests, systemContext: usageAssembly?.systemContext ?? null,
+    terminals: terminals?.connection ?? null, memberTerminal: async botId => { await bots.refresh?.(); const bot = bots.get(botId); return bot?.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : null } })
   const ownerQuestions = usage?.ownerQuestions ?? new OwnerQuestions({
     root, bots,
     onRequest: item => notifications.question(item),
