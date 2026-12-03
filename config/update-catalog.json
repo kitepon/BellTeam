@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-02T23:36:17Z",
-  "expiresAt": "2026-12-09T23:36:17Z",
+  "publishedAt": "2026-12-03T00:29:41Z",
+  "expiresAt": "2026-12-10T00:29:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -427,24 +427,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "cf3756a3cdff37d0a8642d07e0ff760a722a60aa52e4a2b6189ba49b306e8e8f",
+      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+      "versionId": "307f95691ab8dc11c88776820118c1d4f3c9edd904163be6606c585f69d95ec6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
-          "bytes": 4680319,
-          "sha256": "cf3756a3cdff37d0a8642d07e0ff760a722a60aa52e4a2b6189ba49b306e8e8f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-amd64.tar.gz",
+          "bytes": 4681997,
+          "sha256": "307f95691ab8dc11c88776820118c1d4f3c9edd904163be6606c585f69d95ec6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-amd64.tar.gz.sigstore.json",
           "bytes": 11052,
-          "sha256": "c37696a382252284bce36d72deb520a0c2b8daa714ac2fcf1ce7011432d3dfc1"
+          "sha256": "387b6d7ebb0c5b16d33d14ec3ea069db3a07e73c8a5e7dfc70f8d184494c98c5"
         }
       },
       "compatibility": {
@@ -454,31 +454,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
-        "名簿の500エラーを要求ID・段階・実行中の身元で追えるようにし、本文の途中で閉じた接続を静かに終えます。",
-        "観測した Claude の上限解除時刻を Owner HTTP に出し、復旧した通知中継の設定エラーを消します。"
+        "リモート席の use_secret の失敗を、利用者に分かるエラーとして返します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "1c78b1aa373fd82484c52b41db858f6c663b615f4c913d81ab73cb1e7ffb5823",
+      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+      "versionId": "c12ef40f3137fb0726850cf074ab524971b3b60ede4f2187e2ee0aedc8bf6c2a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
-          "bytes": 4680319,
-          "sha256": "1c78b1aa373fd82484c52b41db858f6c663b615f4c913d81ab73cb1e7ffb5823"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-arm64.tar.gz",
+          "bytes": 4681997,
+          "sha256": "c12ef40f3137fb0726850cf074ab524971b3b60ede4f2187e2ee0aedc8bf6c2a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233421Z/web-gateway-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11068,
-          "sha256": "3dc44694a17e66ab0bd045ae604f96a81f14c680e36c31788fbcc3d3ad444781"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11009,
+          "sha256": "e76f48a38d33fe1f7caed93a17fc1fd39de42d21a463a4ae162316cacec93a33"
         }
       },
       "compatibility": {
@@ -488,9 +486,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
-        "名簿の500エラーを要求ID・段階・実行中の身元で追えるようにし、本文の途中で閉じた接続を静かに終えます。",
-        "観測した Claude の上限解除時刻を Owner HTTP に出し、復旧した通知中継の設定エラーを消します。"
+        "リモート席の use_secret の失敗を、利用者に分かるエラーとして返します。"
       ]
     },
     {
@@ -715,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b",
+      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+      "versionId": "sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -732,21 +728,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
-        "席の起動が確定した後に、新しい認証を有効にして古い認証を終わらせます。"
+        "リモート席の use_secret が、その Bot 自身の端末で秘密を標準入力で渡して実行されるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b",
+      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+      "versionId": "sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fccfe4700eafdeb6ac2905ea500003d812a989b20c707636c7c5867904672a6b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -755,8 +750,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
-        "席の起動が確定した後に、新しい認証を有効にして古い認証を終わらせます。"
+        "リモート席の use_secret が、その Bot 自身の端末で秘密を標準入力で渡して実行されるようにしました。"
       ]
     },
     {
