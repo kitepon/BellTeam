@@ -71,6 +71,12 @@ public static class LocalFormText
     public static string JoinFromOther  => CoreStrings.LocalForm_JoinFromOther_1;
     public static string JoinLead  => CoreStrings.LocalForm_JoinLead_1;
     public static string JoinBack  => CoreStrings.LocalForm_JoinBack_1;
+    // Contract 1.69 11.13 (Android): the purchase-time notice (the Owner 2026-12-03; the privacy reason is Mint's wording) and the hand-over choice on the join screen.
+    public static string WarnTitle  => CoreStrings.LocalForm_WarnTitle_1;
+    public static string WarnLoss  => CoreStrings.LocalForm_WarnLoss_1;
+    public static string WarnChild  => CoreStrings.LocalForm_WarnChild_1;
+    public static string WarnContinue  => CoreStrings.LocalForm_WarnContinue_1;
+    public static string HandOverCheck  => CoreStrings.LocalForm_HandOverCheck_1;
     // Devices that cannot become a parent (Windows and Linux only; the Owner 2026-11-24): the lead above the sign-in buttons. iPhone, Mac and Android keep FirstSignIn.
     public static string FirstSignInChildOnly  => CoreStrings.LocalForm_FirstSignInChildOnly_1;
     public static string Qr  => CoreStrings.LocalForm_Qr_1;

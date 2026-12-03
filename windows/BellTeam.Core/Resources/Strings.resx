@@ -387,7 +387,12 @@
   <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windowsのファイアウォールの確認が出たら、許可してください。</value><comment> | sites: LocalForm.cs:59 Firewall: - | ja chars: 33</comment></data>
   <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>本アプリケーションを使用するには、iPhone、iPad、Mac、Android等の購読済みの端末で、サインイン後に表示されるQRコードを読み取る必要があります。</value><comment> | sites: LocalForm.cs:71 FirstSignInChildOnly: - | ja chars: 81</comment></data>
   <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。</value><comment> | sites: LocalForm.cs:69 FirstSignIn: - | ja chars: 64</comment></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>機種変更で、この端末を新しい親にする（今の親の端末が使える間）</value><comment>contract 1.69 11.13 (2) hand-over choice; LocalForm.cs HandOverCheck</comment></data>
   <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>戻る</value><comment>contract 1.68 11.12 layer 2 back; LocalForm.cs JoinBack</comment></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>子の端末を、少なくとも1台登録しておくことを強くお勧めします。親の端末をなくしたり壊したりしても、子の端末を親に昇格できます。</value><comment>contract 1.69 11.13 (1) child recommendation; LocalForm.cs WarnChild</comment></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>理解して購入に進む</value><comment>contract 1.69 11.13 (1) continue; LocalForm.cs WarnContinue</comment></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>親の端末と、登録したすべての子の端末を失うと、サーバー側のデータは復元できません。運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。ご自身で用意したサーバーのデータは、そのサーバーに残ります。購読そのものはGoogle Playが管理しているので、失われません。</value><comment>contract 1.69 11.13 (1) warning with the privacy reason (Owner 2026-12-03 22:25); LocalForm.cs WarnLoss</comment></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>購入の前にお読みください</value><comment>contract 1.69 11.13 (1) title; LocalForm.cs WarnTitle</comment></data>
   <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>別の端末から参加する</value><comment>contract 1.68 11.12 layer 1 child join button; LocalForm.cs JoinFromOther</comment></data>
   <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>すでにほかの端末で使っている方は、「別の端末から参加する」を選んでください。</value><comment>contract 1.68 11.12 layer 1 guidance for existing users; LocalForm.cs JoinLead</comment></data>
   <data name="LocalForm_Google_1" xml:space="preserve"><value>QRを出す（Google）</value><comment> | sites: LocalForm.cs:48 Google: - | ja chars: 13</comment></data>
