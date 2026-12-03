@@ -1968,7 +1968,8 @@ export class AitermTransport {
     const inputId = !completion.operation_id && /^[a-f0-9]{32}$/u.test(delivery.receipt?.input_id ?? '') ? delivery.receipt.input_id : null
     // A steer that started the next turn has no input_id; its input_ref binds the read the same way (a445).
     const inputRef = !completion.operation_id && !inputId && completion.steer?.placement === 'next_turn'
-      && delivery.receipt?.vendor === 'claude' ? delivery.steer?.inputRef ?? null : null
+      && (delivery.receipt?.vendor === 'claude' || ACP_HARNESSES.has(delivery.receipt?.harness))
+      ? delivery.steer?.inputRef ?? null : null
     return transcriptText(await client.call('pty_read', {
       session_id: delivery.session,
       agent_transcript: true,
