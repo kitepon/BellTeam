@@ -162,14 +162,43 @@ final class SettingsStatusTests: XCTestCase {
         XCTAssertEqual(SettingsSummary.billing(.active).badge, "有効")
     }
 
-    func testFeaturesSummaryCountsUsedAndUnsetWithoutOnePassword() throws {
-        func setting(_ id: String, _ status: String, enabled: Bool) throws -> FeatureSetting {
-            try JSONDecoder().decode(FeatureSetting.self, from: Data(#"{"id":"\#(id)","title":"t","enabled":\#(enabled),"status":"\#(status)","fields":[]}"#.utf8))
+    func testCanonicalSixSectionSettingsStructure() {
+        XCTAssertEqual(
+            SettingsPage.sections.map(\.title),
+            ["あなたとチーム", "AIとメンバー", "通知と表示", "接続と外部連携", "サーバー管理", "アカウントと端末引き継ぎ", nil]
+        )
+        XCTAssertEqual(SettingsPage.sections[0].pages, [.profile, .rules, .ratchet])
+        XCTAssertEqual(SettingsPage.sections[1].pages, [.ai, .summary, .terminals])
+        XCTAssertEqual(SettingsPage.sections[2].pages, [.notifications, .display])
+        XCTAssertEqual(SettingsPage.sections[3].pages, [.connection, .integrations])
+        XCTAssertEqual(SettingsPage.sections[4].pages, [.update, .advanced])
+        XCTAssertEqual(SettingsPage.sections[5].pages, [.billing, .about])
+        XCTAssertEqual(SettingsPage.sections[6].pages, [.stop])
+        XCTAssertEqual(SettingsPage.billing.title, "利用と課金・機種変更")
+    }
+
+    func testIntegrationsAndAdvancedSummariesExcludeRetiredWebPush() throws {
+        func setting(_ id: String, _ title: String, _ status: String, enabled: Bool, error: String? = nil) throws -> FeatureSetting {
+            let errJSON = error.map { #","error":{"code":"ERR","message":"\#($0)"}"# } ?? ""
+            return try JSONDecoder().decode(FeatureSetting.self, from: Data(#"{"id":"\#(id)","title":"\#(title)","enabled":\#(enabled),"status":"\#(status)","fields":[]\#(errJSON)}"#.utf8))
         }
-        let list = [try setting("routing", "enabled", enabled: true), try setting("callBridge", "enabled", enabled: true),
-                    try setting("webPush", "unconfigured", enabled: false), try setting("onePassword", "unconfigured", enabled: false)]
-        XCTAssertEqual(SettingsSummary.features(list).line, "2つ使用中・1つ未設定")
-        XCTAssertEqual(SettingsSummary.features([]).badge, nil, "機能の一覧が無い旧本体は旧来の1行")
+        let callBridge = try setting("callBridge", "CallBridge", "enabled", enabled: true)
+        let webPush = try setting("webPush", "Web通知", "unconfigured", enabled: false)
+        let diagnostics = try setting("diagnostics", "診断送信", "enabled", enabled: true)
+        let custom = try setting("futureFeature", "将来の機能", "unconfigured", enabled: false)
+
+        let integrations = SettingsSummary.integrations([callBridge, webPush])
+        XCTAssertEqual(integrations.badge, "連携中")
+        XCTAssertEqual(integrations.line, "CallBridgeを連携中")
+        XCTAssertNil(SettingsSummary.integrations([]).badge)
+
+        let advancedIDs = SettingsSummary.advancedFeatures(in: [callBridge, webPush, diagnostics, custom]).map(\.id)
+        XCTAssertEqual(advancedIDs, ["diagnostics", "futureFeature"], "webPush is retired and placed features do not duplicate in advanced")
+
+        let diagFailed = try setting("diagnostics", "診断送信", "enabled", enabled: true, error: "送信に失敗しました")
+        let advStatus = SettingsSummary.advanced(exclusions: nil, settings: [diagFailed])
+        XCTAssertTrue(advStatus.needsAttention)
+        XCTAssertEqual(advStatus.attentionRoute, .page(.advanced))
     }
 
     func testUpdateBadgeAndAttention() {

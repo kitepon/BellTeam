@@ -141,11 +141,11 @@ extension SettingsSummary {
     /// The home row: no badge for waiting proposals (Approval Box tells the Owner); unreadable goes to 要対応.
     static func runningExclusions(_ read: RunningExclusionsRead?) -> SettingsStatus {
         switch read {
-        case nil: return SettingsStatus(line: SettingsPage.exclusions.detail)
+        case nil: return SettingsStatus(line: SettingsPage.advanced.detail)
         case .oldServer: return SettingsStatus(line: String(localized: "本体を更新すると使えます"))
         case .unreadable:
             return SettingsStatus(line: String(localized: "一覧を読めませんでした"), badge: String(localized: "確認できません"), tone: .orange,
-                                  needsAttention: true, attentionRoute: .page(.exclusions))
+                                  needsAttention: true, attentionRoute: .page(.advanced))
         case .listed(let list):
             let line = list.entries.isEmpty ? String(localized: "なし") : String(localized: "\(list.entries.count)件")
             return SettingsStatus(line: list.pending.isEmpty ? line : String(localized: "\(line)・答え待ち\(list.pending.count)件"))

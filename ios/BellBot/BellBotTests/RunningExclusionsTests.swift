@@ -36,7 +36,7 @@ final class RunningExclusionsTests: XCTestCase {
         let unreadable = SettingsSummary.runningExclusions(.unreadable)
         XCTAssertEqual(unreadable.badge, "確認できません")
         XCTAssertTrue(unreadable.needsAttention)
-        XCTAssertEqual(unreadable.attentionRoute, .page(.exclusions))
+        XCTAssertEqual(unreadable.attentionRoute, .page(.advanced))
         XCTAssertEqual(RunningExclusionsRead.failure(BellAPIError.httpStatus(404, "NOT_FOUND")), .oldServer)
         XCTAssertEqual(RunningExclusionsRead.failure(BellAPIError.httpStatus(405, nil)), .oldServer)
         XCTAssertEqual(RunningExclusionsRead.failure(BellAPIError.httpStatus(503, "RUNNING_EXCLUSIONS_UNAVAILABLE")), .unreadable)

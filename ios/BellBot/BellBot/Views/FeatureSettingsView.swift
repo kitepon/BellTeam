@@ -1,56 +1,109 @@
 import SwiftUI
 
-struct FeatureSettingsList: View {
-    @EnvironmentObject private var store: AppStore
-    @Environment(\.settingsNavigator) private var navigator
-    @State private var errorText: String?
-    #if DEBUG
-    @State private var previewOpen: String?
-    #endif
-
-    private var shown: [FeatureSetting] { store.featureSettings.filter { $0.id != "onePassword" } }
+/// Reusable row linking a relocated server feature to its editor (OnePasswordSettingEditor for 1Password, FeatureSettingEditor otherwise).
+struct RelocatedFeatureRow: View {
+    let setting: FeatureSetting
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("未設定の機能は使われません。案内役との会話でも設定できます。")
-                .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-                .padding(.bottom, 8)
-            // 1Password is its own settings item.
-            ForEach(shown) { setting in
-                SettingsNavLink(title: setting.title) {
-                    FeatureSettingEditor(setting: setting)
-                } label: {
-                    FeatureRow(setting: setting)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("feature-row-\(setting.id)")
-                if setting.id != shown.last?.id { Divider().padding(.leading, 52) }
+        SettingsNavLink(title: setting.title) {
+            if setting.id == "onePassword" {
+                OnePasswordSettingEditor(setting: setting)
+            } else {
+                FeatureSettingEditor(setting: setting)
             }
-            if let errorText { SettingsBanner(message: String(localized: "機能の一覧を読み込めませんでした。"), detail: errorText).padding(.top, 8) }
+        } label: {
+            FeatureRow(setting: setting)
         }
-        .padding(20).bellCard()
-        #if DEBUG
-        .navigationDestination(item: $previewOpen) { id in
-            if let setting = store.featureSettings.first(where: { $0.id == id }) { FeatureSettingEditor(setting: setting) }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("feature-row-\(setting.id)")
+    }
+}
+
+/// Card listing a specific slice of relocated server features, refreshing `/api/settings` on appear and surfacing read failures cleanly.
+struct RelocatedFeatureCard: View {
+    @EnvironmentObject private var store: AppStore
+    let featureIDs: [String]?
+    let emptyText: String?
+    @State private var errorText: String?
+
+    init(featureIDs: [String], emptyText: String? = nil) {
+        self.featureIDs = featureIDs
+        self.emptyText = emptyText
+    }
+
+    init(advancedOnly: Bool = true, emptyText: String? = nil) {
+        self.featureIDs = nil
+        self.emptyText = emptyText
+    }
+
+    private var shown: [FeatureSetting] {
+        if let featureIDs {
+            return featureIDs.compactMap { id in store.featureSettings.first { $0.id == id } }
         }
-        #endif
+        return SettingsSummary.advancedFeatures(in: store.featureSettings)
+    }
+
+    var body: some View {
+        Group {
+            if !shown.isEmpty || errorText != nil || emptyText != nil {
+                VStack(alignment: .leading, spacing: 4) {
+                    if shown.isEmpty, errorText == nil, let emptyText {
+                        Text(emptyText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                    }
+                    ForEach(shown) { setting in
+                        RelocatedFeatureRow(setting: setting)
+                        if setting.id != shown.last?.id { Divider().padding(.leading, 52) }
+                    }
+                    if let errorText {
+                        SettingsBanner(message: String(localized: "機能の設定を読み込めませんでした。"), detail: errorText).padding(.top, 8)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20).bellCard()
+            }
+        }
         .task {
-            do { try await store.refreshSettings() }
+            do { try await store.refreshSettings(); errorText = nil }
+            catch is CancellationError { }
             catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
             catch {
                 errorText = error.localizedDescription
                 store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
             }
-            #if DEBUG
-            // `-bellbot-preview-feature <id>` opens that feature's editor for screenshots.
-            let arguments = ProcessInfo.processInfo.arguments
-            if let index = arguments.firstIndex(of: "-bellbot-preview-feature"), arguments.indices.contains(index + 1) {
-                let id = arguments[index + 1]
-                if let navigator, let setting = store.featureSettings.first(where: { $0.id == id }) {
-                    navigator.push(title: setting.title, AnyView(FeatureSettingEditor(setting: setting).environmentObject(store)))
-                } else { previewOpen = id }
+        }
+    }
+}
+
+/// Form section hosting a single relocated server feature (e.g. routing, thinkingDisplay, cloudflare).
+struct RelocatedFeatureFormSection: View {
+    @EnvironmentObject private var store: AppStore
+    let header: String
+    let featureID: String
+    @State private var errorText: String?
+
+    private var setting: FeatureSetting? { store.featureSettings.first { $0.id == featureID } }
+
+    var body: some View {
+        Group {
+            if let setting {
+                Section(header: BellSectionHeader(header)) {
+                    RelocatedFeatureRow(setting: setting)
+                }
+            } else if let errorText {
+                Section(header: BellSectionHeader(header)) {
+                    SettingsBanner(message: String(localized: "設定を読み込めませんでした。"), detail: errorText)
+                }
             }
-            #endif
+        }
+        .task {
+            guard setting == nil else { return }
+            do { try await store.refreshSettings(); errorText = nil }
+            catch is CancellationError { }
+            catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+            catch {
+                errorText = error.localizedDescription
+                store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
+            }
         }
     }
 }
@@ -97,10 +150,9 @@ extension FeatureSetting {
         switch id {
         case "routing": ("arrow.triangle.branch", .indigo, String(localized: "ルームで誰が答えるかをAIが選びます"))
         case "callBridge": ("phone.fill", .green, String(localized: "メンバーや他のチームのAIと通話でつなぎます"))
-        case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からWeb画面に入る人をCloudflare Accessで確かめます"))
+        case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
         case "diagnostics": ("stethoscope", .teal, String(localized: "アプリの不具合の記録をBugHubへ送ります"))
         case "notifications": ("bell.badge.fill", .red, String(localized: "メンバーからの連絡をiPhoneとMacへ通知します"))
-        case "webPush": ("globe", .blue, String(localized: "ブラウザーで開いたWeb画面にも通知を出します"))
         case "onePassword": ("key.fill", .blue, String(localized: "1Passwordの保管庫の鍵をメンバーが使えるようにします"))
         case "thinkingDisplay": ("brain", .purple, String(localized: "AIが考えている内容を、会話に表示します。"))
         default: ("puzzlepiece.extension.fill", .gray, nil)
@@ -108,49 +160,16 @@ extension FeatureSetting {
     }
 
     var badge: (text: String, symbol: String, tone: SettingsTone) {
+        if id == "onePassword" {
+            let state = OnePasswordState(self)
+            let tone: SettingsTone = switch state { case .connected: .green; case .off: .gray; case .failed: .orange }
+            return (state.badgeText, state.symbol, tone)
+        }
         if error != nil { return (String(localized: "反映エラー"), "exclamationmark.triangle.fill", .orange) }
         return switch status {
         case "enabled": (String(localized: "有効"), "checkmark.circle.fill", .green)
         case "disabled": (String(localized: "オフ"), "pause.circle.fill", .gray)
         default: (String(localized: "未設定"), "circle.dashed", .gray)
-        }
-    }
-}
-
-/// 1Password: its own settings item. The editor needs the server's item, so the page reads it first; a server without it says so.
-struct OnePasswordPage: View {
-    @EnvironmentObject private var store: AppStore
-    @State private var answered = false
-    @State private var errorText: String?
-
-    var body: some View {
-        if let setting = store.featureSettings.first(where: { $0.id == "onePassword" }) {
-            OnePasswordSettingEditor(setting: setting)
-        } else {
-            Form {
-                Section { SettingsPageHeader(page: .onepassword) }.listRowBackground(Color.clear)
-                if !answered { ProgressView() }
-                else if let errorText {
-                    Section {
-                        Text("設定を読み込めませんでした").font(.headline)
-                        Text(errorText).font(.footnote).foregroundStyle(.red)
-                        Button("再読み込み") { Task { await load() } }
-                    }
-                } else {
-                    Section { TerminalsCalmLine(text: "このサーバーでは1Passwordの連携を設定できません", identifier: "onepassword-unsupported") }
-                }
-            }
-            .task { await load() }
-        }
-    }
-
-    private func load() async {
-        defer { answered = true }
-        do { try await store.refreshSettings(); errorText = nil }
-        catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-        catch {
-            errorText = error.localizedDescription
-            store.api.diagnostics.report(error, path: "/api/settings", method: "GET", observation: .read(error, retainedData: !store.featureSettings.isEmpty))
         }
     }
 }

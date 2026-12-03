@@ -28,7 +28,13 @@ struct RateLimitFallbackView: View {
     }
 
     var body: some View {
-        SettingsCardPage(page: .fallback) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                SettingsIconTile(symbol: "arrow.triangle.branch", tint: .indigo, side: 32)
+                Text("利用制限時の切替（フォールバック）")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if let message {
                 SettingsBanner(message: message)
             }
@@ -43,6 +49,9 @@ struct RateLimitFallbackView: View {
                 Button("読み直す") { reload += 1 }.buttonStyle(.bordered)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .bellCard()
         .task(id: reload) { await load(request: reload) }
         .sheet(item: $editor) { edit in
             RateLimitFallbackEditor(
