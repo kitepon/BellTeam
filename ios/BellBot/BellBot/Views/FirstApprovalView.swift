@@ -26,6 +26,8 @@ struct FirstApprovalView: View {
         @EnvironmentObject private var store: AppStore
         @State private var confirmingChange = false
         @State private var joining = false
+        /// Layer 2: the new phone takes the parent role from a working old parent (makeRequest handOver; contract 1.69 11.13 rule 2).
+        @State private var handOver = false
 
         var body: some View {
             ZStack {
@@ -85,11 +87,12 @@ struct FirstApprovalView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("first-screen-join-guidance")
-                Button { Task { await account.showRequest("apple") } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
+                Toggle("機種変更で親を引き継ぐ", isOn: $handOver).disabled(account.busy).accessibilityIdentifier("first-screen-handover")
+                Button { Task { await account.showRequest("apple", handOver: handOver) } } label: { Text("Appleでサインイン").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).tint(.black).controlSize(.large)
                     .disabled(account.busy).accessibilityIdentifier("first-screen-join-apple")
                 if account.offersGoogle {
-                    Button { Task { await account.showRequest("google") } } label: { Text("Googleでサインイン").frame(maxWidth: .infinity) }
+                    Button { Task { await account.showRequest("google", handOver: handOver) } } label: { Text("Googleでサインイン").frame(maxWidth: .infinity) }
                         .buttonStyle(.bordered).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-join-google")
                 }
@@ -125,6 +128,7 @@ struct FirstApprovalView: View {
         @ViewBuilder private var purchase: some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("この端末で購読する").font(.subheadline.weight(.semibold))
+                PurchaseWarningView()
                 Button { Task { await account.purchase() } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).controlSize(.large).disabled(account.busy)
                     .accessibilityIdentifier("first-screen-purchase")

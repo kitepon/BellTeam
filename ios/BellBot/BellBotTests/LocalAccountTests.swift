@@ -171,6 +171,14 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertEqual(AccountDeletionWords.signOut, "サインアウト")
     }
 
+    /// Contract 1.69 11.13 rule 1: the warning carries the Owner's privacy reason and the four points.
+    func testThePurchaseWarningCarriesTheFourPoints() {
+        XCTAssertTrue(LocalAccount.PurchaseWarning.privacy.contains("運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のため"))
+        XCTAssertTrue(LocalAccount.PurchaseWarning.lost.contains("すべての子の端末を失うと"))
+        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("少なくとも1台登録"))
+        XCTAssertTrue(LocalAccount.PurchaseWarning.replace.contains("QRで親を引き継いでください"))
+    }
+
     func testTheGuidanceIsBellTeamsOwnWordForWord() {
         XCTAssertEqual(LocalAccount.signInGuidance, "すでにほかの端末で使っている方は、同じアカウントでサインインしてから、次に出るQRコードを使用中の端末のカメラで読んでください。")
         XCTAssertEqual(LocalAccount.firstUseGuidance, "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")

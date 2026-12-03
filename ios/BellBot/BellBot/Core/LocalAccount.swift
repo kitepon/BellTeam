@@ -159,6 +159,15 @@ final class LocalAccount: ObservableObject {
     /// Layer 1 (contract 1.68 11.12): beside the child join button, so a person already using another device does not start a second entry.
     static let firstUseGuidance = String(localized: "すでにほかの端末で使っている方は、サインインせずに「別の端末から参加する」を選んでください。")
 
+    /// Purchase-time warning (contract 1.69 11.13 rule 1), shown above every 購読する button before the store purchase. Four points: privacy reason, all-devices-lost disclaimer, child registration advice, device replacement.
+    enum PurchaseWarning {
+        static let title = String(localized: "購読する前に、必ずお読みください")
+        static let lost = String(localized: "親の端末と、登録したすべての子の端末を失うと、運営のサーバーにある端末の登録は取り戻せません。その場合、新しい端末では新しく登録し直しになります。購読そのものはApp Storeで管理され、解約や復元はApp Storeからできます。自分のBellTeamサーバーのデータは、自分のサーバーに残ります。")
+        static let privacy = String(localized: "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。")
+        static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、子の端末（別のスマホ・iPad・Mac・PCなど）を少なくとも1台登録しておくことを強くお勧めします。")
+        static let replace = String(localized: "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。")
+    }
+
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
 
@@ -267,13 +276,13 @@ final class LocalAccount: ObservableObject {
     }
 
     /// 払っていない端末: QRを出し、払っている端末の返事を待つ（10分で閉じる）。
-    func showRequest(_ provider: String) async {
+    func showRequest(_ provider: String, handOver: Bool = false) async {
         guard !busy, open == nil else { return }
         busy = true
         message = nil
         errorText = nil
         do {
-            let made = try await form.makeRequest(provider: provider)
+            let made = try await form.makeRequest(provider: provider, handOver: handOver)
             open = made
             request = Request(qr: made.qr, expiresAt: made.expiresAt, code: made.code)
             busy = false

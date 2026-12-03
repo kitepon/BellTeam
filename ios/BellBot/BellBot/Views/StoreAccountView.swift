@@ -139,6 +139,7 @@ struct StoreAccountCard: View {
 
         /// 払っていない端末: この端末のStoreで買うか、購読しているスマホにQRを読んでもらう。
         @ViewBuilder private var unpaid: some View {
+            PurchaseWarningView()
             Button { Task { await account.purchase() } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
                 .buttonStyle(.bellPrimary).controlSize(.large).disabled(account.busy)
                 .accessibilityIdentifier("store-purchase")

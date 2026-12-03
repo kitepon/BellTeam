@@ -47,6 +47,16 @@ flowchart TD
 
 iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれないため、Layer 1にGoogleの親ボタンは置かない（Owner 2026-12-03）。Googleは、既存のAndroid（Google）の親へ参加する子のLayer 2にだけある。禁止の配置：参加ボタンの前に`signInLocal`を置く／`signInLocal`のあとに`makeRequest`でQRを出す（サインイン二重）／Apple専用に固定してGoogleの親へ参加する道を消す。`LocalRules`（`googleClientId`・`play`・`audiences`にGoogleクライアント全部とServices ID）は今のまま契約に適合し、ライブラリの版は変えない。文言：Layer 1は`LocalAccount.firstUseGuidance`、Layer 2は`signInGuidance`、QRの横は`qrGuidance`。設定の「利用と課金」の「QRを出す（Apple／Google）」は最初の画面の外なので変えない。試験の識別子：`first-screen-apple`（親）・`first-screen-join`・`first-screen-join-apple`・`first-screen-join-google`・`first-screen-join-back`。
 
+## 機種変更の必須3点（契約1.69 11.13）
+
+| 必須 | Appleの実装 |
+| --- | --- |
+| 1. 購入時の警告・免責・方針の理由・子の登録の勧め | `PurchaseWarningView`（`LocalAccount.PurchaseWarning`の4文：全端末を失うと運営サーバーの登録は戻らない・個人を特定できる情報を一切持たない方針のため・子を1台以上登録・機種変更はQRで引き継ぐ）を、購入ボタン「購読する」の真上に常に出す（最初の画面と「利用と課金」の2か所）。ストアの購入シートが開く前に読める位置 |
+| 2. 親の引き継ぎ（QR） | Layer 2の「機種変更で親を引き継ぐ」トグル。ONで`showRequest(provider, handOver: true)`＝`makeRequest(handOver:)`1回（先の`signInLocal`なし）。払っている古い親は、これまでの「別の端末を承認する」で読む |
+| 3. 子から親への昇格 | 「利用と課金」の登録済みの子の画面（`RegisteredDeviceRecoveryCard`）が持つ`recoverParent`。通常のサインインでは呼ばない（変更なし） |
+
+`boundCode()`は端末の役割の登録で鍵つきの要求を出す所（`RegisteredDeviceRecovery.requestChildCode`）が使い済み。ここのQRは鍵なしの要求で`code`を出す。
+
 ## 参加コードと戻りのリンク（login-billing 1.60・1.61。Android #2714 と同じ）
 
 同じ iPhone に親のアプリと待つアプリがある時、カメラは自分の画面を読めないので、QR と同じ中身のリンクを文字でも渡す。
