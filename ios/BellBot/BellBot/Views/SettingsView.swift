@@ -2,12 +2,12 @@ import SwiftUI
 
 /// One settings category: its own page, reached from the category list (iPhone) or the sidebar (iPad/Mac).
 enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
-    case profile, ai, fallback, summary, terminals, onepassword, notifications, rules, features, exclusions, connection, display, billing, update, about, stop
+    case profile, ai, fallback, summary, terminals, onepassword, notifications, rules, ratchet, features, exclusions, connection, display, billing, update, about, stop
 
     var id: String { rawValue }
 
     /// Category groups in list order; 全体停止 stays alone at the bottom.
-    static let groups: [[SettingsPage]] = [[.ai, .fallback, .summary, .terminals, .onepassword, .notifications, .features, .exclusions], [.rules],
+    static let groups: [[SettingsPage]] = [[.ai, .fallback, .summary, .terminals, .onepassword, .notifications, .features, .exclusions], [.rules, .ratchet],
                                            [.connection, .display], [.billing, .update, .about], [.stop]]
 
     var title: String {
@@ -20,6 +20,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .onepassword: "1Password"
         case .notifications: String(localized: "通知")
         case .rules: String(localized: "チームの決まり")
+        case .ratchet: String(localized: "禁止ルール")
         case .features: String(localized: "追加機能")
         case .exclusions: String(localized: "稼働中に数えない処理")
         case .connection: String(localized: "接続")
@@ -42,6 +43,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .onepassword: String(localized: "1Passwordの鍵をメンバーが使えるようにする")
         case .notifications: String(localized: "メンバーからの連絡をこの端末に届ける")
         case .rules: String(localized: "チームが守るあなたの決まり")
+        case .ratchet: String(localized: "AIが実行・書き込みの前に守らされる禁止ルール")
         case .features: String(localized: "通知の送信などを使うための設定")
         case .exclusions: String(localized: "作業中に数えないメンバーの処理")
         case .connection: String(localized: "つないでいるサーバーとログイン方法")
@@ -63,6 +65,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .onepassword: "key.fill"
         case .notifications: "bell.badge.fill"
         case .rules: "list.bullet.rectangle.fill"
+        case .ratchet: "hand.raised.fill"
         case .features: "puzzlepiece.extension.fill"
         case .exclusions: "moon.zzz.fill"
         case .connection: "network"
@@ -84,6 +87,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .onepassword: .blue
         case .notifications: .red
         case .rules: .brown
+        case .ratchet: .pink
         case .features: .orange
         case .exclusions: .mint
         case .connection: .blue
@@ -454,6 +458,7 @@ struct SettingsPageView: View {
             case .onepassword: OnePasswordPage()
             case .notifications: NotificationSettingsPage()
             case .rules: UserRulesPage()
+            case .ratchet: RatchetRulesPage()
             case .features: SettingsCardPage(page: page) { FeatureSettingsList() }
             case .exclusions: RunningExclusionsPage()
             case .connection: ConnectionSettingsPage()

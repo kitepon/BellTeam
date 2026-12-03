@@ -58,6 +58,7 @@
 		28EC3BBB6D3B44C9964AA634 /* WorkGraphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32AA940588176E122E90B54C /* WorkGraphView.swift */; };
 		29BBEC95063DB1095C1879E5 /* SchedulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA28AC7BFD35A51CF55B3E60 /* SchedulesView.swift */; };
 		2DAAB4573CA415B796EC7919 /* BotPinTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF17AABDF93B527CD81DE09 /* BotPinTests.swift */; };
+		2E8DEBFBEB676A2A06280418 /* RatchetRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006FCA03232BF0CD219A259F /* RatchetRulesView.swift */; };
 		30498C15A4812078C6CA0756 /* AccountDeletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF542E98581B0EB54522E39A /* AccountDeletionTests.swift */; };
 		304A7DC6BEF79E723AA6A0B9 /* ConversationList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C891FA7AF2CB7B9EA62A7815 /* ConversationList.swift */; };
 		32AD929CCD1343444987CFE1 /* StoreAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6C3A43320220B41AE46E08 /* StoreAccountView.swift */; };
@@ -186,6 +187,7 @@
 		C66C5032BA9B2FA249D48B2B /* BotProfileComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 249245C6E0484FEEB193F0E2 /* BotProfileComponents.swift */; };
 		C703F13F4A5DE83ED123D771 /* ShareCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CDD32274B1693FC8E4E71D7 /* ShareCredentials.swift */; };
 		C7EDF928F89B111580BAEB5B /* SecretTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF2159F5902850520F32BCE /* SecretTransportTests.swift */; };
+		C9414486B36338B6A492B3FF /* RatchetRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ADDDB99B2790133D742477C /* RatchetRulesTests.swift */; };
 		C95071FD334BFAA5B0389060 /* MemoryKnowledge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B85957CECD08FCF63A1B45 /* MemoryKnowledge.swift */; };
 		C99C73B3266DF4792EB3D17F /* ServerOrigin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549845AE12463CD143CDEEB8 /* ServerOrigin.swift */; };
 		CB5DB93D2B75366DA743C33A /* LatticeChartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADDC06BA85B1C58006446F8 /* LatticeChartTests.swift */; };
@@ -217,6 +219,7 @@
 		E992CDB6DC20A9F43EC92CAC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF13D35CB467E0F42AA835C /* HomeView.swift */; };
 		EDDE752CCF33981F828EE435 /* ConversationDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F48C4A7EAAA1CFDBE5B1F39 /* ConversationDraftTests.swift */; };
 		EE66FB2DF48EFD8A430B217D /* SettingsHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DDD3A5EEA55B3EB2537B92 /* SettingsHome.swift */; };
+		EF0142F971C0983BCA0A9076 /* RatchetRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B85C09709D34D193D11AD7 /* RatchetRules.swift */; };
 		EFD62CF7CC00B4158589939E /* ServerLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F3C994CE6911399B2DDC8E /* ServerLogin.swift */; };
 		F14A03F182409BC47F82A13A /* NetworkLifecycleProbeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2B380C11C4A08661841A96 /* NetworkLifecycleProbeUITests.swift */; };
 		F26ECC124135C0421E970DA4 /* SettingsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A113AE7E3F745B4DD64764EB /* SettingsNavigation.swift */; };
@@ -293,6 +296,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		006FCA03232BF0CD219A259F /* RatchetRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatchetRulesView.swift; sourceTree = "<group>"; };
 		0138E86CF9C413979445F108 /* ConversationDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationDocument.swift; sourceTree = "<group>"; };
 		017B5F8B306C860595DA97D0 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		01F504807D7429B6838350DB /* ReplyReferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyReferenceTests.swift; sourceTree = "<group>"; };
@@ -315,6 +319,7 @@
 		19964D1F37185563CBBACBFB /* BotStopTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotStopTests.swift; sourceTree = "<group>"; };
 		1A349EE234D1444D7643C961 /* BotScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotScreenView.swift; sourceTree = "<group>"; };
 		1AC9DE69D9AA70D53EE0364D /* BellTeamMonthly.storekit */ = {isa = PBXFileReference; path = BellTeamMonthly.storekit; sourceTree = "<group>"; };
+		1ADDDB99B2790133D742477C /* RatchetRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatchetRulesTests.swift; sourceTree = "<group>"; };
 		1B50F1ABC10F99B3ECE4BD42 /* ApprovalBoxLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalBoxLink.swift; sourceTree = "<group>"; };
 		1DD1E02ACDCE28987E14A1A4 /* LatticeTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeTreeView.swift; sourceTree = "<group>"; };
 		21273DCBB039D2A2650ACE23 /* MachineEventTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineEventTests.swift; sourceTree = "<group>"; };
@@ -348,6 +353,7 @@
 		424FB6935CBC2D5F63E80B20 /* MemoryKnowledgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryKnowledgeView.swift; sourceTree = "<group>"; };
 		433D1F91A9177540E9A9C5A3 /* RateLimitFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitFallback.swift; sourceTree = "<group>"; };
 		43A258F77FFF85F8B7D633F6 /* HarnessAuthenticationFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAuthenticationFlow.swift; sourceTree = "<group>"; };
+		43B85C09709D34D193D11AD7 /* RatchetRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatchetRules.swift; sourceTree = "<group>"; };
 		44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningExclusionsPage.swift; sourceTree = "<group>"; };
 		4537AD2FAFC47BE3355B1516 /* MemberActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberActivityTests.swift; sourceTree = "<group>"; };
 		4834E37F4B591D8895261770 /* AuthenticationProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationProgress.swift; sourceTree = "<group>"; };
@@ -609,6 +615,7 @@
 				DB0122377D6B8287375EEC71 /* NetworkRecoveryTests.swift */,
 				ED0F4DFFFAE06E03111B358A /* NotificationTests.swift */,
 				37AF152E2DF0BD72789A33E8 /* OnboardingTests.swift */,
+				1ADDDB99B2790133D742477C /* RatchetRulesTests.swift */,
 				CDC5E5F78B8FBCEA297CFAFE /* RateLimitFallbackTests.swift */,
 				01F504807D7429B6838350DB /* ReplyReferenceTests.swift */,
 				82FA18958963479A339A70F4 /* RoomDeletionTests.swift */,
@@ -685,6 +692,7 @@
 				13E96D036E6FB833A7C3EDD3 /* Models.swift */,
 				DEE043EEA88EF36CB0E9EA2F /* PreviewFixtureRelay.swift */,
 				E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */,
+				43B85C09709D34D193D11AD7 /* RatchetRules.swift */,
 				433D1F91A9177540E9A9C5A3 /* RateLimitFallback.swift */,
 				98C9F91EAD929BE2C4EBB70F /* RunningExclusions.swift */,
 				56707FD3194296636352CA03 /* SeatApprovals.swift */,
@@ -784,6 +792,7 @@
 				85DB5E741758089D810A8E49 /* MessageText.swift */,
 				96E6703EEDB0CC8430773691 /* OnboardingView.swift */,
 				B3532F3AFA8FB5FAC79A9F73 /* OwnerQuestionView.swift */,
+				006FCA03232BF0CD219A259F /* RatchetRulesView.swift */,
 				B3BB9A32AD60ACCAE62DCCDA /* RateLimitFallbackView.swift */,
 				44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */,
 				AA28AC7BFD35A51CF55B3E60 /* SchedulesView.swift */,
@@ -1299,6 +1308,8 @@
 				F881BBA7B8EFE8193A6F06C2 /* PeerDecisionRecord.swift in Sources */,
 				41F3960F23EC97984F7DEC9B /* PreviewFixtureRelay.swift in Sources */,
 				F5BD3CF8DF8448911A5619E8 /* PreviewFixtures.swift in Sources */,
+				EF0142F971C0983BCA0A9076 /* RatchetRules.swift in Sources */,
+				2E8DEBFBEB676A2A06280418 /* RatchetRulesView.swift in Sources */,
 				3A797CF2451276ABC002D892 /* RateLimitFallback.swift in Sources */,
 				73A6D02F790DBB043393B685 /* RateLimitFallbackView.swift in Sources */,
 				604A07C4913FF07A06F28D0E /* RunningExclusions.swift in Sources */,
@@ -1386,6 +1397,7 @@
 				5F1AEDD6512D4EFC3E009E4F /* NetworkRecoveryTests.swift in Sources */,
 				0257818FD6EAD80113F01926 /* NotificationTests.swift in Sources */,
 				F4E28EAECE529EA885542A2D /* OnboardingTests.swift in Sources */,
+				C9414486B36338B6A492B3FF /* RatchetRulesTests.swift in Sources */,
 				3407CA16D240A34096B066DF /* RateLimitFallbackTests.swift in Sources */,
 				745A60508673144880E50F3F /* ReplyReferenceTests.swift in Sources */,
 				D9D7875A215B631D4D0E4BAF /* RoomDeletionTests.swift in Sources */,
