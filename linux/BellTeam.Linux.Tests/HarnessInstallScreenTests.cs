@@ -103,7 +103,7 @@ public sealed class HarnessInstallScreenTests
         Assert.Contains(Lines(window), line => line == "Codexのログインが必要です");
         // Band: AI (login), the summary AI (notice) and the stop, each once; 設定済み items are not in it.
         var band = ((SettingsWindow)window).AttentionBand.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToList();
-        Assert.Contains("要対応", band); Assert.Contains("仕事の要約を書くAI", band); Assert.Contains("全体停止", band); Assert.Contains("AIの設定", band);
+        Assert.Contains("要対応", band); Assert.Contains("チーム補助AI", band); Assert.Contains("全体停止", band); Assert.Contains("AIの認証と切替", band);
         Assert.DoesNotContain("端末", band);
         window.Close();
     });

@@ -120,8 +120,10 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         {
             await (page switch
             {
-                SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Ai => AiPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token), SettingsPage.Features => FeaturesPageAsync(token),
-                SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Notifications => NotificationsPage(), SettingsPage.Connection => ConnectionPage(), SettingsPage.Display => DisplayPage(),
+                SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token),
+                SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token),
+                SettingsPage.Features => FeaturesPageAsync(token), SettingsPage.Integrations => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
+                SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token),
                 SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
         }
@@ -131,19 +133,27 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     private Control BuildSidebar()
     {
         var list = new StackPanel { Margin = new Thickness(0, 50, 0, 16) };
-        profileAvatar.Entry = OwnerEntry(null); profileAvatar.Workspace = workspace;
-        var profile = new Grid { ColumnDefinitions = new ColumnDefinitions("36,*") };
-        profile.Children.Add(profileAvatar);
-        var text = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; text.Children.Add(profileName); var profileDetail = SettingsUi.Text(LinuxStrings.SettingsEditors_BuildSidebar_1, 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)); text.Children.Add(profileDetail); Track(SettingsPage.Profile, profileName, profileDetail);
-        Grid.SetColumn(text, 1); profile.Children.Add(text);
-        list.Children.Add(CategoryRow(SettingsPage.Profile, SettingsPageInfo.Title(SettingsPage.Profile) + " " + workspace.OwnerName, profile, new Thickness(0, 2, 0, 0)));
         list.Children.Add(attentionBand);
-        foreach (var group in SettingsPageInfo.Groups)
+        profileAvatar.Entry = OwnerEntry(null); profileAvatar.Workspace = workspace;
+        var sectionIndex = 0;
+        foreach (var section in SettingsPageInfo.Sections)
         {
+            var visiblePages = section.Pages.Where(page => !HiddenPages.Contains(page)).ToArray();
+            if (visiblePages.Length == 0) continue;
+            if (section.Heading is { Length: > 0 } heading)
+                list.Children.Add(SettingsUi.Text(heading, 11, SettingsUi.Secondary, FontWeight.SemiBold, new Thickness(18, sectionIndex == 0 ? 4 : 14, 12, 4)));
             var first = true;
-            foreach (var page in group)
+            foreach (var page in visiblePages)
             {
-                if (HiddenPages.Contains(page)) continue;
+                if (page == SettingsPage.Profile)
+                {
+                    var profile = new Grid { ColumnDefinitions = new ColumnDefinitions("36,*") };
+                    profile.Children.Add(profileAvatar);
+                    var text = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; text.Children.Add(profileName); var profileDetail = SettingsUi.Text(LinuxStrings.SettingsEditors_BuildSidebar_1, 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)); text.Children.Add(profileDetail); Track(SettingsPage.Profile, profileName, profileDetail);
+                    Grid.SetColumn(text, 1); profile.Children.Add(text);
+                    list.Children.Add(CategoryRow(SettingsPage.Profile, SettingsPageInfo.Title(SettingsPage.Profile) + " " + workspace.OwnerName, profile, new Thickness(0, 2, 0, 0)));
+                    first = false; continue;
+                }
                 var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("30,*,Auto") };
                 var tile = SettingsUi.Tile(page, 30); tile.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(tile);
                 var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -154,8 +164,9 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
                 Grid.SetColumn(labels, 1); grid.Children.Add(labels);
                 var badge = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false }; Grid.SetColumn(badge, 2); grid.Children.Add(badge);
                 rowStates[page] = (detail, badge);
-                list.Children.Add(CategoryRow(page, SettingsPageInfo.Title(page), grid, new Thickness(0, first ? 10 : 0, 0, 0))); first = false;
+                list.Children.Add(CategoryRow(page, SettingsPageInfo.Title(page), grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0))); first = false;
             }
+            sectionIndex++;
         }
         return new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     }
@@ -181,9 +192,14 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     // The line and badge of each list row (Mac SettingsHomeState.status(for:)); the profile shows its own value.
     internal SettingsStatus ItemStatus(SettingsPage page) => page switch
     {
+        SettingsPage.Rules => SettingsSummary.Rules(rulesText, rulesUnreadable),
+        SettingsPage.RatchetRules => Calm(page),
         SettingsPage.Ai => aiAnswered ? SettingsSummary.Ai(aiEntries) : Calm(page),
+        SettingsPage.Summary => SettingsSummary.SummaryAgent(backgroundAgent, modelCatalog),
         SettingsPage.Terminals => SettingsSummary.Terminals(workspace.Terminals.State, workspace.Terminals.Terminals),
         SettingsPage.Features => features is null ? Calm(page) : SettingsSummary.Features(features),
+        SettingsPage.Integrations => features is null ? Calm(page) : IntegrationsStatus(features),
+        SettingsPage.Advanced => features is null ? Calm(page) : AdvancedStatus(features),
         SettingsPage.Notifications => notifications is null ? Calm(page) : SettingsSummary.Notifications(notifications.Enabled ? NotificationState.Registered : NotificationState.Unregistered, failed: notifications.Error is not null),
         SettingsPage.Connection => new(ServerHost),
         SettingsPage.Display => new(DisplayChoiceText),
@@ -192,6 +208,21 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         SettingsPage.Stop => SettingsSummary.Stop(control, controlUnreadable),
         _ => Calm(page)
     };
+    private static SettingsStatus IntegrationsStatus(IReadOnlyList<FeatureSetting> list)
+    {
+        var items = list.Where(item => item.Id is OnePasswordItem.Id or "callBridge").ToArray();
+        if (items.Length == 0) return new(SettingsPageInfo.Detail(SettingsPage.Integrations));
+        var failed = items.Count(item => item.ApplyFailed);
+        if (failed > 0) return new(LinuxStrings.Settings_Status_ApplyFailed(failed), LinuxStrings.Settings_Status_Failed, SettingsTone.Orange, true);
+        var enabled = items.Count(item => item.Status == "enabled");
+        return new(enabled > 0 ? LinuxStrings.Settings_Status_EnabledCount(enabled) : LinuxStrings.Settings_Status_Unconfigured, enabled > 0 ? LinuxStrings.Settings_Status_Configured : LinuxStrings.Settings_Status_Unconfigured, enabled > 0 ? SettingsTone.Green : SettingsTone.Gray);
+    }
+    private static SettingsStatus AdvancedStatus(IReadOnlyList<FeatureSetting> list)
+    {
+        var diag = list.FirstOrDefault(item => item.Id == "diagnostics");
+        if (diag is { ApplyFailed: true }) return new(diag.ErrorMessage.Length > 0 ? diag.ErrorMessage : LinuxStrings.Settings_Status_ApplyError, LinuxStrings.Settings_Status_Failed, SettingsTone.Orange, true);
+        return new(SettingsPageInfo.Detail(SettingsPage.Advanced));
+    }
     private string ServerHost { get { var value = Uri.TryCreate(workspace.Server, UriKind.Absolute, out var uri) ? uri.Host : ""; return value.Length == 0 ? LinuxStrings.FeatureEditor_InitializeAsync_7 : value; } }
     private static string VersionText => typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3) ?? "-";
     private static string DisplayChoiceText { get { try { return new SettingsStore(SettingsStore.UserDirectory).Load().ConversationOpening == ConversationOpening.Fade ? LinuxStrings.SettingsEditors_DisplayChoiceText_1 : LinuxStrings.SettingsEditors_DisplayChoiceText_2; } catch (Exception) { return SettingsPageInfo.Detail(SettingsPage.Display); } } }
@@ -207,14 +238,14 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         // Every item the Mac counts. The summary AI, 1Password and the rules have no row of their own here: their 要対応 opens the page that holds them.
         var items = new (string Title, SettingsPage Page, SettingsStatus Status)[]
         {
+            (SettingsPageInfo.Title(SettingsPage.Rules), SettingsPage.Rules, ItemStatus(SettingsPage.Rules)),
             (SettingsPageInfo.Title(SettingsPage.Ai), SettingsPage.Ai, ItemStatus(SettingsPage.Ai)),
-            (LinuxStrings.SettingsEditors_RefreshRows_1, SettingsPage.Ai, SettingsSummary.SummaryAgent(backgroundAgent, modelCatalog)),
+            (SettingsPageInfo.Title(SettingsPage.Summary), SettingsPage.Summary, ItemStatus(SettingsPage.Summary)),
             (SettingsPageInfo.Title(SettingsPage.Terminals), SettingsPage.Terminals, ItemStatus(SettingsPage.Terminals)),
-            ("1Password", SettingsPage.Features, SettingsSummary.OnePassword(features?.FirstOrDefault(item => item.Id == OnePasswordItem.Id))),
             (SettingsPageInfo.Title(SettingsPage.Notifications), SettingsPage.Notifications, ItemStatus(SettingsPage.Notifications)),
-            (SettingsPageInfo.Title(SettingsPage.Features), SettingsPage.Features, ItemStatus(SettingsPage.Features)),
-            (LinuxStrings.SettingsEditors_RefreshRows_2, SettingsPage.Profile, SettingsSummary.Rules(rulesText, rulesUnreadable)),
+            (SettingsPageInfo.Title(SettingsPage.Integrations), SettingsPage.Integrations, ItemStatus(SettingsPage.Integrations)),
             (SettingsPageInfo.Title(SettingsPage.Update), SettingsPage.Update, ItemStatus(SettingsPage.Update)),
+            (SettingsPageInfo.Title(SettingsPage.Advanced), SettingsPage.Advanced, ItemStatus(SettingsPage.Advanced)),
             (SettingsPageInfo.Title(SettingsPage.Stop), SettingsPage.Stop, ItemStatus(SettingsPage.Stop))
         };
         var attention = items.Where(item => item.Status.NeedsAttention && !HiddenPages.Contains(item.Page)).ToList();
