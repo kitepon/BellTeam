@@ -85,3 +85,18 @@ test('scanHostKey: ed25519 line -> OpenSSH SHA256 fingerprint; no line -> UNREAC
   assert.deepEqual(calls.at(-1), ['ssh-keyscan', '-T', '5', '-t', 'ed25519', '-p', '2222', '--', '192.168.1.5'])
   await assert.rejects(make('').scanHostKey({ host: 'x', port: 22 }), { code: 'UNREACHABLE' })
 })
+
+test('runRemote: one pinned ssh, the value only on stdin, every word quoted; failures keep fixed codes', async () => {
+  const runs = []
+  const remote = { host: 'h', user: 'u', port: 22, ssh: { known_hosts_file: '/k', identity_agent: '/a.sock', strict_host_key: true } }
+  const make = result => createRemoteTerminalProcesses({ project: '/srv/bellteam', run: async (command, args, options) => { runs.push({ args, options }); if (result instanceof Error) throw result; return result } })
+  const out = await make({ stdout: 'o', stderr: 'e', code: 3 }).runRemote({ remote, cwd: "/p/it's", command: 'adb', args: ['x y'], input: 'SECRET', timeoutMs: 500 })
+  assert.deepEqual(out, { exitCode: 3, stdout: 'o', stderr: 'e' })
+  assert.equal(runs[0].options.input, 'SECRET')
+  assert.equal(JSON.stringify(runs[0].args).includes('SECRET'), false)
+  assert.equal(runs[0].args.at(-1), "cd '/p/it'\\''s' && exec 'adb' 'x y'")
+  assert.ok(runs[0].args.includes('StrictHostKeyChecking=yes') && runs[0].args.includes('IdentityAgent=/a.sock') && runs[0].args.includes('ForwardAgent=no'))
+  for (const [thrown, code] of [['ABORT_ERR', 'TERMINAL_TIMEOUT'], ['SEAT_BUFFER_EXCEEDED', 'OUTPUT_TOO_LARGE'], ['SEAT_PROCESS_START_FAILED', 'TERMINAL_UNAVAILABLE']])
+    await assert.rejects(make(Object.assign(new Error('raw SECRET text'), { code: thrown })).runRemote({ remote, cwd: '/p', command: 'c', input: 's', timeoutMs: 5 }), error => error.code === code && !error.message.includes('SECRET'))
+  await assert.rejects(make({ stdout: '', stderr: 'ssh: SECRET', code: 255 }).runRemote({ remote, cwd: '/p', command: 'c', input: 's', timeoutMs: 5 }), { code: 'TERMINAL_UNAVAILABLE' })
+})

@@ -209,7 +209,7 @@ function switched(extra = {}) {
   return native
 }
 // A secret-handle key: the key bytes reach the agent, so the generic input can carry it.
-async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null } = {}) {
+async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = true, keyReader = null, memberTerminal = null } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'trust-copy-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const registry = createTerminalRegistry({ stateRoot: root })
@@ -217,7 +217,7 @@ async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = tr
   if (launchInput) await registry.update('owner-macbook', { launchInput })
   if (trustCopy) await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, keyReader, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, probeDelays: { first: 5, max: 10 } })
   t.after(() => connection.dispose())
   return { registry, connection }
 }
@@ -385,4 +385,22 @@ test('overlapping remoteFor calls for one terminal share one run: the agent is r
   assert.equal(loads, 1)
   assert.equal(results.every(result => result.remote && result.revision === results[0].revision), true)
   assert.ok((await connection.remoteFor('owner-macbook')).remote, 'the next call after the run starts a new one')
+})
+
+test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own terminal and folder; any other terminal or folder is refused before a connection', async t => {
+  const runs = []
+  const native = switched({ async runRemote(request) { runs.push(request); return { exitCode: 0, stdout: 'ok', stderr: '' } } })
+  const own = { terminalId: 'owner-macbook', projectRoot: '/Users/kite/BellTeam/rabbit' }
+  const { connection } = await switchedSetup(t, { native, memberTerminal: async botId => botId === 'bot-1' ? own : null })
+  const ask = extra => connection.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'adb', args: ['-s', 'emu'], stdin: 'SECRET', timeoutMs: 1000, ...extra })
+  assert.deepEqual(await ask(), { exitCode: 0, stdout: 'ok', stderr: '' })
+  assert.equal(runs.length, 1)
+  assert.equal(runs[0].input, 'SECRET')
+  assert.equal(runs[0].remote.host, base.host)
+  assert.equal(JSON.stringify({ ...runs[0], input: undefined }).includes('SECRET'), false, 'nothing but input carries the value')
+  for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }, { botId: undefined }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED' })
+  for (const bad of [{ command: '' }, { args: [1] }, { stdin: 1 }, { timeoutMs: 0 }, { command: 'a\0b' }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID' })
+  assert.equal(runs.length, 1, 'refusals never reach ssh')
+  const { connection: off } = await switchedSetup(t, { native, launchInput: null, memberTerminal: async () => own })
+  await assert.rejects(off.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' }), { code: 'TERMINAL_UNAVAILABLE' })
 })

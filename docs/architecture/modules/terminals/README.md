@@ -656,3 +656,25 @@ flowchart LR
 | `assembleRemote` | The one seam of launch, check, C8, folder and `remoteFor`. With `agentSocket`: "agent held" is `keyReader.available` (false -> `AGENT_EMPTY`) and `identity_agent` is `keyReader.agentSocket` read on every call; a throw or a non-string answers `AGENT_EMPTY`. The forward id is `module-<terminalId>`, not the binding ref: Aiterm's keeper ignores `remote` when the id is a registered binding's ref and then uses that binding's (empty) agent. Without `agentSocket` everything is as before (Aiterm's agent, forward id = binding ref) |
 | Binding path | Aiterm's own binding holds no key for an owned terminal, so a launch or open that falls back to the `terminal` input fails `CREDENTIAL_UNAVAILABLE` (fail closed); the owned terminals are switched to `remote` for launch and maintenance |
 | Protections | Named: the SSH key (never in this parent). No guard is added; a dead holder makes `available` false and the next launch or check asks again, which ends the state when execution's supervisor restarts the holder |
+
+## Run on the Bot's own terminal, secret on stdin (Owner approved Option A 2026-12-03 JST; Tronie remote-use-secret)
+
+`use_secret` used to run inside the container, so a remote seat (for example a Bot on Rabbit needing `adb`) could not hand a user-entered secret to a command on its own terminal. `connection` gains one call; usage (Mika) calls it for a Bot whose members profile has a `terminalId`.
+
+```mermaid
+flowchart LR
+  Use[usage: use_secret, Bot with terminalId] -->|runOnTerminalStdin botId terminalId cwd command args stdin timeoutMs| Run[terminals.connection.runOnTerminalStdin]
+  Run -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
+  Run --> Remote[remoteForNow: pinned known_hosts + module agent socket]
+  Run -->|ssh -T pinned options, command line without secret; stdin = the value| Term[the Bot's registered terminal, cwd = projectRoot]
+  Term -->|exitCode stdout stderr| Run
+```
+
+| Piece | Contract |
+| --- | --- |
+| Call | `runOnTerminalStdin({botId, terminalId, cwd, command, args[], stdin, timeoutMs}) -> {exitCode, stdout, stderr}`, on `connection` (usage `uses`: terminals :: connection). `command`/`args` carry no secret; `stdin` is the value. Output cap 1 MiB (as the local path); `timeoutMs` default and maximum 10 min |
+| Guardrail 1 | The value goes only to the stdin of the one `ssh` process. Never argv, env, a file, a log, a receipt or an error. Output is not scanned here: usage masks it as on the local path |
+| Guardrail 2 | The terminal must be the one members holds for `botId` (`memberTerminal(botId) -> {terminalId, projectRoot}`, read only), `terminalId` must equal it and `cwd` must equal its `projectRoot`; otherwise `TERMINAL_NOT_REGISTERED` before any key or connection is touched. The host, user, port, known_hosts file and agent socket come from the registry, never from the caller. No arbitrary host or directory |
+| Guardrail 3 | Nothing existing changes: a new function on the same factory, no registry field, no change to launch, check, C8, folder. It needs the terminal switched to `remote` (the same condition as `remoteFor`) |
+| Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (not switched, agent empty, trust missing, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
+| ssh | `ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<copied trust> -o IdentityAgent=<agent socket> -o IdentitiesOnly=no -o ForwardAgent=no -o ClearAllForwardings=yes -p <port> <user>@<host> -- "cd '<cwd>' && exec '<command>' '<arg>'..."`; every word single-quoted. Shortcut: macOS/Linux POSIX shells only; windows when a Windows terminal needs it |
