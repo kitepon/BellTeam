@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-03T04:47:42Z",
-  "expiresAt": "2026-12-10T04:47:42Z",
+  "publishedAt": "2026-12-03T10:59:45Z",
+  "expiresAt": "2026-12-10T10:59:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
-      "versionId": "sha256:25c74036b0fbdfaa3cc21452ac5cf3aa4dc5d90adbdb2bae1b4193d7f8b9406b",
+      "sourceCommit": "2a267801a8a868b093e0da5ce3773bd4099a562e",
+      "versionId": "sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:25c74036b0fbdfaa3cc21452ac5cf3aa4dc5d90adbdb2bae1b4193d7f8b9406b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ACP の操り直し（steer）の回答読み取りと、キャンセル時の待ち行列の片付けを直しました。"
+        "SSH の接続オプションに ProxyCommand などを混ぜて任意のコマンドを実行させる入力を、拒否するようにしました（aiterm-mcp 0.70.148）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
-      "versionId": "sha256:25c74036b0fbdfaa3cc21452ac5cf3aa4dc5d90adbdb2bae1b4193d7f8b9406b",
+      "sourceCommit": "2a267801a8a868b093e0da5ce3773bd4099a562e",
+      "versionId": "sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:25c74036b0fbdfaa3cc21452ac5cf3aa4dc5d90adbdb2bae1b4193d7f8b9406b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ACP の操り直し（steer）の回答読み取りと、キャンセル時の待ち行列の片付けを直しました。"
+        "SSH の接続オプションに ProxyCommand などを混ぜて任意のコマンドを実行させる入力を、拒否するようにしました（aiterm-mcp 0.70.148）。"
       ]
     },
     {
