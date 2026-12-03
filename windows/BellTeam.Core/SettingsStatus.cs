@@ -7,23 +7,40 @@ namespace BellTeam.Core;
 
 public enum SettingsTone { Gray, Green, Violet, Orange }
 
-public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, Features, Connection, Display, Billing, Update, About, Stop }
+public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, Features, Integrations, Advanced, Connection, Display, Billing, Update, About, Stop }
+
+public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
 public static class SettingsPages
 {
-    // Category groups in list order; 全体停止 stays alone at the bottom.
+    // Canonical 6-section settings layout across all clients; 全体停止 stays alone at the bottom.
+    public static IReadOnlyList<SettingsSection> Sections =>
+    [
+        new(CoreStrings.SettingsStatus_Section_1, [SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules]),
+        new(CoreStrings.SettingsStatus_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),
+        new(CoreStrings.SettingsStatus_Section_3, [SettingsPage.Notifications, SettingsPage.Display]),
+        new(CoreStrings.SettingsStatus_Section_4, [SettingsPage.Connection, SettingsPage.Integrations]),
+        new(CoreStrings.SettingsStatus_Section_5, [SettingsPage.Update, SettingsPage.Advanced]),
+        new(CoreStrings.SettingsStatus_Section_6, [SettingsPage.Billing, SettingsPage.About]),
+        new(null, [SettingsPage.Stop])
+    ];
+
+    // Category groups in list order (excluding Profile, which has its own avatar row); 全体停止 stays alone at the bottom.
     public static readonly IReadOnlyList<SettingsPage[]> Groups =
     [
-        [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals, SettingsPage.Exclusions, SettingsPage.OnePassword, SettingsPage.Notifications, SettingsPage.Features],
-        [SettingsPage.Rules],
-        [SettingsPage.Connection, SettingsPage.Display],
-        [SettingsPage.Billing, SettingsPage.Update, SettingsPage.About],
+        [SettingsPage.Rules, SettingsPage.RatchetRules],
+        [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals],
+        [SettingsPage.Notifications, SettingsPage.Display],
+        [SettingsPage.Connection, SettingsPage.Integrations],
+        [SettingsPage.Update, SettingsPage.Advanced],
+        [SettingsPage.Billing, SettingsPage.About],
         [SettingsPage.Stop]
     ];
     public static string Title(this SettingsPage page) => page switch
     {
         SettingsPage.Profile => CoreStrings.SettingsStatus_Title_1, SettingsPage.Ai => CoreStrings.SettingsStatus_Title_2, SettingsPage.Summary => CoreStrings.SettingsStatus_Title_3, SettingsPage.Terminals => CoreStrings.SettingsStatus_Title_4, SettingsPage.Exclusions => CoreStrings.SettingsStatus_Title_5,
-        SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
+        SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Title_15, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
+        SettingsPage.Integrations => CoreStrings.SettingsStatus_Title_16, SettingsPage.Advanced => CoreStrings.SettingsStatus_Title_17,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Title_9, SettingsPage.Display => CoreStrings.SettingsStatus_Title_10, SettingsPage.Billing => CoreStrings.SettingsStatus_Title_11, SettingsPage.Update => CoreStrings.SettingsStatus_Title_12,
         SettingsPage.About => CoreStrings.SettingsStatus_Title_13, _ => CoreStrings.SettingsStatus_Title_14
     };
@@ -38,7 +55,10 @@ public static class SettingsPages
         SettingsPage.OnePassword => CoreStrings.SettingsStatus_Detail_6,
         SettingsPage.Notifications => CoreStrings.SettingsStatus_Detail_7,
         SettingsPage.Rules => CoreStrings.SettingsStatus_Detail_8,
+        SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Detail_RatchetRules,
         SettingsPage.Features => CoreStrings.SettingsStatus_Detail_9,
+        SettingsPage.Integrations => CoreStrings.SettingsStatus_Detail_Integrations,
+        SettingsPage.Advanced => CoreStrings.SettingsStatus_Detail_Advanced,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Detail_10,
         SettingsPage.Display => CoreStrings.SettingsStatus_Detail_11,
         SettingsPage.Billing => CoreStrings.SettingsStatus_Detail_12,
@@ -304,10 +324,10 @@ public static class SettingsSummary
         return new(document.RuleCount > 0 ? CoreStrings.SettingsStatus_Rules_5(document.RuleCount) : CoreStrings.SettingsStatus_Rules_6(document.PlainLines.Count), CoreStrings.SettingsStatus_Terminals_8, SettingsTone.Green);
     }
 
-    // 追加機能: the feature list without 1Password (its own item).
+    // 追加機能: the feature list without 1Password (its own item) and retired webPush.
     public static SettingsStatus Features(IReadOnlyList<FeatureSetting> settings)
     {
-        var rest = settings.Where(setting => setting.Id != OnePasswordItem.Id).ToArray();
+        var rest = settings.Where(setting => setting.Id != OnePasswordItem.Id && setting.Id != "webPush").ToArray();
         if (rest.Length == 0) return new(SettingsPage.Features.Detail());
         var failed = rest.Count(setting => setting.ApplyFailed);
         if (failed > 0) return new(CoreStrings.SettingsStatus_Features_1(failed), CoreStrings.OnePassword_BadgeText_3, SettingsTone.Orange, true, new SettingsRoute(SettingsPage.Features));
@@ -316,5 +336,30 @@ public static class SettingsSummary
         var unset = rest.Length - enabled - off;
         var line = string.Join(CoreStrings.HarnessAccounts_LimitLine_2, new[] { enabled > 0 ? CoreStrings.SettingsStatus_Features_4(enabled) : null, unset > 0 ? CoreStrings.SettingsStatus_Features_5(unset) : null, off > 0 ? CoreStrings.SettingsStatus_Features_6(off) : null }.OfType<string>());
         return new(line.Length == 0 ? CoreStrings.SettingsStatus_Features_7 : line, enabled > 0 ? CoreStrings.SettingsStatus_Terminals_8 : CoreStrings.PlanningModels_StatusText_4, enabled > 0 ? SettingsTone.Green : SettingsTone.Gray);
+    }
+
+    // 外部連携: 1Password (when supported by server) and callBridge.
+    public static SettingsStatus Integrations(IReadOnlyList<FeatureSetting> settings)
+    {
+        var items = settings.Where(setting => setting.Id is OnePasswordItem.Id or "callBridge").ToArray();
+        if (items.Length == 0) return new(SettingsPage.Integrations.Detail());
+        var failed = items.Count(setting => setting.ApplyFailed);
+        if (failed > 0) return new(CoreStrings.SettingsStatus_Features_1(failed), CoreStrings.OnePassword_BadgeText_3, SettingsTone.Orange, true, new SettingsRoute(SettingsPage.Integrations));
+        var enabled = items.Count(setting => setting.Status == "enabled");
+        var off = items.Count(setting => setting.Status == "disabled");
+        var unset = items.Length - enabled - off;
+        var line = string.Join(CoreStrings.HarnessAccounts_LimitLine_2, new[] { enabled > 0 ? CoreStrings.SettingsStatus_Features_4(enabled) : null, unset > 0 ? CoreStrings.SettingsStatus_Features_5(unset) : null, off > 0 ? CoreStrings.SettingsStatus_Features_6(off) : null }.OfType<string>());
+        return new(line.Length == 0 ? CoreStrings.SettingsStatus_Features_7 : line, enabled > 0 ? CoreStrings.SettingsStatus_Terminals_8 : CoreStrings.PlanningModels_StatusText_4, enabled > 0 ? SettingsTone.Green : SettingsTone.Gray);
+    }
+
+    // 詳細設定: 稼働中に数えない処理 + 診断連携 (diagnostics).
+    public static SettingsStatus Advanced(RunningExclusionList? exclusions, bool exclusionsUnreadable, IReadOnlyList<FeatureSetting> settings)
+    {
+        var diagnostics = settings.FirstOrDefault(setting => setting.Id == "diagnostics");
+        if (diagnostics is { ApplyFailed: true })
+            return new(diagnostics.ErrorMessage.Length > 0 ? diagnostics.ErrorMessage : CoreStrings.SettingsStatus_Features_1(1), CoreStrings.OnePassword_BadgeText_3, SettingsTone.Orange, true, new SettingsRoute(SettingsPage.Advanced));
+        var ex = Exclusions(exclusions, exclusionsUnreadable);
+        if (exclusionsUnreadable || exclusions is not null) return ex;
+        return new(SettingsPage.Advanced.Detail());
     }
 }

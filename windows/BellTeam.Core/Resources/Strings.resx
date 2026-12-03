@@ -661,14 +661,14 @@
   <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>状態を確認できませんでした。「状態を更新」で読み直してください。</value><comment> | sites: SettingsStatus.cs:126 Detail: - | ja chars: 32</comment></data>
   <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>まだ終わっていません。「公式サイトを開く」から公式サイトで認証してください。</value><comment> | sites: SettingsStatus.cs:127 Detail: - | ja chars: 38</comment></data>
   <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>まだ終わっていません。公式サイトに表示された認証コードを下に貼り付けて「認証コードを送る」を押してください。</value><comment> | sites: SettingsStatus.cs:128 Detail: - | ja chars: 54</comment></data>
-  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AIのアカウントを認証し直す</value><comment> | sites: SettingsStatus.cs:34 Detail: - | ja chars: 14</comment></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AIアカウントの認証と利用制限時の切替</value><comment> | sites: SettingsStatus.cs:34 Detail: - | ja chars: 18</comment></data>
   <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>認証コードを送っています。</value><comment> | sites: SettingsStatus.cs:129 Detail: - | ja chars: 13</comment></data>
   <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>公式の応答を待っています。終わるまでこの画面で待ってください。</value><comment> | sites: SettingsStatus.cs:130 Detail: - | ja chars: 31</comment></data>
   <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>認証済みです。</value><comment> | sites: SettingsStatus.cs:131 Detail: - | ja chars: 7</comment></data>
   <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>理由は返されませんでした。</value><comment> | sites: SettingsStatus.cs:132 Detail: SettingsStatus_Detail_24() | ja chars: 13</comment></data>
   <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>認証できませんでした。理由：{0}</value><comment>{0} = (string.IsNullOrEmpty(Reason) ? "理由は返されませんでした。" : ...;  | sites: SettingsStatus.cs:132 Detail: - | ja chars: 17</comment></data>
   <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>ログインし直してください。「認証する」から公式サイトで認証します。</value><comment> | sites: SettingsStatus.cs:133 Detail: - | ja chars: 33</comment></data>
-  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>メンバー一覧の「今の仕事」を書くAI</value><comment> | sites: SettingsStatus.cs:35 Detail: - | ja chars: 18</comment></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>仕事の要約とルームの返信者自動選択</value><comment> | sites: SettingsStatus.cs:35 Detail: - | ja chars: 17</comment></data>
   <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>メンバーの席を動かすMac・Windows・Linuxと、その鍵</value><comment> | sites: SettingsStatus.cs:36 Detail: - | ja chars: 32</comment></data>
   <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>席で動いていても仕事中に数えない処理</value><comment> | sites: SettingsStatus.cs:37 Detail: - | ja chars: 18</comment></data>
   <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>1Passwordの鍵をメンバーが使えるようにする</value><comment> | sites: SettingsStatus.cs:38 Detail: - | ja chars: 25</comment></data>
@@ -716,12 +716,24 @@
   <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>設定済み</value><comment> | sites: SettingsStatus.cs:247 Terminals: statement ; SettingsStatus.cs:257 Exclusions: statement ; SettingsStatus.cs:268 SummaryAgent: statement ; SettingsStatus.cs:304 Rules: statement (+2 more) | ja chars: 4</comment></data>
   <data name="SettingsStatus_Title_1" xml:space="preserve"><value>プロフィール</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 6</comment></data>
   <data name="SettingsStatus_Title_10" xml:space="preserve"><value>表示</value><comment> | sites: SettingsStatus.cs:27 Title: - | ja chars: 2</comment></data>
-  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>利用と課金</value><comment> | sites: SettingsStatus.cs:27 Title: - | ja chars: 5</comment></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>利用と課金・機種変更</value><comment> | sites: SettingsStatus.cs:27 Title: - | ja chars: 10</comment></data>
   <data name="SettingsStatus_Title_12" xml:space="preserve"><value>アップデート</value><comment> | sites: SettingsStatus.cs:27 Title: - | ja chars: 6</comment></data>
   <data name="SettingsStatus_Title_13" xml:space="preserve"><value>このアプリについて</value><comment> | sites: SettingsStatus.cs:28 Title: - | ja chars: 9</comment></data>
   <data name="SettingsStatus_Title_14" xml:space="preserve"><value>全体停止</value><comment> | sites: SettingsStatus.cs:28 Title: - | ja chars: 4</comment></data>
-  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AIの認証</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 5</comment></data>
-  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>仕事の要約を書くAI</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 10</comment></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>禁止ルール</value><comment> | sites: SettingsStatus.cs Title: RatchetRules | ja chars: 5</comment></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>外部連携</value><comment> | sites: SettingsStatus.cs Title: Integrations | ja chars: 4</comment></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>詳細設定</value><comment> | sites: SettingsStatus.cs Title: Advanced | ja chars: 4</comment></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>チーム全体に適用する禁止ルール</value><comment> | sites: SettingsStatus.cs Detail: RatchetRules | ja chars: 15</comment></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>通話連携・1Passwordなどの外部サービス</value><comment> | sites: SettingsStatus.cs Detail: Integrations | ja chars: 21</comment></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>稼働中に数えない処理と診断連携</value><comment> | sites: SettingsStatus.cs Detail: Advanced | ja chars: 15</comment></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>あなたとチーム</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 7</comment></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AIとメンバー</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 7</comment></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>通知と表示</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 5</comment></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>接続と外部連携</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 7</comment></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>サーバー管理</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 6</comment></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>アカウントと端末引き継ぎ</value><comment> | sites: SettingsStatus.cs Sections | ja chars: 12</comment></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AIの認証と切替</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 8</comment></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>チーム補助AI</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 7</comment></data>
   <data name="SettingsStatus_Title_4" xml:space="preserve"><value>端末</value><comment> | sites: SettingsStatus.cs:25 Title: - ; Terminals.cs:22 Machine: - | ja chars: 2</comment></data>
   <data name="SettingsStatus_Title_5" xml:space="preserve"><value>稼働中に数えない処理</value><comment> | sites: SettingsStatus.cs:25 Title: - | ja chars: 10</comment></data>
   <data name="SettingsStatus_Title_6" xml:space="preserve"><value>通知</value><comment> | sites: SettingsStatus.cs:26 Title: - | ja chars: 2</comment></data>

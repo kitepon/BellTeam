@@ -422,6 +422,7 @@ public sealed partial class SettingsWindow
             Render();
         }
         await LoadAsync();
+        await AppendFeatureSectionAsync(page, "ルームの返信者自動選択", token, "routing");
     }
     private static Border Picker(string label, FormOption[] options, string selected, Action<string> changed)
     {
@@ -447,20 +448,94 @@ public sealed partial class SettingsWindow
         {
             var list = await workspace.Planning.FeaturesAsync(token); token.ThrowIfCancellationRequested(); card.Children.Remove(line);
             features = list; RefreshRows();
-            foreach (var feature in list.Where(item => item.Id != OnePasswordItem.Id))
+            foreach (var feature in list.Where(item => item.Id != OnePasswordItem.Id && item.Id != "webPush"))
             {
-                var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(feature.Title, 14, Ink));
-                if (feature.ApplyFailed) names.Children.Add(Text(feature.ErrorMessage, 12, Red, null, new Thickness(0, 3, 0, 0)));
-                grid.Children.Add(names);
-                var (badgeText, tone) = feature.ApplyFailed ? (AppStrings.SettingsPages_FeaturesPageAsync_3, SettingsTone.Orange) : feature.Status == "enabled" ? (AppStrings.SettingsPages_FeaturesPageAsync_4, SettingsTone.Green) : feature.Status == "disabled" ? (AppStrings.LatticeReminders_Draw_2, SettingsTone.Gray) : (AppStrings.FeatureEditor_InitializeAsync_7, SettingsTone.Gray);
-                var badge = SettingsUi.Badge(badgeText, tone); badge.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(badge, 1); grid.Children.Add(badge);
-                var chevron = Glyph("\uE76C", 12, Secondary); chevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(chevron, 2); grid.Children.Add(chevron);
-                var row = FillRow(grid, () => _ = OpenFeatureAsync(feature)); System.Windows.Automation.AutomationProperties.SetName(row, feature.Title); card.Children.Add(row);
+                card.Children.Add(FeatureRowItem(feature));
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
+    }
+
+    private Border FeatureRowItem(FeatureSetting feature, Action? click = null)
+    {
+        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(feature.Title, 14, Ink));
+        if (feature.ApplyFailed) names.Children.Add(Text(feature.ErrorMessage, 12, Red, null, new Thickness(0, 3, 0, 0)));
+        grid.Children.Add(names);
+        var (badgeText, tone) = feature.ApplyFailed ? (AppStrings.SettingsPages_FeaturesPageAsync_3, SettingsTone.Orange) : feature.Status == "enabled" ? (AppStrings.SettingsPages_FeaturesPageAsync_4, SettingsTone.Green) : feature.Status == "disabled" ? (AppStrings.LatticeReminders_Draw_2, SettingsTone.Gray) : (AppStrings.FeatureEditor_InitializeAsync_7, SettingsTone.Gray);
+        var badge = SettingsUi.Badge(badgeText, tone); badge.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(badge, 1); grid.Children.Add(badge);
+        var chevron = Glyph("\uE76C", 12, Secondary); chevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(chevron, 2); grid.Children.Add(chevron);
+        var row = FillRow(grid, click ?? (() => _ = OpenFeatureAsync(feature))); System.Windows.Automation.AutomationProperties.SetName(row, feature.Title);
+        return row;
+    }
+
+    private async Task AppendFeatureSectionAsync(StackPanel page, string? heading, CancellationToken token, params string[] ids)
+    {
+        try
+        {
+            var list = features ?? await workspace.Planning.FeaturesAsync(token);
+            token.ThrowIfCancellationRequested();
+            features = list;
+            var matched = ids.Select(id => list.FirstOrDefault(item => item.Id == id)).OfType<FeatureSetting>().ToArray();
+            if (matched.Length == 0) return;
+            var card = new StackPanel();
+            if (heading is { Length: > 0 }) card.Children.Add(Text(heading, 13, Secondary, FontWeights.SemiBold));
+            foreach (var feature in matched)
+                card.Children.Add(FeatureRowItem(feature, feature.Id == OnePasswordItem.Id ? () => _ = OpenOnePasswordSubPageAsync(token) : null));
+            var holder = Card(card); holder.Margin = new Thickness(0, 14, 0, 0); page.Children.Add(holder);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception) { /* server feature read failure does not block the host page */ }
+    }
+
+    private async Task OpenOnePasswordSubPageAsync(CancellationToken token)
+    {
+        var form = new StackPanel { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
+        ShowSubPage("1Password", new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, Reopen);
+        FeatureSetting? feature;
+        try { features = await workspace.Planning.FeaturesAsync(token); feature = features.FirstOrDefault(item => item.Id == OnePasswordItem.Id); token.ThrowIfCancellationRequested(); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { form.Children.Add(Banner(AppStrings.SettingsPages_OnePasswordPageAsync_1(error.Message))); return; }
+        RefreshRows();
+        if (feature is null) { form.Children.Add(Text(AppStrings.SettingsPages_OnePasswordPageAsync_2, 14, Secondary, null, new Thickness(0, 10, 0, 0))); return; }
+        var view = onePassword = new OnePasswordView(workspace, feature, form, token, busy => Busy = busy, item => { features = [.. (features ?? []).Where(other => other.Id != item.Id), item]; RefreshRows(); });
+        EventHandler clear = (_, _) => view.ClearToken(); Deactivated += clear; token.Register(() => Deactivated -= clear);
+        await view.Ready;
+    }
+
+    // ---- 外部連携 (1Password + 通話連携) ----
+    private async Task IntegrationsPageAsync(CancellationToken token)
+    {
+        var page = NewPage(SettingsPage.Integrations);
+        var card = new StackPanel(); card.Children.Add(Text(AppStrings.SettingsPages_FeaturesPageAsync_1, 14, Muted));
+        var holder = Card(card); holder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(holder);
+        var line = Loading(AppStrings.FeatureEditor_InitializeAsync_1); card.Children.Add(line);
+        try
+        {
+            var list = await workspace.Planning.FeaturesAsync(token); token.ThrowIfCancellationRequested(); card.Children.Remove(line);
+            features = list; RefreshRows();
+            foreach (var feature in list.Where(item => item.Id is OnePasswordItem.Id or "callBridge"))
+                card.Children.Add(FeatureRowItem(feature, feature.Id == OnePasswordItem.Id ? () => _ = OpenOnePasswordSubPageAsync(token) : null));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
+    }
+
+    // ---- 詳細設定 (稼働中に数えない処理 + 診断連携) ----
+    private async Task AdvancedPageAsync(CancellationToken token)
+    {
+        var page = NewPage(SettingsPage.Advanced);
+        var exclusionsCard = new StackPanel();
+        var exGrid = new Grid(); exGrid.ColumnDefinitions.Add(new ColumnDefinition()); exGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var exTitles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        exTitles.Children.Add(Text(SettingsPageInfo.Title(SettingsPage.Exclusions), 14, Ink));
+        exTitles.Children.Add(Text(SettingsSummary.Exclusions(exclusions, exclusionsUnreadable).Line, 12, Secondary, null, new Thickness(0, 2, 0, 0)));
+        exGrid.Children.Add(exTitles);
+        var exChevron = Glyph("\uE76C", 12, Secondary); exChevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(exChevron, 1); exGrid.Children.Add(exChevron);
+        exclusionsCard.Children.Add(FillRow(exGrid, () => _ = SelectAsync(SettingsPage.Exclusions)));
+        var exHolder = Card(exclusionsCard); exHolder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(exHolder);
+        await AppendFeatureSectionAsync(page, "診断と不具合記録", token, "diagnostics");
     }
 
     // The existing FeatureEditor, hosted in the pane. Secrets are cleared when the app window loses focus and when the editor closes.
@@ -520,6 +595,7 @@ public sealed partial class SettingsWindow
             if (notifications.Error is { } error) area.Children.Add(Banner(error));
         }
         Render();
+        _ = AppendFeatureSectionAsync(page, "サーバーの通知送信", lifetime?.Token ?? CancellationToken.None, "notifications");
         return Task.CompletedTask;
     }
 
@@ -533,6 +609,7 @@ public sealed partial class SettingsWindow
         Action? change = changeServer is null ? null : () => { var ask = new ConfirmationWindow(AppStrings.LatticeWindow_LatticeChartPage_3, AppStrings.SettingsPages_ConnectionPageAsync_2_2, AppStrings.SettingsPages_ConnectionPageAsync_3) { Owner = DialogOwner }; if (ask.ShowDialog() == true) changeServer(); };
         page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow("\uE895", AppStrings.SettingsPages_ConnectionPageAsync_6, Violet, change))), AppStrings.SettingsPages_ConnectionPageAsync_7));
         if (cloudflare) page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow("", AppStrings.SettingsPages_ConnectionPageAsync_8, Red, signOut)))));
+        await AppendFeatureSectionAsync(page, "外部接続（Cloudflare Access）", token, "cloudflare");
     }
 
     // ---- 表示 ----
@@ -559,6 +636,7 @@ public sealed partial class SettingsWindow
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
+        _ = AppendFeatureSectionAsync(page, "AIの思考表示", lifetime?.Token ?? CancellationToken.None, "thinkingDisplay");
         return Task.CompletedTask;
     }
 

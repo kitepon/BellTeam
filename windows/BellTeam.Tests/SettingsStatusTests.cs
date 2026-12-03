@@ -208,8 +208,8 @@ public sealed class SettingsStatusTests
     public void PagesKeepTheMacOrderAndWording()
     {
         Assert.Equal(15, Enum.GetValues<SettingsPage>().Length);
-        Assert.Equal(["AIの認証", "仕事の要約を書くAI", "端末", "稼働中に数えない処理", "1Password", "通知", "追加機能"], SettingsPages.Groups[0].Select(SettingsPages.Title));
-        Assert.Equal([SettingsPage.Rules], SettingsPages.Groups[1]);
+        Assert.Equal(["チームの決まり", "禁止ルール"], SettingsPages.Groups[0].Select(SettingsPages.Title));
+        Assert.Equal(["AIの認証と切替", "チーム補助AI", "端末"], SettingsPages.Groups[1].Select(SettingsPages.Title));
         Assert.Equal([SettingsPage.Stop], SettingsPages.Groups[^1]);
         Assert.Equal("全員のAIの動作をまとめて止める", SettingsPage.Stop.Detail());
     }
@@ -276,5 +276,36 @@ public sealed class SettingsStatusTests
         var document = UserRulesDocument.Parse("RULE style.polite\n  PURPOSE: 丁寧に話す\n  MAY: くだけてよい");
         Assert.Equal(["style"], document.Sections.Select(section => section.Topic));
         Assert.Equal(["目的", "してよい"], document.Sections[0].Rules[0].Clauses.Select(clause => clause.Label));
+    }
+
+    [Fact]
+    public void CanonicalSixSectionsIncludeProhibitionRulesAndStandaloneStop()
+    {
+        var sections = SettingsPages.Sections;
+        Assert.Equal(7, sections.Count);
+        Assert.Equal(["あなたとチーム", "AIとメンバー", "通知と表示", "接続と外部連携", "サーバー管理", "アカウントと端末引き継ぎ", null], sections.Select(s => s.Heading));
+        Assert.Equal([SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules], sections[0].Pages);
+        Assert.Equal([SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals], sections[1].Pages);
+        Assert.Equal([SettingsPage.Notifications, SettingsPage.Display], sections[2].Pages);
+        Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations], sections[3].Pages);
+        Assert.Equal([SettingsPage.Update, SettingsPage.Advanced], sections[4].Pages);
+        Assert.Equal([SettingsPage.Billing, SettingsPage.About], sections[5].Pages);
+        Assert.Equal([SettingsPage.Stop], sections[6].Pages);
+    }
+
+    [Fact]
+    public void IntegrationsAndAdvancedSummarizeAndExcludeRetiredWebPush()
+    {
+        var integrations = SettingsSummary.Integrations([Feature("callBridge", "enabled", true), Feature("routing", "disabled", false)]);
+        Assert.Equal(SettingsTone.Green, integrations.Tone);
+        Assert.False(integrations.NeedsAttention);
+
+        var failedDiag = Setting("""{"id":"diagnostics","title":"診断","enabled":true,"status":"enabled","fields":[],"error":{"code":"FEATURE_APPLY_FAILED","message":"送信できません"}}""");
+        var advanced = SettingsSummary.Advanced(null, false, [failedDiag]);
+        Assert.True(advanced.NeedsAttention);
+        Assert.Equal(new SettingsRoute(SettingsPage.Advanced), advanced.AttentionRoute);
+
+        var onlyWebPush = SettingsSummary.Features([Feature("webPush", "enabled", true)]);
+        Assert.Equal(SettingsPage.Features.Detail(), onlyWebPush.Line);
     }
 }

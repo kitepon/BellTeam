@@ -50,7 +50,7 @@ public sealed class RunningExclusionsTests
         Assert.Equal(RunningExclusionsRead.Unavailable, RunningExclusions.Failure(new BellApiException("x", HttpStatusCode.ServiceUnavailable)));
         Assert.Equal(RunningExclusionsRead.Failed, RunningExclusions.Failure(new HttpRequestException("down")));
         Assert.Equal("この処理はもう一覧にありませんでした。", RunningExclusions.RemoveFailure(new BellApiException("x", HttpStatusCode.NotFound)));
-        Assert.Contains(SettingsPage.Exclusions, SettingsPages.Groups[0]);
+        Assert.Contains(SettingsPage.Advanced, SettingsPages.Groups[4]);
         Assert.Equal(new SettingsStatus("最新の一覧を読めませんでした（前に読んだ時は2件）", "確認できません", SettingsTone.Orange), SettingsSummary.Exclusions(list, true));
     }
 
