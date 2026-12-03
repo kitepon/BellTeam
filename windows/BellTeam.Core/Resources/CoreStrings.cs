@@ -379,6 +379,7 @@ internal static class CoreStrings
     public static string LocalForm_Failure_1 => Get("LocalForm_Failure_1");
     public static string LocalForm_Failure_10 => Get("LocalForm_Failure_10");
     public static string LocalForm_Failure_11(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LocalForm_Failure_11"), a0);
+    public static string LocalForm_Failure_12 => Get("LocalForm_Failure_12");
     public static string LocalForm_Failure_2 => Get("LocalForm_Failure_2");
     public static string LocalForm_Failure_3 => Get("LocalForm_Failure_3");
     public static string LocalForm_Failure_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LocalForm_Failure_4"), a0);

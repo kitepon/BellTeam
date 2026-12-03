@@ -375,6 +375,7 @@
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>相手が返事を受け取りませんでした。相手の画面で新しいQRを出してください。</value><comment> | sites: LocalForm.cs:112 Failure: - | ja chars: 37</comment></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>サインインできませんでした。もう一度お試しください。</value><comment> | sites: LocalForm.cs:121 Failure: - | ja chars: 26</comment></data>
   <data name="LocalForm_Failure_11" xml:space="preserve"><value>処理できませんでした（{0}）。</value><comment>{0} = code;  | sites: LocalForm.cs:122 Failure: - | ja chars: 16</comment></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>この端末では確認できません。親となる端末のカメラでQRコードを読んでください。</value><comment>library error signer_not_parent (contract 1.68 11.12); LocalForm.cs Failure</comment></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>相手との接続が途中で切れました。新しいQRでもう一度お試しください。</value><comment> | sites: LocalForm.cs:113 Failure: - | ja chars: 34</comment></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>購入を完了できませんでした。もう一度お試しください。</value><comment> | sites: LocalForm.cs:115 Failure: - | ja chars: 26</comment></data>
   <data name="LocalForm_Failure_4" xml:space="preserve"><value>購入を確かめられませんでした（{0}）。</value><comment>{0} = code;  | sites: LocalForm.cs:116 Failure: - | ja chars: 20</comment></data>
