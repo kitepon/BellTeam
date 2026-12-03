@@ -134,3 +134,25 @@ test('オーナーの通常HTTPだけが初期認証の選択と同bindingの専
   }
   assert.deepEqual(calls, [['select', 'claude'], ['input', input]])
 })
+
+test('未導入AIを選ぶとHTTP境界から自動でCLI導入を開始し、導入済みAIでは開始しない', async t => {
+  const calls = []
+  let state = 'not_installed'
+  const snapshot = () => ({ phase: 'authenticate', harness: 'codex', install: { state, busy: state === 'installing' } })
+  const { base } = await listen(t, { authorize: () => true, onboarding: {
+    select: async harness => { calls.push(['select', harness]); return snapshot() },
+    install: async () => { calls.push(['install']); state = 'installing'; return snapshot() },
+    snapshot,
+  } })
+  const auto = await fetch(`${base}/api/setup/harness`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ harness: 'codex' }) })
+  assert.equal(auto.status, 200)
+  assert.equal((await auto.json()).install.state, 'installing')
+  assert.deepEqual(calls, [['select', 'codex'], ['install']])
+
+  calls.length = 0
+  state = 'installed'
+  const ready = await fetch(`${base}/api/setup/harness`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ harness: 'codex' }) })
+  assert.equal(ready.status, 200)
+  assert.equal((await ready.json()).install.state, 'installed')
+  assert.deepEqual(calls, [['select', 'codex']])
+})

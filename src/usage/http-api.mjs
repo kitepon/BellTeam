@@ -24,7 +24,14 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (internal && ['/api/setup/harness', '/api/setup/auth/input', '/api/setup/install'].includes(url.pathname)) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
       const body = await readJson(request, 8192)
       const actions = {
-        '/api/setup/harness': async () => onboarding.select(body.harness, await context('onboarding.select')),
+        '/api/setup/harness': async () => {
+          const selected = await onboarding.select(body.harness, await context('onboarding.select'))
+          if (selected?.install?.state === 'not_installed' && typeof onboarding.install === 'function') {
+            await started(onboarding.install(await context('onboarding.install')))
+            return typeof onboarding.snapshot === 'function' ? onboarding.snapshot() : selected
+          }
+          return selected
+        },
         '/api/setup/auth/input': async () => onboarding.input(body, await context('onboarding.input')),
         '/api/setup/start': async () => onboarding.start(await context('onboarding.start')),
         '/api/setup/install': async () => { await started(onboarding.install(await context('onboarding.install'))); return onboarding.snapshot() },
