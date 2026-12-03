@@ -148,6 +148,8 @@ public sealed class AccountCard : StackPanel
     {
         if (!joining)
         {
+            if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
+                yield return Text(freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
             yield return Text(LocalFormText.JoinLead, 13, Secondary, null, new Thickness(0, 6, 0, 8));
             yield return Way(LocalFormText.Google, ParentAsync, Look.Google, stretch);
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);

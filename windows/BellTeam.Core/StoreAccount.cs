@@ -79,6 +79,14 @@ public static class StoreAccountText
     public static string Buy(string price) => CoreStrings.StoreAccount_Buy_1(price);
     // The period comes from the offer's ISO 8601 billing period (P1M, P1Y, P1W, P3M...), never hard-coded; an unknown period shows the price alone.
     public static string Buy(string price, string? billingPeriod) => Period(billingPeriod) is { } period ? CoreStrings.StoreAccount_Buy_2(period, price) : Buy(price);
+    // Contract 1.68 11.12 (the Owner 2026-12-03): a free phase of the store's own offer, named from its ISO 8601 period; an unknown period says nothing (no invented trial).
+    public static string? FreeFirst(string? iso)
+    {
+        var m = iso is null ? null : System.Text.RegularExpressions.Regex.Match(iso, "^P(\\d+)([DWMY])$");
+        if (m is not { Success: true }) return null;
+        var n = m.Groups[1].Value;
+        return m.Groups[2].Value switch { "D" => CoreStrings.StoreAccount_FreeFirst_1(n), "W" => CoreStrings.StoreAccount_FreeFirst_2(n), "M" => CoreStrings.StoreAccount_FreeFirst_3(n), _ => CoreStrings.StoreAccount_FreeFirst_4(n) };
+    }
     private static string? Period(string? iso) => iso switch { "P1W" => CoreStrings.StoreAccount_Period_1, "P1M" => CoreStrings.StoreAccount_Period_2, "P3M" => CoreStrings.StoreAccount_Period_3, "P6M" => CoreStrings.StoreAccount_Period_4, "P1Y" => CoreStrings.StoreAccount_Period_5, _ => null };
     public static string Failure(string code, int? reason = null) => code switch
     {
