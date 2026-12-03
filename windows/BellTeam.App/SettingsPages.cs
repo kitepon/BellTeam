@@ -94,6 +94,10 @@ public sealed partial class SettingsWindow
     {
         var page = NewPage(SettingsPage.Rules);
         var edit = MainButton(AppStrings.SettingsPages_RulesPageAsync_1); edit.IsEnabled = false; page.Children.Add(edit);
+        var prohibition = Capsule(AppStrings.SettingsRatchetRules_Title, Fill, Violet, 10, 14, new Thickness(14, 9, 14, 9));
+        prohibition.Margin = new Thickness(0, 12, 0, 0); prohibition.HorizontalAlignment = HorizontalAlignment.Left;
+        prohibition.Click += async (_, _) => await OpenRatchetRulesAsync();
+        page.Children.Add(prohibition);
         var content = new StackPanel(); page.Children.Add(content); content.Children.Add(Loading(AppStrings.FeatureEditor_InitializeAsync_1));
         try
         {

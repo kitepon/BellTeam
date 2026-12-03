@@ -13,6 +13,10 @@
       "port": "HTTP/SSE"
     },
     {
+      "module": "web",
+      "port": "ratchet-rules-api"
+    },
+    {
       "module": "auth-mediation",
       "port": "auth-exec (MCP auth_exec; container socket; main-server host socket)"
     }

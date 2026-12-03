@@ -779,6 +779,33 @@
   <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>選んでください</value><comment> | sites: SettingsPages.cs:327 SummaryPageAsync: Insert(0) ; SettingsPages.cs:329 SummaryPageAsync: new List&lt;FormOption&gt; {} ; SettingsPages.cs:332 SummaryPageAsync: new List&lt;FormOption&gt; {} | ja chars: 7</comment></data>
   <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0}（現在の候補にありません）</value><comment>{0} = model;  | sites: SettingsPages.cs:330 SummaryPageAsync: Add() ; SettingsPages.cs:333 SummaryPageAsync: Add() | ja chars: 16</comment></data>
   <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>CLIの既定（エフォート指定なし）</value><comment> | sites: SettingsPages.cs:332 SummaryPageAsync: new List&lt;FormOption&gt; {} | ja chars: 17</comment></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>禁止ルール</value><comment>title of the sub page and of the Rules-page button</comment></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AIが道具を使う前に確かめる決まりです。標準のルールは読むだけで、追加のルールはここで書き換えられます。保存すると次の道具の呼び出しから効きます。</value><comment>intro under the title</comment></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>禁止ルールを読み込んでいます…</value><comment>loading line</comment></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>禁止ルールを見られるのはオーナーだけです。</value><comment>read refused (401/403)</comment></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>このサーバーは禁止ルールにまだ対応していません。</value><comment>read refused (404)</comment></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>禁止ルールの窓口が使えません。サーバー側の準備を待っています。</value><comment>ratchet CLI missing or no answer (503)</comment></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>禁止ルールを読み込めません: {0}</value><comment>retrying read; {0} = error message</comment></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>標準のルール（読み取り専用）  {0} 件</value><comment>{0} = built-in rule count</comment></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>追加のルール</value><comment>section header</comment></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>追加のルールを書きます。空のまま保存すると追加のルールをすべて消します。</value><comment>placeholder of the text box</comment></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>保存済みの追加ルール  {0} 件: {1}</value><comment>{0} = count; {1} = ids joined</comment></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>保存済みの追加ルールはありません。</value><comment>no saved custom rule</comment></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>検査</value><comment>validate button</comment></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>検査しています…</value><comment>validating</comment></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>検査に通りました。まだ保存していません。</value><comment>validate passed</comment></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>{0} 行目: {1}</value><comment>{0} = line; {1} = message</comment></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>保存しました。次の道具の呼び出しから効きます。</value><comment>save done</comment></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>検査に通らないため保存していません。</value><comment>save refused (422)</comment></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>別の画面で禁止ルールが変更されました。入力は残っています。</value><comment>save conflict (409)</comment></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>最新を読み込む</value><comment>conflict: drop the draft</comment></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>この内容で上書き保存</value><comment>conflict: save over the newer rules</comment></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>保存できたか確認できませんでした。入力は残っています。もう一度保存してください。</value><comment>lost reply, server unchanged</comment></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>対処: {0}</value><comment>{0} = fix text of a rule</comment></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>止める</value><comment>level enforce</comment></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>注意</value><comment>level warn</comment></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>記録のみ</value><comment>level shadow</comment></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>送信できませんでした: {0}</value><comment>bad request / other refusal; {0} = message</comment></data>
   <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>この画面では開けません。</value><comment> | sites: SettingsTerminals.cs:31 OpenTerminalEditor: ReportActionError() ; TerminalsView.cs:228 OpenSheet: ReportActionError() | ja chars: 12</comment></data>
   <data name="SettingsUi_Detail_1" xml:space="preserve"><value>料金と、サーバーとAIの契約</value><comment> | sites: SettingsUi.cs:16 Detail: - | ja chars: 14</comment></data>
   <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>接続先がありません。BellTeamを開いて接続先を設定してから、もう一度共有してください。</value><comment> | sites: ShareWindow.cs:59 ConnectAsync: Say() | ja chars: 46</comment></data>
