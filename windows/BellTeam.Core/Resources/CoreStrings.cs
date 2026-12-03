@@ -391,7 +391,12 @@ internal static class CoreStrings
     public static string LocalForm_Firewall_1 => Get("LocalForm_Firewall_1");
     public static string LocalForm_FirstSignInChildOnly_1 => Get("LocalForm_FirstSignInChildOnly_1");
     public static string LocalForm_FirstSignIn_1 => Get("LocalForm_FirstSignIn_1");
+    public static string LocalForm_HandOverCheck_1 => Get("LocalForm_HandOverCheck_1");
     public static string LocalForm_JoinBack_1 => Get("LocalForm_JoinBack_1");
+    public static string LocalForm_WarnChild_1 => Get("LocalForm_WarnChild_1");
+    public static string LocalForm_WarnContinue_1 => Get("LocalForm_WarnContinue_1");
+    public static string LocalForm_WarnLoss_1 => Get("LocalForm_WarnLoss_1");
+    public static string LocalForm_WarnTitle_1 => Get("LocalForm_WarnTitle_1");
     public static string LocalForm_JoinFromOther_1 => Get("LocalForm_JoinFromOther_1");
     public static string LocalForm_JoinLead_1 => Get("LocalForm_JoinLead_1");
     public static string LocalForm_Google_1 => Get("LocalForm_Google_1");

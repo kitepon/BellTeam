@@ -80,6 +80,24 @@ public sealed class AccountCard : StackPanel
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }
 
+    private bool warning;   // contract 1.69 11.13 (1): the notice shown before the Play purchase starts
+    private bool handOver;  // contract 1.69 11.13 (2): the next QR asks for the parent role (a replacement phone while the old parent still works)
+
+    private Task AskBuy() { warning = true; Render(); return Task.CompletedTask; }
+
+    // Contract 1.69 11.13 (1), the Owner 2026-12-03: before the store purchase, say plainly what is lost when every device is lost and why (the privacy policy), and recommend a child device.
+    private Control WarningPanel(ProductInfo offered)
+    {
+        var inner = new StackPanel { Spacing = 8 };
+        inner.Children.Add(Text(LocalFormText.WarnTitle, 18, Ink, FontWeight.Bold));
+        inner.Children.Add(Text(LocalFormText.WarnLoss, 14, Ink));
+        inner.Children.Add(Text(LocalFormText.WarnChild, 14, Ink, FontWeight.SemiBold));
+        var go = Button(LocalFormText.WarnContinue, () => { warning = false; return RunAsync(async local => await local.PurchaseAsync(MainActivity.Current, offered.ProductId, offered.Offers.FirstOrDefault()?.OfferToken)); }, Look.Primary);
+        var back = Button(LocalFormText.Cancel, () => { warning = false; Render(); return Task.CompletedTask; }, Look.Secondary);
+        inner.Children.Add(go); inner.Children.Add(back);
+        return SettingsUi.Card(inner);
+    }
+
     private bool joining;   // contract 1.68 11.12 layer 2: the child-join screen (Apple and Google), opened without any sign-in
 
     // Layer 1, the parent button: Google signs in on this phone (the store's own vendor). A listed account (freeAccounts, store "free": Play's reviewer) is paid by its sign-in alone.
@@ -94,13 +112,14 @@ public sealed class AccountCard : StackPanel
     private Task RequestAsync(string provider) => RunAsync(async local =>
     {
         attempt = CancellationTokenSource.CreateLinkedTokenSource(token); Render();
-        request = await local.MakeRequestAsync(MainActivity.Current, provider, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
+        request = await local.MakeRequestAsync(MainActivity.Current, provider, handOver, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
         paid = await request.AwaitPaidAsync().WaitAsync(attempt.Token); notice = LocalFormText.PaidOk;
     });
 
     private void Render()
     {
         Children.Clear();
+        if (warning && product is { } offering) { Children.Add(WarningPanel(offering)); return; }
         if (firstScreen && !Entitled && Local is not null) { RenderFirstScreen(); return; }
         RenderBody();
         if (firstScreen) { var items = Children.ToList(); Children.Clear(); var inner = new StackPanel(); inner.Children.AddRange(items); Children.Add(SettingsUi.Card(inner)); }
@@ -135,6 +154,9 @@ public sealed class AccountCard : StackPanel
             yield break;
         }
         yield return Text(LocalFormText.FirstSignIn, 13, Secondary, null, new Thickness(0, 6, 0, 8));   // Apple's rule: its button is black and the first
+        var replace = SettingsUi.Violeted(new CheckBox { Content = LocalFormText.HandOverCheck, IsChecked = handOver, Margin = new Thickness(0, 0, 0, 8) });
+        replace.IsCheckedChanged += (_, _) => handOver = replace.IsChecked == true;
+        yield return replace;
         yield return Way(SignInText.Apple, () => RequestAsync("apple"), Look.Apple, stretch);
         yield return Way(SignInText.Google, () => RequestAsync("google"), Look.Google, stretch);
         yield return Way(LocalFormText.JoinBack, () => { joining = false; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
@@ -149,7 +171,7 @@ public sealed class AccountCard : StackPanel
         if (product is not { } offered) return null;
         var price = offered.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0);   // a free-trial phase comes first
         var buy = Button(price is not null ? StoreAccountText.Buy(price.FormattedPrice, price.BillingPeriod) : StoreAccountText.Buy(offered.OneTimePrice?.FormattedPrice ?? offered.Title),
-            () => RunAsync(async local => await local.PurchaseAsync(MainActivity.Current, offered.ProductId, offered.Offers.FirstOrDefault()?.OfferToken)), Look.Secondary);
+            AskBuy, Look.Secondary);
         buy.HorizontalAlignment = HorizontalAlignment.Stretch; buy.HorizontalContentAlignment = HorizontalAlignment.Center; return buy;
     }
 
@@ -192,7 +214,7 @@ public sealed class AccountCard : StackPanel
             {
                 var price = product.Offers.FirstOrDefault()?.Phases.LastOrDefault(phase => phase.PriceMicros > 0);   // a free-trial phase comes first
                 Children.Add(Button(price is not null ? StoreAccountText.Buy(price.FormattedPrice, price.BillingPeriod) : StoreAccountText.Buy(product.OneTimePrice?.FormattedPrice ?? product.Title),
-                    () => RunAsync(async local => await local.PurchaseAsync(MainActivity.Current, product.ProductId, product.Offers.FirstOrDefault()?.OfferToken)), Look.Primary));
+                    AskBuy, Look.Primary));
             }
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));
             Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
