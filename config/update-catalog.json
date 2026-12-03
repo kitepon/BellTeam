@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-03T00:29:41Z",
-  "expiresAt": "2026-12-10T00:29:41Z",
+  "publishedAt": "2026-12-03T02:15:14Z",
+  "expiresAt": "2026-12-10T02:15:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -491,24 +491,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "eca2eb633122368234b8162a70107f3bb7d62578e91d344c8d76e6eeb1f7fd0b",
+      "sourceCommit": "e9274d00285b069617133349e1070bdea6a656e5",
+      "versionId": "c148f95f34bdf4e4b9e7e97d5bfe91eb57355c68cef5ac9812a5b8443874c9fe",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "e9274d00285b069617133349e1070bdea6a656e5",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
-          "bytes": 3899187,
-          "sha256": "eca2eb633122368234b8162a70107f3bb7d62578e91d344c8d76e6eeb1f7fd0b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021332Z/execution-e9274d00285b069617133349e1070bdea6a656e5-linux-amd64.tar.gz",
+          "bytes": 3899947,
+          "sha256": "c148f95f34bdf4e4b9e7e97d5bfe91eb57355c68cef5ac9812a5b8443874c9fe"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11224,
-          "sha256": "8fa5427b28b933cf1e70979fe5af9d0957bfb6a412829b1df0853b7b54f0d69c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021332Z/execution-e9274d00285b069617133349e1070bdea6a656e5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10754,
+          "sha256": "9868d68ea43b453042da0aecd3ae57dbeb40c7ace6ed2a802933b7caadd126fc"
         }
       },
       "compatibility": {
@@ -519,30 +519,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
-        "席の起動が確定した後に、新しい認証を有効にします。"
+        "Antigravity の利用上限に達したとき、保存してある代わりの設定へ自動で切り替わるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "137b19d27148ae71f582e3edf783b72fbac320b95c010fdd9adefc34ab87195c",
+      "sourceCommit": "e9274d00285b069617133349e1070bdea6a656e5",
+      "versionId": "620ef0bef55d807907bd1cefc26bd29622cb413657cce5b33362653bc6d5947c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "e9274d00285b069617133349e1070bdea6a656e5",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
-          "bytes": 3899187,
-          "sha256": "137b19d27148ae71f582e3edf783b72fbac320b95c010fdd9adefc34ab87195c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021332Z/execution-e9274d00285b069617133349e1070bdea6a656e5-linux-arm64.tar.gz",
+          "bytes": 3899947,
+          "sha256": "620ef0bef55d807907bd1cefc26bd29622cb413657cce5b33362653bc6d5947c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233435Z/execution-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10942,
-          "sha256": "f665c3bb18872e3de3839f2a7c20dc14797744c6558765737aafda291ba4b8e9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021332Z/execution-e9274d00285b069617133349e1070bdea6a656e5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10785,
+          "sha256": "cb875b2bb073dd30a5e2c404b98baf22dcfc0c5c88e499b2c98f6fd6297b8282"
         }
       },
       "compatibility": {
@@ -553,8 +552,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "リモート席の再起動が失敗しても、動作中の席の認証と接続が切れないようにしました。",
-        "席の起動が確定した後に、新しい認証を有効にします。"
+        "Antigravity の利用上限に達したとき、保存してある代わりの設定へ自動で切り替わるようにしました。"
       ]
     },
     {
@@ -711,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
-      "versionId": "sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c",
+      "sourceCommit": "c213774d802d103455aa4be488feb650814ec8be",
+      "versionId": "sha256:24fa4748e8a4189976002fdf600660ce314c5dd43c13afdbf1890a76d9c17696",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:24fa4748e8a4189976002fdf600660ce314c5dd43c13afdbf1890a76d9c17696"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,20 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の use_secret が、その Bot 自身の端末で秘密を標準入力で渡して実行されるようにしました。"
+        "Antigravity の利用上限に達したとき、保存してある代わりの設定へ自動で切り替わるようにしました。",
+        "認証仲介への同時の root 呼び出しが9件以上になっても、「認証モジュールが動いていません」と答えず、順番に待たせるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
-      "versionId": "sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c",
+      "sourceCommit": "c213774d802d103455aa4be488feb650814ec8be",
+      "versionId": "sha256:24fa4748e8a4189976002fdf600660ce314c5dd43c13afdbf1890a76d9c17696",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:817c2be8be1463327ad133653d583ced62af126d13b25bb63c07a816478c3b2c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:24fa4748e8a4189976002fdf600660ce314c5dd43c13afdbf1890a76d9c17696"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -750,7 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート席の use_secret が、その Bot 自身の端末で秘密を標準入力で渡して実行されるようにしました。"
+        "Antigravity の利用上限に達したとき、保存してある代わりの設定へ自動で切り替わるようにしました。",
+        "認証仲介への同時の root 呼び出しが9件以上になっても、「認証モジュールが動いていません」と答えず、順番に待たせるようにしました。"
       ]
     },
     {
@@ -895,24 +895,24 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "cfa21d913a5e9ea1a899d28a71f57823cd017adb",
-      "versionId": "50aec376bd3705a8fd3319fae1344e73165712ac684a8f9a3ebd6ed858501496",
+      "sourceCommit": "c213774d802d103455aa4be488feb650814ec8be",
+      "versionId": "dfa684a17d2d6273837b44cfb457c96dc15806bf017c8e2438e4ba5f1b112050",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "cfa21d913a5e9ea1a899d28a71f57823cd017adb",
+        "signerCommit": "c213774d802d103455aa4be488feb650814ec8be",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T000537Z/auth-mediation-cfa21d913a5e9ea1a899d28a71f57823cd017adb-linux-amd64.tar.gz",
-          "sha256": "50aec376bd3705a8fd3319fae1344e73165712ac684a8f9a3ebd6ed858501496",
-          "bytes": 3742288
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021346Z/auth-mediation-c213774d802d103455aa4be488feb650814ec8be-linux-amd64.tar.gz",
+          "bytes": 3742563,
+          "sha256": "dfa684a17d2d6273837b44cfb457c96dc15806bf017c8e2438e4ba5f1b112050"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T000537Z/auth-mediation-cfa21d913a5e9ea1a899d28a71f57823cd017adb-linux-amd64.tar.gz.sigstore.json",
-          "sha256": "72b201b4db22bc0a0b0748a41f93a83d55e71a828b217d76cdb779fa95dceeaa",
-          "bytes": 10983
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021346Z/auth-mediation-c213774d802d103455aa4be488feb650814ec8be-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11128,
+          "sha256": "4982e695d24ddb1a00ebc02ac65997375f04e2e4306af2a7e711c86987dcd171"
         }
       },
       "compatibility": {
@@ -925,30 +925,29 @@
         }
       },
       "changes": [
-        "監査ログを逐次読み取りし、条件に一致する末尾の行だけを返します。",
-        "会計用 Gmail の読み取り・完了操作は指定ラベルを確認します。"
+        "同時の root 呼び出しが8件を超えたぶんを、拒否せず順番に待たせるようにしました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "cfa21d913a5e9ea1a899d28a71f57823cd017adb",
-      "versionId": "da0e9c32a7fe6af9086016a6ef316cc617825add65f8e2bee23fbf278e007b8c",
+      "sourceCommit": "c213774d802d103455aa4be488feb650814ec8be",
+      "versionId": "81861d56f830f9b3576853591a90991c79e9c75acf6bcc2d10c76a5693e43722",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "cfa21d913a5e9ea1a899d28a71f57823cd017adb",
+        "signerCommit": "c213774d802d103455aa4be488feb650814ec8be",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T000537Z/auth-mediation-cfa21d913a5e9ea1a899d28a71f57823cd017adb-linux-arm64.tar.gz",
-          "sha256": "da0e9c32a7fe6af9086016a6ef316cc617825add65f8e2bee23fbf278e007b8c",
-          "bytes": 3742288
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021346Z/auth-mediation-c213774d802d103455aa4be488feb650814ec8be-linux-arm64.tar.gz",
+          "bytes": 3742563,
+          "sha256": "81861d56f830f9b3576853591a90991c79e9c75acf6bcc2d10c76a5693e43722"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T000537Z/auth-mediation-cfa21d913a5e9ea1a899d28a71f57823cd017adb-linux-arm64.tar.gz.sigstore.json",
-          "sha256": "d79e5127975fad9577f400cdfefcdf3a8496a9f73b7f302db8988294933c7e8c",
-          "bytes": 10991
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T021346Z/auth-mediation-c213774d802d103455aa4be488feb650814ec8be-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11124,
+          "sha256": "239ff6eeac260f2064165efe719cefab9b99c37ce7f446e0c74f84baadac5468"
         }
       },
       "compatibility": {
@@ -961,8 +960,7 @@
         }
       },
       "changes": [
-        "監査ログを逐次読み取りし、条件に一致する末尾の行だけを返します。",
-        "会計用 Gmail の読み取り・完了操作は指定ラベルを確認します。"
+        "同時の root 呼び出しが8件を超えたぶんを、拒否せず順番に待たせるようにしました。"
       ]
     }
   ],
