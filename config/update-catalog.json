@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-03T10:59:45Z",
-  "expiresAt": "2026-12-10T10:59:45Z",
+  "publishedAt": "2026-12-03T13:04:46Z",
+  "expiresAt": "2026-12-10T13:04:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -427,24 +427,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
-      "versionId": "307f95691ab8dc11c88776820118c1d4f3c9edd904163be6606c585f69d95ec6",
+      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
+      "versionId": "b7aa6582fe005440cef1c448dbff9f7392caf766118a7ed49dcd0e61628918e2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+        "signerCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-amd64.tar.gz",
-          "bytes": 4681997,
-          "sha256": "307f95691ab8dc11c88776820118c1d4f3c9edd904163be6606c585f69d95ec6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T130335Z/web-gateway-9d7367de6c6585aca3fa16fb2197c06e849a70e7-linux-amd64.tar.gz",
+          "bytes": 4684086,
+          "sha256": "b7aa6582fe005440cef1c448dbff9f7392caf766118a7ed49dcd0e61628918e2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11052,
-          "sha256": "387b6d7ebb0c5b16d33d14ec3ea069db3a07e73c8a5e7dfc70f8d184494c98c5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T130335Z/web-gateway-9d7367de6c6585aca3fa16fb2197c06e849a70e7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11103,
+          "sha256": "b745ba032b2fe06543da75d44d3d0e29c6e631fd26ca25b88c2680de5d8f717c"
         }
       },
       "compatibility": {
@@ -454,29 +454,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "リモート席の use_secret の失敗を、利用者に分かるエラーとして返します。"
+        "設定画面向けの、オーナー専用の禁止ルール API（/api/ratchet-rules）を加えました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
-      "versionId": "c12ef40f3137fb0726850cf074ab524971b3b60ede4f2187e2ee0aedc8bf6c2a",
+      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
+      "versionId": "597d83b5a1862fb7b7dfd995e9e5f21d69bdd1771d2238d18681bc4bcbd85fd9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d",
+        "signerCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-arm64.tar.gz",
-          "bytes": 4681997,
-          "sha256": "c12ef40f3137fb0726850cf074ab524971b3b60ede4f2187e2ee0aedc8bf6c2a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T130335Z/web-gateway-9d7367de6c6585aca3fa16fb2197c06e849a70e7-linux-arm64.tar.gz",
+          "bytes": 4684086,
+          "sha256": "597d83b5a1862fb7b7dfd995e9e5f21d69bdd1771d2238d18681bc4bcbd85fd9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T002833Z/web-gateway-a8ad8b09845946ef417d4cfe3f6c9aea0b561f7d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11009,
-          "sha256": "e76f48a38d33fe1f7caed93a17fc1fd39de42d21a463a4ae162316cacec93a33"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T130335Z/web-gateway-9d7367de6c6585aca3fa16fb2197c06e849a70e7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11064,
+          "sha256": "1a431943d05eac02a22c8d56c0ce55385c58cb1396f58e94ed8d6c85f4d8adea"
         }
       },
       "compatibility": {
@@ -486,7 +486,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "リモート席の use_secret の失敗を、利用者に分かるエラーとして返します。"
+        "設定画面向けの、オーナー専用の禁止ルール API（/api/ratchet-rules）を加えました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2a267801a8a868b093e0da5ce3773bd4099a562e",
-      "versionId": "sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21",
+      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
+      "versionId": "sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "SSH の接続オプションに ProxyCommand などを混ぜて任意のコマンドを実行させる入力を、拒否するようにしました（aiterm-mcp 0.70.148）。"
+        "設定画面で禁止ルールを見て編集するための、Ratchet ルールの受け口を加えました。席の中で approval-box-receive.mjs を止める規則と、Antigravity の hooks.json の項目も入っています。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2a267801a8a868b093e0da5ce3773bd4099a562e",
-      "versionId": "sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21",
+      "sourceCommit": "9d7367de6c6585aca3fa16fb2197c06e849a70e7",
+      "versionId": "sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:acc7c70093fe17d3b57139b1aae99547ed2950b2c50ee00571244bf6f5337b21"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6658550013f2e854341080710dab74b99cdd88539bd9ccc176ee008553b880c0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "SSH の接続オプションに ProxyCommand などを混ぜて任意のコマンドを実行させる入力を、拒否するようにしました（aiterm-mcp 0.70.148）。"
+        "設定画面で禁止ルールを見て編集するための、Ratchet ルールの受け口を加えました。席の中で approval-box-receive.mjs を止める規則と、Antigravity の hooks.json の項目も入っています。"
       ]
     },
     {
