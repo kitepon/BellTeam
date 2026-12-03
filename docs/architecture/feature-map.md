@@ -152,6 +152,7 @@ flowchart LR
   m_web["Web受付（アプリ用の公開入口） / アドミ"]
   m_windows["Windowsアプリ / アニス"]
   m_android -->|"HTTP/SSE"| m_integration
+  m_android -->|"ratchet-rules-api"| m_web
   m_apple -->|"HTTP/SSE"| m_integration
   m_approval_box -->|"Steer delivery (aiterm-steer-delivery)"| m_aiterm
   m_approval_box -->|"HTTP/MCP"| m_integration
@@ -169,6 +170,7 @@ flowchart LR
   m_integration -->|"MCP /mcp"| m_bridge
   m_lattice -->|"contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo"| m_lattice_product
   m_linux -->|"HTTP/SSE"| m_integration
+  m_linux -->|"ratchet-rules-api"| m_web
   m_memory -->|"context CLI"| m_throughline
   m_runtime -->|"relay"| m_mcp_lazy
   m_runtime -->|"exports: setup-node, setup-integrations, execution-parent-worker, execution-native-setup/server"| m_aiterm
