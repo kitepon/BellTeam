@@ -19,15 +19,21 @@ writeFileSync(join(cfg, 'user-guidance'), join(mod, 'rules', 'bellteam-rules.md'
 const gitDir = join(work, 'repo'); mkdirSync(join(gitDir, '.git'), { recursive: true })
 const plainDir = join(work, 'plain'); mkdirSync(plainDir)
 const hookCommand = { claude: entries.hooks.claude.PreToolUse[0].hooks[0].command, codex: entries.hooks.codex.PreToolUse[0].hooks[0].command, cursor: entries.hooks.cursor.preToolUse[0].command }
+const agyCommand = entries.hooks.antigravity.ratchet.PreToolUse[0].hooks[0].command
+const agy = (cwd, CommandLine, env = {}) => spawnSync('bash', ['-c', agyCommand.replace(CUR + '/config', cfg).replace(CUR + '/bin/ratchet', bin)], { cwd, encoding: 'utf8', env: { ...process.env, ...env },
+  input: JSON.stringify({ conversationId: 'c', workspacePaths: [cwd], hookEventName: 'PreToolUse', cwd, stepIdx: 1, toolCall: { id: 't', name: 'run_command', args: { CommandLine } } }) })
 const call = (h, cwd, command, env = {}) => spawnSync('bash', ['-c', hookCommand[h].replace(CUR, mod).replace('/bin/', '/bin/')], { cwd, encoding: 'utf8',
   env: { ...process.env, BELLTEAM_RATCHET_CONFIG: cfg, ...env },
   input: JSON.stringify({ session_id: 's', cwd, hook_event_name: 'PreToolUse', tool_name: h === 'cursor' ? 'Shell' : 'Bash', tool_input: { command }, command, tool_use_id: 'u' }) })
 const msg = (r) => { if (!r.stdout) return ''; const o = JSON.parse(r.stdout); return o.systemMessage ?? o.user_message ?? '' } // one JSON object or nothing
 const HARNESS = ['claude', 'codex', 'cursor']
 
-test('entries run the BellTeam wrapper on the existing hook, one per harness', () => {
+test('entries: the wrapper for claude/codex/cursor, stock upstream for the Antigravity group named ratchet', () => {
   for (const [h, c] of Object.entries(hookCommand)) assert.equal(c, `node ${CUR}/bin/bellteam-ratchet.mjs hook ${h}`)
-  assert.deepEqual(Object.keys(entries.hooks).sort(), ['claude', 'codex', 'cursor'])
+  assert.deepEqual(Object.keys(entries.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor'])
+  assert.deepEqual(Object.keys(entries.hooks.antigravity), ['ratchet']) // Runtime accepts only the group named by the product id
+  const g = entries.hooks.antigravity.ratchet.PreToolUse[0]
+  assert.equal(g.matcher, 'run_command'); assert.equal(g.hooks[0].command, agyCommand)
 })
 
 const WARN = [
@@ -89,6 +95,18 @@ test('a native denial is forwarded as is and nothing is appended', () => {
   writeFileSync(stub, "#!/bin/bash\ncat >/dev/null; printf '%s' '" + deny + "'\n"); chmodSync(stub, 0o755)
   const r = call('claude', gitDir, WARN[0], { BELLTEAM_RATCHET_BIN: stub })
   assert.equal(r.stdout, deny); assert.equal(r.status, 0)
+})
+
+const RECEIVE = ['node approval-box-receive.mjs', 'nohup node /srv/bellteam/shared/tools/approval-box/approval-box-receive.mjs --wait &', './approval-box-receive.mjs', 'bash -c "node approval-box-receive.mjs"', 'setsid timeout 600 node --no-warnings approval-box-receive.mjs']
+const RECEIVE_OK = ['cat integrations/approval-box-receive.mjs', 'node --check approval-box-receive.mjs', 'grep -n receive approval-box-receive.mjs', 'echo "do not run approval-box-receive.mjs"', 'ls approval-box']
+for (const h of HARNESS) test(`approval-box-receive is blocked with the recovery route, read-only use is not, ${h}`, () => {
+  for (const c of RECEIVE) { const r = call(h, gitDir, c); assert.equal(r.status, 0); assert.match(r.stdout, /deny|block/i, c); assert.match(r.stdout, /request_decision/, c) }
+  for (const c of RECEIVE_OK) assert.doesNotMatch(call(h, gitDir, c).stdout, /deny|block|ratchet:/i, c)
+})
+test('Antigravity: the same rules through the stock binary: receiver denied, ordinary commands silent', () => {
+  for (const c of RECEIVE) { const r = agy(gitDir, c); assert.equal(r.status, 0); const o = JSON.parse(r.stdout); assert.equal(o.decision, 'deny'); assert.match(o.reason, /request_decision/) }
+  for (const c of [...RECEIVE_OK, 'sleep 5 && npm test']) { const r = agy(gitDir, c); assert.equal(r.status, 0); assert.equal(r.stdout, '', c) }
+  assert.equal(agy(plainDir, RECEIVE[0]).stdout, '') // upstream evaluates only inside Git work trees (documented)
 })
 
 test('other native prohibitions still carry their alternative', () => {
