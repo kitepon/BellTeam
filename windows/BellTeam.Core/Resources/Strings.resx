@@ -763,6 +763,10 @@
   <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>確認の返事を送りました。</value><comment> | sites: StoreAccount.cs:66 ApprovedLine: - | ja chars: 12</comment></data>
   <data name="StoreAccount_Buy_1" xml:space="preserve"><value>購入（{0}）</value><comment>{0} = price;  | sites: StoreAccount.cs:79 Buy: - | ja chars: 7</comment></data>
   <data name="StoreAccount_Buy_2" xml:space="preserve"><value>購入（{0}{1}）</value><comment>{0} = period; {1} = price;  | sites: StoreAccount.cs:81 Buy: - | ja chars: 10</comment></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>最初の{0}日間は無料です。</value><comment>{0} = count; the store's introductory free phase (contract 1.68 11.12); StoreAccount.cs FreeFirst</comment></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>最初の{0}週間は無料です。</value><comment>{0} = count; the store's introductory free phase (contract 1.68 11.12); StoreAccount.cs FreeFirst</comment></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>最初の{0}か月は無料です。</value><comment>{0} = count; the store's introductory free phase (contract 1.68 11.12); StoreAccount.cs FreeFirst</comment></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>最初の{0}年は無料です。</value><comment>{0} = count; the store's introductory free phase (contract 1.68 11.12); StoreAccount.cs FreeFirst</comment></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>許可しませんでした。</value><comment> | sites: StoreAccount.cs:67 DeclinedLine: - | ja chars: 10</comment></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>この商品はまだ読み込めていません。もう一度お試しください。</value><comment> | sites: StoreAccount.cs:85 Failure: - | ja chars: 29</comment></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>サインインし直してください。</value><comment> | sites: StoreAccount.cs:86 Failure: - | ja chars: 14</comment></data>

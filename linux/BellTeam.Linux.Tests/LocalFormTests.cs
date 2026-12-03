@@ -6,6 +6,14 @@ namespace BellTeam.Linux;
 // a540 (contract 1.36 s10): the library's error codes reach the person in Rapi's table (Tronie: one spec on every platform); a code the table does not name says itself.
 public sealed class LocalFormTests
 {
+    [Fact]
+    public void TheStoresFreePhaseIsNamedFromItsIsoPeriodAndAnUnknownOneSaysNothing()
+    {
+        Assert.Equal("最初の1か月は無料です。", StoreAccountText.FreeFirst("P1M"));
+        Assert.Equal("最初の7日間は無料です。", StoreAccountText.FreeFirst("P7D"));
+        Assert.Null(StoreAccountText.FreeFirst("P1M3D")); Assert.Null(StoreAccountText.FreeFirst(null));
+    }
+
     [Theory]
     [InlineData("unreachable_same_wifi", LocalFormOutcome.SameWifi)]
     [InlineData("local_network_denied", LocalFormOutcome.LocalNetworkDenied)]
