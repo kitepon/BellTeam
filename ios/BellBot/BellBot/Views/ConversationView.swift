@@ -1241,6 +1241,20 @@ private struct MessageRow: View, Equatable {
     let onJump: (ReplyReference) -> Void
     let onOpenPeer: () -> Void
     let onOpenImages: ([String]) -> Void
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    /// 反対側の余白は左右の向きが分かる分だけ。
+    private var oppositeGap: CGFloat { sizeClass == .compact ? 14 : 22 }
+
+    @ViewBuilder private func senderHeader(_ name: String, color: Color) -> some View {
+        HStack(spacing: 6) {
+            if isRoom && !message.isOutgoing {
+                AvatarView(name: name, avatar: senderBot?.avatar ?? "",
+                           color: BellTheme.accent(senderBot?.color ?? "violet"), size: 21)
+            }
+            Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(color)
+        }
+    }
 
     static func == (lhs: MessageRow, rhs: MessageRow) -> Bool {
         lhs.message == rhs.message && lhs.isRoom == rhs.isRoom
@@ -1289,16 +1303,11 @@ private struct MessageRow: View, Equatable {
             .frame(maxWidth: .infinity)
         } else {
             HStack(alignment: .bottom, spacing: 8) {
-                if message.isOutgoing { Spacer(minLength: 45) }
-                if isRoom && !message.isOutgoing {
-                    AvatarView(name: senderName ?? "?", avatar: senderBot?.avatar ?? "",
-                               color: BellTheme.accent(senderBot?.color ?? "violet"), size: 30)
-                }
+                if message.isOutgoing { Spacer(minLength: oppositeGap) }
                 VStack(alignment: message.isOutgoing ? .trailing : .leading, spacing: 5) {
                     if hasImageStack {
                         if let senderName, !senderName.isEmpty {
-                            Text(senderName).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                                .foregroundStyle(bubbleAccent)
+                            senderHeader(senderName, color: bubbleAccent)
                         }
                         MessageImages(paths: message.displayedImageURLs, messageID: message.id,
                                       outgoing: message.isOutgoing, api: api, onOpen: onOpenImages)
@@ -1308,9 +1317,7 @@ private struct MessageRow: View, Equatable {
                     if hasBubbleContent {
                         VStack(alignment: .leading, spacing: 8) {
                             if !hasImageStack, let senderName, !senderName.isEmpty {
-                                Text(senderName)
-                                    .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                                    .foregroundStyle(message.isOutgoing ? BellTheme.muted : bubbleAccent)
+                                senderHeader(senderName, color: message.isOutgoing ? BellTheme.muted : bubbleAccent)
                             }
                             if let reply = message.replyTo { ReplyQuote(reply: reply, accent: bubbleAccent, onJump: onJump) }
                             if !hasImageStack && !message.displayedImageURLs.isEmpty {
@@ -1335,7 +1342,7 @@ private struct MessageRow: View, Equatable {
                             }
                         }
                         .foregroundStyle(BellTheme.ink)
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, sizeClass == .compact ? 13 : 16)
                         .padding(.vertical, 12)
                         .background(message.isOutgoing ? .white : bubbleAccent.opacity(0.18),
                                     in: RoundedRectangle(cornerRadius: 21, style: .continuous))
@@ -1358,7 +1365,7 @@ private struct MessageRow: View, Equatable {
                     }
                     .padding(.horizontal, 5)
                 }
-                if !message.isOutgoing { Spacer(minLength: 45) }
+                if !message.isOutgoing { Spacer(minLength: oppositeGap) }
             }
             .replySwipe(onReply)
         }

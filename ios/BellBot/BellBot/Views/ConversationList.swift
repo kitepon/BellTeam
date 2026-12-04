@@ -184,7 +184,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             guard let content else { return }
             cell.contentConfiguration = UIHostingConfiguration { content(row) }
                 .margins(.vertical, 0)
-                .margins(.horizontal, 18)
+                .margins(.horizontal, cell.traitCollection.horizontalSizeClass == .compact ? 9 : 18)
                 .background(.clear)
             cell.backgroundConfiguration = .clear()
         }
