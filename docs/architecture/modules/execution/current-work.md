@@ -34,9 +34,9 @@ flowchart TD
 
 入力変更は実配送イベントから発行し、GET/描画や全席周期AIから発行しない。inputRevisionは既DeliveryJob.idを使い、session/launchは同Aiterm pty-send receiptの正規fieldを使う。native turnを作らず全主harnessの通常配送へ使える。受理前queue/onlineを実行証明にしない。次入力は元jobを失効、Botごと最新一件を保持する。actual runは全体一件で、取消後もrun Promiseの実終端まで次を開始しない。
 
-`createBackgroundSummaryRunner({project,models,runner})` は既createSeatProcessRunnerのbase環境/取消・group終端を再利用。専用projectは親が `shared/tools/bellteam-background-agent` に用意し、Bot席として登録しない。所有はexecutionキロ、READMEへ目的と保持する空lock fileを記す。既authを使い、CLIのtools/MCP/hooks/自動指示読取を無効にした非対話面だけを許可する。現在供給するadapterは2つで、どちらもこのrunnerが直接argvと結果parseを持つ（Aiterm adapterへの依存は無い）。Claudeはprint/safe-mode/tools空/strict-mcp-config空/settings-source空/no-session-persistence、結果は単一JSON `type=result,subtype=success,is_error=false,result:string`。Codexは `codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only -C <project> -m <model> [-c model_reasoning_effort="<effort>"] -c project_doc_max_bytes=0 <instruction>`、入力JSONはstdin（CLIが`<stdin>`blockとして付加）。結果はJSONLで、`turn.completed`があり`turn.failed`/`error`が無く、最後の`item.completed`の`agent_message.text`が文字列の時だけ成功。user config（MCP/hooks/profile）と規則・AGENTS読取を外し、shellはread-only sandbox。grok/cursor/antigravityはBACKGROUND_SUMMARY_HARNESS_UNSUPPORTED、無断代替0。60秒期限・64KiB出力上限、失敗後同入力の再発行0。 Codexの実行は `--ignore-user-config` でaccount configの無効化スタブ（harness-config.mjs `UNUSABLE_CODEX_MCPS`）が効かなくなるため、実行ごとに `-c mcp_servers.<name>.command="true"` と `enabled=false` で `xcodebuildmcp` と `openai-api-key-local-confirmation` を止める（npx起動が数秒ごとに繰り返された、2026-11-27）。
+`createBackgroundSummaryRunner({project,models,runner,spawnProcess,pool})` は既createSeatProcessRunnerのbase環境/取消・group終端（Claudeの常駐workerは同じ `seatCommandSpec` をspawn、`seat-stream.mjs` と同じ使い方）を再利用。親は一回だけ構築し、worker poolを親の存続中保つ。専用projectは親が `shared/tools/bellteam-background-agent` に用意し、Bot席として登録しない。所有はexecutionキロ、READMEへ目的と保持する空lock fileを記す。既authを使い、CLIのtools/MCP/hooks/自動指示読取を無効にした非対話面だけを許可する。現在供給するadapterは2つで、どちらもこのrunnerが直接argvと結果parseを持つ（Aiterm adapterへの依存は無い）。Claudeはprint/safe-mode/tools空/strict-mcp-config空/settings-source空/no-session-persistenceに `--input-format stream-json --output-format stream-json --verbose` を足した常駐worker（1行のuserメッセージごとに `type=result,subtype=success,is_error=false,result:string` のresult eventを1つ読む。errorのresultは `BACKGROUND_SUMMARY_RESULT_INVALID` でそのworkerを捨てる）。Codexは `codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only -C <project> -m <model> [-c model_reasoning_effort="<effort>"] -c project_doc_max_bytes=0 <instruction>`、入力JSONはstdin（CLIが`<stdin>`blockとして付加）。結果はJSONLで、`turn.completed`があり`turn.failed`/`error`が無く、最後の`item.completed`の`agent_message.text`が文字列の時だけ成功。user config（MCP/hooks/profile）と規則・AGENTS読取を外し、shellはread-only sandbox。grok/cursor/antigravityはBACKGROUND_SUMMARY_HARNESS_UNSUPPORTED、無断代替0。60秒期限・Codexは64KiB出力上限・全体lock（flock summary.lock）は廃止。 Codexの実行は `--ignore-user-config` でaccount configの無効化スタブ（harness-config.mjs `UNUSABLE_CODEX_MCPS`）が効かなくなるため、実行ごとに `-c mcp_servers.<name>.command="true"` と `enabled=false` で `xcodebuildmcp` と `openai-api-key-local-confirmation` を止める（npx起動が数秒ごとに繰り返された、2026-11-27）。
 
-runへ渡すのは選択済み設定と限定JSONだけ。出力はplain stringで親がtrim後、空でなく制御文字無しだけを検証する。長さでは捨てず切らず、再生成もしない（2026-11-09 Owner裁定: 幅を超えたら捨てる考え自体が誤り。指示の目安はメンバーカード2行に収まる全角40字で、句の内容は「今していること」、ID・SHA・PR番号・「〜依頼」の定型句を書かない）。ただしメンバーカードは公開DTO（integrationの current-work-contract.mjs、1〜160 Unicode文字）を超える句だけ `BACKGROUND_SUMMARY_DTO_LIMIT` で保存しない（保護対象: DTOを読む全readerが失敗しない。上限を外すのはintegrationの契約変更）。元run closureの対象・入力/設定revisionと現recordを保存直前に照合する。AIに対象や状態の本人性を選ばせない。空・不正・取消・未知はmissing、主仕事を待たせない。落とした試行（設定なし以外）は `BellTeam background summary: <botId> <stage> <code>` をstderrへ一行書く（本文・要約文は書かない）。
+runへ渡すのは選択済み設定と限定JSONだけ。出力はplain stringで、親が制御文字・改行・連続空白を1つの空白にそろえてtrimし、空なら捨てる（`BACKGROUND_SUMMARY_INVALID`）。メンバーカードは公開DTO（integrationの current-work-contract.mjs、1〜160 Unicode文字）に合わせ、160文字を超える句は159文字+「…」に切る（捨てない。2026-12-04 Owner）。相関図の依頼ラベルは長さを切らない。再生成はしない。一時的なworker失敗（`SEAT_PROCESS_FAILED`/`SEAT_PROCESS_START_FAILED`/`BACKGROUND_SUMMARY_WORKER_EXIT`/`BACKGROUND_SUMMARY_TIMEOUT`/`BACKGROUND_SUMMARY_RESULT_INVALID`）だけ同じ入力を1回やり直し、取消・他の失敗・2回目の失敗は終わり。元run closureの対象・入力/設定revisionと現recordを保存直前に照合する。AIに対象や状態の本人性を選ばせない。空・不正・取消・未知はmissing（更新中の失敗は直前の要約を消さない）、主仕事を待たせない。落とした試行（設定なし以外）は `BellTeam background summary: <botId> <stage> <code>` をstderrへ一行書く（本文・要約文は書かない）。
 
 ## currentWork
 
@@ -118,7 +118,7 @@ The edge label shows what one Bot asked another, summarized once per request by 
 ```mermaid
 flowchart LR
   Accept[AitermTransport.submit: delivery accepted<br/>authority actor kind bot, context direct/room] -->|"first job of that groupId only<br/>(room post with several responders = one run)"| Req["TeamBackgroundSummary.request(groupId, info.message, {current, ready})"]
-  Req --> Serial[same serial drain as currentWork, before pending member-card records<br/>one actual run at a time: summary.lock]
+  Req --> Serial[request lane of the two-lane drain, never behind the member-card lane<br/>runs share the worker pool: at most two processes]
   Serial --> Run["runner(selection, {text}, {purpose:'request'})<br/>request instruction"]
   Run --> Store[requests Map groupId → phrase]
   Store -->|ready| Emit[activity.emit for the group's jobs → queue SSE]
@@ -131,8 +131,8 @@ flowchart LR
 | Trigger | `submit` after acceptance, when `summaryAuthority.context.actor.kind === 'bot'`, `info.context` is `direct` or `room`, and `info.groupId` is set. Key = `groupId`. A groupId already requested is not requested again (responders of one room post share it). No GET, render or timer starts a run. |
 | Input | `{ text: info.message }` only, ≤ 4000 code points (longer is not summarized: null). Untrusted material; the instruction says so. |
 | Output | One Japanese phrase saying what is being asked; no IDs, SHA, PR numbers, times, quotes or Markdown. The instruction targets about 20 full-width characters. Owner ruling 2026-11-09 07:3x JST (via Black): whatever the model returns is kept (trim only); it is never dropped or cut for its length and never regenerated. (Until then over-width output was dropped as `BACKGROUND_SUMMARY_TOO_WIDE`: 18 drops in 06:45–06:59 JST.) The 相関図 label wraps any length (Black #733). |
-| Order | A pending request runs before the next pending member-card record (a run already in flight finishes first). Card-first (until 2026-11-09) left Bot-to-Bot edges at 依頼を処理中 for minutes under load: Black's production reads 06:51–06:52 JST. |
-| Failure | Any failure, no selection, or AI paused → stays `null`; no retry (same as the member card). The drop line is `BellTeam background summary: request <stage> <code>` (no text). |
+| Order | Requests and member-card records are two lanes (one run each at a time), so neither starves the other; the worker pool bounds both together to two processes (Owner 2026-12-04, replacing "request first" of 2026-11-09). |
+| Failure | Any failure, no selection, or AI paused → stays `null`; one retry only for a transient worker failure (same as the member card). The drop line is `BellTeam background summary: request <stage> <code>` (no text). |
 | Lifetime | Kept while any job of that groupId is active in the queue. `SeatActivity.release` of the last one calls `forgetRequest(groupId)`. A run in flight whose `current()` turned false stores nothing. `close()` clears everything. |
 | Public row | With a worker that supports requests, every `transport.queueItems()` row has `requestSummary: string \| null` (failed rows `null`). Without one the rows are unchanged (no key). |
 | Compatibility | The worker and runner are parent-image source, the transport is execution. An older body (before 536e65f2) has no `requestSummary` method, so a new engine sends rows with no key, the same as an older engine; the consumer treats a missing key as null and the label falls back to 依頼を処理中. Production check: `GET /api/queue` rows have no `requestSummary` key until the body includes 536e65f2. The feature goes live only with both. |
@@ -222,3 +222,32 @@ flowchart LR
 ```
 
 Data flow: the three inputs are read in place (no copy, no new state). `currentWork` keeps `observedAt` of the last native observation, or the time of the judgment when the seat works only because BellTeam runs the turn and the native read has none. The DTO shape is unchanged (six keys + optional reason), so the integration contract needs no change. The body facade (execution-facade.mjs) now delegates `transport.runningState` to the engine's `transport.runningState` (the old formula stays only as the fallback for an older engine that does not supply the method), and `currentWork` keeps adding the reason: the native turn first, else the own work, else a followed turn; no change of result.
+
+## Summary workers and live refresh (2026-12-04, Owner Option B2)
+
+Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh.
+
+```mermaid
+flowchart LR
+  Delivery[accepted delivery] --> Accept[TeamBackgroundSummary.accept]
+  Timer["refresh timer, 30 s while records exist"] --> Queue
+  Accept --> Queue[card lane]
+  Req[request lane] --> Run
+  Queue --> Read[workInput read: text + progress]
+  Read -->|same text and progress as the last summary| Renew[renew TTL, no model run]
+  Read -->|changed| Run[runner: acquire from the pool]
+  Run --> Pool{pool: max 2 live processes}
+  Pool -->|Claude| Warm[warm persistent worker per selection and purpose]
+  Pool -->|Codex| Once[one process per run in a pool slot]
+  Warm --> Text[backgroundSummaryText: one line, 160 cut with ellipsis]
+  Once --> Text
+  Text --> Record[replace the record's summary; the old one stays until now]
+  Pool -->|idle 3 min, other key needs a slot, config change, close| Gone[worker closed: idle = 0 processes]
+```
+
+| Contact | Contract |
+| --- | --- |
+| Pool | At most two live processes in total (Claude workers and Codex runs together). A free warm worker of the same key (harness, model, effort, purpose) is reused; a run for another key evicts the oldest idle worker; with every process busy it waits (abort-aware). An idle worker closes after 3 minutes; a worker that failed, timed out, returned an error result or served 30 turns is closed instead of reused; a configuration change (`configure`) recycles every idle worker and each busy one closes when its run ends; `close` closes all. No global lock. |
+| Isolation | A warm worker keeps earlier messages in its context, so the system prompt says each message is an unrelated material, and a worker is retired after 30 turns. Its input is the same limited JSON; it has no tools, MCP, hooks or session file. |
+| Live refresh | While a record exists (its job still runs; it is invalidated when the Bot is idle), every 30 s a record with a current summary is queued again. The read compares `text`+`progress` with the last summarized input: unchanged → no model run and the TTL is renewed (a long healthy turn never goes stale); changed → one run. The previous summary stays visible during the run and after a failed run. |
+| Compatibility | The member card DTO, `workInput` and the run signature `run(selection, prompt, {signal, purpose})` are unchanged; `run.recycle`/`run.close` are optional extras. Progress enrichment is the conversation module's (`live-summary-input-n102`). |

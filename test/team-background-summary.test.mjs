@@ -2,13 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { TeamBackgroundSummary, backgroundSummaryText } from '../src/team-background-summary.mjs'
 import { createBackgroundSummaryRunner } from '../src/background-summary-runner.mjs'
+import { createWorkerPool } from '../src/background-summary-worker.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { createConversationExecutionEffects } from '../src/conversation-execution-effects.mjs'
 import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { once } from 'node:events'
+import { once, EventEmitter } from 'node:events'
 import { createExecutionAssembly } from '../src/execution-assembly.mjs'
 import { createExecutionDispatcher } from '../src/execution-dispatcher.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
@@ -34,6 +35,37 @@ function fixture(t, options = {}) {
   t.after(() => worker.close())
   return { worker, events, calls, select(value) { selected = value; worker.configure(value) }, view: botId => worker.snapshot(botId, botId, fallback) }
 }
+
+// A fake persistent Claude CLI: every user line is answered by `answer(text, index, child)` (a string, a result object, or an Error to exit).
+function fakeSpawn(answer, spawned = []) {
+  const spawnProcess = (command, args) => {
+    const child = new EventEmitter(); let index = 0, buffer = ''
+    child.args = args; child.killed = false
+    child.stdin = new EventEmitter(); child.stderr = { resume() {} }
+    child.stdout = new EventEmitter(); child.stdout.setEncoding = () => {}
+    child.kill = () => { if (child.killed) return; child.killed = true; setImmediate(() => child.emit('close', null, 'SIGTERM')) }
+    child.stdin.write = line => {
+      buffer += line
+      for (let end = buffer.indexOf('\n'); end >= 0; end = buffer.indexOf('\n')) {
+        const message = JSON.parse(buffer.slice(0, end)); buffer = buffer.slice(end + 1)
+        child.messages = [...(child.messages ?? []), message]
+        Promise.resolve(answer(message.message.content, index++, child)).then(value => {
+          if (child.killed) return
+          if (value instanceof Error) { child.kill(); return }
+          child.stdout.emit('data', JSON.stringify({ type: 'system', subtype: 'init' }) + '\n')
+          child.stdout.emit('data', JSON.stringify(typeof value === 'object' ? value : { type: 'result', subtype: 'success', is_error: false, result: value }) + '\n')
+        })
+      }
+    }
+    spawned.push(child)
+    return child
+  }
+  return { spawnProcess, spawned }
+}
+const claudeArgs = child => child.args.slice(child.args.indexOf('/rt/claude/bin/claude') + 1)
+const poolRunner = (spawnProcess, extra = {}) => createBackgroundSummaryRunner({ project: '/unused', spawnProcess,
+  models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }, { id: 'other', efforts: ['high'] }, { id: 'third', efforts: ['high'] }] }) },
+  captureRuntime: async () => releaseRuntime, ...extra })
 
 test('one actual run across bots; new queued input replaces only its earlier input', async t => {
   const held = deferred(), starts = []; let live = 0, maximum = 0
@@ -82,10 +114,14 @@ test('secret actor, wrong reader identity, invalid output and failed runs do not
   f.worker.readInput = async value => ({ ...value, text: 'x', progress: '' })
   f.worker.accept(input('bot-a', 'input-b'), authority()); await f.worker.draining
   await tick(); assert.equal(runs, 1); assert.equal(f.view('bot-a').summaryStatus, 'missing')
-  assert.throws(() => backgroundSummaryText('line\nsecond'))
+  assert.equal(backgroundSummaryText('line\n\tsecond\u0000 third'), 'line second third')
+  assert.throws(() => backgroundSummaryText('  \n '))
 })
-test('a summary is kept whatever its length (Owner 2026-11-09): trim only, no regeneration; the card keeps the 160 DTO bound', async t => {
+test('a summary is one clean line; over the 160 DTO bound it is cut with an ellipsis, never dropped or regenerated', async t => {
   assert.equal(backgroundSummaryText(` ${'猫'.repeat(100)} `), '猫'.repeat(100))
+  assert.equal(backgroundSummaryText('猫'.repeat(161)), '猫'.repeat(159) + '…')
+  assert.equal([...backgroundSummaryText('猫'.repeat(500))].length, 160)
+  assert.equal(backgroundSummaryText('猫'.repeat(500), { limit: Infinity }), '猫'.repeat(500))
   const prompts = []
   const answers = ['猫'.repeat(60), '猫'.repeat(161)]
   const f = fixture(t, { run: async (_s, prompt) => { prompts.push(JSON.parse(prompt)); return answers.shift() } })
@@ -93,8 +129,7 @@ test('a summary is kept whatever its length (Owner 2026-11-09): trim only, no re
   assert.equal(f.view('bot-a').summary, '猫'.repeat(60))
   f.worker.accept(input('bot-a', 'input-b'), authority()); await f.worker.draining
   assert.equal(prompts.length, 2, 'never regenerated')
-  assert.equal(prompts.some(prompt => 'previous_width' in prompt), false)
-  assert.equal(f.view('bot-a').summaryStatus, 'missing', 'over the integration DTO (160 code points) only')
+  assert.equal(f.view('bot-a').summaryStatus, 'current'); assert.equal(f.view('bot-a').summary, '猫'.repeat(159) + '…')
 })
 test('TTL and summary remain independent of native state; unknown never invents working', async t => {
   let clock = 0, live = true
@@ -122,18 +157,24 @@ test('unconfigured/invalid input and unsupported harness never start a process o
   await assert.rejects(run({ ...first.selection, model: 'missing' }, '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_INVALID' })
   assert.equal(processes, 0)
 })
-test('runner pins selected model/effort, disables tools and MCP, uses bounded stdin and rejects malformed results', async () => {
-  let captured, response = { stdout: JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: '確認中' }) }
-  const run = createBackgroundSummaryRunner({ project: '/unused', models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }] }) },
-    runner: async (...args) => { captured = args; return response }, captureRuntime: async () => releaseRuntime })
+test('runner pins selected model/effort, disables tools and MCP, keeps one warm Claude worker and rejects malformed results', async () => {
+  const { spawnProcess, spawned } = fakeSpawn((text, index) => index === 2 ? { type: 'result', subtype: 'success', is_error: true, result: 'login' } : '確認中')
+  const run = poolRunner(spawnProcess)
   assert.equal(await run(first.selection, '{"text":"限定本文"}'), '確認中')
-  const [command, args, options] = captured
-  assert.equal(command, 'flock'); assert.deepEqual(args.slice(0, 5), ['--nonblock', '--conflict-exit-code', '75', '/unused/summary.lock', '/rt/claude/bin/claude'])
+  assert.equal(await run(first.selection, '{"text":"二つ目"}'), '確認中')
+  assert.equal(spawned.length, 1, 'the second summary reuses the warm worker')
+  assert.deepEqual(spawned[0].messages.map(message => message.message.content), ['{"text":"限定本文"}', '{"text":"二つ目"}'])
+  const args = claudeArgs(spawned[0])
   assert.equal(args[args.indexOf('--tools') + 1], '')
   assert.ok(args.includes('--safe-mode')); assert.ok(args.includes('--strict-mcp-config')); assert.ok(args.includes('--no-session-persistence'))
+  assert.equal(args[args.indexOf('--input-format') + 1], 'stream-json'); assert.equal(args[args.indexOf('--output-format') + 1], 'stream-json')
   assert.equal(args[args.indexOf('--model') + 1], 'chosen'); assert.equal(args[args.indexOf('--effort') + 1], 'high')
-  assert.equal(options.input, '{"text":"限定本文"}'); assert.equal(options.maxBuffer, 65_536)
-  response = { stdout: 'bad json' }; await assert.rejects(run(first.selection, '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' })
+  assert.match(args[args.indexOf('--system-prompt') + 1], /各メッセージは互いに無関係/)
+  // An error result retires that worker; the next summary starts a fresh one.
+  await assert.rejects(run(first.selection, '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' })
+  assert.equal(await run(first.selection, '{}'), '確認中'); assert.equal(spawned.length, 2)
+  await run.close()
+  assert.ok(spawned.every(child => child.killed))
 })
 test('codex runner uses exec JSONL without user config/MCP/rules, read-only sandbox, stdin input, and only a completed agent message', async () => {
   const lines = events => ({ stdout: events.map(event => JSON.stringify(event)).join('\n') + '\n' })
@@ -145,7 +186,7 @@ test('codex runner uses exec JSONL without user config/MCP/rules, read-only sand
   const selection = { harness: 'codex', model: 'gpt-6-luna', reasoningEffort: 'low' }
   assert.equal(await run(selection, '{"text":"限定本文"}'), '修正を実装中')
   const [command, args, options] = captured
-  assert.equal(command, 'flock'); assert.deepEqual(args.slice(0, 6), ['--nonblock', '--conflict-exit-code', '75', '/unused/summary.lock', '/rt/codex/bin/codex', 'exec'])
+  assert.equal(command, '/rt/codex/bin/codex'); assert.equal(args[0], 'exec')
   for (const flag of ['--json', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check']) assert.ok(args.includes(flag), flag)
   assert.equal(args[args.indexOf('--sandbox') + 1], 'read-only'); assert.equal(args[args.indexOf('-C') + 1], '/unused')
   assert.equal(args[args.indexOf('-m') + 1], 'gpt-6-luna'); assert.ok(args.includes('model_reasoning_effort="low"'))
@@ -157,6 +198,34 @@ test('codex runner uses exec JSONL without user config/MCP/rules, read-only sand
     response = bad; await assert.rejects(run(selection, '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' })
   }
   await assert.rejects(run({ ...selection, reasoningEffort: 'high' }, '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_INVALID' })
+})
+test('worker pool: at most two live processes, an idle one is evicted for another key, idle workers close after the idle time', async () => {
+  const { spawnProcess, spawned } = fakeSpawn(async (_text, _index, child) => { await new Promise(resolve => setTimeout(resolve, 15)); return child.args[child.args.indexOf('--model') + 1] })
+  const pool = createWorkerPool({ max: 2, idleMs: 40 })
+  const run = poolRunner(spawnProcess, { pool })
+  const live = () => spawned.filter(child => !child.killed).length
+  const models = ['chosen', 'other', 'third']
+  const results = await Promise.all(models.map(model => run({ ...first.selection, model }, '{}')))
+  assert.deepEqual(results, models)
+  assert.equal(spawned.length, 3, 'the third key waited for a slot and then evicted an idle worker')
+  assert.ok(live() <= 2)
+  await new Promise(resolve => setTimeout(resolve, 150))
+  assert.equal(live(), 0, 'idle = no process')
+  assert.equal(pool.live, 0)
+  await run.close()
+})
+test('worker pool: a codex run holds a slot of the same pool and no global lock is used', async () => {
+  const held = deferred(); let running = 0, maximum = 0
+  const { spawnProcess } = fakeSpawn(() => '確認中')
+  const codexLine = JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: '実装中' } }) + '\n' + JSON.stringify({ type: 'turn.completed' })
+  const run = createBackgroundSummaryRunner({ project: '/unused', spawnProcess, pool: createWorkerPool({ max: 2, idleMs: 1000 }),
+    models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }, { id: 'gpt', efforts: ['low'] }] }) }, captureRuntime: async () => releaseRuntime,
+    runner: async command => { assert.notEqual(command, 'flock'); maximum = Math.max(maximum, ++running); try { await held.promise; return { stdout: codexLine } } finally { running-- } } })
+  const codex = { harness: 'codex', model: 'gpt', reasoningEffort: 'low' }
+  const runs = [run(codex, '{}'), run(codex, '{}'), run(codex, '{}')]
+  await tick(); await tick(); assert.equal(maximum, 2)
+  held.resolve(); assert.deepEqual(await Promise.all(runs), ['実装中', '実装中', '実装中'])
+  await run.close()
 })
 test('transport accepts real launch receipt only, shares parent worker and rejects old self writer', async t => {
   const accepted = [], invalidated = []
@@ -215,22 +284,6 @@ test('full transport acceptance starts a shared summary for Claude and completio
   assert.equal(transport.currentWork(bot).summaryStatus, 'missing')
 })
 
-test('shared process lock rejects a second process and becomes available only after actual exit', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'bellteam-summary-lock-')), lock = join(directory, 'summary.lock')
-  t.after(() => rm(directory, { recursive: true, force: true }))
-  const first = spawn('flock', ['--nonblock', '--conflict-exit-code', '75', lock, process.execPath, '-e',
-    "process.stdout.write('ready');process.stdin.on('end',()=>process.exit(0));process.stdin.resume()"], { stdio: ['pipe', 'pipe', 'pipe'] })
-  t.after(() => first.kill())
-  const exited = once(first, 'close')
-  await once(first.stdout, 'data')
-  const second = spawn('flock', ['--nonblock', '--conflict-exit-code', '75', lock, process.execPath, '-e', "process.stdout.write('ran')"])
-  let output = ''; second.stdout.on('data', value => { output += value })
-  assert.equal((await once(second, 'close'))[0], 75); assert.equal(output, '')
-  first.stdin.end(); assert.equal((await exited)[0], 0)
-  const third = spawn('flock', ['--nonblock', '--conflict-exit-code', '75', lock, process.execPath, '-e', 'process.exit(0)'])
-  assert.equal((await once(third, 'close'))[0], 0)
-})
-
 test('real engine exchange keeps one parent worker and an old factory accepts unchanged closed ports', async t => {
   const root = await mkdtemp(join(tmpdir(), 'summary-assembly-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -267,7 +320,7 @@ test('request summary: once per group, after the in-flight member-card run, any 
   f.worker.request('group-1', 'second responder of the same post', { current: () => live, ready: () => ready.push('dup') })
   await f.worker.draining
   // The member card already in flight, then one request run.
-  assert.deepEqual(runs.map(run => run.purpose), ['work', 'request'])
+  assert.deepEqual(runs.map(run => run.purpose).sort(), ['request', 'work'])
   assert.equal(f.worker.requestSummary('group-1'), 'あ'.repeat(15)); assert.deepEqual(ready, ['group-1'])
   // Long output is kept as is: one run, no regeneration.
   width = 100
@@ -284,26 +337,63 @@ test('request summary: once per group, after the in-flight member-card run, any 
   assert.equal(runs.length, before); assert.equal(f.worker.requestSummary('group-3'), null); assert.equal(ready.includes('group-3'), false)
 })
 
-test('request summary: a pending request runs before pending member-card records', async t => {
-  const runs = []
-  const f = fixture(t, { run: async (_s, prompt, options) => { runs.push(options?.purpose ?? JSON.parse(prompt).text); return options?.purpose === 'request' ? '依頼' : '作業中' } })
-  f.worker.accept(input('bot-a', 'input-a'), authority())
-  f.worker.accept(input('bot-b', 'input-b'), authority())
-  f.worker.accept(input('bot-c', 'input-c'), authority())
+test('request summary: requests and member cards run in separate lanes, neither waits behind the other', async t => {
+  const heldCard = deferred(), heldRequest = deferred(), started = []
+  const f = fixture(t, { run: async (_s, prompt, options) => {
+    started.push(options?.purpose ?? JSON.parse(prompt).text)
+    if (options?.purpose === 'request') { await heldRequest.promise; return '依頼' }
+    if (JSON.parse(prompt).text === 'input-a') await heldCard.promise
+    return '作業中'
+  } })
+  f.worker.accept(input('bot-a', 'input-a'), authority()); f.worker.accept(input('bot-b', 'input-b'), authority())
   f.worker.request('group-1', '依頼の本文', { current: () => true, ready: () => {} })
-  await f.worker.draining
-  // bot-a was already in flight; the request goes ahead of bot-b and bot-c.
-  assert.deepEqual(runs, ['input-a', 'request', 'input-b', 'input-c'])
+  await tick(); await tick()
+  assert.deepEqual([...started].sort(), ['input-a', 'request'], 'a held card does not block the request, a held request does not block the cards')
+  heldRequest.resolve(); heldCard.resolve(); await f.worker.draining
+  assert.deepEqual([...started].sort(), ['input-a', 'input-b', 'request'])
+  assert.equal(f.view('bot-b').summary, '作業中')
 })
-
+test('live refresh: a changed progress re-runs while the old summary stays; an unchanged one only renews the TTL; a failed refresh keeps the summary', async t => {
+  let clock = 0, progress = 'one', failing = false; const held = deferred(); let hold = false; const runs = []
+  const f = fixture(t, { monotonic: () => clock,
+    readInput: async value => ({ ...value, text: 'ask', progress }),
+    run: async (_s, prompt) => { runs.push(JSON.parse(prompt).progress); if (failing) throw Object.assign(new Error('x'), { code: 'OTHER' }); if (hold) await held.promise; return `作業 ${progress}` } })
+  f.worker.accept(input(), authority()); await f.worker.draining
+  assert.equal(f.view('bot-a').summary, '作業 one')
+  // Too early: nothing is queued.
+  clock = 10_000; f.worker.refresh(); await f.worker.draining; assert.equal(runs.length, 1)
+  // Unchanged input: no model run, TTL renewed so a long healthy turn never goes stale.
+  clock = 500_000; f.worker.refresh(); await f.worker.draining; assert.equal(runs.length, 1)
+  clock = 1_050_000; assert.equal(f.view('bot-a').summaryStatus, 'current'); assert.equal(f.view('bot-a').summary, '作業 one')
+  // Changed progress: the previous summary stays visible while the refresh runs.
+  progress = 'two'; hold = true; clock = 1_040_000; f.worker.refresh(); await tick(); await tick()
+  assert.equal(runs.length, 2); assert.equal(f.view('bot-a').summary, '作業 one'); assert.equal(f.view('bot-a').summaryStatus, 'current')
+  held.resolve(); await f.worker.draining
+  assert.equal(f.view('bot-a').summary, '作業 two')
+  // A failing refresh never clears the summary.
+  progress = 'three'; failing = true; clock = 1_200_000; f.worker.refresh(); await f.worker.draining
+  assert.equal(runs.length, 3); assert.equal(f.view('bot-a').summary, '作業 two'); assert.equal(f.view('bot-a').summaryStatus, 'current')
+})
+test('a transient worker failure is retried once; other failures and a second transient failure are not', async t => {
+  const outcomes = [['SEAT_PROCESS_FAILED', 'ok'], ['BACKGROUND_SUMMARY_WORKER_EXIT', 'BACKGROUND_SUMMARY_TIMEOUT'], ['OTHER']]
+  let attempts = 0, script = outcomes[0]
+  const f = fixture(t, { run: async () => { const step = script[attempts++]; if (step === 'ok') return '再試行で成功'; throw Object.assign(new Error(step), { code: step }) } })
+  f.worker.accept(input('bot-a', 'a'), authority()); await f.worker.draining
+  assert.equal(attempts, 2); assert.equal(f.view('bot-a').summary, '再試行で成功')
+  attempts = 0; script = outcomes[1]; f.worker.accept(input('bot-b', 'b'), authority()); await f.worker.draining
+  assert.equal(attempts, 2); assert.equal(f.view('bot-b').summaryStatus, 'missing')
+  attempts = 0; script = outcomes[2]; f.worker.accept(input('bot-c', 'c'), authority()); await f.worker.draining
+  assert.equal(attempts, 1); assert.equal(f.view('bot-c').summaryStatus, 'missing')
+})
 test('runner: the request purpose uses its own instruction; an unknown purpose is refused', async () => {
-  const seen = []
-  const runner = createBackgroundSummaryRunner({ project: '/p', models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }] }) },
-    captureRuntime: async () => releaseRuntime,
-    runner: async (_command, args) => { seen.push(args[args.indexOf('--system-prompt') + 1]); return { stdout: JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'x' }) } } })
+  const { spawnProcess, spawned } = fakeSpawn(() => 'x')
+  const runner = poolRunner(spawnProcess)
   await runner(first.selection, '{}', { purpose: 'request' }); await runner(first.selection, '{}')
+  const seen = spawned.map(child => claudeArgs(child)).map(args => args[args.indexOf('--system-prompt') + 1])
   assert.match(seen[0], /依頼要約専用/); assert.match(seen[1], /仕事要約専用/)
+  assert.equal(spawned.length, 2, 'each purpose has its own warm worker')
   await assert.rejects(runner(first.selection, '{}', { purpose: 'other' }), { code: 'BACKGROUND_SUMMARY_PURPOSE_INVALID' })
+  await runner.close()
 })
 
 test('transport: Bot-sent groups get one request run, rows carry requestSummary, the last release forgets it', async () => {
