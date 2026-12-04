@@ -91,7 +91,10 @@ public sealed record Room
     public string Avatar { get; init; } = "";
     public string AvatarVersion { get; init; } = "";
     public RecentMessage? Recent { get; init; }
+    // The newest work summary among the members (N102); null or absent when none has one.
+    public RoomSummary? Summary { get; init; }
 }
+public sealed record RoomSummary(string? Text, string? BotId, DateTimeOffset? At);
 public sealed record TimelineMessage
 {
     public required string Id { get; init; }
