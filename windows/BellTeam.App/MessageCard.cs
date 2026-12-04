@@ -104,7 +104,7 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message || Workspace is null) return;
-        var name = (Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.RoomMember?.Id)?.Color : Workspace.Selected?.Bot?.Color) ?? "violet";
+        var name = (Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : Workspace.Selected?.Bot?.Color) ?? "violet";
         if (accentName == name) return;
         accentName = name; var accent = BellColors.Accent(name);
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
@@ -143,7 +143,7 @@ public sealed class MessageCard : ContentControl
         var label = new TextBlock { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), Text = PeerRoute(message) };
         peerSummary = new TextBlock { FontSize = 12, Foreground = Muted, Margin = new Thickness(8, 2, 8, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 }; ShowSummary(message);
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { label, peerSummary } };
-        var capsule = new Border { Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 13, Muted), words, Glyph("", 10, Muted) } } };
+        var capsule = new Border { Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { words, Glyph("", 10, Muted) } } };
         var button = new Button { Content = capsule, Padding = new Thickness(0), Margin = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
         button.SetResourceReference(StyleProperty, "QuietButton"); button.Padding = new Thickness(0); button.Margin = new Thickness(0);
         System.Windows.Automation.AutomationProperties.SetName(button, label.Text);
@@ -248,12 +248,12 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.RoomMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
         var hasStack = urls.Length > 1;
         var text = message.Message ?? "";
         var quote = message.ReplyTo;
         var hasBubble = !hasStack || text.Length != 0 || quote is not null;
-        if (avatar is not null && message.RoomMember is { } sender)
+        if (avatar is not null && message.HeaderMember is { } sender)
         {
             var entry = Workspace.MemberEntry(sender.Id) ?? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null);
             if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
