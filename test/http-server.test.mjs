@@ -305,7 +305,7 @@ test('Web APIの記憶とRAGはMCPと同じ共通サービスを呼ぶ', async (
   ])
 })
 
-test('Bot内MCPの直接・ルーム配送をメインサーバーの共通待ち行列へ渡す', async (t) => {
+test('Bot内MCPの直接配送をメインサーバーの共通待ち行列へ渡し、ルームへの投稿口は無い（ルームv2）', async (t) => {
   const calls = []
   const server = createBellTeamServer({
     bots: new Map(), authorize: async () => true, store: {}, transport: {},
@@ -327,11 +327,8 @@ test('Bot内MCPの直接・ルーム配送をメインサーバーの共通待�
   })
 
   assert.deepEqual(await direct.json(), { delivery: 'queued' })
-  assert.deepEqual(await room.json(), { delivery: 'queued' })
-  assert.deepEqual(calls, [
-    ['direct', { from: 'bot-a', target: 'bot-b', message: '確認して' }],
-    ['room', { from: 'bot-a', room: 'room-a', message: '共有' }],
-  ])
+  assert.equal(room.status, 404)
+  assert.deepEqual(calls, [['direct', { from: 'bot-a', target: 'bot-b', message: '確認して' }]])
 })
 
 test('待機中メッセージを取得し、手動割り込みAPIは公開しない', async (t) => {
@@ -662,6 +659,10 @@ test('Web APIからルーム作成・設定・会話・予定を操作できる'
   assert.equal((await fetch(`${base}/api/rooms/room-dev`, { method: 'PATCH', headers, body: JSON.stringify({ purpose: '共同開発' }) })).status, 200)
   assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '始めよう' }) })).status, 200)
   assert.deepEqual(sent[0], { from: 'user', room: 'room-dev', message: '始めよう', images: [], targets: null })
+  // room-v2: the composer's mode and member choice reach the room messenger
+  assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '全員へ', mode: 'all' }) })).status, 200)
+  assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: 'あかりへ', mode: 'member', targetBotId: 'bot-a' }) })).status, 200)
+  assert.deepEqual(sent.slice(1).map(({ mode, targetBotId }) => [mode, targetBotId]), [['all', undefined], ['member', 'bot-a']])
   assert.equal((await fetch(`${base}/api/rooms/room-dev/schedules`, { method: 'POST', headers, body: JSON.stringify({ kind: 'cron', expression: '0 9 * * *', prompt: '朝会' }) })).status, 201)
   assert.equal((await fetch(`${base}/api/rooms/room-dev/schedules/s-2`, { method: 'DELETE', headers })).status, 204)
 })

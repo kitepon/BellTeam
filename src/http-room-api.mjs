@@ -76,6 +76,8 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
         try {
           return json(response, 200, await roomMessenger.sendroommessage({
             from: 'user', room: roomId, message, images, targets: body.targets ?? null,
+            // room-v2: who receives it (default / member / all / auto); omitted means the room's default recipient.
+            ...(typeof body.mode === 'string' ? { mode: body.mode } : {}), ...(typeof body.targetBotId === 'string' ? { targetBotId: body.targetBotId } : {}),
             ...(body.reply_to != null ? { replyTo: body.reply_to } : {}), ...(body.reply_quote != null ? { replyQuote: body.reply_quote } : {}), ...origin.fields,
           }))
         } catch (error) {
