@@ -16,7 +16,8 @@ One login per slot (Trony request 2026-11-11, Owner: 「何度も何度もログ
 | MCP registration in each slot's `.claude.json` | execution, reusing `mergeMcpConfig` of harness-config | same writer, one more target path per prepared slot |
 | Login per slot | usage (Mika) HarnessAuth → Aiterm `agent_auth` | HarnessAuth `start/input/status/cancel(harness, {slot})`. Every slot (1st and 2nd): Aiterm `agent_auth` with `login: "oauth_token"` + `token_file` = `accounts.prepare(...).tokenFile` = `$BELLTEAM_HOME/.bellteam-accounts/claude/<slot>/oauth-token` (Aiterm ≥ 0.70.20 runs `claude setup-token` and writes that file as the seat user, 0600; #1030; it accepts only this path form). The launch side only reads that file (Login per slot row below) |
 | Limit detection | execution | wait result (trigger) + usage reading (reset time) |
-| Reflect an upstream reset | execution, called by Integration after Owner authentication | `accounts.resetLimits(slot, observedLimits)`: compare each observed scope and limit ID on the selected Claude slot inside the serialized write; return cleared scopes and the remaining limits for that slot. |
+| Provider-account limit (Antigravity) | execution (this doc, [section](#provider-account-limits-antigravity-2026-12-04)) | write `accounts.recordLimit({harness:'antigravity', slot:'1st', resetAt, text})`, read `accounts.limitFor(harness, slot, model)`, clear `accounts.resetLimits(slot, observedLimits, harness)`; routing only in `transport.accountFallback(bot)` |
+| Reflect an upstream reset | execution, called by Integration after Owner authentication | `accounts.resetLimits(slot, observedLimits, harness = 'claude')` (`harness` is `claude` or `antigravity`): compare each observed scope and limit ID on the selected Claude slot inside the serialized write; return cleared scopes and the remaining limits for that slot. |
 | Signed-out detection and renewal | execution | wait result `failure.category:'authentication'` (E6) is only the trigger: the slot is signed out only when its own token is rejected by the API (token probe, below) at its current mtime. Exits: the token file changes, a seat on that same token finishes a turn after the mark, or the token probe accepts the token (10-minute re-read; needs no seat on the slot) |
 | Slot selection at launch / model change | execution | launch option `claudeLogin` (the slot, every slot, every launch incl. resume and fork); the seat-side launcher puts that slot's token into the CLI env |
 | Failover after a limit, return after reset | execution | the account review moves the session pointer at a turn boundary; the next delivery launches it. The existing keyed capacity continuation can start the interrupted work once. |
@@ -84,8 +85,8 @@ flowchart TD
 | --- | --- |
 | Home quota and recovery | Preserve Claude's existing 1st/2nd selection and account-review timers. Start a fallback incident only when both slots have a confirmed matching limit. Return to home when the account registry reports a usable slot, at the existing idle turn boundary. |
 | Shared order | Read `continuation.rateLimitFallback()` from the [Usage settings port](../usage/rate-limit-fallback.md#public-contract). Home matches exact harness/model and optional exact effort. A missing home effort matches any. The shared contract remains at most 10 patterns of 1–5 steps. Snapshot the matching ordered steps for this incident, select the next distinct configured step, and advance forward. If the saved matching pattern's steps change while a temporary fallback seat is active, re-select from the updated order only on the next normal delivery at an idle boundary without interrupting a running turn (background account reviews and keyed account-recovery deliveries keep the active temporary seat while both Claude slots remain limited; a cleared or unreadable setting also keeps the active seat). The same selection works for all five harnesses in Usage settings. A repeated selection (including the home) and an exhausted tail do not loop. |
-| Home quota (non-Claude) | A saved non-Claude home whose bound turn ends with Antigravity `antigravity_acp` `group: 'individual'` (`individual_quota_reached`, Aiterm `0.70.146`) starts the configured fallback of its saved pattern: at that idle boundary the pointer moves to a new fallback session whose plan keeps `until` (the wait result's top-level `reset_at`, or one hour later without it) and the continuation sends its one message there. Every later delivery at an idle boundary keeps the fallback until `until` has passed, then moves the pointer back to the home session (`<botId>`); a home still exhausted ends that turn in the same way and starts a new incident (`reset_at` is a time, never proof of recovery). Launch, harness, vendor session and the single outstanding input must match as for fallback evidence. No saved pattern, a mismatch or a busy seat leaves the home as it is. |
-| Provider evidence | Claude's account registry supplies start and home recovery. During fallback, a bound Codex machine `codex_rollout`, Grok machine `grok_acp` free-allowance, or Antigravity machine `antigravity_acp` `third_party` (`third_party_quota_reached`) result can advance the order for later input (skipping subsequent Antigravity third-party models while keeping Gemini Antigravity and other harnesses eligible; an `individual` result skips every Antigravity step; never inferring Gemini or generic 429 limits, and never treating `reset_at` alone as recovery). Launch, harness, vendor session and single outstanding input must match. Use the local pinned client or the exact explicit remote route. Unbound CLI results and terminal-bound routes without that metadata do not advance. Launch-mode selection follows the existing seat rules. |
+| Home quota (Antigravity account) | The Antigravity individual quota (`antigravity_acp`, `group: 'individual'`, Aiterm `0.70.146`) belongs to the account, not to a Bot or a session. A bound result of that kind from any Antigravity seat (a home or a fallback step) is recorded once in the [account registry](#provider-account-limits-antigravity-2026-12-04) as a limit of the `antigravity` account until the result's `reset_at` (else one hour). While the registry holds an unexpired limit, `accountFallback` answers the saved pattern's fallback for every Bot whose saved home harness is `antigravity`, so a delivery starts on the fallback without a call to the home. The pointer returns home at the next idle delivery after the limit is gone (expired or reset by the Owner). No per-session `until`, no second store. |
+| Provider evidence | Claude's account registry supplies start and home recovery. During fallback, a bound Codex machine `codex_rollout`, Grok machine `grok_acp` free-allowance, or Antigravity machine `antigravity_acp` `third_party` (`third_party_quota_reached`) result can advance the order for later input (skipping subsequent Antigravity third-party models while keeping Gemini Antigravity and other harnesses eligible; an `individual` result is recorded as an account limit and every Antigravity step is skipped while it lasts; never inferring Gemini or generic 429 limits, and never treating `reset_at` alone as recovery). Launch, harness, vendor session and single outstanding input must match. Use the local pinned client or the exact explicit remote route. Unbound CLI results and terminal-bound routes without that metadata do not advance. Launch-mode selection follows the existing seat rules. |
 | Temporary seat | Persist the home and selected index under the new session name in Execution's runtime launch records before moving the session pointer. Keep the member's saved harness, model, effort and speed. Wake the reserved target on demand and preserve its model and effort across engine replacement. Native histories stay with their provider. Throughline supplies the handoff. |
 | Screen and fork | Classify the current temporary session from its launch record when its harness differs from the saved home. ACP screen reads use observation. ACP forks return the existing typed 409 before native launch. |
 | Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A terminal limit on a selected fallback can move the pointer for later deliveries. |
@@ -105,7 +106,7 @@ flowchart LR
   Pointer --> Seat[Current session launch record]
   Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
   Wake --> Evidence[Bound terminal evidence and matching receiver session metadata]
-  Evidence -->|Antigravity individual quota on a saved non-Claude home| Match
+  Evidence -->|Antigravity individual quota: record in the account registry| Match
   Pointer -->|Non-Claude home until passed| Home
   Evidence -->|Confirmed terminal exhaustion| Eligible[Apply confirmed provider quota scope]
   Eligible --> Ordered
@@ -113,9 +114,72 @@ flowchart LR
   Home --> Pointer
 ```
 
-The additive waiter field requires a matching Aiterm build on the receiving runtime. Returning to a non-Claude home requires positive recovery evidence for its original account and meter. A raw Codex machine quota read lacks the binding from the originating turn to the applicable meter. Grok ACP free allowance and Cursor CLI evidence lack scoped recovery; the CLI additionally needs a dispatch-time native session binding. Antigravity third-party quota exhaustion (`antigravity_acp`, `group: 'third_party'`, Aiterm `0.70.139`) advances forward only (never treating `reset_at` alone as recovery); Antigravity individual quota (`group: 'individual'`, Aiterm `0.70.146`) starts a saved Antigravity home's fallback as in "Home quota (non-Claude)" and returns by `reset_at`; Antigravity Gemini model quota and Cursor ACP lack verified exhaustion and recovery evidence.
+The additive waiter field requires a matching Aiterm build on the receiving runtime. Returning to a non-Claude home requires positive recovery evidence for its original account and meter. A raw Codex machine quota read lacks the binding from the originating turn to the applicable meter. Grok ACP free allowance and Cursor CLI evidence lack scoped recovery; the CLI additionally needs a dispatch-time native session binding. Antigravity third-party quota exhaustion (`antigravity_acp`, `group: 'third_party'`, Aiterm `0.70.139`) advances forward only (never treating `reset_at` alone as recovery); Antigravity individual quota (`group: 'individual'`, Aiterm `0.70.146`) is recorded as a limit of the Antigravity account ([Provider account limits](#provider-account-limits-antigravity-2026-12-04)): every Bot with an Antigravity home then starts on its fallback, and the pointer returns home when the limit has expired or been reset; Antigravity Gemini model quota and Cursor ACP lack verified exhaustion and recovery evidence.
 
 Existing temporary Codex session names remain recognizable for active-seat history and strict recovery. A new fallback is always selected from shared settings. Membership changes do not inherit a pattern pinned to a different home.
+
+## Provider account limits (Antigravity, 2026-12-04)
+
+Owner 2026-12-04 19:13-19:16 JST (via Trony): 「アカウントごとにレートリミットを記録しているのはClaudeが1stと2ndの切り替えの時に既にやってるよね。同じだよ。」 and a reset button for a limit the vendor lifted early. Fact that started it: 38 Bots run home `antigravity`, one Google account carries the individual quota, yet the incident and its end were per Bot session, so every other Bot first called the exhausted account.
+
+**One source of truth: this registry** (`accounts.json`, the store that already holds Claude's 1st/2nd limits). `ACCOUNT_HARNESSES` becomes `['claude', 'antigravity']`; the accounts of a harness are `claude: 1st, 2nd` and `antigravity: 1st` (the container user's one Google login). A limit row is the existing shape `{harness, slot, scope, scopeConfirmed, since, limitId, resetAt, resetSource, text}`; for `antigravity` it is always `slot: '1st'`, `scope: 'all'`, `resetSource: 'provider'` (the result's `reset_at`) or `'assumed'` (no `reset_at`: one hour after `since`). The same `arm` timer clears it at `resetAt`; the same load filter keeps it across restarts. Nothing else stores or copies a limit: the old per-Bot `homeQuota` map and the fallback plan's `until` are removed.
+
+| Function | Owner | Public contact (the only ones) |
+| --- | --- | --- |
+| Record a limit | execution | `accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt, text })` (a Claude call keeps `{harness:'claude', slot, model, text}`); called by `transport` when a bound Antigravity `individual` result ends a turn (`startHomeFallback` for a home, `advanceFallback` for a fallback step) |
+| Read a limit | execution | `accounts.limitFor(harness, slot, model)`; a row counts while `resetAt` is in the future; read only by `transport.accountFallback` (routing) and `accounts.list()` (display) |
+| Clear a limit | execution | `accounts.resetLimits(slot, observedLimits, harness)`: the one public clear (Claude slot or Antigravity account), compare-and-remove inside the serialized write |
+| Route a delivery: home or fallback | execution | `transport.accountFallback(bot)`, the one place that decides; `dispatch` asks it at every delivery |
+| Show / clear from the apps | Integration (Molly) → clients | `GET /api/accounts` (`accounts.list()` gains an `antigravity` harness row) and `POST /api/accounts/:harness/:slot/limits/reset`; the route file is Molly's, the `accounts` port is execution's; clients reach limits only through this HTTP contract |
+
+```mermaid
+flowchart LR
+  subgraph Execution
+    Evidence[bound Antigravity individual result<br/>from a home or a fallback step] -->|recordLimit antigravity/1st, reset_at else +1 h| Registry[(account registry: Claude 1st/2nd and Antigravity 1st limits)]
+    Timer[arm timer at resetAt] -->|clear| Registry
+    Registry -->|limitFor| Route["transport.accountFallback(bot): the one routing decision"]
+    Dispatch[dispatch: every delivery] --> Route
+    Route -->|"Claude home: both slots limited / Antigravity home: account limited"| Fallback[configured fallback of the saved pattern]
+    Route -->|"no unexpired limit"| Home[saved home]
+    Fallback --> Pointer[switchAccount: move the session pointer at an idle boundary, then seatFallback and a bots change event]
+    Home --> Pointer
+    Registry -->|list| List["accounts.list()"]
+    Reset["accounts.resetLimits(slot, observedLimits, harness)"] -->|compare-and-remove| Registry
+  end
+  subgraph Integration
+    Route2["src/http-accounts-api.mjs (Molly)<br/>GET /api/accounts · POST /api/accounts/:harness/:slot/limits/reset (Owner only)"] --> List
+    Route2 --> Reset
+  end
+  subgraph Clients
+    Apps["Apple · Windows · Linux · Android settings: AI auth/switch"] -->|HTTP only| Route2
+  end
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> none
+  none --> limited: recordLimit (bound individual result): until = reset_at, else since + 1 h
+  limited --> limited: another bound result while limited: the row is replaced (new limitId, later until)
+  limited --> none: timer at resetAt (expired)
+  limited --> none: Owner reset (observed limitId matches)
+  none --> none: Owner reset with a stale or repeated observation (no-op)
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> Home
+  Home --> Fallback: a delivery arrives while the account is limited (accountFallback answers the plan)
+  Home --> Fallback: the home turn ends on a bound individual result: record, move the pointer, the continuation re-inputs the text once
+  Fallback --> Fallback: later deliveries while the limit lasts
+  Fallback --> Home: next idle delivery after the limit is none (expired or reset)
+  Home --> Fallback: that one home try ends on a bound individual result again: record again, the delivery goes to the fallback (continuation as above)
+```
+
+Routing contract: for a Bot whose saved home harness is `antigravity`, `accountFallback(bot)` returns the current fallback plan or `configuredFallback(bot, pattern)` while `limitFor('antigravity','1st','')` has an unexpired row, else `null` (home). For a Claude home it is unchanged (both slots confirmed limited). `nextFallback` skips `antigravity` steps while the account row is unexpired (this replaces the per-failure `quotaGroup` special case of the `individual` group; `third_party` keeps its own). `dispatch` runs the move for a Claude home, an `antigravity` home and a fallback session.
+
+Owner split: the registry and the `accounts` port (record, read, clear, list) are execution's; the route file `src/http-accounts-api.mjs` and the `GET`/`POST` shape are Molly's (Owner authentication, 404 for a body without `accounts`); the clients' rows and reset button follow [the HTTP contract](../integration/README.md#account-limit-reset). Re-inputting the original text needs nothing from the conversation `history` port: the failed delivery's own queue info (`message`, `from`, `fromName`) is what execution already holds ([capacity-continuation](capacity-continuation.md#continuation-with-the-original-text)).
+
+Self-exit of the guard (a limit is a guard): it ends at `resetAt` by timer (a restart re-arms it from the registry) or by the Owner's reset; a lost `reset_at` is one hour. Named protection: calling an exhausted account for every Bot.
 
 ## Storage
 
@@ -332,7 +396,7 @@ The link-based `prepare` (only the execution module ships `src/harness-accounts.
 
 ## Reflecting an upstream reset
 
-`accounts.list()` supplies an opaque `limitId` per limit. New observations have a persisted ID. Existing rows derive a stable legacy ID from slot, scope and `since`; timer and usage enrichment retain the ID. Integration authenticates the Owner before calling `accounts.resetLimits(slot, observedLimits)`. The slot is `1st` or `2nd`, and observations are an array of `{scope, limitId}` pairs with at most one per scope, as read from that slot. Invalid slot and observations return `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` respectively (400).
+`accounts.list()` supplies an opaque `limitId` per limit. New observations have a persisted ID. Existing rows derive a stable legacy ID from slot, scope and `since`; timer and usage enrichment retain the ID. Integration authenticates the Owner before calling `accounts.resetLimits(slot, observedLimits, harness)`. The slot is `1st` or `2nd`, and observations are an array of `{scope, limitId}` pairs with at most one per scope, as read from that slot. Invalid slot and observations return `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` respectively (400).
 
 The serialized update removes only matching observations for the selected Claude slot. After durable persistence it returns `{slot, clearedScopes, limits}`, with the scopes removed and the remaining limit projections at that update. A stale or repeated observation is a successful no-op. A new limit in the same scope has a different ID, including when recorded in the same millisecond. The normal accounts-change notification drives card refresh and account review at the existing idle boundary. Running work and accepted inputs retain their existing lifecycle.
 
@@ -341,7 +405,7 @@ The serialized update removes only matching observations for the selected Claude
 | Path | Contract | Owner of the route |
 | --- | --- | --- |
 | `GET /api/accounts` | `accounts.list()` verbatim. A 404 means an older body: clients show the old single Claude card. | Molly |
-| `POST /api/accounts/claude/:slot/limits/reset` | Owner-only [observed-limit reset](../integration/README.md#claude-account-limit-reset) through `accounts.resetLimits(slot, observedLimits)`. | Molly |
+| `POST /api/accounts/:harness/:slot/limits/reset` (`:harness` is `claude` or `antigravity`) | Owner-only [observed-limit reset](../integration/README.md#account-limit-reset) through `accounts.resetLimits(slot, observedLimits, harness)`. The `claude` path is unchanged. `antigravity` takes slot `1st` and scope `all`. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
 | `POST /api/accounts/rules` | Removed (Owner ruling 2026-11-09). An engine without `setRule` answers `EXECUTION_REQUEST_INVALID`, which the current route already maps to 404; Molly deletes the route with the next body. | Molly |
 | `GET /api/harness-auth/claude?slot=2nd` | the existing harness-auth status for that slot. No `slot` means 1st, and the response is unchanged for it. | Mika |
 | `POST /api/harness-auth/claude/{start,input,cancel}?slot=2nd` | the existing login flow for that slot; the body is unchanged. No `slot` means 1st. | Mika |
