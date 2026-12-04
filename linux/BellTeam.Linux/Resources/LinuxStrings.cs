@@ -474,6 +474,7 @@ internal static class LinuxStrings
     public static string MemberEditors_Build_2 => Get("MemberEditors_Build_2");
     public static string MemberEditors_Build_21 => Get("MemberEditors_Build_21");
     public static string MemberEditors_Build_22 => Get("MemberEditors_Build_22");
+    public static string MemberEditors_Build_DefaultBot => Get("MemberEditors_Build_DefaultBot");
     public static string MemberEditors_Build_24 => Get("MemberEditors_Build_24");
     public static string MemberEditors_Build_3 => Get("MemberEditors_Build_3");
     public static string MemberEditors_Build_4 => Get("MemberEditors_Build_4");

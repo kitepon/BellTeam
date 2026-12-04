@@ -472,6 +472,7 @@
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>役職</value><comment> | sites: MemberEditors.cs:222 Build: Field() ; ProfileView.cs:121 Render: statement | ja chars: 2</comment></data>
   <data name="MemberEditors_Build_21" xml:space="preserve"><value>代表Bot</value><comment> | sites: MemberEditors.cs:525 Build: Popup() ; MemberEditors.cs:527 Build: Labeled() | ja chars: 5</comment></data>
   <data name="MemberEditors_Build_22" xml:space="preserve"><value>代表</value><comment> | sites: MemberEditors.cs:527 Build: FormSection() | ja chars: 2</comment></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>デフォルト送信先（統括）</value><comment> | sites: MemberEditors.cs Build: Popup() ; FormSection() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ルームを削除</value><comment> | sites: MemberEditors.cs:528 Build: LinkButton() | ja chars: 6</comment></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>テーマ色</value><comment> | sites: MemberEditors.cs:223 Build: Popup() ; MemberEditors.cs:230 Build: Labeled() | ja chars: 4</comment></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>紫</value><comment> | sites: MemberEditors.cs:223 Build: Popup() | ja chars: 1</comment></data>
