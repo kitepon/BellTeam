@@ -358,3 +358,40 @@ test('signed out only on the token\'s own rejection; the re-read probe clears a 
   assert.equal(await accounts.recordSignedOut({ harness: 'claude', slot: '2nd', botId: 'b1', text }), 'stale')
   assert.equal(accounts.state.signedOut.length, 0)
 })
+
+test('Antigravity account limit: provider reset time or one hour, expiry by the timer, Owner reset by observation, the Claude rows untouched', async t => {
+  const { home, accounts, advance } = await setup(t)
+  const reset = new Date(NOW + 7_200_000).toISOString()
+  // Provider reset time (an untrusted one, past or far away, falls back to one hour).
+  const first = await accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: reset, text: 'individual_quota_reached' })
+  assert.deepEqual([first.scope, first.resetAt, first.resetSource], ['all', reset, 'provider'])
+  const assumed = await accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: new Date(NOW - 1).toISOString() })
+  assert.deepEqual([assumed.resetAt, assumed.resetSource], [new Date(NOW + 3_600_000).toISOString(), 'assumed'])
+  assert.equal(accounts.limitFor('antigravity', '1st', null).length, 1, 'one row per account: a new record replaces the old one')
+  await assert.rejects(accounts.recordLimit({ harness: 'antigravity', slot: '2nd' }), { code: 'ACCOUNT_SLOT_INVALID' })
+  // The list carries an antigravity row next to Claude's, with the limit and its id; allLimited names the account.
+  const listed = await accounts.list()
+  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity'])
+  const row = listed.harnesses[1]
+  assert.deepEqual(row.slots.map(slot => [slot.slot, slot.loggedIn, slot.limits.map(limit => limit.limitId)]), [['1st', null, [assumed.limitId]]])
+  assert.deepEqual(row.allLimited, [{ scope: 'all', earliestResetAt: assumed.resetAt }])
+  assert.deepEqual(listed.harnesses[0].slots.map(slot => slot.limits), [[], []])
+  // It survives a restart and is cleared by the timer at its reset time.
+  await advance(3_600_001)
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', null), [])
+  // The Owner's reset compares the observed id; a stale one is a successful no-op; the Claude call keeps its default harness.
+  const again = await accounts.recordLimit({ harness: 'antigravity', slot: '1st', resetAt: new Date(NOW + 9_000_000).toISOString() })
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: 'stale' }], 'antigravity')).clearedScopes, [])
+  assert.equal(accounts.limitFor('antigravity', '1st', null).length, 1)
+  await assert.rejects(accounts.resetLimits('1st', [{ scope: 'sonnet', limitId: again.limitId }], 'antigravity'), { code: 'ACCOUNT_LIMIT_RESET_INVALID' })
+  await assert.rejects(accounts.resetLimits('2nd', [], 'antigravity'), { code: 'ACCOUNT_SLOT_INVALID' })
+  await assert.rejects(accounts.resetLimits('1st', [], 'codex'), { code: 'ACCOUNT_HARNESS_INVALID' })
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: again.limitId }], 'antigravity')).clearedScopes, ['all'])
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', null), [])
+  // A Claude limit with the same observation id shape is not touched by an antigravity reset.
+  const claude = await accounts.recordLimit({ harness: 'claude', slot: '1st', model: 'fable', text: "You've hit your weekly limit · resets 8am (UTC)" })
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: claude.limitId }], 'antigravity')).clearedScopes, [])
+  assert.equal(accounts.limitFor('claude', '1st', 'fable').length, 1)
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: claude.limitId }])).clearedScopes, ['all'])
+  void home
+})

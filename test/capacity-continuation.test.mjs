@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BotAdministration } from '../src/bot-administration.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
-import { CapacityContinuation, recoverableTurnFailure } from '../src/capacity-continuation.mjs'
+import { CapacityContinuation, recoverableTurnFailure, continuationKeyOf } from '../src/capacity-continuation.mjs'
 import { HarnessAccounts } from '../src/harness-accounts.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 
@@ -195,7 +195,9 @@ test('a limit on the 1st account starts a new seat on the 2nd (old seat left) be
   const sends = f.calls.filter(x => x.name === 'pty_send')
   assert.equal(sends[1].args.session_id, f.bots.get(f.bot.id).session)
   assert.match(sends[1].args.text, /2ndアカウント/)
-  assert.doesNotMatch(sends[1].args.text, /ORIGINAL_PRIVATE_BODY/)
+  // The continuation re-inputs the delivery text that hit the limit, once (capacity-continuation.md "Continuation with the original text").
+  assert.match(sends[1].args.text, /利用上限で、この依頼の途中で止まりました/)
+  assert.equal(sends[1].args.text.split('ORIGINAL_PRIVATE_BODY').length - 1, 1)
   assert.equal(accounts.seatSlot(f.bot.id), '2nd')
   assert.equal(reads, 0, 'a usable Claude slot takes priority over the configured target')
   assert.deepEqual(accounts.limitFor('claude', '1st', 'fable').map(x => [x.scope, x.resetAt]), [['all', null]])
@@ -508,9 +510,12 @@ test('bound Antigravity ACP third-party quota advances to next eligible step (sk
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort, saved.fastMode], ['claude', model, 'high', false])
 })
 
-test('bound Antigravity individual quota moves a saved Gemini home to its configured fallback once and returns home after the reset', async t => {
+test('bound Antigravity individual quota is recorded for the account: the home moves to its fallback, every other Bot of the account goes straight there, the Owner reset sends them home', async t => {
   const vendorSessionId = '3a503823-168b-4f96-8616-00715cc4a220'
-  const resetAt = new Date(Date.now() + 600).toISOString()
+  const resetAt = new Date(Date.now() + 3_600_000).toISOString()
+  const home = await mkdtemp(join(tmpdir(), 'capacity-agy-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'accounts.json'), readUsage: async () => [], log: () => {} })
+  t.after(() => accounts.close())
   const quota = (receipt, overrides = {}) => {
     const bound = observation(receipt), turn = `turn-${receipt.event_cursor}`
     return { ...bound, outcome: 'rate_limited', rate_limit: '⚠ Individual quota reached. Resets in 1h14m15s.', reset_at: resetAt, error: null, error_kind: null,
@@ -520,7 +525,7 @@ test('bound Antigravity individual quota moves a saved Gemini home to its config
   const record = { revision: randomUUID(), patterns: [{ steps: [
     { harness: 'antigravity', model: 'gemini-4-neon-medium' }, { harness: 'claude', model: 'opus', reasoningEffort: 'medium' },
   ] }] }
-  const f = await fixture(t, { launchOnDemand: true, rateLimitFallback: async () => record,
+  const f = await fixture(t, { accounts, launchOnDemand: true, rateLimitFallback: async () => record,
     home: { bot: { harness: 'antigravity', model: 'gemini-4-neon-medium', reasoningEffort: 'medium' }, seat: 'antigravity-machine', vendorSessionId },
     waitResult: async (n, receipt) => n === 1 ? quota(receipt) : { outcome: 'done', turn_id: `turn-${n}` } })
   const sends = () => f.calls.filter(x => x.name === 'pty_send' && x.accepted)
@@ -534,16 +539,33 @@ test('bound Antigravity individual quota moves a saved Gemini home to its config
   assert.match(fallback, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
   assert.deepEqual(f.transport.seatFallback(f.bot.id), { harness: 'claude', model: 'opus', reasoningEffort: 'medium' })
   assert.ok(changes.some(change => change.topics.includes('bots') && change.botIds.includes(f.bot.id)), 'the move tells clients to re-read the member')
-  assert.equal(sends().length, 2, 'one continuation message, the original input is not replayed')
-  assert.doesNotMatch(sends()[1].args.text, /ORIGINAL_PRIVATE_BODY/)
+  // The limit is one registry row of the account, with the provider's own reset time.
+  const rows = accounts.limitFor('antigravity', '1st', null)
+  assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['all', resetAt, 'provider']])
+  const listed = (await accounts.list()).harnesses.find(item => item.harness === 'antigravity')
+  assert.deepEqual(listed.slots.map(slot => [slot.slot, slot.limits.map(limit => limit.limitId)]), [['1st', [rows[0].limitId]]])
+  // One continuation message: the delivery text again, once, with the one-line reason; no limit-end key (not a Claude limit end).
+  assert.equal(sends().length, 2)
+  assert.match(sends()[1].args.text, /利用上限で、この依頼の途中で止まりました/)
+  assert.equal(sends()[1].args.text.split('ORIGINAL_PRIVATE_BODY').length - 1, 1)
+  assert.doesNotMatch(sends()[1].args.text, /継続キー/)
   assert.deepEqual(launches().map(x => x.args.harness), ['claude-machine'])
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort], ['antigravity', 'gemini-4-neon-medium', 'medium'])
+  // Another Bot of the same account never calls the home: its delivery is routed to the fallback by the registry alone.
+  const other = { ...f.bot, id: 'bot-other', session: 'bot-other' }
+  const plan = await f.transport.accountFallback(other)
+  assert.equal(plan.steps[plan.index].harness, 'claude')
+  // A Claude-home Bot skips the Antigravity step of its pattern while the account is limited.
+  const claudePlan = await f.transport.accountFallback({ ...f.bot, id: 'bot-claude', harness: 'claude', model: 'fable', reasoningEffort: null })
+  assert.equal(claudePlan, null, 'not both Claude slots limited: no fallback at all')
   // Before the reset the next delivery stays on the fallback seat.
   await f.start(); await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, fallback)
-  // After the reset the next delivery at an idle boundary returns to the home seat.
-  await new Promise(resolve => setTimeout(resolve, 700))
+  // The Owner clears the limit (one public clear): the next delivery goes home.
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: rows[0].limitId }], 'antigravity')).clearedScopes, ['all'])
+  assert.deepEqual(accounts.limitFor('antigravity', '1st', null), [])
+  assert.equal(await f.transport.accountFallback(other), null)
   await f.start(); await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
   assert.equal(sends().at(-1).args.session_id, 'bot-synthetic')
@@ -561,10 +583,34 @@ test('Antigravity individual quota with another vendor session or no saved fallb
   const home = { bot: { harness: 'antigravity', model: 'gemini-4-neon-medium', reasoningEffort: 'medium' }, seat: 'antigravity-machine', vendorSessionId }
   for (const [vendor, record] of [['other-vendor-session', { revision: randomUUID(), patterns: [{ steps: [
     { harness: 'antigravity', model: 'gemini-4-neon-medium' }, { harness: 'claude', model: 'opus' }] }] }], [vendorSessionId, { revision: randomUUID(), patterns: [] }]]) {
-    const f = await fixture(t, { launchOnDemand: true, rateLimitFallback: async () => record, home,
+    const accountsHome = await mkdtemp(join(tmpdir(), 'capacity-agy-')); t.after(() => rm(accountsHome, { recursive: true, force: true }))
+    const accounts = new HarnessAccounts({ home: accountsHome, statePath: join(accountsHome, 'accounts.json'), readUsage: async () => [], log: () => {} })
+    t.after(() => accounts.close())
+    const f = await fixture(t, { accounts, launchOnDemand: true, rateLimitFallback: async () => record, home,
       waitResult: async (n, receipt) => quota(receipt, vendor) })
     await f.start(); await f.settle()
     assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
+    // Unbound evidence records nothing; with no saved pattern the true limit is recorded but the Bot stays home.
+    assert.equal(accounts.limitFor('antigravity', '1st', null).length, vendor === 'other-vendor-session' ? 0 : 1)
     assert.equal(f.calls.filter(x => x.name === 'pty_send' && x.accepted).length, 1)
   }
+})
+
+test('the re-input names its sender, quotes the text once, and never carries a continuation key of its own text', async () => {
+  const sent = []
+  const recovery = new CapacityContinuation({ bots: new Map(), administration: {}, messenger: { sendmessage: async value => { sent.push(value); return { delivery_id: 'd2' } } },
+    models: {}, harnessAuth: {}, assertEnabled() {} })
+  const botId = 'bot-quote'
+  recovery.states.set(botId, { attempted: new Set(), sent: 0, deliveryId: 'd1', origin: 'd1',
+    original: { text: '前の依頼です（継続キー: 2026-12-04T00:00:00.000Z）本文', from: 'bot-sender', fromName: '送り主' } })
+  await recovery.resume({ id: botId }, { slot: null, deliveryId: 'd1', limitEnd: '2026-12-04T01:00:00.000Z' })
+  const text = sent[0].message
+  assert.match(text, /^前の席は利用上限で、この依頼の途中で止まりました。一時的に利用できるAIの席で/u)
+  assert.match(text, /送信者: 送り主\n\n前の依頼です本文/u)
+  assert.equal(continuationKeyOf(text), '2026-12-04T01:00:00.000Z', 'only the engine key counts')
+  assert.equal(text.split('継続キー').length - 1, 1)
+  // No kept text: the fixed message of before.
+  recovery.states.set(botId, { attempted: new Set(), sent: 0, deliveryId: 'd1', origin: 'd1', original: null })
+  await recovery.resume({ id: botId }, { slot: '2nd', deliveryId: 'd1' })
+  assert.match(sent[1].message, /^利用上限かログイン切れで止まっていた前の処理を、同じAIの2ndアカウントの席で続けてください。/u)
 })
