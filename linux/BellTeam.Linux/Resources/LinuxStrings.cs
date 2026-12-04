@@ -120,6 +120,8 @@ internal static class LinuxStrings
     public static string AvatarEditor_LoadAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("AvatarEditor_LoadAsync_2"), a0);
     public static string AvatarEditor_TryUse_1 => Get("AvatarEditor_TryUse_1");
     public static string AvatarEditor_TryUse_2 => Get("AvatarEditor_TryUse_2");
+    public static string AntigravityLimitReset_Confirm => Get("AntigravityLimitReset_Confirm");
+    public static string AntigravityLimitReset_Title => Get("AntigravityLimitReset_Title");
     public static string ClaudeLimitReset_Action => Get("ClaudeLimitReset_Action");
     public static string ClaudeLimitReset_Cleared(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLimitReset_Cleared"), a0);
     public static string ClaudeLimitReset_Confirm => Get("ClaudeLimitReset_Confirm");

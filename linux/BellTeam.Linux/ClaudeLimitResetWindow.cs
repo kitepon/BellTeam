@@ -9,13 +9,13 @@ internal sealed class ClaudeLimitResetWindow : EditorWindow
 {
     internal bool? Available { get; private set; }
 
-    public ClaudeLimitResetWindow(HarnessAccountsApi api, AccountSlot slot, ObservedAccountLimit[] observed, CancellationToken parent)
-        : base(LinuxStrings.ClaudeLimitReset_Title(AccountText.SlotName(slot.Slot)), parent)
+    public ClaudeLimitResetWindow(HarnessAccountsApi api, AccountSlot slot, ObservedAccountLimit[] observed, CancellationToken parent, string harness = "claude")
+        : base(harness == "antigravity" ? LinuxStrings.AntigravityLimitReset_Title : LinuxStrings.ClaudeLimitReset_Title(AccountText.SlotName(slot.Slot)), parent)
     {
         Height = 440;
         MinHeight = 340;
         Heading(Title!);
-        var notice = Text(LinuxStrings.ClaudeLimitReset_Confirm, 14, Ink);
+        var notice = Text(harness == "antigravity" ? LinuxStrings.AntigravityLimitReset_Confirm : LinuxStrings.ClaudeLimitReset_Confirm, 14, Ink);
         var limits = Text(Describe(slot.Limits), 13, Muted);
         notice.TextWrapping = limits.TextWrapping = TextWrapping.Wrap;
         Body.Children.Add(notice);
@@ -23,7 +23,7 @@ internal sealed class ClaudeLimitResetWindow : EditorWindow
         SaveButton.Content = LinuxStrings.ClaudeLimitReset_Action;
         SaveAction = async () =>
         {
-            var result = await api.ResetLimitsAsync(slot.Slot, observed, Token);
+            var result = await api.ResetLimitsAsync(slot.Slot, observed, Token, harness);
             Token.ThrowIfCancellationRequested();
             Available = result is not null;
             Saved = true;
