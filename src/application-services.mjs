@@ -23,6 +23,7 @@ import { basename, dirname, join } from 'node:path'
 import { createConversationServices } from './conversation-services.mjs'
 import { CharacterSheets } from './character-sheets.mjs'
 import { BotAdministration } from './bot-administration.mjs'
+import { RoomRowFanIn } from './room-row-fan-in.mjs'
 import { CapacityContinuation } from './capacity-continuation.mjs'
 import { createSecretUse } from './secret-use.mjs'
 import { BotGoals } from './bot-goals.mjs'
@@ -337,9 +338,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const frames = String(error.stack ?? '').split('\n').slice(1).filter(line => /^\s*at\s/u.test(line)).slice(0, 12)
     await diagnostics.record({ code: 'GOAL_OPERATION_UNCONFIRMED', module: 'goals', diagnostic_log: `${error.constructor.name}\n${JSON.stringify(goalFailureCause(error))}\n${frames.join('\n')}` })
   }
+  // room-v2 (rooms.md): the body writes machine rows and Owner cards into the unified log of the rooms the Bot is in.
+  const roomRows = new RoomRowFanIn({ roomsRoot: join(root, 'rooms'), bots, notify: change => machineStream.events.emit('change', change),
+    report: error => diagnostics.record({ code: 'CONVERSATION_ROOM_FANIN_FAILED', module: 'conversation', diagnostic_log: String(error?.code ?? error?.message ?? 'ROOM_ROW_FANIN_FAILED').slice(0, 200) }).catch(() => {}) })
   // conversation/machine-stream.md: ingest/cursor and the legacy and launch-bound answer ports.
   const machineStream = new MachineStream({
-    root, bots, onRequest: item => notifications.question(item),
+    root, bots, onRequest: item => notifications.question(item), onRows: (botId, rows) => roomRows.rows(botId, rows),
     showThinking: () => settings.configuration('thinkingDisplay').enabled,
     getStreamSendBound: createBoundStreamSender({ getExecution: () => execution, support: executionBoundStreamSupport, bots }),
     streamSend: (botId, input) => typeof transport.streamSend === 'function' ? transport.streamSend(bots.get(botId), input)
@@ -599,6 +603,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notify: item => messenger.enqueueUserTurn({ target: item.botId, message: ownerAnswerMessage(item) }),
   })
   if (!usageAssembly) await ownerQuestions.initialize()
+  for (const source of [usage?.secretRequests ?? secretRequests, ownerQuestions]) if (typeof source?.watch === 'function' && typeof source.timelineView === 'function') roomRows.watchCards(source)
   if (workGraphFactory) {
     // Optional module: the body never waits for it; the route answers 503 until the child is available.
     const { messagePage } = createMessageViews({ rooms, store, secretRequests, ownerQuestions, machineStream })

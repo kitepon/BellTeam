@@ -53,11 +53,11 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   Owner["Ownerの部屋投稿 / 予定"] --> Post["room.post: mode default / member / all / auto"]
-  Post --> Pick["宛先を決める&lt;br/&gt;defaultBotId / 指定メンバー / 全員 / Jev(room-routing)"]
-  Pick --> Each["宛先ごとに通常の直接送信&lt;br/&gt;Owner: userTurn、予定: sendmessage"]
+  Post --> Pick["宛先を決める<br/>defaultBotId / 指定メンバー / 全員 / Jev(room-routing)"]
+  Pick --> Each["宛先ごとに通常の直接送信<br/>Owner: userTurn、予定: sendmessage"]
   Each --> DirectLog["直接会話ログ(各メンバーの通常の会話)"]
   DirectLog --> FanIn["RoomFanIn: 書込み時に所属する全部屋へ一行ずつ"]
-  FanIn --> Unified["rooms/ID/timeline.jsonl&lt;br/&gt;部屋ごとに一本の統合ログ"]
+  FanIn --> Unified["rooms/ID/timeline.jsonl<br/>部屋ごとに一本の統合ログ"]
   Unified --> Read["GET 部屋の履歴 / recent: この一本だけ読む"]
   FanIn --> SSE["部屋のSSE(timeline, roomIds)"]
 ```

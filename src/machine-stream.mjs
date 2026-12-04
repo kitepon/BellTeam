@@ -321,9 +321,9 @@ const newBot = () => ({ seq: 0, cursor: null, acp: null, requests: new Map(), so
 export class MachineStream {
   static supportsHarnessIdentity = true
 
-  constructor({ root, bots, streamSend, getStreamSendBound, onRequest = () => {}, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
+  constructor({ root, bots, streamSend, getStreamSendBound, onRequest = () => {}, onRows = null, now = () => new Date().toISOString(), rules = displayRules, showThinking = () => true, window = WINDOW_RECORDS }) { // no setting wired (a test, a lone service) hides nothing; the body wires the Owner's setting
     this.directory = join(root, 'state/machine-stream')
-    this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window
+    this.bots = bots; this.streamSend = streamSend; this.onRequest = onRequest; this.onRows = onRows; this.now = now; this.rules = rules; this.showThinking = showThinking; this.window = window
     this.getStreamSendBound = getStreamSendBound
     this.state = new Map() // botId -> { seq, cursor, requests, sources, floor, rows, shown, quiet, shownQuiet, folds, history, chain }
     this.busy = new Set()
@@ -483,6 +483,13 @@ export class MachineStream {
     return item
   }
 
+  // room-v2: the rows the Bot's chat draws (not omitted, thinking only when it is shown: not here) go to the rooms the Bot is in.
+  rowsChanged(bot, botId, changed) {
+    if (!this.onRows) return
+    const rows = changed.filter(item => item.machine_event.view !== 'thinking' && bot.rows.indexOfId(item.id) >= 0)
+    if (rows.length) Promise.resolve().then(() => this.onRows(botId, rows)).catch(() => {})
+  }
+
   notify(botIds) { this.events.emit('change', { all: false, topics: ['timeline'], botIds: [...new Set(botIds)], roomIds: [] }) }
   watch(listener) { this.events.on('change', listener); return () => this.events.off('change', listener) }
 
@@ -547,6 +554,7 @@ export class MachineStream {
     const changed = []
     for (const record of [...records, ...locals]) changed.push(...this.apply(bot, botId, record))
     this.trim(bot)
+    this.rowsChanged(bot, botId, changed)
     if (changed.length || records.length) this.notify([botId])
     const relist = waiting ? [...bot.requests.keys()].filter(id => bot.requests.get(id).status === 'auto' && waiting.has(id)) : []
     if (state?.state !== 'exited') for (const id of fresh) if (bot.requests.get(id)?.status === 'pending') this.onRequest({ id, botId })
@@ -607,8 +615,9 @@ export class MachineStream {
   async expire(bot, botId, ids, local = 'expired') {
     const at = this.now(), locals = ids.map(id => ({ seq: bot.seq + 1 + ids.indexOf(id), type: 'local', at, local, request_id: id }))
     await this.write(botId, locals)
-    for (const record of locals) this.apply(bot, botId, record)
+    const changed = locals.flatMap(record => this.apply(bot, botId, record))
     this.trim(bot)
+    this.rowsChanged(bot, botId, changed)
     this.notify([botId])
   }
 
@@ -800,8 +809,9 @@ export class MachineStream {
       await this.chained(bot, async () => {
         const record = { seq: bot.seq + 1, type: 'local', at: this.now(), local: 'answered', request_id: requestId, ...(line.answers ? { answers: line.answers } : { decision: line.decision }) }
         await this.write(botId, [record])
-        this.apply(bot, botId, record)
+        const changed = this.apply(bot, botId, record)
         this.trim(bot)
+        this.rowsChanged(bot, botId, changed)
         this.notify([botId])
       })
       return this.get(requestId)
@@ -824,8 +834,9 @@ export class MachineStream {
         const record = { seq: bot.seq + 1, type: 'local', at: this.now(), local: settled ? 'answered' : 'submitted',
           request_id: id, answers: answer.answers, decision: answer.decision }
         await this.write(botId, [record])
-        this.apply(bot, botId, record)
+        const changed = this.apply(bot, botId, record)
         this.trim(bot)
+        this.rowsChanged(bot, botId, changed)
         this.notify([botId])
       })
       return this.get(id)

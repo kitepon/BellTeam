@@ -6,7 +6,7 @@ import { basename, dirname, join } from 'node:path'
 import { exists, writeAtomic } from './json-file.mjs'
 import { normalizeSchedule, scheduleDocument } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
-import { RoomTimeline } from './room-timeline.mjs'
+import { RoomTimeline, appendRoomEntries } from './room-timeline.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 
@@ -163,7 +163,7 @@ export class RoomRegistry extends Map {
     if (!entries.length) return
     const path = join(this.roomPath(id), TIMELINE_LOG)
     await mkdir(dirname(path), { recursive: true })
-    await appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 })
+    await appendRoomEntries(path, entries)
   }
 
   async watch(onChange) {

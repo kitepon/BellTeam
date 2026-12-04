@@ -103,6 +103,20 @@ test('tool.input reaches the Bot timeline row with the folded tool_use', async t
   assert.equal(row.machine_event.tool.summary, 'make test')
 })
 
+test('room-v2: the rows the Bot chat draws (not omitted, not thinking) go to onRows, including a card redrawn when answered', async t => {
+  const batches = [], root = await mkdtemp(join(tmpdir(), 'bellteam-machine-rows-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const ms = new MachineStream({ root, bots, rules: defaults, getStreamSendBound: () => undefined,
+    streamSend: async () => ({ accepted: true }), onRequest: () => {}, now: () => '2026-11-20T00:00:00.000Z', onRows: (botId, rows) => batches.push([botId, rows.map(row => row.id + ':' + row.machine_event.view)]) })
+  await ms.initialize()
+  await ms.ingest(env([
+    J({ type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'hmm' }, { type: 'text', text: 'hello' }, { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls' } }] } }),
+    J({ type: 'system', subtype: 'init' }),
+    ask('r1', Q)], null, 'L1:3', pending('r1')))
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(batches, [['bot-d', ['me-1-1:words', 'me-1-2:tool_use', 'me-3-0:question']]])
+})
+
 test('project: every kind has a view; unknown and non-JSON are shown, never dropped', () => {
   const views = line => project(typeof line === 'string' ? line : J(line)).map(p => p.view)
   assert.deepEqual(views({ type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'x' }, { type: 'text', text: 'hi' }, { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls' } }] } }), ['thinking', 'words', 'tool_use'])

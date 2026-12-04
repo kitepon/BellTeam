@@ -105,12 +105,12 @@ factory option `readRemovalStates: () => Promise<{removals:[{botId:string,active
 
 ```mermaid
 flowchart TD
-  Post["room.post (Owner / 予定)"] --> Check["部屋・送信者・本文・modeを検証&lt;br/&gt;全体停止ならここで止める"]
+  Post["room.post (Owner / 予定)"] --> Check["部屋・送信者・本文・modeを検証<br/>全体停止ならここで止める"]
   Check --> Mode{"mode"}
   Mode -->|default| D["room.defaultBotId"]
   Mode -->|member| M["targetBotId / targets (部屋のメンバーだけ)"]
   Mode -->|all| A["memberIds全員"]
-  Mode -->|auto| J["room-routing: Jev(役割が一人に決まる時だけ)&lt;br/&gt;曖昧・低確信・エラー・OFF → defaultBotId"]
+  Mode -->|auto| J["room-routing: Jev(役割が一人に決まる時だけ)<br/>曖昧・低確信・エラー・OFF → defaultBotId"]
   D --> Send["宛先ごとに通常の直接送信"]
   M --> Send
   A --> Send

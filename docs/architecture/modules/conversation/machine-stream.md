@@ -556,6 +556,10 @@ flowchart LR
 - `{ kind: "edit", files: [{ path, old_text?, new_text?, diff?, truncated? }] }`: Claude `Edit` / `MultiEdit` / `Write` on the `tool_use` (`old_string`/`new_string`/`content` of the input); Codex `fileChange` on the completed `tool_result` (`changes[].diff`); ACP `diff` content (`oldText`/`newText`). Each text is cut at 20000 characters (`truncated: true`).
 - `{ kind: "command", exit_code }`: Codex `commandExecution` completed with an integer `exitCode`. Claude and ACP supply no exit code, so none is shown.
 
+## Room unified log (room-v2)
+
+The rows a Bot's chat draws (`machine_event`, not omitted, not thinking) are also written, once each and replaced by id, into the unified log of every room the Bot is in: `MachineStream.onRows(botId, rows)` -> `RoomRowFanIn` -> `rooms/<id>/timeline.jsonl`; contract in [rooms.md](rooms.md). Stored lines, row ids (`me-<seq>-<part>`), display values and the page of the Bot are unchanged; in the room the id is `<botId>:me-<seq>-<part>`.
+
 ## Live tool input preview (chat-live-tool-input)
 
 `machine_event.tool.input` is optional and additive (old apps ignore it; `tool.summary`, ids, order, fold groups and expansion are unchanged). It is the one display-safe line of the input the supplier actually gave the tool, computed at read time by the same rule and the same 200-character cut as `tool.summary` (the first of `command`, `file_path`, `pattern`... of an object, else its compact JSON). It is **absent** when the supplier gave no input (empty `{}`/`[]`, `null`, missing): an app then keeps the count. A title, a kind, a tool name, a result or a raw event is never put there.
