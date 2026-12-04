@@ -82,12 +82,12 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | `update_user_rules` | `members.callMemberTool` → members `rules.botUpdate`（before固定、直前のOwner発言が有れば引用）→ 履歴・global再生成・Ownerへの自動記録（差分） | 承認の手順なしで即保存（Owner命令 2026-11-15 a150）。[instructions](modules/members/instructions.md) |
 | `remember/recall_memory/revise_memory/pin_memory/consolidate_growth/record_knowledge/search_knowledge` | memory serviceまたは席proxy | 最終argsのscope/botIdを子へ渡す。検証は記憶側 |
 | `set_schedule/list_schedules/remove_schedule` | `members/schedules-mcp` → BotRegistry | 省略botIdはfrom |
-| `create_room/list_rooms/get_room/update_room/delete_room/invite_to_room/leave_room` | RoomRegistry + MCP権限関数 | 作成者を参加者/代表へ。一覧は参加部屋。更新/削除は代表資格。invite/leaveをその判定と一括化しない |
+| `create_room/list_rooms/get_room/update_room/delete_room/invite_to_room/leave_room` | RoomRegistry + MCP権限関数 | 作成者を参加者へ。一覧は参加部屋。更新/削除は部屋の参加者。invite/leaveをその判定と一括化しない |
 | `list_messages/list_room_messages/list_queued_messages` | store / rooms / internalApi.queue | MCP直接履歴はHTTPのカード合成と同じではない |
 | `bughub_*` | `createBugHubSecurity` | 既存BugHub APIへactor/credentialを付けて中継。SEC所見の正本は外部 |
 | 別MCP `update_user_rules` | `callOwnerTool` → `UserRules` → 全体指示更新 | このowner MCPを登録した席だけの窓口。通常toolへ統合しない |
 
-`callBellTeamTool`の整形、`runBellTeamTool`のdispatch、`resolveBotTarget/resolveBotImagePath/requireRoomMember/requireRepresentative`が接続点。[mcp-tools.mjs](../../src/mcp-tools.mjs)と[seat-mcp.mjs](../../src/seat-mcp.mjs)を参照。
+`callBellTeamTool`の整形、`runBellTeamTool`のdispatch、`resolveBotTarget/resolveBotImagePath/requireRoomMember`が接続点。[mcp-tools.mjs](../../src/mcp-tools.mjs)と[seat-mcp.mjs](../../src/seat-mcp.mjs)を参照。
 
 ## 会話以外の外部入口
 

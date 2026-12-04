@@ -18,7 +18,7 @@ test('ルーム設定と予定をルーム別ファイルへ保存し、退室�
   await rooms.initialize()
 
   const room = await rooms.create({
-    name: '開発室', purpose: '仕事を共有する', representativeId: 'bot-a', memberIds: ['bot-a', 'bot-b'],
+    name: '開発室', purpose: '仕事を共有する', memberIds: ['bot-a', 'bot-b'],
   })
   assert.equal(room.id, 'room-work')
   const schedule = await rooms.setSchedule(room.id, {
@@ -27,36 +27,38 @@ test('ルーム設定と予定をルーム別ファイルへ保存し、退室�
   assert.deepEqual(schedule.targets, ['bot-b'])
 
   const updated = await rooms.update(room.id, { memberIds: ['bot-b'] })
-  assert.equal(updated.representativeId, null)
+  assert.equal(Object.hasOwn(updated, 'representativeId'), false)
   const persisted = JSON.parse(await readFile(join(root, 'rooms/room-work/room.json'), 'utf8'))
   assert.equal(persisted.schema, 'bellteam.room.v1')
   assert.equal(JSON.parse(await readFile(join(root, 'rooms/room-work/schedule.json'), 'utf8')).schedules.length, 1)
 })
 
-test('代表Botはメンバー以外に設定できない', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-invalid-'))
-  const rooms = new RoomRegistry({
-    roomsRoot: join(root, 'rooms'), bots: new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]]),
-  })
+test('廃止した代表Botの項目は、古いクライアントが送っても、古いroom.jsonに残っていても無視される', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-legacy-'))
+  const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]])
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-work' })
   await rooms.initialize()
-  await assert.rejects(
-    rooms.create({ name: '部屋', purpose: '', representativeId: 'bot-b', memberIds: ['bot-a'] }),
-    /ROOM_REPRESENTATIVE_INVALID/u,
-  )
+  const created = await rooms.create({ name: '部屋', purpose: '', representativeId: 'bot-b', memberIds: ['bot-a'] })
+  assert.equal(Object.hasOwn(created, 'representativeId'), false)
+  assert.equal(Object.hasOwn(await rooms.update('room-work', { representativeId: 'bot-a', purpose: 'x' }), 'representativeId'), false)
+  const path = join(root, 'rooms/room-work/room.json'), definition = JSON.parse(await readFile(path, 'utf8'))
+  await writeFile(path, JSON.stringify({ ...definition, representativeId: 'bot-b' }))
+  const reread = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots })
+  await reread.initialize()
+  assert.equal(Object.hasOwn(reread.get('room-work'), 'representativeId'), false)
 })
 
-test('削除するBotをルームのメンバー・代表・予定宛先から外す', async () => {
+test('削除するBotをルームのメンバー・予定宛先から外す', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-remove-bot-'))
   const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }]])
   const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-work' })
   await rooms.initialize()
-  await rooms.create({ name: '開発室', purpose: '', representativeId: 'bot-b', memberIds: ['bot-a', 'bot-b'] })
+  await rooms.create({ name: '開発室', purpose: '', memberIds: ['bot-a', 'bot-b'] })
   await rooms.setSchedule('room-work', { kind: 'cron', expression: '0 9 * * *', prompt: '朝会', targets: ['bot-b'] })
 
   await rooms.removeBot('bot-b')
 
   assert.deepEqual(rooms.get('room-work').memberIds, ['bot-a'])
-  assert.equal(rooms.get('room-work').representativeId, null)
   assert.deepEqual((await rooms.listSchedules('room-work'))[0].targets, [])
 })
 
@@ -105,7 +107,7 @@ test('ルームの設定・会話履歴・予定を保存領域ごと削除す�
     roomsRoot: join(root, 'rooms'), bots: new Map([['bot-a', { id: 'bot-a' }]]), roomId: () => 'room-work',
   })
   await rooms.initialize()
-  await rooms.create({ name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a'] })
+  await rooms.create({ name: '開発室', purpose: '', memberIds: ['bot-a'] })
   await rooms.appendEntries('room-work', [roomEntry({ id: 'bot-a', name: 'A' }, { id: 'message-1', kind: 'message', at: '2026-12-04T00:00:00.000Z', message: '進めよう' })])
   await rooms.setSchedule('room-work', { kind: 'cron', expression: '0 9 * * *', prompt: '朝会' })
 

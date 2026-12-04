@@ -103,7 +103,7 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
     for (const room of fixture.rooms) {
       const { id, recent, ...definition } = room
       await rooms.create(definition)
-      await rooms.appendEntries(id, [roomEntry(bots.get(room.representativeId), { kind: 'message', id: `baseline-${id}-1`, at: '2026-01-01T00:00:00Z', message: `${room.name}の初期行`, direction: 'incoming' })])
+      await rooms.appendEntries(id, [roomEntry(bots.get(room.defaultBotId ?? room.memberIds[0]), { kind: 'message', id: `baseline-${id}-1`, at: '2026-01-01T00:00:00Z', message: `${room.name}の初期行`, direction: 'incoming' })])
       await rooms.messageView(id)
     }
     const logPath = join(root, 'direct.jsonl')
@@ -169,7 +169,7 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
     } else if (scene === 'status' || scene === 'unknown') {
       await appendFile(state.logPath, line({ schema: 'bellteam.delivery-status.v1', delivery_id: scene === 'unknown' ? 'missing-fixture-id' : q.get('id') ?? 'baseline-bot-one-1', delivery: q.get('delivery') ?? 'failed' }))
     } else if (scene === 'room') {
-      const definition = state.rooms.require(room), from = definition.representativeId
+      const definition = state.rooms.require(room), from = definition.defaultBotId ?? definition.memberIds[0]
       await state.rooms.appendEntries(room, [roomEntry(state.bots.get(from), { kind: 'message', id, at: new Date().toISOString(), message: text, direction: 'incoming' })])
     } else if (scene === 'queue') {
       requireBot(bot)

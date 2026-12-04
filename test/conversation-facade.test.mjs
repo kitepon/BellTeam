@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createConversationFacade } from '../src/conversation-facade.mjs'
 import { validateConversationRequest } from '../src/conversation/requests.mjs'
-const room = { id: 'room-a', name: 'A', purpose: '', memberIds: ['bot-a'], representativeId: 'bot-a', avatar: '' }
+const room = { id: 'room-a', name: 'A', purpose: '', memberIds: ['bot-a'], avatar: '' }
 const task = value => { const p = Promise.resolve(value); p.completion = Promise.resolve('actual'); return p }
 
 test('facade keeps original options, controller selection and user turn Promise metadata', async () => {
@@ -75,7 +75,7 @@ test('only captured onboarding can omit the user record and display callback rej
 })
 
 test('a Bot-scoped rooms.list answer upserts but never shrinks the Owner-wide Room projection', async () => {
-  const other = { ...room, id: 'room-b', memberIds: ['bot-b'], representativeId: 'bot-b' }
+  const other = { ...room, id: 'room-b', memberIds: ['bot-b'] }
   let answer, scoped = false
   const f = createConversationFacade({ getController: () => ({ request: () => task(answer) }), context: () => ({}), memberScoped: () => scoped })
   answer = { rooms: [room, other] }; await f.rooms.refresh()

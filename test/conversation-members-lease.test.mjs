@@ -30,7 +30,7 @@ test('直接予定は第2引数の同opaque leaseだけをnotifyへ渡し、保�
 
 for (const firstFails of [false, true]) test(`部屋順序待ちとfanoutで同leaseを保持、先行失敗=${firstFails}`, async () => {
   const bots = new Map(['bot-a', 'bot-b'].map(id => [id, { id, name: id }]))
-  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: [...bots.keys()], representativeId: null }
+  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: [...bots.keys()] }
   const records = [], calls = [], entered = Promise.withResolvers(), release = Promise.withResolvers()
   const rooms = new Map([[room.id, room]])
   rooms.appendMessage = async (id, record) => { records.push(record) }
@@ -87,7 +87,7 @@ for (const roomDelivery of [false, true]) test(`交換中のfresh refreshも同�
     notified.push(options.queue)
     return { delivery: 'running' }
   } }
-  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: ['bot-a'], representativeId: null }
+  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: ['bot-a'] }
   const records = [], rooms = new Map([[room.id, room]])
   rooms.appendMessage = async (id, record) => { records.push(record) }
   const messenger = roomDelivery ? new RoomMessenger({ bots, rooms, transport, roomTurns: async () => [] })

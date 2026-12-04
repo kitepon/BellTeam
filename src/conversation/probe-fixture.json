@@ -6,7 +6,6 @@
       "id":"room-conversation-probe",
       "name":"Conversation probe",
       "purpose":"",
-      "representativeId":"bot-conversation-probe",
       "memberIds":["bot-conversation-probe"],
       "avatar":""
     },
