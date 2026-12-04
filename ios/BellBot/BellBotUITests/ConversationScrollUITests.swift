@@ -88,6 +88,7 @@ final class ConversationScrollUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
         let before = oldest.frame.minY
         XCTAssertTrue(app.buttons["最新へ"].exists, "過去を読んでいる間は新着が無くても最新へ戻れる")
+        XCTAssertLessThan(app.buttons["最新へ"].frame.width, 60, "文字なしの小さな丸で、全幅の帯ではない")
         let refreshesBeforeAppend = try requests().filter { $0.contains("after=m030") }.count
         _ = try data("/test/append")
         // 引き下げ更新の操作が取りこぼされることがあるため、更新の要求が出るまで引き直す（操作の再試行で、アプリの再試行ではない）。

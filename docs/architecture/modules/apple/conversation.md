@@ -100,7 +100,7 @@ flowchart TD
 | 取得 | 成功・失敗・取消 |
 | --- | --- |
 | 初回 | 本文が取れればerror/初回失敗を消す。queue失敗はerrorと診断を出し本文保持。本文失敗は初回失敗を立て、空画面なら再読込ボタン。前回pageがあれば残す |
-| 更新 | 新着件数を返し、過去閲覧中なら新着ボタンを表示。3取得の途中失敗では併合せず前回値とerrorを表示 |
+| 更新 | 新着件数を返し、過去閲覧中なら新着ボタンを表示（共通の小さなジャンプ丸：文字なしの下向き矢印の丸34ptを会話の右下・入力欄の上に浮かべ、本文の面積を奪わない。VoiceOver名は新着があれば「新着メッセージ」、無ければ「最新へ」。出る条件と押した時の動きは従来どおり、`ConversationView`の`scroll-to-latest`）。3取得の途中失敗では併合せず前回値とerrorを表示 |
 | 過去 | active・hasMore・初回/過去取得中でない・先頭IDありの時に`GET T/messages?limit=25&before=:oldest`。ID重複を除いて先頭へ追加しhasMore更新。失敗は既存行保持・error/診断。deferでloadingOlder解除 |
 | 認証失敗 | 各取得からAppStore.requireLoginへ返す |
 | 非active・画面終了 | reader/olderTaskをcancel、reader参照とagainを消し世代を増加。非activeではloading/loadingOlderも解除。reader世代は古いtaskによるreader参照の消去を防ぐ。取消は表示・診断しない |
