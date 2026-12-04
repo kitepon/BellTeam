@@ -28,6 +28,19 @@ public sealed class WorkspaceTests
     }
 
     [Fact]
+    public async Task RoomRowSubtitleNeverShowsAMachineEvent()
+    {
+        const string rooms = """{"rooms":[{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-bell"],"recent":{"id":"r1","at":"2026-12-04T01:00:00Z","kind":"machine_event","message":"tool_result: {\"exitCode\":0}"}}]}""";
+        using var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, _) => Task.FromResult(StubHandler.Json(request.RequestUri!.AbsolutePath switch
+        {
+            "/api/session" => "{\"authenticated\":true,\"authMode\":\"local\"}",
+            "/api/bots" => ApiTests.Bots, "/api/owner" => ApiTests.Owner, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => rooms, _ => ApiTests.Page
+        })))));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        Assert.Equal("開発", workspace.Entries.Single(item => item.Target.IsRoom).PreviewText);
+    }
+
+    [Fact]
     public async Task SwitchingConversationsDiscardsAnOldResponse()
     {
         var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
