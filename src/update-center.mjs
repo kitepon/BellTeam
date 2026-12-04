@@ -48,7 +48,8 @@ export function componentStatus(component, jobs = []) {
       + (!stopped && component.comparison.state === 'update_available' ? 'もう一度更新できます。' : '')
     if (stopped) { tone = 'attention'; action = 'この機能が使えません。「詳細」の内容を担当に伝えてください。' }
   }
-  return { line: installed + (updateText[component.comparison.state]?.(versionName(component.published)) ?? '新しい版があるかは確認できません。') + jobText,
+  const converge = component.comparison.reason === 'UPDATE_CONVERGE' ? '本体の入れ替えが途中で止まっています。もう一度更新すると完了します。' : null
+  return { line: installed + (converge ?? updateText[component.comparison.state]?.(versionName(component.published)) ?? '新しい版があるかは確認できません。') + jobText,
     tone, actionRequired: action !== null, action,
     latestJob: job && { jobId: job.jobId, kind: job.kind, state: job.state, outcome, at, reason: job.reason } }
 }

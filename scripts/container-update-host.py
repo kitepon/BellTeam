@@ -367,6 +367,14 @@ class HostUpdater:
         return {'storageBinding':binding, 'containerId': raw, 'imageId': runtime['image'], 'sourceCommit': distribution['sourceCommit'], 'health': runtime['health'],
                 'imageRef': refs[0] if len(refs) == 1 else None}
 
+    def converged(self, current):
+        """The sibling services belong to the running body: this updater was configured for its image and the module-installer runs.
+        A worker lost mid-swap (host reboot) leaves the body new and these old or missing; config.release is not compared (emergency body)."""
+        if self.config['workerImage'] != current['imageId']: return False
+        ids = self.command([self.config['docker'], 'ps', '--no-trunc', '--filter', 'label=com.docker.compose.project=' + self.config['projectName'],
+                            '--filter', 'label=com.docker.compose.service=module-installer', '--format', '{{.ID}}']).decode().split()
+        return len(ids) == 1
+
     def storage_metadata(self, identifier):
         docker = self.config['docker']
         mounts = decode(self.command([docker,'container','inspect','--format','{{json .Mounts}}',identifier]))
@@ -494,7 +502,8 @@ class HostUpdater:
                       else self.module_target(catalog_id, component, params['versionId']))
             current = self.inspect()
             if component == 'container':
-                check(target['artifact']['reference'] != current.get('imageRef'), 'HOST_UPDATE_ALREADY_CURRENT', 409)
+                # Same image but siblings not converged (half state after a lost swap): plan it; the installer rerun is idempotent for the same image.
+                check(target['artifact']['reference'] != current.get('imageRef') or not self.converged(current), 'HOST_UPDATE_ALREADY_CURRENT', 409)
             value = {'schema': 'bellteam.host-update.plan.v1', 'planId': identifier, 'catalogSha256': catalog_id,
                      'target': target, 'expected': current, 'expiresAt': dt.datetime.fromtimestamp(time.time() + 300, dt.timezone.utc).isoformat(),
                      'impact': {'containerRestart': component == 'container'}}
@@ -679,6 +688,9 @@ class HostUpdater:
             pointer = read_json(self.prefix / 'catalog/state.json', self.uid, CATALOG_LIMIT)
             self.catalog(pointer['catalogSha256'])
             result.update(supported=True, reason=None)
+            # Unknown (inspect fails) reads as converged: the offer then stays as before.
+            try: result['converged'] = self.converged(self.inspect_current())
+            except Exception: result['converged'] = True
         except Failure as error:
             result['reason'] = error.code
         except (OSError, KeyError):

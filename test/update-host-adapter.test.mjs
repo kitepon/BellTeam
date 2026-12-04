@@ -58,6 +58,18 @@ test('the body running the published commit is up to date although its own diges
   const older = (await center('a'.repeat(40)).snapshot()).components.find(item => item.id === 'container')
   assert.equal(older.comparison.state, 'update_available')
 })
+test('a Host that reports its siblings not converged offers the same release as a normal update (UPDATE_CONVERGE)', async t => {
+  const f = await fixture(t)
+  const center = converged => createUpdateCenter({ host: createHostUpdateAdapter({ ...f, client: { ...f.client, capabilities: async () => ({ ...(await f.client.capabilities()), converged }) } }),
+    notifications: { controller: { snapshot: () => ({ builtinSourceCommit: release.sourceCommit }) } } })
+  for (const converged of [true, undefined]) {
+    const done = (await center(converged).snapshot()).components.find(item => item.id === 'container')
+    assert.equal(done.comparison.state, 'up_to_date'); assert.deepEqual(done.capability, { supported: false, reason: 'UPDATE_ALREADY_CURRENT' })
+  }
+  const half = (await center(false).snapshot()).components.find(item => item.id === 'container')
+  assert.equal(half.comparison.state, 'update_available'); assert.deepEqual(half.capability, { supported: true, reason: null }); assert.equal(half.comparison.reason, 'UPDATE_CONVERGE')
+  assert.equal(half.published.sourceCommit, release.sourceCommit); assert.match(half.status.line, /途中で止まっています/u)
+})
 test('unknown start is not retried and Host result cannot claim unverified completion', async t => {
   const f = await fixture(t), adapter = createHostUpdateAdapter(f)
   const plan = await adapter.plan({ scope: 'component', componentId: 'container' }); f.unknown()
