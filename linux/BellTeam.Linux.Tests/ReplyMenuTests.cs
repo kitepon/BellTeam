@@ -34,8 +34,7 @@ public sealed class ReplyMenuTests
         using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
         await workspace.ConnectAsync("http://localhost:1/", listen: false);
         await workspace.SelectAsync(workspace.Entries.Single(entry => entry.Target.IsRoom));
-        var window = new MainWindow(workspace, persistPlacement: false) { AutoRetry = false };
-        var items = window.BuildReplyMenu().Items.OfType<MenuItem>().ToArray();
+        var items = new ReplyTargetButton(workspace).BuildMenu().Items.OfType<MenuItem>().ToArray();
         Assert.Equal(5, items.Length);
         Assert.All(items.Take(3), item => Assert.False(item.StaysOpenOnClick));
         Assert.All(items.Skip(3), item => Assert.True(item.StaysOpenOnClick));

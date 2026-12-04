@@ -77,13 +77,12 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly TextBlock sendError = new() { Foreground = BellTheme.Red, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), IsVisible = false };
     private readonly StackPanel attachments = new() { Orientation = Orientation.Horizontal };
     private readonly ScrollViewer attachmentScroll;
-    private readonly Button replyTarget;
+    private readonly ReplyTargetButton replyTarget;
     // Reply (conversation reply.md): the message picked for the next send; × drops it.
     private readonly TextBlock quoteBarName = new() { FontSize = 13, FontWeight = FontWeight.Bold, Foreground = BellTheme.Violet, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock quoteBarText = new() { FontSize = 14, Foreground = BellTheme.Muted, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Border quoteBar = new() { Background = new SolidColorBrush(Color.FromArgb(166, 0xE8, 0xE0, 0xFF)), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 6, 6, 6), Margin = new Thickness(0, 0, 0, 8), IsVisible = false };
     private string? shownQuoteId;
-    private readonly TextBlock replyLabel = new() { FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Violet, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 18, Margin = new Thickness(0, 8), PlaceholderText = LinuxStrings.MainWindow_composer_1 };
     private readonly Button attach, stopCurrent, send;
 
@@ -123,7 +122,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         stopCurrent = Circle(BellTheme.Red, LinuxStrings.MainWindow_MainWindow_4, () => _ = model.StopCurrentAsync(), LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White };
         send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => _ = model.SendAsync(), LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
-        replyTarget = BuildReplyTarget();
+        replyTarget = new ReplyTargetButton(model);
         reconnect = StripButton(LinuxStrings.MainWindow_MainWindow_8, () => { if (model.Server.Length != 0) { ShowConversation(); _ = ConnectAsync(model.Server); } });
         changeServer = StripButton(LinuxStrings.MainWindow_MainWindow_9, OpenConnectionSettings);
         attachmentScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Content = attachments, IsVisible = false };
@@ -257,12 +256,6 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         // Mac window toolbar button: a violet filled circle with a white glyph.
         var button = new Button { Classes = { "plain" }, Width = 38, Height = 38, Padding = default, CornerRadius = new CornerRadius(19), Background = BellTheme.Violet, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(Icons.Export, 20, Brushes.White) };
         AutomationProperties.SetName(button, LinuxStrings.MainWindow_BuildExport_1); ToolTip.SetTip(button, LinuxStrings.MainWindow_BuildExport_1); button.Click += async (_, _) => await ExportAsync(); return button;
-    }
-    private Button BuildReplyTarget()
-    {
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { Icons.Draw(Icons.Send, 14, BellTheme.Violet), replyLabel, Icons.Draw(Icons.ChevronDown, 10, BellTheme.Violet) } };
-        var button = new Button { Classes = { "plain" }, Padding = default, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8), IsVisible = false, Background = Brushes.Transparent, Content = new Border { Background = new SolidColorBrush(Color.Parse("#BFE8E0FF")), CornerRadius = new CornerRadius(99), Padding = new Thickness(11, 7), Child = content } };
-        AutomationProperties.SetName(button, LinuxStrings.MainWindow_BuildReplyTarget_1); button.Click += (_, _) => ShowReplyMenu(button); return button;
     }
 
     private void BuildConversation()
@@ -502,7 +495,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         sendError.Text = model.SendError ?? ""; sendError.IsVisible = !string.IsNullOrEmpty(model.SendError);
         send.IsEnabled = model.CanSend; attach.IsEnabled = model.CanAttach; stopCurrent.IsEnabled = model.StopEnabled; stopCurrent.IsVisible = model.CurrentBotCanStop;
         AutomationProperties.SetName(send, model.SendLabel);
-        replyTarget.IsVisible = model.IsRoom; replyLabel.Text = model.ReplyTargetLabel;
+        replyTarget.Update();
         UpdateQuoteBar();
         var previews = model.Attachments; var key = string.Join('|', previews.Select(item => item.Data.GetHashCode()));
         attachmentScroll.IsVisible = previews.Length != 0;
@@ -619,23 +612,6 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         catch (Exception) { model.ReportDraftError(LinuxStrings.MainWindow_PasteAsync_1); return; }
         composer.Paste();
     }
-    // Mac targetPicker: "返信者を自動選択" (off when routing is off), then a check per member.
-    private void ShowReplyMenu(Button button) => BuildReplyMenu().ShowAt(button);
-    internal MenuFlyout BuildReplyMenu()
-    {
-        var menu = new MenuFlyout { Placement = PlacementMode.Top };
-        // Owner 2026-12-04: ticking a member keeps the menu open so several can be chosen in a row; a mode (デフォルト / 自動判定 / 全員) or a tap outside closes it.
-        var checks = new List<(MenuItem Item, Func<bool> On)>();
-        MenuItem Item(string header, Func<bool> on, bool stays, Action click)
-        {
-            var item = new MenuItem { Header = header, ToggleType = MenuItemToggleType.CheckBox, IsChecked = on(), StaysOpenOnClick = stays };
-            item.Click += (_, _) => { click(); foreach (var (other, state) in checks) other.IsChecked = state(); }; checks.Add((item, on)); return item;
-        }
-        foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All }) menu.Items.Add(Item(model.ModeLabel(mode), () => model.SendMode == mode, false, () => model.SetSendMode(mode)));
-        foreach (var member in model.ReplyMembers.ToArray()) menu.Items.Add(Item(member.Name, () => member.Selected, true, () => model.ToggleReplyMember(member)));
-        return menu;
-    }
-
     // ---- the 相関図 and 工程表 windows (Mac openWindow): one each; a second open brings the existing one forward ----
     public WorkGraphWindow? ShowWorkGraph() => ShowSeparate(() => WorkGraphWindow.Open(model, botId => OpenConversationFromWindowAsync(botId, LinuxStrings.MainWindow_ShowWorkGraph_1)));
     internal ApprovalsWindow? ShowApprovals(string? decisionId = null)
