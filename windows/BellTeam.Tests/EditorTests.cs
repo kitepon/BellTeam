@@ -371,7 +371,8 @@ public sealed class EditorTests
     public void PeerRowReadsSenderArrowRecipient()
     {
         TimelineMessage Row(string direction) => new() { Id = "p", At = DateTimeOffset.Now, Kind = "peer", Direction = direction, PeerName = "ハル" };
-        Assert.Equal("ハル → ユキ", Row("received").PeerRoute("ユキ", "メンバー")); Assert.Equal("ユキ → ハル", Row("sent").PeerRoute("ユキ", "メンバー"));
+        Assert.Equal("ハル → ユキ", Timeline.PeerRoute(Row("received"), "ユキ", "ハル")); Assert.Equal("ユキ → ハル", Timeline.PeerRoute(Row("sent"), "ユキ", "ハル"));
+        Assert.Equal("資料の草稿", System.Text.Json.JsonSerializer.Deserialize<TimelineMessage>("""{"id":"p","at":"2026-12-04T00:00:00Z","kind":"peer","requestSummary":"資料の草稿"}""", BellApi.Json)!.RequestSummary); Assert.Null(System.Text.Json.JsonSerializer.Deserialize<TimelineMessage>("""{"id":"p","at":"2026-12-04T00:00:00Z","kind":"peer"}""", BellApi.Json)!.RequestSummary);
     }
 
     [Fact]

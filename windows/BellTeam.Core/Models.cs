@@ -129,7 +129,6 @@ public sealed record TimelineMessage
     // The member a room row is about: the unified log names it in `bot`; a direct row's own sender otherwise.
     public Member? RoomMember => Bot ?? Sender;
     // Owner 2026-12-04: a peer row reads "<sender> → <recipient>"; `ownName` is the member whose log this is (the row's `bot`, else the open chat's member).
-    public string PeerRoute(string ownName, string unknownPeer) { var peer = PeerName ?? unknownPeer; return Direction == "sent" ? $"{ownName} → {peer}" : $"{peer} → {ownName}"; }
     public bool IsOutgoing => Direction == "outgoing" || Sender?.Id == "user";
 }
 // `origin` of a history row. Message holds the Owner's comment then the content; ContentStart is where the content starts, in Unicode code points.
