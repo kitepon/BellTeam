@@ -414,3 +414,23 @@ test('transport: Bot-sent groups get one request run, rows carry requestSummary,
   transport.activity.release(b); assert.deepEqual(forgotten, ['g1']); assert.equal(requests[0].options.current(), false)
   transport.activity.release(owner)
 })
+
+test('transport: the request summary is handed to each registered delivery once as delivery.summary, cut to 200, never failing the delivery', async () => {
+  const requests = [], summaries = new Map([['g1', '表示幅を直してほしい']]), calls = []
+  const backgroundSummary = { invalidate() {}, accept() {}, snapshot: (_b, _s, value) => value,
+    request: (key, text, options) => requests.push({ key, text, options }), requestSummary: key => summaries.get(key) ?? null, forgetRequest() {} }
+  const transport = new AitermTransport({ backgroundSummary, client: { call: async () => ({}) } })
+  const job = (id, botId, extra = {}) => ({ id, bot: { id: botId }, startedAt: 't', info: { groupId: 'g1', context: 'direct', contextId: botId, message: '幅を直して' }, ...extra })
+  const a = job('j1', 'bot-a', { onSummary: async text => { calls.push(['a', text]) } }), b = job('j2', 'bot-b', { onSummary: () => { throw new Error('closed') } }), c = job('j3', 'bot-c')
+  for (const value of [a, b, c]) transport.activity.admit(value)
+  transport.startRequestSummary(a, { context: { actor: { kind: 'bot' } } })
+  requests[0].options.ready(); await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(calls, [['a', '表示幅を直してほしい']], 'a delivery without the kind and a failing callback are skipped silently')
+  summaries.set('g1', 'あ'.repeat(300)); calls.length = 0
+  requests[0].options.ready(); await new Promise(resolve => setImmediate(resolve))
+  assert.equal([...calls[0][1]].length, 200); assert.ok(calls[0][1].endsWith('…'))
+  summaries.delete('g1'); calls.length = 0
+  requests[0].options.ready(); await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(calls, [], 'no summary, no callback')
+  for (const value of [a, b, c]) transport.activity.release(value)
+})

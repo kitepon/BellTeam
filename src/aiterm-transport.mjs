@@ -1631,9 +1631,9 @@ export class AitermTransport {
   // onTurnEndは、差し込みではなく新しく始まったターンが終わった時だけ、その時間の幅を渡して呼ぶ。
   notify(bot, message, options = {}) { return this.#notify(bot, message, options) }
 
-  async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority } = {}, report = false) {
+  async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority } = {}, report = false) {
     const accountContinuation = await this.claimContinuation(bot, message, queue)
-    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation })
+    const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, onSummary, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation })
     completion.catch(error => process.stderr.write(`BellTeam Aiterm delivery error: ${error.stack ?? error.message}\n`))
     if (!report) return completion.accepted
     return completion.accepted.catch(async error => {
@@ -1675,7 +1675,7 @@ export class AitermTransport {
 
   // 一回の配送。受付（Aitermの受理）までと、受理したターンの終わりまでを一つのjobとして進める。
   // 続けてよいかはjobの停止結論と席の状態に聞き、停止の結論を決めるのはjob（DeliveryJob）だけ。
-  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null } = {}) {
+  submit(bot, message, { images = [], files = [], info = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, onStreamReply = null, transcript = false, setupTest = false, admissionCheck = () => {}, executionSource, recoveredExecution = null, membersLease, conversationDelivery, summaryAuthority = null, accountContinuation = null } = {}) {
     const recoveryVersion = this.captureStopVersion(bot)
     let recoverySession = this.session(bot)
     if (membersLease) this.membersAdmission.assertLease(membersLease)
@@ -1687,7 +1687,7 @@ export class AitermTransport {
     })
     let conversationCallbacks = null
     if (conversationDelivery) {
-      if (!this.conversationAdmission || onStatus || onInterim || onAnswer || onTurnEnd)
+      if (!this.conversationAdmission || onStatus || onInterim || onAnswer || onTurnEnd || onSummary)
         throw Object.assign(new Error('CONVERSATION_NOT_ACCEPTED'), { code: 'CONVERSATION_NOT_ACCEPTED', status: 503, effect: 'not_started' })
       const kind = transcript ? 'turn' : this.conversationAdmission.isReport(conversationDelivery) ? 'report' : 'notify'
       this.conversationAdmission.claimNative(conversationDelivery, { deliveryId: info.groupId ?? job.id, target: bot.id, kind })
@@ -1695,8 +1695,9 @@ export class AitermTransport {
       job.conversationDelivery = conversationDelivery
       conversationCallbacks = this.conversationAdmission.callbacks(conversationDelivery)
       this.trackCompletion(this.conversationAdmission.deliveryCompletion(conversationDelivery))
-      ;({ onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null } = conversationCallbacks)
+      ;({ onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null } = conversationCallbacks)
     }
+    job.onSummary = onSummary
     // Every RPC of this delivery's chain goes to one Aiterm generation (aiterm-generation-pin.md).
     job.native = operationLease(this.client)
     this.activity.register(job)
@@ -2045,7 +2046,14 @@ export class AitermTransport {
     const jobs = () => [...this.activity.active.values()].filter(item => item.info?.groupId === groupId)
     this.backgroundSummary.request(groupId, job.info.message, {
       current: () => jobs().length > 0,
-      ready: () => { for (const item of jobs()) this.activity.emit(item) },
+      ready: () => {
+        for (const item of jobs()) this.activity.emit(item)
+        // delivery.summary (current-work.md "Request summary"): the same phrase as the edge label, once per delivery, 1-200 characters; a refused or late callback never matters.
+        const phrase = [...(this.backgroundSummary.requestSummary(groupId) ?? '')]
+        if (!phrase.length) return
+        const text = phrase.length > 200 ? phrase.slice(0, 199).join('') + '…' : phrase.join('')
+        for (const item of jobs()) if (typeof item.onSummary === 'function') Promise.resolve().then(() => item.onSummary(text)).catch(() => {})
+      },
     })
   }
 

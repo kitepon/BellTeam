@@ -122,6 +122,7 @@ flowchart LR
   Serial --> Run["runner(selection, {text}, {purpose:'request'})<br/>request instruction"]
   Run --> Store[requests Map groupId → phrase]
   Store -->|ready| Emit[activity.emit for the group's jobs → queue SSE]
+  Store -->|"ready: once per delivery registered with delivery.summary"| Peer["job.onSummary(text) → conversation callback delivery.summary → kind=peer rows requestSummary"]
   Rows["transport.queueItems() rows"] -->|"requestSummary = requestSummary(groupId) ?? null"| WG[Molly queue.read → Black work-graph label]
   Release[SeatActivity.release: last active job of the groupId] -->|forgetRequest| Store
 ```
@@ -132,6 +133,7 @@ flowchart LR
 | Input | `{ text: info.message }` only, ≤ 4000 code points (longer is not summarized: null). Untrusted material; the instruction says so. |
 | Output | One Japanese phrase saying what is being asked; no IDs, SHA, PR numbers, times, quotes or Markdown. The instruction targets about 20 full-width characters. Owner ruling 2026-11-09 07:3x JST (via Black): whatever the model returns is kept (trim only); it is never dropped or cut for its length and never regenerated. (Until then over-width output was dropped as `BACKGROUND_SUMMARY_TOO_WIDE`: 18 drops in 06:45–06:59 JST.) The 相関図 label wraps any length (Black #733). |
 | Order | Requests and member-card records are two lanes (one run each at a time), so neither starves the other; the worker pool bounds both together to two processes (Owner 2026-12-04, replacing "request first" of 2026-11-09). |
+| Peer row hand-off (2026-12-04, Owner go via Tronie) | A delivery whose conversation registration lists `delivery.summary` receives `onSummary(text)` (`conversationAdmission.callbacks`, or the `onSummary` option of `notify`/`submit`) when this request's summary is ready: once per delivery (each job of the group that has it), the same phrase as the edge label cut to 200 code points with an ellipsis, no raw body. A delivery without the kind, a refused or late callback, no summary, or a delivery that ended before the summary was ready: no call and no effect on the delivery. The conversation module (N102) writes it onto the kind=peer rows; the edge label path is unchanged. |
 | Failure | Any failure, no selection, or AI paused → stays `null`; one retry only for a transient worker failure (same as the member card). The drop line is `BellTeam background summary: request <stage> <code>` (no text). |
 | Lifetime | Kept while any job of that groupId is active in the queue. `SeatActivity.release` of the last one calls `forgetRequest(groupId)`. A run in flight whose `current()` turned false stores nothing. `close()` clears everything. |
 | Public row | With a worker that supports requests, every `transport.queueItems()` row has `requestSummary: string \| null` (failed rows `null`). Without one the rows are unchanged (no key). |
