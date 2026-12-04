@@ -115,6 +115,8 @@
   <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>画像を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: AvatarEditor.cs:113 LoadAsync: ShowStatus() ; AvatarTile.cs:43 LoadAsync: SetTip() ; AvatarTile.cs:50 LoadAsync: SetTip() | ja chars: 17</comment></data>
   <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>写真を読み込めませんでした。</value><comment> | sites: AvatarEditor.cs:156 TryUse: error.Text = ...;  | ja chars: 14</comment></data>
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>元画像を保存できませんでした。別の画像を選んでください。</value><comment> | sites: AvatarEditor.cs:160 TryUse: error.Text = ...;  | ja chars: 28</comment></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity で解除された上限を、BellTeam の記録にも反映します。このアカウントで確認した上限を解除しますか？</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity の上限を解除</value></data>
   <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>上限の記録を解除</value></data>
   <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0}件の上限記録を解除しました。</value><comment>{0} = count; </comment></data>
   <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Claude で解除された上限を、BellTeam の記録にも反映します。この枠で確認した上限を解除しますか？</value></data>

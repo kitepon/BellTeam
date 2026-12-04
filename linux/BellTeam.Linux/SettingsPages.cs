@@ -173,6 +173,7 @@ public sealed partial class SettingsWindow
             {
                 var panel = harness.Install is { } install ? InstallPanel(harness, install, api, () => LoadHarnessesAsync(list, token), token) : null;
                 if (harness.Id == "claude") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadClaudeAsync(host, harness, api, token, panel)); continue; }
+                if (harness.Id == "antigravity") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadAntigravityAsync(host, harness, api, token, panel)); continue; }
                 var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
                 var (row, ready) = AuthRow(names, harness, api, null, null, token, panel); list.Children.Add(row); states.Add(ready);
             }
@@ -223,6 +224,43 @@ public sealed partial class SettingsWindow
         var holder = new StackPanel { Margin = new Thickness(0, 10, 0, 0) }; holder.Children.Add(row); row.Margin = default;
         if (panel is not null) { panel.Margin = new Thickness(0, 4, 0, 0); panel.MoveTo(holder); }
         return (holder, ReadStateAsync());
+    }
+
+    // Antigravity: the plain row, plus a limit line and a reset button while the account has a recorded individual-quota limit (GET /api/accounts 'antigravity' row).
+    // An older body (404), a body without the row, or a failed read leaves the plain row.
+    private async Task LoadAntigravityAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, HarnessInstallPanel? panel = null)
+    {
+        host.Children.Clear();
+        var accounts = new HarnessAccountsApi(workspace.Management.Api);
+        AccountSlot? slot = null;
+        try { slot = (await accounts.ReadAsync(token))?.Antigravity?.Slots.FirstOrDefault(item => item.Slot == "1st"); token.ThrowIfCancellationRequested(); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception) { /* the plain row stays; the limit is only shown when it can be read */ }
+        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
+        if (slot is not null && AccountText.AntigravityLimitLine(slot, DateTimeOffset.Now) is { } limit) names.Children.Add(Text(limit, 12, Orange, null, new Thickness(0, 2, 0, 0)));
+        var (row, ready) = AuthRow(names, harness, auth, null, null, token, panel);
+        var observed = slot?.ObserveLimits() ?? [];
+        if (slot is not null && observed.Length != 0)
+        {
+            Button? reset = null;
+            reset = QuietButton(LinuxStrings.ClaudeLimitReset_Action, () =>
+            {
+                reset!.IsEnabled = false;
+                var dialog = new ClaudeLimitResetWindow(accounts, slot, observed, token, "antigravity");
+                dialog.Closed += async (_, _) =>
+                {
+                    if (token.IsCancellationRequested) return;
+                    if (dialog.Available == false) { row.Children.Remove(reset); return; }
+                    reset.IsEnabled = true;
+                    if (dialog.Available == true) { await LoadAntigravityAsync(host, harness, auth, token, panel); _ = ReloadHomeAsync(); }
+                };
+                if (DialogOwner is { } owner) dialog.Show(owner); else dialog.Show();
+            }, new Thickness(0, 6, 0, 0));
+            AutomationProperties.SetName(reset, LinuxStrings.AntigravityLimitReset_Title);
+            row.Children.Add(reset);
+        }
+        host.Children.Add(row);
+        await ready;
     }
 
     // Claude: the two account slots when the server lists accounts, the old single row when GET /api/accounts answers 404 (older server),

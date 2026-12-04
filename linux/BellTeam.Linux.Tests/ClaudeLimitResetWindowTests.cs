@@ -30,7 +30,23 @@ public sealed class ClaudeLimitResetWindowTests
         Assert.Equal(1, server.Requests);
     });
 
-    private sealed class ResetServer(bool legacy) : HttpMessageHandler
+    [Fact]
+    public Task AntigravityPostsItsOwnHarnessPath() => Ui.Run(async () =>
+    {
+        using var server = new ResetServer(false, "/api/accounts/antigravity/1st/limits/reset");
+        using var client = new BellApi(new Uri("http://localhost"), server);
+        var slot = new AccountSlot { Slot = "1st", Limits = [new("all", null, null, null) { LimitId = "seen" }] };
+        var window = new ClaudeLimitResetWindow(new HarnessAccountsApi(client), slot, slot.ObserveLimits(), default, "antigravity");
+        Assert.Equal(LinuxStrings.AntigravityLimitReset_Title, window.Title);
+        var save = window.GetLogicalDescendants().OfType<Button>().Single(button => Equals(button.Content, LinuxStrings.ClaudeLimitReset_Action));
+        save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        for (var attempt = 0; attempt < 100 && window.Available is null; attempt++) await Task.Delay(10);
+
+        Assert.True(window.Available);
+        Assert.Equal(1, server.Requests);
+    });
+
+    private sealed class ResetServer(bool legacy, string path = "/api/accounts/claude/2nd/limits/reset") : HttpMessageHandler
     {
         public int Requests { get; private set; }
 
@@ -38,7 +54,7 @@ public sealed class ClaudeLimitResetWindowTests
         {
             Requests++;
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal("/api/accounts/claude/2nd/limits/reset", request.RequestUri?.AbsolutePath);
+            Assert.Equal(path, request.RequestUri?.AbsolutePath);
             Assert.Equal("""{"observedLimits":[{"scope":"all","limitId":"seen"}]}""", await request.Content!.ReadAsStringAsync(token));
             return new HttpResponseMessage(legacy ? HttpStatusCode.NotFound : HttpStatusCode.OK)
             {
