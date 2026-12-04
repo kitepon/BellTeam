@@ -16,9 +16,9 @@ public sealed class QrGuidanceTests
         return Task.CompletedTask;
     });
 
-    // login-billing 1.60: the library's join code stands in the QR block, selectable, with a copy button; none given, none shown.
+    // login-billing 1.60: the library's join code stands in the QR block, selectable, with a copy button; none given, the QR's own text stands there instead (11.12).
     [Fact]
-    public Task TheJoinCodeIsBesideTheQrOnlyWhenTheLibraryGaveOne() => Ui.Run(() =>
+    public Task TheTextCodeIsBesideTheQr() => Ui.Run(() =>
     {
         const string link = "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:test";
         static List<string?> Texts(Avalonia.Controls.Control root) { root.UpdateLayout(); return [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root).OfType<TextBlock>().Select(text => text.Text)]; }
@@ -27,7 +27,9 @@ public sealed class QrGuidanceTests
         Assert.Contains("https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbj1:code", Texts(with));
         Assert.Contains(BellTeam.Core.LocalFormText.CodeHint, Texts(with));
         Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(with).OfType<Button>(), button => (string?)button.Content == BellTeam.Core.LocalFormText.CodeCopy);
-        Assert.DoesNotContain(BellTeam.Core.LocalFormText.CodeHint, Texts(card.QrBlock(link)));
+        var without = card.QrBlock(link);
+        Assert.Contains(link, Texts(without));
+        Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(without).OfType<Button>(), button => (string?)button.Content == BellTeam.Core.LocalFormText.CodeCopy);
         return Task.CompletedTask;
     });
 
