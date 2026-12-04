@@ -52,11 +52,14 @@ public static class Timeline
     // live: the run is the active one (Workspace.IsLiveToolRun); its header then shows the newest tool_use's input instead of the count, and keeps the count when no input came.
     public static string FoldLabel(IReadOnlyList<TimelineMessage> members, bool live = false)
     {
-        if (live && members.LastOrDefault(member => member.MachineEvent is { View: "tool_use", Tool.Input.Length: > 0 })?.MachineEvent?.Tool?.Input is { } input) return input;
+        if (live && members.LastOrDefault(member => member.MachineEvent is { View: "tool_use", Tool.Input.Length: > 0 }) is { } newest) return MemberPrefix(members, newest) + newest.MachineEvent!.Tool!.Input;
         var head = members[0].MachineEvent!; var n = members.Sum(member => member.MachineEvent!.FoldCount ?? 1);
         if (members.Count == 1) return members[0].Message ?? "";
         return n == 1 ? members.First(member => (member.MachineEvent!.FoldCount ?? 1) == 1).Message ?? "" : $"{head.FoldGroup} ×{(n == 0 ? members.Count : n)}";
     }
+    // Owner 2026-12-04: a room run joins rows of any member; once it holds rows of more than one member, a command label and each opened row carry the row's member name in front.
+    public static string MemberPrefix(IReadOnlyList<TimelineMessage> members, TimelineMessage row) =>
+        members.Select(member => member.RoomMember?.Id).Distinct().Count() > 1 && row.RoomMember is { } who ? who.Title + ": " : "";
     public static IEnumerable<TimelineMessage> Expand(IEnumerable<TimelineMessage> messages) =>
         messages.SelectMany(m => m.MachineEvent is { Folded.Length: > 0 } entry ? new[] { m with { MachineEvent = entry with { Folded = [] } } }.Concat(entry.Folded) : [m]);
     // Reply (conversation reply.md "What can be quoted"): conversation rows and a machine seat's bubble row (machine-stream.md, a471-reply-forward-broken) only; a pending echo, a request card and a Bot-to-Bot row are not.

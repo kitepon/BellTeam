@@ -186,7 +186,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // In a room the run belongs to one member: that member's own running delivery and that member's own later rows decide, as the member's direct chat does (Owner 2026-12-04).
     public bool IsLiveToolRun(TimelineMessage head)
     {
-        var owner = selected?.Target.IsRoom == true ? head.RoomMember?.Id : null;
+        // A room run joins any member's rows: it is live when its newest row's member is working.
+        var owner = selected?.Target.IsRoom == true ? (head.MachineEvent?.Folded.LastOrDefault() ?? head).RoomMember?.Id : null;
         if (!SelectedQueue.Any(item => item.Status == "running" && (owner is null || item.BotId == owner))) return false;
         var at = Messages.ToList().FindIndex(item => item.Message.Id == head.Id);
         return at >= 0 && Messages.Skip(at + 1).Where(item => owner is null || item.Message.RoomMember?.Id == owner).All(item => item.Message.MachineEvent is { IsFolded: true, View: not ("result" or "tool_use") });
