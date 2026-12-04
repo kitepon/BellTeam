@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T09:14:30Z",
-  "expiresAt": "2026-12-11T09:14:30Z",
+  "publishedAt": "2026-12-04T10:04:31Z",
+  "expiresAt": "2026-12-11T10:04:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "7431346c50fedb34b89887ff8d7348e4d0c678575bc37a1770e43db963d8082b",
+      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
+      "versionId": "3a59ea4e3dd3c69becb90c8dfe26297bb53c95b7504b4bc77580596727de5858",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091255Z/conversation-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz",
-          "bytes": 3801202,
-          "sha256": "7431346c50fedb34b89887ff8d7348e4d0c678575bc37a1770e43db963d8082b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-amd64.tar.gz",
+          "bytes": 3801450,
+          "sha256": "3a59ea4e3dd3c69becb90c8dfe26297bb53c95b7504b4bc77580596727de5858"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091255Z/conversation-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11233,
-          "sha256": "3ffcaca5bb8abb87faeb696d86557c367ff89fdba7dea95bc883aab9cc1b792d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11096,
+          "sha256": "2c907017aa13b4b4c4dd611e9050399e7fdcdfcaaa13e23303466de8dff4f6b1"
         },
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd"
+        "signerCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,14 +231,14 @@
         }
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
+        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "5ab40202cb4354b7d8e7acbff46eae3e1ebc39e93b2f8d2822ee4f26c32587bc",
+      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
+      "versionId": "a59b746becbd9117753afa0e212e1d06de4bb781a8c28b198a456c54d7131a4c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -246,16 +246,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091255Z/conversation-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz",
-          "bytes": 3801202,
-          "sha256": "5ab40202cb4354b7d8e7acbff46eae3e1ebc39e93b2f8d2822ee4f26c32587bc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-arm64.tar.gz",
+          "bytes": 3801450,
+          "sha256": "a59b746becbd9117753afa0e212e1d06de4bb781a8c28b198a456c54d7131a4c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091255Z/conversation-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11080,
-          "sha256": "e83cf5d20a70b7c18a1ba5b223d47a559a014a8280b032fb69ac144bc11ba5f1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11096,
+          "sha256": "992ddcf22a2049038ecd6321f1df694c9103d3f689aff9cb7c42d1be74bccfbc"
         },
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd"
+        "signerCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -285,8 +285,8 @@
         }
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
+        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
       ]
     },
     {
@@ -713,15 +713,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "sha256:cb791b700e49b87a71ae894aa55590bd7561707e164dac9c1e8b154db2edf049",
+      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
+      "versionId": "sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cb791b700e49b87a71ae894aa55590bd7561707e164dac9c1e8b154db2edf049"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -730,21 +730,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
+        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "sha256:cb791b700e49b87a71ae894aa55590bd7561707e164dac9c1e8b154db2edf049",
+      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
+      "versionId": "sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cb791b700e49b87a71ae894aa55590bd7561707e164dac9c1e8b154db2edf049"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -753,8 +753,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
+        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
       ]
     },
     {
