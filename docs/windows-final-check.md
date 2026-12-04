@@ -457,3 +457,31 @@ Deltaの図の改め（seat-link-qr-in-chat）で廃止した区画（QR・コ�
 - 確認（利用者の道）: 公開のURLから`install-windows.ps1`を取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.9+bfb748451236ce8cdc68427c6e556be256d82d26`、登録の表示は0.9.9、`--smoke-test`は成功（認証済み、SSE接続あり）。
 - 公開の途中で見つけた欠陥: `publish-windows-app.ps1`の`"$taskSha:windows/..."`が変数`$taskSha:windows`と読まれてcsprojの版を読めず、`gh`の前で止まった（何も公開されていない）。波括弧で直した（PR は別）。
 - 確認できていない: arm64の導入と起動、SmartScreenの警告の実際の出方（未署名）、本物の親のスマホでの通し。
+
+
+## Windows 0.9.12 の導入（ルームv2版、2026-12-04 10:0x JST、アニス）
+
+ルームv2のクライアント（PR #3270、Windows＋共有Core）と版上げ（PR #3271、main `91f81756`）を、foxの作業ツリーから導入した（`install-windows.ps1 -NoLaunch -SkipShareTarget`、終了コード0）。
+
+- 確認（fox）: 導入したexeの版は `0.9.12+91f817563152d6712ce1dbcd2fc567569b192fc6`。
+- 確認（本番の読み取り）: `--smoke-test http://192.168.1.2:18891/` は成功（認証済み、SSE接続あり）。
+- 確認（画面）: `--render-conversation room` の入力欄の上に「デフォルト: アイリ セキュリティ監査（アプリ）」の送信先が出る。`--render-editors room` のルーム編集が開く。
+- 確認できていない: 本番サーバーがルームv2の版に上がるまでは統合ログの行（`bot`付き）と`defaultBotId`は実測できない（今の本番は旧の履歴）。ルーム編集の「デフォルトの送信先」は画面の下側で、この描画の範囲には入っていない。公開版`windows-app`への公開は、エピネルの配布物作りが要るので未実施。
+
+## Windows 0.9.12 の公開（公開版 windows-app、2026-12-04 10:0x JST、アニス）
+
+トロニーの依頼で、ルームv2版0.9.12（main `91f81756`）を公開版`windows-app`へ上げた。配布物はエピネルがfoxのクローン（`91f81756`にdetach）で`package-windows-app.ps1`を直接実行して作った（`windows-install-with-oauth.sh`は#2905で消えた）。アニスが`publish-windows-app.ps1 -Commit 91f81756`で置き換えた。
+
+- 公開: https://github.com/kitepon/BellTeam/releases/tag/windows-app （題名「BellTeam Windows app 0.9.12」）。
+- 確認: zipのSHA-256が`SHA256SUMS`と合う。x64・arm64のzipとも`BellTeam.exe`は`0.9.12+91f81756`、`BellTeam.dll`の`GoogleDesktopSecret`は35文字（値は表示していない）。
+- 確認（利用者の道）: 公開のURLから`install-windows.ps1`を取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.12+91f817563152d6712ce1dbcd2fc567569b192fc6`、`--smoke-test`は成功。
+- 確認できていない: arm64の導入と起動、本番サーバーがルームv2になった後の統合ログの行。
+
+## Windows 0.9.13 の公開（チャットとルームの吹き出しを全幅に、2026-12-04 11:5x JST、アニス）
+
+オーナーの指示で、吹き出しの横幅を広げた0.9.13（main `7007b591`、#3276）を、foxのクローンで配布物（`package-windows-app.ps1`）を作り、`publish-windows-app.ps1 -Commit 7007b591`で公開版`windows-app`へ置き換えた。
+
+- 公開: https://github.com/kitepon/BellTeam/releases/tag/windows-app （0.9.13）。
+- 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.13+7007b5910791b2eefff84fffdb2807d1436a42b3`、`--smoke-test`は成功。
+- 確認（画面）: `--render-conversation room`で、送り主のアバター（22）が吹き出しの中の名前の行に出て、吹き出しが全幅を使う。
+- 確認できていない: arm64の導入と起動、複数画像の行（名前だけでアバターは出さない）。
