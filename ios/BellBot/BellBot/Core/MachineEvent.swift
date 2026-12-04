@@ -135,14 +135,26 @@ extension TimelineMessage {
     func replacingText(_ text: String) -> TimelineMessage { var copy = self; copy.message = text; return copy }
 }
 
+extension TimelineMessage {
+    /// Whose log the row is: a room row names it in `bot`; otherwise the sender.
+    var logOwnerID: String? { bot?.id ?? sender?.id }
+}
+
 extension Array where Element == TimelineMessage {
+    /// Whether the folded group headed by `head` ends the loaded history of its direct chat; in a room, of that member's rows.
+    func endsLog(_ head: TimelineMessage, inRoom: Bool) -> Bool {
+        guard let end = (inRoom ? last { $0.logOwnerID == head.logOwnerID } : last)?.id else { return false }
+        return head.id == end || head.machineEvent?.attached.last?.id == end
+    }
+
     /// machine-stream.md「Fold view」「Tool calls fold and the order rule」。連続する`fold`行は`fold_group`が同じ間だけ先頭の行へ束ねる。
     /// 別のgroup・`show`の行・機械席以外の行が群を切る。行は時系列の位置から動かさず、消す行も無い。
     var machineFolded: [TimelineMessage] {
         guard contains(where: { $0.machineEvent != nil }) else { return self }
         var rows: [TimelineMessage] = []
         for message in self {
-            if let event = message.machineEvent, event.display == "fold", let last = rows.last?.machineEvent, last.display == "fold", last.foldGroup == event.foldGroup {
+            if let event = message.machineEvent, event.display == "fold", let last = rows.last?.machineEvent, last.display == "fold", last.foldGroup == event.foldGroup,
+               rows.last?.logOwnerID == message.logOwnerID {
                 rows[rows.count - 1].machineEvent?.attached.append(message)
             } else {
                 rows.append(message)
