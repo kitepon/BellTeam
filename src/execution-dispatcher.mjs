@@ -371,9 +371,10 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     if (remoteSeats && handoff.remoteSeats instanceof Map) remoteSeats.seats = handoff.remoteSeats
     if (remoteSeats && handoff.remoteNotices instanceof Map) remoteSeats.notices = handoff.remoteNotices
   }
-  async function retire() {
+  // shutdown: the parent is closing for good; running work is not waited for (recorded interrupted by update-hold, resumed by the next Body).
+  async function retire({ shutdown = false } = {}) {
     if (phase === 'retired') return { closed: true }
-    const settled = () => handedOver ? !pending.size && !continuation?.pending.size : idleNow()
+    const settled = () => shutdown || (handedOver ? !pending.size && !continuation?.pending.size : idleNow())
     if (!['created', 'failed', 'quiesced'].includes(phase) || !settled()) throw failure('EXECUTION_BUSY')
     phase = 'discarding'
     try {
@@ -393,7 +394,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       phase = 'retired'
       // harness-accounts.md: a retired engine's reset timer must not write its stale registry at a later reset.
       accounts.close()
-      if (continuation) await continuation.close()
+      if (continuation) { const closing = continuation.close(); if (!shutdown) await closing }
       return { closed: true }
     } catch (error) {
       if (phase !== 'retired') phase = 'failed'
