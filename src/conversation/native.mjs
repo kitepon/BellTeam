@@ -6,7 +6,7 @@ const failure = () => Object.assign(new Error('CONVERSATION_DELIVERY_PROTOCOL_IN
 })
 const key = value => JSON.stringify([value.generation, value.operationId, value.deliveryId, value.target])
 const callbackNames = { 'delivery.status': 'onStatus', 'delivery.words': 'onInterim',
-  'delivery.answer': 'onAnswer', 'turn.end': 'onTurnEnd' }
+  'delivery.answer': 'onAnswer', 'delivery.summary': 'onSummary', 'turn.end': 'onTurnEnd' }
 
 // Child closures stay here; the parent owns native jobs, opaque leases and terminal proof.
 export class ConversationNative {
@@ -78,6 +78,7 @@ export class ConversationNative {
         } else if (method === 'delivery.status') await entry.options.onStatus(params.delivery, params.error, params.tracking, ...(params.steered ? [{ steered: true }] : []))
         else if (method === 'delivery.words') await entry.options.onInterim(params.words)
         else if (method === 'delivery.answer') await entry.options.onAnswer(params.text)
+        else if (method === 'delivery.summary') await entry.options.onSummary(params.text)
         else if (method === 'turn.end') await entry.options.onTurnEnd(params)
         const result = { applied: true }
         validateConversationCallbackResult(method, result)

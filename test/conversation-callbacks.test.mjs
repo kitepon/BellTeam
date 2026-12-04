@@ -26,7 +26,7 @@ test('safe MCP fields survive the plain callback roundtrip; a retired native_lau
 test('callback kind and params are closed, without self asserted binding/lease/record fields', () => {
   for (const [method, params] of [
     ['delivery.status', { delivery: 'running' }], ['delivery.words', { words: [{ text: '日本語', kind: 'answer', at: 'written' }] }],
-    ['delivery.answer', { text: 'answer' }], ['user.complete', { reply: 'answer' }], ['user.complete', { reply: { delivery: 'steered' } }],
+    ['delivery.answer', { text: 'answer' }], ['delivery.summary', { text: '表示幅の修正を頼む' }], ['user.complete', { reply: 'answer' }], ['user.complete', { reply: { delivery: 'steered' } }],
     ['turn.end', { startedAt: '2026-11-03T00:00:00Z', endedAt: '2026-11-03T00:00:01Z' }],
   ]) {
     const plain = normalizeConversationCallback(method, params)
@@ -35,6 +35,8 @@ test('callback kind and params are closed, without self asserted binding/lease/r
     for (const key of ['deliveryId', 'target', 'membersLease', 'record'])
       assert.throws(() => validateConversationCallback(method, { ...plain, [key]: 'self asserted' }))
   }
+  for (const text of ['', 'a\nb', 'あ'.repeat(201), 7]) assert.throws(() => validateConversationCallback('delivery.summary', { text }))
+  validateConversationCallback('delivery.summary', { text: 'あ'.repeat(200) })
   assert.throws(() => validateConversationCallback('arbitrary.method', {}))
   assert.throws(() => validateConversationCallbackResult('turn.end', { applied: true, accepted: true }))
 })

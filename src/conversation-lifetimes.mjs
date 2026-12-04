@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { confirmedSessionClosure } from './session-interruption.mjs'
 
-export const CONVERSATION_CALLBACK_KINDS = Object.freeze(['delivery.status', 'delivery.words', 'delivery.answer', 'user.complete', 'turn.end'])
+export const CONVERSATION_CALLBACK_KINDS = Object.freeze(['delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete', 'turn.end'])
 const id = value => typeof value === 'string' && value.length > 0 && value.length <= 128 && !/[\u0000-\u0020\u007f]/u.test(value)
 const rejected = () => Object.assign(new Error('CONVERSATION_NOT_ACCEPTED'), { code: 'CONVERSATION_NOT_ACCEPTED', status: 503, outcome: 'not_accepted', effect: 'not_started' })
 const protocolError = () => Object.assign(new Error('CONVERSATION_PROTOCOL_UNCONFIRMED'), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED', status: 503, outcome: 'outcome_unknown', effect: 'possible' })
@@ -238,6 +238,7 @@ export class ConversationLifetimes {
         { delivery, error, tracking, ...(steered && delivery === 'delivered' ? { steered: true } : {}) })],
       ['onInterim', 'delivery.words', words => this.invoke(lease, 'delivery.words', { words })],
       ['onAnswer', 'delivery.answer', text => this.invoke(lease, 'delivery.answer', { text })],
+      ['onSummary', 'delivery.summary', text => this.invoke(lease, 'delivery.summary', { text })],
       ['onTurnEnd', 'turn.end', ({ startedAt, endedAt }) => this.invoke(lease, 'turn.end', { startedAt, endedAt })],
       ['userComplete', 'user.complete', (reply, { stream = false } = {}) => this.invoke(lease, 'user.complete', { reply, ...(stream ? { stream: true } : {}) })],
     ]) if (this.supports(lease, kind)) result[name] = callback

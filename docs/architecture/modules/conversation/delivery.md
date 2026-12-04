@@ -221,3 +221,27 @@ flowchart LR
 Data flow: bytes live on the body (saved assets) or on the terminal (the seat's own file); they cross only through Aiterm's terminal-bound calls, never through the seat MCP (4 MiB body, no base64 from the model) and never by the body reading a terminal path directly. Failure handling: an Aiterm read refusal (not found, too large, not an image, not readable by the seat) is returned to the calling seat as the coded tool error (`IMAGE_FILE_NOT_FOUND`, `IMAGE_FILE_TOO_LARGE`, `IMAGE_FILE_INVALID`) with nothing stored; a body whose transport has no `readSeatImage` (or an Aiterm older than 0.70.97) answers `IMAGE_REMOTE_READ_UNAVAILABLE` (`conversation-parent-effects.mjs`); the transport maps Aiterm's `IMAGE_NOT_FOUND`/`IMAGE_TOO_LARGE`/`IMAGE_NOT_AN_IMAGE`/`IMAGE_PATH_INVALID`/`IMAGE_PATH_NOT_ALLOWED` to those names (the seat is told to ask the Owner, not told the file is missing). This changes no delivery state and adds no guard: nothing was accepted, so nothing is given up.
 
 Product boundary (both products' diagrams): Conversation → Aiterm: `pty_send image` (existing call) and the terminal-bound image read (new). The conversation module reads no terminal path itself.
+
+## Bot間の依頼の要約を、peer行へ付ける（peer-summary、Ownerの許可 2026-12-04）
+
+peer行（`kind: "peer"`、ラベル「送り手 → 宛先」）の下に、相関図の線と同じ日本語の依頼要約を出す。要約は実行側（Kiro、`TeamBackgroundSummary`）が作る。会話はそれを peer 行へ保存して配るだけで、作らない。実行側の線は[current-work.md「Request summary」](../execution/current-work.md)。
+
+```mermaid
+flowchart LR
+  Send["messenger.sendmessage (Bot→Bot)<br/>notify options に onSummary を渡す"] --> Reg["native.#register: kinds に delivery.summary"]
+  Ready["実行: 要約が出来た (groupId = deliveryId)"] -->|"callback delivery.summary {text 1..200字、一行}<br/>配送ごとに高々一回"| Cb["native.dispatchCallback → onSummary"]
+  Reg --> Cb
+  Cb --> Rec["appendDeliverySummary: direct log に<br/>bellteam.delivery-summary.v1 {delivery_id, at, request_summary}"]
+  Rec --> Store["ConversationStore: summaries(delivery_id) 最初の一つ<br/>peerItem.requestSummary、両Botの画面"]
+  Rec --> Emit["dispatcher emit: all:true の timeline 通知"]
+  Rec --> Fan["RoomFanIn.record: rowsOf(summary) = その配送のpeer行<br/>同じ行IDで置き換え"]
+  Store --> Read["履歴 / SSE: requestSummary（無ければ項目なし）"]
+```
+
+| 項目 | 内容 |
+| --- | --- |
+| 公開口（実行→会話） | callback `delivery.summary` `{text}`。`text`は1〜200字・一行（`validateConversationCallback`）。登録の`kinds`に無い配送には呼ばれない |
+| 記録 | `bellteam.delivery-summary.v1`（`direct-log-record.mjs`、`state-compatibility.mjs`の`directRecordSchemas`へ追加）。読み手は最初の一つだけを使う |
+| 表示 | peer行（送る側・受ける側の両方）に`requestSummary`。要約が無い間・失敗・古い本体では項目なし。Ownerの行・interim・分身の行には付かない |
+| 範囲 | 新しい行だけ。取り込み直しはしない |
+| 失敗 | callbackの失敗は配送を変えない（実行側が無視する）。部屋の書き込み失敗は診断のみ |

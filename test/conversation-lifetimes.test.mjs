@@ -180,3 +180,18 @@ test('onStatus passes steered:true only with the final delivered status', async 
     { delivery: 'delivered', error: undefined, tracking: undefined },
   ])
 })
+
+// peer-summary: a registration that lists delivery.summary gets onSummary, which dispatches the text; one without the kind gets none.
+test('onSummary exists only for a delivery registered with delivery.summary', async () => {
+  const gate = new ConversationLifetimes(), sent = []
+  await gate.withLease(async lease => {
+    const delivery = register(gate, lease, { kinds: ['delivery.status', 'delivery.summary'], dispatch: async (kind, params) => { sent.push([kind, params]); return { applied: true } } })
+    await gate.callbacks(delivery).onSummary('表示幅の修正を頼む')
+    gate.finish(delivery)
+    const plain = register(gate, lease, { deliveryId: 'delivery-b' })
+    assert.equal(gate.callbacks(plain).onSummary, undefined)
+    gate.finish(plain)
+    return { accepted: true }
+  })
+  assert.deepEqual(sent, [['delivery.summary', { text: '表示幅の修正を頼む' }]])
+})

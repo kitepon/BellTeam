@@ -93,7 +93,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const reportFailure = () => diagnostic({ code: 'CONVERSATION_BACKGROUND_FAILED' })
   const emit = async record => {
     const context = current().context
-    await publish({ type: 'changed', topics: ['timeline'], all: record.schema === 'bellteam.delivery-status.v1',
+    await publish({ type: 'changed', topics: ['timeline'], all: ['bellteam.delivery-status.v1', 'bellteam.delivery-summary.v1'].includes(record.schema),
       botIds: [...new Set([record.bot, record.from, record.target].filter(id => bots.has(id)))], roomIds: [] }, context)
     // The saved record is already visible to the Bot; a room log that fails to take it is reported, never a failed save.
     await fanIn.record(record, value => publish(value, context)).catch(() => diagnostic({ code: 'CONVERSATION_ROOM_FANIN_FAILED' }))

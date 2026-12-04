@@ -107,6 +107,8 @@ export class BellTeamMessenger extends ConversationWriter {
           from, fromName: memberIdentity(this.bots, from).name, target: bot.id, message,
         },
         ...this.notificationCallbacks(bot.id, deliveryId, 'direct'),
+        // peer rows show the request summary under their label (execution calls it once, when ready).
+        onSummary: text => this.appendDeliverySummary(deliveryId, text),
       })
     }
     return { delivery: delivery?.delivery ?? 'delivered', delivery_id: deliveryId, from, target }

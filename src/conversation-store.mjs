@@ -9,7 +9,7 @@ import { TimelineIndex } from './timeline-index.mjs'
 import { contentOf } from './origin-reference.mjs'
 
 const readAt = promisify(readFile)
-const DIRECT = 'bellteam.direct-message.v1', INTERIM = 'bellteam.interim-word.v1', STATUS = 'bellteam.delivery-status.v1'
+const DIRECT = 'bellteam.direct-message.v1', INTERIM = 'bellteam.interim-word.v1', STATUS = 'bellteam.delivery-status.v1', SUMMARY = 'bellteam.delivery-summary.v1'
 // The log is the store; memory keeps one small Ref per record and reads a body from the file when a row is drawn (history-store.md).
 const ACTIVITY = 5, CHUNK = 8 << 20, BODIES = 2048, STRINGS = 10000
 const strings = new Map()
@@ -218,10 +218,10 @@ export class ConversationStore {
   // room-v2: the member rows a just-saved record shows or changes (a status record redraws its delivery's rows), drawn as the Bot's own chat draws them.
   async rowsOf(record) {
     const state = await this.snapshot(), out = []
-    const refs = record.schema === STATUS ? state.byDelivery.get(record.delivery_id) ?? []
+    const refs = record.schema === STATUS || record.schema === SUMMARY ? state.byDelivery.get(record.delivery_id) ?? []
       : record.schema === INTERIM ? [state.interims.get(interimKey(record.bot, record.id))].filter(Boolean)
         : (state.byDelivery.get(record.delivery_id) ?? []).slice(-1)
-    for (const ref of refs) if (listed(ref)) for (const bot of participants(ref)) out.push({ botId: bot, item: display(load(state, ref), bot, state.statuses) })
+    for (const ref of refs) if (listed(ref)) for (const bot of participants(ref)) out.push({ botId: bot, item: display(load(state, ref), bot, state.statuses, state.summaries) })
     return out
   }
   changed(change) {
@@ -281,7 +281,7 @@ function interimItem(record) {
   }
 }
 
-function peerItem(record, direction, peer) {
+function peerItem(record, direction, peer, requestSummary) {
   const identity = direction === 'sent' ? record.target_identity : record.from_identity
   return {
     id: record.delivery_id,
@@ -303,11 +303,12 @@ function peerItem(record, direction, peer) {
     ...(deliveryError(record.delivery, record.delivery_error) ? { delivery_error: deliveryError(record.delivery, record.delivery_error) } : {}),
     ...(deliveryTracking(record.delivery, record.delivery_tracking) ? { deliveryTracking: deliveryTracking(record.delivery, record.delivery_tracking) } : {}),
     ...(record.steered === true ? { steered: true } : {}),
+    ...(requestSummary ? { requestSummary } : {}),
   }
 }
 
 function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, entries: [], statuses: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
@@ -368,26 +369,27 @@ function resolveStatus(record, statuses) {
 }
 // A machine seat's final answer is saved for the turn's result, export and push but the stream row is the one drawn (machine-stream.md).
 const listed = record => record.stream !== true
-function display(record, bot, statuses) {
+function display(record, bot, statuses, summaries = new Map()) {
   if (record.schema === INTERIM) return interimItem(record)
   const value = resolveStatus(record, statuses)
   if (record.from === 'user' && record.target === bot) return messageItem(value, 'outgoing')
   if (record.from === bot && record.target === 'user') return messageItem(value, 'incoming')
-  if (record.from === bot && record.target !== 'user') return peerItem(value, 'sent', record.target)
-  return peerItem(value, 'received', record.from)
+  const summary = summaries.get(record.delivery_id)
+  if (record.from === bot && record.target !== 'user') return peerItem(value, 'sent', record.target, summary)
+  return peerItem(value, 'received', record.from, summary)
 }
 // A Bot's rows are listed by Ref; the index draws a row (reads its body) only when a page, a cursor or the newest row asks for it.
 function botView(state, bot) {
   if (!state.views.has(bot)) {
     const shown = (state.byBot.get(bot) ?? []).filter(listed)
-    state.views.set(bot, { index: new TimelineIndex(shown, shown, ref => display(load(state, ref), bot, state.statuses)) })
+    state.views.set(bot, { index: new TimelineIndex(shown, shown, ref => display(load(state, ref), bot, state.statuses, state.summaries)) })
   }
   return state.views.get(bot)
 }
 function changeFor(items, state) {
   const bots = new Set(); let all = false
   for (const { record } of items) {
-    if (record.schema === STATUS) {
+    if (record.schema === STATUS || record.schema === SUMMARY) {
       const originals = state.byDelivery.get(record.delivery_id)
       if (!originals?.length) all = true
       for (const original of originals ?? []) for (const bot of participants(original)) bots.add(bot)
@@ -398,7 +400,16 @@ function changeFor(items, state) {
 // items: { record, off, len } as read from the file; a status record only updates the latest-status map.
 function applyRecords(items, state) {
   for (const { record: value, off, len } of items) {
-    if (value.schema === STATUS) {
+    if (value.schema === SUMMARY) {
+      // once per delivery: the first summary wins
+      if (!state.summaries.has(value.delivery_id)) state.summaries.set(value.delivery_id, value.request_summary)
+      for (const original of state.byDelivery.get(value.delivery_id) ?? []) {
+        for (const bot of participants(original)) {
+          const view = state.views.get(bot)
+          if (view && listed(original)) view.index.set(original, original)
+        }
+      }
+    } else if (value.schema === STATUS) {
       const { delivery, delivery_error, delivery_tracking, steered } = value
       state.statuses.set(value.delivery_id, { delivery, delivery_error, delivery_tracking, steered })
       for (const original of state.byDelivery.get(value.delivery_id) ?? []) {
@@ -425,7 +436,7 @@ function addRef(state, ref) {
   }
 }
 function validateRecord(record, line) {
-  if (record?.schema === 'bellteam.direct-message.v1' || record?.schema === 'bellteam.interim-word.v1'
+  if (record?.schema === 'bellteam.direct-message.v1' || record?.schema === 'bellteam.interim-word.v1' || record?.schema === 'bellteam.delivery-summary.v1'
     || (record?.schema === 'bellteam.delivery-status.v1' && ['queued', 'dispatching', 'unknown', 'running', 'steered', 'delivered', 'failed', 'stopped'].includes(record.delivery))) return
   throw new Error(`MESSAGE_LOG_INVALID: line ${line}`)
 }
@@ -453,6 +464,6 @@ function parseRecords(buffer, state, onCorruption) {
 function cloneRead(source) {
   const state = { ...emptyRead(), ino: source.ino, mtimeMs: source.mtimeMs, offset: source.offset, reader: source.reader }
   for (const ref of source.entries) addRef(state, ref)
-  state.statuses = new Map(source.statuses); state.lines = source.lines
+  state.statuses = new Map(source.statuses); state.summaries = new Map(source.summaries); state.lines = source.lines
   return state
 }

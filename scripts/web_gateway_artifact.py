@@ -373,7 +373,7 @@ def contract(component):
     elif component == 'conversation':
         runtime['stateSchema'] = None
         runtime['stateCompatibility'] = dict(
-            directRecordSchemas=['bellteam.direct-message.v1', 'bellteam.interim-word.v1', 'bellteam.delivery-status.v1'],
+            directRecordSchemas=['bellteam.direct-message.v1', 'bellteam.interim-word.v1', 'bellteam.delivery-status.v1', 'bellteam.delivery-summary.v1'],
             roomRecordSchemas=['bellteam.room-timeline.v1'],
             roomSchema='bellteam.room.v1', scheduleSchema='bellteam.schedule.v1', selfTurnsSchema='bellteam.self-turns.v1',
             imageMimeTypes=['image/png', 'image/jpeg', 'image/webp', 'image/gif'],

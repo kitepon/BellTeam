@@ -319,3 +319,20 @@ test('the log is indexed in chunks and a row is read from the file when it is dr
   assert.equal((await small.quoteSource('a', '1')).text, long)
   assert.equal((await small.quoteSource('a', 'w1')).text, 'しばらく')
 })
+
+test('Bot間の行は、要約の記録が届いてから、両方のBotの画面で requestSummary を持つ（最初の一つだけ・新しい行から）', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-peer-summary-'))
+  const logPath = join(root, 'direct.jsonl')
+  const peer = { schema: 'bellteam.direct-message.v1', delivery_id: 'p1', at: '2026-12-04T01:00:00.000Z', from: 'bot-a', target: 'bot-b', message: '表示幅を直して', delivery: 'running' }
+  const summary = (text, at) => ({ schema: 'bellteam.delivery-summary.v1', delivery_id: 'p1', at, request_summary: text })
+  await writeFile(logPath, JSON.stringify(peer) + '\n')
+  const store = new ConversationStore({ logPath, onCorruption: () => { throw new Error('unexpected corruption') } })
+  assert.equal(Object.hasOwn((await store.timeline('bot-a'))[0], 'requestSummary'), false)
+  await appendFile(logPath, JSON.stringify(summary('表示幅の修正を頼む', '2026-12-04T01:00:05.000Z')) + '\n' + JSON.stringify(summary('二つ目は無視', '2026-12-04T01:00:06.000Z')) + '\n')
+  assert.equal((await store.timeline('bot-a'))[0].requestSummary, '表示幅の修正を頼む')
+  assert.equal((await store.timeline('bot-b'))[0].requestSummary, '表示幅の修正を頼む')
+  assert.deepEqual((await store.rowsOf(summary('x', 'z'))).map(row => [row.botId, row.item.requestSummary]), [['bot-a', '表示幅の修正を頼む'], ['bot-b', '表示幅の修正を頼む']])
+  // another delivery and the Owner's rows never get one
+  await appendFile(logPath, JSON.stringify({ ...peer, delivery_id: 'u1', from: 'user', target: 'bot-a', message: 'こんにちは' }) + '\n')
+  assert.equal(Object.hasOwn((await store.timeline('bot-a')).at(-1), 'requestSummary'), false)
+})

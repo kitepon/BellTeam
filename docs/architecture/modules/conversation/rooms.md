@@ -10,6 +10,8 @@
 
 ## 統合ログ（書込み時に一本へ集める）
 
+Bot間（peer）の行の`requestSummary`（依頼の要約）も、要約の記録（`bellteam.delivery-summary.v1`）が届いた時に同じ`RoomFanIn.record`で、その配送のpeer行を同じ行IDで置き換えて部屋へ書く。経路は[delivery.md](delivery.md#bot間の依頼の要約をpeer行へ付けるpeer-summaryownerの許可-2026-12-04)。
+
 ```mermaid
 flowchart LR
   Save["メンバーの通常の会話に行が増える・変わる<br/>(直接/Bot間/interim/answer/配送状態)<br/>書き手は二つ: 会話の子（自分の書き込み）と本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態）"] --> Rows["ConversationStore.rowsOf(record)<br/>そのBotの画面と同じ行"]
