@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T04:06:31Z",
-  "expiresAt": "2026-12-11T04:06:31Z",
+  "publishedAt": "2026-12-04T04:39:40Z",
+  "expiresAt": "2026-12-11T04:39:40Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217",
-      "versionId": "d00a9c974bf4502726ab94c9c8c0008771b021666f7df96ab59904c8d965925b",
+      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
+      "versionId": "bdcdb360d76340be2cbe8f8eca012d6d354e7470dde5e5dab49a2ece7038d0cf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T040534Z/conversation-9458c0916cdb1c1df7405cfd9d105ec8abbe1217-linux-amd64.tar.gz",
-          "bytes": 3800230,
-          "sha256": "d00a9c974bf4502726ab94c9c8c0008771b021666f7df96ab59904c8d965925b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-amd64.tar.gz",
+          "bytes": 3800322,
+          "sha256": "bdcdb360d76340be2cbe8f8eca012d6d354e7470dde5e5dab49a2ece7038d0cf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T040534Z/conversation-9458c0916cdb1c1df7405cfd9d105ec8abbe1217-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11033,
-          "sha256": "286f5658dfbdb9c2b8a54f33ead32e2981d5a6b07352e176aeb768f934062bbd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10955,
+          "sha256": "f66698128fadce05d4d878739f568ba33a3611efc7c7867b247542c8de2fba04"
         },
-        "signerCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217"
+        "signerCommit": "568554e8cfa029184a027fd5353e8836de3f62aa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -228,13 +228,13 @@
         }
       },
       "changes": [
-        "作業中の入力の進み具合に、そのターンの最新の行を載せるようにしました。"
+        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217",
-      "versionId": "296e0f6e34d89ecdaa014f48d7823305f2c077e6248e8a8cf7071ee34a196944",
+      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
+      "versionId": "64a4a44447a9ebd3b22114dd7f4a4c0df7da4baef8901c9d593c8d08f2d18b88",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -242,16 +242,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T040534Z/conversation-9458c0916cdb1c1df7405cfd9d105ec8abbe1217-linux-arm64.tar.gz",
-          "bytes": 3800230,
-          "sha256": "296e0f6e34d89ecdaa014f48d7823305f2c077e6248e8a8cf7071ee34a196944"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-arm64.tar.gz",
+          "bytes": 3800322,
+          "sha256": "64a4a44447a9ebd3b22114dd7f4a4c0df7da4baef8901c9d593c8d08f2d18b88"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T040534Z/conversation-9458c0916cdb1c1df7405cfd9d105ec8abbe1217-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11045,
-          "sha256": "c327862593ccc4dea36e7313e355cc898e0ba5e275c745a103703e1ebc9bfac3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11002,
+          "sha256": "4b37d1ae1bb88e00f6d5c75f2df4412aa800308fa20505790a189fb2f15a8a83"
         },
-        "signerCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217"
+        "signerCommit": "568554e8cfa029184a027fd5353e8836de3f62aa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -280,7 +280,7 @@
         }
       },
       "changes": [
-        "作業中の入力の進み具合に、そのターンの最新の行を載せるようにしました。"
+        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217",
-      "versionId": "sha256:91bf5bd3fe124107aefa588cf05431564fcd9d18184fd8b3f9684fdb8e7d15e5",
+      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
+      "versionId": "sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:91bf5bd3fe124107aefa588cf05431564fcd9d18184fd8b3f9684fdb8e7d15e5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,21 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "作業中の入力の進み具合に、そのターンの最新の行を載せるようにしました。",
-        "メンバーの作業要約を、常駐の要約係で素早く更新するようにしました。"
+        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9458c0916cdb1c1df7405cfd9d105ec8abbe1217",
-      "versionId": "sha256:91bf5bd3fe124107aefa588cf05431564fcd9d18184fd8b3f9684fdb8e7d15e5",
+      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
+      "versionId": "sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:91bf5bd3fe124107aefa588cf05431564fcd9d18184fd8b3f9684fdb8e7d15e5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -743,8 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "作業中の入力の進み具合に、そのターンの最新の行を載せるようにしました。",
-        "メンバーの作業要約を、常駐の要約係で素早く更新するようにしました。"
+        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
       ]
     },
     {
