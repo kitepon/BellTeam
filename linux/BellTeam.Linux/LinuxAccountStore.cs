@@ -21,16 +21,11 @@ internal static class LinuxAccountStore
         if (origin.Scheme != Uri.UriSchemeHttps) return null;
         var keys = DeviceKeys.ForApp(storage);
         if (keys.Pub is null) return null;
-        var form = new DesktopLocal(Config(), LocalStore.ForApp(storage))
-        {
-            KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, keys),
-            Log = AppleReturnLine,
-        };
         var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);
         return new DeviceRoleOperations(
             async () => (await client.MeAsync(token)).Role,
             null,
-            (code, confirm) => form.AnswerReplacementCodeAsync(code, confirm, ct: token));
+            null);
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
         : DeviceRoleCard.Unexpected, token);
