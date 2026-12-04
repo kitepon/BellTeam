@@ -53,7 +53,7 @@ public sealed record ApiFailure { public required string Code { get; init; } pub
 public sealed record HarnessModels { public required ModelChoice[] Models { get; init; } public required string[] Efforts { get; init; } public string? DefaultModel { get; init; } public ApiFailure? Error { get; init; } public ApiFailure? FastUnavailable { get; init; } }
 public sealed record ModelsResponse { public required Dictionary<string, HarnessModels> Models { get; init; } }
 public sealed record RoomResponse { public required Room Room { get; init; } }
-public sealed record RoomSettings(string Name, string Purpose, string[] MemberIds, string? RepresentativeId, string Avatar)
+public sealed record RoomSettings(string Name, string Purpose, string[] MemberIds, string? RepresentativeId, string Avatar, string? DefaultBotId = null)
 {
     public Dictionary<string, object?> ChangesFrom(RoomSettings before)
     {
@@ -62,10 +62,11 @@ public sealed record RoomSettings(string Name, string Purpose, string[] MemberId
         if (TextContent.Normalize(Purpose) != TextContent.Normalize(before.Purpose)) changes["purpose"] = TextContent.Normalize(Purpose);
         if (!MemberIds.ToHashSet().SetEquals(before.MemberIds)) changes["memberIds"] = MemberIds;
         if (RepresentativeId != before.RepresentativeId) changes["representativeId"] = RepresentativeId;
+        if (DefaultBotId != before.DefaultBotId) changes["defaultBotId"] = DefaultBotId;
         if (Avatar != before.Avatar) changes["avatar"] = Avatar;
         return changes;
     }
-    public static RoomSettings From(Room room) => new(room.Name, room.Purpose, room.MemberIds, room.RepresentativeId, room.Avatar);
+    public static RoomSettings From(Room room) => new(room.Name, room.Purpose, room.MemberIds, room.RepresentativeId, room.Avatar, room.DefaultBotId);
 }
 
 public sealed class ModelSelection(string harness, string model, string effort)

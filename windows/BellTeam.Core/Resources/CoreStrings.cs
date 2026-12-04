@@ -203,7 +203,6 @@ internal static class CoreStrings
     public static string ConversationDraft_Label_2 => Get("ConversationDraft_Label_2");
     public static string ConversationDraft_Label_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ConversationDraft_Label_3"), a0);
     public static string ConversationDraft_Label_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ConversationDraft_Label_4"), a0);
-    public static string ConversationDraft_RoutingUnsetError_1 => Get("ConversationDraft_RoutingUnsetError_1");
     public static string GoalModels_Checking_1 => Get("GoalModels_Checking_1");
     public static string GoalModels_Codex_1 => Get("GoalModels_Codex_1");
     public static string GoalModels_Date_1 => Get("GoalModels_Date_1");
@@ -531,7 +530,6 @@ internal static class CoreStrings
     public static string PlanningModels_Next_2 => Get("PlanningModels_Next_2");
     public static string PlanningModels_Next_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("PlanningModels_Next_3"), a0);
     public static string PlanningModels_Payload_1 => Get("PlanningModels_Payload_1");
-    public static string PlanningModels_Payload_2 => Get("PlanningModels_Payload_2");
     public static string PlanningModels_Payload_3 => Get("PlanningModels_Payload_3");
     public static string PlanningModels_Payload_4 => Get("PlanningModels_Payload_4");
     public static string PlanningModels_StatusText_1 => Get("PlanningModels_StatusText_1");
@@ -932,8 +930,6 @@ internal static class CoreStrings
     public static string Timeline_OriginMark_3 => Get("Timeline_OriginMark_3");
     public static string Timeline_QuoteBody_1 => Get("Timeline_QuoteBody_1");
     public static string Timeline_QuoteNotFound_1 => Get("Timeline_QuoteNotFound_1");
-    public static string Timeline_ReplyLabel_1 => Get("Timeline_ReplyLabel_1");
-    public static string Timeline_ReplyLabel_2 => Get("Timeline_ReplyLabel_2");
     public static string Timeline_ShareRefusal_1 => Get("Timeline_ShareRefusal_1");
     public static string Timeline_ShareRefusal_3 => Get("Timeline_ShareRefusal_3");
     public static string Timeline_StatusText_1 => Get("Timeline_StatusText_1");
@@ -1083,4 +1079,7 @@ internal static class CoreStrings
     public static string SeatControl_CapabilityLines_2 => Get("SeatControl_CapabilityLines_2");
     public static string SeatControl_CapabilityLines_3 => Get("SeatControl_CapabilityLines_3");
     public static string SeatControl_CapabilityLines_4 => Get("SeatControl_CapabilityLines_4");
+    public static string ConversationDraft_Label_5 => Get("ConversationDraft_Label_5");
+    public static string ConversationDraft_Label_6(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ConversationDraft_Label_6"), a0);
+    public static string Timeline_RoomRowTo_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Timeline_RoomRowTo_1"), a0);
 }

@@ -457,14 +457,18 @@ public partial class MainWindow : Window, IInspectorHost
     private async void Reload_Click(object sender, RoutedEventArgs e) { if (model.Selected is { } entry) await model.SelectAsync(entry); }
     private async void StopBot_Click(object sender, RoutedEventArgs e) { if (sender is Button { Tag: ActivityRow { StopBotId: { } id } row }) await model.StopAsync(id, row.Name); }
     private async void StopCurrent_Click(object sender, RoutedEventArgs e) => await model.StopCurrentAsync();
-    // Mac targetPicker: "返信者を自動選択" (off when routing is off), then a check per member.
+    // room-v2 recipient: デフォルト（統括）, 自動判定（Jev）, 全員, then a check per member (any member checked = those members only).
     private void ReplyTarget_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button) return;
         static TextBlock Check(bool on) => new() { Text = on ? "\uE73E" : "\uE91F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
         var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
-        var auto = new MenuItem { Header = AppStrings.MainWindow_xaml_ReplyTarget_Click_1, Icon = Check(!model.ReplyMembers.Any(member => member.Selected)), IsEnabled = model.RoutingEnabled };
-        auto.Click += (_, _) => model.ClearReplyMembers(); menu.Items.Add(auto);
+        foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All })
+        {
+            var item = new MenuItem { Header = model.ModeLabel(mode), Icon = Check(model.SendMode == mode) };
+            item.Click += (_, _) => model.SetSendMode(mode); menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
         foreach (var member in model.ReplyMembers.ToArray())
         {
             var item = new MenuItem { Header = member.Name, Icon = Check(member.Selected) };

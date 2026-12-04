@@ -56,7 +56,7 @@ public sealed class SchedulesWindow : EditorWindow
         if (entries is null) Render();
         try
         {
-            var sources = await workspace.Planning.AllSchedulesAsync(workspace.Conversations.Select(owner => (owner.Target, owner.Name)), Token);
+            var sources = await workspace.Planning.AllSchedulesAsync(workspace.Conversations.Where(owner => !owner.Target.IsRoom).Select(owner => (owner.Target, owner.Name)), Token);
             Token.ThrowIfCancellationRequested();
             var read = new List<ScheduledEntry>();
             foreach (var source in sources)
@@ -202,8 +202,6 @@ public sealed class ScheduleEditorView : EditorFormView
     private readonly ConversationEntry[] owners;
     private readonly ComboBox target, action, frequency;
     private readonly GroupCard ownerCard = new(), contentCard = new(), timingCard = new();
-    private readonly List<UIElement> memberRows = [];
-    private readonly HashSet<string> replyTo;
     private readonly TextBox name, prompt, command, expression;
     private readonly Border kindRow, promptRow, commandRow;
     private readonly DatePicker once, startDate;
@@ -220,8 +218,7 @@ public sealed class ScheduleEditorView : EditorFormView
     {
         this.workspace = workspace; this.initial = initial; this.dismissed = dismissed;
         draft = initial is null ? new ScheduleDraft() : ScheduleDraft.From(initial.Schedule);
-        owners = workspace.Conversations.Where(entry => !entry.Target.IsRoom).Concat(workspace.Conversations.Where(entry => entry.Target.IsRoom)).ToArray();
-        replyTo = [.. initial?.Schedule.Targets ?? []];
+        owners = workspace.Conversations.Where(entry => !entry.Target.IsRoom).ToArray();
 
         // 担当
         target = Popup(AppStrings.ScheduleEditors_ScheduleEditorView_1, owners.Select(entry => new FormOption(entry.Target.Path, entry.Name)), initial?.Target.Path ?? owners.FirstOrDefault()?.Target.Path);
@@ -264,35 +261,18 @@ public sealed class ScheduleEditorView : EditorFormView
         minute.SelectionChanged += (_, _) => minute2.SelectedValue = minute.SelectedValue; minute2.SelectionChanged += (_, _) => minute.SelectedValue = minute2.SelectedValue;
 
         Form.Children.Add(FormSection(AppStrings.LatticeStopsView_RowElement_1, ownerCard)); Form.Children.Add(FormSection(AppStrings.ScheduleEditors_ScheduleEditorView_32, contentCard)); Form.Children.Add(FormSection(AppStrings.ScheduleEditors_ScheduleEditorView_33, timingCard)); Form.Children.Add(errors);
-        target.SelectionChanged += (_, _) => { replyTo.Clear(); TargetChanged(); }; action.SelectionChanged += (_, _) => ShowContent(); frequency.SelectionChanged += (_, _) => ShowTiming();
-        TargetChanged(); ShowTiming(); Ready = true; Notify();
+        action.SelectionChanged += (_, _) => ShowContent(); frequency.SelectionChanged += (_, _) => ShowTiming();
+        ShowContent(); ShowTiming(); Ready = true; Notify();
     }
 
     private ConversationEntry? Owner => owners.FirstOrDefault(entry => entry.Target.Path == target.SelectedValue as string);
-    private bool Commands => action.SelectedValue as string == "command" && Owner?.Target.IsRoom != true;
+    private bool Commands => action.SelectedValue as string == "command";
     protected override bool SaveBlocked => Owner is null;
     public override void Dispose() { base.Dispose(); var done = dismissed; dismissed = null; done?.Invoke(); }
 
-    // Mac: a room has no 種類 and always sends an instruction; its members can be named as repliers.
-    private void TargetChanged()
-    {
-        foreach (var row in memberRows) ownerCard.Remove(row);
-        memberRows.Clear();
-        if (Owner?.Room is { } room)
-        {
-            var hint = Note(AppStrings.ScheduleEditors_TargetChanged_1, Ink, 12); memberRows.Add(hint); ownerCard.Add(hint);
-            foreach (var id in room.MemberIds)
-            {
-                var row = SwitchRow(workspace.Bots.FirstOrDefault(bot => bot.Id == id)?.DisplayName ?? id, replyTo.Contains(id), null, on => { if (on) replyTo.Add(id); else replyTo.Remove(id); });
-                memberRows.Add(row); ownerCard.Add(row);
-            }
-        }
-        ShowContent();
-    }
     private void ShowContent()
     {
-        var room = Owner?.Target.IsRoom == true;
-        contentCard.SetVisible(kindRow, !room); contentCard.SetVisible(commandRow, Commands); contentCard.SetVisible(promptRow, !Commands);
+        contentCard.SetVisible(commandRow, Commands); contentCard.SetVisible(promptRow, !Commands);
     }
     private void ShowTiming() { foreach (var (row, modes) in timing) timingCard.SetVisible(row, modes.Contains(frequency.SelectedValue as string)); }
 
@@ -324,11 +304,11 @@ public sealed class ScheduleEditorView : EditorFormView
         ErrorText = message; errors.Children.Clear(); errors.Children.Add(FormSection(null, new GroupCard(Row(Text(message, 13, Red)))));
     }
 
-    // Mac save(): the typed values become the whole schedule; a room always sends the instruction.
+    // Mac save(): the typed values become the whole schedule; a schedule belongs to a member.
     internal Dictionary<string, object?> Collect(out ConversationEntry owner)
     {
         var picked = owner = Owner ?? throw new ArgumentException(AppStrings.ScheduleEditors_Collect_1);
-        var room = picked.Target.IsRoom; var frequencyId = (string)frequency.SelectedValue;
+        var frequencyId = (string)frequency.SelectedValue;
         draft.Name = name.Text; draft.Action = Commands ? "command" : "prompt"; draft.Content = Commands ? command.Text : prompt.Text; draft.Frequency = frequencyId;
         if (frequencyId == "once")
         {
@@ -341,7 +321,7 @@ public sealed class ScheduleEditorView : EditorFormView
         draft.IntervalDays = intervalDays(); draft.IntervalHours = intervalHours(); draft.StartHour = startHour(); draft.EndHour = endHour();
         if (startDate.SelectedDate is { } start) draft.StartDate = start.Date;
         draft.Expression = expression.Text;
-        return draft.Payload(room, room ? replyTo.Where(id => picked.Room?.MemberIds.Contains(id) == true).ToArray() : []);
+        return draft.Payload();
     }
     public override Task SaveAsync()
     {

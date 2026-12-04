@@ -107,8 +107,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private string? stoppingBotId;
     private StopNotice? stopResult;
     private bool loadFailed;
-    // null = not read yet or the read failed; only a server answer of "off" makes the client refuse a no-target room send.
-    private bool? routingEnabled;
     private readonly Dictionary<string, Task<TImage>> avatars = [];
     public ObservableCollection<ConversationEntry> Entries { get; } = [];
     public ObservableCollection<MessageItem> Messages { get; } = [];
@@ -207,9 +205,11 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public StopNotice? StopResult { get => stopResult; internal set { stopResult = value; Changed(); } }
     public bool CurrentBotCanStop => selected is { Target: { IsRoom: false, Id: var id } } && queue.Any(item => item.BotId == id && item.IsActive);
     public bool LoadFailed { get => loadFailed; private set { loadFailed = value; Changed(); } }
-    public bool RoutingEnabled => routingEnabled != false;
-    public bool? RoutingState => routingEnabled;
-    public string ReplyTargetLabel => ReplyTarget.Label(routingEnabled != false, ReplyMembers.Where(item => item.Selected).Select(item => item.Name).ToArray());
+    // room-v2: choosing members is "member"; otherwise the draft's default / auto / all.
+    public string SendMode => ReplyMembers.Any(item => item.Selected) ? RoomSendMode.Member : Draft?.Mode ?? RoomSendMode.Default;
+    public string? DefaultRecipientName => selected?.Room is { } room && (room.DefaultBotId is { Length: > 0 } id && room.MemberIds.Contains(id) ? id : room.MemberIds.FirstOrDefault()) is { } botId ? MemberName(botId) ?? botId : null;
+    public string ReplyTargetLabel => ReplyTarget.Label(SendMode, ReplyMembers.Where(item => item.Selected).Select(item => item.Name).ToArray(), DefaultRecipientName);
+    public string ModeLabel(string mode) => ReplyTarget.Label(mode, [], DefaultRecipientName);
     public string? MemberName(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false))?.Bot?.DisplayName;
     public ConversationEntry? MemberEntry(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false));
     public string Server => api?.Origin.AbsoluteUri ?? "";
@@ -284,7 +284,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
         if (!keep) selected = null;
-        stoppingBotId = null; stopResult = null; loadFailed = false; routingEnabled = null;
+        stoppingBotId = null; stopResult = null; loadFailed = false;
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
         if (!keep) { all.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
@@ -392,13 +392,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var owner = await current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
             var accountsBanner = await AccountsBannerAsync(current, token);
             var seat = await current.SeatApprovalsAsync(token);
-            if (selected is { Target.IsRoom: true })
-            {
-                // An optional setting: its failure must not fail the list refresh.
-                try { await LoadRoutingAsync(current, token); }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                catch (Exception error) { SetRouting(null); ActionError = CoreStrings.Workspace_RefreshAsync_1(error.Message); }
-            }
             token.ThrowIfCancellationRequested();
             Owner = owner.Owner; OwnerName = owner.Owner.Name; Changed(nameof(OwnerName));
             if (AccountsBanner != accountsBanner) { AccountsBanner = accountsBanner; Changed(nameof(AccountsBanner)); }
@@ -426,7 +419,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             if (selected is { } active)
             {
                 selected = all.FirstOrDefault(item => item.Target == active.Target);
-                Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(CanShowScreen)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile));
+                Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(CanShowScreen)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(ReplyTargetLabel));
                 if (selected is not null) await RefreshMessagesAsync(current, selected.Target, token);
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
@@ -471,32 +464,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             ShowMessages(page.Items);
             HasMore = page.HasMore;
             ScrollToBottom?.Invoke(true);
-            if (entry.Target.IsRoom)
-            {
-                try { await LoadRoutingAsync(api, token); }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-                catch (Exception error) { if (!token.IsCancellationRequested) { SetRouting(null); ActionError = CoreStrings.Workspace_RefreshAsync_1(error.Message); } }
-            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { if (!token.IsCancellationRequested) { ConnectionError = error.Message; LoadFailed = Messages.Count == 0; } }
         finally { if (!token.IsCancellationRequested) Loading = false; }
-    }
-
-    // Mac routingEnabled: the "routing" feature is on. Only a room needs it, so only a selected room reads it.
-    private async Task LoadRoutingAsync(BellApi current, CancellationToken token)
-    {
-        var settings = await current.GetAsync<System.Text.Json.JsonElement>("/api/settings", token);
-        // An unexpected shape is unknown, not "off".
-        bool? enabled = settings.ValueKind == System.Text.Json.JsonValueKind.Object && settings.TryGetProperty("settings", out var features) && features.ValueKind == System.Text.Json.JsonValueKind.Array
-            ? features.EnumerateArray().Any(item => item.ValueKind == System.Text.Json.JsonValueKind.Object && item.TryGetProperty("id", out var id) && id.ValueKind == System.Text.Json.JsonValueKind.String && id.GetString() == "routing" && item.TryGetProperty("status", out var status) && status.ValueKind == System.Text.Json.JsonValueKind.String && status.GetString() == "enabled")
-            : null;
-        SetRouting(enabled);
-    }
-    private void SetRouting(bool? enabled)
-    {
-        if (enabled == routingEnabled) return;
-        routingEnabled = enabled; Changed(nameof(RoutingEnabled)); Changed(nameof(RoutingState)); Changed(nameof(ReplyTargetLabel));
     }
 
     private async Task RefreshMessagesAsync(BellApi current, ChatTarget target, CancellationToken token)
@@ -607,7 +578,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task SendAsync()
     {
         if (!CanSend) return;
-        if (IsRoom && !ReplyMembers.Any(item => item.Selected) && routingEnabled == false) { Draft!.Reject(ReplyTarget.RoutingUnsetError); DraftChanged(); return; }
         var current = api!;
         var target = selected!.Target;
         var draft = Draft!;
@@ -620,7 +590,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         if (selected?.Target == target) ScrollToBottom?.Invoke(true);
         try
         {
-            var acceptedId = await current.SendAsync(target, content.Text, content.Images, target.IsRoom && content.Targets.Length != 0 ? content.Targets : null, token, content.Quote?.Id, content.Selection);
+            var acceptedId = await current.SendAsync(target, content.Text, content.Images, target.IsRoom && content.Targets.Length != 0 ? content.Targets : null, token, content.Quote?.Id, content.Selection, mode: target.IsRoom ? content.Mode : null);
             foreach (var image in content.Images) attachmentPreviews.Remove(image);
             if (api == current) ChangePending(key, echo, echo with { AcceptedId = acceptedId });
             draft.CompleteSend(); DraftChanged(); SendAccepted?.Invoke();
@@ -654,7 +624,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     }
     public Task StopCurrentAsync() => selected is { Target: { IsRoom: false, Id: var id } } entry ? StopAsync(id, entry.Name) : Task.CompletedTask;
     public void ToggleReplyMember(MemberChoice choice) { choice.Selected = !choice.Selected; Changed(nameof(ReplyTargetLabel)); }
-    public void ClearReplyMembers() { foreach (var item in ReplyMembers) item.Selected = false; Changed(nameof(ReplyTargetLabel)); }
+    // Picking default / auto / all drops any chosen members.
+    public void SetSendMode(string mode) { foreach (var item in ReplyMembers) item.Selected = false; if (Draft is { } draft) draft.Mode = mode; Changed(nameof(ReplyTargetLabel)); }
     public void ReportDraftError(string message) { if (Draft is { } draft) { draft.Reject(message); DraftChanged(); } }
 
     public void SaveReplyMembers()
@@ -806,10 +777,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; routingEnabled = null; terminals = null;
+        connection?.Cancel(); selection?.Cancel(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
         all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
-        foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(RoutingEnabled), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
+        foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
         DraftChanged();
     }
     public void LoadPreview()

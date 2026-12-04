@@ -355,7 +355,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>停止の結果</value><comment> | sites: MainWindow.xaml:81 &lt;TextBlock&gt; AutomationProperties.Name; {x:Name=StopNoticeText, FontSize=14, TextWrapping=Wrap} | ja chars: 5</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>送信の失敗</value><comment> | sites: MainWindow.xaml:82 &lt;TextBlock&gt; AutomationProperties.Name; {FontSize=14, TextWrapping=Wrap, Margin=0,0,0,8} | ja chars: 5</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>添付画像</value><comment> | sites: MainWindow.xaml:83 &lt;ScrollViewer&gt; AutomationProperties.Name; {} | ja chars: 4</comment></data>
-  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>返信先</value><comment> | sites: MainWindow.xaml:87 &lt;Button&gt; AutomationProperties.Name; {x:Name=ReplyTargetButton, HorizontalAlignment=Center, Margin=0,0,0,8, Padding=0} ; MainWindow.xaml:89 &lt;Border&gt; AutomationProperties.Name; {x:Name=QuoteBar, Padding=14,6,6,6, Margin=0,0,0,8} | ja chars: 3</comment></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>送信先</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>メッセージ</value><comment> | sites: MainWindow.xaml:100 &lt;TextBox&gt; AutomationProperties.Name; {x:Name=Composer, TextWrapping=Wrap, MinHeight=24, MaxHeight=124, Margin=0,8, Padding=0, FontSize=18} | ja chars: 5</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>詳細パネル</value><comment> | sites: MainWindow.xaml:117 &lt;Button&gt; AutomationProperties.Name; {x:Name=InspectorToggle, Margin=0,0,8,0} | ja chars: 5</comment></data>
   <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>接続の失敗</value><comment> | sites: MainWindow.xaml:121 &lt;TextBlock&gt; AutomationProperties.Name; {TextWrapping=Wrap, FontSize=10} | ja chars: 5</comment></data>
@@ -417,7 +417,6 @@
   <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>操作が終わってから通知を開いてください。</value><comment> | sites: MainWindow.xaml.cs:674 OpenNotificationAsync: ReportActionError() | ja chars: 20</comment></data>
   <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>通知の会話が見つかりません。メンバーとルームの一覧を更新してください。</value><comment> | sites: MainWindow.xaml.cs:676 OpenNotificationAsync: OpenConversationAsync() | ja chars: 35</comment></data>
   <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>ピン留めを変えられませんでした。{0}</value><comment>{0} = error.Message;  | sites: MainWindow.xaml.cs:126 Pin_Click: ReportActionError() | ja chars: 19</comment></data>
-  <data name="MainWindow_xaml_ReplyTarget_Click_1" xml:space="preserve"><value>返信者を自動選択</value><comment> | sites: MainWindow.xaml.cs:453 ReplyTarget_Click: Header = ...; {} | ja chars: 8</comment></data>
   <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>新着メッセージ</value><comment> | sites: MainWindow.xaml.cs:440 ShowLatestButton: NewMessagesLabel.Text = ...;  | ja chars: 7</comment></data>
   <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>最新へ</value><comment> | sites: MainWindow.xaml.cs:440 ShowLatestButton: NewMessagesLabel.Text = ...;  | ja chars: 3</comment></data>
   <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>メンバーを追加</value><comment> | sites: MainWindow.xaml.cs:270 ShowMemberSheet: OpenEditorSheet() ; MemberEditors.cs:544 Build: FormSection() ; MainWindow.xaml:15 &lt;MenuItem&gt; Header; {} | ja chars: 7</comment></data>
@@ -647,7 +646,6 @@
   <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>予定</value><comment> | sites: ScheduleEditors.cs:26 SchedulesWindow: - ; ScheduleEditors.cs:96 Render: Text = ...; {FontSize = 34} ; MainWindow.xaml:20 &lt;Button&gt; Content; {x:Name=SchedulesNav, FontSize=14, Padding=2,9, Margin=0} | ja chars: 2</comment></data>
   <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>減らす</value><comment> | sites: ScheduleEditors.cs:316 Stepper: Step() | ja chars: 3</comment></data>
   <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>増やす</value><comment> | sites: ScheduleEditors.cs:316 Stepper: Step(1) | ja chars: 3</comment></data>
-  <data name="ScheduleEditors_TargetChanged_1" xml:space="preserve"><value>返信するメンバーを指定。未選択なら自動選択し、発言は全員に届きます。</value><comment> | sites: ScheduleEditors.cs:283 TargetChanged: Note(12) | ja chars: 34</comment></data>
   <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0}（時）</value><comment>{0} = label;  | sites: ScheduleEditors.cs:380 TimeBox: Popup() | ja chars: 6</comment></data>
   <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0}（分）</value><comment>{0} = label;  | sites: ScheduleEditors.cs:381 TimeBox: Popup() | ja chars: 6</comment></data>
   <data name="ScreenView_Banner_1" xml:space="preserve"><value>許可を求められています</value><comment> | sites: ScreenView.cs:179 Banner: Text = ...; {FontSize = 15} | ja chars: 11</comment></data>
@@ -1042,4 +1040,7 @@
   <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>診断と不具合記録</value></data>
   <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>このPCで動いているBellTeamが見つかりました</value></data>
   <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>このPCのBellTeamに接続</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>デフォルトの送信先</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバー（統括）へ届きます。</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>最初のメンバー</value></data>
 </root>

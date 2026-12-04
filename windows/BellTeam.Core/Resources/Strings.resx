@@ -195,11 +195,10 @@
   <data name="ChildJoin_Title_1" xml:space="preserve"><value>決裁箱につなぎます</value><comment> | sites: ChildJoin.cs:9 Title: - | ja chars: 9</comment></data>
   <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>決裁箱の承認を待っています</value><comment> | sites: ChildJoin.cs:11 WaitingTitle: - | ja chars: 13</comment></data>
   <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>送信する本文・画像がありません。あるいは送信・読込中です。</value><comment> | sites: ConversationDraft.cs:19 BeginSendContent: new InvalidOperationException() | ja chars: 29</comment></data>
-  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>返信者を自動選択</value><comment> | sites: ConversationDraft.cs:49 Label: - | ja chars: 8</comment></data>
-  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>返信するメンバーを選択</value><comment> | sites: ConversationDraft.cs:49 Label: - | ja chars: 11</comment></data>
-  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>返信: {0}</value><comment>{0} = selectedNames[0];  | sites: ConversationDraft.cs:50 Label: - ; Timeline.cs:63 ReplyLabel: statement | ja chars: 7</comment></data>
-  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>返信: {0}人</value><comment>{0} = selectedNames.Count;  | sites: ConversationDraft.cs:50 Label: - | ja chars: 8</comment></data>
-  <data name="ConversationDraft_RoutingUnsetError_1" xml:space="preserve"><value>返信者の自動選択は未設定です。入力欄の上で返信するメンバーを選んでください。</value><comment> | sites: ConversationDraft.cs:51 RoutingUnsetError: - | ja chars: 38</comment></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>自動判定</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>全員</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>送信先: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>送信先: {0}人</value></data>
   <data name="GoalModels_Checking_1" xml:space="preserve"><value>ゴールを確認しています</value><comment> | sites: GoalModels.cs:216 Checking: - | ja chars: 11</comment></data>
   <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value><comment> | sites: GoalModels.cs:173 Codex: Bad() | ja chars: 8</comment></data>
   <data name="GoalModels_Date_1" xml:space="preserve"><value>yyyy年M月d日 H:mm</value><comment> | sites: GoalModels.cs:18 Date: ToString() ; LocalForm.cs:86 End: ToString() ; Subscription.cs:79 ValidUntil: ToString() | ja chars: 14</comment></data>
@@ -532,7 +531,6 @@
   <data name="PlanningModels_Next_2" xml:space="preserve"><value>未定</value><comment> | sites: PlanningModels.cs:126 Next: PlanningModels_Next_3() | ja chars: 2</comment></data>
   <data name="PlanningModels_Next_3" xml:space="preserve"><value>次回 {0}</value><comment>{0} = (DateTimeOffset.TryParse(nextRunAt, CultureInfo.In...;  | sites: PlanningModels.cs:126 Next: - | ja chars: 6</comment></data>
   <data name="PlanningModels_Payload_1" xml:space="preserve"><value>実行内容を入力してください。</value><comment> | sites: PlanningModels.cs:97 Payload: new ArgumentException() | ja chars: 14</comment></data>
-  <data name="PlanningModels_Payload_2" xml:space="preserve"><value>ルームではAIへの指示を選んでください。</value><comment> | sites: PlanningModels.cs:98 Payload: new ArgumentException() | ja chars: 20</comment></data>
   <data name="PlanningModels_Payload_3" xml:space="preserve"><value>曜日を選んでください。</value><comment> | sites: PlanningModels.cs:109 Payload: new ArgumentException() | ja chars: 11</comment></data>
   <data name="PlanningModels_Payload_4" xml:space="preserve"><value>予定の繰り返しが未対応です。</value><comment> | sites: PlanningModels.cs:114 Payload: new ArgumentException() | ja chars: 14</comment></data>
   <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>反映エラー</value><comment> | sites: PlanningModels.cs:169 StatusText: - | ja chars: 5</comment></data>
@@ -933,8 +931,6 @@
   <data name="Timeline_OriginMark_3" xml:space="preserve"><value>共有</value><comment> | sites: Timeline.cs:104 OriginMark: - | ja chars: 2</comment></data>
   <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>（画像）</value><comment> | sites: Timeline.cs:125 QuoteBody: - | ja chars: 4</comment></data>
   <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>元のメッセージは見つかりません</value><comment> | sites: Timeline.cs:123 QuoteNotFound: - | ja chars: 15</comment></data>
-  <data name="Timeline_ReplyLabel_1" xml:space="preserve"><value>返信者を判定中</value><comment> | sites: Timeline.cs:58 ReplyLabel: statement | ja chars: 7</comment></data>
-  <data name="Timeline_ReplyLabel_2" xml:space="preserve"><value>返信者の判定に失敗</value><comment> | sites: Timeline.cs:59 ReplyLabel: statement | ja chars: 9</comment></data>
   <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>画像ではないファイルはまだ共有できません。ファイルを外して、文章・URL・画像だけを送ってください。</value><comment> | sites: Timeline.cs:117 ShareRefusal: - | ja chars: 50</comment></data>
   <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>共有の内容を受け付けられませんでした。文章は2万字まで、URLは20個までです。</value><comment> | sites: Timeline.cs:119 ShareRefusal: - | ja chars: 40</comment></data>
   <data name="Timeline_StatusText_1" xml:space="preserve"><value>受付確認中</value><comment> | sites: Timeline.cs:30 StatusText: - | ja chars: 5</comment></data>
@@ -1113,4 +1109,7 @@ AI
   <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>席の詳細確認</value></data>
   <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP状態・再接続</value></data>
   <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>会話の進捗ストリーム</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>デフォルト（統括）</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>デフォルト: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>{0}宛て</value></data>
 </root>

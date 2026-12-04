@@ -60,10 +60,11 @@ public sealed class BellApi : IDisposable
         => SendAsync(target, text, [], targets, token);
     // Returns the id the history will carry for this message (Mac messageID(for:)): a room answers "id", a member "delivery_id"
     // (src/conversation/results.mjs user.post; the Mac reads it through convertFromSnakeCase).
-    public async Task<string> SendAsync(ChatTarget target, string text, ImageAttachment[] images, string[]? targets, CancellationToken token = default, string? replyTo = null, QuoteSelection? selection = null, ForwardSource? forward = null, ShareContent? share = null)
+    public async Task<string> SendAsync(ChatTarget target, string text, ImageAttachment[] images, string[]? targets, CancellationToken token = default, string? replyTo = null, QuoteSelection? selection = null, ForwardSource? forward = null, ShareContent? share = null, string? mode = null)
     {
         // reply_to is left out unless set: the server refuses anything that is not a non-empty string (reply.md "Request").
         var body = new Dictionary<string, object?> { ["message"] = TextContent.Normalize(text), ["images"] = images.Select(image => new ImagePayload(image.Mime, Convert.ToBase64String(image.Bytes))).ToArray(), ["targets"] = targets };
+        if (mode is not null && target.IsRoom) body["mode"] = mode;
         if (replyTo is not null) body["reply_to"] = replyTo;
         if (share is not null)
         {

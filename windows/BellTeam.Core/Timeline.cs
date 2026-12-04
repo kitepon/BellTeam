@@ -12,7 +12,6 @@ public static class Timeline
     // Mac TimelineMessage.status: a failed routing wins, then the message's own delivery, then the worst per-recipient delivery.
     public static string? DeliveryStatus(TimelineMessage message)
     {
-        if (Matches(message.Routing, "status", "failed")) return "failed";
         if (message.Delivery is { } own) return own;
         if (message.Deliveries.ValueKind != JsonValueKind.Array) return null;
         var values = new List<string>();
@@ -31,38 +30,10 @@ public static class Timeline
         "stopped" => CoreStrings.Timeline_StatusText_5, "delivered" => CoreStrings.Timeline_StatusText_6, "failed" => CoreStrings.Timeline_StatusText_7, _ => ""
     };
 
-    public static string DeliveryLabel(TimelineMessage message, bool isRoom)
+    public static string DeliveryLabel(TimelineMessage message)
     {
         if (!message.IsOutgoing) return "";
-        var existing = StatusText(DeliveryStatus(message));
-        if (!isRoom) return message.Delivery == "failed" && AcceptedUnknown(message.DeliveryTracking) ? CoreStrings.Timeline_DeliveryLabel_1 : existing;
-        if (message.Deliveries.ValueKind != JsonValueKind.Array) return existing;
-        var hasUnknown = false;
-        var hasFailure = Matches(message.Routing, "status", "failed");
-        foreach (var item in message.Deliveries.EnumerateArray())
-        {
-            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("delivery", out var status) || status.ValueKind != JsonValueKind.String) return existing;
-            if (status.GetString() != "failed") continue;
-            if (item.TryGetProperty("deliveryTracking", out var tracking) && AcceptedUnknown(tracking)) hasUnknown = true;
-            else hasFailure = true;
-        }
-        return hasUnknown ? hasFailure ? CoreStrings.Timeline_StatusText_7 : CoreStrings.Timeline_DeliveryLabel_3 : existing;
-    }
-
-    // Under a room message: who was chosen to reply. The names come from the caller so Core stays free of member lists.
-    public static string? ReplyLabel(TimelineMessage message, bool isRoom, Func<string, string?> memberName)
-    {
-        if (!isRoom || message.Routing.ValueKind != JsonValueKind.Object || !message.Routing.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String) return null;
-        switch (status.GetString())
-        {
-            case "pending": return CoreStrings.Timeline_ReplyLabel_1;
-            case "failed": return CoreStrings.Timeline_ReplyLabel_2;
-            case "ready":
-                var names = message.Routing.TryGetProperty("responders", out var responders) && responders.ValueKind == JsonValueKind.Array
-                    ? responders.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String).Select(item => memberName(item.GetString()!) ?? item.GetString()!).ToArray() : [];
-                return CoreStrings.ConversationDraft_Label_3((names.Length == 0 ? CoreStrings.OnePassword_ConnectionLine_2 : string.Join(CoreStrings.Approvals_CardRow_3, names)));
-            default: return null;
-        }
+        return message.Delivery == "failed" && AcceptedUnknown(message.DeliveryTracking) ? CoreStrings.Timeline_DeliveryLabel_1 : StatusText(DeliveryStatus(message));
     }
 
     // Machine entries (machine-stream.md "Fold view" and "Tool calls fold and the order rule"): nothing is hidden and nothing leaves its place in time. Consecutive folded entries of one fold_group

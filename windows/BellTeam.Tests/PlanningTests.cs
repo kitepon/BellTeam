@@ -29,7 +29,7 @@ public sealed class PlanningTests
     public void TimingPayloadMatchesServerAndOmitsIrrelevantFields(string frequency, string kind, string? expression)
     {
         var draft = new ScheduleDraft { Frequency = frequency, Content = "前\r\n後", Minute = 15, Hour = 9, Weekdays = [3, 1], Timezone = "Asia/Tokyo" };
-        var body = draft.Payload(false, []);
+        var body = draft.Payload();
         Assert.Equal(kind, body["kind"]); Assert.Equal("前\n後", body["prompt"]); Assert.False(body.ContainsKey("command")); Assert.False(body.ContainsKey("targets"));
         if (expression is not null) Assert.Equal(expression, body["expression"]); else Assert.False(body.ContainsKey("expression"));
         if (frequency == "once") { Assert.True(DateTimeOffset.TryParse((string)body["at"]!, out _)); Assert.False(body.ContainsKey("timezone")); }
@@ -38,15 +38,12 @@ public sealed class PlanningTests
         if (frequency == "interval_hours") { Assert.Equal(3, body["intervalHours"]); Assert.Equal(9, body["startHour"]); Assert.Equal(18, body["endHour"]); }
     }
     [Fact]
-    public void ExistingCronAndTimezoneStayExactAndRoomsNeverSendCommand()
+    public void ExistingCronAndTimezoneStayExact()
     {
         var original = JsonSerializer.Deserialize<Schedule>(ScheduleJson, BellApi.Json)!;
-        var draft = ScheduleDraft.From(original); Assert.Equal("0 9 * * 1-5", draft.Payload(true, ["bot-bell"])["expression"]); Assert.Equal("Asia/Tokyo", draft.Timezone);
-        Assert.Equal(new[] { "bot-bell" }, draft.Payload(true, ["bot-bell"])["targets"]);
-        Assert.Null(draft.Payload(true, [])["targets"]);
-        draft.Action = "command"; Assert.Throws<ArgumentException>(() => draft.Payload(true, []));
-        Assert.False(draft.Payload(false, []).ContainsKey("prompt"));
-        draft.Action = "prompt"; draft.Frequency = "weekly"; draft.Weekdays.Clear(); Assert.Throws<ArgumentException>(() => draft.Payload(false, []));
+        var draft = ScheduleDraft.From(original); Assert.Equal("0 9 * * 1-5", draft.Payload()["expression"]); Assert.Equal("Asia/Tokyo", draft.Timezone);
+        draft.Action = "command"; Assert.False(draft.Payload().ContainsKey("prompt"));
+        draft.Action = "prompt"; draft.Frequency = "weekly"; draft.Weekdays.Clear(); Assert.Throws<ArgumentException>(() => draft.Payload());
     }
     [Fact]
     public async Task ScheduleCrudAndRunUseExactRoutesAndMethods()
@@ -58,12 +55,12 @@ public sealed class PlanningTests
             return Task.FromResult(request.Method == HttpMethod.Delete ? new HttpResponseMessage(HttpStatusCode.NoContent) : StubHandler.Json(request.Method == HttpMethod.Get ? "{\"schedules\":[" + ScheduleJson + "]}" : request.RequestUri.AbsolutePath.EndsWith("/run") ? "{\"ran\":\"schedule-a\"}" : "{\"schedule\":" + ScheduleJson + "}"));
         }));
         var planning = new PlanningApi(api);
-        foreach (var room in new[] { false, true })
+        foreach (var room in new[] { false })
         {
-            var target = new ChatTarget(room ? "room-a" : "bot-bell", room); var entry = new ScheduledEntry(target, "担当", JsonSerializer.Deserialize<Schedule>(ScheduleJson, BellApi.Json)!);
+            var target = new ChatTarget("bot-bell", room); var entry = new ScheduledEntry(target, "担当", JsonSerializer.Deserialize<Schedule>(ScheduleJson, BellApi.Json)!);
             Assert.Single((await planning.SchedulesAsync(target)).Schedules);
-            await planning.SaveScheduleAsync(target, null, new ScheduleDraft { Content = "依頼" }.Payload(room, []));
-            await planning.SaveScheduleAsync(target, "schedule-a", new ScheduleDraft { Content = "依頼" }.Payload(room, []));
+            await planning.SaveScheduleAsync(target, null, new ScheduleDraft { Content = "依頼" }.Payload());
+            await planning.SaveScheduleAsync(target, "schedule-a", new ScheduleDraft { Content = "依頼" }.Payload());
             await planning.RunScheduleAsync(entry); await planning.DeleteScheduleAsync(entry);
             var prefix = target.Path + "/schedules";
             Assert.Equal(new[] { ("GET", prefix), ("POST", prefix), ("PUT", prefix + "/schedule-a"), ("POST", prefix + "/schedule-a/run"), ("DELETE", prefix + "/schedule-a") }, seen.TakeLast(5));
@@ -71,7 +68,7 @@ public sealed class PlanningTests
     }
     [Theory]
     [InlineData(200, 1)]
-    [InlineData(404, 3)]
+    [InlineData(404, 2)]
     [InlineData(401, 1)]
     [InlineData(500, 1)]
     public async Task AllSchedulesOnlyFallsBackForOlderServers(int status, int requests)
@@ -89,8 +86,7 @@ public sealed class PlanningTests
         if (status is 200 or 404)
         {
             var sources = await planning.AllSchedulesAsync(owners);
-            Assert.Equal(2, sources.Length);
-            Assert.False(sources[0].Target.IsRoom); Assert.True(sources[1].Target.IsRoom);
+            Assert.Single(sources); Assert.False(sources[0].Target.IsRoom); // a room has no schedules of its own
             Assert.Single(sources[0].Schedules);
         }
         else await Assert.ThrowsAsync<BellApiException>(() => planning.AllSchedulesAsync(owners));
@@ -342,7 +338,7 @@ public sealed class PlanningTests
     {
         var draft = ScheduleDraft.From(new Schedule { Id = "a", Kind = "cron", Prompt = "確認", Expression = expression, Timezone = "Asia/Tokyo" });
         Assert.Equal(frequency, draft.Frequency);
-        Assert.Equal(expression, draft.Payload(false, [])["expression"]);
+        Assert.Equal(expression, draft.Payload()["expression"]);
     }
     private static Workspace ScheduleWorkspace(List<(string Method, string Path)> requests, HttpStatusCode write = HttpStatusCode.OK) => new(origin => new BellApi(origin, new StubHandler((request, _) =>
     {
@@ -408,22 +404,6 @@ public sealed class PlanningTests
             editor.Dispose();
         });
     }
-    [Fact]
-    public void AnExistingRoomScheduleIsPutWholeWithItsRepliersAndNoCommand()
-    {
-        RunSta(() =>
-        {
-            var requests = new List<(string, string)>(); var closed = false;
-            using var workspace = ScheduleWorkspace(requests); Await(workspace.ConnectAsync("http://localhost", listen: false));
-            var entry = new ScheduledEntry(new ChatTarget("room-work", true), "作業部屋", JsonSerializer.Deserialize<Schedule>(ScheduleJson.Replace("\"targets\":null", "\"targets\":[\"bot-bell\"]"), BellApi.Json)!);
-            var view = new ScheduleEditorView(workspace, entry) { Closer = () => closed = true };
-            var body = view.Collect(out var owner);
-            Assert.True(owner.Target.IsRoom); Assert.Equal(new[] { "bot-bell" }, body["targets"]); Assert.Equal("0 9 * * 1-5", body["expression"]); Assert.Equal("Asia/Tokyo", body["timezone"]); Assert.False(body.ContainsKey("command"));
-            Await(view.SaveAsync()); Assert.Equal(("PUT", "/api/rooms/room-work/schedules/schedule-a"), requests.Single()); Assert.True(closed);
-            view.Dispose();
-        });
-    }
-
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     {
         if (root is T found) yield return found;
