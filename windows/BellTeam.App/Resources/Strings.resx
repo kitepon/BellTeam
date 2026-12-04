@@ -998,6 +998,7 @@
   <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0}は現在使えません。</value><comment>{0} = label; </comment></data>
   <data name="ClaudeReset_Action" xml:space="preserve"><value>利用枠の解除を反映</value></data>
   <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Claude の{0}で解除された利用枠（{1}）を BellTeam に反映しますか？</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Antigravity で解除された利用上限（{0}）を BellTeam に反映しますか？</value></data>
   <data name="ClaudeReset_AllModels" xml:space="preserve"><value>全モデル</value></data>
   <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>この版の本体では利用枠の解除を反映できません。</value></data>
   <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>解除された利用枠はありません。一覧を更新しました。</value></data>

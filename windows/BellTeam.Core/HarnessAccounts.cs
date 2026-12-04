@@ -38,6 +38,8 @@ public sealed record AccountsResponse
 {
     public AccountHarness[] Harnesses { get; init; } = [];
     public AccountHarness? Claude => Harnesses.FirstOrDefault(item => item.Harness == "claude" && item.Slots.Length != 0);
+    // Added with the Antigravity account limit; absent on an older body.
+    public AccountHarness? Antigravity => Harnesses.FirstOrDefault(item => item.Harness == "antigravity" && item.Slots.Length != 0);
 }
 // Bot item 'account' (transport.seatAccount): absent on older bodies and null for a seat without a slot.
 // Limits alone pick the slot (Owner ruling 2026-11-09), so the server's preferredSlot is not read.
@@ -53,11 +55,11 @@ public sealed class HarnessAccountsApi(BellApi api)
     }
 
     // The confirmation owns the observations. A retry with refreshed IDs would change what the user confirmed.
-    public async Task<AccountLimitResetResult?> ResetLimitsAsync(string slot, IReadOnlyList<ObservedAccountLimit> observedLimits, CancellationToken token = default)
+    public async Task<AccountLimitResetResult?> ResetLimitsAsync(string slot, IReadOnlyList<ObservedAccountLimit> observedLimits, CancellationToken token = default, string harness = "claude")
     {
         try
         {
-            return await api.PostAsync<AccountLimitResetResult>($"/api/accounts/claude/{Uri.EscapeDataString(slot)}/limits/reset", new { observedLimits }, token);
+            return await api.PostAsync<AccountLimitResetResult>($"/api/accounts/{harness}/{Uri.EscapeDataString(slot)}/limits/reset", new { observedLimits }, token);
         }
         catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { return null; }
     }
@@ -114,6 +116,14 @@ public static class AccountText
         var when = ResetTime(earliest?.ResetAt, now) is { } time ? CoreStrings.HarnessAccounts_LimitLine_4(time) : CoreStrings.HarnessAccounts_LimitLine_5;
         var secondAvailable = harness.Slots.Any(item => item.Slot == "2nd" && item.LoggedIn == true && item.Limits.All(limit => limit.Scope != "all"));
         return what + when + (slot.Slot == "1st" && secondAvailable ? CoreStrings.HarnessAccounts_LimitLine_6 : "");
+    }
+    // 「Antigravityは利用上限です。解除予定: 11/13 17:00」; the earliest reset of the account's limits, null without a limit.
+    public static string? AntigravityLimitLine(AccountSlot slot, DateTimeOffset now)
+    {
+        if (slot.Limits.Length == 0) return null;
+        var earliest = slot.Limits.Select(item => (item.ResetAt, At: DateTimeOffset.TryParse(item.ResetAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var value) ? value : (DateTimeOffset?)null))
+            .Where(item => item.At is not null).OrderBy(item => item.At).Select(item => item.ResetAt).FirstOrDefault();
+        return CoreStrings.HarnessAccounts_AntigravityLimit_1(ResetTime(earliest, now) ?? CoreStrings.HarnessAccounts_LimitText_3);
     }
     // The seat's slot on the member card; nothing for an absent/null account or another harness.
     public static string? SeatText(SeatAccount? account) => account?.Harness == "claude" ? SlotTitle(account.Slot) : null;

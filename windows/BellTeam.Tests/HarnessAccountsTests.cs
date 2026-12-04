@@ -185,7 +185,7 @@ public sealed class HarnessAccountsTests
     }
 
     // ---- the AIの認証 card ----
-    private static Workspace Server(Func<HttpRequestMessage, string, Task<HttpResponseMessage>> accounts, List<string> posts)
+    private static Workspace Server(Func<HttpRequestMessage, string, Task<HttpResponseMessage>> accounts, List<string> posts, bool antigravity = false)
         => new(origin => new BellApi(origin, new StubHandler(async (request, token) =>
         {
             var path = request.RequestUri!.AbsolutePath;
@@ -194,8 +194,9 @@ public sealed class HarnessAccountsTests
             return StubHandler.Json(path switch
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/owner" => ApiTests.Owner,
-                "/api/harness-auth" => """{"harnesses":[{"id":"codex","name":"Codex","members":2,"startWarning":null},{"id":"claude","name":"Claude","members":1,"startWarning":null}]}""",
+                "/api/harness-auth" => """{"harnesses":[{"id":"codex","name":"Codex","members":2,"startWarning":null},{"id":"claude","name":"Claude","members":1,"startWarning":null}""" + (antigravity ? """,{"id":"antigravity","name":"Antigravity","members":3,"startWarning":null}""" : "") + "]}",
                 "/api/harness-auth/claude" => """{"harness":"claude","slot":"1st","auth":{"status":"authenticated","input_required":false}}""",
+                "/api/harness-auth/antigravity" => """{"harness":"antigravity","auth":{"status":"authenticated","input_required":false}}""",
                 "/api/harness-auth/codex" => """{"harness":"codex","auth":{"status":"authenticated","input_required":false}}""",
                 _ => ApiTests.Page
             });
@@ -236,6 +237,35 @@ public sealed class HarnessAccountsTests
             Assert.Equal("claude-limit-reset-1st", System.Windows.Automation.AutomationProperties.GetAutomationId(reset));
             Assert.Empty(posts);
             window.Close();
+        });
+    }
+
+    [Fact]
+    public void AntigravityLimitShowsItsLineAndResetPostsTheObservedLimitOnce()
+    {
+        RunSta(() =>
+        {
+            var posts = new List<string>(); var cleared = false;
+            using var workspace = Server((request, _) =>
+            {
+                if (request.Method == HttpMethod.Post) { cleared = true; return Task.FromResult(StubHandler.Json("""{"slot":"1st","clearedScopes":["all"],"limits":[]}""")); }
+                return Task.FromResult(StubHandler.Json(cleared
+                    ? """{"harnesses":[{"harness":"antigravity","slots":[{"slot":"1st","loggedIn":null,"limits":[]}],"allLimited":[]}]}"""
+                    : """{"harnesses":[{"harness":"antigravity","slots":[{"slot":"1st","loggedIn":null,"limits":[{"scope":"all","resetAt":"2026-12-04T12:00:00Z","resetSource":"assumed","limitId":"L1"}]}],"allLimited":[]}]}"""));
+            }, posts, antigravity: true);
+            var window = OpenCard(workspace);
+            try
+            {
+                new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+                Assert.Contains(Texts(window), text => text.StartsWith("Antigravityは利用上限です。解除予定: "));
+                var reset = Assert.Single(Descendants<Button>(window), button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "antigravity-limit-reset");
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => window.OwnedWindows.OfType<ConfirmationWindow>().Single().DialogResult = true));
+                reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump();
+                Assert.Equal(["/api/accounts/antigravity/1st/limits/reset {\"observedLimits\":[{\"scope\":\"all\",\"limitId\":\"L1\"}]}"], posts);
+                Assert.DoesNotContain(Texts(window), text => text.StartsWith("Antigravityは利用上限です"));
+                Assert.DoesNotContain(Descendants<Button>(window), button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "antigravity-limit-reset");
+            }
+            finally { window.Close(); }
         });
     }
 
