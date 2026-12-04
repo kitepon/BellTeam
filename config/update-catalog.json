@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T13:55:56Z",
-  "expiresAt": "2026-12-11T13:55:56Z",
+  "publishedAt": "2026-12-04T14:43:49Z",
+  "expiresAt": "2026-12-11T14:43:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -713,15 +713,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
-      "versionId": "sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc",
+      "sourceCommit": "72a4ea8f7f65bc9a350690d9c118ad9d7679fac3",
+      "versionId": "sha256:914019144ed25ea0765c17929c84da57b26b345dca787a47174bbd80752b8f5f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:914019144ed25ea0765c17929c84da57b26b345dca787a47174bbd80752b8f5f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -730,21 +730,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の入れ替えが途中で止まっても、もう一度更新すると揃うようになりました。",
-        "Claude の CLAUDE.md に、Claude だけが読む共通の規範が書き足されるようになりました。"
+        "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
+        "本体の停止が遅れる段階を、ログで特定できるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
-      "versionId": "sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc",
+      "sourceCommit": "72a4ea8f7f65bc9a350690d9c118ad9d7679fac3",
+      "versionId": "sha256:914019144ed25ea0765c17929c84da57b26b345dca787a47174bbd80752b8f5f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:914019144ed25ea0765c17929c84da57b26b345dca787a47174bbd80752b8f5f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -753,8 +753,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の入れ替えが途中で止まっても、もう一度更新すると揃うようになりました。",
-        "Claude の CLAUDE.md に、Claude だけが読む共通の規範が書き足されるようになりました。"
+        "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
+        "本体の停止が遅れる段階を、ログで特定できるようになりました。"
       ]
     },
     {
