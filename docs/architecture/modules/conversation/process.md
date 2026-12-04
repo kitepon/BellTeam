@@ -381,7 +381,7 @@ flowchart LR
 flowchart LR
   Capture[実認証済元contextとDeliveryJob receipt / キロ] --> Check[親private authority前検査 / キロとモリー]
   Check --> Run[既assembly.runで元actorと実leaseを継承]
-  Run --> Read[facade.store.workInput / history.workInput]
+  Run --> Read["facade.store.workInput / history.workInput<br/>progress = status + newest 5 in-turn lines: interim words + effect machine.recentRows"]
   Read --> Index[Store.byDeliveryの保存確定一件]
   Index --> Result[同7keyとtext / 保存済固定statusのみprogress]
   Result --> Recheck[実completionと親authority後検査]

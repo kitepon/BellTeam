@@ -324,6 +324,8 @@ flowchart LR
 The shared lock prevents a cooperative live writer from permanently outrunning restore's inode catch-up. The lock is per Bot, so other Bots continue writing during maintenance. Live history reads continue across the atomic replacement.
 
 
+**`recentRows(botId, since, limit)`** (synchronous, memory window only, no file read) returns the newest `tool_use` and `words` rows at or after `since` as `{at, text}`, oldest first (thinking and tool results excluded). The `machine.recentRows` effect (`{botId, since, limit<=20}` to `{rows}`) hands it to `ConversationStore.workInput`, which appends the newest 5 lines (these rows plus the delivery's interim words, `- ` + one line, at most 200 characters each) to the delivery status in `progress` (at most 1000 characters). A failed read leaves the status alone.
+
 **`line(botId, seq)` and `rowSource(botId, rowId)`** read the file (through the index) and are asynchronous; `GET /api/bots/:id/machine-events/:seq` and the `machine.rowSource` effect await them. Same results and codes (`MACHINE_EVENT_NOT_FOUND`, a `null` source).
 
 ```mermaid

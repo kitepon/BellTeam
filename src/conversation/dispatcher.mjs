@@ -79,7 +79,8 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const native = new ConversationNative({ invoke, current, run: (state, operation) => contexts.run(state, operation),
     awaitStarted: context => background.awaitStarted(context) })
   const logPath = join(root, 'logs/direct-messages.jsonl'), store = new ConversationStore({ logPath, onCorruption: report => diagnostic(report),
-    machineRow: async (botId, rowId) => (await invoke('machine.rowSource', { botId, rowId })).source })
+    machineRow: async (botId, rowId) => (await invoke('machine.rowSource', { botId, rowId })).source,
+    machineRecent: async (botId, since, limit) => (await invoke('machine.recentRows', { botId, since, limit })).rows })
   const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots })
   const assets = new MessageAssets({ root, botsAssetsRoot: join(root, 'state/bots'),
     readImage: async (image, _maxBytes, leaseId) => Buffer.from((await invoke('runtime.image.read', { image, leaseId })).data, 'base64'),

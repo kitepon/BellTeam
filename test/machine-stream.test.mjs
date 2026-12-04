@@ -154,6 +154,8 @@ test('Codex segment projection survives reload, shares history actions and never
   assert.equal(rows[2].machine_event.tool.id, rows[3].machine_event.tool.id)
   assert.deepEqual(await ms.line('bot-d', 6), { seq: 6, line: lines[5] })
   assert.equal((await ms.rowSource('bot-d', rows[0].id)).text, 'Working')
+  assert.deepEqual(ms.recentRows('bot-d', '', 2).map(row => row.at), rows.filter(row => ['tool_use', 'words'].includes(row.machine_event.view)).slice(-2).map(row => row.at))
+  assert.equal(ms.recentRows('bot-d', '', 20).length, 3) // words, tool_use, words; not thinking or tool_result
   assert.deepEqual(changes.at(-1), { all: false, topics: ['timeline'], botIds: ['bot-d'], roomIds: [] })
   assert.deepEqual(requested, [])
   await assert.rejects(() => ms.answer('1', { decision: 'allow' }), { code: 'SEAT_REQUEST_NOT_FOUND' })
