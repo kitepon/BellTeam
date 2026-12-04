@@ -57,6 +57,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private readonly SeatApprovalBar seatApprovalBar = new();
         private readonly Button latest = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.ArrowDown, 20, Brushes.White, thickness: 2.2), Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 12, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
     private StackPanel? messageStack;
+    private readonly ReplyTargetButton replyTarget;
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 16, PlaceholderText = AndroidStrings.PhoneShell_composer_1 };
     private readonly SeatControlBar seatControlBar = new();
     private readonly GoalPill goalPill = new();
@@ -79,6 +80,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     public PhoneShell()
     {
         model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
+        replyTarget = new ReplyTargetButton(model);
         // The Approval Box client of this phone (client-v0.5.md): /v1 now, the device session when the server says peer_channel; the server decides, no switch file.
         approvalBox = AndroidApprovalBoxDevice.Create(() => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
         approvals = new ApprovalsHub(model, approvalBox?.Source); approvalBox?.Attach(approvals); approvals.Changed += UpdateApprovalsEntry;
@@ -131,7 +133,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var cancelQuote = new Button { Classes = { "plain" }, Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), Background = Brushes.Transparent, Content = Icons.Draw(Icons.Close, 16, BellTheme.Muted) };
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
         seatApprovalBar.Attach(model); Grid.SetRow(seatApprovalBar, 1); seatApprovalBar.VerticalAlignment = VerticalAlignment.Top;
@@ -491,6 +493,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
                 var notice = model.StopResult;
                 stopNotice.Text = notice?.Message; stopNotice.IsVisible = notice is not null;
                 stopNotice.Foreground = notice?.IsError == true ? BellTheme.Red : BellTheme.Violet; break;
+            case nameof(LinuxWorkspace.IsRoom) or nameof(LinuxWorkspace.ReplyTargetLabel) or nameof(LinuxWorkspace.Selected): replyTarget.Update(); break;
             case nameof(LinuxWorkspace.SendError): sendError.Text = model.SendError; sendError.IsVisible = !string.IsNullOrEmpty(model.SendError); break;
             case nameof(LinuxWorkspace.DraftText): if (!syncingComposer) { syncingComposer = true; try { composer.Text = model.DraftText; } finally { syncingComposer = false; } } break;
             case nameof(LinuxWorkspace.CanSend) or nameof(LinuxWorkspace.SendLabel): send.IsEnabled = model.CanSend; send.Content = model.SendLabel; break;
