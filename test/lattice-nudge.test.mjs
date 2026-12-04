@@ -319,3 +319,106 @@ test('nudge: a card done since the tick read is not prompted; a Bot left with no
   assert.deepEqual(sent.map(item => item.target), ['bot-b'])
   assert.deepEqual(out, { charts: 1, prompted: 1, skipped: 1, failed: 0 })
 })
+
+test('audit_pending: projectChart extracts verified audit_pending phases and nudgeSweep prompts the owner with the exact close/review command', async () => {
+  const { projectChart } = await import('../src/lattice/projection.mjs')
+  const read = {
+    state: 'verified',
+    store: {
+      members: [
+        {
+          plan: { plan_key: 'p-conv', phases: [{ phase_id: 'ph1', title: 'Conv', gate_policy: 'heavy' }, { phase_id: 'ph2', title: 'Done', gate_policy: 'heavy' }], tasks: [] },
+          tasks: [],
+          phases: [{ phase_id: 'ph1', status: 'gate_ready' }, { phase_id: 'ph2', status: 'closed_unaudited' }],
+          coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } },
+          activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' } },
+        },
+        {
+          plan: { plan_key: 'p-enf', phases: [{ phase_id: 'ph1', title: 'Heavy', gate_policy: 'heavy' }, { phase_id: 'ph2', title: 'Rev', gate_policy: 'light' }, { phase_id: 'ph3', title: 'Rej', gate_policy: 'light' }], tasks: [] },
+          tasks: [],
+          phases: [{ phase_id: 'ph1', status: 'gate_ready' }, { phase_id: 'ph2', status: 'reviewing' }, { phase_id: 'ph3', status: 'rejected' }],
+          coordination: { mode: 'enforced', declared_by: { agent: 'bot-b' } },
+          activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-b' } },
+        },
+      ],
+    },
+  }
+  const projected = projectChart({ read, members })
+  assert.deepEqual(projected.auditPending, [
+    { plan: 'p-conv', phaseId: 'ph1', title: 'Conv', status: 'gate_ready', auditRequired: false, owner: 'bot-a' },
+    { plan: 'p-enf', phaseId: 'ph1', title: 'Heavy', status: 'gate_ready', auditRequired: true, owner: 'bot-b' },
+    { plan: 'p-enf', phaseId: 'ph2', title: 'Rev', status: 'reviewing', auditRequired: false, owner: 'bot-b' },
+    { plan: 'p-enf', phaseId: 'ph3', title: 'Rej', status: 'rejected', auditRequired: false, owner: 'bot-b' },
+  ])
+  // Unverified reads emit no auditPending prompts.
+  assert.deepEqual(projectChart({ read: { ...read, state: 'unverified' }, members }).auditPending, [])
+
+  const sent = [], again = new Map()
+  const effect = async (method, params) => method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
+  const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: [], auditPending: projected.auditPending }]
+  let t = 0
+  const out1 = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, again, clock: () => t })
+  assert.equal(out1.prompted, 2)
+  const msgA = sent.find(m => m.target === 'bot-a').message
+  const msgB = sent.find(m => m.target === 'bot-b').message
+  assert.ok(msgA.startsWith('Lattice: you are not running'), 'audit_pending-only prompt must match SWEEP_PROMPT prefix')
+  assert.ok(msgB.startsWith('Lattice: you are not running'), 'audit_pending-only prompt must match SWEEP_PROMPT prefix')
+  assert.ok(msgA.includes('lattice todo phase close-unaudited --plan p-conv --phase ph1 --reason <text>'), msgA)
+  assert.ok(msgB.includes('lattice todo phase review --plan p-enf --phase ph1 --reason <text>'), msgB)
+  assert.ok(!msgB.includes('close-unaudited --plan p-enf --phase ph1'), 'enforced + heavy must not offer close-unaudited')
+  assert.ok(msgB.includes('lattice todo phase accept --plan p-enf --phase ph2'), msgB)
+  assert.ok(msgB.includes('lattice todo phase reopen --plan p-enf --phase ph3 --reason <text>'), msgB)
+
+  // Unchanged audit_pending respects AGAIN_MIN backoff and fresh() drops closed phases.
+  t = 30_000
+  const out2 = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, again, clock: () => t })
+  assert.equal(out2.prompted, 0)
+  t = 120_000
+  const out3 = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, again, clock: () => t, fresh: async () => [] })
+  assert.equal(out3.prompted, 0)
+})
+
+test('core.nudge fresh(): keeps an audit_pending phase still open and drops one closed before send', async () => {
+  const makeRead = phaseStatus => ({
+    state: 'verified',
+    next_ready: [],
+    store: {
+      members: [{
+        plan: { plan_key: 'p1', phases: [{ phase_id: 'ph1', title: 'Phase 1', gate_policy: 'heavy' }], tasks: [] },
+        tasks: [],
+        phases: [{ phase_id: 'ph1', status: phaseStatus }],
+        coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } },
+        activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' } },
+      }],
+    },
+  })
+  const runCase = async closeBeforeFresh => {
+    let sourceCalls = 0, readCalls = 0
+    const sent = []
+    const cli = {
+      list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok-1' }],
+      sources: async ids => new Map(ids.map(id => [id, closeBeforeFresh && ++sourceCalls > 0 ? 'tok-2' : 'tok-1'])),
+      readNewsRecord: async () => ({}),
+      writeNewsRecord: async () => {},
+      readOwnerRecord: async () => ({}),
+      writeOwnerRecord: async () => {},
+      runHost: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
+      displayRead: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
+      run: async () => ({ exitCode: 0, stdout: JSON.stringify(makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready')), stderr: '' }),
+    }
+    const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+    const effect = async (method, params) => method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
+    const out = await core.nudge({ projectIds: ['alpha'] }, effect)
+    return { out, sent }
+  }
+  const kept = await runCase(false)
+  assert.equal(kept.out.prompted, 1)
+  assert.equal(kept.sent.length, 1)
+  assert.ok(kept.sent[0].message.includes('lattice todo phase close-unaudited --plan p1 --phase ph1 --reason <text>'), kept.sent[0].message)
+
+  const dropped = await runCase(true)
+  assert.equal(dropped.out.prompted, 0)
+  assert.equal(dropped.out.skipped, 1)
+  assert.equal(dropped.sent.length, 0)
+})

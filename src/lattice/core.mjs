@@ -208,14 +208,22 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       if (!ids.length) return empty
       const memos = await syncAll(ids, effect, rows, tokensOf(rows))
       const charts = ids.map((projectId, i) => ({ projectId, name: memos[i].content.name, createdBy: memos[i].content.createdBy, cards: memos[i].content.cards,
+        auditPending: memos[i].projection?.auditPending ?? [],
         news: memos[i].projection?.news ?? [], verified: memos[i].content.state === 'verified' && !memos[i].content.degraded?.length }))
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
-      // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
+      // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card or audit_pending phase no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
       const fresh = async entries => {
-        const ids = [...new Set(entries.map(entry => entry.projectId))], now = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo.content]))
+        const ids = [...new Set(entries.map(entry => entry.projectId))], now = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo]))
         return entries.flatMap(entry => {
-          const content = now.get(entry.projectId), current = content.degraded?.length ? null : content.cards.find(item => item.id === entry.card.id && (item.state === 'in-progress' || item.state === 'ready'))
-          return entry.news ? [entry] : current ? [{ ...entry, card: current }] : []
+          const memo = now.get(entry.projectId), content = memo.content
+          if (entry.news) return [entry]
+          if (entry.auditPhase) {
+            const current = content.degraded?.length ? null : (memo.projection?.auditPending ?? [])
+              .find(item => item.plan === entry.auditPhase.plan && item.phaseId === entry.auditPhase.phaseId)
+            return current ? [{ ...entry, auditPhase: current }] : []
+          }
+          const current = content.degraded?.length ? null : content.cards.find(item => item.id === entry.card.id && (item.state === 'in-progress' || item.state === 'ready'))
+          return current ? [{ ...entry, card: current }] : []
         })
       }
       const out = await nudgeSweep(charts, { laneOf, log, effect, warned, promptedAt, again, fresh, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })

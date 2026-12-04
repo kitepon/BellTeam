@@ -1,6 +1,7 @@
 // Pure projection of one Lattice display read into a chart (docs/architecture/modules/lattice/README.md, Projection rules). No I/O.
 const DISPLAY = ['verified', 'unverified', 'last_verified', 'unavailable']
 const STATUS = ['pending', 'in-progress', 'blocked', 'done', 'retired']
+const AUDIT_PENDING = new Set(['gate_ready', 'reviewing', 'rejected'])
 const text = value => typeof value === 'string' && value !== '' ? value : null
 const stamp = value => typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null
 const later = (a, b) => !a ? b : !b ? a : Date.parse(b) > Date.parse(a) ? b : a
@@ -24,17 +25,33 @@ export function projectChart({ read, ready = null, members = [], previous = null
   const state = DISPLAY.includes(read?.state) ? read.state : 'unavailable'
   const raw = state === 'unverified'
   const assigned = laneResolver(members)
-  const cards = new Map(), deps = [], cross = [], phases = [], parents = new Map()
+  const cards = new Map(), deps = [], cross = [], phases = [], auditPending = [], parents = new Map()
   // Facts of a task connected on another chart: external_tasks, keyed `<project>:<plan>/<task>`.
   const outside = new Map(list(read?.external_tasks).filter(item => text(item?.project_id) && ref(item)).map(item => [`${item.project_id}:${ref(item)}`, item]))
   let first = null, updatedAt = null
   for (const member of list(read?.store?.members)) {
     const plan = member?.plan, key = text(plan?.plan_key)
     if (!key) continue
-    const phaseIds = new Set()
+    const phaseIds = new Set(), phaseMeta = new Map()
     for (const phase of list(plan.phases)) {
       const id = text(phase?.phase_id)
-      if (id && !phaseIds.has(id)) { phaseIds.add(id); phases.push({ id: `${key}/${id}`, title: text(phase.title) }) }
+      if (id && !phaseIds.has(id)) {
+        phaseIds.add(id)
+        const title = text(phase.title)
+        phases.push({ id: `${key}/${id}`, title })
+        phaseMeta.set(id, { title, gatePolicy: text(phase.gate_policy) })
+      }
+    }
+    if (!raw && state === 'verified') {
+      const owner = assigned(text(member?.activity?.first?.agent)) ?? assigned(text(member?.coordination?.declared_by?.agent)) ?? null
+      const enforced = member?.coordination?.mode === 'enforced'
+      for (const phase of list(member?.phases)) {
+        const pid = text(phase?.phase_id), pStatus = text(phase?.status)
+        if (!pid || !AUDIT_PENDING.has(pStatus)) continue
+        const meta = phaseMeta.get(pid)
+        auditPending.push({ plan: key, phaseId: pid, title: meta?.title ?? null, status: pStatus,
+          auditRequired: enforced && meta?.gatePolicy === 'heavy', owner })
+      }
     }
     const states = new Map(list((raw ? member.snapshot : member)?.tasks).map(task => [task?.task_id, task]))
     // Lattice's compact read (K3): what the journal gives the screens, already reduced. An unverified raw member has none.
@@ -153,7 +170,7 @@ export function projectChart({ read, ready = null, members = [], previous = null
   const all = [...cards.values()], counted = all.filter(card => card.counted), count = state => counted.filter(card => card.state === state).length
   // `closed` (Lattice's open read, a457): the finished tasks of closed trees, which this read does not carry.
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, cards: all, edges, waits, phases, externals: [...externals.values()], news,
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),
