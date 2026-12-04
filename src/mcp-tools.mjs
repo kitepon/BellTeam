@@ -192,7 +192,7 @@ async function runBellTeamTool(context) {
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })
     // from is the seat resolved by seat-mcp (a fork resolves to its parent Bot), never a tool argument.
-    return latticeToolHandlers[name]({ lattice: context.lattice, from, args })
+    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, ...(context.addGate && { addGate: context.addGate }) })
   }
   if (conversationTools.some(tool => tool.name === name))
     return callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })
