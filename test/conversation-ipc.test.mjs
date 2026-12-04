@@ -798,3 +798,10 @@ test('a late result-ready keeps the sent result and the channel', { timeout: 400
   assert.deepEqual(await request, { done: true })
   assert.equal(endpoints[1].connected, true)
 })
+
+test('room post reaches the native turn through the execution.turn effect (room-post-503)', { timeout: 5000 }, async t => {
+  const h = await setup(t)
+  const result = await h.request('room.post', { from: 'user', room: 'room-conversation-probe', message: 'hello room', images: [], mode: 'default' })
+  assert.equal(result.ok, true)
+  assert.equal(h.native.length, 1)
+})
