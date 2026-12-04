@@ -19,6 +19,7 @@ const samples = {
   'execution.shown.read': [{ botId: 'bot-a' }, { shownId: 'shown-a', words: ['hello'], endedAt: null }],
   'execution.shown.consume': [{ botId: 'bot-a', shownId: 'shown-a' }, { applied: true }],
   'machine.rowSource': [{ botId: 'bot-a', rowId: 'me-3-0' }, { source: { sender: { id: 'bot-a', name: 'A' }, at: '2026-11-20T00:00:00.000Z', text: 'hello' } }],
+  'machine.recentRows': [{ botId: 'bot-a', since: '2026-11-20T00:00:00.000Z', limit: 5 }, { rows: [{ at: '2026-11-20T00:00:01.000Z', text: 'Bash: ls' }] }],
   'members.profiles.read': [{}, { bots: [{ id: 'bot-a', name: 'A' }] }],
   'execution.assertAccess': [{}, { allowed: true }],
   'execution.reconcile': [{ botId: 'bot-a', deliveryId: 'delivery-a', target: { session_id: 'bot-a', launch_id: 'a'.repeat(32) } }, { recoveryId: 'recovery-a' }],

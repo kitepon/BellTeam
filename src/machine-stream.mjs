@@ -643,6 +643,13 @@ export class MachineStream {
     return item ? { sender: { id: botId, ...(this.bots.get(botId)?.name ? { name: this.bots.get(botId).name } : {}) }, at: item.at, text: item.machine_event.text } : null
   }
 
+  // live-summary-input: the newest tool calls and words at or after `since`, from the window in memory (no file read), oldest first.
+  recentRows(botId, since, limit) {
+    const rows = this.state.get(botId)?.quiet.snapshot() ?? []
+    return rows.filter(row => row.at >= since && ['tool_use', 'words'].includes(row.machine_event.view) && row.message)
+      .slice(-limit).map(row => ({ at: row.at, text: row.message }))
+  }
+
   // The stored raw line of one seq, read from the file.
   async line(botId, seq) {
     const bot = this.state.get(botId), wanted = Number(seq)

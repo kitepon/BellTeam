@@ -11,7 +11,7 @@ import { contentOf } from './origin-reference.mjs'
 const readAt = promisify(readFile)
 const DIRECT = 'bellteam.direct-message.v1', INTERIM = 'bellteam.interim-word.v1', STATUS = 'bellteam.delivery-status.v1'
 // The log is the store; memory keeps one small Ref per record and reads a body from the file when a row is drawn (history-store.md).
-const CHUNK = 8 << 20, BODIES = 2048, STRINGS = 10000
+const ACTIVITY = 5, CHUNK = 8 << 20, BODIES = 2048, STRINGS = 10000
 const strings = new Map()
 // The same few ids, schemas and states repeat in every record; one string each, bounded so a stray value cannot grow the table.
 const word = value => {
@@ -24,8 +24,9 @@ const word = value => {
 
 export class ConversationStore {
   // machineRow(botId, rowId) -> {sender, at, text} | null: a machine seat's stream row can be quoted and forwarded (machine-stream.md).
-  constructor({ logPath, onCorruption = logCorruption, machineRow = async () => null, chunkBytes = CHUNK }) {
+  constructor({ logPath, onCorruption = logCorruption, machineRow = async () => null, machineRecent = async () => [], chunkBytes = CHUNK }) {
     this.chunkBytes = chunkBytes
+    this.machineRecent = machineRecent
     this.machineRow = machineRow
     this.logPath = logPath
     this.onCorruption = onCorruption
@@ -92,8 +93,14 @@ export class ConversationStore {
       || record?.target !== input.botId || typeof record.from !== 'string' || typeof record.at !== 'string'
       || typeof record.message !== 'string' || !record.message.trim()) return null
     const status = (state.statuses.get(input.deliveryId) ?? record).delivery
+    const label = ['running', 'steered', 'delivered', 'failed', 'stopped'].includes(status) ? status : ''
+    // live-summary-input: the newest in-turn activity (tool calls, words) of this delivery follows the status; a port failure leaves the status alone.
+    const live = (state.byBot.get(input.botId) ?? []).filter(ref => ref.schema === INTERIM && ref.at >= record.at).map(ref => load(state, ref))
+      .filter(row => !row.kind && !row.seat).map(row => ({ at: row.at, text: row.text }))
+    live.push(...await this.machineRecent(input.botId, record.at, ACTIVITY).catch(() => []))
+    const lines = live.sort((a, b) => a.at.localeCompare(b.at)).slice(-ACTIVITY).map(row => '- ' + row.text.replace(/\s+/gu, ' ').trim().slice(0, 200))
     return { ...input, text: [...record.message].slice(0, 4000).join(''),
-      progress: ['running', 'steered', 'delivered', 'failed', 'stopped'].includes(status) ? status : '' }
+      progress: [label, ...lines].filter(Boolean).join('\n').slice(0, 1000) }
   }
   // reply.md "What can be quoted": an Owner<->Bot row or the Bot's in-turn words of this one conversation; anything else is null.
   async quoteSource(botId, id) {

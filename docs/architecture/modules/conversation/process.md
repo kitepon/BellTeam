@@ -381,9 +381,9 @@ flowchart LR
 flowchart LR
   Capture[実認証済元contextとDeliveryJob receipt / キロ] --> Check[親private authority前検査 / キロとモリー]
   Check --> Run[既assembly.runで元actorと実leaseを継承]
-  Run --> Read[facade.store.workInput / history.workInput]
+  Run --> Read["facade.store.workInput / history.workInput<br/>progress = status + newest 5 in-turn lines: interim words + effect machine.recentRows"]
   Read --> Index[Store.byDeliveryの保存確定一件]
-  Index --> Result[同7keyとtext / 保存済固定statusのみprogress]
+  Index --> Result[同7keyとtext / progress=保存済statusと直近の途中発言・ツール行（最大1000字）]
   Result --> Recheck[実completionと親authority後検査]
   Recheck --> Worker[全体一人の共有agent / キロ]
 ```

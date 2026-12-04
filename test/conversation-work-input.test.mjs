@@ -69,6 +69,20 @@ async function setup(t) {
 const work = anchor => ({ botId: anchor.target, sessionId: 'session-original', launchId: 'launch-original',
   inputRevision: 'job-original', deliveryId: anchor.deliveryId, context: anchor.context, contextId: anchor.contextId })
 
+test('work input carries the newest in-turn words and machine tool rows under the status', async t => {
+  const root = await directory(t), path = join(root, 'direct.jsonl'), at = n => `2026-11-04T12:00:0${n}.000Z`
+  const words = (n, text, extra = {}) => ({ schema: 'bellteam.interim-word.v1', id: `w${n}`, at: at(n), bot: input.target, group_id: input.deliveryId, text, ...extra })
+  await writeFile(path, [direct, words(1, 'looking at the log'), words(2, 'final', { kind: 'answer' }), words(3, 'fork', { seat: { kind: 'fork', fork_id: 'f' } })].map(line).join(''))
+  const calls = [], store = new ConversationStore({ logPath: path, onCorruption: () => {},
+    machineRecent: async (bot, since, limit) => { calls.push([bot, since, limit]); return [{ at: at(4), text: 'Bash: npm test' }, { at: at(5), text: 'x'.repeat(500) }] } })
+  const result = await store.workInput(work(input))
+  assert.deepEqual(calls, [[input.target, direct.at, 5]])
+  assert.equal(result.progress.split('\n').slice(0, 3).join('|'), 'running|- looking at the log|- Bash: npm test')
+  assert.ok(result.progress.length <= 1000)
+  const failing = new ConversationStore({ logPath: path, onCorruption: () => {}, machineRecent: async () => { throw new Error('down') } })
+  assert.equal((await failing.workInput(work(input))).progress, 'running\n- looking at the log')
+})
+
 test('work input reads only committed unique target originals and closed saved status', async t => {
   const root = await directory(t), path = join(root, 'direct.jsonl')
   const store = new ConversationStore({ logPath: path, onCorruption: () => {} })

@@ -40,6 +40,10 @@ export function createConversationParentEffects({ getServices, observerEffects, 
         if (typeof services.seatStream?.rowSource !== 'function') unavailable()
         result = { source: await services.seatStream.rowSource(params.botId, params.rowId) }
         break
+      case 'machine.recentRows':
+        if (typeof services.seatStream?.recentRows !== 'function') unavailable()
+        result = { rows: services.seatStream.recentRows(params.botId, params.since, params.limit) }
+        break
       case 'members.profiles.read': {
         const read = services.bots?.readCached ?? services.bots?.refresh
         if (typeof read !== 'function') unavailable()
