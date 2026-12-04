@@ -31,7 +31,7 @@ RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-m
 # No AI CLI (Claude Code, Codex, Grok, Cursor) is installed here: the user installs each with 最新版を入れる in AIの認証 into /home/bell/.local (a451, Owner 2026-11-19).
 # RTK（担当ドリリー）。本家のinstall.shがsha256を照合する。~/.localは利用者のCLIの置き場（cursor-cliのvolume）で隠れるため/usr/local/binへ置く。
 # 版を固定する: 最新版の検索はGitHub APIを使い、CIの共有IPでは回数制限で失敗する（2026-11-08）。版の更新はドリリー。
-ARG RTK_VERSION=v1.2.0
+ARG RTK_VERSION=v1.2.1
 RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | RTK_VERSION=$RTK_VERSION RTK_INSTALL_DIR=/usr/local/bin sh \
   && rtk --version
 # 1Password CLI for the usage module (UID1001, fixed PATH /usr/local/bin). Latest from 1Password's update feed (no GitHub API);
