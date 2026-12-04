@@ -86,7 +86,6 @@ public sealed record Room
     public required string Name { get; init; }
     public string Purpose { get; init; } = "";
     public required string[] MemberIds { get; init; }
-    public string? RepresentativeId { get; init; }
     // room-v2: the member a send with no chosen recipient goes to (the 統括); the server falls back to the first member.
     public string? DefaultBotId { get; init; }
     public string Avatar { get; init; } = "";

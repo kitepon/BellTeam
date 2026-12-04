@@ -451,8 +451,6 @@ internal static class AppStrings
     public static string MemberEditors_Build_23 => Get("MemberEditors_Build_23");
     public static string MemberEditors_Build_24 => Get("MemberEditors_Build_24");
     public static string MemberEditors_Build_25 => Get("MemberEditors_Build_25");
-    public static string MemberEditors_Build_27 => Get("MemberEditors_Build_27");
-    public static string MemberEditors_Build_28 => Get("MemberEditors_Build_28");
     public static string MemberEditors_Build_3 => Get("MemberEditors_Build_3");
     public static string MemberEditors_Build_30 => Get("MemberEditors_Build_30");
     public static string MemberEditors_Build_4 => Get("MemberEditors_Build_4");
@@ -482,7 +480,6 @@ internal static class AppStrings
     public static string MemberEditors_RenderJoined_2 => Get("MemberEditors_RenderJoined_2");
     public static string MemberEditors_Render_1 => Get("MemberEditors_Render_1");
     public static string MemberEditors_Render_2 => Get("MemberEditors_Render_2");
-    public static string MemberEditors_ShowRepresentatives_1 => Get("MemberEditors_ShowRepresentatives_1");
     public static string MemberEditors_fastRowParts_1 => Get("MemberEditors_fastRowParts_1");
     public static string MemberEditors_installHint_1 => Get("MemberEditors_installHint_1");
     public static string MemberEditors_lockRowParts_1 => Get("MemberEditors_lockRowParts_1");

@@ -367,24 +367,6 @@ public sealed class EditorTests
     }
 
     // ---- the room editor ----
-    [Fact]
-    public void RoomRepresentativeOffersNoneAndTheCheckedMembersOnly()
-    {
-        RunSta(() =>
-        {
-            using var workspace = Stubbed((request, _) => request.RequestUri!.AbsolutePath == "/api/rooms/room-work" ? StubHandler.Json("""{"room":{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-bell"],"representativeId":"bot-bell"}}""") : null, () => TwoBots);
-            Await(workspace.ConnectAsync("http://localhost", listen: false));
-            var editor = new RoomEditorView(workspace, "room-work"); Await(editor.InitializeAsync());
-            string[] Offered() => editor.RepresentativePicker.ItemsSource.Cast<FormOption>().Select(option => option.Id).ToArray();
-            Assert.Equal(new[] { "", "bot-bell" }, Offered()); Assert.Equal("bot-bell", editor.RepresentativePicker.SelectedValue);
-            Tap(editor, "すべてのメンバーから選ぶ（1人）"); Tap(editor, "ミカを加える"); Assert.Equal(new[] { "", "bot-bell", "bot-two" }, Offered());
-            Assert.Equal(new[] { "代表なし", "ベル 開発", "ミカ" }, editor.RepresentativePicker.ItemsSource.Cast<FormOption>().Select(option => option.Label).ToArray());
-            Tap(editor, "ベル 開発を外す"); Assert.Equal(new[] { "", "bot-two" }, Offered()); Assert.Equal("", editor.RepresentativePicker.SelectedValue);
-            Assert.Contains(Buttons(editor), button => System.Windows.Automation.AutomationProperties.GetName(button) == "ルームを削除"); Assert.Contains(EditorText.RoomDeleteFooter, Texts(editor).Select(text => text.Text));
-            editor.Dispose();
-        });
-    }
-
     private static void Tap(DependencyObject root, string name) => Buttons(root).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == name).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
     // Mac RoomEditor: the room's members with a remove row each, a search over the others, and a plus row each; the saved ids are the same as before.
@@ -397,7 +379,7 @@ public sealed class EditorTests
             string? body = null;
             using var workspace = Stubbed((request, _) =>
             {
-                if (request.RequestUri!.AbsolutePath == "/api/rooms/room-work" && request.Method == HttpMethod.Get) return StubHandler.Json("""{"room":{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-bell"],"representativeId":"bot-bell"}}""");
+                if (request.RequestUri!.AbsolutePath == "/api/rooms/room-work" && request.Method == HttpMethod.Get) return StubHandler.Json("""{"room":{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-bell"]}}""");
                 if (request.Method == HttpMethod.Patch) { body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult(); return StubHandler.Json("""{"room":{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-two"]}}"""); }
                 return null;
             }, () => Bots);
@@ -413,10 +395,10 @@ public sealed class EditorTests
             search.Text = ""; Assert.Contains(Buttons(editor), button => System.Windows.Automation.AutomationProperties.GetName(button) == "すべてのメンバーから選ぶ（2人）");
             Tap(editor, "すべてのメンバーから選ぶ（2人）"); Assert.Equal(new[] { "ベル 開発を外す", "ミカ 調査担当を加える", "ナナ 資料集めを加える" }, Tapped());
             Tap(editor, "ミカ 調査担当を加える"); Assert.Contains(Texts(editor), text => text.Text == "参加メンバー（2人）"); Assert.Equal(new[] { "ベル 開発を外す", "ミカ 調査担当を外す", "ナナ 資料集めを加える" }, Tapped());
-            // Removing the representative clears it; the saved ids are the members in the room.
-            Tap(editor, "ベル 開発を外す"); Assert.Equal("", editor.RepresentativePicker.SelectedValue);
+            // The saved ids are the members in the room.
+            Tap(editor, "ベル 開発を外す");
             Await(editor.SaveAsync());
-            Assert.Equal("""{"memberIds":["bot-two"],"representativeId":null}""", body);
+            Assert.Equal("""{"memberIds":["bot-two"]}""", body);
             editor.Dispose();
             var empty = new RoomEditorView(workspace, null); Await(empty.InitializeAsync());
             Assert.Contains(Texts(empty), text => text.Text == "参加メンバー（0人）"); Assert.Contains(Texts(empty), text => text.Text == "まだ誰もいません。下から追加してください。"); empty.Dispose();

@@ -499,24 +499,23 @@ public sealed class MemberEditorView : EditorFormView
     internal void ShowFolderRefusalForRender(string code) { errorText = SaveRefusal(new BellApiException("", System.Net.HttpStatusCode.Conflict, code)); RenderNotices(); }
 }
 
-// Mac RoomEditor: ルーム (photo, name, shared work), メンバー, 代表, and 削除 for an existing room. Failures open the 操作を完了できませんでした alert.
+// Mac RoomEditor: ルーム (photo, name, shared work), メンバー, デフォルト送信先, and 削除 for an existing room. Failures open the 操作を完了できませんでした alert.
 public sealed class RoomEditorView : EditorFormView
 {
     private readonly Workspace workspace;
     private readonly string? id;
-    private RoomSettings original = new("", "", [], null, "", null);
+    private RoomSettings original = new("", "", [], "", null);
     private readonly HashSet<string> members = [];
-    private string representative = "", defaultBot = "";
+    private string defaultBot = "";
     private TextBox name = null!, purpose = null!;
     private AvatarPicker avatar = null!;
-    private ComboBox picker = null!, defaultPicker = null!;
+    private ComboBox defaultPicker = null!;
     private readonly GroupCard joined = new(), adding = new();
     private readonly List<UIElement> candidateRows = [];
     private TextBlock joinedHeader = null!;
     private TextBox search = null!;
     private bool updating, showAll;
     public RoomEditorView(Workspace workspace, string? id) : base(workspace) { this.workspace = workspace; this.id = id; }
-    internal ComboBox RepresentativePicker => picker;
     public async Task InitializeAsync()
     {
         var loading = Text(AppStrings.FeatureEditor_InitializeAsync_1, 13, Secondary, null, new Thickness(20, 16, 0, 0)); Form.Children.Add(loading);
@@ -532,7 +531,7 @@ public sealed class RoomEditorView : EditorFormView
     }
     private void Build()
     {
-        members.UnionWith(original.MemberIds); representative = original.RepresentativeId ?? ""; defaultBot = original.DefaultBotId ?? "";
+        members.UnionWith(original.MemberIds); defaultBot = original.DefaultBotId ?? "";
         avatar = new AvatarPicker(original.Avatar, name: original.Name, isRoom: true) { HorizontalAlignment = HorizontalAlignment.Center }; InitialLoads.Add(avatar.LoadAsync());
         var nameField = LabeledField(AppStrings.MemberEditors_Build_19, original.Name, AppStrings.MemberEditors_Build_20); name = nameField.Box; var purposeField = LabeledField(AppStrings.MemberEditors_Build_21, original.Purpose, AppStrings.MemberEditors_Build_22, multiline: true); purpose = purposeField.Box;
         Form.Children.Add(FormSection(AppStrings.MemberEditors_Build_23, new GroupCard(Row(avatar, 0), nameField.Row, purposeField.Row)));
@@ -543,19 +542,16 @@ public sealed class RoomEditorView : EditorFormView
         searchRow.Children.Add(Glyph("\uE721", 13, Secondary)); Grid.SetColumn(searchField, 1); searchRow.Children.Add(searchField); adding.Add(Row(searchRow));
         Form.Children.Add(FormSection(AppStrings.MainWindow_xaml_ShowMemberSheet_1, adding));
         RenderJoined(); RenderCandidates();
-        picker = Popup(AppStrings.MemberEditors_Build_27, [], representative); picker.MinWidth = 180;
-        picker.SelectionChanged += (_, _) => { if (!updating && picker.SelectedValue is string value) representative = value; };
-        Form.Children.Add(FormSection(AppStrings.MemberEditors_Build_28, new GroupCard(Labeled(AppStrings.MemberEditors_Build_27, picker)))); ShowRepresentatives();
         // room-v2: who a send with no chosen recipient goes to (統括); blank = the first member.
         defaultPicker = Popup(AppStrings.MemberEditors_Build_DefaultBot_1, [], defaultBot); defaultPicker.MinWidth = 180;
         defaultPicker.SelectionChanged += (_, _) => { if (!updating && defaultPicker.SelectedValue is string value) defaultBot = value; };
         Form.Children.Add(FormSection(AppStrings.MemberEditors_Build_DefaultBot_1, new GroupCard(Labeled(AppStrings.MemberEditors_Build_DefaultBot_1, defaultPicker)), AppStrings.MemberEditors_Build_DefaultBot_2)); ShowRepresentatives();
         if (id is not null) { var delete = InspectorUi.Bordered(AppStrings.MemberEditors_Build_30, "", wide: true, destructive: true); delete.HorizontalAlignment = HorizontalAlignment.Stretch; delete.Click += (_, _) => AskDelete(); Form.Children.Add(FormSection(null, new GroupCard(Row(delete)), EditorText.RoomDeleteFooter)); }
     }
-    // Mac: removing the representative clears the choice; the representative list offers only the members in the room now.
+    // Mac: removing the default recipient clears the choice; the list offers only the members in the room now.
     private void Toggle(string botId)
     {
-        if (!members.Add(botId)) { members.Remove(botId); if (representative == botId) representative = ""; if (defaultBot == botId) defaultBot = ""; }
+        if (!members.Add(botId)) { members.Remove(botId); if (defaultBot == botId) defaultBot = ""; }
         RenderJoined(); RenderCandidates();
     }
     private void RenderJoined()
@@ -567,7 +563,7 @@ public sealed class RoomEditorView : EditorFormView
             joined.Add(Row(empty));
         }
         foreach (var bot in workspace.Bots.Where(bot => members.Contains(bot.Id))) joined.Add(Row(MemberRow(bot, true)));
-        if (picker is not null) ShowRepresentatives();
+        if (defaultPicker is not null) ShowRepresentatives();
     }
     // Not yet in the room, narrowed by the search text (name, display name, position); the whole list opens on 「すべてのメンバーから選ぶ」.
     private void RenderCandidates()
@@ -596,8 +592,6 @@ public sealed class RoomEditorView : EditorFormView
     private void ShowRepresentatives()
     {
         updating = true;
-        picker.ItemsSource = new[] { new FormOption("", AppStrings.MemberEditors_ShowRepresentatives_1) }.Concat(workspace.Bots.Where(bot => members.Contains(bot.Id)).Select(bot => new FormOption(bot.Id, bot.DisplayName))).ToArray();
-        picker.SelectedValue = representative;
         if (defaultPicker is not null) { defaultPicker.ItemsSource = new[] { new FormOption("", AppStrings.MemberEditors_Build_DefaultBot_3) }.Concat(workspace.Bots.Where(bot => members.Contains(bot.Id)).Select(bot => new FormOption(bot.Id, bot.DisplayName))).ToArray(); defaultPicker.SelectedValue = defaultBot; }
         updating = false;
     }
@@ -618,7 +612,7 @@ public sealed class RoomEditorView : EditorFormView
     public override Task SaveAsync() => !CanSave ? Task.CompletedTask : RunAsync(async () =>
     {
         if (string.IsNullOrWhiteSpace(name.Text)) { Fail(EditorText.RoomNameRequired); return; }
-        var edited = new RoomSettings(name.Text.Trim(), purpose.Text, members.Order(StringComparer.Ordinal).ToArray(), representative.Length == 0 ? null : representative, avatar.Value, defaultBot.Length == 0 ? null : defaultBot);
+        var edited = new RoomSettings(name.Text.Trim(), purpose.Text, members.Order(StringComparer.Ordinal).ToArray(), avatar.Value, defaultBot.Length == 0 ? null : defaultBot);
         var api = workspace.Management;
         try
         {
