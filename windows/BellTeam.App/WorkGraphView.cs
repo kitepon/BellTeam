@@ -293,9 +293,11 @@ public sealed class WorkGraphCanvas : FrameworkElement
             var radius = avatar.Width / 2 + 5;
             var ring = new Rect(look.Point.X - radius, look.Point.Y - radius, radius * 2, radius * 2);
             var strength = Model.ReduceMotion || !live ? 0.8 : Blink(now, body.ActiveSince);
+            // Owner ruling 2026-12-04 (K-W93RW2): the ring is the avatar's representative colour (like the lines), else the node's colour.
+            var ringColor = Tint(slot.Tone ?? BellColors.Accent(node.Color));
             // The glow is a wide faint stroke under the ring.
-            context.DrawRoundedRectangle(null, Stroke(accent, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
-            context.DrawRoundedRectangle(null, Stroke(accent, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
+            context.DrawRoundedRectangle(null, Stroke(ringColor, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
+            context.DrawRoundedRectangle(null, Stroke(ringColor, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
         }
         // A linked member (it only receives requests) is drawn fainter.
         if (!node.Working) context.PushOpacity(0.55);
