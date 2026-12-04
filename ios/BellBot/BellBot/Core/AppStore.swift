@@ -693,7 +693,7 @@ final class AppStore: ObservableObject {
         let previous = rooms.first { $0.id == saved.id }
         let room = Room(id: saved.id, name: saved.name, purpose: saved.purpose,
                         representativeId: saved.representativeId, memberIds: saved.memberIds,
-                        avatar: saved.avatar, recent: previous?.recent)
+                        avatar: saved.avatar, recent: previous?.recent, defaultBotId: saved.defaultBotId)
         rooms = (rooms.filter { $0.id != saved.id } + [room]).sorted { $0.id < $1.id }
     }
 

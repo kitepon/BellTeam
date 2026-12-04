@@ -453,7 +453,7 @@ final class BellDiagnosticsTests: XCTestCase {
     func testDeletingBotIsNotExpectedFromTheAllSchedulesResponse() throws {
         let bots = [try decodedBot(id: "bot-kept", deleting: nil), try decodedBot(id: "bot-gone", deleting: true),
                     try decodedBot(id: "bot-false", deleting: false)]
-        let sources = ScheduleSource.listed(bots: bots, rooms: [])
+        let sources = ScheduleSource.listed(bots: bots)
         XCTAssertEqual(sources.map(\.target), [.bot("bot-kept"), .bot("bot-false")])
         let pages = try scheduleResponse([("bot", "bot-kept"), ("bot", "bot-false")])
             .schedules(expected: Set(sources.map(\.target)))

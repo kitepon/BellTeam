@@ -155,7 +155,7 @@ extension Bot {
 
 extension Room {
     private enum CodingKeys: String, CodingKey {
-        case id, name, purpose, representativeId, memberIds, avatar, avatarVersion, recent
+        case id, name, purpose, representativeId, defaultBotId, memberIds, avatar, avatarVersion, recent
     }
 
     init(from decoder: Decoder) throws {
@@ -164,6 +164,7 @@ extension Room {
         name = try c.decode(String.self, forKey: .name)
         purpose = try c.decode(String.self, forKey: .purpose)
         representativeId = try c.decodeIfPresent(String.self, forKey: .representativeId)
+        defaultBotId = try c.decodeIfPresent(String.self, forKey: .defaultBotId)
         memberIds = try c.decode([String].self, forKey: .memberIds)
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
@@ -197,6 +198,9 @@ struct Room: Decodable, Identifiable, Equatable {
     var avatar: String
     var avatarVersion: String? = nil
     let recent: RecentMessage?
+    /// Room v2: the default recipient (統括). Older servers send none; the first member is then the default.
+    var defaultBotId: String? = nil
+    var defaultMemberId: String? { defaultBotId.flatMap { memberIds.contains($0) ? $0 : nil } ?? memberIds.first }
 }
 
 struct Owner: Decodable, Equatable {
@@ -611,9 +615,8 @@ struct ScheduleSource: Equatable, Sendable {
     let name: String
 
     /// 削除待ちのBotは一覧に残るが、本体の全件取得には含まれない。
-    static func listed(bots: [Bot], rooms: [Room]) -> [Self] {
+    static func listed(bots: [Bot]) -> [Self] {
         bots.filter { $0.deleting != true }.map { Self(target: .bot($0.id), name: $0.displayName) }
-            + rooms.map { Self(target: .room($0.id), name: $0.name) }
     }
 }
 struct ScheduleResponse: Decodable { let schedule: Schedule }
@@ -1031,6 +1034,8 @@ struct SendMessageBody: Encodable {
     let message: String
     let images: [ImagePayload]
     let targets: [String]?
+    /// Room v2 send mode (rooms.md): default / member / all / auto. Omitted outside a room and for the default.
+    var mode: String? = nil
     /// conversation reply.md: the id of the picked item of this conversation. Omitted when the send is not a reply.
     var replyTo: String? = nil
     /// conversation reply.md "Quoting a selected part": the selected text as shown. The offset hint is omitted because the text is rendered Markdown.
@@ -1039,7 +1044,7 @@ struct SendMessageBody: Encodable {
     var forward: ForwardBody? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case message, images, targets, forward
+        case message, images, targets, mode, forward
         case replyTo = "reply_to", replyQuote = "reply_quote"
     }
 }

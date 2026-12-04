@@ -36,7 +36,7 @@ flowchart TD
 | 段階 | 所有者と場所 | 契約 |
 | --- | --- | --- |
 | 名簿の読取 | `AppStore`、`Bot` | `deleting`は本体の一覧だけが返す任意項目。名簿からは消さない。会話や下書きは削除の受付と完了に従う |
-| 取得対象の選択 | `ScheduleSource.listed`（`Core/Models.swift`） | 削除待ちのBotを除く。部屋は全件 |
+| 取得対象の選択 | `ScheduleSource.listed`（`Core/Models.swift`） | 削除待ちのBotを除く。部屋は含めない（ルームv2で部屋の予定は廃止、conversation rooms.md） |
 | 取得 | `SchedulesView.fetchEntries` | `hasLoadedAll`が立つまで全件取得。全件取得の成功だけが立てる |
 | 応答の検査 | `AllSchedulesResponse.schedules(expected:)` | 対象が欠けた応答を成功にしない。除外は検査の前の選択で行い、検査は緩めない |
 | 表示 | `SchedulesView` | 失敗は`errorText`。一覧が空なら再読み込みの案内を出す |

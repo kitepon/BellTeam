@@ -82,6 +82,7 @@ private struct ConversationContent: View {
         }
     }
     @State private var selectedTargets: Set<String> = []
+    @State private var roomMode: RoomSendMode = .standard
     /// 返信の相手。送信で空にし、送信が確認できなかった時は戻す。
     @State private var replyingTo: ReplyReference?
     @State private var forwarding: TimelineMessage?
@@ -272,9 +273,11 @@ private struct ConversationContent: View {
         .onAppear {
             visibleAttachments = store.draft(for: target).attachments
             selectedTargets = store.draft(for: target).selectedTargets
+            roomMode = store.draft(for: target).roomMode
             BellNotifications.shared.visibleConversation = target
         }
         .onChange(of: selectedTargets) { _, next in store.draft(for: target).selectedTargets = next }
+        .onChange(of: roomMode) { _, next in store.draft(for: target).roomMode = next }
         .onDisappear {
             reader.task?.cancel()
             reader.task = nil
@@ -302,7 +305,6 @@ private struct ConversationContent: View {
 
     private func timelineRow(_ message: TimelineMessage, selectedBot: Bot?, botsByID: [String: Bot]) -> some View {
         let senderBot = (message.sender?.id).flatMap { botsByID[$0] }
-        let label = replyLabel(for: message, botsByID: botsByID)
         // 本席の最後の言葉（bubble: true）は普通の受信の吹き出し。rowのmessageは先頭1行なので全文に差し替える。
         let bubbleText = message.machineEvent.flatMap { $0.isBubble ? message.replacingText($0.text) : nil }
         // 返信・引用・転送の元は全文の行（id は me-<seq>-<part> のまま）。
@@ -321,7 +323,7 @@ private struct ConversationContent: View {
                                 live: isLiveToolGroup(message, event: event, selectedBot: selectedBot))
             } else {
                 MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
-                           senderBot: senderBot, replyLabel: label, api: store.api, thinking: thinkingText != nil,
+                           senderBot: senderBot, api: store.api, thinking: thinkingText != nil,
                            onReply: message.isQuotable ? { startReply(to: source, senderBot: senderBot) } : nil,
                            onForward: message.isForwardable ? { forwarding = source } : nil,
                            onQuote: message.isQuotable ? { startReply(to: source, senderBot: senderBot, selection: $0) } : nil,
@@ -338,18 +340,6 @@ private struct ConversationContent: View {
     private func isLiveToolGroup(_ message: TimelineMessage, event: MachineEvent, selectedBot: Bot?) -> Bool {
         guard event.display == "fold", selectedBot?.isWorking == true, let last = timeline.receivedMessages.last?.id else { return false }
         return message.id == last || event.attached.last?.id == last
-    }
-
-    private func replyLabel(for message: TimelineMessage, botsByID: [String: Bot]) -> String? {
-        guard target.isRoom, let routing = message.routing else { return nil }
-        switch routing.status {
-        case "pending": return String(localized: "返信者を判定中")
-        case "failed": return String(localized: "返信者の判定に失敗")
-        case "ready":
-            let names = routing.responders.map { botsByID[$0]?.displayName ?? $0 }
-            return String(localized: "返信: \(names.isEmpty ? String(localized: "なし") : names.joined(separator: "、"))")
-        default: return nil
-        }
     }
 
     private func startReply(to message: TimelineMessage, senderBot: Bot?, selection: String? = nil) {
@@ -652,22 +642,24 @@ private struct ConversationContent: View {
 
     private func targetPicker(_ room: Room) -> some View {
         Menu {
-            Button("返信者を自動選択", systemImage: selectedTargets.isEmpty ? "checkmark" : "circle") {
-                selectedTargets.removeAll()
-            }.disabled(!store.routingEnabled)
+            Button(defaultLabel(room), systemImage: roomMode == .standard ? "checkmark" : "circle") { select(.standard) }
+            Button("自動判定（Jev）", systemImage: roomMode == .auto ? "checkmark" : "circle") { select(.auto) }
+            Button("全員", systemImage: roomMode == .all ? "checkmark" : "circle") { select(.all) }
+            Divider()
             ForEach(room.memberIds, id: \.self) { id in
                 Button {
-                    if selectedTargets.contains(id) { selectedTargets.remove(id) }
-                    else { selectedTargets.insert(id) }
+                    if roomMode != .member { selectedTargets = [] }
+                    if selectedTargets.contains(id) { selectedTargets.remove(id) } else { selectedTargets.insert(id) }
+                    roomMode = selectedTargets.isEmpty ? .standard : .member
                 } label: {
                     Label(store.bots.first(where: { $0.id == id })?.displayName ?? id,
-                          systemImage: selectedTargets.contains(id) ? "checkmark.circle.fill" : "circle")
+                          systemImage: roomMode == .member && selectedTargets.contains(id) ? "checkmark.circle.fill" : "circle")
                 }
             }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "paperplane")
-                Text(targetLabel())
+                Text(targetLabel(room))
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
             }
             .font(.system(size: BellTheme.conversationLabelFontSize, weight: .semibold))
@@ -677,14 +669,31 @@ private struct ConversationContent: View {
             .background(BellTheme.violetLight.opacity(0.75), in: Capsule())
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityIdentifier("room-recipient")
     }
 
-    private func targetLabel() -> String {
-        if selectedTargets.isEmpty { return store.routingEnabled ? String(localized: "返信者を自動選択") : String(localized: "返信するメンバーを選択") }
-        if selectedTargets.count == 1, let id = selectedTargets.first {
-            return String(localized: "返信: \(store.bots.first(where: { $0.id == id })?.name ?? id)")
+    private func select(_ mode: RoomSendMode) {
+        roomMode = mode
+        selectedTargets = []
+    }
+
+    private func memberName(_ id: String?) -> String {
+        id.flatMap { id in store.bots.first { $0.id == id }?.displayName ?? id } ?? ""
+    }
+
+    private func defaultLabel(_ room: Room) -> String {
+        String(localized: "デフォルト（\(memberName(room.defaultMemberId))）")
+    }
+
+    private func targetLabel(_ room: Room) -> String {
+        switch roomMode {
+        case .standard: return defaultLabel(room)
+        case .auto: return String(localized: "自動判定（Jev）")
+        case .all: return String(localized: "全員")
+        case .member:
+            if selectedTargets.count == 1, let id = selectedTargets.first { return String(localized: "宛先: \(memberName(id))") }
+            return String(localized: "宛先: \(selectedTargets.count)人")
         }
-        return String(localized: "返信: \(selectedTargets.count)人")
     }
 
     private let attachmentStripHeight: CGFloat = 82
@@ -900,16 +909,12 @@ private struct ConversationContent: View {
     // 押した本文は受付前から会話に表示する。応答のIDで正本と結び、同じ本文を二重に置かない。
     private func send() async {
         guard canSend else { return }
-        if target.isRoom && selectedTargets.isEmpty && !store.routingEnabled {
-            errorText = String(localized: "返信者の自動選択は未設定です。入力欄の上で返信するメンバーを選んでください。")
-            return
-        }
         BellKeyboard.dismissOnSubmit()
         sending = true
         defer { sending = false }
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let sent = attachments
-        let selected = target.isRoom && !selectedTargets.isEmpty ? Array(selectedTargets) : nil
+        let route = target.isRoom ? RoomSendMode.request(roomMode, targets: selectedTargets) : (mode: nil, targets: nil)
         let pendingID = "local-pending-\(UUID().uuidString)"
         let reply = replyingTo
         draft = ""
@@ -938,7 +943,8 @@ private struct ConversationContent: View {
         let body = SendMessageBody(
             message: message,
             images: sent.map { ImagePayload(mime: "image/jpeg", data: $0.data.base64EncodedString()) },
-            targets: selected,
+            targets: route.targets,
+            mode: route.mode,
             replyTo: reply?.id,
             replyQuote: reply?.selection.map(ReplyQuoteBody.init)
         )
@@ -1225,7 +1231,6 @@ private struct MessageRow: View, Equatable {
     let isRoom: Bool
     let bot: Bot?
     let senderBot: Bot?
-    let replyLabel: String?
     let api: BellAPI
     /// 思考の吹き出し。本文は薄い斜体で、操作はコピーだけ。
     let thinking: Bool
@@ -1243,7 +1248,7 @@ private struct MessageRow: View, Equatable {
             && lhs.bot?.avatar == rhs.bot?.avatar
             && lhs.senderBot?.id == rhs.senderBot?.id && lhs.senderBot?.color == rhs.senderBot?.color
             && lhs.senderBot?.avatar == rhs.senderBot?.avatar
-            && lhs.replyLabel == rhs.replyLabel && lhs.api === rhs.api && lhs.thinking == rhs.thinking
+            && lhs.api === rhs.api && lhs.thinking == rhs.thinking
             && (lhs.onReply == nil) == (rhs.onReply == nil) && (lhs.onForward == nil) == (rhs.onForward == nil)
             && lhs.highlight == rhs.highlight
     }
@@ -1256,7 +1261,7 @@ private struct MessageRow: View, Equatable {
     private var bubbleAccent: Color { AvatarTone.accent(for: isRoom ? senderBot : bot) }
     private var hasImageStack: Bool { message.displayedImageURLs.count > 1 }
     private var hasBubbleContent: Bool {
-        message.replyTo != nil || !hasImageStack || message.message?.isEmpty == false || replyLabel != nil
+        message.replyTo != nil || !hasImageStack || message.message?.isEmpty == false
     }
 
     private var showsActions: Bool { BubbleActions.shows(text: message.message, onReply: onReply, onForward: onForward) }
@@ -1327,11 +1332,6 @@ private struct MessageRow: View, Equatable {
                                                 onReply: onReply, onForward: onForward, onQuote: onQuote, highlight: highlight)
                                         .equatable()
                                 }
-                            }
-                            if let replyLabel {
-                                Text(replyLabel)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(BellTheme.muted)
                             }
                         }
                         .foregroundStyle(BellTheme.ink)

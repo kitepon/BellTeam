@@ -683,6 +683,7 @@ private struct RoomRequest: Encodable {
     let purpose: String
     let memberIds: [String]
     let representativeId: String?
+    let defaultBotId: String?
     let avatar: String
 }
 
@@ -694,6 +695,7 @@ struct RoomEditor: View {
     @State private var purpose = ""
     @State private var members: Set<String> = []
     @State private var representative = ""
+    @State private var defaultBot = ""
     @State private var avatar = ""
     @State private var cropSource: AvatarCropSource?
     @State private var saving = false
@@ -715,6 +717,7 @@ struct RoomEditor: View {
         if members.contains(id) {
             members.remove(id)
             if representative == id { representative = "" }
+            if defaultBot == id { defaultBot = "" }
         } else {
             members.insert(id)
         }
@@ -781,6 +784,19 @@ struct RoomEditor: View {
                         }
                     }
                 }
+                Section {
+                    Picker("デフォルト送信先", selection: $defaultBot) {
+                        Text("最初のメンバー").tag("")
+                        ForEach(store.bots.filter { members.contains($0.id) }) { bot in
+                            Text(bot.displayName).tag(bot.id)
+                        }
+                    }
+                    .accessibilityIdentifier("room-default-bot")
+                } header: {
+                    BellSectionHeader(String(localized: "デフォルト送信先"))
+                } footer: {
+                    Text("宛先を選ばずに送ったメッセージは、このメンバー（統括）へ届きます。")
+                }
                 if initial != nil {
                     Section {
                         Button(role: .destructive) { confirmingDeletion = true } label: {
@@ -789,7 +805,7 @@ struct RoomEditor: View {
                         .buttonStyle(.bordered).tint(.red)
                         .accessibilityIdentifier("delete-room")
                     } footer: {
-                        Text("このルームの設定・会話履歴・予定を削除します。参加メンバーは削除されません。")
+                        Text("このルームの設定・会話履歴を削除します。参加メンバーは削除されません。")
                     }
                 }
             }
@@ -815,7 +831,7 @@ struct RoomEditor: View {
                 Button("削除", role: .destructive) { Task { await deleteRoom() } }
                 Button("キャンセル", role: .cancel) {}
             } message: {
-                Text("このルームの設定・会話履歴・予定が削除され、元に戻せません。参加メンバーと個別の記憶は残ります。")
+                Text("このルームの設定・会話履歴が削除され、元に戻せません。参加メンバーと個別の記憶は残ります。")
             }
             .alert("操作を完了できませんでした", isPresented: Binding(
                 get: { errorText != nil }, set: { if !$0 { errorText = nil } }
@@ -833,6 +849,7 @@ struct RoomEditor: View {
         purpose = initial.purpose
         members = Set(initial.memberIds)
         representative = initial.representativeId ?? ""
+        defaultBot = initial.defaultMemberId ?? ""
         avatar = initial.avatar
     }
 
@@ -843,7 +860,8 @@ struct RoomEditor: View {
         saving = true
         defer { saving = false }
         let request = RoomRequest(name: name, purpose: purpose, memberIds: members.sorted(),
-                                  representativeId: representative.isEmpty ? nil : representative, avatar: avatar)
+                                  representativeId: representative.isEmpty ? nil : representative,
+                                  defaultBotId: defaultBot.isEmpty ? nil : defaultBot, avatar: avatar)
         do {
             let response: RoomResponse
             if let initial {

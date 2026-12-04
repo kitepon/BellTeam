@@ -96,7 +96,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Initial["RoomEditor.populate<br/>initialのname・purpose・画像・参加ID・代表"] --> Draft["画面の@State<br/>members: Set of String<br/>representative: String"]
+  Initial["RoomEditor.populate<br/>initialのname・purpose・画像・参加ID・代表"] --> Draft["画面の@State<br/>members: Set of String<br/>representative: String<br/>defaultBot: String"]
   Bots["AppStore.bots"] --> Toggle["全BotのToggle"]
   Toggle -->|"選択"| Draft
   Toggle -->|"代表Botを解除"| Empty["membersから除去<br/>representativeを空にする"]
@@ -109,7 +109,7 @@ flowchart TD
   API -->|"失敗・結果不明"| Stay["alertを表示<br/>画面内の入力を保持"]
 ```
 
-代表は自動選出しない。Pickerの「代表なし」は空文字、保存時nilへ変換する。参加者を外す時、それが代表なら代表も空にする。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
+デフォルト送信先（ルームv2、`defaultBotId`）はPickerで参加メンバーから選び、編集時は`Room.defaultMemberId`（未設定・外れは最初のメンバー）を初期値にする。保存は空なら送らず、参加者を外すとそれがデフォルトなら空に戻す。代表は自動選出しない。Pickerの「代表なし」は空文字、保存時nilへ変換する。参加者を外す時、それが代表なら代表も空にする。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
 
 ルーム保存は一覧GETを待たずRoomResponseからapplySavedRoomしてdismissする。recentは既存roomの値を保持し、応答のavatarVersionを新しいRoomへ渡す処理はapplySavedRoom内に無い。その後のSSE/共通一覧GETは別経路。保存失敗時は入力と画面を残し、invalidResponseやURLErrorでは結果未確認の案内を出す。再送・照合GETを自動では行わない。認証失敗はrequireLoginへ渡す。RoomEditorのdraftをAppStoreへ退避する処理は無い。
 
@@ -119,7 +119,7 @@ flowchart TD
 
 | 段階 | メンバー | ルーム |
 | --- | --- | --- |
-| 確認 | AI停止、設定・会話・予定・記憶とルームからの除去を説明するalert | ルームの設定・履歴・予定を削除し、参加メンバーは残すと説明するalert |
+| 確認 | AI停止、設定・会話・予定・記憶とルームからの除去を説明するalert | ルームの設定・履歴を削除し、参加メンバーは残すと説明するalert |
 | 要求 | BotEditor.deleteMember → AppStore.requestBotDeletion → DELETE /api/bots/:id | RoomEditor.deleteRoom → AppStore.deleteRoom → DELETE /api/rooms/:id |
 | API成功 | 現在一覧にいるIDをpendingBotDeletionIDsへ。フォーム編集・再削除を止め、結果確認を表示 | applyDeletedRoomで一覧、chatPath、そのルームのConversationDraftをclearして除去しdismiss |
 | 完了の観測 | confirmBotDeletionのrefreshまたはSSE後の一覧GETでID消失。applyFetchedBotsがdraft・選択等を整理。BotEditorはstore.bots.map(id)の変化でclose | DELETE成功後にAppleの状態を整理。追加の一覧消失確認を挟まない |

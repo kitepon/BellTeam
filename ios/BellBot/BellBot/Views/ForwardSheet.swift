@@ -12,7 +12,6 @@ struct ForwardSheet: View {
     @State private var query = ""
     @State private var pick: ChatTarget?
     @State private var comment = ""
-    @State private var members: Set<String> = []
     @State private var sending = false
     @State private var errorText: String?
     @State private var sentName: String?
@@ -33,16 +32,7 @@ struct ForwardSheet: View {
         return word.isEmpty ? all : all.filter { $0.name.lowercased().contains(word) }
     }
 
-    /// 返信者の自動選択が無い部屋では、返信してほしいメンバーを選ばせる（会話の送信と同じ規則）。
-    private var roomMembers: [Bot] {
-        guard case .room(let id)? = pick, !store.routingEnabled, let room = store.rooms.first(where: { $0.id == id }) else { return [] }
-        return room.memberIds.compactMap { member in store.bots.first { $0.id == member } }
-    }
-
-    private var ready: Bool {
-        guard pick != nil, !sending else { return false }
-        return roomMembers.isEmpty || !members.isEmpty
-    }
+    private var ready: Bool { pick != nil && !sending }
 
     var body: some View {
         NavigationStack {
@@ -75,7 +65,6 @@ struct ForwardSheet: View {
                 ForEach(destinations) { entry in
                     Button {
                         pick = entry.target
-                        members = []
                     } label: {
                         HStack(spacing: 10) {
                             AvatarView(name: entry.name, avatar: entry.avatar, color: BellTheme.accent(entry.color),
@@ -91,24 +80,6 @@ struct ForwardSheet: View {
                     .accessibilityIdentifier("forward-dest-\(entry.target.id)")
                 }
                 if destinations.isEmpty { Text("見つかりません。").foregroundStyle(BellTheme.muted) }
-            }
-            if !roomMembers.isEmpty {
-                Section("返信してほしいメンバー") {
-                    Text("この部屋は返信者の自動選択がありません。返信してほしいメンバーを選んでください。")
-                        .font(.footnote).foregroundStyle(BellTheme.muted)
-                    ForEach(roomMembers) { member in
-                        Button {
-                            if members.contains(member.id) { members.remove(member.id) } else { members.insert(member.id) }
-                        } label: {
-                            HStack {
-                                Text(member.displayName)
-                                Spacer()
-                                if members.contains(member.id) { Image(systemName: "checkmark") }
-                            }
-                        }
-                        .foregroundStyle(BellTheme.ink)
-                    }
-                }
             }
             Section("コメント（なくても送れます）") {
                 TextField("この発言についての依頼や一言", text: $comment, axis: .vertical)
@@ -148,7 +119,7 @@ struct ForwardSheet: View {
         defer { sending = false }
         let body = SendMessageBody(
             message: comment.trimmingCharacters(in: .whitespacesAndNewlines), images: [],
-            targets: pick.isRoom && !roomMembers.isEmpty ? Array(members) : nil,
+            targets: nil,
             forward: ForwardBody(source: .init(kind: source.isRoom ? "room" : "bot", id: source.id), messageID: message.id))
         do {
             try await store.authorizeAIUse(target: pick)

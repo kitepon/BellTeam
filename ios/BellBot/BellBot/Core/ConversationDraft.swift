@@ -2,6 +2,20 @@ import Combine
 import Foundation
 import UIKit
 
+/// Room v2 composer recipient (rooms.md "部屋からの送信"): the default member (統括), Jev's pick, everyone, or chosen members.
+enum RoomSendMode: String, Equatable {
+    case standard = "default", auto, all, member
+
+    /// The request's `mode` and `targets`. The default is omitted (the server's default), and `member` with nobody picked falls back to it.
+    static func request(_ mode: RoomSendMode, targets: Set<String>) -> (mode: String?, targets: [String]?) {
+        switch mode {
+        case .standard: (nil, nil)
+        case .auto, .all: (mode.rawValue, nil)
+        case .member: targets.isEmpty ? (nil, nil) : ("member", targets.sorted())
+        }
+    }
+}
+
 @MainActor
 final class ConversationDraft: ObservableObject {
     // UIKit owns character-by-character edits. Publish only when the input's
@@ -18,6 +32,7 @@ final class ConversationDraft: ObservableObject {
     @Published private(set) var textRevision = 0
     var attachments: [PendingImage] = []
     var selectedTargets: Set<String> = []
+    var roomMode: RoomSendMode = .standard
 
     func setTextFromInput(_ value: String) {
         updateText(value, publishRevision: false)
@@ -31,6 +46,7 @@ final class ConversationDraft: ObservableObject {
         setTextExternally("")
         attachments = []
         selectedTargets = []
+        roomMode = .standard
     }
 
     private func updateText(_ value: String, publishRevision: Bool) {
