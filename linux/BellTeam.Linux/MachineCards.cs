@@ -266,7 +266,7 @@ public sealed class MachineEntry(LinuxWorkspace workspace) : Decorator
     {
         var body = new StackPanel { Margin = new Thickness(26, 0, 8, 6) };
         if (members.Length == 1) body.Children.Add(Opened(members[0]));
-        else foreach (var member in members) body.Children.Add(Line("member:" + member.Id, member.Message ?? "", () => Opened(member)));
+        else foreach (var member in members) body.Children.Add(Line("member:" + member.Id, Timeline.MemberPrefix(members, member) + (member.Message ?? ""), () => Opened(member)));
         return body;
     });
 
