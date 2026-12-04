@@ -4,6 +4,7 @@ struct HarnessAuthenticationList: View {
     @EnvironmentObject private var store: AppStore
     @State private var harnesses: [HarnessAuthenticationOption] = []
     @State private var accounts: HarnessAccounts?
+    @State private var antigravity: HarnessAccounts?
     @State private var accountsError: String?
     @State private var accountsFailures = 0
     @State private var loading = true
@@ -18,6 +19,18 @@ struct HarnessAuthenticationList: View {
                         .id(store.serverURL)
                 } else {
                     HarnessAuthenticationRow(harness: harness, api: store.api)
+                }
+                // Antigravityの利用上限（旧本体はこの行を返さないので何も足さない）。
+                if harness.id == "antigravity", let antigravity, let slot = antigravity.slots.first(where: { $0.slot == "1st" }) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let line = antigravity.limitLine(for: slot) {
+                            Text(line).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("antigravity-limit")
+                        }
+                        AccountLimitResetControl(harness: harness, slot: slot, accountName: harness.name, reloadAccounts: loadAccounts)
+                    }
+                    .id(store.serverURL)
                 }
                 if harness.id == "claude", let accountsError {
                     Text(accountsError).font(.footnote).foregroundStyle(.orange)
@@ -47,12 +60,14 @@ struct HarnessAuthenticationList: View {
         do {
             let response: HarnessAccountsResponse = try await store.api.get("/api/accounts")
             accounts = response.harnesses.first { $0.harness == "claude" }
+            antigravity = response.harnesses.first { $0.harness == "antigravity" }
             accountsError = nil
             accountsFailures = 0
         } catch is CancellationError {
         } catch BellAPIError.httpStatus(404, _, _) {
             // 404は旧本体。2アカウントが無いので従来の1行。
             accounts = nil
+            antigravity = nil
             accountsError = nil
             accountsFailures = 0
         } catch let error where BellAPIError.isAuthenticationError(error) {
@@ -412,25 +427,98 @@ struct HarnessAuthenticationView: View {
     }
 }
 
-/// Claudeの1st/2ndアカウント。行ごとのログイン・上限・使用中のメンバーと、両方上限の帯。
-/// 使い分けの切替は無い（Owner裁定 2026-11-09）。1stが上限のモデルだけ2ndで動き、解除で1stへ戻る。
-private struct ClaudeAccountsCard: View {
-    private struct ResetConfirmation {
-        let request: ClaudeLimitResetRequest
-        let account: AccountSlot
+/// 上限中のアカウント1つ分の「リセットを反映」。確認画面で固定した scope / limitId を一度だけ送り、一覧を読み直す。
+private struct AccountLimitResetControl: View {
+    private struct Confirmation {
+        let request: AccountLimitResetRequest
+        let limits: [AccountLimit]
         let server: URL?
         let sessionID: String?
     }
 
     @EnvironmentObject private var store: AppStore
     let harness: HarnessAuthenticationOption
+    let slot: AccountSlot
+    let accountName: String
+    let reloadAccounts: () async -> Void
+    @State private var confirmation: Confirmation?
+    @State private var resetting = false
+    @State private var notice: String?
+    @State private var unavailable = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !unavailable, let request = AccountLimitResetRequest(harness: harness.id, slot: slot) {
+                Button(resetting ? "反映しています…" : "リセットを反映") {
+                    confirmation = Confirmation(request: request, limits: slot.limits, server: store.serverURL, sessionID: store.sessionID)
+                }
+                .buttonStyle(.bordered)
+                .disabled(resetting)
+                .accessibilityIdentifier("\(harness.id)-limit-reset-\(slot.slot)")
+            }
+            if let notice {
+                Text(notice).font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("\(harness.id)-limit-reset-result-\(slot.slot)")
+            }
+        }
+        .alert("\(harness.name) のリセットを反映しますか？",
+               isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
+               presenting: confirmation) { selection in
+            Button("リセットを反映") {
+                guard !resetting, isCurrent(selection) else { return }
+                resetting = true
+                Task { await reset(selection) }
+            }
+            Button("やめる", role: .cancel) {}
+        } message: { selection in
+            let limits = selection.limits.map { AccountText.limit($0) }.joined(separator: "\n")
+            Text("\(accountName)\n\(limits)\n\(harness.name) でリセット済みの利用制限を BellTeam に反映します。")
+        }
+    }
+
+    private func isCurrent(_ selection: Confirmation) -> Bool {
+        guard case .ready = store.phase else { return false }
+        return store.serverURL == selection.server && store.sessionID == selection.sessionID
+    }
+
+    private func reset(_ selection: Confirmation) async {
+        defer { resetting = false }
+        guard isCurrent(selection) else { return }
+        notice = nil
+        do {
+            let result = try await store.api.resetAccountLimits(selection.request)
+            guard isCurrent(selection) else { return }
+            let count = result.clearedScopes.count
+            let summary = count == 0 ? String(localized: "解除された制限はありません。")
+                : String(localized: "\(count) 件の利用制限を解除しました。")
+            let remaining = result.limits.map { AccountText.limit($0) }.joined(separator: String(localized: "・"))
+            notice = remaining.isEmpty ? summary : summary + " " + String(localized: "反映後に残った制限：\(remaining)")
+            await reloadAccounts()
+        } catch is CancellationError {
+        } catch {
+            guard isCurrent(selection) else { return }
+            switch error {
+            case BellAPIError.httpStatus(404, _, _):
+                unavailable = true
+                notice = String(localized: "接続先は利用制限のリセット反映に対応していません。")
+            case _ where BellAPIError.isAuthenticationError(error):
+                store.requireLogin(for: error)
+            default:
+                notice = BellAPIError.operationFailureMessage(error)
+                if BellAPIError.operationResultUnconfirmed(error) { await reloadAccounts() }
+            }
+        }
+    }
+}
+
+/// Claudeの1st/2ndアカウント。行ごとのログイン・上限・使用中のメンバーと、両方上限の帯。
+/// 使い分けの切替は無い（Owner裁定 2026-11-09）。1stが上限のモデルだけ2ndで動き、解除で1stへ戻る。
+private struct ClaudeAccountsCard: View {
+    @EnvironmentObject private var store: AppStore
+    let harness: HarnessAuthenticationOption
     let accounts: HarnessAccounts
     let reloadAccounts: () async -> Void
     @StateObject private var install: HarnessInstallFlow
-    @State private var confirmation: ResetConfirmation?
-    @State private var resettingSlot: String?
-    @State private var resetNotices: [String: String] = [:]
-    @State private var resetUnavailable = false
 
     init(harness: HarnessAuthenticationOption, accounts: HarnessAccounts, api: BellAPI,
          reloadAccounts: @escaping () async -> Void) {
@@ -462,76 +550,16 @@ private struct ClaudeAccountsCard: View {
                     } label: { row(slot) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("harness-auth-claude-\(slot.slot)")
-                    resetControl(for: slot)
+                    AccountLimitResetControl(harness: harness, slot: slot, accountName: accountName(slot), reloadAccounts: reloadAccounts)
                 }
             }
         }
         .padding(.vertical, 6)
-        .alert("Claude のリセットを反映しますか？",
-               isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
-               presenting: confirmation) { selection in
-            Button("リセットを反映") {
-                guard resettingSlot == nil, isCurrent(selection) else { return }
-                resettingSlot = selection.request.slot
-                Task { await reset(selection) }
-            }
-            Button("やめる", role: .cancel) {}
-        } message: { selection in
-            let slotName = AccountText.slotName(selection.account.slot)
-            let accountName = selection.account.label.map { slotName + String(localized: "・") + $0 } ?? slotName
-            let limits = selection.account.limits.map { AccountText.limit($0) }.joined(separator: "\n")
-            Text("\(accountName)\n\(limits)\nClaude でリセット済みの利用制限を BellTeam に反映します。")
-        }
     }
 
-    @ViewBuilder private func resetControl(for slot: AccountSlot) -> some View {
-        if !resetUnavailable, let request = ClaudeLimitResetRequest(slot: slot) {
-            Button(resettingSlot == slot.slot ? "反映しています…" : "リセットを反映") {
-                confirmation = ResetConfirmation(request: request, account: slot, server: store.serverURL, sessionID: store.sessionID)
-            }
-            .buttonStyle(.bordered)
-            .disabled(resettingSlot != nil)
-            .accessibilityIdentifier("claude-limit-reset-\(slot.slot)")
-        }
-        if let notice = resetNotices[slot.slot] {
-            Text(notice).font(.footnote).foregroundStyle(.secondary)
-                .accessibilityIdentifier("claude-limit-reset-result-\(slot.slot)")
-        }
-    }
-
-    private func isCurrent(_ selection: ResetConfirmation) -> Bool {
-        guard case .ready = store.phase else { return false }
-        return store.serverURL == selection.server && store.sessionID == selection.sessionID
-    }
-
-    private func reset(_ selection: ResetConfirmation) async {
-        let slot = selection.request.slot
-        defer { resettingSlot = nil }
-        guard isCurrent(selection) else { return }
-        resetNotices[slot] = nil
-        do {
-            let result = try await store.api.resetClaudeLimits(selection.request)
-            guard isCurrent(selection) else { return }
-            let count = result.clearedScopes.count
-            let summary = count == 0 ? String(localized: "解除された制限はありません。")
-                : String(localized: "\(count) 件の利用制限を解除しました。")
-            let remaining = result.limits.map { AccountText.limit($0) }.joined(separator: String(localized: "・"))
-            resetNotices[slot] = remaining.isEmpty ? summary : summary + " " + String(localized: "反映後に残った制限：\(remaining)")
-            await reloadAccounts()
-        } catch is CancellationError {
-        } catch {
-            guard isCurrent(selection) else { return }
-            switch error {
-            case BellAPIError.httpStatus(404, _, _):
-                resetUnavailable = true
-                resetNotices[slot] = String(localized: "接続先は利用制限のリセット反映に対応していません。")
-            case _ where BellAPIError.isAuthenticationError(error):
-                store.requireLogin(for: error)
-            default:
-                resetNotices[slot] = BellAPIError.operationFailureMessage(error)
-                if BellAPIError.operationResultUnconfirmed(error) { await reloadAccounts() }
-            }
-        }
+    private func accountName(_ slot: AccountSlot) -> String {
+        let name = AccountText.slotName(slot.slot)
+        return slot.label.map { name + String(localized: "・") + $0 } ?? name
     }
 
     private func row(_ slot: AccountSlot) -> some View {

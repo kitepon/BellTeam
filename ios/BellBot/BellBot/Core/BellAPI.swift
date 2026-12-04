@@ -182,9 +182,9 @@ final class BellAPI {
         return response.rateLimitFallback
     }
 
-    func resetClaudeLimits(_ reset: ClaudeLimitResetRequest) async throws -> ClaudeLimitResetResult {
-        let result: ClaudeLimitResetResult = try await protectedJSON(
-            path: "/api/accounts/claude/\(reset.slot)/limits/reset", method: "POST", body: reset
+    func resetAccountLimits(_ reset: AccountLimitResetRequest) async throws -> AccountLimitResetResult {
+        let result: AccountLimitResetResult = try await protectedJSON(
+            path: "/api/accounts/\(reset.harness)/\(reset.slot)/limits/reset", method: "POST", body: reset
         )
         guard result.slot == reset.slot else { throw BellAPIError.invalidResponse }
         return result

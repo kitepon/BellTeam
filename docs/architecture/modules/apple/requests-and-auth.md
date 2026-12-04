@@ -117,7 +117,9 @@ flowchart TD
   Settings --> Accounts["GET /api/accounts<br/>404は旧本体で従来の1行<br/>失敗は理由を出し2〜60秒で読み直す"]
   List --> Row["各RowがGET /api/harness-auth/:harness<br/>checking / unavailable / known"]
   Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>モデルごとの上限と解除時刻（日本時間）・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
-  Claude --> ConfirmReset["対象枠のアカウントと制限を確認"]
+  Accounts --> Antigravity["antigravityの行（旧本体には無い）<br/>AIの行の下に「Antigravityは利用上限です。解除予定: …」<br/>ホームと認証画面の上限の一行にも出す"]
+  Claude --> ConfirmReset["AccountLimitResetControl（上限中のアカウントごと）<br/>対象枠のアカウントと制限を確認"]
+  Antigravity --> ConfirmReset
   ConfirmReset --> Reset["POST /api/accounts/:harness/:slot/limits/reset<br/>harnessは claude か antigravity。確認画面で固定した scope / limitId"]
   Reset --> ResetResult["解除件数・残った制限を対象枠に表示"]
   ResetResult --> Accounts
@@ -156,7 +158,7 @@ stateDiagram-v2
   Result --> AccountList: 一覧を読み直す
 ```
 
-「AIの認証」の Claude の行と Antigravity のアカウントの行（個人の利用上限を `GET /api/accounts` の `antigravity` の行の `limits` で受ける。実行モジュールの [アカウント台帳](../execution/harness-accounts.md#provider-account-limits-antigravity-2026-12-04) が唯一の記録）で、公式側のリセットを BellTeam に反映する。確認に表示した枠と制限を保持し、同じ接続先とセッションで確認した時だけ、それぞれの `scope` と不透明な `limitId` を [Owner HTTP](../integration/README.md#account-limit-reset) へ一度送る。観測 ID のない枠では操作できない。応答の解除件数と残った制限を対象枠に表示する。解除件数が 0 の応答も結果として扱う。成功後や結果が分からない失敗の後は一覧を読み直し、普段は設定 SSE で更新を受け取る。新しい観測を使うには改めて利用者の確認が必要。旧本体・Execution が 404 を返す時は、この画面で操作を利用できないことを伝える。
+ボタン・確認・結果の状態は`AccountLimitResetControl`（`Views/HarnessAuthenticationView.swift`）がアカウントごとに持ち、送信は`BellAPI.resetAccountLimits`一つ。Antigravityの行の解除予定は`AccountText.antigravityLimitLine`（いちばん早い時刻、日本時間）。「AIの認証」の Claude の行と Antigravity のアカウントの行（個人の利用上限を `GET /api/accounts` の `antigravity` の行の `limits` で受ける。実行モジュールの [アカウント台帳](../execution/harness-accounts.md#provider-account-limits-antigravity-2026-12-04) が唯一の記録）で、公式側のリセットを BellTeam に反映する。確認に表示した枠と制限を保持し、同じ接続先とセッションで確認した時だけ、それぞれの `scope` と不透明な `limitId` を [Owner HTTP](../integration/README.md#account-limit-reset) へ一度送る。観測 ID のない枠では操作できない。応答の解除件数と残った制限を対象枠に表示する。解除件数が 0 の応答も結果として扱う。成功後や結果が分からない失敗の後は一覧を読み直し、普段は設定 SSE で更新を受け取る。新しい観測を使うには改めて利用者の確認が必要。旧本体・Execution が 404 を返す時は、この画面で操作を利用できないことを伝える。
 
 ### 表示する認証の段階（状態機械）
 
