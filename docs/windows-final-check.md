@@ -457,3 +457,12 @@ Deltaの図の改め（seat-link-qr-in-chat）で廃止した区画（QR・コ�
 - 確認（利用者の道）: 公開のURLから`install-windows.ps1`を取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.9+bfb748451236ce8cdc68427c6e556be256d82d26`、登録の表示は0.9.9、`--smoke-test`は成功（認証済み、SSE接続あり）。
 - 公開の途中で見つけた欠陥: `publish-windows-app.ps1`の`"$taskSha:windows/..."`が変数`$taskSha:windows`と読まれてcsprojの版を読めず、`gh`の前で止まった（何も公開されていない）。波括弧で直した（PR は別）。
 - 確認できていない: arm64の導入と起動、SmartScreenの警告の実際の出方（未署名）、本物の親のスマホでの通し。
+
+## Windows 0.9.12 の導入（ルームv2版、2026-12-04 10:0x JST、アニス）
+
+ルームv2のクライアント（PR #3270、Windows＋共有Core）と版上げ（PR #3271、main `91f81756`）を、foxの作業ツリーから導入した（`install-windows.ps1 -NoLaunch -SkipShareTarget`、終了コード0）。
+
+- 確認（fox）: 導入したexeの版は `0.9.12+91f817563152d6712ce1dbcd2fc567569b192fc6`。
+- 確認（本番の読み取り）: `--smoke-test http://192.168.1.2:18891/` は成功（認証済み、SSE接続あり）。
+- 確認（画面）: `--render-conversation room` の入力欄の上に「デフォルト: アイリ セキュリティ監査（アプリ）」の送信先が出る。`--render-editors room` のルーム編集が開く。
+- 確認できていない: 本番サーバーがルームv2の版に上がるまでは統合ログの行（`bot`付き）と`defaultBotId`は実測できない（今の本番は旧の履歴）。ルーム編集の「デフォルトの送信先」は画面の下側で、この描画の範囲には入っていない。公開版`windows-app`への公開は、エピネルの配布物作りが要るので未実施。
