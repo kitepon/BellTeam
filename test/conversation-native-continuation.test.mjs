@@ -22,8 +22,7 @@ function fixture(t, { kinds = [], dispatch = async () => ({ applied: true }), re
   let closeFailure = null
   t.after(async () => {
     waiting.resolve(done)
-    if (closeFailure) await assert.rejects(transport.close(), error => error === closeFailure)
-    else await transport.close()
+    await transport.close() // close no longer waits on live turns, so a native failure no longer surfaces here
     gate.finish(root)
   })
   return { gate, root, delivery, binding, waiting, transport, turn, sends: () => sends, waits: () => waits, expectCloseFailure: error => { closeFailure = error } }
@@ -91,4 +90,11 @@ test('accepted steer without a real follow handle does not expose an invented na
   assert.equal((await result.accepted).delivery, 'steered'); await result
   assert.equal(f.gate.getNativeContinuation(f.delivery, f.binding), null)
   assert.equal(f.waits(), 0); assert.equal(f.sends(), 1)
+})
+
+test('close returns promptly while a live turn is still running, and the turn stays pending for the next Body', async t => {
+  const f = fixture(t), result = f.turn(); result.catch(() => {}); await result.accepted
+  assert.equal(f.transport.isIdle('bot-native'), false)
+  const outcome = await Promise.race([f.transport.close().then(() => 'closed'), new Promise(resolve => setTimeout(() => resolve('hung'), 500))])
+  assert.equal(outcome, 'closed'); assert.equal(f.transport.isIdle('bot-native'), false)
 })

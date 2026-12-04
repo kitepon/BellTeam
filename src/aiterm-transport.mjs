@@ -3316,8 +3316,7 @@ export class AitermTransport {
     this.workState.close()
     for (const watch of this.activity.watches.values())
       if (!watch.conversationGeneration || watch.conversationGeneration === this.conversationAdmission?.capture().generation) watch.end()
-    const botIds = new Set([...this.activity.active.values()].map(item => item.bot.id))
-    await Promise.all([...botIds].map(botId => this.idle(botId)))
+    // Body stop must not wait for live turns (minutes): hold.onShutdownSignal records them interrupted and the next Body resumes them.
     await recovery
     await this.client.close?.()
   }
