@@ -3,6 +3,10 @@ import { performance } from 'node:perf_hooks'
 import { retiredHarness } from './retired-harness.mjs'
 
 const TTL = 600_000
+// While a Bot works, its summary is re-read at most this often and re-run only when its input changed (current-work.md "Live refresh").
+const REFRESH = 30_000
+const DTO_LIMIT = 160
+const TRANSIENT = new Set(['SEAT_PROCESS_FAILED', 'SEAT_PROCESS_START_FAILED', 'BACKGROUND_SUMMARY_WORKER_EXIT', 'BACKGROUND_SUMMARY_TIMEOUT', 'BACKGROUND_SUMMARY_RESULT_INVALID'])
 const fields = ['botId', 'sessionId', 'launchId', 'inputRevision', 'deliveryId', 'context', 'contextId']
 const exact = (value, names) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).sort().join() === [...names].sort().join()
@@ -10,12 +14,14 @@ const id = value => typeof value === 'string' && value.length > 0 && value.lengt
 const allowed = context => ['owner', 'bot', 'scheduler'].includes(context?.actor?.kind)
   && ['user.post', 'user.turn', 'direct.post', 'room.post'].includes(context?.rootMethod)
 const fail = () => { throw new Error('BACKGROUND_SUMMARY_INVALID') }
-// Owner 2026-11-09: a summary is never dropped or cut for its length; the instruction only gives a target.
-export function backgroundSummaryText(value) {
-  if (typeof value !== 'string' || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value)) fail()
-  const text = value.trim()
+// One clean line. The member card's public DTO holds 1-160 characters (current-work-contract.mjs): a longer phrase is cut there with
+// an ellipsis instead of being dropped (Owner 2026-12-04); the request label (limit Infinity) wraps any length.
+export function backgroundSummaryText(value, { limit = DTO_LIMIT } = {}) {
+  if (typeof value !== 'string') fail()
+  const text = value.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\s]+/gu, ' ').trim()
   if (!text) fail()
-  return text
+  const chars = [...text]
+  return chars.length > limit ? chars.slice(0, limit - 1).join('') + '…' : text
 }
 function configuration(value) {
   if (!exact(value, ['revision', 'selection'])) fail()
@@ -36,7 +42,16 @@ export class TeamBackgroundSummary {
     this.enabled = enabled; this.now = now; this.monotonic = monotonic
     this.settings = { revision: null, selection: null }; this.records = new Map(); this.queue = new Map()
     this.requests = new Map(); this.requestQueue = new Set()
-    this.active = null; this.draining = null; this.closed = false; this.timer = null
+    // Two lanes (member cards, request labels) so neither starves the other; the worker pool bounds both to two processes.
+    this.activeCard = null; this.activeRequest = null; this.cardDraining = null; this.requestDraining = null
+    this.closed = false; this.timer = null; this.refreshTimer = null
+  }
+  get draining() {
+    return this.cardDraining || this.requestDraining ? Promise.all([this.cardDraining, this.requestDraining]) : null
+  }
+  abortActive(revision = null) {
+    for (const active of [this.activeCard, this.activeRequest])
+      if (active && (revision === null || active.revision && active.revision !== revision)) active.controller.abort()
   }
   changed(botId) { try { this.notify(botId) } catch {} }
   dropped(botId, stage, error = null) {
@@ -51,7 +66,8 @@ export class TeamBackgroundSummary {
     const next = configuration(value)
     if (same(next, this.settings)) return
     this.settings = next
-    if (this.active?.revision && this.active.revision !== next.revision) this.active.controller.abort()
+    this.abortActive(next.revision)
+    this.run.recycle?.()
     for (const record of this.records.values()) {
       this.clear(record); this.changed(record.input.botId)
       if (this.current(record)) this.queue.set(record.input.botId, record)
@@ -68,17 +84,17 @@ export class TeamBackgroundSummary {
       || typeof authority?.assertCurrent !== 'function' || this.closed) return
     const old = this.records.get(input.botId)
     if (old && same(old.input, input)) return
-    if (this.active?.record?.input.botId === input.botId) this.active.controller.abort()
-    const record = { input: Object.freeze({ ...input }), authority }
+    if (this.activeCard?.record?.input.botId === input.botId) this.activeCard.controller.abort()
+    const record = { input: Object.freeze({ ...input }), authority, lastKey: null, lastRun: null }
     this.clear(record); this.records.set(input.botId, record)
-    this.queue.set(input.botId, record); this.changed(input.botId); this.start()
+    this.queue.set(input.botId, record); this.changed(input.botId); this.watch(); this.start()
   }
   invalidate(botId, inputRevision = null) {
     const record = this.records.get(botId)
     if (!record || inputRevision !== null && record.input.inputRevision !== inputRevision) return
     this.records.delete(botId); this.queue.delete(botId)
-    if (this.active?.record === record) this.active.controller.abort()
-    this.changed(botId); this.schedule()
+    if (this.activeCard?.record === record) this.activeCard.controller.abort()
+    this.changed(botId); this.schedule(); this.watch()
   }
   // One summary of what a Bot asked, per delivery group, never re-run (current-work.md "Request summary").
   request(key, text, { current, ready }) {
@@ -90,7 +106,7 @@ export class TeamBackgroundSummary {
   requestSummary(key) { return this.requests.get(key)?.summary ?? null }
   forgetRequest(key) {
     this.requests.delete(key); this.requestQueue.delete(key)
-    if (this.active?.requestKey === key) this.active.controller.abort()
+    if (this.activeRequest?.requestKey === key) this.activeRequest.controller.abort()
   }
   snapshot(botId, sessionId, fallback) {
     const record = this.records.get(botId)
@@ -118,20 +134,45 @@ export class TeamBackgroundSummary {
       Math.max(1, Math.min(...deadlines) - this.monotonic()))
     this.timer.unref?.()
   }
-  start() {
-    if (this.draining || this.closed || !this.queue.size && !this.requestQueue.size) return
-    this.draining = this.drainQueue().finally(() => { this.draining = null; if ((this.queue.size || this.requestQueue.size) && !this.closed) this.start() })
-    this.draining.catch(() => {})
+  // Live refresh: a Bot that still works gets its summary re-read every REFRESH; the run is skipped when the input is unchanged.
+  watch() {
+    if (this.closed || !this.records.size) { clearInterval(this.refreshTimer); this.refreshTimer = null; return }
+    if (this.refreshTimer) return
+    this.refreshTimer = setInterval(() => this.refresh(), REFRESH)
+    this.refreshTimer.unref?.()
+  }
+  refresh() {
+    for (const [botId, record] of this.records) {
+      if (record.summaryStatus !== 'current' || this.queue.has(botId) || this.activeCard?.record === record
+        || this.monotonic() - (record.lastRun ?? -Infinity) < REFRESH || !this.current(record)) continue
+      this.queue.set(botId, record)
+    }
+    this.start()
+  }
+  start() { this.startCards(); this.startRequests() }
+  startCards() {
+    if (this.cardDraining || this.closed || !this.queue.size) return
+    this.cardDraining = this.drainQueue().finally(() => { this.cardDraining = null; if (this.queue.size && !this.closed) this.startCards() })
+    this.cardDraining.catch(() => {})
+  }
+  startRequests() {
+    if (this.requestDraining || this.closed || !this.requestQueue.size) return
+    this.requestDraining = this.drainRequests().finally(() => { this.requestDraining = null; if (this.requestQueue.size && !this.closed) this.startRequests() })
+    this.requestDraining.catch(() => {})
+  }
+  // One transient worker failure gets one more try; an abort, a closed engine and every other failure end the attempt.
+  async summarize(selection, material, options, limit) {
+    for (let attempt = 0; ; attempt++) {
+      try { return backgroundSummaryText(await this.run(selection, material, options), { limit }) }
+      catch (error) { if (attempt || options.signal.aborted || this.closed || !TRANSIENT.has(error?.code)) throw error }
+    }
   }
   async drainQueue() {
-    while ((this.queue.size || this.requestQueue.size) && !this.closed) {
-      // Requests first: one run per delivery group and its edge is gone when the group ends, while a member-card record
-      // coalesces per Bot; card-first left requests waiting for minutes behind ~20 Bots' records (2026-11-09 06:5x JST).
-      if (this.requestQueue.size) { await this.drainRequest(); continue }
+    while (this.queue.size && !this.closed) {
       const [botId, record] = this.queue.entries().next().value
       this.queue.delete(botId)
       const controller = new AbortController(), active = { record, controller, revision: null }
-      this.active = active
+      this.activeCard = active
       let stage = 'configuration'
       try {
         const fresh = configuration(await this.configuration())
@@ -142,28 +183,34 @@ export class TeamBackgroundSummary {
         if (!fresh.selection || !this.current(record) || controller.signal.aborted) continue
         const revision = fresh.revision
         stage = 'read'
+        record.lastRun = this.monotonic()
         const input = await this.readInput(record.input, record.authority)
         if (!input || !exact(input, [...fields, 'text', 'progress']) || !fields.every(key => input[key] === record.input[key])
           || typeof input.text !== 'string' || !input.text.trim() || [...input.text].length > 4000
           || typeof input.progress !== 'string' || [...input.progress].length > 1000) { this.dropped(botId, 'read_empty'); continue }
         if (!this.current(record) || controller.signal.aborted || this.settings.revision !== revision) continue
+        // Unchanged work: no model run, but the summary is verified current again, so a long healthy turn never expires.
+        const key = JSON.stringify([input.text, input.progress])
+        if (record.summaryStatus === 'current' && record.lastKey === key) { record.summaryMono = this.monotonic(); this.schedule(); continue }
         stage = 'run'
         const material = { text: input.text, progress: input.progress }
-        const summary = backgroundSummaryText(await this.run(fresh.selection, JSON.stringify(material), { signal: controller.signal }))
-        // Protection: the integration currentWork DTO (current-work-contract.mjs) rejects over 160 code points, which would fail every reader of the card.
-        if ([...summary].length > 160) throw Object.assign(new Error('BACKGROUND_SUMMARY_DTO_LIMIT'), { code: 'BACKGROUND_SUMMARY_DTO_LIMIT' })
+        const summary = await this.summarize(fresh.selection, JSON.stringify(material), { signal: controller.signal }, DTO_LIMIT)
         stage = 'result'
         stage = 'configuration'
         const latest = configuration(await this.configuration())
         this.configure(latest)
         if (!this.current(record) || controller.signal.aborted || !same(fresh, latest)) continue
+        // The previous summary stays visible until this one replaces it; a failed refresh never clears it.
         record.summary = summary; record.summaryStatus = 'current'; record.summaryUpdatedAt = this.now(); record.summaryMono = this.monotonic()
+        record.lastKey = key
         this.changed(botId); this.schedule()
       } catch (error) {
-        // An unknown attempt is never retried; only a new input or configuration can enqueue it.
         if (!controller.signal.aborted && !this.closed) this.dropped(botId, stage, error)
-      } finally { if (this.active === active) this.active = null }
+      } finally { if (this.activeCard === active) this.activeCard = null }
     }
+  }
+  async drainRequests() {
+    while (this.requestQueue.size && !this.closed) await this.drainRequest()
   }
   async drainRequest() {
     const key = this.requestQueue.values().next().value
@@ -171,7 +218,7 @@ export class TeamBackgroundSummary {
     const entry = this.requests.get(key)
     if (!entry) return
     const controller = new AbortController(), active = { record: null, requestKey: key, controller, revision: null }
-    this.active = active
+    this.activeRequest = active
     const live = () => {
       if (this.closed || controller.signal.aborted || this.requests.get(key) !== entry) return false
       try { return entry.current() !== false && this.enabled() !== false } catch { return false }
@@ -184,20 +231,21 @@ export class TeamBackgroundSummary {
       if (!fresh.selection || !live()) return
       stage = 'run'
       const options = { signal: controller.signal, purpose: 'request' }
-      const summary = backgroundSummaryText(await this.run(fresh.selection, JSON.stringify({ text: entry.text }), options))
+      const summary = await this.summarize(fresh.selection, JSON.stringify({ text: entry.text }), options, Infinity)
       if (!live() || this.settings.revision !== fresh.revision) return
       entry.summary = summary
       try { entry.ready() } catch {}
     } catch (error) {
       // Never retried: one attempt per request.
       if (!controller.signal.aborted && !this.closed) this.dropped('request', stage, error)
-    } finally { if (this.active === active) this.active = null }
+    } finally { if (this.activeRequest === active) this.activeRequest = null }
   }
   async close() {
-    this.closed = true; this.queue.clear(); this.requests.clear(); this.requestQueue.clear(); this.active?.controller.abort()
-    clearTimeout(this.timer); this.timer = null
+    this.closed = true; this.queue.clear(); this.requests.clear(); this.requestQueue.clear(); this.abortActive()
+    clearTimeout(this.timer); this.timer = null; clearInterval(this.refreshTimer); this.refreshTimer = null
     for (const botId of this.records.keys()) this.changed(botId)
     this.records.clear()
     await this.draining
+    await this.run.close?.()
   }
 }
