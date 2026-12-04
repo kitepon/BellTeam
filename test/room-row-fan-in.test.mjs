@@ -8,7 +8,9 @@ import test from 'node:test'
 import { RoomRegistry } from '../src/room-registry.mjs'
 import { RoomRowFanIn } from '../src/room-row-fan-in.mjs'
 import { appendRoomEntries, roomEntry } from '../src/room-timeline.mjs'
-import { TimelineIndex } from '../src/timeline-index.mjs'
+import { TimelineIndex, recentTimeline } from '../src/timeline-index.mjs'
+import { ConversationStore } from '../src/conversation-store.mjs'
+import { writeFile } from 'node:fs/promises'
 
 // room-v2: the body's writer for machine rows and Owner cards (room-row-fan-in.mjs)
 async function fixture(t) {
@@ -67,4 +69,26 @@ test('部屋ログへ書けなかった時は報告し、次の行は止まら�
   f.rows.registry.appendEntries = original
   await f.rows.rows('bot-a', [machineRow(2)])
   assert.deepEqual((await f.rooms.messages('room-a')).map(item => item.id), ['bot-a:me-2-0'])
+})
+
+test('本体が保存したOwnerの直接発言は、そのBotが入っている部屋の統合ログへ書かれる（room-log-owner-dm）', async t => {
+  const f = await fixture(t), logPath = join(await mkdtemp(join(tmpdir(), 'bellteam-direct-')), 'direct-messages.jsonl')
+  const record = { schema: 'bellteam.direct-message.v1', delivery_id: 'd-1', from: 'user', target: 'bot-a', at: '2026-12-04T08:00:00.000Z', message: 'ルームそのものの修正もある', image: false, delivery: 'running' }
+  await writeFile(logPath, JSON.stringify(record) + '\n')
+  const store = new ConversationStore({ logPath, onCorruption: () => {} })
+  await f.rows.records(record, saved => store.rowsOf(saved))
+  assert.deepEqual((await f.rooms.messages('room-a')).map(item => [item.id, item.kind, item.direction, item.message]), [['bot-a:d-1', 'message', 'outgoing', 'ルームそのものの修正もある']])
+  assert.deepEqual(await f.rooms.messages('room-b'), [])
+  assert.deepEqual(f.events.at(-1), { all: false, topics: ['timeline'], botIds: [], roomIds: ['room-a'] })
+  assert.deepEqual(f.reports, [])
+})
+
+test('部屋一覧の最新行は、畳まれた機械の行を飛ばして直前の会話の行を選ぶ', () => {
+  const rows = new TimelineIndex([
+    { id: 'a', kind: 'message', direction: 'outgoing', at: '2026-12-04T08:00:00.000Z', message: 'hi' },
+    machineRow(1, { at: '2026-12-04T08:00:05.000Z' }),
+  ])
+  const keep = item => item.kind !== 'machine_event' || item.machine_event?.display === 'show'
+  assert.equal(recentTimeline([rows], keep).id, 'a')
+  assert.equal(recentTimeline([rows]).kind, 'machine_event')
 })

@@ -143,9 +143,17 @@ export function timelinePage(sources, url, skipped = 0) {
   return { items, has_more: after ? false : total + older > count, ...(after ? {} : { remaining_before: total + older - items.length }) }
 }
 
-export function recentTimeline(sources) {
+// keep: only rows it accepts count (a room preview skips the folded machine rows).
+export function recentTimeline(sources, keep = () => true) {
   let last = null
-  sources.forEach(source => { if (source.length && (!last || compareTime(last, source.at(-1)) <= 0)) last = source.at(-1) })
+  sources.forEach(source => {
+    for (let i = source.length - 1; i >= 0; i--) {
+      const item = source.at(i)
+      if (!keep(item)) continue
+      if (!last || compareTime(last, item) <= 0) last = item
+      break
+    }
+  })
   return last
 }
 export function fullTimeline(sources) {

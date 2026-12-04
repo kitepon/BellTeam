@@ -517,7 +517,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       : roomForwardSource((await rooms.messages(id)).find(row => row.id === messageId)),
     executionReady: () => !execution || execution.controller.snapshot().phase === 'running' && execution.controller.snapshot().available && !execution.hold?.held,
     machineRow: async (botId, rowId) => machineStream.rowSource(botId, rowId),
-    onMessage: record => notifications.direct(record), onTurnEnd: turn => directTurnReports.afterTurn(turn),
+    // room-v2: a row the body saved (the Owner's direct message, statuses of turns it runs) goes to the Bot's rooms; a failed room write never fails the save.
+    onMessage: record => { roomRows.records(record, saved => directMessages.receipts.store.rowsOf(saved)).catch(error => roomRows.report(error)); return notifications.direct(record) },
+    onTurnEnd: turn => directTurnReports.afterTurn(turn),
     onError: (error, context) => diagnostics.record(directFailureReport(error, context)),
     onLogCorruption: conversationDiagnosticPort(diagnostics) })
   conversationPorts.directReceipts = directMessages.receipts

@@ -1,3 +1,4 @@
+import { RoomFanIn } from './room-fan-in.mjs'
 import { RoomRegistry } from './room-registry.mjs'
 import { roomEntry } from './room-timeline.mjs'
 
@@ -26,6 +27,13 @@ export class RoomRowFanIn {
       changed.push(room.id)
     }
     if (changed.length) this.notify({ all: false, topics: ['timeline'], botIds: [], roomIds: changed })
+  }
+
+  // The body saves the Owner's direct messages and the delivery status of the turns it runs itself (durable receipts), so the saved
+  // record's rows go to the rooms here, as the conversation child does for its own writes. rowsOf: the receipts' ConversationStore.rowsOf.
+  records(record, rowsOf) {
+    this.recordFanIn ??= new RoomFanIn({ rooms: this.registry, bots: this.bots, rowsOf })
+    return this.recordFanIn.record(record, ({ type: _type, ...change }) => this.notify(change))
   }
 
   // Owner cards (secret requests, questions) of a Bot: a change names the Bot; only the cards whose drawn row changed are written.
