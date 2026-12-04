@@ -1,4 +1,5 @@
 import { createModuleEndpoint } from './module-ipc.mjs'
+import { queueStore } from './auth-mediation/queue-store.mjs'
 import { AUTH_MEDIATION_STATE_COMPATIBILITY, AUTH_MEDIATION_PROTOCOL_VERSION, validAuthMediationGeneration, authMediationError, authMediationObject,
   validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
   validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError } from './auth-mediation-protocol.mjs'
@@ -135,9 +136,9 @@ export function createAuthMediationChildChannel({ dispatcher, event = process, v
         return value
       }
       const run = async () => {
-        await slots.acquire()
+        const queued = Date.now(); await slots.acquire()
         try {
-          return await dispatcher.dispatch(message.method, message.params, message.context, effect)
+          return await queueStore.run({ wait_ms: Date.now() - queued }, () => dispatcher.dispatch(message.method, message.params, message.context, effect))
         } catch (error) { throw Object.assign(new Error('AUTH_MEDIATION_OPERATION_FAILED'), authMediationWireError(error, 'unknown')) } finally { slots.release() }
       }
       run.finish = () => { active.delete(done.promise); done.resolve() }
