@@ -20,7 +20,7 @@ public sealed class MessageCard : ContentControl
     private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
     private string? messageId;
     private Grid? layout;
-    private AvatarTile? avatar;
+    private AvatarTile? avatar; private StackPanel? headRow;
     private TextBlock? stackName;
     private RemoteImages? stackImages;
     private StackPanel? stack;
@@ -171,7 +171,7 @@ public sealed class MessageCard : ContentControl
         var outgoing = message.IsOutgoing;
         stackName = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         stackImages = new RemoteImages(Workspace) { Margin = new Thickness(0, 0, 0, 8) };
-        heading = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold };
+        heading = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
         images = new RemoteImages(Workspace);
         imageLabel = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         imagePlaceholder = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 15, Brushes.SlateGray), imageLabel } };
@@ -197,8 +197,10 @@ public sealed class MessageCard : ContentControl
         originMark = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)) };
         contentBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), ContextMenu = menu };
         contentBorder = new Border { BorderBrush = Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 2, 0, 2), Child = contentBody };
-        stack = new StackPanel { Children = { quoteButton, originMark, heading, images, imagePlaceholder, body, contentBorder } };
-        bubble = new Border { Child = stack, Padding = new Thickness(16, 12, 16, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
+        if (Workspace.IsRoom && !outgoing) avatar = new AvatarTile { Width = 22, Height = 22, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Workspace = Workspace }; else avatar = null;
+        headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; if (avatar is not null) headRow.Children.Insert(0, avatar);
+        stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
+        bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
         accentName = null;
         // The time line sits at the sender's side of the bubble, the action icons at its bottom right.
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left; timeLine.VerticalAlignment = VerticalAlignment.Center;
@@ -207,16 +209,9 @@ public sealed class MessageCard : ContentControl
         footer = new Grid(); footer.ColumnDefinitions.Add(new ColumnDefinition()); footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(timeLine, 0); Grid.SetColumn(actions, 1); footer.Children.Add(timeLine); footer.Children.Add(actions);
         var column = new StackPanel { Children = { stackName, stackImages, bubble, footer } };
-        // Mac: a room shows the sender's 30 avatar beside incoming rows; the free 45 on the opposite side is the Spacer(minLength: 45).
-        layout = new Grid { Margin = outgoing ? new Thickness(45, 0, 0, 0) : new Thickness(0, 0, 45, 0) };
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); layout.ColumnDefinitions.Add(new ColumnDefinition());
-        if (Workspace.IsRoom && !outgoing)
-        {
-            avatar = new AvatarTile { Width = 30, Height = 30, Margin = new Thickness(0, 0, 8, 1), VerticalAlignment = VerticalAlignment.Bottom, Workspace = Workspace };
-            layout.Children.Add(avatar);
-        }
-        else avatar = null;
-        Grid.SetColumn(column, 1); layout.Children.Add(column);
+        // Owner 2026-12-04: the bubble uses the full width; a room's sender avatar (22) sits in the name row inside the bubble, and only a 22 offset marks the opposite side.
+        layout = new Grid { Margin = outgoing ? new Thickness(22, 0, 0, 0) : new Thickness(0, 0, 22, 0) };
+        layout.Children.Add(column);
         Content = new CappedRow { Child = layout, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left }; // fills the width like a Mac bubble, up to a cap, at the sender's side
     }
 
@@ -261,7 +256,7 @@ public sealed class MessageCard : ContentControl
         stackName!.Text = senderName ?? ""; stackName.Visibility = hasStack && !string.IsNullOrEmpty(senderName) ? Visibility.Visible : Visibility.Collapsed;
         stackImages!.Update(hasStack ? urls : [], outgoing); stackImages.Visibility = hasStack ? Visibility.Visible : Visibility.Collapsed;
         bubble!.Visibility = hasBubble ? Visibility.Visible : Visibility.Collapsed;
-        heading!.Text = senderName ?? ""; heading.Visibility = !hasStack && !string.IsNullOrEmpty(senderName) ? Visibility.Visible : Visibility.Collapsed;
+        heading!.Text = senderName ?? ""; heading.Visibility = headRow!.Visibility = !hasStack && !string.IsNullOrEmpty(senderName) ? Visibility.Visible : Visibility.Collapsed;
         UpdateAccent();
         images!.Update(hasStack ? [] : urls, outgoing); images.Visibility = urls.Length == 1 ? Visibility.Visible : Visibility.Collapsed;
         var count = message.ImageCount ?? 1;
