@@ -107,8 +107,6 @@ export class BellTeamMessenger extends ConversationWriter {
           from, fromName: memberIdentity(this.bots, from).name, target: bot.id, message,
         },
         ...this.notificationCallbacks(bot.id, deliveryId, 'direct'),
-        // peer rows show the request summary under their label (execution calls it once, when ready).
-        onSummary: text => this.appendDeliverySummary(deliveryId, text),
       })
     }
     return { delivery: delivery?.delivery ?? 'delivered', delivery_id: deliveryId, from, target }
@@ -332,6 +330,8 @@ export class BellTeamMessenger extends ConversationWriter {
       onInterim: words => this.appendInterimWords(botId, deliveryId, words),
       onAnswer: text => this.appendInterimWords(botId, deliveryId, [{ text, kind: 'answer' }]),
       onTurnEnd: window => this.onTurnEnd({ botId, context, ...window }),
+      // peer rows show the request summary under their label (execution calls it once, when ready). Every Bot-to-Bot path (immediate, durable receipt, resume) builds its callbacks here, so the delivery.summary kind is registered the same way.
+      ...(context === 'direct' ? { onSummary: text => this.appendDeliverySummary(deliveryId, text) } : {}),
     }
   }
 

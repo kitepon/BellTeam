@@ -228,7 +228,7 @@ peer行（`kind: "peer"`、ラベル「送り手 → 宛先」）の下に、相
 
 ```mermaid
 flowchart LR
-  Send["messenger.sendmessage (Bot→Bot)<br/>notify options に onSummary を渡す"] --> Reg["native.#register: kinds に delivery.summary"]
+  Send["messenger.notificationCallbacks(context=direct)<br/>即時の sendmessage / 持久受付 runSaved / resume が共通で onSummary を渡す"] --> Reg["native.#register: kinds に delivery.summary"]
   Ready["実行: 要約が出来た (groupId = deliveryId)"] -->|"callback delivery.summary {text 1..200字、一行}<br/>配送ごとに高々一回"| Cb["native.dispatchCallback → onSummary"]
   Reg --> Cb
   Cb --> Rec["appendDeliverySummary: direct log に<br/>bellteam.delivery-summary.v1 {delivery_id, at, request_summary}"]
