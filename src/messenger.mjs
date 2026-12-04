@@ -340,12 +340,11 @@ export class BellTeamMessenger extends ConversationWriter {
   }
 
   userTurn(input) {
-    const accepted = Promise.withResolvers(), saved = Promise.withResolvers()
+    const accepted = Promise.withResolvers()
     // Legacy callers await only completion; a failed admission must not be unhandled.
-    accepted.promise.catch(() => {}); saved.promise.catch(() => {})
+    accepted.promise.catch(() => {})
     const completion = (async () => {
       const prepared = await this.prepareUserTurn(input)
-      saved.resolve({ delivery: 'running', delivery_id: prepared.deliveryId, from: 'user', target: prepared.target })
       const turn = this.startUserTurn(prepared)
       // A legacy transport without accepted only releases the slot at completion.
       Promise.resolve(turn.accepted ?? Promise.resolve(turn).then(reply => ({ delivery: reply?.delivery ?? 'delivered' })))
@@ -353,9 +352,8 @@ export class BellTeamMessenger extends ConversationWriter {
           from: 'user', target: prepared.target }), accepted.reject)
       return this.finishUserTurn(prepared, await turn)
     })()
-    completion.catch(error => { accepted.reject(error); saved.reject(error) })
+    completion.catch(accepted.reject)
     completion.accepted = accepted.promise
-    completion.saved = saved.promise // the row is saved; the Bot has not necessarily taken the turn yet (a room post answers here)
     return completion
   }
 
