@@ -2,6 +2,7 @@ import { readCurrentWork } from './current-work-contract.mjs'
 import { json, readJson } from './http-response.mjs'
 import { withWorkingWord } from './working-words.mjs'
 import { recentTimeline } from './timeline-index.mjs'
+import { listRecent } from './members/profiles-http.mjs'
 import { listAvatar, sendAvatar } from './http-assets.mjs'
 import { messageImages, MESSAGE_MAX_BYTES } from './http-messages.mjs'
 import { validReplyQuote, validReplyTo } from './reply-reference.mjs'
@@ -18,7 +19,9 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
         const attempt = rooms.messageView?.(room.id)
         const prepared = attempt ? await attempt : null
         await attempt?.completion
-        const recent = recentTimeline(await sources('rooms', room.id, prepared))
+        // The preview is a chat row of the room, never a folded tool line (the room log carries every machine row).
+        const last = recentTimeline(await sources('rooms', room.id, prepared), item => item.kind !== 'machine_event' || item.machine_event?.display === 'show')
+        const recent = last?.kind === 'machine_event' ? { ...last, ...listRecent(last) } : last // a shown seat row keeps its bot fields, drawn as a message like the Bot list does
         histories.push({ id: room.id, recent })
       }
       const work = new Map(), list = []

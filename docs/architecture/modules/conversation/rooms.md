@@ -10,8 +10,8 @@
 
 ```mermaid
 flowchart LR
-  Save["メンバーの通常の会話に行が増える・変わる<br/>(直接/Bot間/interim/answer/配送状態)"] --> Rows["ConversationStore.rowsOf(record)<br/>そのBotの画面と同じ行"]
-  Rows --> FanIn["RoomFanIn.record: メンバーが入っている部屋ごと"]
+  Save["メンバーの通常の会話に行が増える・変わる<br/>(直接/Bot間/interim/answer/配送状態)<br/>書き手は二つ: 会話の子（自分の書き込み）と本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態）"] --> Rows["ConversationStore.rowsOf(record)<br/>そのBotの画面と同じ行"]
+  Rows --> FanIn["RoomFanIn.record: メンバーが入っている部屋ごと<br/>子: dispatcher emit / 本体: RoomRowFanIn.records（application-servicesのonMessage）"]
   FanIn --> Skip["Bot間の受信側の行は、送信者も同じ部屋にいる時は省く(一通は一行)"]
   Skip --> Append["RoomRegistry.appendEntries<br/>rooms/ID/timeline.jsonl に一行ずつ"]
   Append --> Notify["部屋のSSE: timeline + roomIds"]
@@ -20,6 +20,8 @@ flowchart LR
 ```
 
 行は `{schema:'bellteam.room-timeline.v1', item}`。`item`はそのメンバーの通常の会話の行そのままに、`id = <botId>:<元の行ID>`、`botId`、`bot:{id,name}`を足したもの。部屋を開く読みはこの一本のログだけで、メンバー別のログを束ねない。追記は部屋ごとに直列で、保存済みの行の後に書く。失敗は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の保存は失敗にしない。`watch`はroom/schedule/timelineのstat差分をtopicへ変換する。履歴初出・inode置換・縮小・同サイズ書換えは全体通知へ、通常追記は対象roomへ。Macで親名しか来ない時は既存fileのstatで確認し、名前から対象を推定しない。監視で失敗した時も未知の変更を無視せずallを通知する。
+
+部屋一覧の最新行（`GET /api/rooms`の`recent`）は、部屋の統合ログの最後の行のうち畳まれた機械の行（`machine_event`で`display`が`show`でないもの）を飛ばして選ぶ。表示する席の行は、Bot一覧と同じ`listRecent`でメッセージの形にする（`recentTimeline(sources, keep)`）。
 
 旧の部屋専用ログ（`messages.jsonl`）はオーナーの指示（2026-12-04）で捨てる。`RoomRegistry.initialize`が各部屋の旧ファイルを削除する。統合ログは別名`timeline.jsonl`で、起動より前にメンバーの会話にあった行は取り込まない（新しい行から）。
 
