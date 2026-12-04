@@ -368,6 +368,15 @@ public sealed class EditorTests
 
     // ---- the room editor ----
     [Fact]
+    public void RoomHeaderIsTheSenderElseTheBot()
+    {
+        Member Who(string id) => new() { Id = id, Name = id };
+        TimelineMessage Row(Member? sender, Member? bot, string direction = "incoming") => new() { Id = "m", At = DateTimeOffset.Now, Direction = direction, Sender = sender, Bot = bot };
+        Assert.Equal("a", Row(Who("a"), Who("b")).HeaderMember!.Id); Assert.Equal("b", Row(null, Who("b")).HeaderMember!.Id); Assert.Equal("a", Row(Who("a"), null).HeaderMember!.Id);
+        Assert.Equal("b", Row(Who("user"), Who("b"), "outgoing").HeaderMember!.Id);
+    }
+
+    [Fact]
     public void PeerRowReadsSenderArrowRecipient()
     {
         TimelineMessage Row(string direction) => new() { Id = "p", At = DateTimeOffset.Now, Kind = "peer", Direction = direction, PeerName = "ハル" };

@@ -131,6 +131,8 @@ public sealed record TimelineMessage
     public string[] DisplayedImageUrls => ImageUrls ?? (ImageUrl is { } url ? [url] : []);
     // The member a room row is about: the unified log names it in `bot`; a direct row's own sender otherwise.
     public Member? RoomMember => Bot ?? Sender;
+    // Owner 2026-12-04: a room row's header is drawn from the sender, and from `bot` only when the sender is absent; the Owner's own rows keep RoomMember (the member they went to).
+    public Member? HeaderMember => Sender is { Id: not "user" } sender && !IsOutgoing ? sender : RoomMember;
     // Owner 2026-12-04: a peer row reads "<sender> → <recipient>"; `ownName` is the member whose log this is (the row's `bot`, else the open chat's member).
     public bool IsOutgoing => Direction == "outgoing" || Sender?.Id == "user";
 }
