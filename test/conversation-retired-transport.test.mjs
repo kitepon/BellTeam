@@ -81,12 +81,11 @@ test('retired watch callback fails without aborting its native waiter; whole clo
   const ticket = f.gate.close(); f.gate.recoverFailedGeneration(ticket, 'old', 'new'); f.gate.resume(ticket)
   await assert.rejects(say([{ text: 'old words' }]), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
   const fresh = f.gate.enter(); f.gate.finish(fresh)
-  let closed = false; const close = f.transport.close().then(() => { closed = true })
-  await tick(); assert.equal(closed, false); assert.equal(watch.stop.signal.aborted, false)
-  assert.equal(f.transport.isIdle(bot.id), false); assert.equal(f.clientClosed(), 0)
-  f.native.resolve(done); await close; await watch.completion; await tick()
+  await f.transport.close()
+  assert.equal(watch.stop.signal.aborted, false); assert.equal(f.transport.isIdle(bot.id), false); assert.equal(f.clientClosed(), 1)
+  f.native.resolve(done); await watch.completion; await tick()
   assert.equal(f.transport.isIdle(bot.id), true); assert.equal(f.gate.snapshot().active, 0)
-  assert.equal(f.clientClosed(), 1); assert.equal(f.sends(), 0); assert.equal(f.waits(), 1)
+  assert.equal(f.sends(), 0); assert.equal(f.waits(), 1)
   await assert.rejects(f.gate.drainForClose(f.gate.close()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
 })
 
@@ -113,8 +112,8 @@ test('unknown native rejection stays the same rejected promise and an explicit o
   const fresh = f.gate.enter(); f.gate.finish(fresh)
   assert.deepEqual(await f.gate.drainForClose(f.gate.close(), { timeoutMs: 0 }), { status: 'busy' })
   assert.throws(() => f.transport.assertConversationOccupation(bot.id), { code: 'CONVERSATION_NOT_ACCEPTED' })
-  await assert.rejects(f.transport.close(), error => error === original)
-  assert.equal(f.clientClosed(), 0); assert.equal(f.sends(), 1); assert.equal(f.waits(), 1)
+  await f.transport.close() // close does not wait for occupation; the unconfirmed fence stays for the next Body
+  assert.equal(f.clientClosed(), 1); assert.equal(f.sends(), 1); assert.equal(f.waits(), 1)
 })
 
 test('fresh submit bypasses retired tracking and still waits its normal resource cleanup', { timeout: 2000 }, async () => {
