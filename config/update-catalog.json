@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T10:49:15Z",
-  "expiresAt": "2026-12-11T10:49:15Z",
+  "publishedAt": "2026-12-04T13:55:56Z",
+  "expiresAt": "2026-12-11T13:55:56Z",
   "releases": [
     {
       "componentId": "usage",
@@ -563,24 +563,24 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
-      "versionId": "88bf5c704ce405e5fe8345ec6c354b2a562864df518752cb774474f98068cd33",
+      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+      "versionId": "a8257d0a04f99757e19c48674207834c7b3c48d688327eeed90a2eeb216cac78",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+        "signerCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz",
-          "bytes": 4690063,
-          "sha256": "88bf5c704ce405e5fe8345ec6c354b2a562864df518752cb774474f98068cd33"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-amd64.tar.gz",
+          "bytes": 4699736,
+          "sha256": "a8257d0a04f99757e19c48674207834c7b3c48d688327eeed90a2eeb216cac78"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11043,
-          "sha256": "291b03370b0895b31943e5e8fa76a05db13ea4922b9e06d577fa5870f7ac23f3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "6f981235ef86e5acc6d77c22b9fef62b0b098fccfd336cde9ca110150c28c2c7"
         }
       },
       "compatibility": {
@@ -598,29 +598,29 @@
         }
       },
       "changes": [
-        "共通の規範から、廃止したルームの道具の記述を整理しました。"
+        "Claude の席を別の端末で動かすとき、Claude だけが読む共通の規範が起動時の指示に加わるようになりました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
-      "versionId": "240fe9aeae1a441a14ca7401b926eefd0b13a6dd651acd2a9f6974b4661208a5",
+      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+      "versionId": "fe11f85327343c083bff219172819ac0cab096a1f9aeb878803e4fe7aef3855a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+        "signerCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz",
-          "bytes": 4690063,
-          "sha256": "240fe9aeae1a441a14ca7401b926eefd0b13a6dd651acd2a9f6974b4661208a5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-arm64.tar.gz",
+          "bytes": 4699736,
+          "sha256": "fe11f85327343c083bff219172819ac0cab096a1f9aeb878803e4fe7aef3855a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11188,
-          "sha256": "97fc0130d5d7e922116c29a7c451ecd102a4b45300770194cf1f007419e62934"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "971c2b8f09e29df812f7f1d0203084fa0bfd544c92f9b06c59395fa74bcccf42"
         }
       },
       "compatibility": {
@@ -638,7 +638,7 @@
         }
       },
       "changes": [
-        "共通の規範から、廃止したルームの道具の記述を整理しました。"
+        "Claude の席を別の端末で動かすとき、Claude だけが読む共通の規範が起動時の指示に加わるようになりました。"
       ]
     },
     {
@@ -713,15 +713,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
-      "versionId": "sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784",
+      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+      "versionId": "sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -730,21 +730,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
-        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
+        "本体の入れ替えが途中で止まっても、もう一度更新すると揃うようになりました。",
+        "Claude の CLAUDE.md に、Claude だけが読む共通の規範が書き足されるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
-      "versionId": "sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784",
+      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+      "versionId": "sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:02331037b17022893720f682330578f4ff422cbf45820d76b99955d4575542dc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -753,8 +753,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
-        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
+        "本体の入れ替えが途中で止まっても、もう一度更新すると揃うようになりました。",
+        "Claude の CLAUDE.md に、Claude だけが読む共通の規範が書き足されるようになりました。"
       ]
     },
     {
