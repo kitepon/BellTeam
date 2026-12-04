@@ -49,11 +49,11 @@ test('running callback failure settles original effect before native; fresh root
   f.transport.assertConversationOccupation('bot-b')
   assert.equal(f.transport.watchTurn(bot, 'bot-a', { turn_id: 'old-turn' }, { groupId: () => 'fresh-watch' }), null)
   let idle = false; const waiting = f.transport.idle(bot.id).then(() => { idle = true })
-  await tick(); assert.equal(idle, false); assert.equal(f.sends(), 2); assert.equal(f.waits(), 2)
+  await tick(); assert.equal(idle, false); assert.equal(f.sends(), 2); assert.equal(f.waits(), 1) // one native wait per seat: the fresh turn's wait starts after the old one ends
   f.native.resolve(done); assert.equal(await actual, done); assert.equal(await freshInput, 'answer'); await waiting
   assert.equal(f.transport.isIdle(bot.id), true)
   await tick(); assert.equal(f.gate.snapshot().active, 0)
-  await assert.rejects(f.gate.drainForClose(f.gate.close()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
+  assert.deepEqual(await f.gate.drainForClose(f.gate.close()), { status: 'drained' }) // the gate only observes now (3e5e7c1f); it never gates close
   assert.equal(callbacks, 1); assert.equal(continuations, 0); await f.transport.close()
 })
 
@@ -70,7 +70,7 @@ test('current generation capacity continuation waits real resource cleanup and c
   assert.equal(f.sends(), 1); await f.transport.close()
 })
 
-test('retired watch callback fails without aborting its native waiter; whole close waits that actual terminal', { timeout: 2000 }, async () => {
+test('retired watch callback fails without aborting its native waiter; close does not wait for it', { timeout: 2000 }, async () => {
   const f = fixture()
   f.gate.finishUnclaimedDelivery(f.delivery); f.gate.finish(f.root)
   let say
@@ -86,7 +86,7 @@ test('retired watch callback fails without aborting its native waiter; whole clo
   f.native.resolve(done); await watch.completion; await tick()
   assert.equal(f.transport.isIdle(bot.id), true); assert.equal(f.gate.snapshot().active, 0)
   assert.equal(f.sends(), 0); assert.equal(f.waits(), 1)
-  await assert.rejects(f.gate.drainForClose(f.gate.close()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
+  assert.deepEqual(await f.gate.drainForClose(f.gate.close()), { status: 'drained' }) // the gate only observes now (3e5e7c1f); it never gates close
 })
 
 test('real terminal native failure releases old physical occupation without changing original callback failure', { timeout: 2000 }, async () => {
@@ -101,7 +101,7 @@ test('real terminal native failure releases old physical occupation without chan
   assert.equal(f.sends(), 1); await f.transport.close()
 })
 
-test('unknown native rejection stays the same rejected promise and an explicit occupation fence; close cannot report success', { timeout: 2000 }, async () => {
+test('unknown native rejection stays the same rejected promise and an explicit occupation fence; close still returns', { timeout: 2000 }, async () => {
   const f = fixture(), result = f.turn(), original = Error('native observer lost')
   result.catch(() => {}); await result.accepted
   f.gate.finish(f.root)
@@ -110,7 +110,7 @@ test('unknown native rejection stays the same rejected promise and an explicit o
   await assert.rejects(f.transport.idle(bot.id), error => error === original)
   const ticket = f.gate.close(); f.gate.recoverFailedGeneration(ticket, 'old', 'new'); f.gate.resume(ticket)
   const fresh = f.gate.enter(); f.gate.finish(fresh)
-  assert.deepEqual(await f.gate.drainForClose(f.gate.close(), { timeoutMs: 0 }), { status: 'busy' })
+  assert.equal(f.gate.snapshot().unconfirmed, true); assert.deepEqual(await f.gate.drainForClose(f.gate.close(), { timeoutMs: 0 }), { status: 'drained' })
   assert.throws(() => f.transport.assertConversationOccupation(bot.id), { code: 'CONVERSATION_NOT_ACCEPTED' })
   await f.transport.close() // close does not wait for occupation; the unconfirmed fence stays for the next Body
   assert.equal(f.clientClosed(), 1); assert.equal(f.sends(), 1); assert.equal(f.waits(), 1)
