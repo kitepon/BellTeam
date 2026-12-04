@@ -113,7 +113,7 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message) return;
-        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.RoomMember?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
+        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
         if (accentName == name) return;
         accentName = name; var accent = BellColors.Accent(name);
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
@@ -152,7 +152,7 @@ public sealed class MessageCard : ContentControl
         var capsule = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9),
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Icons.Draw(Icons.Link, 14, BellTheme.Muted, thickness: 1.6), label, Icons.Draw(Icons.ChevronRight, 10, BellTheme.Muted, thickness: 2.4) } }
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { label, Icons.Draw(Icons.ChevronRight, 10, BellTheme.Muted, thickness: 2.4) } }
         };
         var button = new Button { Classes = { "plain" }, Content = capsule, Background = Brushes.Transparent, Padding = default, Margin = default, CornerRadius = new CornerRadius(99), HorizontalAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetName(button, label.Text);
@@ -252,14 +252,14 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.RoomMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
         var (text, content) = origin is null ? (message.MachineEvent is { Text.Length: > 0 } machine ? machine.Text : message.Message ?? "", "") : Timeline.OriginParts(message);
         var quote = message.ReplyTo;
         var hasBubble = !hasStack || text.Length != 0 || content.Length != 0 || quote is not null || origin is not null;
-        if (avatar is not null && message.RoomMember is { } sender)
+        if (avatar is not null && message.HeaderMember is { } sender)
         {
             var entry = workspace.MemberEntry(sender.Id) ?? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null);
             if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
