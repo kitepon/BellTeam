@@ -7,6 +7,7 @@ import test from 'node:test'
 import { validateConversationRequest } from '../src/conversation/requests.mjs'
 import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
+import { ConversationStore } from '../src/conversation-store.mjs'
 import { QUOTE_MAX, locateQuote, replyNotice, snapshotReply, validReplyQuote, validReplyTo } from '../src/reply-reference.mjs'
 
 const source = { sender: { id: 'bot-a', name: 'あかり' }, at: '2026-11-16T12:20:00.000Z', text: '一行目\n二行目', image: false }
@@ -60,6 +61,24 @@ test('direct: the Owner replies to an Owner row, a Bot row and an interim row; u
   const items = await messenger.store.timeline('bot-a')
   assert.deepEqual(items.find(item => item.message === 'それは違います').reply_to, replies[0].reply_to)
   assert.equal(Object.hasOwn(items.find(item => item.message === '最初の話題'), 'reply_to'), false)
+})
+
+test('room: a reply to a room row id "<botId>:<row id>" quotes the row of the member it names (seat row, Owner row), whoever receives it', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'reply-room-row-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり' }], ['bot-b', { id: 'bot-b', name: 'ゆず' }]])
+  const logPath = join(root, 'direct.jsonl'), sent = []
+  const store = new ConversationStore({ logPath, onCorruption: () => {},
+    machineRow: async (botId, rowId) => botId === 'bot-b' && rowId === 'me-245340-0' ? { sender: { id: 'bot-b', name: 'ゆず' }, at: '2026-11-16T12:19:00.000Z', text: '席の発言' } : null })
+  let n = 0
+  const messenger = new BellTeamMessenger({ bots, logPath, store, deliveryId: () => `id-${++n}`, now: () => '2026-11-16T12:20:00.000Z',
+    transport: { async turn(bot, text) { sent.push(text); return '承知しました' } } })
+  await messenger.userTurn({ target: 'bot-a', message: '最初の話題' })                                     // id-1: the Owner's row to bot-a
+  await messenger.userTurn({ target: 'bot-a', message: '席へ', replyTo: 'bot-b:me-245340-0' })              // another member's seat row
+  await messenger.userTurn({ target: 'bot-b', message: '自分の行へ', replyTo: 'bot-a:id-1' })              // the Owner's row to bot-a, sent to bot-b
+  await messenger.userTurn({ target: 'bot-a', message: '無い', replyTo: 'bot-b:me-1-0' })
+  assert.match(sent[1], /返信先: 「ゆず」 .*（メッセージID: bot-b:me-245340-0）\n> 席の発言/u)
+  assert.match(sent[2], /返信先: 「オーナー」 .*（メッセージID: bot-a:id-1）\n> 最初の話題/u)
+  assert.match(sent[3], /元の発言は見つかりませんでした（メッセージID: bot-b:me-1-0）/u)
 })
 
 test('direct: a malformed reply_to is refused before anything is saved', async t => {

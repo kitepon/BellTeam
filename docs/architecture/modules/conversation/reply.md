@@ -44,7 +44,9 @@ Base read: `main` a1a98ae9 — `src/messenger.mjs` (`prepareUserTurn`, `userEnve
 | Conversation | Quotable originals | Not quotable |
 | --- | --- | --- |
 | Direct (Owner ↔ Bot) | rows shown as `kind: "message"` (the Owner's sends, the Bot's sends to the Owner, a saved final answer) and `kind: "interim"` (the Bot's in-turn words) | `peer` rows, secret/question cards |
-| Room | any shown text row of that room's unified log (`RoomTimeline`; the sender is the member, or the Owner for an Owner row; room-v2) | cards, machine rows |
+| Room | any shown text row of that room's unified log (`RoomTimeline`; the sender is the member, or the Owner for an Owner row; room-v2), including a shown seat row (`machine_event` drawn as a message) | cards, folded machine rows |
+
+A room row id is `<botId>:<row id>` (`room-timeline.mjs`). `BellTeamMessenger.replyReference` reads such an id from the named member's own conversation (`store.quoteSource(<botId>, <row id>)`: a direct row, an interim row or a seat row `me-<seq>-<part>` through `machine.rowSource`), whichever Bot receives the post; the saved `reply_to.id` stays the room id the client sent. A prefix that is not a known Bot id is read as a plain id.
 
 A row of another conversation, an unknown id and a quotable id whose row cannot be read all count as [not available](#original-not-available).
 
