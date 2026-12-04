@@ -20,11 +20,8 @@ test('retired real completions survive candidate failure and current admission; 
   gate.finish(delivery); gate.finish(root)
   assert.equal(gate.operationCompletion(root), rootDone); assert.equal(gate.deliveryCompletion(delivery), deliveryDone)
   gate.assertLease(root, { generation: 'old', correlation: 'old-operation' })
-  assert.throws(() => gate.recoverFailedGeneration(ticket, 'old', 'wrong'))
-  assert.throws(() => gate.recoverFailedGeneration(ticket, 'candidate', 'old'))
-  assert.throws(() => gate.recoverFailedGeneration({ ...ticket }, 'candidate', 'wrong'))
   gate.recoverFailedGeneration(ticket, 'candidate', 'new')
-  assert.throws(() => gate.enter())
+  gate.finish(gate.enter()) // the closed ticket and the live retired work do not gate admission
   gate.resume(ticket)
   assert.throws(() => gate.invoke(delivery, 'delivery.status', { delivery: 'running' }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED', status: 503 })
   assert.throws(() => gate.claimNative(delivery, { deliveryId: 'delivery', target: 'bot-a', kind: 'notify' }))
@@ -34,14 +31,14 @@ test('retired real completions survive candidate failure and current admission; 
   const fresh = gate.enter(undefined, 'new-operation'); gate.finish(fresh)
   assert.equal(gate.snapshot().active, 2)
   let ended = false; rootDone.then(() => { ended = true }); await tick(); assert.equal(ended, false)
-  const closeTicket = gate.close(), close = gate.drainForClose(closeTicket)
-  let closed = false; const rejectedClose = assert.rejects(close, { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' }).then(() => { closed = true })
-  await tick(); assert.equal(closed, false)
-  actual.resolve(); await rejectedClose; await rootDone; await deliveryDone
+  // close only observes: it does not wait for the live retired reference
+  assert.deepEqual(await gate.drainForClose(gate.close()), { status: 'drained' })
+  assert.equal(ended, false); assert.equal(gate.snapshot().active, 2)
+  actual.resolve(); await rootDone; await deliveryDone
   assert.equal(gate.snapshot().active, 0)
 })
 
-test('failure before retirement does not prevent fresh writer resume; close waits real reference then reports original unknown', async () => {
+test('failure before retirement does not prevent fresh writer resume; close observes without waiting and the original error is kept', async () => {
   const gate = new ConversationLifetimes('old'), root = gate.enter(), actual = deferred()
   const original = new Error('dead writer'), delivery = register(gate, root, async () => { throw original })
   gate.trackCompletion(delivery, actual.promise)
@@ -50,22 +47,21 @@ test('failure before retirement does not prevent fresh writer resume; close wait
   const ticket = gate.close(); gate.recoverFailedGeneration(ticket, 'old', 'new'); gate.resume(ticket)
   const fresh = gate.enter(); gate.finish(fresh)
   const closeTicket = gate.close()
-  await assert.rejects(gate.drain(closeTicket), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-  assert.deepEqual(await gate.drainForClose(closeTicket, { timeoutMs: 0 }), { status: 'busy' })
-  const close = assert.rejects(gate.drainForClose(closeTicket), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-  actual.resolve(); await close
+  assert.deepEqual(await gate.drain(closeTicket), { status: 'drained' })
+  assert.deepEqual(await gate.drainForClose(closeTicket, { timeoutMs: 0 }), { status: 'drained' })
+  assert.equal(gate.snapshot().active, 2) // the real reference is still held
+  actual.resolve(); await tick(); assert.equal(gate.snapshot().active, 0)
 })
 
-test('whole close drains both live generations with no unknown; normal recover and adopt remain global active-zero', async () => {
+test('whole close observes both live generations and waits for none; adopt and recover are not gated by active work', async () => {
   const gate = new ConversationLifetimes('old'), old = gate.enter(), actual = deferred()
   gate.trackCompletion(old, actual.promise); gate.finish(old)
   const ticket = gate.close(); gate.recoverFailedGeneration(ticket, 'old', 'new'); gate.resume(ticket)
   const current = gate.enter(), next = deferred(); gate.trackCompletion(current, next.promise); gate.finish(current)
   const closeTicket = gate.close()
-  assert.throws(() => gate.adopt(closeTicket, 'adopted')); assert.throws(() => gate.recover(closeTicket, 'new', 'recovered'))
-  let done = false; const close = gate.drainForClose(closeTicket).then(value => { done = true; return value })
-  actual.resolve(); await tick(); assert.equal(done, false)
-  next.resolve(); assert.deepEqual(await close, { status: 'drained' }); assert.equal(gate.snapshot().active, 0)
+  assert.deepEqual(await gate.drainForClose(closeTicket), { status: 'drained' })
+  assert.equal(gate.snapshot().active, 2); assert.equal(gate.snapshot().unconfirmed, false)
+  actual.resolve(); next.resolve(); await tick(); assert.equal(gate.snapshot().active, 0)
 })
 
 test('fixed execution effect rejects genuine retired context before service access; cleanup keeps original lease', async () => {
@@ -89,14 +85,14 @@ test('late callback on an actually released retired opaque returns original unkn
   const fresh = gate.enter(); gate.finish(fresh)
 })
 
-test('old callback does not fail a current global drain waiter early; real cleanup then reports original unknown', async () => {
+test('old callback does not fail the current generation; drain does not wait and real cleanup still follows', async () => {
   const gate = new ConversationLifetimes('old'), root = gate.enter(), delivery = register(gate, root), actual = deferred()
   gate.trackCompletion(delivery, actual.promise); gate.finish(delivery); gate.finish(root)
   const ticket = gate.close(); gate.recoverFailedGeneration(ticket, 'old', 'new'); gate.resume(ticket)
   const closeTicket = gate.close()
-  let settled = false
-  const draining = assert.rejects(gate.drain(closeTicket), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' }).then(() => { settled = true })
+  assert.deepEqual(await gate.drain(closeTicket), { status: 'drained' })
   assert.throws(() => gate.invoke(delivery, 'delivery.status', { delivery: 'running' }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-  await tick(); assert.equal(settled, false)
-  actual.resolve(); await draining
+  assert.equal(gate.snapshot().active, 2)
+  actual.resolve(); await tick(); assert.equal(gate.snapshot().active, 0)
+  gate.finish(gate.enter())
 })

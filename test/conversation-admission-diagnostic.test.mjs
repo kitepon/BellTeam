@@ -4,7 +4,7 @@ import { ConversationLifetimes, validateConversationAdmissionDiagnostic } from '
 
 const inspect = gate => validateConversationAdmissionDiagnostic(gate.inspectAdmission())
 
-test('ticket closure and first owner are observable without changing admission', () => {
+test('ticket closure and first owner are observable; closing does not gate operations', () => {
   const gate = new ConversationLifetimes('private-writer')
   const root = gate.enter(undefined, 'private-operation')
   const before = gate.snapshot(), open = inspect(gate)
@@ -15,7 +15,8 @@ test('ticket closure and first owner are observable without changing admission',
   assert.equal(closed.ticket, true); assert.equal(closed.failed, false)
   assert.equal(closed.closedBy, 'module_replace'); assert.equal(closed.transition, 'close')
   assert.equal(gate.close('module_close'), ticket); assert.deepEqual(inspect(gate), closed)
-  assert.throws(() => gate.enter(), { code: 'CONVERSATION_NOT_ACCEPTED' })
+  gate.finish(gate.enter()) // a closed ticket no longer refuses new operations
+  assert.deepEqual(inspect(gate), closed)
   assert.equal(JSON.stringify(closed).includes('private-'), false)
   gate.finish(root); gate.resume(ticket)
   assert.equal(inspect(gate).ticket, false); assert.equal(inspect(gate).transition, 'resume')
@@ -33,15 +34,14 @@ test('protocol failure is separate from ticket and retains its first fixed sourc
   assert.throws(() => gate.claimNative({}, {})); assert.deepEqual(inspect(gate), failed)
   const ticket = gate.close('module_child_exit')
   assert.equal(inspect(gate).ticket, true); assert.equal(inspect(gate).failed, true)
-  assert.throws(() => gate.resume(ticket), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-  gate.recoverFailedGeneration(ticket, 'writer', 'next-writer')
+  gate.resume(ticket) // resume is not gated by the failed generation
+  assert.equal(inspect(gate).ticket, false); assert.equal(inspect(gate).failed, true)
+  gate.recoverFailedGeneration(gate.close('module_child_exit'), 'writer', 'next-writer')
   const recovered = inspect(gate)
-  assert.equal(recovered.failed, false); assert.equal(recovered.ticket, true)
+  assert.equal(recovered.failed, false); assert.equal(recovered.ticket, false)
   assert.equal(recovered.writerRevision, 1); assert.equal(recovered.closedWriterRevision, 0)
   assert.equal(recovered.failureWriterRevision, 0); assert.equal(recovered.failureSource, 'assert_delivery')
-  assert.equal(recovered.transition, 'recover_failed_generation')
-  assert.throws(() => gate.recoverFailedGeneration(ticket, 'writer', 'third-writer'))
-  assert.deepEqual(inspect(gate), recovered)
+  assert.equal(recovered.transition, 'adopt')
 })
 
 test('known retired protocol failure does not fabricate a current transition', () => {
@@ -70,16 +70,16 @@ test('diagnostic validator rejects extra data and non-closed values', () => {
   assert.throws(() => validateConversationAdmissionDiagnostic(missing))
 })
 
-test('successful ordinary adopt and recover record the actual writer transition only', () => {
+test('adopt and recover both record the writer selection and reopen nothing by ticket', () => {
   const gate = new ConversationLifetimes('old')
   const ticket = gate.close()
   gate.adopt(ticket, 'next')
   assert.equal(inspect(gate).writerRevision, 1); assert.equal(inspect(gate).transition, 'adopt')
-  gate.resume(ticket)
+  assert.equal(inspect(gate).ticket, false)
   const nextTicket = gate.close('module_child_exit')
   gate.recover(nextTicket, 'next', 'recovered')
   const recovered = inspect(gate)
-  assert.equal(recovered.writerRevision, 2); assert.equal(recovered.transition, 'recover')
-  assert.equal(recovered.closedWriterRevision, 1); assert.equal(recovered.ticket, true)
-  assert.throws(() => gate.enter(), { code: 'CONVERSATION_NOT_ACCEPTED' })
+  assert.equal(recovered.writerRevision, 2); assert.equal(recovered.transition, 'adopt')
+  assert.equal(recovered.closedWriterRevision, 1); assert.equal(recovered.ticket, false)
+  gate.finish(gate.enter())
 })

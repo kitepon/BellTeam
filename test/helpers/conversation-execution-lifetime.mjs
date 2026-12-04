@@ -108,7 +108,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
   return {
     client, snapshot,
     createExecutionAssembly(options) {
-      assert.equal(execution, undefined); assert.equal(options.ports.native, client)
+      assert.equal(execution, undefined); assert.equal(options.ports.native.current.client, client)
       ports = options.ports
       execution = createExecutionAssembly({ ...options, ports: { ...ports,
         seat: { ...ports.seat, waitProcess, handoffContext: async () => '' } } })
@@ -119,7 +119,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
       assert.equal(value.services.execution, execution); assert.ok(execution)
       assert.equal(ports.conversationAdmission, value.services.conversationAssembly.admission)
       assert.equal(ports.moduleOperations, value.services.conversationAssembly.moduleOperations)
-      assert.equal(value.services.transport.client, client); assert.ok(value.services.bots.get(botId))
+      assert.equal(value.services.transport.client.current.client, client); assert.ok(value.services.bots.get(botId))
       runtime = value
       unsubscribe = live().watch(async change => {
         const state = current
