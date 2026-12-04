@@ -1292,14 +1292,19 @@ private struct MessageRow: View, Equatable {
             Button(action: onOpenPeer) {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.left.arrow.right")
-                    Text("\(message.peerName ?? "メンバー")との連絡")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: message.peerLabel(logName: bot?.name))
+                        if let summary = message.requestSummary, !summary.isEmpty {
+                            Text(verbatim: summary).multilineTextAlignment(.leading)
+                        }
+                    }
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
                 }
                 .font(.system(size: BellTheme.conversationLabelFontSize))
                 .foregroundStyle(BellTheme.muted)
                 .padding(.horizontal, 15)
                 .padding(.vertical, 9)
-                .background(.white.opacity(0.75), in: Capsule())
+                .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 18))
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
