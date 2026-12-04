@@ -157,7 +157,7 @@ flowchart LR
 | 貼付け | MessageTextViewはfile URLを画像より先に読む。ファイルは一括、画像itemsは復号できたものを追加し、全て失敗ならcallbackでerror。どちらも無ければ標準の文字貼付け。pasteboard状態はchangeCountでcache |
 | PendingImage | file URLだけ受理。security scopeは読取後deferで解放。UIImageへ復号後、品質0.85のJPEG Dataとpreviewを保持。一般ファイルをメッセージへ送る経路はない |
 | 添付除去 | previewの×でID指定削除。画面とdraftの配列へ反映 |
-| ルーム宛先（ルームv2、conversation rooms.md「部屋からの送信」） | `RoomSendMode`（default／auto／all／member）と選んだ`selectedTargets`をdraftへ保持。メニューは「デフォルト（`Room.defaultMemberId`）」「自動判定（Jev）」「全員」とメンバーの複数選択（選ぶとmember）。送信は`RoomSendMode.request`が`mode`（defaultは省略）と`targets`（memberだけ）を作り、`POST /api/rooms/:id/messages`へ渡す。送信前の宛先エラーは無い（自動判定が使えない時のdefaultへの戻りは本体が行う）。旧の返信者ラベル（routing pending/ready/failed）は描かない |
+| ルーム宛先（ルームv2、conversation rooms.md「部屋からの送信」） | `RoomSendMode`（default／auto／all／member）と選んだ`selectedTargets`をdraftへ保持。メニューは「デフォルト（`Room.defaultMemberId`）」「自動判定（Jev）」「全員」とメンバーの複数選択（選ぶとmember。メンバーの項目はメニューを閉じず（`menuActionDismissBehavior(.disabled)`）、外を押すと閉じる。上の3項目は選ぶと閉じる）。送信は`RoomSendMode.request`が`mode`（defaultは省略）と`targets`（memberだけ）を作り、`POST /api/rooms/:id/messages`へ渡す。送信前の宛先エラーは無い（自動判定が使えない時のdefaultへの戻りは本体が行う）。旧の返信者ラベル（routing pending/ready/failed）は描かない |
 | キーボード | Mac/iPad外付けはReturn送信、Shift/Option+Return改行。iPhoneは標準keyCommands |
 
 ## 送信・受付・配送
