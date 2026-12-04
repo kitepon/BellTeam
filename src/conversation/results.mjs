@@ -39,7 +39,8 @@ export function validateConversationResult(method, value) {
       fields(value, { botId: id, sessionId: nonempty, launchId: nonempty, inputRevision: nonempty,
         deliveryId: nonempty, context: oneOf('direct', 'room'), contextId: id,
         text: value => text(value) && value.trim().length > 0 && [...value].length <= 4000,
-        progress: value => text(value) && ['', 'running', 'steered', 'delivered', 'failed', 'stopped'].includes(value) })
+        progress: value => text(value) && [...value].length <= 1000 // the saved status, then at most the activity lines workInput writes ("- " + one line)
+          && value.split('\n').every((line, i) => (i === 0 && ['', 'running', 'steered', 'delivered', 'failed', 'stopped'].includes(line)) || line.startsWith('- ')) })
       if (value.context === 'direct' && value.contextId !== value.botId) invalid()
       return true
     case 'history.deliveryAnchor':
