@@ -19,7 +19,7 @@ internal sealed class FirstScreenView : StackPanel
     private void Render()
     {
         Children.Clear();
-        if (account.Request is { } request) { Approval(request.Qr, request.ExpiresAt); return; }
+        if (account.Request is { } request) { Approval(request.Qr, request.ExpiresAt, request.Code); return; }
         var hero = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 20, 0, 22) };
         // The BellTeam app icon, the same image as Apple's, with rounded corners.
         var icon = new Image { Source = EmbeddedAsset.Icon(176), Width = 88, Height = 88, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, SnapsToDevicePixels = true };
@@ -44,8 +44,8 @@ internal sealed class FirstScreenView : StackPanel
     }
 
     // After sign-in, the device is not approved yet: the QR a parent device reads (the library's join link), how long it is good for, the Owner's words, やめる.
-    internal void ShowApproval(string qr, DateTimeOffset expiry) { Children.Clear(); Approval(qr, expiry); }   // the screen a request on the account draws (the library makes the request after a real sign-in)
-    private void Approval(string qr, DateTimeOffset expiry)
+    internal void ShowApproval(string qr, DateTimeOffset expiry, string? code = null) { Children.Clear(); Approval(qr, expiry, code); }   // the screen a request on the account draws (the library makes the request after a real sign-in)
+    private void Approval(string qr, DateTimeOffset expiry, string? code)
     {
         var title = Text(LocalFormText.WaitingTitle, 24, Ink, FontWeights.Bold, new Thickness(0, 24, 0, 0)); title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center;
         System.Windows.Automation.AutomationProperties.SetAutomationId(title, "first-screen-waiting-title"); Children.Add(title);
@@ -54,6 +54,7 @@ internal sealed class FirstScreenView : StackPanel
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Text(LocalFormText.ValidUntil(expiry), 14, Muted)); Children.Add(valid);
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "first-screen-qr-guidance"); Children.Add(guidance);
+        ChildJoinView.AddCodeBlock(this, code, "first-screen");
         foreach (var note in NetworkNotes.Lines()) Children.Add(Text(note, 12, Muted, null, new Thickness(0, 8, 0, 0)));
         var cancel = Button(LocalFormText.Cancel, Fill, Ink, account.CancelBrowser, "first-screen-cancel"); cancel.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(cancel);
     }

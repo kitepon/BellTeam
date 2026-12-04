@@ -98,6 +98,15 @@ public sealed class LocalFormTests
         Assert.Equal(NetworkNotes.IsPublic(), texts.Contains(LocalFormText.PublicNetwork));
     });
 
+    // Contract 1.70 s11.12: the request's text code stands beside its QR.
+    [Fact]
+    public void TheRequestShowsItsTextCodeWithACopyButton() => RunSta(() =>
+    {
+        var view = new LocalRequestView(_ => { }, () => { }); view.ShowRequest("QR-TEXT", DateTimeOffset.Now.AddMinutes(10), "QR-CODE");
+        Assert.Equal("QR-CODE", Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "local-request-code").Text);
+        Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "local-request-code-copy");
+    });
+
     private static string[] Texts(DependencyObject root) => Descendants<TextBlock>(root).Select(text => text.Text).ToArray();
     private static void Click(DependencyObject root, string name) => Descendants<Button>(root).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject { if (root is T found) yield return found; foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>()) foreach (var item in Descendants<T>(child)) yield return item; }

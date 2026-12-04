@@ -195,6 +195,16 @@ public sealed class AppLoginTests
         Assert.DoesNotContain(texts, text => text.Contains("親にする", StringComparison.Ordinal));   // BellTeam has no keyholes: no start choice
     });
 
+    // Contract 1.70 s11.12: the QR's text code stands beside it: selectable, with a copy button.
+    [Fact]
+    public void TheFirstScreenShowsTheQrTextCodeBesideTheQr() => RunSta(() =>
+    {
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "QR-CODE");
+        var box = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
+        Assert.Equal("QR-CODE", box.Text); Assert.True(box.IsReadOnly);
+        Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code-copy");
+    });
+
     // Contract 1.46: Apple's page returns to the library's page, which posts to this PC's loopback with the state; Apple's own error code is shown at that moment only, and the person's own cancel says nothing.
     [Theory]
     [InlineData("access_denied", true)]

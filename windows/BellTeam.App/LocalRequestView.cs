@@ -28,7 +28,7 @@ internal sealed class LocalRequestView : StackPanel
     }
 
     // The request is on screen and the listener waits until expiry.
-    public void ShowRequest(string qrPayload, DateTimeOffset expiry)
+    public void ShowRequest(string qrPayload, DateTimeOffset expiry, string? code = null)
     {
         Head();
         // 1.49/1.50 (the Owner's sentence, BellTeam's own text in Core): word for word beside the QR. The QR is the library's join link (longer than the bare text), so it is drawn larger.
@@ -36,6 +36,7 @@ internal sealed class LocalRequestView : StackPanel
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(18, 0, 0, 0)); guidance.VerticalAlignment = VerticalAlignment.Center; guidance.MaxWidth = 260;
         System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "local-request-guidance");
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 10), Children = { qr, guidance } });
+        ChildJoinView.AddCodeBlock(this, code, "local-request");
         foreach (var note in NetworkNotes.Lines()) Children.Add(Text(note, 12, Muted, null, new Thickness(0, 0, 0, 4)));
         Children.Add(Text(LocalFormText.WaitingUntil(expiry), 13, Muted, null, new Thickness(0, 8, 0, 0)));
         Children.Add(Button(LocalFormText.Cancel, cancel));
