@@ -80,6 +80,11 @@ export class ConversationWriter {
     }
   }
 
+  // The request summary of a Bot-to-Bot delivery (peer rows show it under the label). Kept once: the first one for a delivery wins in the reader.
+  appendDeliverySummary(deliveryId, text) {
+    return this.append({ schema: 'bellteam.delivery-summary.v1', delivery_id: deliveryId, at: this.now(), request_summary: text })
+  }
+
   appendDeliveryStatus(deliveryId, delivery, error = null, tracking = null, { steered } = {}) {
     const detail = deliveryTracking(delivery, tracking)
     return this.append({

@@ -66,7 +66,8 @@ test('sendmessageは自然な宛名と本文だけを配達し、識別情報は
   assert.equal(calls[0][1], 'bell-grok-b')
   assert.equal(calls[0][2], `「あかり」からあなたへ次のメッセージが届いています。\n\n${RECEIVER_LINE}\n\n応答してくれ`)
   assert.doesNotMatch(calls[0][2], /bell-grok-a|delivery-1|調査主任|調査担当/u)
-  const { onStatus, onInterim, onAnswer, onTurnEnd, ...options } = calls[0][3]
+  const { onStatus, onInterim, onAnswer, onTurnEnd, onSummary, ...options } = calls[0][3]
+  assert.equal(typeof onSummary, 'function')
   onTurnEnd({ startedAt: 's', endedAt: 'e' })
   assert.deepEqual(turns, [{ botId: 'bell-grok-b', context: 'direct', startedAt: 's', endedAt: 'e' }])
   assert.deepEqual(options, {
@@ -458,4 +459,17 @@ test('オーナーが送った画像を全部オーナーの場所へ残し、�
   const [item] = await messenger.store.timeline(bot.id)
   assert.equal(item.image_count, 2)
   assert.equal(item.imageAssets.length, 2)
+})
+
+test('a Bot-to-Bot send registers onSummary; the summary becomes one record and the peer rows of both Bots carry it (peer-summary)', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'peer-summary-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a', name: 'A' }], ['bot-b', { id: 'bot-b', name: 'B' }]])
+  let options
+  const messenger = new BellTeamMessenger({ bots, transport: { notify: async (_bot, _text, value) => { options = value; return { delivery: 'running' } } }, logPath: join(root, 'direct.jsonl') })
+  const sent = await messenger.sendmessage({ from: 'bot-a', target: 'bot-b', message: '表示幅を直して' })
+  assert.equal(typeof options.onSummary, 'function')
+  await options.onSummary('表示幅の修正を頼む')
+  const log = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
+  assert.deepEqual(log.filter(row => row.schema === 'bellteam.delivery-summary.v1').map(row => [row.delivery_id, row.request_summary]), [[sent.delivery_id, '表示幅の修正を頼む']])
+  for (const bot of ['bot-a', 'bot-b']) assert.equal((await messenger.store.timeline(bot)).find(item => item.kind === 'peer').requestSummary, '表示幅の修正を頼む')
 })

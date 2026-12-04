@@ -4,7 +4,7 @@ import { returnedMcpError } from '../returned-mcp-error.mjs'
 import { deliveryTracking } from '../delivery-tracking.mjs'
 
 export const CONVERSATION_CALLBACK_METHODS = Object.freeze([
-  'delivery.status', 'delivery.words', 'delivery.answer', 'user.complete', 'turn.end',
+  'delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete', 'turn.end',
 ])
 const statuses = new Set(['running', 'delivered', 'failed', 'stopped'])
 const errorCodes = new Set(['BOT_STOPPED', 'AI_GLOBAL_PAUSED', 'CONVERSATION_CALLBACK_FAILED', 'FORK_FAILED', ...DELIVERY_ERROR_CODES])
@@ -59,6 +59,10 @@ export function validateConversationCallback(method, params) {
     }
   } else if (method === 'delivery.answer') {
     object(params, ['text']); string(params.text)
+  } else if (method === 'delivery.summary') {
+    // The request summary (execution current-work.md "Request summary"): one line of 1..200 characters.
+    object(params, ['text']); string(params.text)
+    if (!params.text || [...params.text].length > 200 || /[\r\n]/u.test(params.text)) fail()
   } else if (method === 'user.complete') {
     object(params, ['reply'], ['stream'])
     if (Object.hasOwn(params, 'stream') && params.stream !== true) fail()
@@ -83,7 +87,7 @@ export function normalizeConversationCallback(method, params) {
       ? { words: params.words.map(word => ({ text: word.text,
         ...(typeof word.kind === 'string' ? { kind: word.kind } : {}),
         ...(typeof word.at === 'string' ? { at: word.at } : {}) })) }
-      : method === 'delivery.answer' ? { text: params.text }
+      : method === 'delivery.answer' || method === 'delivery.summary' ? { text: params.text }
         : method === 'user.complete' ? { reply: typeof params.reply === 'string' ? params.reply : { delivery: params.reply?.delivery }, ...(params.stream === true ? { stream: true } : {}) }
           : method === 'turn.end' ? { startedAt: params.startedAt, endedAt: params.endedAt } : fail()
   validateConversationCallback(method, normalized)

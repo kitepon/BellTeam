@@ -35,6 +35,9 @@ export function validateDirectLogRecord(record) {
   if (record?.schema === 'bellteam.interim-word.v1') return object(record, {
     schema: value => value === 'bellteam.interim-word.v1', id, at: id, bot: id, group_id: id, text,
   }, { kind: value => ['error', 'answer'].includes(value), written_at: text, seat: forkSeat })
+  if (record?.schema === 'bellteam.delivery-summary.v1') return object(record, {
+    schema: value => value === 'bellteam.delivery-summary.v1', delivery_id: id, at: id,
+    request_summary: value => typeof value === 'string' && value.length > 0 && [...value].length <= 200 && !/[\r\n]/u.test(value) })
   if (record?.schema !== 'bellteam.delivery-status.v1') fail()
   object(record, { schema: value => value === 'bellteam.delivery-status.v1', delivery_id: id, at: id,
     delivery: value => ['running', 'delivered', 'failed', 'stopped'].includes(value) }, {
