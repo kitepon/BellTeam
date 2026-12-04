@@ -133,14 +133,14 @@ public sealed class MessageCard : ContentControl
         if (machine is not null) machine.Update(message, BotName(message.Sender?.Id, message));
         else if (layout is not null) UpdateRow(message);
         else if (secret is not null || question is not null) UpdateRequest(message);
-        else if (peerLabel is not null) peerLabel.Text = AppStrings.MessageCard_Render_2(message.PeerName ?? AppStrings.MemberEditors_Build_11);
+        else if (peerLabel is not null) peerLabel.Text = PeerRoute(message);
     }
 
-    // "<name>との連絡 ›": the message itself opens in the 「メンバー間の連絡」 sheet.
+    // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
     private void BuildPeer(TimelineMessage message)
     {
         layout = null;
-        var label = new TextBlock { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), Text = AppStrings.MessageCard_Render_2(message.PeerName ?? AppStrings.MemberEditors_Build_11) };
+        var label = new TextBlock { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), Text = PeerRoute(message) };
         var capsule = new Border { Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 13, Muted), label, Glyph("", 10, Muted) } } };
         var button = new Button { Content = capsule, Padding = new Thickness(0), Margin = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
         button.SetResourceReference(StyleProperty, "QuietButton"); button.Padding = new Thickness(0); button.Margin = new Thickness(0);
@@ -149,6 +149,7 @@ public sealed class MessageCard : ContentControl
         Content = button; peerLabel = label;
     }
     private TextBlock? peerLabel;
+    private string PeerRoute(TimelineMessage message) => message.PeerRoute(message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, AppStrings.MemberEditors_Build_11);
 
     private void BuildRequest(TimelineMessage message)
     {

@@ -175,6 +175,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string EditLabel => IsRoom ? CoreStrings.Workspace_EditLabel_1 : CoreStrings.Workspace_EditLabel_2;
     public bool CanAttach => HasSelection && Draft is { Attaching: false };
     public bool IsRoom => selected?.Target.IsRoom == true;
+    public string? SelectedBotName => selected?.Bot?.Name;
     public string Title => selected?.Name ?? CoreStrings.Workspace_Title_1;
     public string OnlineSummary => CoreStrings.Workspace_OnlineSummary_1(all.Count(entry => entry.Bot?.Online == true));
     public string ConversationSubtitle => selected?.Bot is { } bot ? bot.Online ? CoreStrings.Workspace_ConversationSubtitle_1 : CoreStrings.Workspace_PresenceLabel_3 : selected?.Room is { } room ? CoreStrings.Workspace_ConversationSubtitle_3(room.MemberIds.Length) : "";

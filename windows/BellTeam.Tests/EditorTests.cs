@@ -368,6 +368,13 @@ public sealed class EditorTests
 
     // ---- the room editor ----
     [Fact]
+    public void PeerRowReadsSenderArrowRecipient()
+    {
+        TimelineMessage Row(string direction) => new() { Id = "p", At = DateTimeOffset.Now, Kind = "peer", Direction = direction, PeerName = "ハル" };
+        Assert.Equal("ハル → ユキ", Row("received").PeerRoute("ユキ", "メンバー")); Assert.Equal("ユキ → ハル", Row("sent").PeerRoute("ユキ", "メンバー"));
+    }
+
+    [Fact]
     public void RoomDefaultRecipientCaptionNamesTheChosenMembersRole()
     {
         RunSta(() =>
