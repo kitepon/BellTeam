@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T01:27:36Z",
-  "expiresAt": "2026-12-11T01:27:36Z",
+  "publishedAt": "2026-12-04T03:28:06Z",
+  "expiresAt": "2026-12-11T03:28:06Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,24 +423,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "44ef7807d3ada93eba97c5694af5de3b9b2b33109cd155e13eb0e0210dc77909",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "062d8d3b67c1a5284fb492c1bf49d0738682c1a01f31c275e04aa3d051da3f93",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012453Z/web-gateway-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz",
-          "bytes": 4683239,
-          "sha256": "44ef7807d3ada93eba97c5694af5de3b9b2b33109cd155e13eb0e0210dc77909"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz",
+          "bytes": 4683537,
+          "sha256": "062d8d3b67c1a5284fb492c1bf49d0738682c1a01f31c275e04aa3d051da3f93"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012453Z/web-gateway-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11252,
-          "sha256": "936bd55771813dcc9ef926083ea747739eea54248efec63e9c75d87aeb220fb3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "d8bbe0728a46bc74ef6d0c9745fc12e47abb9bd4a4675b2baebbd40622585e93"
         }
       },
       "compatibility": {
@@ -450,29 +450,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "ルーム v2 に合わせて、ルームの HTTP と MCP が送り方と宛先の Bot を受け取るようにしました。ルーム専用の予定を整理しました。"
+        "Bot 一覧と Bot 個別に、代わりのモデルで動いている情報（activeFallback）を載せるようにしました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "81ce861a478f6646bae8b8d06d8c62690861c488435588148865d950ab11df7d",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "af169520f00a23ee0549fc023794ef5fe1245a13762fafe9ba45af5e2ff0893a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012453Z/web-gateway-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz",
-          "bytes": 4683239,
-          "sha256": "81ce861a478f6646bae8b8d06d8c62690861c488435588148865d950ab11df7d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz",
+          "bytes": 4683537,
+          "sha256": "af169520f00a23ee0549fc023794ef5fe1245a13762fafe9ba45af5e2ff0893a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012453Z/web-gateway-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11397,
-          "sha256": "e856212304ef02ed8ded2c0707edd57926f6a7c0ea631186a3397c17fe902715"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11346,
+          "sha256": "e79e22b22930191641a5f831124c9efffd7a5feef0a5cdd17ef53a43e2400c71"
         }
       },
       "compatibility": {
@@ -482,29 +482,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "ルーム v2 に合わせて、ルームの HTTP と MCP が送り方と宛先の Bot を受け取るようにしました。ルーム専用の予定を整理しました。"
+        "Bot 一覧と Bot 個別に、代わりのモデルで動いている情報（activeFallback）を載せるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
-      "versionId": "a7e0e464343c49bc1869a9eca06d757f16dedfbc8eeb85a0b6ccf8c9c41537fc",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "8bf3939e31c2db7c0b001ef59bc8ec07c45215db8bf96b4e66c22f5ab96f5bb6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T044635Z/execution-8dc080430527344d67159cf5c4cd98d44a984e34-linux-amd64.tar.gz",
-          "bytes": 3899977,
-          "sha256": "a7e0e464343c49bc1869a9eca06d757f16dedfbc8eeb85a0b6ccf8c9c41537fc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032633Z/execution-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz",
+          "bytes": 3900116,
+          "sha256": "8bf3939e31c2db7c0b001ef59bc8ec07c45215db8bf96b4e66c22f5ab96f5bb6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T044635Z/execution-8dc080430527344d67159cf5c4cd98d44a984e34-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10895,
-          "sha256": "6f14cb73ad27f9533eca77506da7e27a1894bf687dd8a01de58bbef93348bc8f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032633Z/execution-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11114,
+          "sha256": "c5bb369e130a54508bd8c0f0196a3fea63556742eaa3cfc8ebf0b2702bf0e65c"
         }
       },
       "compatibility": {
@@ -515,29 +515,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "ACP の next_turn の steer 回答の読み取りを input_ref に結びつけるようにしました。"
+        "代わりのモデルで動いている席の情報を、本体から読めるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
-      "versionId": "5f11f5df514ef0bf98cf10c5d7860396360d1201c11f2692ade58e597b0faf2c",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "2914ac8010d757e35e625608ec1ba0f6caf3780fe4ce50863919bef8b458863a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "8dc080430527344d67159cf5c4cd98d44a984e34",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T044635Z/execution-8dc080430527344d67159cf5c4cd98d44a984e34-linux-arm64.tar.gz",
-          "bytes": 3899977,
-          "sha256": "5f11f5df514ef0bf98cf10c5d7860396360d1201c11f2692ade58e597b0faf2c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032633Z/execution-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz",
+          "bytes": 3900116,
+          "sha256": "2914ac8010d757e35e625608ec1ba0f6caf3780fe4ce50863919bef8b458863a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261203T044635Z/execution-8dc080430527344d67159cf5c4cd98d44a984e34-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10801,
-          "sha256": "f56bed287698e7e5d5b1af1a30cf52ba9e52daa463df5ad6f2f6d0e18482fea0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032633Z/execution-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11271,
+          "sha256": "e081fe417677cc7ab910a8fbba34fb8ec865a78551054e448880d3e32f65d8bf"
         }
       },
       "compatibility": {
@@ -548,29 +548,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "ACP の next_turn の steer 回答の読み取りを input_ref に結びつけるようにしました。"
+        "代わりのモデルで動いている席の情報を、本体から読めるようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "6926914da39926e6ff54042a46ebab0f8db192f40ce629629bd175a20be70a76",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "88bf5c704ce405e5fe8345ec6c354b2a562864df518752cb774474f98068cd33",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
-          "bytes": 4686309,
-          "sha256": "6926914da39926e6ff54042a46ebab0f8db192f40ce629629bd175a20be70a76"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz",
+          "bytes": 4690063,
+          "sha256": "88bf5c704ce405e5fe8345ec6c354b2a562864df518752cb774474f98068cd33"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "cabb0dcf7bb8aad3e37213325715595d57102d87174c43a839225769c0d6bc11"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "291b03370b0895b31943e5e8fa76a05db13ea4922b9e06d577fa5870f7ac23f3"
         }
       },
       "compatibility": {
@@ -588,30 +588,29 @@
         }
       },
       "changes": [
-        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
-        "席への送信に180秒のSDK要求期限を設け、共有エラー時も呼び出しごとの終了記録を保ちます。"
+        "共通の規範から、廃止したルームの道具の記述を整理しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "fad8ca7a0b89cc76ddf7e1cd3bacaa88122af8a88a53e92ec20c2bd0e51855f6",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "240fe9aeae1a441a14ca7401b926eefd0b13a6dd651acd2a9f6974b4661208a5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
-          "bytes": 4686309,
-          "sha256": "fad8ca7a0b89cc76ddf7e1cd3bacaa88122af8a88a53e92ec20c2bd0e51855f6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz",
+          "bytes": 4690063,
+          "sha256": "240fe9aeae1a441a14ca7401b926eefd0b13a6dd651acd2a9f6974b4661208a5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233405Z/members-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10855,
-          "sha256": "84c7f217f6e2f800b51e465ebb35eda98052d9506e997cccc0d97508d737c3e0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032647Z/members-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11188,
+          "sha256": "97fc0130d5d7e922116c29a7c451ecd102a4b45300770194cf1f007419e62934"
         }
       },
       "compatibility": {
@@ -629,8 +628,7 @@
         }
       },
       "changes": [
-        "席の環境設定の読み込みが背景処理を待たず、取り消しも効くようにしました。",
-        "席への送信に180秒のSDK要求期限を設け、共有エラー時も呼び出しごとの終了記録を保ちます。"
+        "共通の規範から、廃止したルームの道具の記述を整理しました。"
       ]
     },
     {
@@ -705,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "042037e2cf238be13e2cdd6677354cd88c02e154",
-      "versionId": "sha256:0b0d44f08bacf6bab5cab31ceca9bc068dce0dbf358d1afef9b306821a562b49",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "sha256:af1abe32e5b83e51dbf4296b3707b34c8338080762fb1482ce30c11e37b1c7d6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b0d44f08bacf6bab5cab31ceca9bc068dce0dbf358d1afef9b306821a562b49"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:af1abe32e5b83e51dbf4296b3707b34c8338080762fb1482ce30c11e37b1c7d6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +720,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ルームを新しい形（v2）にしました。ルームの記録を1本にまとめ、送り方を4通りにし、機械の行とオーナー向けのカードを同じ記録に出します。",
-        "ルーム専用の予定を整理し、ルームの HTTP は互換のためだけに残しました。",
-        "Gmail の送信（messages.send）を、項目ごとの許可と専用の許可種別で使えるようにしました。"
+        "レート制限で代わりのモデルに切り替わっている間、Bot の項目に今使っているモデルと思考の深さを載せるようにしました。",
+        "共通の規範から、廃止したルームの道具の記述を整理しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "042037e2cf238be13e2cdd6677354cd88c02e154",
-      "versionId": "sha256:0b0d44f08bacf6bab5cab31ceca9bc068dce0dbf358d1afef9b306821a562b49",
+      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+      "versionId": "sha256:af1abe32e5b83e51dbf4296b3707b34c8338080762fb1482ce30c11e37b1c7d6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b0d44f08bacf6bab5cab31ceca9bc068dce0dbf358d1afef9b306821a562b49"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:af1abe32e5b83e51dbf4296b3707b34c8338080762fb1482ce30c11e37b1c7d6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +743,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ルームを新しい形（v2）にしました。ルームの記録を1本にまとめ、送り方を4通りにし、機械の行とオーナー向けのカードを同じ記録に出します。",
-        "ルーム専用の予定を整理し、ルームの HTTP は互換のためだけに残しました。",
-        "Gmail の送信（messages.send）を、項目ごとの許可と専用の許可種別で使えるようにしました。"
+        "レート制限で代わりのモデルに切り替わっている間、Bot の項目に今使っているモデルと思考の深さを載せるようにしました。",
+        "共通の規範から、廃止したルームの道具の記述を整理しました。"
       ]
     },
     {
