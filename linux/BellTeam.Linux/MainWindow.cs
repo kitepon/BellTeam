@@ -620,16 +620,20 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         composer.Paste();
     }
     // Mac targetPicker: "返信者を自動選択" (off when routing is off), then a check per member.
-    private void ShowReplyMenu(Button button)
+    private void ShowReplyMenu(Button button) => BuildReplyMenu().ShowAt(button);
+    internal MenuFlyout BuildReplyMenu()
     {
         var menu = new MenuFlyout { Placement = PlacementMode.Top };
-        MenuItem Item(string header, bool on, bool enabled, Action click)
+        // Owner 2026-12-04: ticking a member keeps the menu open so several can be chosen in a row; a mode (デフォルト / 自動判定 / 全員) or a tap outside closes it.
+        var checks = new List<(MenuItem Item, Func<bool> On)>();
+        MenuItem Item(string header, Func<bool> on, bool stays, Action click)
         {
-            var item = new MenuItem { Header = header, IsEnabled = enabled, ToggleType = MenuItemToggleType.CheckBox, IsChecked = on }; item.Click += (_, _) => click(); return item;
+            var item = new MenuItem { Header = header, ToggleType = MenuItemToggleType.CheckBox, IsChecked = on(), StaysOpenOnClick = stays };
+            item.Click += (_, _) => { click(); foreach (var (other, state) in checks) other.IsChecked = state(); }; checks.Add((item, on)); return item;
         }
-        foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All }) menu.Items.Add(Item(model.ModeLabel(mode), model.SendMode == mode, true, () => model.SetSendMode(mode)));
-        foreach (var member in model.ReplyMembers.ToArray()) menu.Items.Add(Item(member.Name, member.Selected, true, () => model.ToggleReplyMember(member)));
-        menu.ShowAt(button);
+        foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All }) menu.Items.Add(Item(model.ModeLabel(mode), () => model.SendMode == mode, false, () => model.SetSendMode(mode)));
+        foreach (var member in model.ReplyMembers.ToArray()) menu.Items.Add(Item(member.Name, () => member.Selected, true, () => model.ToggleReplyMember(member)));
+        return menu;
     }
 
     // ---- the 相関図 and 工程表 windows (Mac openWindow): one each; a second open brings the existing one forward ----
