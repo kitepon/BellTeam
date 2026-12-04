@@ -105,7 +105,7 @@ private struct ConversationContent: View {
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
-    private var messages: [TimelineMessage] { timeline.visibleMessages.machineFolded }
+    private var messages: [TimelineMessage] { timeline.visibleMessages.machineFolded(inRoom: target.isRoom) }
 
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
@@ -322,7 +322,7 @@ private struct ConversationContent: View {
             } else if let event = message.machineEvent, !event.isBubble, thinkingText == nil {
                 MachineEventRow(message: message, event: event, state: event.request.map { cards.machineState(for: $0.requestId) },
                                 fold: event.display == "fold" ? cards.foldState(for: message.id) : nil,
-                                live: isLiveToolGroup(message, event: event, member: target.isRoom ? message.logOwnerID.flatMap { botsByID[$0] } : selectedBot))
+                                live: isLiveToolGroup(message, event: event, member: target.isRoom ? (event.attached.last ?? message).logOwnerID.flatMap { botsByID[$0] } : selectedBot))
             } else {
                 MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
                            senderBot: senderBot, api: store.api, thinking: thinkingText != nil,

@@ -13,8 +13,9 @@ final class MachineFoldState: ObservableObject {
     @Published var open = false
     /// 束ねた行の中の、開いている仲間のid。
     @Published var openMembers: Set<String> = []
-    @Published var raw: [Int: String] = [:]
-    @Published var loadingSeq: Int?
+    /// Full lines by row id (seq numbers repeat across members of a room group).
+    @Published var raw: [String: String] = [:]
+    @Published var loadingID: String?
     @Published var errorText: String?
 }
 
@@ -31,7 +32,7 @@ struct MachineEventRow: View {
         if let request = event.request, let state {
             MachineRequestCard(botId: message.sender?.id, event: event, request: request, state: state)
         } else if event.display == "fold", let fold {
-            MachineFoldLine(botId: message.sender?.id, members: [message] + event.attached, state: fold, live: live)
+            MachineFoldLine(members: [message] + event.attached, state: fold, live: live)
         } else {
             shown
         }
@@ -73,20 +74,21 @@ struct MachineEventRow: View {
 
 /// 畳んだ行。常に1行（titleと先頭1行、束ねた行は「group ×件数」）で、タップで本文が開き、もう一度で閉じる。
 struct MachineFoldLine: View {
-    let botId: String?
     let members: [TimelineMessage]
     @ObservedObject var state: MachineFoldState
     var live = false
     @EnvironmentObject private var store: AppStore
 
-    /// n = fold_countの合計（無ければ1）。n>1は「group ×n」、n==1は道具1件の行（仲間が複数ならfold_count 1の仲間のmessage）、n==0は「group ×仲間の数」。
-    private var summary: String {
-        // While the group runs, the header is the last tool_use's own input; a result never replaces it, and no input keeps the count.
-        if live, let input = members.last(where: { $0.machineEvent?.view == "tool_use" })?.machineEvent?.tool?.input, !input.isEmpty { return input }
-        let n = members.reduce(0) { $0 + ($1.machineEvent?.foldCount ?? 1) }
-        if n > 1 || (n == 0 && members.count > 1) { return "\(members[0].machineEvent?.foldGroup ?? "") ×\(n > 1 ? n : members.count)" }
-        let one = members.first { ($0.machineEvent?.foldCount ?? 1) == 1 } ?? members[0]
-        return one.message ?? one.machineEvent?.text ?? ""
+    private var summary: String { members.foldLabel(live: live, name: memberName) }
+    private var mixed: Bool { Set(members.map(\.logOwnerID)).count > 1 }
+
+    private func memberName(_ row: TimelineMessage) -> String {
+        store.bots.first { $0.id == row.logOwnerID }?.name ?? row.bot?.name ?? row.sender?.title ?? row.logOwnerID ?? ""
+    }
+
+    private func rowTitle(_ row: TimelineMessage) -> String {
+        let line = row.message?.split(separator: "\n").first.map(String.init) ?? ""
+        return mixed ? "\(memberName(row)): \(line)" : line
     }
 
     var body: some View {
@@ -115,7 +117,7 @@ struct MachineFoldLine: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: state.openMembers.contains(member.id) ? "chevron.down" : "chevron.right").font(.caption2.weight(.bold))
-                                    Text(member.message?.split(separator: "\n").first.map(String.init) ?? "").lineLimit(1)
+                                    Text(rowTitle(member)).lineLimit(1)
                                     Spacer(minLength: 0)
                                 }
                                 .font(.caption.weight(.semibold))
@@ -139,20 +141,20 @@ struct MachineFoldLine: View {
         let seq = member.machineEvent?.seq ?? 0
         let event = member.machineEvent
         let text = event?.view == "tool_use" ? (event?.tool?.summary ?? event?.text ?? "") : (event?.text ?? "")
-        SelectableText(state.raw[seq] ?? text, font: .monospacedSystemFont(ofSize: 12, weight: .regular), color: BellTheme.ink.opacity(0.8))
-        if event?.truncated == true, state.raw[seq] == nil {
-            Button(state.loadingSeq == seq ? "読み込み中…" : "全文を読み込む") { Task { await loadRaw(seq) } }
-                .font(.footnote).disabled(state.loadingSeq != nil)
+        SelectableText(state.raw[member.id] ?? text, font: .monospacedSystemFont(ofSize: 12, weight: .regular), color: BellTheme.ink.opacity(0.8))
+        if event?.truncated == true, state.raw[member.id] == nil {
+            Button(state.loadingID == member.id ? "読み込み中…" : "全文を読み込む") { Task { await loadRaw(member, seq) } }
+                .font(.footnote).disabled(state.loadingID != nil)
         }
     }
 
-    private func loadRaw(_ seq: Int) async {
-        guard let botId, state.loadingSeq == nil else { return }
-        state.loadingSeq = seq
-        defer { state.loadingSeq = nil }
+    private func loadRaw(_ member: TimelineMessage, _ seq: Int) async {
+        guard let botId = member.sender?.id, state.loadingID == nil else { return }
+        state.loadingID = member.id
+        defer { state.loadingID = nil }
         do {
             let line: MachineRawLine = try await store.api.get("/api/bots/\(botId)/machine-events/\(seq)")
-            state.raw[seq] = line.line
+            state.raw[member.id] = line.line
             state.errorText = nil
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {

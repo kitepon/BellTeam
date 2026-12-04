@@ -98,13 +98,13 @@ final class MachineEventTests: XCTestCase {
             fold("r10", "tool_result", tool: "t10"),
             fold("u2", "tool_use", tool: "t2", display: "show"),
             fold("e", "tool_result", tool: "t2", display: "show"),
-        ]).machineFolded
+        ]).machineFolded()
         // 隣り合うgroupだけ束ねる。結果をtool_useの下へ引き上げない（時系列を崩さない）。
         XCTAssertEqual(rows.map(\.id), ["w", "h1", "u1", "s", "r1", "u2", "e"])
         XCTAssertEqual(rows[1].machineEvent?.attached.map(\.id), ["h2", "h3"])
         XCTAssertEqual(rows[4].machineEvent?.attached.map(\.id), ["r9", "r10"])
         let plain = try decode([["id": "x", "at": "2026-11-20T11:00:00Z", "message": "hi"]])
-        XCTAssertEqual(plain.machineFolded.map(\.id), ["x"])
+        XCTAssertEqual(plain.machineFolded().map(\.id), ["x"])
     }
 
     func testToolRunIsOneLineAndTheSumOfFoldCountDecodes() throws {
@@ -114,28 +114,31 @@ final class MachineEventTests: XCTestCase {
         let rows = try decode([tools("u1", "tool_use", count: 1), tools("h", "hook", count: 0), tools("r1", "tool_result", count: 0), tools("u2", "tool_use", count: 1),
                                row("w", ["view": "words", "display": "show", "text": "答え", "bubble": true]), tools("u3", "tool_use", count: nil)])
         XCTAssertEqual(rows.map { $0.machineEvent?.foldCount }, [1, 0, 0, 1, nil, nil])
-        let folded = rows.machineFolded
+        let folded = rows.machineFolded()
         XCTAssertEqual(folded.map(\.id), ["u1", "w", "u3"]) // wは吹き出しで群を切り、位置を動かさない
         XCTAssertEqual(folded[0].machineEvent?.attached.map(\.id), ["h", "r1", "u2"])
     }
 
-    func testRoomGroupsStayWithOneMemberAndEachMemberHasItsOwnNewestRow() throws {
-        func tool(_ id: String, _ bot: String) -> [String: Any] {
-            row(id, ["seq": 1, "view": "tool_use", "display": "fold", "fold_group": "tools", "text": "t", "truncated": false])
+    func testRoomJoinsNeighbouringFoldRowsAcrossMembersAndNamesTheCommand() throws {
+        func tool(_ id: String, _ bot: String, display: String = "fold") -> [String: Any] {
+            row(id, ["seq": 1, "view": "tool_use", "display": display, "fold_group": "tools", "text": "t", "truncated": false, "tool": ["id": id, "input": "cmd \(id)"]])
                 .merging(["bot": ["id": bot]]) { _, new in new }
         }
-        let received = try decode([tool("a1", "a"), tool("a2", "a"), tool("b1", "b")])
-        let folded = received.machineFolded
-        XCTAssertEqual(folded.map(\.id), ["a1", "b1"])
-        XCTAssertTrue(received.endsLog(folded[0], inRoom: true))
-        XCTAssertTrue(received.endsLog(folded[1], inRoom: true))
-        XCTAssertFalse(received.endsLog(folded[0], inRoom: false))
+        let received = try decode([tool("a1", "a"), tool("b1", "b"), tool("a2", "a"), tool("w", "a", display: "show"), tool("b2", "b")])
+        let folded = received.machineFolded(inRoom: true)
+        XCTAssertEqual(folded.map(\.id), ["a1", "w", "b2"])
+        let run = [folded[0]] + (folded[0].machineEvent?.attached ?? [])
+        XCTAssertEqual(run.foldLabel(live: false) { $0.logOwnerID ?? "" }, "tools ×3")
+        XCTAssertEqual(run.foldLabel(live: true) { $0.logOwnerID ?? "" }, "a: cmd a2")
+        XCTAssertEqual([run[0], run[2]].foldLabel(live: true) { $0.logOwnerID ?? "" }, "cmd a2")
+        XCTAssertFalse(received.endsLog(folded[0], inRoom: true))
+        XCTAssertTrue(received.endsLog(folded[2], inRoom: true))
     }
 
     func testOnlyFoldIsFoldedAndAnythingElseIsShown() throws {
         let rows = try decode([row("a", ["view": "words", "display": "hide", "text": "x"]), row("b", ["view": "words"])])
         XCTAssertEqual(rows.map { $0.machineEvent?.display }, ["show", "show"])
-        XCTAssertEqual(rows.machineFolded.map(\.id), ["a", "b"])
+        XCTAssertEqual(rows.machineFolded().map(\.id), ["a", "b"])
     }
 
     func testAnswerBodiesMatchTheRouteContract() throws {

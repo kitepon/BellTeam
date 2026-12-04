@@ -141,20 +141,38 @@ extension TimelineMessage {
 }
 
 extension Array where Element == TimelineMessage {
-    /// Whether the folded group headed by `head` ends the loaded history of its direct chat; in a room, of that member's rows.
+    /// Whether the folded group headed by `head` ends the loaded history of its direct chat; in a room, of its newest row's member.
     func endsLog(_ head: TimelineMessage, inRoom: Bool) -> Bool {
-        guard let end = (inRoom ? last { $0.logOwnerID == head.logOwnerID } : last)?.id else { return false }
-        return head.id == end || head.machineEvent?.attached.last?.id == end
+        let newest = head.machineEvent?.attached.last ?? head
+        return (inRoom ? last { $0.logOwnerID == newest.logOwnerID } : last)?.id == newest.id
+    }
+
+    /// The closed fold line of these group rows. n = sum of fold_count (1 when absent): n>1 is "group ×n", n==1 the one tool row's
+    /// line, n==0 "group ×rows". While `live`, the newest row's member's last tool_use input (a result never replaces it).
+    /// A group of several members names the member in front of a command.
+    func foldLabel(live: Bool, name: (TimelineMessage) -> String) -> String {
+        let mixed = Set(map(\.logOwnerID)).count > 1
+        func named(_ text: String, _ row: TimelineMessage) -> String { mixed ? "\(name(row)): \(text)" : text }
+        if live, let owner = last?.logOwnerID, let row = last(where: { $0.logOwnerID == owner && $0.machineEvent?.view == "tool_use" }),
+           let input = row.machineEvent?.tool?.input, !input.isEmpty { return named(input, row) }
+        let n = reduce(0) { $0 + ($1.machineEvent?.foldCount ?? 1) }
+        if n > 1 || (n == 0 && count > 1) {
+            let group = (first { $0.machineEvent?.view == "tool_use" } ?? first)?.machineEvent?.foldGroup ?? ""
+            return "\(group) ×\(n > 1 ? n : count)"
+        }
+        guard let one = first(where: { ($0.machineEvent?.foldCount ?? 1) == 1 }) ?? first else { return "" }
+        return named(one.message ?? one.machineEvent?.text ?? "", one)
     }
 
     /// machine-stream.md「Fold view」「Tool calls fold and the order rule」。連続する`fold`行は`fold_group`が同じ間だけ先頭の行へ束ねる。
     /// 別のgroup・`show`の行・機械席以外の行が群を切る。行は時系列の位置から動かさず、消す行も無い。
-    var machineFolded: [TimelineMessage] {
+    /// A room joins neighbouring `fold` rows whatever their member or group (Owner 2026-12-04).
+    func machineFolded(inRoom: Bool = false) -> [TimelineMessage] {
         guard contains(where: { $0.machineEvent != nil }) else { return self }
         var rows: [TimelineMessage] = []
         for message in self {
-            if let event = message.machineEvent, event.display == "fold", let last = rows.last?.machineEvent, last.display == "fold", last.foldGroup == event.foldGroup,
-               rows.last?.logOwnerID == message.logOwnerID {
+            if let event = message.machineEvent, event.display == "fold", let last = rows.last?.machineEvent, last.display == "fold",
+               inRoom || last.foldGroup == event.foldGroup {
                 rows[rows.count - 1].machineEvent?.attached.append(message)
             } else {
                 rows.append(message)
