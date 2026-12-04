@@ -306,7 +306,7 @@ private struct ConversationContent: View {
     }
 
     private func timelineRow(_ message: TimelineMessage, selectedBot: Bot?, botsByID: [String: Bot]) -> some View {
-        let senderBot = (message.sender?.id).flatMap { botsByID[$0] }
+        let senderBot = (message.author?.id).flatMap { botsByID[$0] }
         // 本席の最後の言葉（bubble: true）は普通の受信の吹き出し。rowのmessageは先頭1行なので全文に差し替える。
         let bubbleText = message.machineEvent.flatMap { $0.isBubble ? message.replacingText($0.text) : nil }
         // 返信・引用・転送の元は全文の行（id は me-<seq>-<part> のまま）。
@@ -1272,7 +1272,7 @@ private struct MessageRow: View, Equatable {
 
     private var senderName: String? {
         if message.isPeer { return message.peerName }
-        if isRoom && !message.isOutgoing { return message.sender?.title }
+        if isRoom && !message.isOutgoing { return message.author?.title }
         return nil
     }
     private var bubbleAccent: Color { AvatarTone.accent(for: isRoom ? senderBot : bot) }
@@ -1292,7 +1292,6 @@ private struct MessageRow: View, Equatable {
         if message.isPeer {
             Button(action: onOpenPeer) {
                 HStack(spacing: 8) {
-                    Image(systemName: "arrow.left.arrow.right")
                     VStack(alignment: .leading, spacing: 3) {
                         Text(verbatim: message.peerLabel(logName: bot?.name))
                         if let summary = message.requestSummary, !summary.isEmpty {

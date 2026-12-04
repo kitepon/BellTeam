@@ -332,6 +332,8 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     var machineEvent: MachineEvent? = nil
     /// Room rows only: whose log the row came from. A direct row has none (it is the open chat's Bot).
     var bot: Member? = nil
+    /// Who a bubble is from: the sender, else (a Bot row without one) the log's Bot.
+    var author: Member? { isOutgoing ? sender : sender ?? bot }
     /// Peer rows only: what was asked, under the label. Absent on older rows and servers.
     var requestSummary: String? = nil
 
