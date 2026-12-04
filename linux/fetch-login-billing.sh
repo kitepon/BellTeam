@@ -2,8 +2,8 @@
 # Fetch the pinned Desktop package and check its digest against the published release.
 set -eu
 cd "$(dirname "$0")"
-VERSION=0.30.3
-SHA256=8ef840cd5b1615b1b5d975a2bb187faaa374fed78f6df5bbe8dc9b1ad2a9a715
+VERSION=0.30.4
+SHA256=fa36351ac79ad8a47e9c8c1be1c2b53e5a8b815b924e3d94d25c3b1b82654707
 FILE=Kitepon.LoginBilling.Desktop.$VERSION.nupkg
 mkdir -p packages-local
 gh release download "v$VERSION" -R kitepon/login-billing -p "$FILE" -D packages-local --clobber

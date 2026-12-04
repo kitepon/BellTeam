@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fetch the Android form and the exact Desktop version required by Kitepon.ApprovalBox.Client.
+# Fetch the Android form and the Desktop version (at least what) needed by Kitepon.ApprovalBox.Client.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p packages-local
@@ -10,5 +10,5 @@ fetch() {
     echo "$3  packages-local/$FILE" | sha256sum -c - || { rm -f "packages-local/$FILE"; exit 1; }
 }
 
-fetch Android 0.29.5 c31f7b47b8b656a6be5d0b915504750c16e52bc424e9aac5a230264b430efd70
-fetch Desktop 0.29.3 f7ef28e327f23e43a160445c624a01ca6160af8e52b051c70e3b7b49152ad7eb
+fetch Android 0.30.4 b1c077b2780d195c4d80d9ce171d7707aedb96b56bccab64667dcbc50aed3a65
+fetch Desktop 0.30.4 fa36351ac79ad8a47e9c8c1be1c2b53e5a8b815b924e3d94d25c3b1b82654707
