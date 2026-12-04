@@ -11,7 +11,7 @@ namespace BellTeam.Linux;
 internal sealed record DeviceRoleOperations(
     Func<Task<string>> Read,
     Func<string, Task<string>>? Recover,   // null on a PC: only a store-capable child (iPhone, iPad, Mac, Android) can be promoted (contract 1.70 11.13 rule 3)
-    Func<string, Func<string?, Task<bool>>, Task<string?>> Approve);
+    Func<string, Func<string?, Task<bool>>, Task<string?>>? Approve);   // null on a PC: approving another device is a parent act, and a PC is never a parent
 
 internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exception, string> describe, CancellationToken token) : StackPanel
 {
@@ -97,7 +97,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         }
         else if (!busy && role == "child" && operations?.Recover is not null)
             Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_12, () => { confirmRecovery = true; Render(); return Task.CompletedTask; }));
-        else if (!busy && role == "parent")
+        else if (!busy && role == "parent" && operations?.Approve is not null)
         {
             Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_13, 14, Ink));
             var input = new TextBox { PlaceholderText = LinuxStrings.DeviceRoleCard_Render_14, Text = code };
@@ -108,7 +108,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             {
                 var request = code.Trim();
                 if (request.Length == 0) return;
-                returnLink = await operations!.Approve(request, ConfirmAdditionAsync);
+                returnLink = await operations.Approve(request, ConfirmAdditionAsync);
                 if (returnLink is not null) code = "";
             })));
         }
