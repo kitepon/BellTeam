@@ -140,13 +140,13 @@ public sealed class MessageCard : ContentControl
         else if (machineLine is not null) machineLine.Update(message);
         else if (machineWords is not null) machineWords.Text = message.MachineEvent!.Text;
         else if (secret is not null || question is not null) UpdateRequest(message);
-        else if (peerLabel is not null) peerLabel.Text = LinuxStrings.MessageCard_Render_2(message.PeerName ?? LinuxStrings.MemberEditors_Build_9);
+        else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9);
     }
 
-    // "<name>との連絡 ›": the message itself opens in the 「メンバー間の連絡」 sheet.
+    // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
     private void BuildPeer(TimelineMessage message)
     {
-        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = LinuxStrings.MessageCard_Render_2(message.PeerName ?? LinuxStrings.MemberEditors_Build_9) };
+        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9) };
         var capsule = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9),

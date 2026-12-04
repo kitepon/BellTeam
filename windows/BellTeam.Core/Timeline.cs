@@ -64,6 +64,8 @@ public static class Timeline
     // a471-thinking-bubble (machine-stream.md "Thinking is drawn as a bubble"): a shown thinking row with text is drawn in the answer's incoming bubble, its whole text lighter and slanted; copy only (it is no reply, quote or forward row).
     public static bool IsThinkingBubble(TimelineMessage message) => message.MachineEvent is { View: "thinking", Text.Length: > 0, IsFolded: false };
     // Forward (forward.md "What can be forwarded"): the same rows as a reply plus Bot-to-Bot rows.
+    // Owner 2026-12-04: a Bot-to-Bot row reads "<sender> → <recipient>"; the log's owner is whoever the row is a log of, a sent row is theirs to the peer.
+    public static string PeerRoute(TimelineMessage message, string owner, string peer) => message.Direction == "sent" ? $"{owner} → {peer}" : $"{peer} → {owner}";
     public static bool IsForwardable(TimelineMessage message) => IsQuotable(message) || !PendingSend.IsLocal(message.Id) && message.Kind == "peer";
     // The comment and the content of a forwarded or shared row; a row without origin (or with an unknown kind) is all comment-less content.
     public static (string Comment, string Content) OriginParts(TimelineMessage message)

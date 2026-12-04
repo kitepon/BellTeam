@@ -524,7 +524,6 @@ internal static class LinuxStrings
     public static string MemberFolderView_picker_1 => Get("MemberFolderView_picker_1");
     public static string MemberHarness_Antigravity => Get("MemberHarness_Antigravity");
     public static string MessageCard_ForkBadge_1 => Get("MessageCard_ForkBadge_1");
-    public static string MessageCard_Render_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MessageCard_Render_2"), a0);
     public static string MessageCard_ReplyMenu_1 => Get("MessageCard_ReplyMenu_1");
     public static string MessageCard_ReplyMenu_2 => Get("MessageCard_ReplyMenu_2");
     public static string MessageCard_ReplyMenu_3 => Get("MessageCard_ReplyMenu_3");
