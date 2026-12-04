@@ -27,8 +27,8 @@ test('Claude reset forwards only the observed limits and preserves a stale repla
   const remaining = [{ scope: 'sonnet', limitId: 'new-observation' }]
   const owner = createAccountsApi({ accounts: {
     list: () => assert.fail('reset must not reread account limits'),
-    resetLimits(slot, observations) {
-      calls.push([slot, observations])
+    resetLimits(slot, observations, harness) {
+      calls.push([slot, observations, harness])
       return { slot, clearedScopes: [], limits: remaining }
     },
   } })
@@ -39,7 +39,7 @@ test('Claude reset forwards only the observed limits and preserves a stale repla
     assert.equal(response.status, 200)
     assert.deepEqual(response.body, { slot: '2nd', clearedScopes: [], limits: remaining })
   }
-  assert.deepEqual(calls, [['2nd', observedLimits], ['2nd', observedLimits]])
+  assert.deepEqual(calls, [['2nd', observedLimits, 'claude'], ['2nd', observedLimits, 'claude']])
 })
 
 test('Claude reset maps invalid observations and an unsupported engine to their HTTP contract', async () => {
@@ -47,7 +47,7 @@ test('Claude reset maps invalid observations and an unsupported engine to their 
   const body = JSON.stringify({ observedLimits: [] })
   const missing = createAccountsApi({ accounts: {} })
   assert.equal((await call(missing, 'POST', path, body)).status, 404)
-  for (const [code, status] of [['EXECUTION_REQUEST_INVALID', 404], ['ACCOUNT_SLOT_INVALID', 400], ['ACCOUNT_LIMIT_RESET_INVALID', 400]]) {
+  for (const [code, status] of [['EXECUTION_REQUEST_INVALID', 404], ['ACCOUNT_SLOT_INVALID', 400], ['ACCOUNT_LIMIT_RESET_INVALID', 400], ['ACCOUNT_HARNESS_INVALID', 400]]) {
     const owner = createAccountsApi({ accounts: { resetLimits() { throw Object.assign(new Error(code), { code }) } } })
     const response = await call(owner, 'POST', path, body)
     assert.equal(response.status, status)
@@ -60,6 +60,22 @@ test('Claude reset maps invalid observations and an unsupported engine to their 
     assert.deepEqual(response.body, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
   }
   assert.equal((await call(owner, 'GET', path)).status, 405)
+})
+
+test('Antigravity reset passes the harness, and an engine without an antigravity row never reaches resetLimits', async () => {
+  const path = '/api/accounts/antigravity/1st/limits/reset'
+  const body = JSON.stringify({ observedLimits: [{ scope: 'all', limitId: 'x' }] })
+  const calls = []
+  const resetLimits = (...args) => { calls.push(args); return { slot: args[0], clearedScopes: ['all'], limits: [] } }
+  const modern = createAccountsApi({ accounts: { list: async () => ({ harnesses: [{ harness: 'claude' }, { harness: 'antigravity' }] }), resetLimits } })
+  assert.equal((await call(modern, 'POST', path, body)).status, 200)
+  assert.deepEqual(calls, [['1st', [{ scope: 'all', limitId: 'x' }], 'antigravity']])
+  const older = createAccountsApi({ accounts: { list: async () => ({ harnesses: [{ harness: 'claude' }] }), resetLimits: assert.fail } })
+  const refused = await call(older, 'POST', path, body)
+  assert.equal(refused.status, 404)
+  assert.deepEqual(refused.body, { error: 'NOT_FOUND' })
+  assert.equal(await call(modern, 'POST', '/api/accounts/codex/1st/limits/reset', body), false)
+  assert.equal((await call(createAccountsApi({ accounts: { list: async () => ({ harnesses: [] }), resetLimits }, internal: true }), 'POST', path, body)).status, 403)
 })
 
 test('seat account is the slot, null without one, undefined when unsupported', () => {
