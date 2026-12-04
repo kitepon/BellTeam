@@ -101,6 +101,7 @@ flowchart LR
   Ordered --> Record[Persist fallback on new Execution session]
   Record --> Pointer[Move session pointer at idle boundary]
   Pointer --> Wake[Existing on-demand launch and delivery]
+  Pointer --> Badge[seatFallback projection and bots change event]
   Pointer --> Seat[Current session launch record]
   Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
   Wake --> Evidence[Bound terminal evidence and matching receiver session metadata]
@@ -324,6 +325,7 @@ The link-based `prepare` (only the execution module ships `src/harness-accounts.
 - Signed-out only on the token's own rejection (2026-11-14, Trony RE-FAILURE). Common root of 11-13 (one seat's E6 marked both slots) and 11-14 (the 2nd never cleared): the mark and its exits were inferred from seats' turns, never from the token itself, and a marked slot gets no seats, so no seat could ever prove it back. The 2nd's mark text was `Please run /login · API Error: 403 Attention Required! | Cloudflare` (a block page, not the token). The token probe decides both ways; `/v1/models` accepts a setup-token (checked 2026-11-14: 200 with each slot's token, 401 with a altered one) and costs no inference.
 - `accounts.list()` slot rows also carry `signedOutAt: string|null` (the time the slot's token failed; clients may show 「ログインし直してください」; absent on older engines). `loggedIn` is false while signed out.
 - `transport.seatAccount(botId)` → `{ harness, slot, preferredSlot } | null`; `preferredSlot` is always `'1st'` (same shortcut as `rules`).
+- `transport.seatFallback(botId)` (sync project method, `EXECUTION_METHODS.project`) → `{ harness, model, reasoningEffort: string | null } | null`: the step the member's current fallback session runs (read from the in-memory runtime launch record of the session, so it needs no file read), `null` when the session is not a fallback session. `switchAccount` is the only place that moves the pointer (start, advance, return home), and it emits `{ topics: ['bots'], botIds: [botId] }` after the move, so clients re-read `/api/bots` and show the active fallback model (Owner 2026-12-04, yellow pill). Molly and Belorta project it as the Bot item `activeFallback` through `readSeatProjection`.
 - `accounts.watch(listener)` → unsubscribe; called after every saved registry change (Molly maps it to the SSE type `settings`). Seats that move also appear on the existing `watchQueue` stream.
 - Module: `src/harness-accounts.mjs` (`HarnessAccounts`, `readClaudeUsage`, `preparedAccountRoots`) and `src/claude-limit-text.mjs` (`parseLimitText`, `modelScope`).
   Both ship in the execution artifact: `EXECUTION_FILES` in `scripts/web_gateway_artifact.py` lists them (the dispatcher imports the first, which imports the second).
