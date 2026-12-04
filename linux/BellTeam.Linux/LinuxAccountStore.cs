@@ -29,7 +29,7 @@ internal static class LinuxAccountStore
         var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);
         return new DeviceRoleOperations(
             async () => (await client.MeAsync(token)).Role,
-            async provider => (await form.RecoverParentAsync(provider, client, ct: token)).Role,
+            null,
             (code, confirm) => form.AnswerReplacementCodeAsync(code, confirm, ct: token));
     }, error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
