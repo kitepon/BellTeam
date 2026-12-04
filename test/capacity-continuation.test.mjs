@@ -525,9 +525,15 @@ test('bound Antigravity individual quota moves a saved Gemini home to its config
     waitResult: async (n, receipt) => n === 1 ? quota(receipt) : { outcome: 'done', turn_id: `turn-${n}` } })
   const sends = () => f.calls.filter(x => x.name === 'pty_send' && x.accepted)
   const launches = () => f.calls.filter(x => x.name === 'agent_launch')
+  const changes = []
+  const emit = f.transport.activity.emitChange.bind(f.transport.activity)
+  f.transport.activity.emitChange = change => { changes.push(change); return emit(change) }
+  assert.equal(f.transport.seatFallback(f.bot.id), null)
   await f.start(); await f.settle()
   const fallback = f.bots.get(f.bot.id).session
   assert.match(fallback, /^bot-synthetic-1st-fallback[0-9a-f]{32}$/u)
+  assert.deepEqual(f.transport.seatFallback(f.bot.id), { harness: 'claude', model: 'opus', reasoningEffort: 'medium' })
+  assert.ok(changes.some(change => change.topics.includes('bots') && change.botIds.includes(f.bot.id)), 'the move tells clients to re-read the member')
   assert.equal(sends().length, 2, 'one continuation message, the original input is not replayed')
   assert.doesNotMatch(sends()[1].args.text, /ORIGINAL_PRIVATE_BODY/)
   assert.deepEqual(launches().map(x => x.args.harness), ['claude-machine'])
@@ -541,6 +547,7 @@ test('bound Antigravity individual quota moves a saved Gemini home to its config
   await f.start(); await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, 'bot-synthetic')
   assert.equal(sends().at(-1).args.session_id, 'bot-synthetic')
+  assert.equal(f.transport.seatFallback(f.bot.id), null)
 })
 
 test('Antigravity individual quota with another vendor session or no saved fallback keeps the home seat', async t => {

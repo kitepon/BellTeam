@@ -3037,6 +3037,14 @@ export class AitermTransport {
     }
   }
 
+  // The model and effort of the temporary seat while the member runs on a rate-limit fallback, else null (read from the in-memory launch records, like seatLaunch).
+  seatFallback(botId) {
+    const bot = this.resolveBot?.(botId), session = bot ? this.session(bot) : null
+    const plan = fallbackSession(botId, session) ? this.runtimeLaunches?.[session]?.fallback : null
+    const step = plan?.steps?.[plan.index]
+    return step ? { harness: step.harness, model: step.model, reasoningEffort: step.reasoningEffort ?? null } : null
+  }
+
   seatAccount(botId) {
     const bot = this.resolveBot?.(botId), slot = this.claudeAccountBot(bot) ? this.accounts.seatSlot(botId) : null
     // shortcut: preferredSlot is always '1st' (no rules); drop it once Web, Apple and Windows stop reading it.
@@ -3074,6 +3082,8 @@ export class AitermTransport {
       // idle member at a limit reset (2026-11-26 04:00 JST: 50 seats at once, the box ran out of memory).
       await this.updateSession(bot.id, session, { membersLease })
       this.sessions.set(bot.id, session)
+      // The fallback started, advanced or cleared: clients re-read the member's seatFallback.
+      this.activity.emitChange({ all: false, topics: ['bots'], botIds: [bot.id], roomIds: [] })
       if (account) await this.accounts.setSeat(bot.id, slot, account.stamp ?? null).catch(() => {})
       return { botId: bot.id, session, slot }
     }, { membersLease: lease })
