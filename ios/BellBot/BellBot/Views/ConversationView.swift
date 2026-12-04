@@ -157,22 +157,24 @@ private struct ConversationContent: View {
         .overlay(alignment: .top) {
             if loadingOlder { ProgressView().padding(.top, 12) }
         }
-        // 過去を読んでいる間は、新着が無くても最新へ戻れるようにする。本文に重ねず、入力欄の上の帯に置く。
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // 過去を読んでいる間は、新着が無くても最新へ戻れるようにする。文字なしの小さな丸を入力欄の上の右下に浮かべ、本文を隠す面積を最小にする。
+        .overlay(alignment: .bottomTrailing) {
             if hasUnreadMessages || (!isAtBottom && !loading) {
                 Button {
                     hasUnreadMessages = false
                     scrollToBottomRevision += 1
                 } label: {
-                    Label(hasUnreadMessages ? "新着メッセージ" : "最新へ", systemImage: "arrow.down")
+                    Image(systemName: "arrow.down")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(BellTheme.violet)
+                        .frame(width: 34, height: 34)
+                        .background(.regularMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(BellTheme.line))
+                        .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
                 }
-                .font(BellTheme.messageHelperFont.weight(.semibold))
-                .buttonStyle(.bellPrimary)
-                .controlSize(.small)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity)
-                .background(.regularMaterial)
-                .overlay(alignment: .top) { Divider() }
+                .buttonStyle(.plain)
+                .padding(.trailing, 10).padding(.bottom, 8)
+                .accessibilityLabel(hasUnreadMessages ? "新着メッセージ" : "最新へ")
                 .accessibilityIdentifier("scroll-to-latest")
             }
         }
