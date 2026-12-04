@@ -80,7 +80,7 @@ internal sealed class AccountView : StackPanel, IDisposable
         {
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
-            request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt); Render();
+            request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code); Render();
             Paid = await made.AwaitPaidAsync(mine.Token); justPaid = true;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }

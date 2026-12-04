@@ -74,18 +74,19 @@ internal sealed class ChildJoinView : StackPanel
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Id(Text(LocalFormText.ValidUntil(until), 14, Muted), "child-join-valid")); Children.Add(valid);
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); Id(guidance, "child-join-qr-guidance"); Children.Add(guidance);
-        if (join.Code is { Length: > 0 } code) CodeBlock(code);
+        AddCodeBlock(this, join.Code, "child-join");
         var cancel = FirstScreenView.Button(ChildJoinText.LeaveNo, Fill, Ink, join.CancelJoin, "child-join-cancel"); cancel.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(cancel);
     }
 
     /// <summary>The join code beside the QR: read-only text the person can select, and one button that copies it (the same code the QR carries; the parent app takes it pasted).</summary>
-    private void CodeBlock(string code)
+    internal static void AddCodeBlock(Panel into, string? code, string id)   // contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
     {
-        var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 14, 0, 6)); Id(lead, "child-join-code-lead"); Children.Add(lead);
+        if (code is not { Length: > 0 }) return;
+        var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 14, 0, 6)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
         var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 64, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12 };
-        System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, "child-join-code"); Children.Add(box);
-        var copy = FirstScreenView.Button(ChildJoinText.CopyCode, Fill, Ink, () => { try { System.Windows.Clipboard.SetText(code); } catch (Exception) { return; } }, "child-join-code-copy");
-        copy.HorizontalAlignment = HorizontalAlignment.Center; copy.Margin = new Thickness(0, 8, 0, 0); Children.Add(copy);
+        System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, id + "-code"); into.Children.Add(box);
+        var copy = FirstScreenView.Button(ChildJoinText.CopyCode, Fill, Ink, () => { try { System.Windows.Clipboard.SetText(code); } catch (Exception) { return; } }, id + "-code-copy");
+        copy.HorizontalAlignment = HorizontalAlignment.Center; copy.Margin = new Thickness(0, 8, 0, 0); into.Children.Add(copy);
     }
 
     private static T Id<T>(T element, string id) where T : DependencyObject { System.Windows.Automation.AutomationProperties.SetAutomationId(element, id); return element; }
