@@ -171,7 +171,7 @@ extension Bot {
 
 extension Room {
     private enum CodingKeys: String, CodingKey {
-        case id, name, purpose, defaultBotId, memberIds, avatar, avatarVersion, recent
+        case id, name, purpose, defaultBotId, memberIds, avatar, avatarVersion, recent, summary
     }
 
     init(from decoder: Decoder) throws {
@@ -184,6 +184,7 @@ extension Room {
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
         recent = try c.decodeIfPresent(RecentMessage.self, forKey: .recent)
+        summary = try? c.decodeIfPresent(RoomSummary.self, forKey: .summary)
     }
 }
 
@@ -204,6 +205,8 @@ extension Owner {
     }
 }
 
+struct RoomSummary: Decodable, Equatable { let text: String }
+
 struct Room: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
@@ -214,6 +217,8 @@ struct Room: Decodable, Identifiable, Equatable {
     let recent: RecentMessage?
     /// Room v2: the default recipient. Older servers send none; the first member is then the default.
     var defaultBotId: String? = nil
+    /// The newest work summary among the members. Optional: older servers send none.
+    var summary: RoomSummary? = nil
     var defaultMemberId: String? { defaultBotId.flatMap { memberIds.contains($0) ? $0 : nil } ?? memberIds.first }
     /// The default recipient picker's caption, naming the chosen member's position.
     static func defaultRecipientNote(position: String?) -> String {
@@ -222,6 +227,7 @@ struct Room: Decodable, Identifiable, Equatable {
     }
     /// The list row's one line. A machine seat's stream row is never shown there (Owner 2026-12-04).
     var listSubtitle: String {
+        if let text = summary?.text, !text.isEmpty { return text }
         if let recent, recent.kind != "machine_event" { return recent.preview }
         return purpose.isEmpty ? String(localized: "チームで話す") : purpose
     }

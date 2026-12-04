@@ -80,6 +80,11 @@ final class MemberActivityTests: XCTestCase {
         }
         XCTAssertEqual(try subtitle("message"), "本文")
         XCTAssertEqual(try subtitle("machine_event"), "目的")
+        func summarized(_ summary: String) throws -> String {
+            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"目的","memberIds":[],"recent":null,"summary":\#(summary)}"#.utf8)).listSubtitle
+        }
+        XCTAssertEqual(try summarized(#"{"text":"要約","botId":"a","at":"2026-12-04T00:00:00Z"}"#), "要約")
+        XCTAssertEqual(try summarized("null"), "目的")
         XCTAssertEqual(Room.defaultRecipientNote(position: "法務"), "宛先を選ばずに送ったメッセージは、このメンバー（法務）へ届きます。")
         XCTAssertEqual(Room.defaultRecipientNote(position: ""), "宛先を選ばずに送ったメッセージは、このメンバーへ届きます。")
     }
