@@ -8,7 +8,7 @@ import { connect, createServer as createHttp2Server } from 'node:http2'
 import { generateKeyPair, jwtVerify } from 'jose'
 import { createSign, generateKeyPairSync } from 'node:crypto'
 import { createServer as createNetServer } from 'node:net'
-import { APNsProvider, PushNotifications, authSign } from '../src/push-notifications.mjs'
+import { APNsProvider, NotificationRelayProvider, PushNotifications, authSign } from '../src/push-notifications.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
@@ -208,7 +208,7 @@ test('relayへは証明なしで送り、古いアプリのsignedTransactionは�
   const sends = requests.filter(request => request.url === '/v1/notifications/send')
   assert.deepEqual(sends.map(request => request.input.device.token).sort(), [device.token, other.token].sort())
   for (const { input } of sends) assert.deepEqual([Object.keys(input).sort(), Object.keys(input.device).sort()], [['device', 'id', 'payload'], ['environment', 'server', 'token']])
-  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_RESPONSE_INVALID') // the relay answered {} instead of {accepted:true}
+  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED') // the relay answered {} instead of {accepted:true}
   assert.ok(!JSON.stringify([requests, reports, [...service.devices.values()]]).includes('OLD_SIGNED_TRANSACTION'))
   await service.unregister(device); await service.unregister(other)
   const sent = requests.length
@@ -476,4 +476,9 @@ test('a relay status failure keeps only the HTTP status and a fixed class in the
     assert.equal(service.status().error.code, 'PUSH_RELAY_RESPONSE_INVALID')
   }
   assert.ok(!JSON.stringify(reports).match(/SECRET|token=/u))
+})
+
+test('a relay send answer that is OK JSON without accepted:true is reported with its own class', async () => {
+  const provider = new NotificationRelayProvider({ relayUrl: 'http://127.0.0.1:18920', fetch: async () => Response.json({ ok: true }) })
+  await assert.rejects(provider.send({ token: 'a'.repeat(64) }, {}, 'x'), { code: 'PUSH_RELAY_RESPONSE_INVALID', diagnostic: 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED' })
 })
