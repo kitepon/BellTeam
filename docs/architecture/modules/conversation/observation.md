@@ -33,7 +33,7 @@ flowchart TD
 | SeatActivityのwatches/followedTurns/shownWords | `watchSeatTurns/watchTurn/beginWatch/endWatch`。取得前後の停止世代一致、idle、未追跡turnのみ開始 | nullは未知なので既watch継続。idle/別turn確認でend。wait異常は安全な途中経過またはstderrへ。回答はここで取得しない |
 | SelfTurnsのcursor/seen/lastCompletedAt | `poll/follow/accept/save`。project/checkTokenと独立read cursor、source_sha256直近500件を所有 | 開始時pendingを先行readし同巡checkから除外。初回/同IDの既知project変更はresetし過去本文を再表示しない。旧stateのcursorは公開readが検証し、成功後にprojectを束縛、旧cursorが無効ならresetする |
 | Throughlineのページ | `readObserverTurns`。wire v2、after/through cursor、page token | projection_pendingは読み残しとして次poll、errorはそのBotをlog。他Bot処理は続行 |
-| 古いcursor | `resync` | 最後に読んだ時刻より新しい分を受ける。返る直近会話/100件の範囲外を復元したとは言わない |
+| 古いcursor | `resync` | `resync_required`（reason: cursor_invalid/project_changed/thread_gone/head_evicted/prefix_mismatch/source_gone）で、lastCompletedAtが有限なら`observer-read --wire v2 --since-completed-at T`（cursor系なし、status `since`、そのprojectの全会話、古い順）を、`page.complete=false`の間は最後のターンのcompleted_atを次のTにして読み、accept（source_sha256で重複除去）へ渡し、最後の`throughCursor`をcursorにする。1回ごとにbotId/project/reason/oldCursor/lastCompletedAt/accepted/skippedを1行でstderrへ記録する。BugHub（OBSERVER_RESYNC_REQUIRED）へ出すのは`historyTruncated=true`か、時刻が進まないページの時だけで、きれいに戻った時はログのみ。lastCompletedAtが無い時は今の位置から始めるresetで、取りこぼしではなくresetとして記録する |
 | 重複表示 | `withoutShownWords` | 既表示語が全て同順のprefix、同ターンとみなす60秒内、残文ありの時だけ除く。不一致なら全回答を保持 |
 | 回答保存 | `appendAnswer → messenger.appendInterimWords` | append成功後だけseen/表示済み語を更新。全page/append成功後のcursorとcheck時tokenを原子保存し、失敗では旧cursor/tokenとpendingを保持。append済みseenは保持するが再起動をまたぐexactly-onceは保証しない |
 
