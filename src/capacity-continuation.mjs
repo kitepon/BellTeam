@@ -55,7 +55,9 @@ export class CapacityContinuation {
     if (state?.running) { state.next = context; return }
     if (!state || state.deliveryId !== context.deliveryId) {
       // deliveryId follows the latest message of this chain (a failure of it continues the chain); origin stays the request.
-      state = { attempted: new Set([context.bot.harness]), sent: 0, deliveryId: context.deliveryId, origin: context.deliveryId }
+      state = { attempted: new Set([context.bot.harness]), sent: 0, deliveryId: context.deliveryId, origin: context.deliveryId,
+        // The delivery text that hit the limit, kept from the first failure of the chain only (capacity-continuation.md "Continuation with the original text").
+        original: typeof context.original?.text === 'string' && context.original.text.trim() ? context.original : null }
       this.states.set(context.bot.id, state)
     }
     state.running = true
@@ -142,12 +144,18 @@ export class CapacityContinuation {
     const check = () => { if (this.closed) throw superseded(); this.assertEnabled() }
     check()
     const seat = slot ? `同じAIの${slot}アカウントの席` : '一時的に利用できるAIの席'
-    const message = `利用上限かログイン切れで止まっていた前の処理を、${seat}で続けてください。前の会話は短期記憶と手順書で引き継いでいます。` +
+    const original = this.states.get(bot.id)?.original
+    // The key marker is the engine's claim syntax: none from the original text may reach the message.
+    const quoted = original ? original.text.replace(/（継続キー: [^）]*）/gu, '') : null
+    const message = quoted
+      ? `前の席は利用上限で、この依頼の途中で止まりました。${seat}で、次の依頼を最初から続けてください。前の処理で実行済みの操作や結果不明の副作用を確認し、完了済みの操作は繰り返さないでください。\n送信者: ${original.fromName ?? original.from ?? '不明'}\n\n${quoted}`
+      : `利用上限かログイン切れで止まっていた前の処理を、${seat}で続けてください。前の会話は短期記憶と手順書で引き継いでいます。` +
       (deliveryId ? `元の依頼は保存された会話履歴のdelivery_id=${deliveryId}です。` : '') +
-      '前の処理で実行済みの操作や結果不明の副作用を確認し、元の依頼本文や完了済みの操作を繰り返さずに続けてください。' +
+      '前の処理で実行済みの操作や結果不明の副作用を確認し、元の依頼本文や完了済みの操作を繰り返さずに続けてください。'
+    const keyed = message +
       // harness-accounts.md "one continuation": the engine's input boundary admits one delivery per limit end by this key.
       (limitEnd ? continuationKey(limitEnd) : '')
-    const result = await this.messenger.sendmessage({ from: 'scheduler', target: bot.id, message }, { admissionCheck: check })
+    const result = await this.messenger.sendmessage({ from: 'scheduler', target: bot.id, message: keyed }, { admissionCheck: check })
     // A failure of this message continues the same chain (failed() matches its delivery id).
     const state = this.states.get(bot.id)
     if (state && result?.delivery_id) state.deliveryId = result.delivery_id

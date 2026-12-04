@@ -240,7 +240,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   const unsubscribe = () => { unsubscribeQueue(); stopOomBias() }
   const engines = { transport, administration, goals,
     accounts: { list: () => accounts.list(), prepare: (harness, slot) => accounts.prepare(harness, slot),
-      resetLimits: (slot, observedLimits) => accounts.resetLimits(slot, observedLimits) } }
+      resetLimits: (slot, observedLimits, harness) => accounts.resetLimits(slot, observedLimits, harness) } }
   const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)

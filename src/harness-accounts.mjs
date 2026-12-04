@@ -7,7 +7,11 @@ import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.
 // harness-accounts.md: 1st/2nd slots per harness, limits per (slot, model scope). No secrets are stored here.
 // Selection is limit-driven only (Owner ruling 2026-11-09): 1st unless the model is limited there; no preference rules.
 export const ACCOUNT_SLOTS = ['1st', '2nd']
-export const ACCOUNT_HARNESSES = ['claude']
+// Accounts per harness: Claude has the two slots, Antigravity has the one Google login whose individual quota is recorded here.
+export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'] })
+export const ACCOUNT_HARNESSES = Object.keys(ACCOUNT_SLOTS_OF)
+const hasSlot = (harness, slot) => ACCOUNT_SLOTS_OF[harness]?.includes(slot) === true
+const ASSUMED_LIMIT_MS = 3_600_000
 const SCHEMA = 'bellteam.harness-accounts.v1'
 const REREAD_MS = 600_000
 const MAX_TIMER_MS = 2_147_000_000
@@ -158,10 +162,10 @@ export class HarnessAccounts {
       const value = JSON.parse(await readFile(this.statePath, 'utf8'))
       if (value?.schema === SCHEMA) this.state = {
         schema: SCHEMA,
-        limits: (value.limits ?? []).filter(entry => ACCOUNT_HARNESSES.includes(entry?.harness) && ACCOUNT_SLOTS.includes(entry.slot) && SCOPES.has(entry.scope)),
+        limits: (value.limits ?? []).filter(entry => hasSlot(entry?.harness, entry.slot) && SCOPES.has(entry.scope)),
         seats: Object.fromEntries(Object.entries(value.seats ?? {}).filter(([, slot]) => ACCOUNT_SLOTS.includes(slot))),
         logins: Object.fromEntries(Object.entries(value.logins ?? {}).filter(([, stamp]) => stamp === null || Number.isFinite(stamp))),
-        signedOut: (value.signedOut ?? []).filter(entry => ACCOUNT_HARNESSES.includes(entry?.harness) && ACCOUNT_SLOTS.includes(entry.slot) && Number.isFinite(entry.stamp)),
+        signedOut: (value.signedOut ?? []).filter(entry => entry?.harness === 'claude' && ACCOUNT_SLOTS.includes(entry.slot) && Number.isFinite(entry.stamp)),
         renew: (value.renew ?? []).filter(botId => typeof botId === 'string'),
         // A `pending` key (execution dc4b63be / eb8c94a5) is dropped: the continuation is derived from Aiterm's limit end.
         stops: Object.fromEntries(Object.entries(value.stops ?? {}).filter(([, at]) => typeof at === 'string' && Number.isFinite(Date.parse(at)))),
@@ -201,7 +205,7 @@ export class HarnessAccounts {
   }
 
   async prepare(harness, slot) {
-    if (!ACCOUNT_HARNESSES.includes(harness) || !ACCOUNT_SLOTS.includes(slot)) throw fail('ACCOUNT_SLOT_INVALID')
+    if (harness !== 'claude' || !ACCOUNT_SLOTS.includes(slot)) throw fail('ACCOUNT_SLOT_INVALID')
     if (slot === '1st') return { configurationRoot: this.root(harness, slot), history: 'shared', tokenFile: this.tokenFile(harness, slot) }
     try {
       const prepared = await this.seat('prepare', this.home, harness, slot)
@@ -377,7 +381,20 @@ export class HarnessAccounts {
   }
 
   // A seat's own limit signal. The text decides scope and time first; the usage reading only fills what it lacks.
-  async recordLimit({ harness, slot, model, text }) {
+  // A Claude limit is read from the seat's text and the usage reading. Another harness's account limit (Antigravity individual quota)
+  // comes from the provider's own result: resetAt as given, else one hour (harness-accounts.md "Provider account limits").
+  async recordLimit({ harness, slot, model, text, resetAt: given = null }) {
+    if (harness !== 'claude') {
+      if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
+      const known = typeof given === 'string' && this.trusted(given)
+      const entry = { harness, slot, scope: 'all', scopeConfirmed: true, since: new Date(this.now()).toISOString(), limitId: randomUUID(),
+        resetAt: new Date(known ? Date.parse(given) : this.now() + ASSUMED_LIMIT_MS).toISOString(), resetSource: known ? 'provider' : 'assumed',
+        text: String(text ?? '').slice(0, 300) }
+      this.log(`BellTeam accounts: ${harness} ${slot} limited until ${entry.resetAt} (source ${entry.resetSource})`)
+      await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
+      this.arm(entry)
+      return structuredClone(entry)
+    }
     const parsed = parseLimitText(text, { now: this.now(), timeZone: this.timeZone })
     let scope = parsed.scope, resetAt = parsed.resetAt, resetSource = resetAt ? 'message' : null
     if (!scope || !resetAt) {
@@ -435,16 +452,17 @@ export class HarnessAccounts {
     this.syncReread()
   }
 
-  async resetLimits(slot, observedLimits) {
-    if (!ACCOUNT_SLOTS.includes(slot)) throw fail('ACCOUNT_SLOT_INVALID')
+  async resetLimits(slot, observedLimits, harness = 'claude') {
+    if (!ACCOUNT_SLOTS_OF[harness]) throw fail('ACCOUNT_HARNESS_INVALID')
+    if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
     if (!Array.isArray(observedLimits) || observedLimits.length > SCOPES.size) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
     const observed = new Map()
     for (const entry of observedLimits) {
-      if (!SCOPES.has(entry?.scope) || typeof entry.limitId !== 'string'
+      if (!(harness === 'claude' ? SCOPES.has(entry?.scope) : entry?.scope === 'all') || typeof entry.limitId !== 'string'
         || !entry.limitId || entry.limitId.length > 80 || observed.has(entry.scope)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
       observed.set(entry.scope, entry.limitId)
     }
-    const inSlot = entry => entry.harness === 'claude' && entry.slot === slot
+    const inSlot = entry => entry.harness === harness && entry.slot === slot
     const removed = []
     let remaining
     await this.update(state => {
@@ -468,13 +486,13 @@ export class HarnessAccounts {
 
   // Re-read usage while a slot is limited, including when capacity returns before the announced reset.
   syncReread() {
-    const needsReread = this.state.limits.length > 0 || this.state.signedOut.length > 0
+    const needsReread = this.state.limits.some(entry => entry.harness === 'claude') || this.state.signedOut.length > 0
     if (!needsReread && this.reread) { this.timers.clear(this.reread); this.reread = null }
     if (needsReread && !this.reread) this.reread = this.timers.set(() => { this.reread = null; void this.rereadLimits().then(() => this.refreshSignedOut({ probe: true })).finally(() => this.syncReread()) }, REREAD_MS)
   }
 
   async rereadLimits() {
-    for (const entry of this.state.limits) {
+    for (const entry of this.state.limits.filter(value => value.harness === 'claude')) {
       const rows = await this.readUsage(this.root(entry.harness, entry.slot)).catch(() => null)
       const matching = rows?.filter(value => value.scope === entry.scope)
       if (!matching?.length) continue
@@ -511,20 +529,21 @@ export class HarnessAccounts {
     const harnesses = []
     for (const harness of ACCOUNT_HARNESSES) {
       const slots = []
-      for (const slot of ACCOUNT_SLOTS) {
+      for (const slot of ACCOUNT_SLOTS_OF[harness]) {
+        const limits = this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot).map(publicLimit)
+        // The Antigravity account has no login state of its own here (HarnessAuth owns it): only its recorded limit is listed.
+        if (harness !== 'claude') { slots.push({ slot, loggedIn: null, signedOutAt: null, label: null, history: 'shared', limits, seats: [] }); continue }
         const loggedIn = await this.loggedIn(harness, slot).catch(() => null)
         const history = slot === '1st' ? 'shared' : await present(join(this.root(harness, slot), 'projects'))
           .then(entry => !entry || entry.isSymbolicLink() ? 'shared' : 'separate', () => 'shared')
         const signedOutAt = this.state.signedOut.find(entry => entry.harness === harness && entry.slot === slot)?.since ?? null
-        slots.push({ slot, loggedIn, signedOutAt, label: loggedIn ? await this.label(harness, slot) : null, history,
-          limits: this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot)
-            .map(publicLimit),
+        slots.push({ slot, loggedIn, signedOutAt, label: loggedIn ? await this.label(harness, slot) : null, history, limits,
           seats: seats.filter(seat => seat.harness === harness && seat.slot === slot).map(seat => seat.botId) })
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
         const model = scope === 'all' ? '' : scope
-        const entries = ACCOUNT_SLOTS.map(slot => this.limitFor(harness, slot, model))
+        const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()
         return [{ scope, earliestResetAt: known[0] ?? null }]
