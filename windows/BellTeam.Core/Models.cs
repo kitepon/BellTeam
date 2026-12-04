@@ -30,6 +30,7 @@ public sealed record RecentMessage
     public Member? Sender { get; init; }
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
+public sealed record ActiveFallback(string Harness, string Model, string? ReasoningEffort);
 public sealed record Bot
 {
     public required string Id { get; init; }
@@ -47,6 +48,8 @@ public sealed record Bot
     public bool FastMode { get; init; }
     public string InteractionMode { get; init; } = "default";
     public string RuntimeMode { get; init; } = "turbo";
+    // The model the seat runs on while it is in fallback; null/absent (or an older server) is not in fallback.
+    public ActiveFallback? ActiveFallback { get; init; }
     // a311: absent on a BellTeam that predates it, which reads as false.
     public bool ConfigurationLocked { get; init; }
     // a480: when the Owner pinned this member (server pinnedAt); null/absent (an older server) is not pinned.

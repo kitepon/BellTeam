@@ -53,6 +53,23 @@ public sealed class SeatControlBarTests
         Assert.Equal(0, server.InspectionRequests);
     });
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task ModelPillIsYellowAndNamesTheFallbackModelOnlyInFallback(bool inFallback) => Ui.Run(async () =>
+    {
+        using var server = new SeatServer { Fallback = inFallback ? new("claude", "opus", "high") : null };
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var bar = new SeatControlBar();
+        bar.Attach(workspace, "b1");
+
+        var pill = ButtonWith(bar, SeatControlBar.PillText(workspace.Bots.Single()));
+        Assert.Equal(inFallback ? "opus · " + EffortText.Label("high") : "sol · " + EffortText.Label("medium"), pill.Content);
+        Assert.Equal(inFallback, pill.Background is Avalonia.Media.SolidColorBrush { Color: { R: 0xFF, G: 0xF1 } });
+        Assert.True(pill.IsEnabled);
+    });
+
     [Fact]
     public Task InspectorShowsSeatLivenessSeparatelyFromOperationSupport() => Ui.Run(async () =>
     {
@@ -112,6 +129,7 @@ public sealed class SeatControlBarTests
     {
         private readonly HttpMessageInvoker fallback = new(new FakeServer());
         private Bot bot = new() { Id = "b1", Name = "Seat", DisplayName = "Seat", Harness = "codex", Model = "sol", ReasoningEffort = "medium" };
+        public ActiveFallback? Fallback { init => bot = bot with { ActiveFallback = value }; }
         public bool AppliedLive { get; init; }
         public bool LegacyServer { get; init; }
         public SeatCapabilityState? SeatState { get; init; }

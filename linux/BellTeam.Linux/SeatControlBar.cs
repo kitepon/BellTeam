@@ -95,14 +95,27 @@ public sealed class SeatControlBar : StackPanel
         AsStatus(runtimeBtn, !switchable);
         runtimeBtn.BorderBrush = supervised ? Brushes.DarkOrange : BellTheme.Line;
         runtimeBtn.Foreground = supervised ? Brushes.DarkOrange : BellTheme.Ink;
-        var label = string.IsNullOrEmpty(bot.Model) ? LinuxStrings.SeatControl_DefaultModel : bot.Model;
-        if (bot.ReasoningEffort.Length != 0) label += $" · {EffortText.Label(bot.ReasoningEffort)}";
-        if (bot.FastMode) label += " ⚡";
-        modelBtn.Content = label;
+        modelBtn.Content = PillText(bot);
+        // In fallback the pill is yellow and names the fallback model, not the configured one.
+        var fallback = bot.ActiveFallback is not null;
+        modelBtn.Background = fallback ? FallbackFill : BellTheme.Canvas;
+        modelBtn.BorderBrush = fallback ? FallbackBorder : BellTheme.Line;
+        modelBtn.Foreground = fallback ? FallbackInk : BellTheme.Ink;
         modelBtn.IsEnabled = !busy;
         inspectBtn.Content = LinuxStrings.SeatControl_Inspection;
         availability.Text = capabilityError;
         availability.IsVisible = capabilityError is not null;
+    }
+
+    private static readonly IBrush FallbackFill = new SolidColorBrush(Color.Parse("#FFF1B8")), FallbackBorder = new SolidColorBrush(Color.Parse("#D9A400")), FallbackInk = new SolidColorBrush(Color.Parse("#3D2E00"));
+
+    internal static string PillText(Bot bot)
+    {
+        if (bot.ActiveFallback is { } fallback)
+            return fallback.ReasoningEffort is { Length: > 0 } effort ? $"{fallback.Model} · {EffortText.Label(effort)}" : fallback.Model;
+        var label = string.IsNullOrEmpty(bot.Model) ? LinuxStrings.SeatControl_DefaultModel : bot.Model;
+        if (bot.ReasoningEffort.Length != 0) label += $" · {EffortText.Label(bot.ReasoningEffort)}";
+        return bot.FastMode ? label + " ⚡" : label;
     }
 
     private static void AsStatus(Button button, bool status)
