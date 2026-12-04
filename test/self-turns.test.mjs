@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { SelfTurns, readChildResultPreface, readObserverTurns } from '../src/self-turns.mjs'
+import { SelfTurns, readChildResultPreface, readObserverTurns, resyncLogAppender } from '../src/self-turns.mjs'
 import { captureRuntime } from '../src/runtime-selection.mjs'
 
 const bots = new Map([['bot-r', { id: 'bot-r', project: '/srv/bellteam/bots/bot-r' }]])
@@ -20,6 +20,7 @@ async function feed(pages, { changed = async () => true, state = null, shown = (
   const answers = []
   const turns = []
   const reported = []
+  const logged = []
   let generation = 0
   const service = new SelfTurns({
     bots, statePath, shown,
@@ -34,11 +35,12 @@ async function feed(pages, { changed = async () => true, state = null, shown = (
     read: async request => { reads.push(request); return read ? read(request) : pages.shift() },
     appendAnswer: async (...args) => answers.push(args),
     afterTurn: value => turns.push(value),
+    log: info => logged.push(info),
     report: (message, detail) => reported.push(detail ? { message, ...detail } : message),
     groupId: () => 'g-1', childResultPreface,
   })
   await service.initialize()
-  return { service, reads, answers, turns, reported, statePath, cleanup: () => rm(dir, { recursive: true, force: true }) }
+  return { service, reads, answers, turns, reported, logged, statePath, cleanup: () => rm(dir, { recursive: true, force: true }) }
 }
 
 test('初めて見るBotは今の位置から始め、過去のターンを画面へ出さない', async () => {
@@ -194,7 +196,7 @@ test('書きかけの時は位置を進めず、記録が変わらなくても�
 })
 
 test('位置が古くなった時は読み直し、最後に見たターンより新しい分だけを出す', async () => {
-  const { service, answers, turns, reads, reported, statePath, cleanup } = await feed([
+  const { service, answers, turns, reads, reported, logged, statePath, cleanup } = await feed([
     { status: 'resync_required' },
     { status: 'since', throughCursor: 'c9', page: { complete: true }, turns: [
       turn('p', 'prompt', '配送したターンの回答', 5000),
@@ -209,8 +211,10 @@ test('位置が古くなった時は読み直し、最後に見たターンよ�
     { project: '/srv/bellteam/bots/bot-r', afterCursor: 'c1', throughCursor: null, pageToken: null },
     { project: '/srv/bellteam/bots/bot-r', sinceCompletedAt: 1000 },
   ])
-  assert.equal(reported.length, 1) // clean self-heal: one log line, no BugHub failure
-  assert.match(reported[0], /"action":"since".*"historyTruncated":false/u)
+  assert.equal(reported.length, 0) // clean self-heal: one log line, no BugHub failure
+  assert.equal(logged.length, 1)
+  assert.equal(logged[0].action, 'since')
+  assert.equal(logged[0].historyTruncated, false)
   const saved = JSON.parse(await readFile(statePath, 'utf8')).bots['bot-r']
   assert.equal(saved.cursor, 'c9')
   assert.deepEqual(saved.seen, ['old', 'p', 'x'])
@@ -233,14 +237,14 @@ test('ターンが増えるたびに位置が無効になる席でも、自分�
 })
 
 test('どこまで見たか分からないまま位置が古くなった時は、今の位置から始めて過去のターンを出さない', async () => {
-  const { service, answers, reported, statePath, cleanup } = await feed([
+  const { service, answers, reported, logged, statePath, cleanup } = await feed([
     { status: 'resync_required' },
     { status: 'snapshot', throughCursor: 'c9', turns: [turn('x', 'self', '古い報告', 9000)] },
   ], { state: { 'bot-r': { cursor: 'c1', seen: [], lastCompletedAt: null } } })
   await service.poll()
   assert.deepEqual(answers, [])
-  assert.equal(reported.length, 1) // logged as a reset, not as a loss
-  assert.match(reported[0], /"action":"reset"/u)
+  assert.equal(reported.length, 0) // logged as a reset, not as a loss
+  assert.equal(logged[0].action, 'reset')
   assert.equal(JSON.parse(await readFile(statePath, 'utf8')).bots['bot-r'].cursor, 'c9')
   await cleanup()
 })
@@ -292,14 +296,14 @@ test('同じ理由で失敗し続けるBotは理由つきで1回だけ報告し�
 })
 
 test('読み直しは理由と件数を1行で記録し、きれいに戻った時はBugHubへ出さない', async () => {
-  const { service, reported, cleanup } = await feed([
+  const { service, reported, logged, cleanup } = await feed([
     { status: 'resync_required', reason: 'head_evicted' },
     { status: 'since', throughCursor: 'c9', page: { complete: true }, turns: [turn('x', 'self', '報告', 9000), turn('old', 'self', '既に見た', 9500)] },
   ], { state: { 'bot-r': { cursor: 'c1', seen: ['old'], lastCompletedAt: 1000 } } })
   await service.poll()
-  assert.equal(reported.length, 1)
-  assert.equal(reported.some(m => String(m).includes('OBSERVER_RESYNC_REQUIRED')), false)
-  const line = JSON.parse(reported[0].slice(reported[0].indexOf('{')))
+  assert.equal(reported.length, 0)
+  assert.equal(logged.length, 1)
+  const line = logged[0]
   assert.deepEqual(line, { botId: 'bot-r', project: '/srv/bellteam/bots/bot-r', reason: 'head_evicted', oldCursor: 'c1', lastCompletedAt: 1000,
     accepted: 1, skipped: 1, action: 'since', historyTruncated: false })
   await cleanup()
@@ -321,16 +325,29 @@ test('since読みが複数ページの時は、古い順に全ページを出し
 })
 
 test('windowから落ちた恐れ（historyTruncated）の時だけBugHubへ出す', async () => {
-  const { service, answers, reported, cleanup } = await feed([
+  const { service, answers, reported, logged, cleanup } = await feed([
     { status: 'resync_required', reason: 'head_evicted' },
     { status: 'since', throughCursor: 'c9', historyTruncated: true, page: { complete: true }, turns: [turn('x', 'self', '報告', 9000)] },
   ], { state: { 'bot-r': { cursor: 'c1', seen: [], lastCompletedAt: 1000 } } })
   await service.poll()
   assert.deepEqual(answers.map(a => a[2]), ['報告'])
-  assert.equal(reported.length, 2)
-  assert.match(reported[0], /"historyTruncated":true/u)
-  assert.deepEqual(reported[1], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED' })
+  assert.equal(logged.length, 1)
+  assert.equal(logged[0].historyTruncated, true)
+  assert.equal(reported.length, 1)
+  assert.deepEqual(reported[0], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED' })
   await cleanup()
+})
+
+test('読み直しの記録は時刻付きの1行で追記し、書けなくても投げない', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'resync-log-'))
+  const path = join(dir, 'logs/r.jsonl')
+  resyncLogAppender(path)({ botId: 'b', action: 'since' })
+  for (let i = 0; i < 50 && !(await readFile(path, 'utf8').catch(() => '')).includes('\n'); i++) await new Promise(r => setTimeout(r, 20))
+  const line = JSON.parse(await readFile(path, 'utf8'))
+  assert.equal(line.botId, 'b')
+  assert.ok(Number.isFinite(Date.parse(line.at)))
+  resyncLogAppender(join(path, 'x/y'))({ a: 1 }) // parent is a file: ENOTDIR, swallowed
+  await rm(dir, { recursive: true, force: true })
 })
 
 test('since読みの引数は--since-completed-atだけで、cursor系を付けない', async () => {

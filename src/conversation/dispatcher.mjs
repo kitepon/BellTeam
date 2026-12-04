@@ -7,7 +7,7 @@ import { MessageAssets } from '../message-assets.mjs'
 import { RoomRegistry } from '../room-registry.mjs'
 import { RoomMessenger } from '../room-messenger.mjs'
 import { requireRoomMember } from '../room-access.mjs'
-import { SelfTurns } from '../self-turns.mjs'
+import { SelfTurns, resyncLogAppender } from '../self-turns.mjs'
 import { TurnReports, judgeOwnerReport } from '../turn-reports.mjs'
 import { chooseRoomMember } from '../room-routing.mjs'
 import { RoomFanIn } from '../room-fan-in.mjs'
@@ -140,7 +140,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input, 'saved'),
     automaticRouting: () => routing.withRouting(current().context, value => value.enabled),
     chooseMember: value => routing.withRouting(current().context, config => chooseRoomMember({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })) })
-  const selfTurns = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'),
+  const selfTurns = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'), log: resyncLogAppender(join(root, 'logs/self-turns-resync.jsonl')),
     observer: {
       snapshot: async () => (await invoke('runtime.observer.snapshot', {})).projects.map(({ botId, scope, projectBytes }) => ({ id: botId, project: scope, projectBytes })),
       check: request => invoke('runtime.observer.check', request),
