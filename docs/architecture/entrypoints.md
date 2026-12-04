@@ -61,7 +61,7 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | POST `/deliveries/direct/:id/{resume,close-launch}` | `Messenger` | 保存済み配送を検証する明示操作。自動再送ではない |
 | GET `/queue` | `transport.queueItems` | 全進行中配送の投影 |
 | GET `/schedules`、GET/POST `/{bots,rooms}/:id/schedules`、PUT/DELETE `/:schedule` | `members/schedules-http` → 各Registry | [予定正本](modules/members/schedules.md)の一覧・変更・削除。既http-schedule-api exportを保持 |
-| POST `/{bots,rooms}/:id/schedules/:schedule/run` | `BotScheduler.runBotSchedule/runRoomSchedule` | 手動発行。次回時刻・enabledは変えない |
+| POST `/bots/:id/schedules/:schedule/run` | `BotScheduler.runBotSchedule` | 手動発行。次回時刻・enabledは変えない |
 | GET `/{bots,rooms}/:id/export` | `createConversationApi` → `timeline/webMessage` | 履歴projectionを書き出す。実行・原本変更なし |
 | GET `/goals`、GET/POST `/bots/:bot/goal` | `BotGoals` → Aiterm | nativeが正本。内部HTTPからmutationを許さない。unavailableの`reason`で休止中（`seat_idle`）と取得失敗（`read_failed`）を分ける（[Goal](control-details.md#goalは本体に複製せずnativeの対象を確認する)） |
 
@@ -83,7 +83,6 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | `remember/recall_memory/revise_memory/pin_memory/consolidate_growth/record_knowledge/search_knowledge` | memory serviceまたは席proxy | 最終argsのscope/botIdを子へ渡す。検証は記憶側 |
 | `set_schedule/list_schedules/remove_schedule` | `members/schedules-mcp` → BotRegistry | 省略botIdはfrom |
 | `create_room/list_rooms/get_room/update_room/delete_room/invite_to_room/leave_room` | RoomRegistry + MCP権限関数 | 作成者を参加者/代表へ。一覧は参加部屋。更新/削除は代表資格。invite/leaveをその判定と一括化しない |
-| `set_room_schedule/list_room_schedules/remove_room_schedule` | `members/schedules-mcp` → room-access + RoomRegistry | 更新/削除は代表、一覧は参加者 |
 | `list_messages/list_room_messages/list_queued_messages` | store / rooms / internalApi.queue | MCP直接履歴はHTTPのカード合成と同じではない |
 | `bughub_*` | `createBugHubSecurity` | 既存BugHub APIへactor/credentialを付けて中継。SEC所見の正本は外部 |
 | 別MCP `update_user_rules` | `callOwnerTool` → `UserRules` → 全体指示更新 | このowner MCPを登録した席だけの窓口。通常toolへ統合しない |

@@ -36,10 +36,6 @@
       "port": "memory"
     },
     {
-      "module": "conversation",
-      "port": "room-access"
-    },
-    {
       "module": "execution",
       "port": "configuration"
     },

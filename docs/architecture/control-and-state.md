@@ -90,7 +90,7 @@ flowchart LR
 
 | 段階 | 主な実装 | 変更時に確認する試験 |
 | --- | --- | --- |
-| 予定の発行/世代/停止 | scheduler.mjs: runDue, dispatchBotSchedule, dispatchRoomSchedule, prepareResume / schedule-mutations.mjs / BotRegistry | scheduler, scheduler-failure, schedule-generation, http-schedule-list |
+| 予定の発行/世代/停止 | scheduler.mjs: runDue, dispatchBotSchedule, prepareResume / schedule-mutations.mjs / BotRegistry | scheduler, scheduler-failure, schedule-generation, http-schedule-list |
 | 設定更新と反映 | bot-administration.mjs / bot-session-state.mjs / aiterm-transport.mjs | bot-administration, model-application-state, bot-session-state |
 | 全体の停止/再開 | ai-control.mjs: AiControl, stopRegisteredWork | ai-control, ai-control-integration, goal-global-stop |
 | 個別停止と競合 | session-interruption.mjs / delivery-job.mjs / seat-activity.mjs | member-stop, session-interruption, delivery-job, seat-activity |

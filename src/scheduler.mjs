@@ -11,14 +11,12 @@ const TOKYO_TIME_ZONE = 'Asia/Tokyo'
 const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
 
 export class BotScheduler {
-  constructor({ registry, messenger, transport = null, rooms = null, roomMessenger = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null }) {
+  constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null }) {
     this.registry = registry
     this.messenger = messenger
     this.runCommand = runCommand
     this.transport = transport
     this.intervalMs = intervalMs
-    this.rooms = rooms
-    this.roomMessenger = roomMessenger
     this.timer = null
     this.running = false
     this.completedTurns = completedTurns
@@ -115,7 +113,6 @@ export class BotScheduler {
       await this.withOperationContext(async options => {
         await this.registry.refresh(options)
         const sources = [{ kind: 'bot', registry: this.registry }]
-        if (this.rooms && this.roomMessenger) { await this.rooms.refresh(options); sources.push({ kind: 'room', registry: this.rooms }) }
         const observed = new Set()
         for (const { kind, registry } of sources) {
           for (const owner of [...registry.values()]) {
@@ -130,7 +127,7 @@ export class BotScheduler {
                 const check = this.admitWork()
                 check()
                 try {
-                  claimed = await registry.claimDue({ [kind === 'bot' ? 'botId' : 'roomId']: owner.id,
+                  claimed = await registry.claimDue({ botId: owner.id,
                     scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
                     ranAt: now.toISOString() }, options)
                 } catch (error) {
@@ -139,8 +136,7 @@ export class BotScheduler {
                 }
                 if (!claimed) continue
                 check()
-                if (kind === 'bot') await this.dispatchBotSchedule(owner, claimed, options)
-                else await this.dispatchRoomSchedule(owner, claimed, options)
+                await this.dispatchBotSchedule(owner, claimed, options)
               } catch (error) {
                 if (error.code === 'AI_GLOBAL_PAUSED' || error.code === 'MEMBERS_NOT_ACCEPTED') return
                 // Consumption precedes dispatch; an unknown grant or dispatch is never replayed.
@@ -163,13 +159,13 @@ export class BotScheduler {
   async prepareResume(at) {
     await this.currentRun
     return this.withOperationContext(async options => {
-      for (const [kind, registry] of [['bot', this.registry], ['room', this.rooms]]) {
+      for (const [kind, registry] of [['bot', this.registry]]) {
         if (!registry) continue
         await registry.refresh(options)
         for (const owner of [...registry.values()]) {
           for (const schedule of await registry.listSchedules(owner.id, options)) {
             if (schedule.enabled && schedule.nextRunAt && new Date(schedule.nextRunAt) <= at)
-              await registry.skipDue({ [kind === 'bot' ? 'botId' : 'roomId']: owner.id, scheduleId: schedule.id,
+              await registry.skipDue({ botId: owner.id, scheduleId: schedule.id,
                 expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt, ranAt: at.toISOString() }, options)
           }
         }
@@ -321,14 +317,6 @@ export class BotScheduler {
     return results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
   }
 
-  async dispatchRoomSchedule(room, schedule, options = {}) {
-    this.assertWorkAllowed()
-    await this.roomMessenger.sendroommessage({
-      from: 'scheduler', room: room.id, message: schedule.prompt, targets: schedule.targets,
-      kind: 'schedule', schedule: { id: schedule.id, name: schedule.name },
-    }, options)
-  }
-
   // 手動の「今すぐ実行」。予定の次回時刻と有効状態は動かさない。
   async runBotSchedule(botId, scheduleId, options) {
     return this.withOperationContext(async options => {
@@ -338,18 +326,6 @@ export class BotScheduler {
       const schedule = (await this.registry.listSchedules(botId, options)).find(item => item.id === scheduleId)
       if (!schedule) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
       await this.dispatchBotSchedule(bot, schedule, options)
-      return { id: schedule.id }
-    }, options)
-  }
-
-  async runRoomSchedule(roomId, scheduleId, options) {
-    return this.withOperationContext(async options => {
-      await this.rooms.refresh(options)
-      const room = this.rooms.get(roomId)
-      if (!room) throw new Error(`ROOM_NOT_FOUND: ${roomId}`)
-      const schedule = (await this.rooms.listSchedules(roomId, options)).find(item => item.id === scheduleId)
-      if (!schedule) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      await this.dispatchRoomSchedule(room, schedule, options)
       return { id: schedule.id }
     }, options)
   }

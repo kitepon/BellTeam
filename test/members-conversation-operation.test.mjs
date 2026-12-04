@@ -26,7 +26,7 @@ function moduleOperations() {
   }
 }
 
-for (const name of ['runDue', 'prepareResume', 'runBotSchedule', 'runRoomSchedule', 'remove']) {
+for (const name of ['runDue', 'prepareResume', 'runBotSchedule', 'remove']) {
   test(`${name} rejects the combined reservation before reads, native effects or consumption`, async () => {
     const ops = moduleOperations(); ops.closed = true
     const unexpected = () => assert.fail('operation before combined admission')
@@ -34,52 +34,33 @@ for (const name of ['runDue', 'prepareResume', 'runBotSchedule', 'runRoomSchedul
     const transport = { membersAdmission: { enter: unexpected }, stop: unexpected }
     const operation = name === 'remove'
       ? new BotAdministration({ bots, rooms, transport, moduleOperations: ops }).remove('bot-a')
-      : new BotScheduler({ registry: bots, rooms, transport, moduleOperations: ops })[name](
+      : new BotScheduler({ registry: bots, transport, moduleOperations: ops })[name](
         ...(name === 'runDue' || name === 'prepareResume' ? [now] : ['owner-a', schedule.id]))
     await assert.rejects(operation, { status: 503, outcome: 'not_accepted' })
     assert.equal(ops.contexts.length, 0); assert.equal(ops.finished.length, 0)
   })
 }
 
-test('due Room work keeps one combined context through claim and publication after closure', async () => {
-  const ops = moduleOperations(), calls = []
-  const check = (name, context) => { assert.equal(context, ops.contexts[0]); ops.assert(context); calls.push(name) }
-  const bots = { async refresh(context) { check('bots.read', context) }, values: () => [] }
-  const rooms = {
-    async refresh(context) { check('rooms.read', context) }, values: () => [{ id: 'room-a' }],
-    async listSchedules(id, context) { check('rooms.list', context); return [schedule] },
-    async claimDue(input, context) { check('rooms.claim', context); ops.closed = true; return { ...schedule, targets: ['latest'] } },
-  }
-  const scheduler = new BotScheduler({ registry: bots, rooms, moduleOperations: ops, messenger: {},
-    membersAdmission: { withLease: () => assert.fail('new members-only root') },
-    roomMessenger: { async sendroommessage(input, context) { check('rooms.send', context); assert.deepEqual(input.targets, ['latest']) } } })
-  await scheduler.runDue(now)
-  assert.deepEqual(calls, ['bots.read', 'rooms.read', 'rooms.list', 'rooms.claim', 'rooms.send'])
-  assert.deepEqual(ops.finished, ops.contexts); assert.equal(ops.contexts.length, 1)
-})
-
-test('manual Bot and Room execution reuse the supplied object without reserving or finishing it', async () => {
+test('manual Bot execution reuse the supplied object without reserving or finishing it', async () => {
   const ops = moduleOperations(), context = ops.reserve(), calls = []
   ops.closed = true
   const check = options => { assert.equal(options, context); ops.assert(options) }
   const registry = { async refresh(options) { check(options) }, get: id => ({ id }), async listSchedules(id, options) { check(options); return [schedule] } }
-  const scheduler = new BotScheduler({ registry, rooms: registry, moduleOperations: ops,
-    messenger: { async sendmessage(input, options) { check(options); calls.push('bot') } },
-    roomMessenger: { async sendroommessage(input, options) { check(options); calls.push('room') } } })
+  const scheduler = new BotScheduler({ registry, moduleOperations: ops,
+    messenger: { async sendmessage(input, options) { check(options); calls.push('bot') } } })
   await scheduler.runBotSchedule('bot-a', schedule.id, context)
-  await scheduler.runRoomSchedule('room-a', schedule.id, context)
-  assert.deepEqual(calls, ['bot', 'room']); assert.equal(ops.contexts.length, 1); assert.equal(ops.finished.length, 0)
+  assert.deepEqual(calls, ['bot']); assert.equal(ops.contexts.length, 1); assert.equal(ops.finished.length, 0)
   ops.finish(context)
 })
 
-test('prepareResume skips both registries under the one combined context', async () => {
+test('prepareResume skips the Bot registry under the one combined context', async () => {
   const ops = moduleOperations(), skips = []
   const check = context => { assert.equal(context, ops.contexts[0]); ops.assert(context) }
   const registry = { async refresh(context) { check(context) }, values: () => [{ id: 'owner-a' }],
     async listSchedules(id, context) { check(context); return [schedule] },
     async skipDue(input, context) { check(context); skips.push(input); ops.closed = true } }
-  await new BotScheduler({ registry, rooms: registry, moduleOperations: ops }).prepareResume(now)
-  assert.equal(skips.length, 2); assert.equal(skips[0].botId, 'owner-a'); assert.equal(skips[1].roomId, 'owner-a')
+  await new BotScheduler({ registry, moduleOperations: ops }).prepareResume(now)
+  assert.equal(skips.length, 1); assert.equal(skips[0].botId, 'owner-a')
   assert.equal(ops.contexts.length, 1); assert.deepEqual(ops.finished, ops.contexts)
 })
 

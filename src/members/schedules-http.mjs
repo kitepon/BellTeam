@@ -1,13 +1,9 @@
 import { json, readJson } from '../http-response.mjs'
 
-export function createScheduleApi({ bots, rooms, scheduler }) {
+export function createScheduleApi({ bots, scheduler }) {
   return async (request, response, url) => {
     if (request.method === 'GET' && url.pathname === '/api/schedules') {
-      await rooms.refresh?.()
-      const owners = [
-        ...[...bots.values()].map(profile => ({ kind: 'bot', profile, registry: bots })),
-        ...[...rooms.values()].map(profile => ({ kind: 'room', profile, registry: rooms })),
-      ]
+      const owners = [...bots.values()].map(profile => ({ kind: 'bot', profile, registry: bots }))
       const sources = []
       for (const { kind, profile, registry } of owners) {
         sources.push({ kind, id: profile.id, name: profile.displayName ?? profile.name ?? profile.id,
@@ -15,32 +11,12 @@ export function createScheduleApi({ bots, rooms, scheduler }) {
       }
       return json(response, 200, { sources })
     }
-    const scheduleRunMatch = url.pathname.match(/^\/api\/(bots|rooms)\/([a-z0-9-]+)\/schedules\/([^/]+)\/run$/u)
+    const scheduleRunMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/schedules\/([^/]+)\/run$/u)
     if (request.method === 'POST' && scheduleRunMatch) {
       if (!scheduler) return json(response, 503, { error: 'SCHEDULER_UNAVAILABLE' })
-      const [, kind, ownerId, scheduleId] = scheduleRunMatch
-      const ran = kind === 'rooms'
-        ? await scheduler.runRoomSchedule(ownerId, decodeURIComponent(scheduleId))
-        : await scheduler.runBotSchedule(ownerId, decodeURIComponent(scheduleId))
+      const [, ownerId, scheduleId] = scheduleRunMatch
+      const ran = await scheduler.runBotSchedule(ownerId, decodeURIComponent(scheduleId))
       return json(response, 202, { ran: ran.id })
-    }
-
-    const roomScheduleMatch = url.pathname.match(/^\/api\/rooms\/([a-z0-9-]+)\/schedules(?:\/([^/]+))?$/u)
-    if (roomScheduleMatch) {
-      await rooms.refresh()
-      const roomId = roomScheduleMatch[1]
-      const scheduleId = roomScheduleMatch[2]
-      if (!rooms.has(roomId)) return json(response, 404, { error: 'ROOM_NOT_FOUND' })
-      if (request.method === 'GET' && !scheduleId) return json(response, 200, { schedules: await rooms.listSchedules(roomId) })
-      if (request.method === 'POST' && !scheduleId)
-        return json(response, 201, { schedule: await rooms.setSchedule(roomId, await readJson(request)) })
-      if (request.method === 'PUT' && scheduleId)
-        return json(response, 200, { schedule: await rooms.setSchedule(roomId, { ...await readJson(request), id: decodeURIComponent(scheduleId) }) })
-      if (request.method === 'DELETE' && scheduleId) {
-        await rooms.removeSchedule(roomId, decodeURIComponent(scheduleId))
-        response.writeHead(204)
-        return response.end()
-      }
     }
 
     const scheduleMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/schedules(?:\/([^/]+))?$/u)
