@@ -14,6 +14,8 @@ const REASSIGN = 'Lattice: on charts you created, these tasks are in progress or
 
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
+// Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
+const AUDIT = 'Lattice: every task in these phases is finished, and the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
 const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? 'the schedule waits again' : 'the target was reopened: the task waits again')
   : item.state === 'settled' ? (item.kind === 'schedule' ? 'the schedule ran' : 'the target is done')
     : item.reason === 'target_retired' ? 'the target was retired' : item.reason === 'schedule_removed' ? 'the schedule was removed' : 'the target no longer exists'
@@ -26,16 +28,28 @@ const newsLine = ({ card, news: { item, stateChanged, contentChanged } }) => {
 const line = card => card.state === 'ready'
   ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> \`lattice todo start --plan ${card.plan} --task ${card.taskId}\``
   : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
-const lineOf = (card, reassign, entry) => entry?.news ? newsLine(entry) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
+const auditLine = phase => {
+  const target = `--plan ${phase.plan} --phase ${phase.phaseId}`
+  const label = `${phase.plan}/${phase.phaseId}${phase.title ? ` 「${phase.title}」` : ''}`
+  if (phase.status === 'reviewing') return `- ${label}: reviewing -> \`lattice todo phase accept ${target}\` or \`lattice todo phase reject ${target} --reason <text>\``
+  if (phase.status === 'rejected') return `- ${label}: rejected -> \`lattice todo phase reopen ${target} --reason <text>\``
+  return phase.auditRequired
+    ? `- ${label}: gate_ready (audit required) -> \`lattice todo phase review ${target} --reason <text>\``
+    : `- ${label}: gate_ready -> \`lattice todo phase close-unaudited ${target} --reason <text>\` (or \`lattice todo phase review ${target} --reason <text>\`)`
+}
+const lineOf = (card, reassign, entry) => entry?.news ? newsLine(entry) : entry?.auditPhase ? auditLine(entry.auditPhase) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
 const more = n => `\n... and ${n} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`
 export function nudgeMessage(entries) {
   const room = LIMIT - more(entries.length).length
-  const own = entries.filter(entry => !entry.reassign && !entry.news), other = entries.filter(entry => entry.reassign), told = entries.filter(entry => entry.news)
+  const own = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
+  const other = entries.filter(entry => entry.reassign)
+  const audits = entries.filter(entry => entry.auditPhase)
+  const told = entries.filter(entry => entry.news)
   let text = '', left = 0
-  for (const [head, part] of [[HEAD, own], [REASSIGN, other], [NEWS, told]]) {
+  for (const [head, part] of [[HEAD, own], [REASSIGN, other], [AUDIT, audits], [NEWS, told]]) {
     if (!part.length) continue
     text += (text ? '\n\n' : '') + head
     let chart = null
@@ -74,6 +88,11 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
     if (key) { current.add(key); if (warned.get(key) === target) continue }
     lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key }])
   }
+  for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
+    const target = laneOf(phase.owner) ?? laneOf(createdBy)
+    if (!target || target === 'owner') { orphans.add(projectId); continue }
+    lanes.set(target, [...lanes.get(target) ?? [], { projectId, auditPhase: phase }])
+  }
   // Connection news (README L26): first sight is recorded silently; a different state or content digest is one line in the lane's one message; the record advances only on an accepted send or an Owner lane.
   for (const { projectId, createdBy, cards, news: items = [], verified } of record ? charts : []) {
     for (const item of items) {
@@ -108,7 +127,9 @@ export async function nudgeSweep(charts, { laneOf, log, effect, warned = new Map
   let capped = 0
   for (const [bot, entries] of order) {
     if (turns[bot] === 'working') { out.skipped++; continue }
-    const sig = entries.map(entry => `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
+    const sig = entries.map(entry => entry.auditPhase
+      ? `${entry.projectId}/${entry.auditPhase.plan}/${entry.auditPhase.phaseId}/${entry.auditPhase.status}/${entry.auditPhase.auditRequired ? 'ar' : 'a'}`
+      : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
     if (last?.sig === sig && clock() - last.at < AGAIN_MIN[Math.min(last.count - 1, AGAIN_MIN.length - 1)] * 60_000 - 5000) { out.skipped++; continue }
     if (claude.has(bot) && places <= 0) { out.skipped++; capped++; continue }
     // The sends run one by one (a wake can take long), so the batch read above can be stale: a Bot that started a turn since then reads again just before its own send (a481, Mint 2026-11-21).
