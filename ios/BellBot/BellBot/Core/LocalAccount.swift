@@ -167,7 +167,7 @@ final class LocalAccount: ObservableObject {
         static let title = String(localized: "購読する前に、必ずお読みください")
         static let lost = String(localized: "親の端末と、登録したすべての子の端末を失うと、運営のサーバーにある端末の登録は取り戻せません。その場合、新しい端末では新しく登録し直しになります。購読そのものはApp Storeで管理され、解約や復元はApp Storeからできます。自分のBellTeamサーバーのデータは、自分のサーバーに残ります。")
         static let privacy = String(localized: "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。")
-        static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、子の端末（別のスマホ・iPad・Mac・PCなど）を少なくとも1台登録しておくことを強くお勧めします。")
+        static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、スマホ・タブレット・Macの子の端末を少なくとも1台登録しておくことを強くお勧めします。WindowsとLinuxのPCは子として登録できますが、親には昇格できません。")
         static let replace = String(localized: "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。")
     }
 

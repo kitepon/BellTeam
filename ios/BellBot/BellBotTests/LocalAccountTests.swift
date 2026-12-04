@@ -176,6 +176,7 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertTrue(LocalAccount.PurchaseWarning.privacy.contains("運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のため"))
         XCTAssertTrue(LocalAccount.PurchaseWarning.lost.contains("すべての子の端末を失うと"))
         XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("少なくとも1台登録"))
+        XCTAssertTrue(LocalAccount.PurchaseWarning.child.contains("WindowsとLinuxのPCは子として登録できますが、親には昇格できません"))
         XCTAssertTrue(LocalAccount.PurchaseWarning.replace.contains("QRで親を引き継いでください"))
     }
 
