@@ -1,7 +1,5 @@
-#pragma warning disable CS0618
 using System.Text.Json;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BellTeam.Core;
@@ -28,7 +26,6 @@ public sealed class PeerRouteTests
         var host = new Window { Content = card, Width = 420, Height = 120 }; host.Show();
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == expected);
-        if (direction == "sent") host.CaptureRenderedFrame()!.Save("/tmp/neon-peer-arrow.png", (int?)null);
         await Task.CompletedTask;
     });
 }
