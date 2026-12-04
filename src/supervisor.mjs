@@ -52,4 +52,9 @@ if (await runtime.start().then(() => true, error => { if (error?.code === 'START
   process.stderr.write('BellTeam ready\n')
 await stopped
 // Names what still holds the event loop after a finished stop; it never exits early, so no write in flight is cut (the root cause is fixed once the lab names it).
-setTimeout(() => process.stderr.write(`BODY_EXIT_HELD ${process.getActiveResourcesInfo().join(',')}\n`), 3000).unref()
+setTimeout(() => {
+  // A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket (fd, direction) so the holder has an owner.
+  const handle = value => value?.constructor?.name === 'ChildProcess' ? `ChildProcess(pid=${value.pid},${value.spawnfile})`
+    : `${value?.constructor?.name}(fd=${value?._handle?.fd}${value?.readable ? ',r' : ''}${value?.writable ? ',w' : ''}${value?.remoteAddress ? `,${value.remoteAddress}` : ''})`
+  process.stderr.write(`BODY_EXIT_HELD ${process.getActiveResourcesInfo().join(',')} ${process._getActiveHandles().map(handle).join(' ')}\n`)
+}, 3000).unref()
