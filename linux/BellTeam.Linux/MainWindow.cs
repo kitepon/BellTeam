@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly AvatarTile emptyAvatar = new() { Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock emptyTitle = BellTheme.Text("", 18, BellTheme.Ink, FontWeight.SemiBold, new Thickness(0, 13, 0, 0));
     private readonly StackPanel failedConversation = new() { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(30, 60, 30, 0), IsVisible = false };
-    private readonly Button latest = new() { Classes = { "plain" }, Content = LinuxStrings.MainWindow_latest_1, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
+        private readonly Button latest = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.ArrowDown, 20, Brushes.White, thickness: 2.2), Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 12, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
     private readonly SeatLaunchBar seatLaunchBar = new();
     private readonly SeatApprovalBar seatApprovalBar = new();
     private readonly Button exportButton;
@@ -314,7 +314,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var failedNote = BellTheme.Text(LinuxStrings.MainWindow_BuildConversation_12, 15, BellTheme.Muted, margin: new Thickness(0, 8, 0, 0)); failedNote.TextAlignment = TextAlignment.Center; failedConversation.Children.Add(failedNote);
         var reload = new Button { Classes = { "plain" }, Content = LinuxStrings.MainWindow_BuildConversation_13, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0), Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet };
         AutomationProperties.SetName(reload, LinuxStrings.MainWindow_BuildConversation_13); reload.Click += async (_, _) => { if (model.Selected is { } entry) await model.SelectAsync(entry); }; failedConversation.Children.Add(reload);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; }; AutomationProperties.SetName(latest, LinuxStrings.MainWindow_BuildConversation_15);
+        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
 
         // Composer band (Mac composer): notices and attachments sit above the reply target and the input.
         stopNoticeBox.Child = stopNoticeText; AutomationProperties.SetName(stopNoticeBox, LinuxStrings.MainWindow_BuildConversation_16);
@@ -522,7 +522,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     {
         var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
-        latest.Content = unreadNew ? LinuxStrings.MainWindow_ShowLatestButton_1 : LinuxStrings.MainWindow_latest_1;
+        AutomationProperties.SetName(latest, unreadNew ? LinuxStrings.MainWindow_ShowLatestButton_1 : LinuxStrings.MainWindow_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
     }
     // a471-scrollback (machine-stream.md "History pages of a long stream", the same spec on every client): older pages are read from the scroll motion, while

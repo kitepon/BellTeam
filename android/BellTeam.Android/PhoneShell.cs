@@ -55,7 +55,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private bool unreadNew; // a row arrived while the reader was away from the newest
     // The same button as the Linux window (a471-latest-button-android): 最新へ when away from the newest, 新着メッセージ when a row arrived below; a tap returns to the newest and follows again.
     private readonly SeatApprovalBar seatApprovalBar = new();
-    private readonly Button latest = new() { Classes = { "plain" }, Content = AndroidStrings.PhoneShell_latest_1, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
+        private readonly Button latest = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.ArrowDown, 20, Brushes.White, thickness: 2.2), Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 12, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
     private StackPanel? messageStack;
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 16, PlaceholderText = AndroidStrings.PhoneShell_composer_1 };
     private readonly SeatControlBar seatControlBar = new();
@@ -115,7 +115,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         messageStack.PropertyChanged += (_, args) => { if (args.Property == BoundsProperty) FillScreen(); };
         messageColumn.Children.Add(messageStack); messageScroll.Content = messageColumn;
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; }; Avalonia.Automation.AutomationProperties.SetName(latest, AndroidStrings.PhoneShell_PhoneShell_3);
+        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
         send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
@@ -436,7 +436,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     {
         var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
-        latest.Content = unreadNew ? AndroidStrings.PhoneShell_ShowLatestButton_1 : AndroidStrings.PhoneShell_latest_1;
+        Avalonia.Automation.AutomationProperties.SetName(latest, unreadNew ? AndroidStrings.PhoneShell_ShowLatestButton_1 : AndroidStrings.PhoneShell_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
     }
     private bool CanReadOlder() => model.HasSelection && model.HasMore && !model.Loading;

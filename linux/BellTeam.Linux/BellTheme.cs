@@ -30,6 +30,7 @@ public static class Icons
     public const string Search = "M10.5,4 a6.5,6.5 0 1 0 0.01,0 Z M15.5,15.5 L21,21";
     public const string PlusCircle = "M12,3 a9,9 0 1 0 0.01,0 Z M12,7.5 V16.5 M7.5,12 H16.5";
     public const string ChevronDown = "M6,9 L12,15 L18,9";
+    public const string ArrowDown = "M12,5 L12,19 M6,13 L12,19 L18,13";
     public const string ChevronRight = "M9,6 L15,12 L9,18";
     public const string Calendar = "M4,6 H20 V20 H4 Z M4,10.5 H20 M8,3.5 V7.5 M16,3.5 V7.5";
     public const string Target = "M12,3 a9,9 0 1 0 0.01,0 Z M12,7 a5,5 0 1 0 0.01,0 Z M12,11 a1,1 0 1 0 0.01,0 Z";
