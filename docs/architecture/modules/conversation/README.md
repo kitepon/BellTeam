@@ -30,9 +30,9 @@
 
 | 窓口 | 入力 | 出力と保存責任 | 実装 |
 | --- | --- | --- | --- |
-| messages | from/target/message/image(s)、room/targets/responseTo、Owner投稿の任意`reply_to`（[reply.md](reply.md)）、Bridge event | 受付deliveryと既存ID。直接/部屋の発言を保存後にtransportへ渡す。running/steeredを完了へ読み替えない | BellTeamMessenger、RoomMessenger、createCallBridgeServer |
-| history | Bot/room、limit/before/after、表示カード | 履歴ページ/export、画像取得URL、SSE topic/対象ID。画像bytesと本文をSSEへ載せない | ConversationStore、RoomHistory、TimelineIndex、createMessageViews/createMessageEvents |
-| membership-cleanup | removeBot(botId) | 部屋参加者/代表/予定targetsから除く。投稿履歴は保持。Bot本体の削除完了を決めない | RoomRegistry.removeBot |
+| messages | from/target/message/image(s)、room/mode/targetBotId/targets、Owner投稿の任意`reply_to`（[reply.md](reply.md)）、Bridge event | 受付deliveryと既存ID。直接の発言を保存後にtransportへ渡す。部屋の投稿は宛先を選んで直接送信にする（[rooms.md](rooms.md)）。running/steeredを完了へ読み替えない | BellTeamMessenger、RoomMessenger、createCallBridgeServer |
+| history | Bot/room、limit/before/after、表示カード | 履歴ページ/export、画像取得URL、SSE topic/対象ID。画像bytesと本文をSSEへ載せない | ConversationStore、RoomTimeline、TimelineIndex、createMessageViews/createMessageEvents |
+| membership-cleanup | removeBot(botId) | 部屋参加者/代表/既定の宛先/予定targetsから除く。統合ログの既存行は保持。Bot本体の削除完了を決めない | RoomRegistry.removeBot |
 | fork-inquiry | MCP `ask_readonly {target,message}`、内部HTTP `POST /api/deliveries/fork` | 受付`{delivery,delivery_id,fork_id,from,target,seat:'fork'}`。宛先の直接JSONLへ`seat`付きで保存し、分身の回答か`FORK_FAILED`を質問者へ一通だけ中継。本体の列・報告確認へ入れない。詳細は[fork-inquiry.md](fork-inquiry.md) | BellTeamMessenger.askReadonly/relayForkAnswer（prepareDirect/notifyDirectをsendmessageと共有） |
 | machine-stream | execution→`seatStream.ingest/cursor`（席ごとのenvelope）、Ownerの`POST /api/seat-requests/:request_id/answer` | 機械席のstream行を保存・cursor管理し、全種類を`machine_event`として履歴・SSEへ。質問/承認はカード。回答は`streamSend`で席へデータとして返す。本体のメモリには席ごとに直近の窓（2000件）だけを置き、それより古いページ・`line`・`rowSource`はfileから読む（[machine-stream.md](machine-stream.md) 「The body holds a window」）。詳細は[machine-stream.md](machine-stream.md) | MachineStream、createSeatRequestApi |
 | room-access | roomsとroom ID、caller ID | 部屋存在/所属/代表の検証。既存ROOM_NOT_FOUND/ROOM_MEMBER_REQUIRED/ROOM_REPRESENTATIVE_REQUIREDを返す | room-access.mjs |
@@ -53,14 +53,15 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 
 ```mermaid
 flowchart TD
-  Transport["実行担当の公開callback<br/>status / interim / answer / turn-end"] --> Messenger["Messenger / RoomMessenger<br/>配送ID・部屋参加者へ対応付け"]
+  Transport["実行担当の公開callback<br/>status / interim / answer / turn-end"] --> Messenger["Messenger<br/>配送ID・配送先へ対応付け"]
   Messenger --> Fields["deliveryFailureFields<br/>許可した失敗fieldだけへ変換"]
   Fields --> Direct["ConversationWriter<br/>直接JSONLへ追記後に通知"]
-  Fields --> Room["RoomRegistry.appendMessage<br/>部屋JSONLへ追記"]
+  Direct --> FanIn["RoomFanIn<br/>メンバーの行を所属する部屋の統合ログへ追記"]
+  FanIn --> Room["RoomRegistry.appendEntries<br/>rooms/ID/timeline.jsonl"]
   Messenger --> Answer["回答所有・明示返信の照合"]
   Answer --> Direct
   Self["SelfTurns / TurnReports / SeatTurnsの表示callback"] --> Direct
-  Direct --> Index["ConversationStore / RoomHistory<br/>同じ保存記録から表示用に読む<br/>interim-word(kind=answer)はkind=message/incoming"]
+  Direct --> Index["ConversationStore / RoomTimeline<br/>保存記録から表示用に読む（部屋は統合ログ一本）<br/>interim-word(kind=answer)はkind=message/incoming"]
   Room --> Index
   Index --> HTTP["履歴 / ページ / export"]
   Index --> SSE["変更topic / 対象ID"]
@@ -75,7 +76,7 @@ flowchart TD
 | 所有データ | writer / 読取 |
 | --- | --- |
 | logs/direct-messages.jsonl | ConversationWriter / ConversationStore |
-| rooms/id/room.json、messages.jsonl | RoomRegistry / RoomRegistry・RoomHistory |
+| rooms/id/room.json、timeline.jsonl（統合ログ） | RoomRegistry / RoomRegistry・RoomTimeline（書き手はRoomFanInだけ） |
 | 保存画像のowner別領域 | MessageAssets.save/saveAll/open。席path読取はruntimeの公開窓口 |
 | logs/self-turns.json | SelfTurns。cursor/seen/pendingはこの機能が持つ |
 | rooms/id/schedule.json | 親RoomRegistryが唯一writer。membersの予定定義を使い、targets/command拒否/資格とclaim/skip消化保存はconversation |

@@ -8,7 +8,7 @@ const exact = (value, names) => value && typeof value === 'object' && !Array.isA
   && Object.keys(value).sort().join() === [...names].sort().join()
 const id = value => typeof value === 'string' && value.length > 0 && value.length <= 256
 const allowed = context => ['owner', 'bot', 'scheduler'].includes(context?.actor?.kind)
-  && ['user.post', 'user.turn', 'direct.post', 'room.post', 'room.reply'].includes(context?.rootMethod)
+  && ['user.post', 'user.turn', 'direct.post', 'room.post'].includes(context?.rootMethod)
 const fail = () => { throw new Error('BACKGROUND_SUMMARY_INVALID') }
 // Owner 2026-11-09: a summary is never dropped or cut for its length; the instruction only gives a target.
 export function backgroundSummaryText(value) {

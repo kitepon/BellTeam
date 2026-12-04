@@ -28,8 +28,8 @@ test('the fixed distribution probe state restores read-only with no observer/Jev
   }
   const before = await snapshot(root), bots = new Map(fixture.bots.map(bot => [bot.id, bot]))
   const state = await restoreConversationState({ root, bots })
-  assert.deepEqual([...state.rooms.values()], [Object.fromEntries(Object.entries(fixture.files['rooms/room-conversation-probe/room.json'])
-    .filter(([key]) => key !== 'schema'))])
+  assert.deepEqual([...state.rooms.values()], [{ ...Object.fromEntries(Object.entries(fixture.files['rooms/room-conversation-probe/room.json'])
+    .filter(([key]) => key !== 'schema')), defaultBotId: 'bot-conversation-probe' }])
   assert.deepEqual(state.selfState, fixture.files['logs/self-turns.json'].bots)
   assert.deepEqual(await state.store.records(), [])
   assert.deepEqual(await state.rooms.messages('room-conversation-probe'), [])

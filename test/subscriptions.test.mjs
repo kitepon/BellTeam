@@ -78,11 +78,11 @@ for (const purchaseState of ['契約を確かめない']) {
       async isRunning() { return true },
     }
     const messenger = new BellTeamMessenger({ bots, transport, logPath: join(f.root, 'messages.jsonl') })
-    const room = { id: 'room', name: '相談', memberIds: [bot.id, other.id] }
+    const room = { id: 'room', name: '相談', memberIds: [bot.id, other.id], defaultBotId: bot.id }
     const rooms = new Map([[room.id, room]])
     rooms.refresh = async () => {}
     rooms.appendMessage = async (_id, record) => records.push(record)
-    const roomMessenger = new RoomMessenger({ rooms, bots, transport, roomTurns: async () => [], chooseResponder: async () => [bot.id] })
+    const roomMessenger = new RoomMessenger({ rooms, bots, send: async ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from: other.id, ...input }) : messenger.userTurn(input).accepted })
     const server = createBellTeamServer({ subscriptions: f.subscriptions, bots, rooms, roomMessenger, messenger, transport, authorize: async () => true })
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
@@ -95,7 +95,7 @@ for (const purchaseState of ['契約を確かめない']) {
     assert.equal((await send('/api/bots/bot/restart')).status, 200)
     assert.equal((await send('/api/bots/bot', { model: 'new-model' }, 'PATCH')).status, 200)
     await messenger.sendmessage({ from: other.id, target: bot.id, message: 'Bot間の配送' })
-    assert.equal((await roomMessenger.sendroommessage({ from: 'user', room: room.id, message: 'ルームの相談' })).delivery, 'running')
+    assert.equal((await roomMessenger.sendroommessage({ from: 'user', room: room.id, message: 'ルームの相談' })).ok, true)
     const schedules = [{ id: 'command', enabled: true, command: '試験コマンド', nextRunAt: '2026-09-28T00:00:00Z' },
       { id: 'ai', enabled: true, prompt: '予定のAI送信', nextRunAt: '2026-09-28T00:00:00Z' }]
     const scheduler = new BotScheduler({ registry: {
@@ -108,7 +108,6 @@ for (const purchaseState of ['契約を確かめない']) {
     await scheduler.runDue()
     assert.equal(executed.length, 1)
     assert.equal(marked.length, 3)
-    assert.equal(records.filter(record => record.kind === 'schedule').length, 1)
     assert.ok(calls.some(call => call[0] === 'turn'))
     assert.ok(calls.some(call => call[0] === 'notify' && call[2].includes('Bot間の配送')))
     assert.ok(calls.some(call => call[0] === 'notify' && call[2].includes('予定のAI送信')))

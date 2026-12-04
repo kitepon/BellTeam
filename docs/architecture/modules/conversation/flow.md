@@ -46,29 +46,28 @@ sequenceDiagram
 
 直接通知の `onStatus/onInterim/onAnswer/onTurnEnd` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存責任図](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
 
-## 部屋の会話
+## 部屋の会話（ルームv2）
+
+部屋は「メンバーの会話を一本にまとめた表示」と「宛先を選ぶ送信欄」だけである。部屋専用の返信ラウンド（旧room.reply / respond_to_room / silent / Throughline文脈）は廃止した。詳細は[rooms.md](rooms.md)。
 
 ```mermaid
 flowchart LR
-  Entry["post / respond_to_room"] --> Order["部屋ごとの順序を守る"]
-  Order --> Validate["参加者・返信者・受付条件を確認"]
-  Validate --> Save["参加者snapshotと発言を保存"]
-  Save --> Choose["明示返信者<br/>またはThroughline文脈とJev"]
-  Choose --> Each["全参加者へ個別に通知"]
-  Each --> Required["指定されたBotはreply"]
-  Each --> Silent["その他はsilent"]
-  Required --> Check["元配送との対応・返信資格を確認"]
-  Check --> Entry
-  Each --> State["参加者ごとの配送状態を保存"]
+  Owner["Ownerの部屋投稿 / 予定"] --> Post["room.post: mode default / member / all / auto"]
+  Post --> Pick["宛先を決める&lt;br/&gt;defaultBotId / 指定メンバー / 全員 / Jev(room-routing)"]
+  Pick --> Each["宛先ごとに通常の直接送信&lt;br/&gt;Owner: userTurn、予定: sendmessage"]
+  Each --> DirectLog["直接会話ログ(各メンバーの通常の会話)"]
+  DirectLog --> FanIn["RoomFanIn: 書込み時に所属する全部屋へ一行ずつ"]
+  FanIn --> Unified["rooms/ID/timeline.jsonl&lt;br/&gt;部屋ごとに一本の統合ログ"]
+  Unified --> Read["GET 部屋の履歴 / recent: この一本だけ読む"]
+  FanIn --> SSE["部屋のSSE(timeline, roomIds)"]
 ```
 
-自動選定の有効/無効と明示targetsの優先を維持する。全員への配達と「誰が返事するか」は別の判断。投稿（room.post / room.reply）は、記録・返信者の決定・全員への配送の発行が済んだ時点で返す。各席の受付は待たない（Trony裁定2026-11-11、18人の投稿が44秒かかり、親の60秒の呼び出し期限を越えると投稿済みでもエラーが返り二重投稿を招くため）。返却は `{id, room, targets, delivery}` のまま、`delivery` は配送先があれば `running`、無ければ `posted`、同じ返信の再送は `already_posted`。各席の結果は従来どおり部屋の記録の配送状態行に残り、後から受付を拒否された席は `failed`（停止・全体停止は `stopped`）の配送状態行を足す。保存済み投稿は取り消さず、失敗本文の自動再送はしない。
-
-公開互換（Owner規範：配布済みクライアントを壊さない）：配布済みWeb（28d5bfbb）、Apple 1.0.6（133）、Windows 0.4.6はルーム投稿の返却から `id` だけを読む（Web `result.delivery_id ?? result.id`、Apple `MessageSendAcknowledgement.id`、Windows `id`）。`delivery` の値は既存の集合の中だけで返し、新しい値は足さない。`posted_with_failed_deliveries` / `steered` / `failedTargets` は返さなくなるが、結果検証と道具の説明は旧値を読める形のまま残す（追加を先、削除は後）。
+`room.post`の返却は `{ok:true, room, mode, recipients, routedBy, deliveries:[{target,delivery,delivery_id}], failed?:[{target,code}]}`。`routedBy`は `default` / `member` / `all` / `jev` / `jev-fallback`。一人以上へ受け付けられれば成功で、全員が拒否された時だけ最初の拒否を投げる。各宛先の結果は、その宛先の通常の会話の配送状態がそのまま統合ログへ流れる。送った本文の再送はしない。
 
 ## 履歴を画面へ戻す
+## 履歴を画面へ戻す
 
-返信（`reply_to`）の引用は保存行のsnapshotをそのまま項目へ載せる。表示時に原本を引き直さない。直接は`messageItem`が、部屋は`RoomHistory.project`が運ぶ。契約は[reply.md](reply.md#history-read)。
+返信（`reply_to`）の引用は保存行のsnapshotをそのまま項目へ載せる。表示時に原本を引き直さない。直接は`messageItem`が運ぶ。部屋の行は各メンバーの通常の行で、`reply_to`の送り先は通常の直接送信（[rooms.md](rooms.md)）。契約は[reply.md](reply.md#history-read)。
 
 ```mermaid
 flowchart LR
@@ -119,7 +118,7 @@ SSEは本文全体ではなく変更通知。サーバーはtopicと対象IDを�
 | --- | --- | --- | --- | --- |
 | resolveBotImagePath(bot,input,{home}) | Botの`image`/`path`引数 | 読む画像の絶対パス | Grok Botの相対パスがBot projectに無い時だけ、`~/.grok/sessions/<encodeURIComponent(project)>/*/<相対パス>`の最新mtimeのfile。Grok CLIの非公開の保存形式で、版が変わると見つからなくなり得る（その時はproject側のパスを返し、画像読取りが通常の「見つからない」誤りになる） | 会話・履歴（`src/bot-image-path.mjs`だけ） |
 
-呼出元：`mcp-conversation-tools.mjs`（sendmessage / sendroommessage / respond_to_room の`image`）、`members/profiles-mcp.mjs`（set_avatar の`path`、membersは関数を呼ぶだけ）。ほかのBellTeamのコードは`~/.grok/sessions/`を読まない。
+呼出元：`mcp-conversation-tools.mjs`（sendmessage の`image`）、`members/profiles-mcp.mjs`（set_avatar の`path`、membersは関数を呼ぶだけ）。ほかのBellTeamのコードは`~/.grok/sessions/`を読まない。
 
 ```mermaid
 flowchart LR
@@ -162,7 +161,8 @@ flowchart LR
 | 人の受付/回答保存 | messenger.mjs: prepareUserTurn, enqueueUserTurn, finishUserTurn, recordUserReply | messenger, execution-source |
 | 通知/復旧/通話 | messenger.mjs: sendmessage, receiveCallBridge, resumeDelivery, closeDeliveryLaunch | messenger, delivery-recovery, call-bridge-server |
 | native配送と結果 | aiterm-transport.mjs: submit, dispatch / delivery-job.mjs | aiterm-transport, aiterm-send-rejection, delivery-job |
-| 部屋の投稿/返信 | room-messenger.mjs / mcp-conversation-tools.mjsのrespond_to_room | room-messenger, room-routing, mcp-tools |
+| 部屋の投稿（宛先の選択） | room-messenger.mjs（room.post） | room-messenger, room-routing |
+| 部屋の統合ログ | room-fan-in.mjs / room-timeline.mjs / room-registry.mjs | conversation-store.rowsOf, room-registry |
 | 自主ターンの観測 | seat-turns.mjs / self-turns.mjs / turn-reports.mjs | seat-turns, self-turns, turn-reports |
 | 保存記録の読取り | conversation-store.mjs / timeline-index.mjs / http-messages.mjs | conversation-store, server-history-performance |
 | 変更通知/画面更新 | http-events.mjs / application-runtime.mjs / web/app.js・conversation-timeline.js・conversation-composer.js | http-events, application-runtime, timeline-open-queue, chat-input |

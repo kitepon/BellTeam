@@ -31,7 +31,7 @@ const image = value => {
     : fields(value, { mime: oneOf('image/png', 'image/jpeg', 'image/webp', 'image/gif'), data: text })
 }
 const changes = value => fields(value, {}, {
-  name: text, purpose: text, memberIds: array(id), representativeId: nullable(id), avatar: text,
+  name: text, purpose: text, memberIds: array(id), representativeId: nullable(id), defaultBotId: nullable(id), avatar: text,
 })
 const schedule = value => fields(value, { kind: oneOf('once', 'cron', 'interval_days', 'interval_hours') }, {
   id: nonempty, name: text, prompt: text, command: text, enabled: bool, at: text,
@@ -62,7 +62,7 @@ export function validateConversationInput(method, params, actor) {
     case 'history.listRoomMessages': return fields(params, { roomId })
     case 'room.authorize': return fields(params, { roomId, requirement: oneOf('member', 'representative') })
     case 'room.create': return fields(params, { name: text, memberIds: array(id) }, {
-      purpose: text, representativeId: nullable(id), avatar: text,
+      purpose: text, representativeId: nullable(id), defaultBotId: nullable(id), avatar: text,
     })
     case 'room.update': return fields(params, { roomId, changes })
     case 'room.invite': case 'room.leave': return fields(params, { roomId, botId: id })
@@ -102,11 +102,9 @@ export function validateConversationInput(method, params, actor) {
       validateConversationCallback('delivery.words', { words: params.words })
       return true
     case 'room.post': return fields(params, { from: id, room: roomId, ...post }, {
-      targets: nullable(array(id)), kind: oneOf('message', 'schedule'), replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape,
-      schedule: nullable(value => fields(value, { id: nonempty, name: text })),
+      mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: id, targets: nullable(array(id)),
+      replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape,
     })
-    case 'room.reply': return fields(params, { roomId, messageId: nonempty, ...post }, { targets: nullable(array(id)) })
-    case 'room.silent': return fields(params, { roomId, messageId: nonempty })
     case 'assets.save': return fields(params, { owner: id, id, image })
     case 'assets.saveAll': return fields(params, { owner: id, id, images: array(image) })
     case 'delivery.resume': case 'delivery.closeLaunch': return fields(params, { deliveryId: nonempty, target: launch })

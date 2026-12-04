@@ -1,394 +1,88 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import test from 'node:test'
 
 import { RoomMessenger } from '../src/room-messenger.mjs'
+import { chooseRoomMember } from '../src/room-routing.mjs'
 
-test('自動振り分けOFFでも手動指定したBotの回答をルームへ投稿できる', async () => {
-  const bots = new Map([['bot-a', { id: 'bot-a', name: '担当' }]])
-  const room = { id: 'room-a', name: '相談', memberIds: ['bot-a'] }
-  const rooms = new Map([[room.id, room]])
-  const records = [], notified = []
-  rooms.messages = async () => records
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const messenger = new RoomMessenger({ bots, rooms, automaticRouting: () => false,
-    roomTurns: async () => [], chooseResponder: async () => { throw new Error('Jevを呼ばない') },
-    transport: { async notify(bot, text) { notified.push(text); return { delivery: 'running' } } },
-  })
-  await assert.rejects(messenger.sendroommessage({ from: 'user', room: room.id, message: 'お願い' }), { code: 'ROOM_AUTOMATIC_ROUTING_DISABLED' })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'お願い', targets: ['bot-a'] })
-  const reply = await messenger.sendroommessage({ from: 'bot-a', room: room.id, responseTo: records[0].id, message: '答えです' })
-  assert.deepEqual(reply.targets, [])
-  assert.match(notified.at(-1), /action="silent"/u)
-  assert.equal(records.find(record => record.responseTo)?.message, '答えです')
+const bots = new Map([['bot-a', { id: 'bot-a', name: 'A', position: '統括', role: '全体の相談' }], ['bot-b', { id: 'bot-b', name: 'B', position: '実装', role: '会話の実装' }], ['bot-c', { id: 'bot-c', name: 'C', position: '試験', role: '試験' }]])
+const room = { id: 'room-a', name: '相談', purpose: '開発', memberIds: ['bot-a', 'bot-b', 'bot-c'], defaultBotId: 'bot-a' }
+function fixture(options = {}) {
+  const sent = []
+  const messenger = new RoomMessenger({ rooms: new Map([[room.id, room]]), bots,
+    send: async value => { if (options.fail?.includes(value.target)) throw Object.assign(new Error('x'), { code: 'BOT_STOPPED' }); sent.push(value); return { delivery: 'running', delivery_id: `d-${value.target}` } },
+    chooseMember: options.chooseMember ?? (async ({ defaultBotId }) => ({ botId: 'bot-b', routedBy: 'jev', defaultBotId })), ...options.dependencies })
+  return { messenger, sent }
+}
+const post = (f, input) => f.messenger.sendroommessage({ from: 'user', room: room.id, message: 'こんにちは', ...input })
+
+test('宛先を省くと既定の宛先へ通常の直接送信を一通だけ送る', async () => {
+  const f = fixture(), result = await post(f)
+  assert.deepEqual(f.sent.map(item => [item.target, item.message, item.from]), [['bot-a', 'こんにちは', 'user']])
+  assert.deepEqual([result.ok, result.mode, result.recipients, result.routedBy], [true, 'default', ['bot-a'], 'default'])
+  assert.deepEqual(result.deliveries, [{ target: 'bot-a', delivery: 'running', delivery_id: 'd-bot-a' }])
 })
 
-test('ルーム発言は現在の文脈を付けて対象メンバーへ並列配送する', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-room-message-'))
-  const bots = new Map([
-    ['bot-a', { id: 'bot-a', name: 'あかり', position: '調査主任', role: '調査', project: '/bots/a' }],
-    ['bot-b', { id: 'bot-b', name: 'ゆず', position: '開発主任', role: '開発', project: '/bots/b' }],
-    ['bot-c', { id: 'bot-c', name: 'りん', position: '広報主任', role: '広報', project: '/bots/c' }],
-  ])
-  bots.refresh = async () => bots
-  const room = {
-    id: 'room-work', name: '開発室', purpose: '仕事の共有', representativeId: 'bot-a',
-    memberIds: ['bot-a', 'bot-b', 'bot-c'],
-  }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  rooms.messages = async () => records
-  const calls = []
-  const interimWords = []
-  const messenger = new RoomMessenger({
-    rooms, bots,
-    transport: { async notify(bot, text, options) { calls.push([bot.id, text, options]); return { delivery: 'running' } } },
-    onInterimWords: async (botId, groupId, words) => interimWords.push([botId, groupId, words]),
-    now: () => '2026-08-31T03:00:00.000Z', messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: 'あかり', text: 'bot-bだけ確認して' }],
-    chooseResponder: async () => { throw new Error('手動指定でJevを呼ばない') },
-  })
-
-  const result = await messenger.sendroommessage({
-    from: 'bot-a', room: room.id, message: 'bot-bだけ確認して', targets: ['bot-b'],
-  })
-
-  assert.deepEqual(result.targets, ['bot-b'])
-  assert.equal(result.delivery, 'running')
-  assert.deepEqual(calls.map(call => call[0]), ['bot-a', 'bot-b', 'bot-c'])
-  assert.equal(calls[1][1], '「オーナー」、「あかり」、「ゆず」、「りん」が参加する「開発室」です。\n\nこの部屋の目的は、\n「仕事の共有」\nです。\n\nメッセージID: room-message-1\n「あかり」からあなたへ次のメッセージが届いています。\n\nbot-bだけ確認して')
-  assert.match(calls[0][1], /respond_to_room\(action="silent"/u)
-  assert.match(calls[2][1], /respond_to_room\(action="silent"/u)
-  assert.doesNotMatch(calls[1][1].split('\n\nbot-bだけ確認して')[0], /room-work|bot-a|bot-b|respond_to_room/u)
-  assert.deepEqual(calls[1][2].queue, {
-    context: 'room', contextId: 'room-work', groupId: 'room-message-1',
-    from: 'bot-a', fromName: 'あかり', target: 'bot-b', message: 'bot-bだけ確認して',
-  })
-  assert.equal(typeof calls[1][2].onStatus, 'function')
-  assert.deepEqual(records[0].deliveries.map(item => item.target), ['bot-a', 'bot-b', 'bot-c'])
-  assert.deepEqual(records[1].routing, { status: 'ready', responders: ['bot-b'] })
-  await calls[1][2].onStatus('running')
-  await calls[1][2].onStatus('delivered')
-  assert.deepEqual(records.slice(2).map(item => [item.target, item.delivery]), [
-    ['bot-b', 'running'], ['bot-b', 'delivered'],
-  ])
-  assert.equal(records[0].sender.name, 'あかり')
-  assert.equal(records[0].room.name, '開発室')
-  const roomRecords = records.length
-  await calls[1][2].onInterim([{ text: 'ログを見るね' }])
-  await calls[2][2].onAnswer('黙って流れを把握した')
-  assert.deepEqual(interimWords, [
-    ['bot-b', 'room-message-1', [{ text: 'ログを見るね' }]],
-    ['bot-c', 'room-message-1', [{ text: '黙って流れを把握した', kind: 'answer' }]],
-  ])
-  assert.equal(records.length, roomRecords)
+test('メンバー指定: targetBotIdと旧targets配列はそのメンバーだけへ送り、メンバー外は拒否する', async () => {
+  const f = fixture()
+  assert.deepEqual((await post(f, { targetBotId: 'bot-c' })).recipients, ['bot-c'])
+  assert.deepEqual((await post(f, { targets: ['bot-b'] })).routedBy, 'member')
+  assert.deepEqual(f.sent.map(item => item.target), ['bot-c', 'bot-b'])
+  await assert.rejects(post(f, { targetBotId: 'bot-x' }), { code: 'ROOM_TARGET_INVALID', status: 400 })
+  await assert.rejects(post(f, { mode: 'member' }), { code: 'ROOM_MODE_INVALID' })
+  assert.equal(f.sent.length, 2)
 })
 
-test('ユーザーの宛先省略はJevが一人を選び全員が読む', async () => {
-  const bots = new Map([
-    ['bot-a', { id: 'bot-a', name: '代表', role: '統括' }],
-    ['bot-b', { id: 'bot-b', name: '開発', role: '実装' }],
-  ])
-  bots.refresh = async () => bots
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a', 'bot-b'] }
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async () => {}
-  const calls = []
-  let selectionInput
-  const messenger = new RoomMessenger({
-    rooms, bots,
-    transport: { async notify(bot, text) { calls.push([bot.id, text]); return { delivery: 'running' } } },
-    messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: 'クオ', text: '相談です' }],
-    chooseResponder: async input => { selectionInput = input; return ['bot-b'] },
-  })
-
-  const result = await messenger.sendroommessage({ from: 'user', room: room.id, message: '相談です' })
-
-  assert.deepEqual(calls.map(call => call[0]), ['bot-a', 'bot-b'])
-  assert.equal(selectionInput.room, room)
-  assert.deepEqual(selectionInput.members.map(({ id, name, position, role }) => ({ id, name, position, role })), [
-    { id: 'bot-a', name: '代表', position: '', role: '統括' },
-    { id: 'bot-b', name: '開発', position: '', role: '実装' },
-  ])
-  assert.match(calls[0][1], /respond_to_room\(action="silent"/u)
-  assert.doesNotMatch(calls[1][1], /respond_to_room\(action="silent"/u)
-  assert.deepEqual(result.targets, ['bot-b'])
-  assert.equal(result.delivery, 'running')
+test('全員: 全メンバーへそれぞれ通常の直接送信を送り、一人の失敗は他を止めず結果に残る', async () => {
+  const f = fixture({ fail: ['bot-b'] }), result = await post(f, { mode: 'all' })
+  assert.deepEqual(f.sent.map(item => item.target), ['bot-a', 'bot-c'])
+  assert.deepEqual([result.routedBy, result.recipients], ['all', ['bot-a', 'bot-b', 'bot-c']])
+  assert.deepEqual(result.failed, [{ target: 'bot-b', code: 'BOT_STOPPED' }])
+  await assert.rejects(fixture({ fail: ['bot-a', 'bot-b', 'bot-c'] }).messenger.sendroommessage({ from: 'user', room: room.id, message: 'x', mode: 'all' }), { code: 'BOT_STOPPED' })
 })
 
-test('Botの宛先省略も全員が読み、継続不要なら全員沈黙する', async () => {
-  const bots = new Map([
-    ['bot-a', { id: 'bot-a', name: '代表', role: '統括' }],
-    ['bot-b', { id: 'bot-b', name: '開発', role: '実装' }],
-  ])
-  bots.refresh = async () => bots
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a', 'bot-b'] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const calls = []
-  const messenger = new RoomMessenger({
-    rooms, bots,
-    transport: { async notify(bot, text) { calls.push([bot.id, text]); return { delivery: 'running' } } },
-    messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: '代表', text: '回答です' }],
-    chooseResponder: async () => [],
-  })
-
-  const result = await messenger.sendroommessage({ from: 'bot-a', room: room.id, message: '回答です' })
-
-  assert.deepEqual(calls.map(call => call[0]), ['bot-a', 'bot-b'])
-  assert.ok(calls.every(call => call[1].includes('respond_to_room(action="silent"')))
-  assert.deepEqual(result, { id: 'room-message-1', room: 'room-work', targets: [], delivery: 'running' })
-  assert.equal(records[0].message, '回答です')
+test('自動: Jevが選んだ一人へ送る。自動選択OFFや選べない時は既定の宛先へ戻る', async () => {
+  const f = fixture(), result = await post(f, { mode: 'auto' })
+  assert.deepEqual([result.recipients, result.routedBy], [['bot-b'], 'jev'])
+  const off = fixture({ dependencies: { automaticRouting: () => false } })
+  assert.deepEqual([(await post(off, { mode: 'auto' })).recipients, (await post(off, { mode: 'auto' })).routedBy], [['bot-a'], 'jev-fallback'])
 })
 
-test('手動で複数人を指定すると全員が読み指定者全員が返答する', async () => {
-  const bots = new Map([
-    ['bot-a', { id: 'bot-a', name: '一人目', role: '' }],
-    ['bot-b', { id: 'bot-b', name: '二人目', role: '' }],
-  ])
-  bots.refresh = async () => bots
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: ['bot-a', 'bot-b'] }
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async () => {}
-  const notified = []
-  const transport = { async notify(bot, text) { notified.push([bot.id, text]); return { delivery: 'running' } } }
-  const messenger = new RoomMessenger({ rooms, bots, transport, messageId: () => 'room-message-2',
-    roomTurns: async () => [{ speaker: 'クオ', text: '相談です' }],
-    chooseResponder: async () => { throw new Error('手動指定でJevを呼ばない') },
-  })
-
-  const result = await messenger.sendroommessage({ from: 'user', room: room.id, message: '相談です', targets: ['bot-a', 'bot-b'] })
-
-  assert.deepEqual(result.targets, ['bot-a', 'bot-b'])
-  assert.deepEqual(notified.map(item => item[0]), ['bot-a', 'bot-b'])
-  assert.ok(notified.every(item => !item[1].includes('respond_to_room(action="silent"')))
+test('Botとスケジューラの扱い: Botはルームへ投稿できず、スケジューラは通常の直接送信になる', async () => {
+  const f = fixture()
+  await assert.rejects(f.messenger.sendroommessage({ from: 'bot-a', room: room.id, message: 'x' }), { code: 'ROOM_SENDER_INVALID' })
+  await f.messenger.sendroommessage({ from: 'scheduler', room: room.id, message: '朝会', mode: 'all' })
+  assert.deepEqual(f.sent.map(item => [item.from, item.target]), [['scheduler', 'bot-a'], ['scheduler', 'bot-b'], ['scheduler', 'bot-c']])
+  await assert.rejects(post(f, { room: 'none' }), { code: 'ROOM_NOT_FOUND', status: 404 })
+  await assert.rejects(f.messenger.sendroommessage({ from: 'user', room: room.id, message: 3 }), { code: 'MESSAGE_REQUIRED' })
 })
 
-test('共通規範は沈黙を内部制御にし、個別連絡で無関係なBotを起こさない', async () => {
-  const rules = await readFile(new URL('../config/common-agents.md', import.meta.url), 'utf8')
-  assert.match(rules, /respond_to_room\(action="silent", messageId\)/u)
-  assert.match(rules, /NEVER: post a silence declaration to the room\./u)
-  assert.match(rules, /what one Bot needs goes by sendmessage to that Bot/u)
-  assert.match(rules, /targets = only the Bots that must reply or act/u)
+test('メンバーのいない部屋と停止中の全体設定は何も送らない', async () => {
+  const empty = new RoomMessenger({ rooms: new Map([['room-e', { ...room, id: 'room-e', memberIds: [], defaultBotId: null }]]), bots, send: async () => assert.fail('no send') })
+  await assert.rejects(empty.sendroommessage({ from: 'user', room: 'room-e', message: 'x' }), { code: 'ROOM_NO_RECIPIENT', status: 409 })
+  const paused = fixture({ dependencies: { requireAccess: async () => { throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) } } })
+  await assert.rejects(post(paused), { code: 'AI_GLOBAL_PAUSED' }); assert.equal(paused.sent.length, 0)
 })
 
-test('Botがルームへ提示した画像を会話資産として記録する', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '画像担当', project: '/bots/a' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a'] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const assets = { async save(value) { return { owner: value.owner, file: `${value.id}.png`, mime: 'image/png' } } }
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]), transport: { notify: async () => ({ delivery: 'running' }) }, assets, messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: 'あかり', text: '画像です' }], chooseResponder: async () => [],
-  })
+// room-routing.mjs: the single-owner choice and its fallbacks.
+const members = [...bots.values()]
+const jev = answers => async () => ({ ok: true, json: async () => ({ answers }) })
+const choose = (fetcher, extra = {}) => chooseRoomMember({ room, message: '実装の相談', members, defaultBotId: 'bot-a', fetcher, apiKey: 'key', ...extra })
 
-  await messenger.sendroommessage({ from: bot.id, room: room.id, message: '画像です', image: { path: '/tmp/image.png' } })
-
-  assert.deepEqual(records[0].image_asset, { owner: 'bot-a', file: 'room-message-1.png', mime: 'image/png' })
+test('Jevは役割が一人に決まる時だけその人を選び、継続の問いは送らない', async () => {
+  let body
+  const fetcher = async (_url, init) => { body = JSON.parse(init.body); return { ok: true, json: async () => ({ answers: { clear: { noul: 0.9 }, owner: { choice: 'bot-b' } } }) } }
+  assert.deepEqual(await choose(fetcher), { botId: 'bot-b', routedBy: 'jev' })
+  assert.deepEqual(Object.keys(body.questions).sort(), ['clear', 'owner'])
+  assert.equal(body.state.members.find(member => member.id === 'bot-a').coordinator, true)
 })
 
-test('ユーザーがルームへ送った複数の画像を全メンバーの配達へ渡し、枚数だけを記録する', async () => {
-  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり', role: '画像担当' }], ['bot-b', { id: 'bot-b', name: 'ゆず', role: '開発' }]])
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: ['bot-a', 'bot-b'] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const notified = []
-  const messenger = new RoomMessenger({
-    rooms, bots, transport: { notify: async (bot, _message, options) => { notified.push([bot.id, options.images]); return { delivery: 'running' } } },
-    messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: 'オーナー', text: '2枚見て' }], chooseResponder: async () => ['bot-a'],
-  })
-  const images = [{ mime: 'image/png', data: 'iVBORw0KGgo=' }, { mime: 'image/jpeg', data: '/9j/4A==' }]
-
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: '2枚見て', images })
-
-  assert.deepEqual(notified, [['bot-a', images], ['bot-b', images]])
-  assert.equal(records[0].image, true)
-  assert.equal(records[0].image_count, 2)
-  assert.doesNotMatch(JSON.stringify(records), /iVBORw0KGgo|\/9j\/4A/u)
-})
-
-test('ユーザーがルームへ送った画像は全部オーナーの場所へ残して記録から参照する', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '画像担当' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: [bot.id] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const saved = []
-  const assets = { async saveAll(value) { saved.push(value); return value.images.map((_image, index) => ({ owner: value.owner, file: `${value.id}-${index + 1}.png`, mime: 'image/png' })) } }
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]), transport: { notify: async () => ({ delivery: 'running' }) }, assets, messageId: () => 'room-message-1',
-    roomTurns: async () => [{ speaker: 'オーナー', text: '2枚' }], chooseResponder: async () => [],
-  })
-  const images = [{ mime: 'image/png', data: 'iVBORw0KGgo=' }, { mime: 'image/png', data: 'iVBORw0KGgo=' }]
-
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: '2枚', images })
-
-  assert.deepEqual(saved, [{ owner: 'user', id: 'room-message-1', images }])
-  assert.deepEqual(records[0].image_assets.map(asset => asset.file), ['room-message-1-1.png', 'room-message-1-2.png'])
-  assert.equal(records[0].image_asset, undefined)
-})
-
-test('同じ部屋の連続発言はThroughline記録と判定の順序を保つ', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '担当' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: [bot.id] }
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async () => {}
-  const seen = []
-  let releaseFirst
-  const firstBlocked = new Promise(resolve => { releaseFirst = resolve })
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]),
-    transport: { async notify() { return { delivery: 'running' } } },
-    roomTurns: async ({ text }) => {
-      seen.push(text)
-      if (text === '一通目') await firstBlocked
-      return [{ speaker: 'ユーザー', text }]
-    },
-    chooseResponder: async () => [],
-  })
-
-  const first = messenger.sendroommessage({ from: 'user', room: room.id, message: '一通目' })
-  const second = messenger.sendroommessage({ from: 'user', room: room.id, message: '二通目' })
-  await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(seen, ['一通目'])
-  releaseFirst()
-  await Promise.all([first, second])
-  assert.deepEqual(seen, ['一通目', '二通目'])
-})
-
-test('返信は配送の受付を待たずに投稿済みを返し、拒否された席は記録に残し、同じ発言への再送を重複投稿しない', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '担当' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: [bot.id] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  rooms.messages = async () => records.filter(record => record.schema === 'bellteam.room-message.v1')
-  let deliveries = 0
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]), messageId: () => 'reply-1',
-    transport: { async notify() { deliveries += 1; throw new Error('AITERM_UNRESOLVED_TURN') } },
-    roomTurns: async () => [{ speaker: 'あかり', text: '返答です' }], chooseResponder: async () => [],
-  })
-
-  const input = { from: bot.id, room: room.id, responseTo: 'question-1', message: '返答です' }
-  const first = await messenger.sendroommessage(input)
-  const second = await messenger.sendroommessage(input)
-
-  assert.deepEqual(first, { id: 'reply-1', room: room.id, targets: [], delivery: 'running' })
-  assert.deepEqual(second, { id: 'reply-1', room: room.id, targets: [], delivery: 'already_posted' })
-  assert.equal(deliveries, 1)
-  await new Promise(resolve => setImmediate(resolve))
-  const refused = records.find(record => record.schema === 'bellteam.room-delivery-status.v1' && record.target === bot.id)
-  assert.equal(refused?.delivery, 'failed', 'the refused seat is recorded in the room record')
-  assert.equal(records.filter(record => record.schema === 'bellteam.room-message.v1').length, 1)
-})
-
-test('部屋の投稿は全席への配送を発行した時点で返り、受付の遅い席を待たない', async () => {
-  const bots = [{ id: 'bot-a', name: 'あかり' }, { id: 'bot-b', name: 'ぼたん' }]
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: bots.map(bot => bot.id) }
-  const records = [], issued = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  rooms.messages = async () => records.filter(record => record.schema === 'bellteam.room-message.v1')
-  const slow = Promise.withResolvers()
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map(bots.map(bot => [bot.id, bot])), messageId: () => 'post-1',
-    transport: { notify(bot) { issued.push(bot.id); return bot.id === 'bot-b' ? slow.promise : Promise.resolve({ delivery: 'running' }) } },
-    roomTurns: async () => [{ speaker: 'オーナー', text: 'こんにちは' }], chooseResponder: async () => ['bot-a'],
-  })
-  const result = await messenger.sendroommessage({ from: 'user', room: room.id, message: 'こんにちは' })
-  assert.deepEqual(result, { id: 'post-1', room: room.id, targets: ['bot-a'], delivery: 'running' })
-  assert.deepEqual(issued, ['bot-a', 'bot-b'], 'both deliveries issued before the post returned')
-  slow.resolve({ delivery: 'running' })
-})
-
-test('配送側がonStatusで拒否を記録してからnotifyを拒否しても、拒否の行は一つだけ残る', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '担当' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: [bot.id] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  rooms.messages = async () => records.filter(record => record.schema === 'bellteam.room-message.v1')
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]), messageId: () => 'post-1',
-    // AitermTransport's failure path: onStatus is awaited, then acceptance rejects.
-    transport: { async notify(_bot, _text, { onStatus }) {
-      const error = Object.assign(new Error('BOT_STOPPED'), { code: 'BOT_STOPPED' })
-      await onStatus('stopped', error); throw error
-    } },
-    roomTurns: async () => [{ speaker: 'オーナー', text: 'こんにちは' }], chooseResponder: async () => [bot.id],
-  })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'こんにちは' })
-  await new Promise(resolve => setImmediate(resolve))
-  const rows = records.filter(record => record.schema === 'bellteam.room-delivery-status.v1' && record.target === bot.id)
-  assert.deepEqual(rows.map(row => row.delivery), ['stopped'])
-})
-
-test('onStatusの拒否行の保存が失敗した時は、notifyの拒否で代わりの行が残る', async () => {
-  const bot = { id: 'bot-a', name: 'あかり', role: '担当' }
-  const room = { id: 'room-work', name: '開発室', purpose: '', representativeId: null, memberIds: [bot.id] }
-  const records = []
-  const rooms = new Map([[room.id, room]])
-  rooms.refresh = async () => rooms
-  let failNextStatus = true
-  rooms.appendMessage = async (_id, record) => {
-    if (record.schema === 'bellteam.room-delivery-status.v1' && failNextStatus) { failNextStatus = false; throw new Error('WRITE_FAILED') }
-    records.push(record)
-  }
-  rooms.messages = async () => records.filter(record => record.schema === 'bellteam.room-message.v1')
-  const messenger = new RoomMessenger({
-    rooms, bots: new Map([[bot.id, bot]]), messageId: () => 'post-1',
-    // AitermTransport awaits onStatus; when that write rejects, notify rejects with it.
-    transport: { async notify(_bot, _text, { onStatus }) {
-      await onStatus('stopped', Object.assign(new Error('BOT_STOPPED'), { code: 'BOT_STOPPED' }))
-    } },
-    roomTurns: async () => [{ speaker: 'オーナー', text: 'こんにちは' }], chooseResponder: async () => [bot.id],
-  })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'こんにちは' })
-  await new Promise(resolve => setImmediate(resolve))
-  const rows = records.filter(record => record.schema === 'bellteam.room-delivery-status.v1' && record.target === bot.id)
-  assert.deepEqual(rows.map(row => row.delivery), ['failed'], 'the fallback row is durable')
-})
-
-test('文脈を読めなくても投稿は503にならず、この発言だけを文脈に配送へ進む', async () => {
-  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり' }]])
-  const room = { id: 'room-a', name: '相談', memberIds: ['bot-a'] }
-  const rooms = new Map([[room.id, room]])
-  const records = [], notified = []
-  rooms.messages = async () => records
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  let selection
-  const messenger = new RoomMessenger({ bots, rooms, messageId: () => 'm1',
-    roomTurns: async () => { throw new Error('THROUGHLINE_ROOM_CONTEXT_FAILED: E_ROOM_CONTEXT_RECORD') },
-    chooseResponder: async input => { selection = input; return ['bot-a'] },
-    transport: { async notify(bot, text) { notified.push(bot.id); return { delivery: 'running' } } },
-  })
-  const result = await messenger.sendroommessage({ from: 'user', room: room.id, message: '相談です' })
-  assert.equal(result.delivery, 'running')
-  assert.deepEqual(notified, ['bot-a'])
-  assert.equal(selection.turns.length, 1)
-  assert.equal(selection.turns[0].text, '相談です')
-  const routing = records.find(record => record.schema === 'bellteam.room-routing-status.v1')
-  assert.deepEqual(routing.routing, { status: 'ready', responders: ['bot-a'], context_error: 'THROUGHLINE_ROOM_CONTEXT_FAILED: E_ROOM_CONTEXT_RECORD' })
+test('曖昧・横断・低い確信・不正な答え・Jevのエラー・キー無しは既定の宛先へ戻る', async () => {
+  const fallback = { botId: 'bot-a', routedBy: 'jev-fallback' }
+  assert.deepEqual(await choose(jev({ clear: { noul: 0.3 }, owner: { choice: 'bot-b' } })), fallback)
+  assert.deepEqual(await choose(jev({ clear: { noul: 0.9 }, owner: { choice: 'bot-zzz' } })), fallback)
+  assert.deepEqual(await choose(jev({})), fallback)
+  assert.deepEqual(await choose(async () => ({ ok: false, status: 503 })), fallback)
+  assert.deepEqual(await choose(async () => { throw new Error('network') }), fallback)
+  assert.deepEqual(await choose(jev({ clear: { noul: 0.9 }, owner: { choice: 'bot-b' } }), { apiKey: '' }), fallback)
+  assert.deepEqual(await choose(jev({}), { members: [members[0]] }), fallback)
 })

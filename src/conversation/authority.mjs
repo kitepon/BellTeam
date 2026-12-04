@@ -1,7 +1,7 @@
 const reading = ['rooms.list', 'room.read', 'room.authorize', 'room.schedules.list',
   'history.page', 'history.recent', 'history.recentBatch', 'history.export', 'history.listMessages', 'history.listRoomMessages']
 const rooms = ['room.create', 'room.update', 'room.remove', 'room.invite', 'room.leave', 'room.schedules.set', 'room.schedules.remove']
-const posting = ['user.post', 'direct.post', 'room.post', 'room.reply', 'room.silent', 'assets.save', 'assets.saveAll']
+const posting = ['user.post', 'direct.post', 'room.post', 'assets.save', 'assets.saveAll']
 
 // Admission/authentication is parent-owned; these are method ceilings, not credentials.
 export const CONVERSATION_ACTOR_METHODS = Object.freeze({

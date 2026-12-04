@@ -19,7 +19,7 @@ async function fixture(t) {
   await rooms.initialize()
   for (const name of ['A', 'B']) {
     const room = await rooms.create({ name, memberIds: [] })
-    await rooms.appendMessage(room.id, { id: 'initial', message: '初期行' })
+    await rooms.appendEntries(room.id, [tl('initial')])
   }
   const changes = [], watcher = new EventEmitter()
   let callback
@@ -50,6 +50,8 @@ const targeted = (change, topics, id) => {
   assert.deepEqual(change.roomIds, [id]); assert.deepEqual(change.botIds, [])
 }
 
+const tl = (id, extra = {}) => ({ schema: 'bellteam.room-timeline.v1', item: { id, kind: 'message', at: String(id).padStart(4, '0'), message: id, ...extra } })
+
 test('Macの子/親/root通知が重なっても、予定変更は実差分の部屋だけへ通知する', async t => {
   const f = await fixture(t), path = join(f.root, 'room-a', 'schedule.json')
   for (let i = 0; i < 60; i++) {
@@ -78,7 +80,7 @@ test('rootだけの通知から複数室の予定・定義・追記を識別し�
   f.changes.length = 0
   await writeFile(join(f.root, 'room-a', 'schedule.json'), schedule(2))
   await writeFile(join(f.root, 'room-b', 'room.json'), JSON.stringify({ schema: 'bellteam.room.v1', name: '変更', memberIds: [] }))
-  await appendFile(join(f.root, 'room-b', 'messages.jsonl'), JSON.stringify({ id: 'new', message: '追記' }) + '\n')
+  await appendFile(join(f.root, 'room-b', 'timeline.jsonl'), JSON.stringify(tl('new')) + '\n')
   await f.fire(null)
   assert.equal(f.changes.length, 2)
   targeted(f.changes.find(x => x.roomIds.includes('room-a')), ['schedules'], 'room-a')
@@ -86,11 +88,11 @@ test('rootだけの通知から複数室の予定・定義・追記を識別し�
 })
 
 test('root通知でも履歴置換・縮小・消失は全体照合、部屋の追加削除は取りこぼさない', async t => {
-  const f = await fixture(t), path = join(f.root, 'room-a', 'messages.jsonl')
-  await writeFile(path, JSON.stringify({ id: 'updated', message: '更新行' }) + '\n')
+  const f = await fixture(t), path = join(f.root, 'room-a', 'timeline.jsonl')
+  await writeFile(path, JSON.stringify(tl('updated')) + '\n')
   await f.fire(null)
   assert.equal(f.changes.at(-1).all, true)
-  await writeFile(path + '.new', '{"id":"replacement"}\n'); await rename(path + '.new', path)
+  await writeFile(path + '.new', JSON.stringify(tl('replacement')) + '\n'); await rename(path + '.new', path)
   await f.fire(basename(f.root))
   assert.equal(f.changes.at(-1).all, true); assert.ok(f.changes.at(-1).topics.includes('timeline'))
   await writeFile(path, ''); await f.fire('room-a')

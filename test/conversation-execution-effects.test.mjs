@@ -146,7 +146,7 @@ test('fork answer relay: execution.notify after the fork.ask root returned uses 
 })
 // a149: a room root returns once its deliveries are issued and its members lease ends with that result (members exchange
 // must not wait for turns), so each fan-out execution.notify re-enters members fresh, like the fork relay.
-for (const rootMethod of ['room.post', 'room.reply']) test(`a149: ${rootMethod} fan-out notify after the room root returned uses a fresh members lease`, async () => {
+for (const rootMethod of ['room.post']) test(`a149: ${rootMethod} fan-out notify after the room root returned uses a fresh members lease`, async () => {
   const f = fixture(); let calls = 0
   f.context.rootMethod = rootMethod
   f.context.conversationDelivery = f.admission.registerDelivery(f.lease, { deliveryId: 'delivery-a', target: f.bot.id, kinds: [], dispatch() {} })

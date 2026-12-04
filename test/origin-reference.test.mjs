@@ -9,8 +9,6 @@ import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { MessageAssets } from '../src/message-assets.mjs'
 import { composeOrigin, contentOf, originNotice, readOrigin, validForward, validShare } from '../src/origin-reference.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
-import { RoomMessenger } from '../src/room-messenger.mjs'
 
 const at = '2026-11-16T12:20:00.000Z'
 const fwd = (id, kind = 'bot', source = 'bot-a') => ({ source: { kind, id: source }, message_id: id })
@@ -113,30 +111,6 @@ test('forwarding a message that has images copies them and hands the bytes to th
   await assert.rejects(messenger.userTurn({ target: 'bot-b', message: '', forward: fwd('none', 'bot', 'bot-a') }), { code: 'FORWARD_SOURCE_NOT_FOUND' })
 })
 
-test('room: forward from a room and a Bot conversation, share with images only, Bots cannot forward', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'origin-room-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり' }]])
-  const room = { id: 'room-a', name: '相談', purpose: '共有', memberIds: ['bot-a'] }
-  const records = [], notified = []
-  const rooms = new Map([[room.id, room]])
-  const history = new RoomHistory(join(root, 'messages.jsonl'))
-  rooms.appendMessage = async (_id, record) => { records.push(record); await writeFile(join(root, 'messages.jsonl'), records.map(r => `${JSON.stringify(r)}\n`).join('')) }
-  rooms.messages = async () => records
-  const messenger = new RoomMessenger({ rooms, bots, roomTurns: async () => [], chooseResponder: async () => ['bot-a'],
-    forwardSource: ({ kind, id, messageId }) => kind === 'room' && id === room.id ? history.forwardSource(messageId) : null,
-    transport: { async notify(_bot, text, options) { notified.push([text, options.images]); return { delivery: 'running' } } } })
-  const first = await messenger.sendroommessage({ from: 'user', room: room.id, message: '最初の議題' })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'ここでも', forward: fwd(first.id, 'room', room.id) })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: '', share: { app: 'メール' }, images: [{ mime: 'image/png', data: 'AAAA' }] })
-  const [, forwarded, shared] = records.filter(record => record.schema === 'bellteam.room-message.v1')
-  assert.deepEqual([forwarded.message, forwarded.origin.from.id, forwarded.origin.content_start], ['ここでも\n\n最初の議題', 'user', 6])
-  assert.deepEqual([shared.message, shared.origin, shared.image], ['', { kind: 'share', app: 'メール', content_start: 0 }, true])
-  assert.match(notified[1][0], /メッセージID: .*\n「オーナー」からあなたへ次のメッセージが届いています。\n\nこれは「オーナー」が .* JST に書いた発言の転送です。.*\nオーナーのコメント:\n> ここでも\n転送された内容:\n> 最初の議題$/su)
-  assert.match(notified[2][0], /他のアプリ（メール）から共有された内容です。/u)
-  await assert.rejects(messenger.sendroommessage({ from: 'bot-a', room: room.id, message: 'x', forward: fwd(first.id, 'room', room.id) }), { message: 'ORIGIN_NOT_ALLOWED' })
-  await assert.rejects(messenger.sendroommessage({ from: 'user', room: room.id, message: 'x', forward: fwd('none', 'room', room.id) }), { code: 'FORWARD_SOURCE_NOT_FOUND' })
-  assert.equal(records.filter(record => record.schema === 'bellteam.room-message.v1').length, 3)
-})
 
 test('the module request validators carry forward and share for the Owner and refuse malformed ones', () => {
   const context = { generation: 'g1', operationId: 'o1', continuation: false, actor: { kind: 'owner' } }

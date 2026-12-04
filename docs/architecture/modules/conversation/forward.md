@@ -10,7 +10,7 @@ Base read: `main` f8467a44 — `src/messenger.mjs` (`prepareUserTurn`, `record`,
 
 - In: the Owner's posts to a Bot (direct conversation) or a room. Content: text, URLs, images. A forward copies a message from any conversation the Owner can read; a share carries content the OS share sheet hands to the app.
 - Out of this version: **forwarding a message that has non-image files** (sharing in and sending files work, see [Files](#files-not-images)); a Bot forwarding through `sendmessage` / `sendroommessage` (those tools keep their closed input); combining a forward or share with a reply (`reply_to`); editing a sent message.
-- The prompt text is assembled here (`userEnvelope`, `directEnvelope`, `roomEnvelope`) and handed to execution as one opaque string, as for replies. Images reach execution through the existing `images` option. No execution change is needed for text, URLs and images.
+- The prompt text is assembled here (`userEnvelope`, `directEnvelope`) and handed to execution as one opaque string, as for replies. Images reach execution through the existing `images` option. No execution change is needed for text, URLs and images.
 
 ## Names (do not mix)
 
@@ -55,7 +55,7 @@ What can be forwarded: the items of a direct conversation with `kind` `message`,
 
 ### Saved row (additive)
 
-The row keeps its schema (`bellteam.direct-message.v1` / `bellteam.room-message.v1`) and gains one optional field, saved once at acceptance and never rewritten:
+The row keeps its schema (`bellteam.direct-message.v1`) and gains one optional field, saved once at acceptance and never rewritten:
 
 ```text
 origin := { kind: "forward", from: {id, name}, at, content_start }
@@ -74,7 +74,7 @@ origin := { kind: "forward", from: {id, name}, at, content_start }
 
 ### History (read)
 
-Every projection that carries the row returns `origin` unchanged: history page, export. Direct: `messageItem` (the Owner's rows) adds it. Room: `RoomHistory.project` already passes the saved row. SSE payloads stay topic and ids.
+Every projection that carries the row returns `origin` unchanged: history page, export. Direct: `messageItem` (the Owner's rows) adds it. Room: the unified log carries the member's row as written. SSE payloads stay topic and ids.
 
 What a client draws for an item with `origin`:
 
@@ -112,7 +112,7 @@ Share:
 
 - With no comment the 「オーナーのコメント」 lines are omitted. Time is JST. Quoted lines start with `> `. Images follow in the existing way (`images`).
 - The text is built only from the saved row (`message`, `origin`), so a re-dispatch after a restart or `BOT_UPDATE_HOLD` repeats it.
-- Room: the same block after the `「オーナー」からあなたへ…` line; the `silent` suffix is unchanged.
+- Room: no room envelope (room-v2); each recipient reads the direct block above.
 
 ### Forwarded images
 
@@ -182,17 +182,15 @@ flowchart TD
     Env["CHANGED userEnvelope / directEnvelope: originNotice(record)"]
   end
   subgraph Room["room path"]
-    RM["CHANGED RoomMessenger.sendRoomMessageInOrder: same resolve and compose"]
-    REnv["CHANGED roomEnvelope: originNotice(record)"]
+    RM["RoomMessenger.sendroommessage: picks recipients; each gets the direct post above (room-v2)"]
   end
   subgraph Lookup["lookup of the original (read only)"]
     FS["NEW ConversationStore.forwardSource(botId, id)"]
-    RS["NEW RoomRegistry.forwardSource(roomId, id)"]
+    RS["RoomRegistry.forwardSource(roomId, id) via RoomTimeline (unified log)"]
     Copy["MessageAssets.copyAll: assets.read effect, then write new images to the new row"]
   end
   subgraph Read["history projection"]
     MI["CHANGED messageItem: origin"]
-    RP["RoomHistory.project: passes the saved row"]
   end
   Pick --> Val
   Sheet --> Val
@@ -205,9 +203,7 @@ flowchart TD
   Compose --> Prep
   Compose --> RM
   Prep --> Env --> Notice
-  RM --> REnv --> Notice
   Prep --> MI --> Draw
-  RM --> RP --> Draw
   Val --> Valid
 ```
 
@@ -224,7 +220,7 @@ flowchart LR
   Source -->|"original row: sender, at, text, image assets"| Child
   Child -->|"copy image bytes"| Assets["MessageAssets: new owner-scoped images for the destination row"]
   Child -->|"composeOrigin: message + origin"| Row["new row"]
-  Row -->|"append, fsync"| Log["direct-messages.jsonl or rooms/ID/messages.jsonl"]
+  Row -->|"append, fsync"| Log["direct-messages.jsonl"]
   Row -->|"originNotice(row) + message = one string, images"| Transport["execution transport.turn / notify"]
   Transport --> Bot["Bot turn"]
   Log -->|"project, origin unchanged"| Page["history page / export"]

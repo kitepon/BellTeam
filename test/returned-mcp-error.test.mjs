@@ -8,7 +8,6 @@ import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { Diagnostics } from '../src/diagnostics.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
-import { RoomMessenger } from '../src/room-messenger.mjs'
 import { diagnosticRequestContext } from '../src/diagnostic-request-context.mjs'
 
 test('返却済みMCP拒否をHTTP診断と同じ配送の失敗へ残す', async t => {
@@ -72,22 +71,6 @@ test('配送のMCP返却文から入力と秘密を除き、authと応答欠測�
   assert.equal(missing.aitermResponseReturned, undefined)
 })
 
-test('ルームも同じ対象の失敗記録だけに返却済みMCP拒否を結ぶ', async () => {
-  const client = new AitermClient()
-  client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text: 'native refusal' }] } } }
-  const error = await client.call('pty_send', { text: 'private-input' }).catch(error => error)
-  const bot = { id: 'bot-a', name: 'fixture' }, room = { id: 'room-a', name: 'fixture', memberIds: [bot.id] }
-  const records = [], rooms = new Map([[room.id, room]])
-  rooms.messages = async () => records
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  const messenger = new RoomMessenger({ rooms, bots: new Map([[bot.id, bot]]), automaticRouting: () => false,
-    roomTurns: async () => [], transport: { async notify(_bot, _text, { onStatus }) { await onStatus('failed', error); throw error } } })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'private-input', targets: [bot.id] })
-  const failed = records.find(row => row.delivery === 'failed')
-  assert.deepEqual(failed.mcp_error, error.mcp_error)
-  assert.equal(failed.target, bot.id)
-  assert.equal(failed.message_id, records[0].id)
-})
 
 for (const { name, text, args, markers } of [
   { name: 'escaped multiline input', text: 'aiterm: invalid ' + JSON.stringify({ text: 'PRIVATE_LINE_A\nPRIVATE_LINE_B' }),

@@ -14,6 +14,8 @@ const direct = (id, bot, at = '2026-10-22T00:00:00Z') => ({
   message: `text-${id}`, delivery: 'running', at,
 })
 
+const tl = (id, extra = {}) => ({ schema: 'bellteam.room-timeline.v1', item: { id, kind: 'message', at: String(id).padStart(4, '0'), message: id, ...extra } })
+
 test('一覧相当の全Bot読取は無関係な履歴をBot数だけ走査しない', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bell-history-fanout-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -42,16 +44,13 @@ test('一覧相当の全Bot読取は無関係な履歴をBot数だけ走査し�
   } finally { JSON.parse = parse }
 })
 
-test('ルームの再読取は追記だけをparseし、過去行の状態変更と古い応答を両立する', async t => {
+test('ルームの再読取は追記だけをparseし、同じ行IDの後の追記で過去行を置き換える', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bell-room-append-perf-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const rooms = new RoomRegistry({ roomsRoot: root, bots: new Map(), roomId: () => 'room-a' })
   await rooms.initialize()
   await rooms.create({ name: 'test', memberIds: [] })
-  for (let i = 0; i < 120; i++) await rooms.appendMessage('room-a', {
-    schema: 'bellteam.room-message.v1', id: `m${i}`, message: 'text', at: String(i),
-    deliveries: [{ target: 'bot-a', delivery: 'running' }],
-  })
+  await rooms.appendEntries('room-a', Array.from({ length: 120 }, (_, i) => tl(`m${i}`, { delivery: 'running' })))
   const first = await rooms.messages('room-a')
   const parse = JSON.parse
   let parses = 0
@@ -59,24 +58,18 @@ test('ルームの再読取は追記だけをparseし、過去行の状態変更
   try {
     assert.deepEqual(await rooms.messages('room-a'), first)
     assert.equal(parses, 0, 'unchanged history must not be parsed again')
-    await rooms.appendMessage('room-a', { schema: 'bellteam.room-delivery-status.v1', message_id: 'm0', target: 'bot-a', delivery: 'delivered' })
-    await rooms.appendMessage('room-a', { schema: 'bellteam.room-routing-status.v1', message_id: 'm0', routing: { status: 'ready', responders: [] } })
+    await rooms.appendEntries('room-a', [tl('m0', { delivery: 'delivered' })])
     const next = await rooms.messages('room-a')
-    assert.equal(parses, 2)
-    assert.equal(next[0].deliveries[0].delivery, 'delivered')
-    assert.equal(next[0].routing.status, 'ready')
-    assert.equal(first[0].deliveries[0].delivery, 'running')
+    assert.equal(parses, 1)
+    assert.equal(next[0].delivery, 'delivered')
+    assert.equal(first[0].delivery, 'running')
   } finally { JSON.parse = parse }
-  const path = join(root, 'room-a/messages.jsonl')
-  await writeFile(path, line({ id: 'short', message: 'new' }))
+  const path = join(root, 'room-a/timeline.jsonl')
+  await writeFile(path, line(tl('short')))
   assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['short'])
-  await writeFile(path + '.replacement', line({ id: 'other', message: 'new' }))
+  await writeFile(path + '.replacement', line(tl('other')))
   await rename(path + '.replacement', path)
   assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['other'])
-  await appendFile(path, JSON.stringify({ id: 'tail', message: 'tail' }))
-  assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['other', 'tail'])
-  await appendFile(path, '\n')
-  assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['other', 'tail'])
   await appendFile(path, '{broken}\n')
   await assert.rejects(rooms.messages('room-a'), SyntaxError)
   await assert.rejects(rooms.messages('room-a'), SyntaxError)
@@ -98,35 +91,6 @@ test('過去の配送状態と追記は両Botへ反映し、変更前の応答�
   assert.equal((await store.timeline('bot-b')).length, 2)
 })
 
-test('改行なし末尾を読んだroomログが同inodeで未確定offsetより大きく縮んでも再構築する', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'bell-room-tail-shrink-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
-  const rooms = new RoomRegistry({ roomsRoot: root, bots: new Map(), roomId: () => 'room-a' })
-  await rooms.initialize()
-  await rooms.create({ name: 'test', memberIds: [] })
-  const path = join(root, 'room-a/messages.jsonl')
-  const prefix = line({ id: 'old', message: 'old' })
-  const original = prefix + JSON.stringify({ id: 'tail', message: 'x'.repeat(500) })
-  const replacement = line({ id: 'new', message: 'y'.repeat(75) })
-  assert.ok(Buffer.byteLength(prefix) < Buffer.byteLength(replacement))
-  assert.ok(Buffer.byteLength(replacement) < Buffer.byteLength(original))
-  await writeFile(path, original)
-  const oldInode = (await stat(path)).ino
-  const before = await rooms.messages('room-a')
-  assert.deepEqual(before.map(x => x.id), ['old', 'tail'])
-  // Also preserve the documented same-size rewrite recovery with a tail.
-  const sameSize = line({ id: 'alt', message: 'old' }) + JSON.stringify({ id: 'tail', message: 'z'.repeat(500) })
-  assert.equal(Buffer.byteLength(sameSize), Buffer.byteLength(original))
-  await writeFile(path, sameSize)
-  await utimes(path, new Date(), new Date(Date.now() + 2000))
-  assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['alt', 'tail'])
-  await writeFile(path, replacement)
-  assert.equal((await stat(path)).ino, oldInode)
-  for (let i = 0; i < 2; i++) assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['new'])
-  assert.deepEqual(before.map(x => x.id), ['old', 'tail'])
-  await appendFile(path, line({ id: 'next', message: 'next' }))
-  assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['new', 'next'])
-})
 
 test('直接会話も改行なし末尾後の同inode縮小で旧Bot索引と配送状態を破棄する', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bell-direct-tail-shrink-'))

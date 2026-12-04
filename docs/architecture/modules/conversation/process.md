@@ -70,7 +70,7 @@ flowchart LR
   Closed --> Match[execution: 元native client_delivery/task対応へ照合]
 ```
 
-通常表示snapshotの改行前previewは保存証明にしない。更新後の確定read stateで原direct-message又はroom-messageを一件だけ選び、重複原ID・不正行・target/context不一致・元行無しはnull又は既安全errorでM作用0とする。directの破損行を表示readerがskipした場合もanchor readは未確認としてnull。Roomの同IDは複数targetへ配送されるためrouting.respondersでなく原deliveries.targetを照合する。全Room走査/全timeline転送/status又はinterim行/本文や時刻の一致は代用しない。
+通常表示snapshotの改行前previewは保存証明にしない。更新後の確定read stateで原direct-messageを一件だけ選び、重複原ID・不正行・target/context不一致・元行無しはnull又は既安全errorでM作用0とする。directの破損行を表示readerがskipした場合もanchor readは未確認としてnull。部屋の文脈（context=room）は配送を持たないのでanchor/work inputはnull（ルームv2）。全Room走査/全timeline転送/status又はinterim行/本文や時刻の一致は代用しない。
 
 元RPC残budgetかつ最大5秒の一回capture+read期限はexecution consumerで管理し、caller期限で会話の実completion/leaseを偽settleしない。遅着readは別responseへ使わない。新writer/native発行/旧入力再送/新HTTP窓口は追加しない。
 
@@ -144,7 +144,7 @@ quiesceは新poll/新rootを直ちに閉じ、自身の実pendingを待ってか
 flowchart LR
   Channel[専用channel / 親捕捉context] --> Dispatch[createConversationDispatcher / 閉root]
   Dispatch --> Writer[既Messenger / RoomMessenger / MessageAssets唯一writer]
-  Dispatch --> Snapshot[同時点の既Store・RoomHistory snapshot]
+  Dispatch --> Snapshot[同時点の既Store snapshot]
   Snapshot --> History[AsyncIterable / 全件 / returnまでpending]
   History --> Channel
   Writer --> Effect[閉effect / 親native・assets・usage・runtime]
@@ -246,7 +246,6 @@ flowchart TD
   Adapter --> Usage[同conversationUsage.dispatch]
   Adapter --> Observer[既observer-parent / 同poll source]
   Adapter --> Execution[固定onExecution / native処理をDI]
-  Adapter --> Room[親固定roomsRoot / 既roomTurnsFromThroughline]
   Adapter --> Begin[既asset gate.beginSave / opaque lease]
   RPC --> Track[begin ACK前にgate.trackCompletion]
   Begin --> Track
@@ -383,7 +382,7 @@ flowchart LR
   Capture[実認証済元contextとDeliveryJob receipt / キロ] --> Check[親private authority前検査 / キロとモリー]
   Check --> Run[既assembly.runで元actorと実leaseを継承]
   Run --> Read[facade.store.workInput / history.workInput]
-  Read --> Index[Store.byDelivery又はRoomHistory.byIdの保存確定一件]
+  Read --> Index[Store.byDeliveryの保存確定一件]
   Index --> Result[同7keyとtext / 保存済固定statusのみprogress]
   Result --> Recheck[実completionと親authority後検査]
   Recheck --> Worker[全体一人の共有agent / キロ]

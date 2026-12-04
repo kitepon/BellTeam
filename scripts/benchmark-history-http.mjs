@@ -32,10 +32,10 @@ for (let i = 0; i < roomCount; i++) {
   rooms.roomId = () => `room-${i}`
   await rooms.create({ name: `Room ${i}`, memberIds: ['bot-0'] })
   const rows = Array.from({ length: roomMessageCount }, (_, j) => ({
-    schema: 'bellteam.room-message.v1', id: `r${j}`, at: at(j), message: 'room synthetic '.repeat(30),
-    deliveries: [{ target: 'bot-0', delivery: 'delivered' }],
+    schema: 'bellteam.room-timeline.v1', item: { id: `bot-0:r${j}`, kind: 'message', direction: 'incoming', at: at(j), message: 'room synthetic '.repeat(30),
+      botId: 'bot-0', bot: { id: 'bot-0', name: 'bot-0' }, delivery: 'delivered' },
   }))
-  await writeFile(join(root, 'rooms', `room-${i}`, 'messages.jsonl'), rows.map(line).join(''))
+  await writeFile(join(root, 'rooms', `room-${i}`, 'timeline.jsonl'), rows.map(line).join(''))
 }
 const server = createBellTeamServer({ bots, rooms, store: new ConversationStore({ logPath }),
   transport: { async runningBots() { return new Set() }, queueItems() { return [] } },

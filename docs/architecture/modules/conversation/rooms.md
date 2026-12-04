@@ -2,13 +2,47 @@
 
 [担当と公開契約](README.md) / [全体図](../../feature-map.md)。章を旧詳細図から移管した。
 
-## 部屋定義と会話の所有
+## 部屋定義と会話の所有（ルームv2）
 
-`RoomRegistry.create/update/normalizeRoom`が名前・目的・メンバー・代表・アバターを検証し、`rooms/<id>/room.json`に保存する。`refresh`はファイルmetadataでcacheを確認し、現在のBot台帳に照らして正規化する。MCPの参加者/代表資格は`room-access.mjs`の公開helperを使う`callConversationTool`が持ち、投稿の資格と参加者snapshotはRoomMessenger側であり、保存の型検証とは別である。
+`RoomRegistry.create/update/normalizeRoom`が名前・目的・メンバー・代表・**既定の宛先`defaultBotId`**・アバターを検証し、`rooms/<id>/room.json`に保存する。`defaultBotId`は手で決める。未設定または外れたメンバーは、最初のメンバー（`memberIds[0]`）へ戻る（メンバー無しはnull）。メンバー外の指定は`ROOM_DEFAULT_BOT_INVALID`。`refresh`はファイルmetadataでcacheを確認し、現在のBot台帳に照らして正規化する。MCPの参加者/代表資格は`room-access.mjs`の公開helperを使う`callConversationTool`が持つ。MCPは部屋の管理（`list_rooms`/`get_room`/`create_room`/`update_room`/`delete_room`/`invite_to_room`/`leave_room`、作成・更新は`defaultBotId`付き）と`list_room_messages`だけである。部屋への投稿・返信・silentの道具（`sendroommessage`/`respond_to_room`）は廃止した。
 
-`appendMessage`が`messages.jsonl`のwriter。`messages/messageView`は同じRoomHistoryを使用する。`watch`はroom/schedule/messagesのstat差分をtopicへ変換する。履歴初出・inode置換・縮小・同サイズ書換えは全体通知へ、通常追記は対象roomへ。Macで親名しか来ない時は既存fileのstatで確認し、名前から対象を推定しない。監視で失敗した時も未知の変更を無視せずallを通知する。
+## 統合ログ（書込み時に一本へ集める）
 
-Ownerの部屋投稿は任意`reply_to`（同じ部屋の発言1件のid）を持てる。`sendRoomMessageInOrder`が同じ部屋の履歴から原本を引き、引用snapshot（送信者・時刻・本文300文字）を`bellteam.room-message.v1`行へ一度だけ保存する。見つからない時も投稿は受け付け、`available:false`で保存する。`responseTo`（返信者の冪等キー）とは別物。契約・図は[reply.md](reply.md)。
+```mermaid
+flowchart LR
+  Save["メンバーの通常の会話に行が増える・変わる&lt;br/&gt;(直接/Bot間/interim/answer/配送状態)"] --> Rows["ConversationStore.rowsOf(record)&lt;br/&gt;そのBotの画面と同じ行"]
+  Rows --> FanIn["RoomFanIn.record: メンバーが入っている部屋ごと"]
+  FanIn --> Skip["Bot間の受信側の行は、送信者も同じ部屋にいる時は省く(一通は一行)"]
+  Skip --> Append["RoomRegistry.appendEntries&lt;br/&gt;rooms/ID/timeline.jsonl に一行ずつ"]
+  Append --> Notify["部屋のSSE: timeline + roomIds"]
+  Append --> View["RoomTimeline.view: 同じ行IDの後の行が前を置き換える"]
+  View --> Read["GET 部屋の履歴 / recent / export / 転送・引用の原本"]
+```
+
+行は `{schema:'bellteam.room-timeline.v1', item}`。`item`はそのメンバーの通常の会話の行そのままに、`id = <botId>:<元の行ID>`、`botId`、`bot:{id,name}`を足したもの。部屋を開く読みはこの一本のログだけで、メンバー別のログを束ねない。追記は部屋ごとに直列で、保存済みの行の後に書く。失敗は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の保存は失敗にしない。`watch`はroom/schedule/timelineのstat差分をtopicへ変換する。履歴初出・inode置換・縮小・同サイズ書換えは全体通知へ、通常追記は対象roomへ。Macで親名しか来ない時は既存fileのstatで確認し、名前から対象を推定しない。監視で失敗した時も未知の変更を無視せずallを通知する。
+
+旧の部屋専用ログ（`messages.jsonl`）はオーナーの指示（2026-12-04）で捨てる。`RoomRegistry.initialize`が各部屋の旧ファイルを削除する。統合ログは別名`timeline.jsonl`で、起動より前にメンバーの会話にあった行は取り込まない（新しい行から）。
+
+**範囲の限界（実装済みの範囲）**: 統合ログに入るのは会話モジュールが保存する行（直接・Bot間・合間の言葉・最終回答・配送状態）。機械席のstream行（`machine_event`、親のMachineStreamが保持）と秘密/質問カードは、まだ部屋の統合ログへ入らない（親から部屋ログへ書く接点が別途必要。工程`room-v2-machine-rows`）。
+
+## 部屋からの送信（4つの宛先）
+
+部屋の投稿は宛先を選ぶ入口にすぎない。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
+
+| mode | 宛先 | `routedBy` |
+| --- | --- | --- |
+| 省略 / `default` | `room.defaultBotId` | `default` |
+| `member`（`targetBotId`、旧`targets`） | 指定したメンバー（複数可、部屋のメンバーだけ） | `member` |
+| `all` | `memberIds`の全員 | `all` |
+| `auto` | `room-routing.mjs`のJevが選んだ一人 | `jev` / `jev-fallback` |
+
+返却は `{ok, room, mode, recipients, routedBy, deliveries, failed?}`。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
+
+### 自動の宛先（Jev）
+
+`chooseRoomMember({room, message, members, defaultBotId})`は、メンバーの名前・役職・役割（`defaultBotId`は窓口・統括と印を付ける）に照らして、オーナーのメッセージの担当が一人に決まるかを問う（`clear`）と、誰の役割かを選ぶ（`owner`）。旧「続けるか」の問いは無い。`clear`が0.6未満、所有者が不正、HTTPや例外、キー無し、メンバーが一人、自動選択の無効のどれでも、`defaultBotId`へ送る（`jev-fallback`）。止めない・捨てない。
+
+Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信の`reply_to`として宛先へ渡る。引用の原本は部屋の統合ログの行から引く（[reply.md](reply.md)）。
 
 ## 部屋予定の消化保存
 

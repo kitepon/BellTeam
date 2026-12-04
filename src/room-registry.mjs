@@ -6,11 +6,14 @@ import { basename, dirname, join } from 'node:path'
 import { exists, writeAtomic } from './json-file.mjs'
 import { normalizeSchedule, scheduleDocument } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
-import { RoomHistory } from './room-history.mjs'
+import { RoomTimeline } from './room-timeline.mjs'
+import { roomForwardSource } from './origin-reference.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 
 const ROOM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
-const FIELDS = new Set(['name', 'purpose', 'representativeId', 'memberIds', 'avatar'])
+const FIELDS = new Set(['name', 'purpose', 'representativeId', 'defaultBotId', 'memberIds', 'avatar'])
+// room-v2: the old per-room log (all room-only conversation) is discarded (Owner 2026-12-04); the unified log is a new file.
+const LEGACY_LOG = 'messages.jsonl', TIMELINE_LOG = 'timeline.jsonl'
 
 export class RoomRegistry extends Map {
   constructor({ roomsRoot, bots, now = () => new Date(), id = randomUUID, roomId = () => `room-${randomUUID().slice(0, 8)}` }) {
@@ -27,7 +30,10 @@ export class RoomRegistry extends Map {
   async initialize() {
     await mkdir(this.roomsRoot, { recursive: true, mode: 0o700 })
     for (const entry of await readdir(this.roomsRoot, { withFileTypes: true })) {
-      if (entry.isDirectory() && ROOM_ID.test(entry.name)) await chmod(this.roomPath(entry.name), 0o700)
+      if (entry.isDirectory() && ROOM_ID.test(entry.name)) {
+        await chmod(this.roomPath(entry.name), 0o700)
+        await rm(join(this.roomPath(entry.name), LEGACY_LOG), { force: true })
+      }
     }
     return this.refresh()
   }
@@ -85,6 +91,8 @@ export class RoomRegistry extends Map {
     const merged = { ...current, ...changes }
     if (!Object.hasOwn(changes, 'representativeId') && !merged.memberIds.includes(current.representativeId))
       merged.representativeId = null
+    // A removed default member falls back to the first remaining member.
+    if (!Object.hasOwn(changes, 'defaultBotId') && !merged.memberIds.includes(current.defaultBotId)) merged.defaultBotId = null
     const room = normalizeRoom(merged, this.bots)
     await writeAtomic(join(this.roomPath(id), 'room.json'), { schema: 'bellteam.room.v1', ...room })
     const removed = current.memberIds.filter(memberId => !room.memberIds.includes(memberId))
@@ -134,52 +142,33 @@ export class RoomRegistry extends Map {
     return join(this.roomsRoot, id)
   }
 
-  async messages(id) {
+  timeline(id) {
     this.require(id)
-    if (!this.histories.has(id)) this.histories.set(id, new RoomHistory(join(this.roomPath(id), 'messages.jsonl')))
-    return this.histories.get(id).messages()
+    if (!this.histories.has(id)) this.histories.set(id, new RoomTimeline(join(this.roomPath(id), TIMELINE_LOG)))
+    return this.histories.get(id)
   }
 
-  async forwardSource(roomId, id) {
-    this.require(roomId)
-    if (!this.histories.has(roomId)) this.histories.set(roomId, new RoomHistory(join(this.roomPath(roomId), 'messages.jsonl')))
-    return this.histories.get(roomId).forwardSource(id)
-  }
-
+  messages(id) { return this.timeline(id).messages() }
+  messageView(id) { return this.timeline(id).view() }
+  // forward.md / reply.md: a shown text row of the room's unified log.
+  async forwardSource(roomId, id) { return roomForwardSource(await this.timeline(roomId).source(id)) }
   async quoteSource(roomId, id) {
-    this.require(roomId)
-    if (!this.histories.has(roomId)) this.histories.set(roomId, new RoomHistory(join(this.roomPath(roomId), 'messages.jsonl')))
-    return this.histories.get(roomId).quoteSource(id)
+    const row = await this.timeline(roomId).source(id)
+    return row ? { sender: row.sender, at: row.at, text: row.message, image: row.image } : null
   }
 
-  async messageView(id) {
+  // The unified log's writer: one line per member row (new or changed).
+  async appendEntries(id, entries) {
     this.require(id)
-    if (!this.histories.has(id)) this.histories.set(id, new RoomHistory(join(this.roomPath(id), 'messages.jsonl')))
-    return this.histories.get(id).view()
-  }
-
-  async workInput(input) {
-    this.require(input.contextId)
-    if (!this.histories.has(input.contextId)) this.histories.set(input.contextId, new RoomHistory(join(this.roomPath(input.contextId), 'messages.jsonl')))
-    return this.histories.get(input.contextId).workInput(input)
-  }
-
-  async deliveryAnchor(input) {
-    this.require(input.contextId)
-    if (!this.histories.has(input.contextId)) this.histories.set(input.contextId, new RoomHistory(join(this.roomPath(input.contextId), 'messages.jsonl')))
-    return this.histories.get(input.contextId).deliveryAnchor(input)
-  }
-
-  async appendMessage(id, record) {
-    this.require(id)
-    const path = join(this.roomPath(id), 'messages.jsonl')
+    if (!entries.length) return
+    const path = join(this.roomPath(id), TIMELINE_LOG)
     await mkdir(dirname(path), { recursive: true })
-    await appendFile(path, `${JSON.stringify(record)}\n`, { mode: 0o600 })
+    await appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 })
   }
 
   async watch(onChange) {
     await mkdir(this.roomsRoot, { recursive: true })
-    const files = { 'room.json': 'rooms', 'schedule.json': 'schedules', 'messages.jsonl': 'timeline' }
+    const files = { 'room.json': 'rooms', 'schedule.json': 'schedules', [TIMELINE_LOG]: 'timeline' }
     const observed = new Map(), names = new Set()
     let pending = Promise.resolve(), queued = false, closed = false
     const unknown = () => { if (!closed) onChange({ all: true, topics: ['rooms', 'schedules', 'timeline'], botIds: [], roomIds: [] }) }
@@ -202,7 +191,7 @@ export class RoomRegistry extends Map {
           if (same(before, after)) continue
           topics.push(files[file])
           // 履歴の初出・置換・縮小・同サイズ書換えは従来どおり全体照合する。
-          if (file === 'messages.jsonl' && (!before || !after || before.ino !== after.ino
+          if (file === TIMELINE_LOG && (!before || !after || before.ino !== after.ino
             || after.size < before.size || (after.size === before.size && after.time !== before.time))) all = true
         }
         if ([...current.values()].some(Boolean)) observed.set(id, current)
@@ -345,8 +334,11 @@ function normalizeRoom(value, bots) {
   const memberIds = uniqueMembers(value.memberIds, [...bots.keys()])
   const representativeId = value.representativeId || null
   if (representativeId && !memberIds.includes(representativeId)) throw new Error('ROOM_REPRESENTATIVE_INVALID')
+  // room-v2: the default recipient is chosen by hand; unset falls back to the first member (never stalls a send).
+  if (value.defaultBotId && !memberIds.includes(value.defaultBotId)) throw new Error('ROOM_DEFAULT_BOT_INVALID')
+  const defaultBotId = value.defaultBotId || memberIds[0] || null
   validateAvatar(value.avatar ?? '', 'ROOM_AVATAR_INVALID')
-  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', representativeId, memberIds, avatar: value.avatar ?? '' }
+  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', representativeId, defaultBotId, memberIds, avatar: value.avatar ?? '' }
 }
 
 function uniqueMembers(values, allowed) {

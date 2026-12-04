@@ -189,15 +189,17 @@ test('corruption: invalid direct lines report diagnostics while valid status row
 })
 
 
+const tl = (id, extra = {}) => ({ schema: 'bellteam.room-timeline.v1', item: { id, kind: 'message', at: String(id).padStart(4, '0'), message: id, ...extra } })
+
 test('room append is targeted but same-size replacement/truncation requires global reconciliation',async t=>{
  const root=await temp(t),rooms=new RoomRegistry({roomsRoot:root,bots:new Map(),roomId:()=> 'room-a'})
  await rooms.initialize();await rooms.create({name:'room',memberIds:[]})
- await rooms.appendMessage('room-a',{id:'old',message:'x'})
+ await rooms.appendEntries('room-a',[tl('old')])
  const {server,base}=await http(t,{rooms,bots:new Map(),store:{watch:async()=>()=>{},timeline:async()=>[]},messageEventWindow:5})
  const next=await events(t,server,base)
- await rooms.appendMessage('room-a',{id:'new',message:'x'})
+ await rooms.appendEntries('room-a',[tl('new')])
  let change=await next();assert.equal(change.all,false);assert.deepEqual(change.roomIds,['room-a'])
- await writeFile(join(root,'room-a','messages.jsonl'),line({id:'alt',message:'x'}))
+ await writeFile(join(root,'room-a','timeline.jsonl'),line(tl('alt')))
  assert.equal((await next()).all,true)
 })
 

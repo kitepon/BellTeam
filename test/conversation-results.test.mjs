@@ -34,8 +34,7 @@ const samples = {
   'history.workInput': null, 'user.post': { ...post, from: 'user', target: 'bot-a' }, 'delivery.resume': post,
   'user.turn': { ...post, delivery: 'delivered', reply: null },
   'delivery.closeLaunch': { closureId: 'closure-a', delivery_id: 'delivery-a', from: 'bot-a', target: 'bot-b' },
-  'room.post': { id: 'message-a', room: room.id, targets: ['bot-a'], delivery: 'posted_with_failed_deliveries', failedTargets: [{ id: 'bot-a', error: 'unavailable' }] },
-  'room.reply': { id: 'message-a', delivery: 'already_posted' }, 'room.silent': { delivery: 'suppressed' },
+  'room.post': { ok: true, room: room.id, mode: 'all', recipients: ['bot-a', 'bot-b'], routedBy: 'all', deliveries: [{ target: 'bot-a', delivery: 'running', delivery_id: 'delivery-a' }], failed: [{ target: 'bot-b', code: 'BOT_STOPPED' }] },
   'assets.save': asset, 'assets.saveAll': [asset], 'call.receive': { delivery: 'running', delivery_id: 'delivery-a', target: 'bot-a' },
   'observation.poll': { applied: true }, 'fork.sweep': { relayed: 0, owed: 0 }, 'history.recent': { message: { id: 'row-a', at: '2026-11-04T08:00:00+09:00' } },
 }

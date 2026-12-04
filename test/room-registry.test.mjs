@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { access, mkdtemp, readFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
 import { RoomRegistry } from '../src/room-registry.mjs'
+import { roomEntry } from '../src/room-timeline.mjs'
 
 test('ルーム設定と予定をルーム別ファイルへ保存し、退室した代表を未設定にする', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-'))
@@ -59,32 +60,43 @@ test('削除するBotをルームのメンバー・代表・予定宛先から�
   assert.deepEqual((await rooms.listSchedules('room-work'))[0].targets, [])
 })
 
-test('ルーム配送状態イベントをメッセージごとの宛先状態へ反映する', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-room-delivery-'))
-  const rooms = new RoomRegistry({
-    roomsRoot: join(root, 'rooms'), bots: new Map([['bot-a', { id: 'bot-a' }]]), roomId: () => 'room-work',
-  })
+test('統合ログ: 追記した行を一つのログから読み、同じ行IDの後の追記が前の行を置き換える', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-room-timeline-'))
+  const bot = { id: 'bot-a', name: 'A' }
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots: new Map([['bot-a', bot]]), roomId: () => 'room-work' })
   await rooms.initialize()
-  await rooms.create({ name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a'] })
-  await rooms.appendMessage('room-work', {
-    schema: 'bellteam.room-message.v1', id: 'message-1', message: '確認して',
-    deliveries: [{ target: 'bot-a', delivery: 'queued' }],
-  })
-  await rooms.appendMessage('room-work', {
-    schema: 'bellteam.room-delivery-status.v1', message_id: 'message-1', target: 'bot-a', delivery: 'running',
-  })
-  await rooms.appendMessage('room-work', {
-    schema: 'bellteam.room-delivery-status.v1', message_id: 'message-1', target: 'bot-a', delivery: 'failed',
-  })
-  await rooms.appendMessage('room-work', {
-    schema: 'bellteam.room-routing-status.v1', message_id: 'message-1',
-    routing: { status: 'ready', responders: ['bot-a'] },
-  })
-
+  await rooms.create({ name: '開発室', purpose: '', memberIds: ['bot-a'] })
+  const row = { id: 'd1', kind: 'message', direction: 'incoming', at: '2026-12-04T00:00:00.000Z', message: '確認して', delivery: 'running' }
+  await rooms.appendEntries('room-work', [roomEntry(bot, row)])
+  await rooms.appendEntries('room-work', [roomEntry(bot, { ...row, delivery: 'failed' }), roomEntry(bot, { ...row, id: 'd2', at: '2026-12-04T00:00:01.000Z', message: '次' })])
   const messages = await rooms.messages('room-work')
-  assert.equal(messages.length, 1)
-  assert.deepEqual(messages[0].deliveries, [{ target: 'bot-a', delivery: 'failed' }])
-  assert.deepEqual(messages[0].routing, { status: 'ready', responders: ['bot-a'] })
+  assert.deepEqual(messages.map(item => [item.id, item.botId, item.delivery ?? null]), [['bot-a:d1', 'bot-a', 'failed'], ['bot-a:d2', 'bot-a', 'running']])
+  assert.deepEqual(messages[0].bot, { id: 'bot-a', name: 'A' })
+  // forward.md / reply.md read the same rows.
+  assert.deepEqual(await rooms.quoteSource('room-work', 'bot-a:d2'), { sender: { id: 'bot-a', name: 'A' }, at: '2026-12-04T00:00:01.000Z', text: '次', image: false })
+  assert.equal(await rooms.quoteSource('room-work', 'none'), null)
+})
+
+test('既定の宛先は手動で決め、未設定なら最初のメンバー、外れたら最初の残りのメンバーへ戻る', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-room-default-'))
+  const bots = new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }], ['bot-c', { id: 'bot-c' }]])
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-work' })
+  await rooms.initialize()
+  assert.equal((await rooms.create({ name: '開発室', memberIds: ['bot-b', 'bot-c'] })).defaultBotId, 'bot-b')
+  assert.equal((await rooms.update('room-work', { defaultBotId: 'bot-c' })).defaultBotId, 'bot-c')
+  await assert.rejects(rooms.update('room-work', { defaultBotId: 'bot-a' }), /ROOM_DEFAULT_BOT_INVALID/u)
+  assert.equal((await rooms.update('room-work', { memberIds: ['bot-b', 'bot-a'] })).defaultBotId, 'bot-b')
+})
+
+test('起動時に旧ルームのmessages.jsonlを捨てる（統合ログは別ファイル）', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-room-legacy-'))
+  const bots = new Map([['bot-a', { id: 'bot-a' }]])
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-work' })
+  await rooms.initialize()
+  await rooms.create({ name: '開発室', memberIds: ['bot-a'] })
+  await writeFile(join(root, 'rooms/room-work/messages.jsonl'), '{"schema":"bellteam.room-message.v1","id":"old"}\n')
+  await new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots }).initialize()
+  await assert.rejects(access(join(root, 'rooms/room-work/messages.jsonl')), /ENOENT/u)
 })
 
 test('ルームの設定・会話履歴・予定を保存領域ごと削除する', async () => {
@@ -94,7 +106,7 @@ test('ルームの設定・会話履歴・予定を保存領域ごと削除す�
   })
   await rooms.initialize()
   await rooms.create({ name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a'] })
-  await rooms.appendMessage('room-work', { id: 'message-1', message: '進めよう' })
+  await rooms.appendEntries('room-work', [roomEntry({ id: 'bot-a', name: 'A' }, { id: 'message-1', kind: 'message', at: '2026-12-04T00:00:00.000Z', message: '進めよう' })])
   await rooms.setSchedule('room-work', { kind: 'cron', expression: '0 9 * * *', prompt: '朝会' })
 
   assert.deepEqual(await rooms.remove('room-work'), { id: 'room-work' })

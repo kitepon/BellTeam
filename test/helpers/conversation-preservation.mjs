@@ -41,11 +41,9 @@ export async function createConversationPreservationFixture({ root, appRoot }) {
   const originalLog = await readFile(logPath)
   const registry = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots: new Map([[botId, bot]]) })
   await registry.restore()
-  await registry.appendMessage(roomId, { schema: 'bellteam.room-message.v1', id: 'fixture-room-message',
-    at: '2026-11-04T00:00:00Z', message: 'fixture-room-history', sender: { id: botId, name: bot.name },
-    room: { id: roomId, name: registry.get(roomId).name, members: [{ id: botId, name: bot.name }] },
-    routing: { status: 'ready', responders: [] }, deliveries: [] })
-  paths.push('logs/direct-messages.jsonl', `rooms/${roomId}/messages.jsonl`, 'state/conversation-fixture-seed.json')
+  await registry.appendEntries(roomId, [{ schema: 'bellteam.room-timeline.v1', item: { id: `${botId}:fixture-room-message`, kind: 'message', direction: 'incoming',
+    at: '2026-11-04T00:00:00Z', message: 'fixture-room-history', botId, bot: { id: botId, name: bot.name } } }])
+  paths.push('logs/direct-messages.jsonl', `rooms/${roomId}/timeline.jsonl`, 'state/conversation-fixture-seed.json')
   const snapshot = async () => Object.fromEntries(await Promise.all(paths.map(async relative => {
     const path = join(root, relative), info = await stat(path, { bigint: true }), bytes = await readFile(path)
     return [relative, { bytes: bytes.toString('base64'), mode: `${info.mode}`, mtimeNs: `${info.mtimeNs}` }]

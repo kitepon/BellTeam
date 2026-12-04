@@ -53,7 +53,7 @@ export function createConversationFacade({ getController, context, memberScoped 
     },
     read: (roomId, options) => readRoom('room.read', { roomId }, options),
     require: id => { const room = projection.get(id); if (!room) throw new Error(`ROOM_NOT_FOUND: ${id}`); return room },
-    create: (input, options) => readRoom('room.create', pick(input, ['name', 'purpose', 'memberIds', 'representativeId', 'avatar']), options),
+    create: (input, options) => readRoom('room.create', pick(input, ['name', 'purpose', 'memberIds', 'representativeId', 'defaultBotId', 'avatar']), options),
     update: (roomId, changes, options) => readRoom('room.update', { roomId, changes }, options),
     invite: (roomId, botId, options) => readRoom('room.invite', { roomId, botId }, options),
     leave: (roomId, botId, options) => readRoom('room.leave', { roomId, botId }, options),
@@ -124,9 +124,8 @@ export function createConversationFacade({ getController, context, memberScoped 
     appendInterimWords: (botId, groupId, words, options) => invoke('display.words', { botId, groupId, words }, options, undefined, true),
   }
   return { rooms, store, messenger,
-    roomMessenger: { sendroommessage: (input, options) => input.responseTo
-      ? invoke('room.reply', { roomId: input.room, messageId: input.responseTo, message: input.message, images: images(input), ...pick(input, ['targets']) }, options)
-      : invoke('room.post', { from: input.from, room: input.room, message: input.message, images: images(input), ...pick(input, ['targets', 'kind', 'schedule', 'replyTo', 'replyQuote', 'forward', 'share', 'files']) }, options) },
+    roomMessenger: { sendroommessage: (input, options) =>
+      invoke('room.post', { from: input.from, room: input.room, message: input.message, images: images(input), ...pick(input, ['mode', 'targetBotId', 'targets', 'replyTo', 'replyQuote', 'forward', 'share', 'files']) }, options) },
     assets: { save: (input, options) => invoke('assets.save', input, options), saveAll: (input, options) => invoke('assets.saveAll', input, options) },
     selfTurns: { poll: options => invoke('observation.poll', {}, options) },
     sweepForks: options => invoke('fork.sweep', {}, options),

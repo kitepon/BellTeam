@@ -8,8 +8,6 @@ import { validateConversationRequest } from '../src/conversation/requests.mjs'
 import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { QUOTE_MAX, locateQuote, replyNotice, snapshotReply, validReplyQuote, validReplyTo } from '../src/reply-reference.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
-import { RoomMessenger, roomEnvelope } from '../src/room-messenger.mjs'
 
 const source = { sender: { id: 'bot-a', name: 'あかり' }, at: '2026-11-16T12:20:00.000Z', text: '一行目\n二行目', image: false }
 
@@ -73,31 +71,6 @@ test('direct: a malformed reply_to is refused before anything is saved', async t
   await assert.rejects(readFile(join(root, 'direct.jsonl')), { code: 'ENOENT' })
 })
 
-test('room: reply to a room message; another room, unknown id and Bot posts do not leak or post a reply', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'reply-room-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり' }]])
-  const room = { id: 'room-a', name: '相談', purpose: '共有', memberIds: ['bot-a'] }
-  const rooms = new Map([[room.id, room]]), records = []
-  const history = new RoomHistory(join(root, 'messages.jsonl'))
-  rooms.appendMessage = async (_id, record) => { records.push(record); await writeFile(join(root, 'messages.jsonl'), records.map(r => `${JSON.stringify(r)}\n`).join('')) }
-  rooms.messages = async () => records
-  rooms.quoteSource = (roomId, id) => roomId === room.id ? history.quoteSource(id) : Promise.reject(new Error('other'))
-  const notified = []
-  const messenger = new RoomMessenger({ rooms, bots, roomTurns: async () => [], chooseResponder: async () => ['bot-a'],
-    transport: { async notify(_bot, text) { notified.push(text); return { delivery: 'running' } } } })
-  const first = await messenger.sendroommessage({ from: 'user', room: room.id, message: '最初の議題' })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'その件ですが', replyTo: first.id })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: '迷子', replyTo: 'no-such' })
-  const [, quoted, lost] = records.filter(record => record.schema === 'bellteam.room-message.v1')
-  assert.equal(quoted.reply_to.available, true)
-  assert.deepEqual([quoted.reply_to.id, quoted.reply_to.text, quoted.reply_to.sender.id], [first.id, '最初の議題', 'user'])
-  assert.deepEqual(lost.reply_to, { id: 'no-such', available: false })
-  assert.match(notified[1], new RegExp(`「オーナー」からあなたへ次のメッセージが届いています。\\n\\nこれは次の発言への返信です。\\n返信先: 「オーナー」 .*メッセージID: ${first.id}）\\n> 最初の議題\\n\\nその件ですが`, 'u'))
-  assert.match(roomEnvelope({ ...quoted, room: { ...quoted.room, members: [] } }, { silent: true }), /respond_to_room\(action="silent"/u)
-  await assert.rejects(messenger.sendroommessage({ from: 'bot-a', room: room.id, message: 'x', replyTo: first.id }), { message: 'REPLY_TO_NOT_ALLOWED' })
-  await assert.rejects(messenger.sendroommessage({ from: 'user', room: room.id, message: 'x', replyTo: '' }), { code: 'REPLY_TO_INVALID' })
-  assert.equal(records.filter(record => record.schema === 'bellteam.room-message.v1').length, 3)
-})
 
 test('selected part: located by hint, then first occurrence; cut text keeps the whole range; unfound keeps the text', () => {
   const original = { ...source, text: '😀はい。いいえ。はい。' }

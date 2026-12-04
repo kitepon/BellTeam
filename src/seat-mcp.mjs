@@ -142,7 +142,6 @@ export function internalApi(port, request = fetch, { executionSource } = {}) {
   return {
     deliverMessage: value => call('/api/deliveries/direct', executionSource ? { ...value, executionSource } : value),
     deliverForkInquiry: value => call('/api/deliveries/fork', executionSource ? { ...value, executionSource } : value),
-    deliverRoomMessage: value => call('/api/deliveries/room', executionSource ? { ...value, executionSource } : value),
     listQueued: async botId => {
       const result = await call('/api/queue', undefined, 'GET')
       return { items: botId ? result.items.filter(item => item.botId === botId) : result.items }

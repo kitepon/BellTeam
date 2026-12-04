@@ -12,7 +12,6 @@ import { BotScheduler, runShellCommand } from '../src/scheduler.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { createSeatMcp } from '../src/seat-mcp.mjs'
-import { RoomMessenger } from '../src/room-messenger.mjs'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
 const tick = () => new Promise(r => setImmediate(r))
@@ -247,28 +246,6 @@ test('全体停止前に保存したユーザー入力はOFF後も未送信の�
   assert.doesNotThrow(c.admit())
 })
 
-test('部屋の順序待ちと履歴読取をON/OFFがまたいでもAI選択や配送を始めない', async t => {
-  const root = await directory(t), entered = deferred(), release = deferred()
-  const c = new AiControl({ path: join(root, 'control.json'), stopAll: () => ({ unconfirmedBotIds: [], commandsConfirmed: true }) })
-  await c.initialize()
-  const bot = { id: 'bot-a', name: 'A' }, room = { id: 'room-a', name: 'fixture', memberIds: ['bot-a'] }
-  const bots = new Map([[bot.id, bot]]), rooms = new Map([[room.id, room]]), records = []
-  rooms.appendMessage = async (_id, record) => records.push(record)
-  let calls = 0
-  const messenger = new RoomMessenger({ bots, rooms, admitWork: () => c.admit(),
-    roomTurns: async () => { entered.resolve(); await release.promise; return [] },
-    chooseResponder: async () => { calls++; return ['bot-a'] }, transport: { async notify() { calls++; return {} } },
-  })
-  const input = { from: 'user', room: room.id, message: 'old' }
-  const first = messenger.sendroommessage(input).catch(e => e)
-  const queued = messenger.sendroommessage(input).catch(e => e)
-  await entered.promise; await c.update(true); await c.enforcement; await c.update(false)
-  release.resolve()
-  assert.equal((await first).code, 'BOT_STOPPED'); assert.equal((await queued).code, 'BOT_STOPPED')
-  assert.equal(calls, 0)
-  assert.equal(records.filter(r => r.schema === 'bellteam.room-message.v1').length, 1)
-  assert.equal(records.at(-1).delivery, 'stopped')
-})
 
 test('commandの環境設定読取中も同じprocess groupで取消し、本文を起動しない', { timeout: 5000 }, async t => {
   const root = await directory(t), abort = new AbortController()

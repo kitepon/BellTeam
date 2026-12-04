@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { roomTurnsFromThroughline } from './room-routing.mjs'
 import { isRemoteBot } from './remote-seats.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
 import { validateConversationEffect, validateConversationEffectResult } from './conversation/effects.mjs'
@@ -100,10 +99,6 @@ export function createConversationParentEffects({ getServices, observerEffects, 
         result = { data: (await read).toString('base64') }
         break
       }
-      case 'runtime.room.context':
-        if (typeof services.roomsRoot !== 'string' || !services.roomsRoot) unavailable()
-        result = { turns: await roomTurnsFromThroughline({ projectPath: services.roomsRoot, ...params }) }
-        break
       case 'runtime.observer.snapshot': case 'runtime.observer.check': case 'runtime.observer.read':
         if (typeof observerEffects !== 'function') unavailable()
         result = await observerEffects(method, params, context)

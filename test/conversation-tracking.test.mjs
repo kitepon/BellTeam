@@ -6,8 +6,6 @@ import test from 'node:test'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { ConversationStore } from '../src/conversation-store.mjs'
-import { RoomMessenger } from '../src/room-messenger.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
 import { createMessageViews } from '../src/http-messages.mjs'
 import { callConversationTool } from '../src/mcp-conversation-tools.mjs'
 
@@ -68,30 +66,6 @@ test('old, malformed and non-failed statuses do not acquire or retain tracking e
   assert.equal((await f.store.timeline('bot-a'))[0].deliveryTracking, undefined)
 })
 
-test('room callbacks persist per recipient evidence, preserve mixed failures, and clear a later status', async t => {
-  const f = await fixture(t), path = join(f.root, 'room.jsonl'), history = new RoomHistory(path)
-  const room = { id: 'room-a', name: 'fixture', memberIds: ['bot-a', 'bot-b'] }
-  const rooms = new Map([[room.id, room]])
-  rooms.messages = () => history.messages()
-  rooms.appendMessage = (_id, value) => appendFile(path, line(value))
-  const callbacks = []
-  const messenger = new RoomMessenger({ bots: f.bots, rooms, automaticRouting: () => false, roomTurns: async () => [],
-    transport: { async notify(bot, _text, options) { callbacks.push([bot.id, options]); return { delivery: 'running' } } },
-    messageId: () => 'room-message', now: () => '2026-11-02T00:00:00Z' })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: 'fixture', targets: ['bot-a'] })
-  await callbacks[0][1].onStatus('failed', null, tracking)
-  await callbacks[1][1].onStatus('failed', null)
-  const views = createMessageViews({ rooms })
-  const page = await views.messagePage('rooms', room.id, new URL('http://fixture/?limit=20'))
-  assert.deepEqual(page, wire.room)
-  const item = page.items[0]
-  assert.equal(item.deliveryTracking, undefined)
-  assert.deepEqual(item.deliveries.map(x => x.deliveryTracking), [tracking, undefined])
-  assert.deepEqual(item.deliveries.map(x => x.delivery), ['failed', 'failed'])
-  assert.doesNotMatch(JSON.stringify(item), /delivery_tracking/)
-  await callbacks[0][1].onStatus('delivered')
-  assert.equal((await history.messages())[0].deliveries[0].deliveryTracking, undefined)
-})
 
 
 test('execution waiter failure crosses the real messenger writer and store without a second send', async t => {

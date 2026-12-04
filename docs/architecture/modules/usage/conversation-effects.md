@@ -25,7 +25,7 @@ readyで資格取得・Jev発行0。未設定/無効でも会話readyを妨げ�
 
 base4e01の接点は `conversation-services.mjs` のautomaticRouting/enabledとchooseResponder/judge、`FeatureSettings.update` の保存→memory更新→onChange、`usage/application-features.mjs` の設定適用。`FeatureSettings.routingEpoch` は親インスタンス内の単調な番号。routing保存成功後、onChangeより前に一つ進め、他機能の保存/入力拒否/保存失敗では進めない。適用失敗でも保存済みepochを戻さない。ファイル形式・公開list/configurationの返却は不変。親再起動時の0は新しいchannel世代へだけ束縛し、世代を越す許可として使わない。
 
-Jev本体は `room-routing.mjs:chooseRoomResponder` と `turn-reports.mjs:judgeOwnerReport`、N102所有。N102との接続確認で次を固定した。親登録operationとsender/世代/現在の許可の検証はMollyのeffect入口が行い、その後だけusage dispatcherを呼ぶ。子から任意に呼べるHTTP/MCPを追加しない。
+Jev本体は `room-routing.mjs:chooseRoomMember` と `turn-reports.mjs:judgeOwnerReport`、N102所有。N102との接続確認で次を固定した。親登録operationとsender/世代/現在の許可の検証はMollyのeffect入口が行い、その後だけusage dispatcherを呼ぶ。子から任意に呼べるHTTP/MCPを追加しない。
 
 `src/usage/conversation-effects.mjs:createConversationUsage({settings,notifications})` は `dispatch(method,params)` と `routingState()` を返す。routingStateは `FeatureSettings.routingState()` の `{enabled,epoch}` だけで、資格を取得しない。factory構築時も資格取得/外部call無し。
 

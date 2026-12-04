@@ -7,7 +7,7 @@ import { validateObserverCheckResult } from '../observer-check.mjs'
 
 export const CONVERSATION_EFFECT_METHODS = Object.freeze([
   'direct.log.append', 'members.profiles.read', 'usage.routing.read', 'usage.notify.direct', 'usage.notify.room',
-  'assets.beginSave', 'assets.endSave', 'assets.read', 'runtime.image.read', 'runtime.room.context',
+  'assets.beginSave', 'assets.endSave', 'assets.read', 'runtime.image.read',
   'runtime.observer.snapshot', 'runtime.observer.check', 'runtime.observer.read', 'execution.notify', 'execution.turn', 'execution.fork',
   'execution.background.begin', 'execution.background.end', 'execution.observation.source', 'execution.report',
   'execution.assertAccess', 'execution.reconcile', 'execution.closeLaunch',
@@ -65,7 +65,6 @@ export function validateConversationEffect(method, params, capturedContext) {
     case 'assets.endSave': return fields(params, { leaseId: identity })
     case 'assets.read': return fields(params, { owner: id, file: assetFile, leaseId: identity })
     case 'runtime.image.read': return fields(params, { image, leaseId: identity })
-    case 'runtime.room.context': return fields(params, { roomId: id, messageId: identity, speaker: text, text })
     case 'runtime.observer.check': {
       fields(params, { projects: array(item => fields(item, { id, scope: isObserverProjectScope,
         after: nullable(value => nonempty(value) && Buffer.byteLength(value) <= 512) })) })
@@ -147,7 +146,6 @@ export function validateConversationEffectResult(method, result, params) {
     case 'assets.beginSave': return fields(result, { leaseId: identity })
     case 'assets.endSave': case 'execution.background.end': return fields(result, { requested: value => value === true })
     case 'assets.read': case 'runtime.image.read': return fields(result, { data: text })
-    case 'runtime.room.context': return fields(result, { turns: array(value => fields(value, { speaker: text, text })) })
     case 'runtime.observer.snapshot':
       fields(result, { projects: array(value => fields(value, { botId: id, scope: isObserverProjectScope,
         projectBytes: value => Number.isSafeInteger(value) && value >= 3 && value <= 24578 })) })

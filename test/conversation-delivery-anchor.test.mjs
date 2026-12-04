@@ -6,7 +6,6 @@ import { mkdtemp, mkdir, writeFile, appendFile, readFile, rm, stat } from 'node:
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { ConversationStore } from '../src/conversation-store.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
 import { createConversationDispatcher } from '../src/conversation/dispatcher.mjs'
 import { createConversationFacade } from '../src/conversation-facade.mjs'
 import { createConversationParentChannel, createConversationChildChannel } from '../src/conversation-ipc.mjs'
@@ -50,25 +49,6 @@ test('direct anchor uses committed unique originals without changing preview dis
   assert.equal(await new ConversationStore({ logPath: path }).deliveryAnchor(input), null)
 })
 
-test('room anchor checks committed original deliveries, not responder selection or a status-only row', async t => {
-  const path = join(await directory(t), 'room.jsonl'), history = new RoomHistory(path)
-  await writeFile(path, JSON.stringify(room))
-  assert.equal((await history.messages()).length, 1)
-  assert.equal(await history.deliveryAnchor(roomInput), null)
-  await appendFile(path, '\n')
-  assert.deepEqual(await history.deliveryAnchor(roomInput), roomInput)
-  assert.deepEqual(await history.deliveryAnchor({ ...roomInput, target: 'bot-b' }), { ...roomInput, target: 'bot-b' })
-  assert.equal(await history.deliveryAnchor({ ...roomInput, target: 'bot-other' }), null)
-  assert.equal(await history.deliveryAnchor({ ...roomInput, contextId: 'room-other' }), null)
-  await appendFile(path, line(room))
-  assert.equal(await history.deliveryAnchor(roomInput), null)
-  await writeFile(path, line({ ...room, deliveries: [...room.deliveries, room.deliveries[0]] }))
-  assert.equal(await history.deliveryAnchor(roomInput), null)
-  await writeFile(path, line({ schema: 'bellteam.room-delivery-status.v1', message_id: input.deliveryId, target: 'bot-a', delivery: 'running' }))
-  assert.equal(await history.deliveryAnchor(roomInput), null)
-  await writeFile(path, line(room) + '{broken}\n')
-  await assert.rejects(history.deliveryAnchor(roomInput), SyntaxError)
-})
 
 const generation = 'anchor-generation', control = { generation, operationId: null }
 async function setup(t) {
@@ -119,16 +99,11 @@ test('anchor request is bot-only, closed, self-targeted and freshly authorized f
   assert.throws(() => validateConversationResult('history.deliveryAnchor', { ...h.directInput, message: 'extra' }), { code: 'CONVERSATION_RESULT_INVALID' })
   assert.throws(() => run(h.directInput, { kind: 'owner' }), { code: 'CONVERSATION_METHOD_FORBIDDEN' })
   await assert.rejects(run({ ...h.directInput, target: 'bot-other', contextId: 'bot-other' }), { code: 'CONVERSATION_ACTOR_INVALID', status: 403 })
-  const before = await Promise.all([h.directPath, h.roomPath].map(async path => ({ bytes: await readFile(path), stat: await stat(path, { bigint: true }) })))
+  const before = { bytes: await readFile(h.directPath), stat: await stat(h.directPath, { bigint: true }) }
   assert.deepEqual(await run(h.directInput), h.directInput)
-  assert.deepEqual(await run(h.roomRequest), h.roomRequest)
-  for (const [i, path] of [h.directPath, h.roomPath].entries()) {
-    assert.deepEqual(await readFile(path), before[i].bytes); assert.equal((await stat(path, { bigint: true })).mtimeNs, before[i].stat.mtimeNs)
-  }
-  const roomPath = join(h.root, 'rooms/room-conversation-probe/room.json'), definition = JSON.parse(await readFile(roomPath))
-  await writeFile(roomPath, line({ ...definition, memberIds: definition.memberIds.filter(id => id !== h.bot.botId),
-    representativeId: definition.representativeId === h.bot.botId ? null : definition.representativeId }))
-  await assert.rejects(run(h.roomRequest), /ROOM_/)
+  // room-v2: a room has no deliveries of its own, so a room context has no anchor.
+  assert.equal(await run(h.roomRequest), null)
+  assert.deepEqual(await readFile(h.directPath), before.bytes); assert.equal((await stat(h.directPath, { bigint: true })).mtimeNs, before.stat.mtimeNs)
   h.setBots(h.fixture.bots.filter(bot => bot.id !== h.bot.botId))
   await assert.rejects(run(h.directInput), /BOT_NOT_FOUND/)
 })
@@ -141,9 +116,9 @@ test('facade anchor uses captured actor and real V8 IPC without history transfer
     assert.equal(method, 'history.deliveryAnchor'); assert.equal(captured, options)
     return { conversationLease: lease, capturedAuthority: token }
   } })
-  const read = facade.store.deliveryAnchor(h.roomRequest, options)
+  const read = facade.store.deliveryAnchor(h.directInput, options)
   assert(read.completion instanceof Promise)
-  assert.deepEqual(await read, h.roomRequest); await read.completion
+  assert.deepEqual(await read, h.directInput); await read.completion
   assert.deepEqual(Object.keys(await read).sort(), ['context', 'contextId', 'deliveryId', 'target'])
   assert.equal(h.effects.length, 1); h.gate.finish(lease); assert.equal(h.gate.snapshot().active, 0)
 })

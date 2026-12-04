@@ -133,7 +133,7 @@ test('未知のHTTP操作の失敗はoperationを作らずunknownで記録する
   }
 })
 
-test('Bot間とroom配送のHTTP失敗を具体化し、旧unknown集約と秘密値を保持境界に置く', async t => {
+test('Bot間配送のHTTP失敗を具体化し、旧unknown集約と秘密値を保持境界に置く', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-delivery-context-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const file = join(root, 'diagnostics.json'), diagnostics = new Diagnostics(file)
@@ -152,7 +152,7 @@ test('Bot間とroom配送のHTTP失敗を具体化し、旧unknown集約と秘�
     messenger: { sendmessage: fail }, roomMessenger: { sendroommessage: fail } })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
-  for (const path of ['/api/deliveries/direct', '/api/deliveries/room']) {
+  for (const path of ['/api/deliveries/direct']) {
     const response = await fetch(`http://127.0.0.1:${server.address().port}${path}?token=synthetic-private-token`, {
       method: 'POST', body: JSON.stringify({ target: 'synthetic-private-target', message: 'synthetic-private-body' }),
     })
@@ -164,9 +164,9 @@ test('Bot間とroom配送のHTTP失敗を具体化し、旧unknown集約と秘�
     assert.match(row.diagnostic_log, /^delivery_outcome=unknown$/mu)
     assert.doesNotMatch(row.diagnostic_log, /synthetic-private/u)
   }
-  assert.equal(invoked, 2)
+  assert.equal(invoked, 1)
   assert.deepEqual(diagnostics.list().find(row => row.fingerprint === legacy.fingerprint), prior)
-  assert.equal(diagnostics.list().find(row => row.fingerprint !== legacy.fingerprint).occurrence_count, 2)
+  assert.equal(diagnostics.list().find(row => row.fingerprint !== legacy.fingerprint).occurrence_count, 1)
   assert.doesNotMatch(await readFile(file, 'utf8'), /synthetic-private/u)
 })
 

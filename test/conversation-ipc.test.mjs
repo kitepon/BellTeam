@@ -267,7 +267,6 @@ async function setup(t, { effect = () => {}, event = async () => {}, dispatcher:
       if (method === 'usage.routing.read') return { enabled: false, epoch: 1, apiKey: null }
       if (method.startsWith('usage.notify.')) return { accepted: true }
       if (method === 'runtime.observer.changed') return { changed: false }
-      if (method === 'runtime.room.context') return { turns: [{ speaker: params.speaker, text: params.text }] }
       if (['execution.turn', 'execution.notify', 'execution.report'].includes(method)) {
         const delivery = context.conversationDelivery
         admission.claimNative(delivery, { deliveryId: params.deliveryId, target: params.target,
@@ -481,7 +480,9 @@ test('facade reaches real child Room projection, writer and complete history str
   await facade.messenger.sendmessage({ from: h.fixture.bots[0].id, target: 'user', message: 'facade-history' }, options)
   const rows = await facade.store.timeline(h.fixture.bots[0].id, options)
   assert.equal(rows.at(-1).message, 'facade-history')
-  assert.deepEqual(await facade.rooms.messages('room-conversation-probe', options), [])
+  // room-v2: the saved row is also in the unified log of the Bot's room (member identity, room-unique id).
+  const roomRows = await facade.rooms.messages('room-conversation-probe', options)
+  assert.deepEqual(roomRows.map(row => [row.botId, row.message]), [[h.fixture.bots[0].id, 'facade-history']])
   await h.parent.control('quiesce')
 })
 
@@ -570,7 +571,7 @@ test('unknown authority, foreign lease, forged callback and per-call method esca
   const denied = await setup(t, { dispatcher: options => {
     const dispatcher = createConversationDispatcher(options)
     return { ...dispatcher, dispatch: (method, params, context) => method === 'rooms.list'
-      ? options.effect('runtime.room.context', { roomId: 'room-conversation-probe', messageId: 'message-a', speaker: 'bot', text: 'body' }, context)
+      ? options.effect('runtime.observer.snapshot', {}, context)
       : dispatcher.dispatch(method, params, context) }
   } })
   await assert.rejects(denied.request('rooms.list', {}), { code: 'CONVERSATION_IPC_INVALID' })
