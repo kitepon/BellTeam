@@ -216,8 +216,7 @@ export class SelfTurns {
       if (result.status === 'resync_required') {
         // Legacy state has no project association; let the public cursor check it before binding.
         if (current.project === undefined) return this.reset(bot, signal)
-        this.fail(bot.id, 'OBSERVER_RESYNC_REQUIRED', `BellTeam self turns: ${bot.id} の読んだ位置が古くなったので、今の位置から読み直します`)
-        return this.resync(bot, current, signal)
+        return this.resync(bot, current, signal, result.reason)
       }
       if (result.status === 'projection_pending' || result.status === 'ambiguous_parent') {
         this.pending.add(bot.id)
@@ -270,30 +269,46 @@ export class SelfTurns {
     return preface !== null && turn.user.trimStart().startsWith(preface)
   }
 
-  // 位置が無効になっても、その間に終わったターンは落とさない。読み直した中で、最後に見たターンより新しい分だけを受け取る。
-  // Throughline 0.14.3 は、Claudeの席の完了ターンの控えが256件を超えると、ターンが1つ増えるたびに前の位置を無効にする。
-  // 読み直しのたびに捨てていたので、その席が自分から始めたターンの回答が画面へ出なかった（2026-10-05、トロニーの席で2回）。
-  // 読み直しで返るのは、その席で最後にターンが終わった1つの会話の直近100件だけ。別の会話（子のAIなど）のターンが
-  // 後から終わっていると、元の会話の未読は返らず、ここでは拾えない（Throughlineが位置の不具合を直すまで残る）。
-  async resync(bot, current, signal) {
-    // どこまで見たか分からない時は、初めて見るBotと同じく今の位置から始める（過去のターンを流し込まない）。
-    if (!Number.isFinite(current.lastCompletedAt)) return this.reset(bot, signal)
-    this.assertCurrent(bot, signal)
-    const result = await this.readForBot(bot, {}, signal)
-    this.assertCurrent(bot, signal)
-    if (result.status === 'error') throw new Error(result.code ?? 'THROUGHLINE_OBSERVER_READ_FAILED')
-    if (result.status === 'projection_pending' || result.status === 'ambiguous_parent') {
-      this.pending.add(bot.id)
-      return false
+  // 位置が無効になっても、その間に終わったターンは落とさない。最後に見たターンの完了時刻より後に終わった分を、Throughlineへ
+// since読み（--since-completed-at、全会話・古い順）で頼み、ページごとに最後のターンの時刻から続けて、古い順に受け取る。
+// 読み直しのたびに捨てていたので、その席が自分から始めたターンの回答が画面へ出なかった（2026-10-05、トロニーの席で2回）。
+// 1行のログ（stderr）に残し、BugHubへ出すのは、窓から落ちた恐れ（historyTruncated）とページの穴の時だけ。きれいに戻った時はログだけ。
+async resync(bot, current, signal, reason) {
+    const info = { botId: bot.id, project: current.project, reason: reason ?? null, oldCursor: current.cursor, lastCompletedAt: current.lastCompletedAt, accepted: 0, skipped: 0 }
+    // どこまで見たか分からない時は、初めて見るBotと同じく今の位置から始める（過去のターンを流し込まない。取りこぼしではない）。
+    if (!Number.isFinite(current.lastCompletedAt)) {
+      this.report(`BellTeam self turns: resync ${JSON.stringify({ ...info, action: 'reset' })}`)
+      return this.reset(bot, signal)
     }
-    requireReadPage(result)
-    const since = current.lastCompletedAt
-    for (const turn of result.turns ?? []) {
-      if (Number.isFinite(turn.completed_at) && turn.completed_at > since) await this.accept(bot, current, turn, signal)
-      else if (turn.source_sha256 && !current.seen.includes(turn.source_sha256))
-        current.seen = [...current.seen, turn.source_sha256].slice(-SEEN_LIMIT)
+    let from = current.lastCompletedAt, truncated = false, through = null
+    for (;;) {
+      this.assertCurrent(bot, signal)
+      const result = await this.readForBot(bot, { sinceCompletedAt: from }, signal)
+      this.assertCurrent(bot, signal)
+      if (result.status === 'error') throw new Error(result.code ?? 'THROUGHLINE_OBSERVER_READ_FAILED')
+      if (result.status === 'projection_pending' || result.status === 'ambiguous_parent') {
+        this.pending.add(bot.id)
+        return false
+      }
+      requireReadPage(result, 'since')
+      truncated ||= result.historyTruncated === true
+      for (const turn of result.turns) {
+        if (turn.source_sha256 && !current.seen.includes(turn.source_sha256)) info.accepted++; else info.skipped++
+        await this.accept(bot, current, turn, signal)
+      }
+      if (result.page?.complete === false) {
+        const last = result.turns.at(-1)?.completed_at
+        // 時刻が進まない次ページは、同じ頁を読み続けるだけで、取りこぼしを見逃す。
+        if (!Number.isFinite(last) || last <= from) throw new Error('THROUGHLINE_OBSERVER_READ_INVALID')
+        from = last
+        continue
+      }
+      through = result.throughCursor
+      break
     }
-    current.cursor = result.throughCursor ?? null
+    current.cursor = through
+    this.report(`BellTeam self turns: resync ${JSON.stringify({ ...info, action: 'since', historyTruncated: truncated })}`)
+    if (truncated) this.fail(bot.id, 'OBSERVER_RESYNC_REQUIRED', `BellTeam self turns: ${bot.id} の読み直しで、古いターンが記録の窓から落ちた恐れがあります`)
     return true
   }
 
@@ -330,18 +345,23 @@ export class SelfTurns {
   }
 }
 
-function requireReadPage(result) {
-  if (!['snapshot', 'delta', 'thread_switched', 'host_switched'].includes(result?.status)
-    || !Array.isArray(result.turns) || typeof result.throughCursor !== 'string' || !result.throughCursor
-    || result.page?.complete === false && (typeof result.page.nextToken !== 'string' || !result.page.nextToken))
+function requireReadPage(result, status = null) {
+  const since = result?.status === 'since', open = result?.page?.complete === false
+  if (!(status ? result?.status === status : ['snapshot', 'delta', 'thread_switched', 'host_switched'].includes(result?.status))
+    || !Array.isArray(result.turns) || !(since && open) && (typeof result.throughCursor !== 'string' || !result.throughCursor)
+    || open && !since && (typeof result.page.nextToken !== 'string' || !result.page.nextToken))
     throw new Error('THROUGHLINE_OBSERVER_READ_INVALID')
 }
 
-export async function readObserverTurns({ project, afterCursor, throughCursor, pageToken }, { run, seatCommands = false, signal } = {}) {
+export async function readObserverTurns({ project, afterCursor, throughCursor, pageToken, sinceCompletedAt }, { run, seatCommands = false, signal } = {}) {
   const args = ['observer-read', '--project', project, '--wire', 'v2', '--limit', '100', '--json']
-  if (afterCursor) args.push('--after-cursor', afterCursor)
-  if (throughCursor) args.push('--through-cursor', throughCursor)
-  if (pageToken) args.push('--page-token', pageToken)
+  // since読みはcursor系の引数と一緒に使えない（Throughline契約）。
+  if (Number.isFinite(sinceCompletedAt)) args.push('--since-completed-at', String(sinceCompletedAt))
+  else {
+    if (afterCursor) args.push('--after-cursor', afterCursor)
+    if (throughCursor) args.push('--through-cursor', throughCursor)
+    if (pageToken) args.push('--page-token', pageToken)
+  }
   signal?.throwIfAborted()
   const execute = run ?? (seatCommands ? createSeatProcessRunner(project) : runObserverCommand)
   const { stdout } = await execute('throughline', args, { signal, ...(seatCommands ? {} : { env: runtimeEnvironment() }), maxBuffer: 16 * 1024 * 1024 })

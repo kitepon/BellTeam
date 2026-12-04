@@ -73,7 +73,7 @@ export function validateConversationEffect(method, params, capturedContext) {
       return true
     }
     case 'runtime.observer.read': return fields(params, { botId: id, scope: isObserverProjectScope }, {
-      afterCursor: nullable(text), throughCursor: nullable(text), pageToken: nullable(text),
+      afterCursor: nullable(text), throughCursor: nullable(text), pageToken: nullable(text), sinceCompletedAt: nullable(finite),
     })
     case 'execution.observation.source':
       if (capturedContext.actor?.kind !== 'observer') invalid()
@@ -111,13 +111,13 @@ export function validateConversationEffect(method, params, capturedContext) {
 }
 
 const observerStatus = oneOf('snapshot', 'delta', 'thread_switched', 'host_switched',
-  'resync_required', 'projection_pending', 'ambiguous_parent', 'error')
+  'since', 'resync_required', 'projection_pending', 'ambiguous_parent', 'error')
 const observerTurn = value => fields(value, {}, { source_sha256: text, turn_start: oneOf('prompt', 'self', 'unknown'),
   user: text, assistant: text, completed_at: nullable(finite) })
 function observerResult(value) {
   return fields(value, { status: observerStatus }, { throughCursor: nullable(text),
     page: value => fields(value, { complete: bool }, { nextToken: nullable(text) }),
-    turns: array(observerTurn), code: nonempty })
+    turns: array(observerTurn), code: nonempty, reason: nonempty, historyTruncated: bool })
 }
 
 // Keep only fields consumed by the existing v2 reader, without body truncation or cursor rewriting.
@@ -125,7 +125,7 @@ export function normalizeConversationObserverResult(value) {
   if (value?.schema !== 'throughline.observer_read.v2') invalid()
   const pick = (input, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(input, key)).map(key => [key, input[key]]))
   const result = { status: value.status,
-    ...pick(value, ['throughCursor', 'code']),
+    ...pick(value, ['throughCursor', 'code', 'reason', 'historyTruncated']),
     ...(Object.hasOwn(value, 'page') ? { page: pick(value.page, ['complete', 'nextToken']) } : {}),
     ...(Object.hasOwn(value, 'turns') ? { turns: value.turns.map(turn => pick(turn,
       ['source_sha256', 'turn_start', 'user', 'assistant', 'completed_at'])) } : {}),
