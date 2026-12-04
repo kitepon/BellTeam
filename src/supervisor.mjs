@@ -51,5 +51,5 @@ const stopped = waitForShutdown().then(() => runtime.stop())
 if (await runtime.start().then(() => true, error => { if (error?.code === 'STARTUP_INTERRUPTED') return false; throw error }))
   process.stderr.write('BellTeam ready\n')
 await stopped
-// Anything still holding the event loop (a seat child, a socket) must not keep the container past docker stop's grace.
-setTimeout(() => { process.stderr.write(`BODY_EXIT_FORCED ${process.getActiveResourcesInfo().join(',')}\n`); process.exit(0) }, 3000).unref()
+// Names what still holds the event loop after a finished stop; it never exits early, so no write in flight is cut (the root cause is fixed once the lab names it).
+setTimeout(() => process.stderr.write(`BODY_EXIT_HELD ${process.getActiveResourcesInfo().join(',')}\n`), 3000).unref()

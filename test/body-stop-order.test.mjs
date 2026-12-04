@@ -40,7 +40,8 @@ test('body stop: the public port answers until the last step, and a step that ne
   const port = runtime.gateway.address.port
   let stepDone = null
   const original = runtime.services.scheduler.stop.bind(runtime.services.scheduler)
-  runtime.services.scheduler.stop = () => { void original(); return new Promise(() => {}) } // a hung step in the middle of the close
+  let finished = false
+  runtime.services.scheduler.stop = async () => { await original(); await new Promise(resolve => setTimeout(resolve, 3600)); finished = true } // a slow step in the middle of the close
   assert.equal(await status(port), 200)
   const answers = []
   let probing = true
@@ -51,8 +52,8 @@ test('body stop: the public port answers until the last step, and a step that ne
   const began = Date.now()
   try { await runtime.stop(); stepDone = Date.now() } finally { process.stderr.write = write }
   probing = false; await probe
-  assert.ok(stepDone - began < 9000, 'the hung step is bounded (3s), not 30s')
-  assert.ok(stderr.some(line => line.startsWith('BODY_STOP_STEP_TIMEOUT') && line.includes('scheduler.stop')), 'the hung step names itself')
+  assert.ok(finished && stepDone - began >= 3500, 'the slow step is awaited to its end, never cut')
+  assert.ok(stderr.some(line => line.startsWith('BODY_STOP_PENDING') && line.includes('scheduler.stop')), 'the slow step names itself while it runs')
   const lastOk = Math.max(...answers.filter(([, code]) => code === 200).map(([at]) => at))
   assert.ok(lastOk >= stepDone - 400, `still answering 200 until the gateway is the last thing closed (last 200 ${stepDone - lastOk}ms before the end)`)
 })
