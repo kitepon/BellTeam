@@ -14,7 +14,7 @@ public sealed class PeerRouteTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound));
     }
 
-    private static string Row(string direction, bool withBot) => "{\"id\":\"p1\",\"kind\":\"peer\",\"direction\":\"" + direction + "\",\"at\":\"2026-12-04T08:00:00Z\",\"peer\":\"b2\",\"peerName\":\"アニス\",\"message\":\"確認お願いします\"" + (withBot ? ",\"bot\":{\"id\":\"b1\",\"name\":\"トロニー\"}" : "") + "}";
+    private static string Row(string direction, bool withBot, string? summary = null) => "{\"id\":\"p1\",\"kind\":\"peer\",\"direction\":\"" + direction + "\",\"at\":\"2026-12-04T08:00:00Z\",\"peer\":\"b2\",\"peerName\":\"アニス\",\"message\":\"確認お願いします\"" + (summary is null ? "" : ",\"requestSummary\":\"" + summary + "\"") + (withBot ? ",\"bot\":{\"id\":\"b1\",\"name\":\"トロニー\"}" : "") + "}";
 
     [Theory]
     [InlineData("sent", "トロニー → アニス")]
@@ -27,5 +27,17 @@ public sealed class PeerRouteTests
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == expected);
         await Task.CompletedTask;
+    });
+
+    [Theory]
+    [InlineData("デプロイの確認をお願いします", true)]
+    [InlineData(null, false)]
+    public Task TheRequestSummaryShowsUnderTheLabelOnlyWhenTheRowHasOne(string? summary, bool shown) => Ui.Run(async () =>
+    {
+        using var model = new LinuxWorkspace(origin => new BellApi(origin, new NoServer()));
+        var card = new MessageCard(new MessageItem(JsonSerializer.Deserialize<TimelineMessage>(Row("sent", true, summary), BellApi.Json)!), model);
+        var host = new Window { Content = card, Width = 420, Height = 140 }; host.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(shown, card.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == summary && block.IsVisible));
     });
 }

@@ -103,6 +103,8 @@ public sealed record TimelineMessage
     public string? Direction { get; init; }
     public Member? Sender { get; init; }
     public string? PeerName { get; init; }
+    // N102: what a peer row asks for, one line under the sender → recipient label; absent on older rows and servers.
+    public string? RequestSummary { get; init; }
     public string? Delivery { get; init; }
     public JsonElement DeliveryTracking { get; init; }
     public JsonElement Deliveries { get; init; }

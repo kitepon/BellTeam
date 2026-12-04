@@ -46,7 +46,7 @@ public sealed class MessageCard : ContentControl
     private MarkdownView? contentBody;
     private CancellationTokenSource? flash;
     public string? MessageId => messageId;
-    private TextBlock? peerLabel;
+    private TextBlock? peerLabel, peerSummary;
     private SecretCard? secret;
     private QuestionCard? question;
     private MachineRequestCard? machineCard;
@@ -141,7 +141,9 @@ public sealed class MessageCard : ContentControl
         else if (machineWords is not null) machineWords.Text = message.MachineEvent!.Text;
         else if (secret is not null || question is not null) UpdateRequest(message);
         else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9);
+        if (peerSummary is not null) ShowPeerSummary(message);
     }
+    private void ShowPeerSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary; peerSummary.IsVisible = !string.IsNullOrWhiteSpace(message.RequestSummary); }
 
     // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
     private void BuildPeer(TimelineMessage message)
@@ -155,7 +157,8 @@ public sealed class MessageCard : ContentControl
         var button = new Button { Classes = { "plain" }, Content = capsule, Background = Brushes.Transparent, Padding = default, Margin = default, CornerRadius = new CornerRadius(99), HorizontalAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetName(button, label.Text);
         button.Click += (_, _) => this.FindAncestorOfType<IMessageHost>()?.ShowPeerSheet(Message);
-        Content = button; peerLabel = label;
+        peerSummary = new TextBlock { FontSize = 13, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) }; ShowPeerSummary(message);
+        Content = new StackPanel { Children = { button, peerSummary } }; peerLabel = label;
     }
 
     // A machine seat's question or approval (machine-stream.md): the same white card as an owner question, drawn from the entry.
