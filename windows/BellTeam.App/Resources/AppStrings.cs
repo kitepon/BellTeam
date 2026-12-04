@@ -1034,5 +1034,6 @@ internal static class AppStrings
     public static string StartupViews_ServerSetupView_LocalConnect => Get("StartupViews_ServerSetupView_LocalConnect");
     public static string MemberEditors_Build_DefaultBot_1 => Get("MemberEditors_Build_DefaultBot_1");
     public static string MemberEditors_Build_DefaultBot_2 => Get("MemberEditors_Build_DefaultBot_2");
+    public static string MemberEditors_Build_DefaultBot_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberEditors_Build_DefaultBot_4"), a0);
     public static string MemberEditors_Build_DefaultBot_3 => Get("MemberEditors_Build_DefaultBot_3");
 }

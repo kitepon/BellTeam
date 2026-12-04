@@ -367,6 +367,20 @@ public sealed class EditorTests
     }
 
     // ---- the room editor ----
+    [Fact]
+    public void RoomDefaultRecipientCaptionNamesTheChosenMembersRole()
+    {
+        RunSta(() =>
+        {
+            using var workspace = Stubbed((request, _) => request.RequestUri!.AbsolutePath == "/api/rooms/room-work" ? StubHandler.Json("""{"room":{"id":"room-work","name":"作業部屋","purpose":"開発","memberIds":["bot-bell","bot-two"]}}""") : null, () => """{"bots":[{"id":"bot-bell","name":"ベル","position":"開発","displayName":"ベル 開発"},{"id":"bot-two","name":"ミカ","position":"調査担当","displayName":"ミカ 調査担当"}]}""");
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            var editor = new RoomEditorView(workspace, "room-work"); Await(editor.InitializeAsync());
+            Assert.Contains("（開発）", editor.DefaultCaption);
+            editor.DefaultPicker.SelectedValue = "bot-two"; Assert.Contains("（調査担当）", editor.DefaultCaption); Assert.DoesNotContain("統括", editor.DefaultCaption);
+            editor.Dispose();
+        });
+    }
+
     private static void Tap(DependencyObject root, string name) => Buttons(root).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == name).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
     // Mac RoomEditor: the room's members with a remove row each, a search over the others, and a plus row each; the saved ids are the same as before.
