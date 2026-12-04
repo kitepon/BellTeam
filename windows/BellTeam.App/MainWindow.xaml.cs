@@ -427,7 +427,7 @@ public partial class MainWindow : Window, IInspectorHost
         StopNoticeText.Text = notice?.Message ?? "";
         StopNoticeText.Foreground = notice?.IsError == true ? new SolidColorBrush(Color.FromRgb(255, 59, 48)) : (Brush)FindResource("Violet");
     }
-    // Mac: 「新着メッセージ」 once something new arrived while reading older messages, else 「最新へ」 (an arrow icon, no arrow character); the band is hidden at the bottom.
+    // Jump button: a small circle with a down arrow only; its accessible name is 「新着メッセージ」 once something new arrived while reading older messages, else 「最新へ」; hidden at the bottom.
     private ReplyReference? shownQuote;
     private void UpdateQuoteBar()
     {
@@ -450,7 +450,7 @@ public partial class MainWindow : Window, IInspectorHost
     {
         var atBottom = MessageHost.IsNewest;
         if (atBottom) unreadNew = false;
-        NewMessagesLabel.Text = unreadNew ? AppStrings.MainWindow_xaml_ShowLatestButton_1 : AppStrings.MainWindow_xaml_ShowLatestButton_2; System.Windows.Automation.AutomationProperties.SetName(NewMessagesButton, NewMessagesLabel.Text);
+        System.Windows.Automation.AutomationProperties.SetName(NewMessagesButton, unreadNew ? AppStrings.MainWindow_xaml_ShowLatestButton_1 : AppStrings.MainWindow_xaml_ShowLatestButton_2);
         NewMessagesBand.Visibility = atBottom && !unreadNew ? Visibility.Collapsed : Visibility.Visible;
     }
     private void NewMessages_Click(object sender, RoutedEventArgs e) { unreadNew = false; MessageHost.FollowNewest(); NewMessagesBand.Visibility = Visibility.Collapsed; }

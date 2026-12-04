@@ -96,11 +96,13 @@ public static class UiChecks {
     var scroll = (ScrollViewer)window.FindName("MessageScroll");
     scroll.ScrollToEnd(); await Layout(); Check(scroll.ScrollableHeight > 1000,"長い会話を配置できません。");
     scroll.ScrollToVerticalOffset(scroll.ScrollableHeight / 2); await Layout(); var offset = scroll.VerticalOffset;
-    var latest = (Button)window.FindName("NewMessagesButton"); var band = (FrameworkElement)window.FindName("NewMessagesBand"); string Shown() => ((TextBlock)window.FindName("NewMessagesLabel")).Text;
+    var latest = (Button)window.FindName("NewMessagesButton"); var band = (FrameworkElement)window.FindName("NewMessagesBand"); string Shown() => System.Windows.Automation.AutomationProperties.GetName(latest);
     Check(band.Visibility == Visibility.Visible && Shown() == "最新へ","読み返している間に「最新へ」が出ません。");
+    Check(latest.ActualWidth <= 40 && latest.ActualHeight <= 40 && Descendants<TextBlock>(latest).All(text => text.Text.Length <= 1),"最新へのボタンが小さな円の矢印だけになっていません。");
+    Check(band.TranslatePoint(new Point(band.ActualWidth, band.ActualHeight), root).X > root.ActualWidth / 2,"最新へのボタンが右下にありません。");
     newMessage = true; await workspace.RefreshManagementAsync(); await Layout();
     Check(Math.Abs(scroll.VerticalOffset-offset) < 1,"新着で読んでいた位置が動きました。");
-    Check(band.Visibility == Visibility.Visible && Shown() == "新着メッセージ" && System.Windows.Automation.AutomationProperties.GetName(latest) == "新着メッセージ","新着の入口が見えません。");
+    Check(band.Visibility == Visibility.Visible && Shown() == "新着メッセージ","新着の入口が見えません。");
     // a471-windows-older-button: nothing is pressed to read older rows; the scroll motion reads them (as on the Mac; the prefetch scenes below check that).
     Check(!Descendants<Button>(root).Any(button => button.Content as string == "以前のメッセージを読む"),"以前のメッセージを読むボタンが出ています（先読みだけで読む）。");
     Check(Application.Current.Windows.Cast<Window>().All(candidate => new WindowInteropHelper(candidate).Handle == IntPtr.Zero),"確認で窓のハンドルを作成しました。");
