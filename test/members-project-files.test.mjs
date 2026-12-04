@@ -25,12 +25,15 @@ test('fixed writer consumes generated text and preserves previous-session and ap
   await call('project.writeInstructions', { botId: 'bot-fixture', body: 'generated B' })
   await call('project.appendInstructions', { botId: 'bot-fixture', text: '\nappend' })
   assert.equal(await readFile(join(project, 'AGENTS.md'), 'utf8'), 'generated B\nappend')
-  assert.equal(await readFile(join(project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+  const claude = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
+  assert.equal(await readFile(join(project, 'CLAUDE.md'), 'utf8'), claude)
   assert.equal(await call('project.readPreviousSession', { botId: 'bot-fixture' }), 'memory\n')
   assert.equal((await stat(join(project, 'memory/previous-session.md'))).mode & 0o777, 0o600)
   assert.equal((await stat(join(project, 'AGENTS.md'))).mode & 0o777, 0o644)
   await call('global.writeInstructions', { body: 'global generated' })
   assert.equal(await readFile(join(home, '.codex/AGENTS.md'), 'utf8'), 'global generated')
+  assert.equal(await readFile(join(home, '.claude/CLAUDE.md'), 'utf8'), claude)
+  await assert.rejects(stat(join(home, '.codex/CLAUDE.md')))
   assert.equal((await stat(join(home, '.codex/AGENTS.md'))).mode & 0o777, 0o600)
 })
 

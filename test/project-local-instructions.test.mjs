@@ -10,6 +10,7 @@ import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
 import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
+const CLAUDE = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
 
 async function fixture(t) {
   const root = await mkdtemp(join(process.cwd(), '.local-instructions-'))
@@ -33,7 +34,7 @@ test('new and existing seats without a local source keep the exact generated ins
   await files.prepareStartupContext(profile, 'synthetic memory')
   assert.equal(await readFile(join(f.project, 'AGENTS.md'), 'utf8'), renderBotInstructions(profile, 'synthetic memory'))
   assert.equal(await readFile(f.local, 'utf8'), ' \n\t')
-  assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+  assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), CLAUDE)
 })
 
 test('existing empty-profile update is the regeneration entry and preserves edits across CLI changes', async t => {
@@ -54,7 +55,7 @@ test('existing empty-profile update is the regeneration entry and preserves edit
     assert(body.includes(`Synthetic ${harness}`) && body.includes(`memory ${harness}`))
     assert(body.includes('SYNTHETIC LOCAL V2') && !body.includes('SYNTHETIC LOCAL V1'))
     assert.equal(await readFile(f.local, 'utf8'), 'SYNTHETIC LOCAL V2\n')
-    assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+    assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), CLAUDE)
   }
   const restarted = new BotRegistry({ seedPath: join(f.root, 'seed.json'), botsRoot: join(f.root, 'bots'), stateRoot: join(f.root, 'state/bots') })
   await restarted.initialize()
@@ -83,7 +84,7 @@ test('members dispatcher and the real seat writer compose the same source for up
   assert(body.includes('Child synthetic') && body.includes('child synthetic memory'))
   assert(body.includes('SYNTHETIC CHILD REVISION') && !body.includes('SYNTHETIC CHILD LOCAL'))
   assert.equal(await readFile(f.local, 'utf8'), 'SYNTHETIC CHILD REVISION\n')
-  assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+  assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), CLAUDE)
   await dispatcher.control('quiesce', {}); await dispatcher.control('exit', {})
 })
 
@@ -101,7 +102,7 @@ test('invalid local sources fail before replacing either generated instruction f
     for (const write of writers) {
       await assert.rejects(write())
       assert.equal(await readFile(join(f.project, 'AGENTS.md'), 'utf8'), original)
-      assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+      assert.equal(await readFile(join(f.project, 'CLAUDE.md'), 'utf8'), CLAUDE)
     }
     await rm(f.local, { recursive: true, force: true })
   }

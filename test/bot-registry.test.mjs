@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { BotRegistry, normalizeSchedule } from '../src/bot-registry.mjs'
+const CLAUDE = `@AGENTS.md\n\n${await readFile(new URL('../config/common-claude.md', import.meta.url), 'utf8')}`
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-bots-'))
@@ -88,7 +89,7 @@ test('seedからBot別プロジェクトを作り、プロフィール変更を�
   assert.match(instructions, /実装担当/u)
   assert.match(instructions, /あなた自身が責任を持って進める担当の仕事/u)
   assert.match(instructions, /作業手順の詳細はこのプロジェクトの `docs\/`/u)
-  assert.equal(await readFile(join(root, 'bots/bot-b/CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+  assert.equal(await readFile(join(root, 'bots/bot-b/CLAUDE.md'), 'utf8'), CLAUDE)
   assert.ok((await import('node:fs')).existsSync(join(root, 'bots/bot-b/docs')), 'Bot作成時にdocs/を作る')
   assert.ok((await import('node:fs')).existsSync(join(root, 'bots/bot-b/assets/character-sheet')), 'Bot作成時にassets/character-sheet/を作る')
 })
@@ -100,7 +101,7 @@ test('起動前に前セッションの短期記憶をBot情報の後へ置く',
   const instructions = await readFile(join(root, 'bots/bot-a/AGENTS.md'), 'utf8')
   assert.ok(instructions.indexOf('# 自分のBot情報') < instructions.indexOf('# 前セッションの短期記憶'))
   assert.match(instructions, /直前の会話を続ける。/u)
-  assert.equal(await readFile(join(root, 'bots/bot-a/CLAUDE.md'), 'utf8'), '@AGENTS.md\n')
+  assert.equal(await readFile(join(root, 'bots/bot-a/CLAUDE.md'), 'utf8'), CLAUDE)
 })
 
 test('作成後のCLI変更はBot固有データを残してプロフィールへ永続化する', async () => {

@@ -54,6 +54,7 @@ on:
       - compose.cursor-update.yaml
       - compose.state-maintenance.json
       - config/common-agents.md
+      - config/common-claude.md
       - config/harness-products.json
       - config/ponytail-LICENSE
       - config/setup-guide.json
