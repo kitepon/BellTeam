@@ -375,3 +375,48 @@ test('audit_pending: projectChart extracts verified audit_pending phases and nud
   const out3 = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, again, clock: () => t, fresh: async () => [] })
   assert.equal(out3.prompted, 0)
 })
+
+test('core.nudge fresh(): keeps an audit_pending phase still open and drops one closed before send', async () => {
+  const makeRead = phaseStatus => ({
+    state: 'verified',
+    next_ready: [],
+    store: {
+      members: [{
+        plan: { plan_key: 'p1', phases: [{ phase_id: 'ph1', title: 'Phase 1', gate_policy: 'heavy' }], tasks: [] },
+        tasks: [],
+        phases: [{ phase_id: 'ph1', status: phaseStatus }],
+        coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } },
+        activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' } },
+      }],
+    },
+  })
+  const runCase = async closeBeforeFresh => {
+    let sourceCalls = 0, readCalls = 0
+    const sent = []
+    const cli = {
+      list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok-1' }],
+      sources: async ids => new Map(ids.map(id => [id, closeBeforeFresh && ++sourceCalls > 0 ? 'tok-2' : 'tok-1'])),
+      readNewsRecord: async () => ({}),
+      writeNewsRecord: async () => {},
+      readOwnerRecord: async () => ({}),
+      writeOwnerRecord: async () => {},
+      runHost: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
+      displayRead: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
+      run: async () => ({ exitCode: 0, stdout: JSON.stringify(makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready')), stderr: '' }),
+    }
+    const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+    const effect = async (method, params) => method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+      : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
+    const out = await core.nudge({ projectIds: ['alpha'] }, effect)
+    return { out, sent }
+  }
+  const kept = await runCase(false)
+  assert.equal(kept.out.prompted, 1)
+  assert.equal(kept.sent.length, 1)
+  assert.ok(kept.sent[0].message.includes('lattice todo phase close-unaudited --plan p1 --phase ph1 --reason <text>'), kept.sent[0].message)
+
+  const dropped = await runCase(true)
+  assert.equal(dropped.out.prompted, 0)
+  assert.equal(dropped.out.skipped, 1)
+  assert.equal(dropped.sent.length, 0)
+})

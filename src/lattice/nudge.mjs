@@ -1,5 +1,5 @@
-// Prompt sweep (README L13-L15; Owner 2026-11-12, the whole spec): every chart's cards from the memo projection (the screens' read,
-// no `todo nudge`) -> ONE prompt per lane Bot that is not running and has an in-progress or a startable task. No other condition.
+// Prompt sweep (README L13-L15; Owner 2026-11-12): every chart's cards and verified audit_pending phases from the memo projection (the screens' read,
+// no `todo nudge`) -> ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an audit_pending phase waiting to be closed.
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
 const LIMIT = 4000
 const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
