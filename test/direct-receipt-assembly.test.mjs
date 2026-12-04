@@ -66,6 +66,21 @@ test('parent saves while AI paused/child closed; mutex release and enabled event
   await f.direct.close(); assert.equal(f.listeners.size, 0)
 })
 
+// peer-summary-prod-fix: the durable receipt path builds its callbacks from notificationCallbacks, so a Bot-to-Bot delivery carries onSummary
+// (the kind execution needs to hand the request summary back) and the summary becomes the log record both Bots' peer rows read.
+test('a Bot-to-Bot durable dispatch carries onSummary, which writes the delivery summary record', async t => {
+  let captured = null
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, watchQueue: () => () => {}, async close() {}, async notify(_bot, _text, options) { captured = options; return { delivery: 'running' } } }) })
+  f.aiControl.enable()
+  const peer = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'peer input' }))
+  f.direct.start()
+  await settled(() => captured)
+  assert.equal(typeof captured.onSummary, 'function')
+  await captured.onSummary('表示幅の修正を頼む')
+  const rows = await f.direct.receipts.store.timeline('bot-quincy')
+  assert.equal(rows.find(row => row.kind === 'peer' && row.id === peer.delivery_id).requestSummary, '表示幅の修正を頼む')
+})
+
 test('native unknown is retained without replay; later independent peer input still proceeds', async t => {
   const f = await fixture(t, { nativeUnknown: true }); f.direct.start(); f.aiControl.enable()
   const receive = message => f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message }))
