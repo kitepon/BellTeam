@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import UIKit
 
-/// Room v2 composer recipient (rooms.md "部屋からの送信"): the default member (統括), Jev's pick, everyone, or chosen members.
+/// Room v2 composer recipient (rooms.md "部屋からの送信"): the default member, Jev's pick, everyone, or chosen members.
 enum RoomSendMode: String, Equatable {
     case standard = "default", auto, all, member
 

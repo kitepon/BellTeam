@@ -171,7 +171,7 @@ extension Bot {
 
 extension Room {
     private enum CodingKeys: String, CodingKey {
-        case id, name, purpose, representativeId, defaultBotId, memberIds, avatar, avatarVersion, recent
+        case id, name, purpose, defaultBotId, memberIds, avatar, avatarVersion, recent
     }
 
     init(from decoder: Decoder) throws {
@@ -179,7 +179,6 @@ extension Room {
         id = try c.decode(String.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         purpose = try c.decode(String.self, forKey: .purpose)
-        representativeId = try c.decodeIfPresent(String.self, forKey: .representativeId)
         defaultBotId = try c.decodeIfPresent(String.self, forKey: .defaultBotId)
         memberIds = try c.decode([String].self, forKey: .memberIds)
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
@@ -209,14 +208,18 @@ struct Room: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
     let purpose: String
-    let representativeId: String?
     let memberIds: [String]
     var avatar: String
     var avatarVersion: String? = nil
     let recent: RecentMessage?
-    /// Room v2: the default recipient (統括). Older servers send none; the first member is then the default.
+    /// Room v2: the default recipient. Older servers send none; the first member is then the default.
     var defaultBotId: String? = nil
     var defaultMemberId: String? { defaultBotId.flatMap { memberIds.contains($0) ? $0 : nil } ?? memberIds.first }
+    /// The default recipient picker's caption, naming the chosen member's position.
+    static func defaultRecipientNote(position: String?) -> String {
+        guard let position, !position.isEmpty else { return String(localized: "宛先を選ばずに送ったメッセージは、このメンバーへ届きます。") }
+        return String(localized: "宛先を選ばずに送ったメッセージは、このメンバー（\(position)）へ届きます。")
+    }
     /// The list row's one line. A machine seat's stream row is never shown there (Owner 2026-12-04).
     var listSubtitle: String {
         if let recent, recent.kind != "machine_event" { return recent.preview }
