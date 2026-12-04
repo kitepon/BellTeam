@@ -157,7 +157,7 @@ flowchart LR
 | 貼付け | MessageTextViewはfile URLを画像より先に読む。ファイルは一括、画像itemsは復号できたものを追加し、全て失敗ならcallbackでerror。どちらも無ければ標準の文字貼付け。pasteboard状態はchangeCountでcache |
 | PendingImage | file URLだけ受理。security scopeは読取後deferで解放。UIImageへ復号後、品質0.85のJPEG Dataとpreviewを保持。一般ファイルをメッセージへ送る経路はない |
 | 添付除去 | previewの×でID指定削除。画面とdraftの配列へ反映 |
-| ルーム宛先 | selectedTargetsをdraftへ保持。memberIdsから複数toggle。空ならroutingEnabled時にtargets=nilで自動選択。routing無効かつ空なら送信前にerror。1人表示はBot.name、複数は人数 |
+| ルーム宛先（ルームv2、conversation rooms.md「部屋からの送信」） | `RoomSendMode`（default／auto／all／member）と選んだ`selectedTargets`をdraftへ保持。メニューは「デフォルト（`Room.defaultMemberId`＝統括）」「自動判定（Jev）」「全員」とメンバーの複数選択（選ぶとmember）。送信は`RoomSendMode.request`が`mode`（defaultは省略）と`targets`（memberだけ）を作り、`POST /api/rooms/:id/messages`へ渡す。送信前の宛先エラーは無い（自動判定が使えない時のdefaultへの戻りは本体が行う）。旧の返信者ラベル（routing pending/ready/failed）は描かない |
 | キーボード | Mac/iPad外付けはReturn送信、Shift/Option+Return改行。iPhoneは標準keyCommands |
 
 ## 送信・受付・配送
@@ -290,7 +290,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   Pick["本文を長押しして選ぶ → 選択メニューの「転送」（行全体）<br/>画像だけの行はバブルのcontextMenu<br/>MessageText.customActions ← TimelineMessage.isForwardable"] --> Sheet["ForwardSheet（.sheet）<br/>プレビュー・転送先（Bot→部屋、8件超は検索）・コメント（任意）"]
-  Sheet --> Send["SendMessageBody{message: コメント, forward:{source:{kind,id}, message_id}}<br/>POST 転送先 T/messages（authorizeAIUse → BellAPI.sendMessage）<br/>部屋で返信者の自動選択が無い時は targets を選ばせる"]
+  Sheet --> Send["SendMessageBody{message: コメント, forward:{source:{kind,id}, message_id}}<br/>POST 転送先 T/messages（authorizeAIUse → BellAPI.sendMessage）<br/>部屋はmode省略（デフォルト宛先）で送る"]
   Send -->|"成功"| Done["「転送しました（転送先）。」"]
   Send -->|"404 / 415 / 400 / その他"| Words["ForwardSheet.failureMessage: 言葉で出す（サーバーの文言は出さない）"]
   Server["本体: 元の発言を引いて message と origin を保存"] --> History["GET T/messages の行に origin"]
@@ -332,7 +332,7 @@ flowchart TD
 | 読む側 | 拡張だけ。未ログイン・Keychainを読めない・クッキー期限切れは、アプリを開いてログインし直す案内。拡張はクッキーの更新も購読の確認もしない |
 | 購読 | アプリの`authorizeAIUse`と同じ規則（サーバーが開発者モード、またはAppleの購読が有効な期限）。期限はアプリが書いた値 |
 | 送らないもの | `share.app`（iOSは送信元アプリ名を渡さない）、ファイル（a289が本番に出るまで。20MiB/5個の上限は本体） |
-| 部屋 | 返信者の自動選択が無い部屋の`targets`は拡張では選ばせない（アプリから送る） |
+| 部屋 | 宛先は選ばせない（mode省略のデフォルト宛先で送る） |
 | 追加の権限 | 新Bundle ID `<アプリID>.ShareExtension`、Keychain共有（署名時に作られる） |
 
 試験：`BellBotTests/ShareClientTests`（本文・期限・購読・別ホスト・送り先・言葉。URLProtocolで）。未確認：拡張の通し動作（共有シートに出る・送る）と署名後のKeychain共有、Mac(Catalyst)の共有メニュー、実機。

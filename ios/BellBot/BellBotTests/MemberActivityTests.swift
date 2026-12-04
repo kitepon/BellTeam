@@ -60,6 +60,23 @@ final class MemberActivityTests: XCTestCase {
         XCTAssertEqual(owner.avatar, "")
     }
 
+    /// Room v2 (conversation rooms.md): the default recipient, and the four send modes' request fields.
+    func testRoomV2DefaultRecipientAndSendModes() throws {
+        func room(_ extra: String) throws -> Room {
+            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"","representativeId":null,"memberIds":["a","b"],"recent":null\#(extra)}"#.utf8))
+        }
+        XCTAssertEqual(try room(#","defaultBotId":"b""#).defaultMemberId, "b")
+        XCTAssertEqual(try room("").defaultMemberId, "a")
+        XCTAssertEqual(try room(#","defaultBotId":"gone""#).defaultMemberId, "a")
+        XCTAssertNil(RoomSendMode.request(.standard, targets: ["a"]).mode)
+        XCTAssertEqual(RoomSendMode.request(.auto, targets: []).mode, "auto")
+        XCTAssertEqual(RoomSendMode.request(.all, targets: []).mode, "all")
+        let member = RoomSendMode.request(.member, targets: ["b", "a"])
+        XCTAssertEqual(member.mode, "member")
+        XCTAssertEqual(member.targets, ["a", "b"])
+        XCTAssertNil(RoomSendMode.request(.member, targets: []).mode)
+    }
+
     func testSteeredDeliveryJoinsTheRunningTurnInsteadOfAddingARow() throws {
         let response = try JSONDecoder().decode(QueueResponse.self, from: Data("""
         {"items":[

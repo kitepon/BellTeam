@@ -139,7 +139,7 @@ struct SchedulesView: View {
     private func fetchEntries(_ requested: ScheduleRefreshRequest) async {
         loading = entries.isEmpty
         do {
-            let sources = ScheduleSource.listed(bots: store.bots, rooms: store.rooms)
+            let sources = ScheduleSource.listed(bots: store.bots)
             let request = refreshState.hasLoadedAll ? requested : .all
             let api = store.api
             var bulk: [ChatTarget: [ScheduledEntry]]?
@@ -357,7 +357,6 @@ private struct ScheduleRequest: Encodable {
     let at: String?
     let expression: String?
     let timezone: String?
-    let targets: [String]?
     let intervalDays: Int?
     let startDate: String?
     let time: String?
@@ -383,7 +382,6 @@ private struct ScheduleEditor: View {
     @State private var hour = 9
     @State private var weekdays: Set<Int> = [1]
     @State private var expression = "0 9 * * 1-5"
-    @State private var selectedTargets: Set<String> = []
     @State private var intervalDays = 2
     @State private var startDate = Date()
     @State private var intervalHours = 3
@@ -393,11 +391,7 @@ private struct ScheduleEditor: View {
     @State private var errorText: String?
 
     private var targets: [(ChatTarget, String)] {
-        store.bots.map { (.bot($0.id), $0.displayName) } + store.rooms.map { (.room($0.id), $0.name) }
-    }
-    private var room: Room? {
-        guard case .room(let id) = target else { return nil }
-        return store.rooms.first { $0.id == id }
+        store.bots.map { (.bot($0.id), $0.displayName) }
     }
 
     var body: some View {
@@ -408,31 +402,14 @@ private struct ScheduleEditor: View {
                         ForEach(targets, id: \.0) { item in Text(item.1).tag(Optional(item.0)) }
                     }
                     .disabled(initial != nil)
-                    .onChange(of: target) { _, next in
-                        if case .room = next {
-                            selectedTargets.removeAll()
-                        }
-                    }
-                    if let room {
-                        Text("返信するメンバーを指定。未選択なら自動選択し、発言は全員に届きます。")
-                            .font(.footnote)
-                        ForEach(room.memberIds, id: \.self) { id in
-                            Toggle(store.bots.first(where: { $0.id == id })?.displayName ?? id,
-                                   isOn: Binding(get: { selectedTargets.contains(id) }, set: { value in
-                                if value { selectedTargets.insert(id) } else { selectedTargets.remove(id) }
-                            }))
-                        }
-                    }
                 }
                 Section(header: BellSectionHeader(String(localized: "実行内容"))) {
                     TextField("予定の名前", text: $name)
-                    if room == nil {
-                        Picker("種類", selection: $action) {
+                    Picker("種類", selection: $action) {
                             Text("AIへの指示").tag("prompt")
                             Text("コマンド").tag("command")
-                        }
                     }
-                    if action == "command" && room == nil {
+                    if action == "command" {
                         // Folded by default: the line carries paths and IDs that only matter when changing it.
                         DisclosureGroup("コマンドを表示して編集", isExpanded: Binding(
                             get: { showCommand || command.isEmpty }, set: { showCommand = $0 })) {
@@ -545,12 +522,11 @@ private struct ScheduleEditor: View {
                 date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: date) ?? date
             } else { frequency = "cron" }
         }
-        if room != nil { selectedTargets = Set(item.targets ?? []) }
     }
 
     private func save() async {
         guard let target else { return }
-        let content = action == "command" && !target.isRoom ? command : prompt
+        let content = action == "command" ? command : prompt
         guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorText = String(localized: "実行内容を入力してください。"); return
         }
@@ -570,13 +546,12 @@ private struct ScheduleEditor: View {
         let request = ScheduleRequest(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             kind: ["once", "interval_days", "interval_hours"].contains(frequency) ? frequency : "cron",
-            prompt: action == "command" && !target.isRoom ? nil : prompt,
-            command: action == "command" && !target.isRoom ? command : nil,
+            prompt: action == "command" ? nil : prompt,
+            command: action == "command" ? command : nil,
             enabled: true,
             at: frequency == "once" ? ISO8601DateFormatter().string(from: date) : nil,
             expression: cron,
             timezone: frequency == "once" ? nil : (initial?.schedule.timezone ?? TimeZone.current.identifier),
-            targets: target.isRoom && !selectedTargets.isEmpty ? Array(selectedTargets) : nil,
             intervalDays: frequency == "interval_days" ? intervalDays : nil,
             startDate: frequency == "interval_days" ? DateFormatter.bellCalendarDate.string(from: startDate) : nil,
             time: frequency == "interval_days" ? String(format: "%02d:%02d", hr, min) : nil,
