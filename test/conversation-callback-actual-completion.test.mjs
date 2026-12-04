@@ -9,7 +9,7 @@ const setup = dispatch => {
   return { gate, root, delivery }
 }
 
-test('caller deadline preserves original callback actual ACK and permits old resume while busy', async () => {
+test('caller deadline preserves original callback actual ACK and stays pending without gating drain', async () => {
   const actual = Promise.withResolvers(), callerError = Object.assign(Error('caller deadline'), { code: 'CONVERSATION_IPC_TIMEOUT' })
   const caller = Promise.reject(callerError); caller.catch(() => {}); caller.completion = actual.promise
   const { gate, root, delivery } = setup(() => caller)
@@ -17,7 +17,7 @@ test('caller deadline preserves original callback actual ACK and permits old res
   let settled = false; callback.then(() => { settled = true }, () => { settled = true })
   gate.finish(delivery); gate.finish(root); const ticket = gate.close()
   await tick(); assert.equal(settled, false); assert.equal(gate.snapshot().unconfirmed, false)
-  assert.deepEqual(await gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
   gate.resume(ticket); gate.assertLease(root); gate.assertLease(delivery)
   actual.resolve({ applied: true }); assert.deepEqual(await callback, { applied: true })
   await tick(); assert.equal(gate.snapshot().active, 0); assert.equal(gate.snapshot().unconfirmed, false)
@@ -31,12 +31,12 @@ test('caller success cannot substitute for still pending actual save ACK', async
   actual.resolve({ applied: true }); await callback; assert.equal(gate.snapshot().unconfirmed, false)
 })
 
-test('actual callback rejection preserves the original error and fails protocol', async () => {
+test('actual callback rejection preserves the original error and fails protocol without gating close', async () => {
   const actual = Promise.withResolvers(), caller = Promise.resolve({ applied: true }); caller.completion = actual.promise
   const { gate, delivery } = setup(() => caller), original = Error('actual save rejected')
   const callback = gate.invoke(delivery, 'user.complete', {}), rejected = assert.rejects(callback, error => error === original)
   actual.reject(original); await rejected; assert.equal(gate.snapshot().unconfirmed, true)
-  await assert.rejects(gate.drain(gate.close()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
+  assert.deepEqual(await gate.drain(gate.close()), { status: 'drained' })
 })
 
 test('invalid actual ACK remains protocol failure even when caller claimed success', async () => {

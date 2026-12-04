@@ -20,31 +20,15 @@ function fixture(exchangeMutex, retire) {
   return { assembly, calls, diagnostics }
 }
 
-test('first protocol failure survives busy and acquisition contention without waiting on the original error', async () => {
+test('protocol failure no longer notifies the assembly to retire the writer, even after the exchange goes idle', async () => {
   const mutex = createModuleExchangeMutex(), release = mutex.reserve()
-  let contention = true, attempts = 0
-  const exchangeMutex = { waitForIdle: mutex.waitForIdle, runExclusive: action => {
-    attempts++
-    if (contention) {
-      contention = false
-      const releaseRace = mutex.reserve()
-      queueMicrotask(releaseRace)
-      return mutex.runExclusive(action)
-    }
-    return mutex.runExclusive(action)
-  } }
-  const { assembly, calls, diagnostics } = fixture(exchangeMutex, async () => {
-    await assert.rejects(mutex.runExclusive(() => assert.fail('concurrent exchange entered')), { code: 'MODULE_EXCHANGE_BUSY' })
-    return { available: false }
-  })
+  const { assembly, calls, diagnostics } = fixture(mutex, async () => ({ available: false }))
   fail(assembly.admission); fail(assembly.admission)
-  assert.deepEqual(calls, [])
   assert.equal(assembly.admission.inspectAdmission().failed, true)
-  release(); await setImmediate()
-  assert.equal(attempts, 2)
-  assert.deepEqual(calls, [{ generation: 'builtin' }])
+  release(); await setImmediate(); await mutex.runExclusive(() => {})
+  assert.deepEqual(calls, [])
   assert.deepEqual(diagnostics, [])
-  await mutex.runExclusive(() => {})
+  assert.doesNotThrow(() => assembly.admission.finish(assembly.admission.enter()))
   await assembly.close()
 })
 
@@ -65,7 +49,7 @@ test('stale generation or parent close discards a pending notification without r
   }
 })
 
-test('issued retirement rejection stays unknown, is owned by the diagnostic path and is not replayed', async () => {
+test('protocol failure leaves no retirement or diagnostic to replay and does not gate new operations', async () => {
   const mutex = createModuleExchangeMutex()
   const { assembly, calls, diagnostics } = fixture(mutex, () => Promise.reject(Error('private provider detail')))
   fail(assembly.admission)
@@ -73,22 +57,22 @@ test('issued retirement rejection stays unknown, is owned by the diagnostic path
   fail(assembly.admission)
   await mutex.runExclusive(() => {})
   await setImmediate()
-  assert.deepEqual(calls, [{ generation: 'builtin' }])
-  assert.deepEqual(diagnostics, [{ code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' }])
+  assert.deepEqual(calls, [])
+  assert.deepEqual(diagnostics, [])
   assert.equal(assembly.admission.inspectAdmission().failed, true)
+  assembly.admission.finish(assembly.admission.enter())
   await assembly.close()
 })
 
-test('actual assembly notification retires its real child and releases exchange before Q resumes with old native held', { timeout: 6000 }, async t => {
+test('actual protocol failure keeps its real child and writer, releases nothing early, and old native stays held', { timeout: 6000 }, async t => {
   t.mock.method(console, 'error', () => {})
   const root = await mkdtemp(join(tmpdir(), 'protocol-parent-'))
   await mkdir(join(root, 'state'))
-  const mutex = createModuleExchangeMutex(), children = [], resumed = Promise.withResolvers(), native = Promise.withResolvers()
+  const mutex = createModuleExchangeMutex(), children = [], native = Promise.withResolvers()
   let initialGeneration, lease, delivery
   const assembly = createConversationAssembly({ root, membersAdmission: new MembersAdmission(), exchangeMutex: mutex,
     getServices: () => ({ bots: { refresh: async () => {}, values: () => [], readRemovalStates: async () => ({ removals: [] }) } }),
     createFacade: () => ({ assets: {} }),
-    onState: state => { if (initialGeneration && state.available && state.generation !== initialGeneration) resumed.resolve(state) },
     spawnProcess: (_entry, args, options) => {
       const child = spawn(process.execPath, [new URL('./fixtures/conversation-channel-child.mjs', import.meta.url).pathname, root, args[0]], options)
       children.push(child); return child
@@ -109,19 +93,16 @@ test('actual assembly notification retires its real child and releases exchange 
   fail(assembly.admission)
   assert.equal(children.length, 1)
   assert.equal(children[0].exitCode, null)
-  release()
-  const state = await resumed.promise
-  assert.equal(state.currentVersionId, null)
-  assert.equal(children.length, 2)
-  assert.notEqual(children[0].exitCode, null)
-  assert.equal(children[0].connected, false)
-  assert.equal(children[0].stdout.closed, true); assert.equal(children[0].stderr.closed, true)
-  assert.equal(assembly.admission.inspectAdmission().failed, false)
+  release(); await setImmediate(); await mutex.runExclusive(() => {})
+  assert.equal(children.length, 1)
+  assert.equal(children[0].exitCode, null)
+  assert.equal(assembly.admission.capture().generation, initialGeneration)
+  assert.equal(assembly.admission.inspectAdmission().failed, true)
   assert.equal(assembly.admission.assertLease(delivery), delivery)
   assert.equal(assembly.admission.snapshot().active, 2)
   assert.equal(assembly.admission.snapshot().unconfirmed, true)
   const current = assembly.admission.enter()
-  assert.notEqual(current.generation, initialGeneration)
+  assert.equal(current.generation, initialGeneration)
   assembly.admission.finish(current)
   await mutex.waitForIdle()
   await mutex.runExclusive(() => {})

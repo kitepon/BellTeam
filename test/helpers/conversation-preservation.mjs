@@ -55,7 +55,8 @@ export async function createConversationPreservationFixture({ root, appRoot }) {
   const counts = () => ({ ...activity(), backgroundPolls })
   const wrapEffects = original => async (method, params, context) => {
     const observing = context.rootMethod === 'observation.poll'
-    if (!observing) effects++
+    // The fork.sweep tick and the child's rooms.list probe run by themselves (read-only); only calls the stage makes are business effects.
+    if (!observing && !['fork.sweep', 'rooms.list'].includes(context.rootMethod)) effects++
     if (/^execution\.(notify|turn|report|background\.begin|observation\.source|reconcile|closeLaunch)$/u.test(method)) {
       native++
     }
@@ -100,15 +101,15 @@ export async function createConversationPreservationFixture({ root, appRoot }) {
     const owner = operation => assembly.run({ kind: 'owner' }, operation)
     assert.deepEqual((await owner(() => services.store.timeline(botId))).map(row => row.message), messages)
     assert.equal((await owner(() => services.rooms.read(roomId))).name, roomName)
-    assert.deepEqual((await owner(() => services.rooms.messages(roomId))).map(row => row.message), ['fixture-room-history'])
+    assert.deepEqual((await owner(() => services.rooms.messages(roomId))).map(row => row.message), ['fixture-room-history', ...messages.slice(2)]) // room v2: a Bot's rows join the unified room log
     assert.deepEqual(await owner(() => services.rooms.listSchedules(roomId)), [])
     await owner(() => services.bots.refresh())
     const current = services.bots.get(botId)
     for (const key of ['id', 'name', 'position', 'role']) assert.equal(current[key], bot[key])
     const direct = `${label}-direct`, word = `${label}-word`
     const delivery = assembly.run({ kind: 'bot', botId }, () => services.messenger.sendmessage({ from: botId, target: 'user', message: direct }))
-    assert(delivery.completion instanceof Promise)
-    await delivery; await delivery.completion
+    // A durable receipt answers once the row is saved; it has no separate completion.
+    assert((await delivery).delivery_id)
     const display = assembly.run({ kind: 'observer' }, () => services.messenger.appendInterimWords(botId, `fixture-${label}`, [{ text: word }]))
     assert(display.completion instanceof Promise)
     await display; await display.completion

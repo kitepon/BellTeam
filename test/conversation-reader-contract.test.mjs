@@ -70,25 +70,32 @@ test('an incomplete tail is held by direct and by the room log, never repaired',
   }
 })
 
-test('direct and the room log both reject an unknown schema', async t => {
-  const { path } = await file(t)
+test('an unknown schema: direct quarantines the row with a diagnostic, the room log rejects', async t => {
+  const { path } = await file(t), found = []
   await writeFile(path, line(fixture.unknownRoom))
-  await assert.rejects(new ConversationStore({ logPath: path }).entries(), /MESSAGE_LOG_INVALID/u)
+  assert.deepEqual(await new ConversationStore({ logPath: path, onCorruption: found.push.bind(found) }).entries(), [])
+  assert.deepEqual(found.map(({ code, line, reason }) => ({ code, line, reason })), [{ code: 'MESSAGE_LOG_INVALID', line: 1, reason: 'schema' }])
   await assert.rejects(new RoomTimeline(path).messages(), /ROOM_TIMELINE_INVALID/u)
 })
 
-test('invalid complete batches do not partially replace a previously read snapshot', async t => {
-  for (const room of [false, true]) {
-    const { path } = await file(t), initial = room ? roomRow : fixture.direct
-    await writeFile(path, line(initial))
-    const reader = room ? new RoomTimeline(path) : new ConversationStore({ logPath: path })
-    const read = () => room ? reader.messages() : reader.records()
-    assert.equal((await read()).length, 1)
-    await appendFile(path, line(room ? { ...roomRow, item: { ...roomRow.item, id: 'second' } } : { ...initial, delivery_id: 'second' }) + 'null\n')
-    await assert.rejects(read())
-    assert.equal((room ? reader.state : reader.read).offset, Buffer.byteLength(line(initial)))
-    await assert.rejects(read())
-  }
+test('an invalid complete line: direct keeps its valid neighbours and reports once, the room log keeps its snapshot and rejects', async t => {
+  const direct = await file(t), found = []
+  await writeFile(direct.path, line(fixture.direct))
+  const store = new ConversationStore({ logPath: direct.path, onCorruption: found.push.bind(found) })
+  assert.equal((await store.records()).length, 1)
+  await appendFile(direct.path, line({ ...fixture.direct, delivery_id: 'second' }) + 'null\n')
+  assert.equal((await store.records()).length, 2)
+  assert.equal((await store.records()).length, 2)
+  assert.deepEqual(found.map(({ line, reason }) => ({ line, reason })), [{ line: 3, reason: 'schema' }])
+
+  const room = await file(t), initial = line(roomRow)
+  await writeFile(room.path, initial)
+  const timeline = new RoomTimeline(room.path)
+  assert.equal((await timeline.messages()).length, 1)
+  await appendFile(room.path, line({ ...roomRow, item: { ...roomRow.item, id: 'second' } }) + 'null\n')
+  await assert.rejects(timeline.messages())
+  assert.equal(timeline.state.offset, Buffer.byteLength(initial))
+  await assert.rejects(timeline.messages())
 })
 
 test('missing histories remain empty and an existing self-turn cursor is read without observer calls', async t => {

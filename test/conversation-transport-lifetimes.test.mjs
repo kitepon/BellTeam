@@ -24,16 +24,16 @@ function fixture(t, { kinds = ['delivery.status'], dispatch = async () => ({ app
   return { gate, wait, calls, transport, root, delivery, get native() { return native } }
 }
 
-test('notify accepted releases caller only, long native job stays busy through 60 seconds without abort or resend', async t => {
+test('notify accepted releases caller only; a long native job is never aborted or resent and close does not gate or wait for it', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const f = fixture(t)
   assert.deepEqual(await f.transport.notify(bot, 'one input', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery }), { delivery: 'running' })
   f.gate.finish(f.root); const ticket = f.gate.close(), drain = f.gate.drain(ticket)
-  t.mock.timers.tick(60_000); assert.deepEqual(await drain, { status: 'busy' }); assert.equal(f.native, 1)
+  t.mock.timers.tick(60_000); assert.deepEqual(await drain, { status: 'drained' }); assert.equal(f.native, 1)
   f.gate.assertLease(f.delivery); f.gate.resume(ticket); f.wait.resolve(done()); await f.transport.idle(bot.id); await tick()
   assert.deepEqual(await f.gate.drain(f.gate.close()), { status: 'drained' }); assert.equal(f.native, 1)
 })
-test('user.complete save ACK is tracked before native issuance and is separate from accepted', async t => {
+test('user.complete save ACK is awaited before the turn resolves and is separate from accepted; close does not wait for it', async t => {
   const ack = deferred(), began = deferred()
   const f = fixture(t, { kinds: ['delivery.status', 'user.complete'], dispatch: async (kind, params, binding) => {
     assert.equal(binding.deliveryId, 'delivery-a')
@@ -43,16 +43,17 @@ test('user.complete save ACK is tracked before native issuance and is separate f
   const completion = f.transport.turn(bot, 'one input', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery })
   await completion.accepted; f.gate.finish(f.root); const ticket = f.gate.close()
   f.wait.resolve(done()); await began.promise
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
+  let resolved = false; completion.then(() => { resolved = true }); await tick(); assert.equal(resolved, false)
   ack.resolve({ applied: true }); assert.equal(await completion, 'reply'); await tick()
   assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' }); assert.equal(f.native, 1)
 })
-test('nonawait turn.end holds old callback lifetime after native job idle without delaying accepted', async t => {
+test('nonawait turn.end runs after native job idle without delaying accepted; close does not wait for it', async t => {
   const background = deferred(), began = deferred()
   const f = fixture(t, { kinds: ['turn.end'], dispatch: async (kind) => { assert.equal(kind, 'turn.end'); began.resolve(); return background.promise } })
   await f.transport.notify(bot, 'one', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery })
   f.gate.finish(f.root); const ticket = f.gate.close(); f.wait.resolve(done()); await began.promise; await f.transport.idle(bot.id)
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
   background.resolve({ applied: true }); await tick(); assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' })
 })
 test('one registered delivery cannot issue native twice or switch its target', async t => {
@@ -61,11 +62,11 @@ test('one registered delivery cannot issue native twice or switch its target', a
   await assert.rejects(f.transport.notify(bot, 'duplicate', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
   assert.equal(f.native, 1); f.gate.finish(f.root); f.wait.resolve(done()); await f.transport.idle(bot.id)
 })
-test('closing conversation admission prevents only new watches while currentWork and existing end detection continue', async t => {
+test('closing conversation admission no longer gates watches; currentWork and end detection continue', async t => {
   const f = fixture(t, { kinds: [] })
   f.gate.finish(f.delivery); f.gate.finish(f.root); await tick()
   const ticket = f.gate.close()
-  await f.transport.watchSeatTurns([bot]); assert.equal(f.transport.watches.size, 0); assert.equal(f.transport.currentWork(bot).state, 'working')
+  await f.transport.watchSeatTurns([bot]); assert.equal(f.transport.watches.size, 1); assert.equal(f.transport.currentWork(bot).state, 'working')
   f.gate.resume(ticket); await f.transport.watchSeatTurns([bot]); assert.equal(f.transport.watches.size, 1)
   const waiting = f.gate.close(); f.wait.resolve(done()); await f.transport.idle(bot.id); await tick()
   assert.deepEqual(await f.gate.drain(waiting), { status: 'drained' })
@@ -77,24 +78,24 @@ test('derived report uses the same old operation but still obeys global stop and
   await f.gate.runBackground(f.delivery, async () => {
     report = f.gate.deriveReport(f.delivery, { deliveryId: 'report-a', reason: 'missing', dispatch: async (kind, params) => { status = params; return { applied: true } } })
     assert.deepEqual(await f.transport.notifyReport(bot, 'fixed report request', { queue: { groupId: 'report-a', context: 'report' }, conversationDelivery: report }), { report: 'unavailable', reason: 'not_issued' })
-    assert.equal(status.delivery, 'stopped'); assert.equal(status.error.code, 'AI_GLOBAL_PAUSED')
+    assert.equal(status.delivery, 'stopped'); assert.equal(status.error.code, 'BOT_DELIVERY_FAILED') // status carries the safe stage code; the stop is the 'stopped' delivery
   })
   f.gate.finish(f.delivery); f.gate.finish(f.root); await tick()
   assert.equal(f.native, 0); assert.deepEqual(await f.gate.drain(f.gate.close()), { status: 'drained' })
 })
 
-test('followInterim final read and slow words ACK remain part of the real job after native done', async t => {
+test('followInterim final read and slow words ACK still finish before the job idles; close does not wait for them', async t => {
   const ack = deferred(), began = deferred()
   const f = fixture(t, { kinds: ['delivery.words'], interim: [{ seq: 1, text: 'last words', kind: 'interim' }], dispatch: async (kind, params) => {
     assert.equal(kind, 'delivery.words'); assert.equal(params.words[0].text, 'last words'); began.resolve(); return ack.promise
   } })
   await f.transport.notify(bot, 'one', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery })
   f.gate.finish(f.root); const ticket = f.gate.close(); f.wait.resolve(done()); await began.promise
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
   ack.resolve({ applied: true }); await f.transport.idle(bot.id); await tick()
   assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' }); assert.equal(f.native, 1)
 })
-test('existing watch keeps its captured generation through final interim ACK while new watch admission is closed', async t => {
+test('existing watch keeps its captured generation through final interim ACK; close does not wait for it', async t => {
   const ack = deferred(), began = deferred()
   const f = fixture(t, { kinds: [], interim: [{ seq: 1, text: 'watch words' }] })
   f.gate.finish(f.delivery); f.gate.finish(f.root); await tick()
@@ -103,7 +104,7 @@ test('existing watch keeps its captured generation through final interim ACK whi
     assert.equal(words[0].text, 'watch words'); began.resolve(); return ack.promise
   } })
   const ticket = f.gate.close(); f.wait.resolve(done()); await began.promise
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'busy' })
+  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
   ack.resolve({ applied: true }); await f.transport.idle(bot.id); await tick()
   assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' }); assert.equal(f.native, 0)
   assert.equal(f.calls.filter(name => name === 'pty_list').length, 1)

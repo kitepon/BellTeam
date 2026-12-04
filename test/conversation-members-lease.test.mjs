@@ -28,39 +28,20 @@ test('直接予定は第2引数の同opaque leaseだけをnotifyへ渡し、保�
   assert.equal(Object.hasOwn(calls[1].options, 'membersLease'), false)
 })
 
-for (const firstFails of [false, true]) test(`部屋順序待ちとfanoutで同leaseを保持、先行失敗=${firstFails}`, async () => {
+// room-v2: a room post only picks recipients and hands each one to the direct send; it carries no members lease and no ordering of its own.
+test('部屋投稿は宛先ごとに直接送信へ渡し、leaseも順序待ちも持たない。一部失敗は failed に残る', async () => {
   const bots = new Map(['bot-a', 'bot-b'].map(id => [id, { id, name: id }]))
-  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: [...bots.keys()] }
-  const records = [], calls = [], entered = Promise.withResolvers(), release = Promise.withResolvers()
-  const rooms = new Map([[room.id, room]])
-  rooms.appendMessage = async (id, record) => { records.push(record) }
-  const firstLease = opaque(), secondLease = opaque()
+  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: [...bots.keys()], defaultBotId: 'bot-a' }
+  const rooms = new Map([[room.id, room]]), sent = []
   const messenger = new RoomMessenger({ bots, rooms,
-    roomTurns: async ({ text }) => {
-      if (text === 'first') { entered.resolve(); await release.promise; if (firstFails) throw new Error('fixture routing failed') }
-      return []
-    },
-    transport: { async notify(bot, text, options) { calls.push({ bot, text, options }); return { delivery: 'running' } } },
-  })
-  const input = message => ({ from: 'scheduler', room: room.id, message, targets: ['bot-a'], membersLease: opaque() })
-  const first = messenger.sendroommessage(input('first'), { membersLease: firstLease })
-  const firstResult = firstFails ? assert.rejects(first, /fixture routing failed/u) : first
-  await entered.promise
-  const options = { membersLease: secondLease }
-  const second = messenger.sendroommessage(input('second'), options)
-  options.membersLease = opaque()
-  assert.equal(calls.length, 0)
-  release.resolve()
-  await firstResult
-  const result = await second
-  assert.equal(result.delivery, 'running')
-  const secondCalls = calls.filter(call => call.options.queue.message === 'second')
-  assert.equal(secondCalls.length, 2)
-  assert.ok(secondCalls.every(call => call.options.membersLease === secondLease))
-  assert.ok(calls.filter(call => call.options.queue.message === 'first').every(call => call.options.membersLease === firstLease))
-  assert.doesNotMatch(JSON.stringify(records) + JSON.stringify(result) + calls.map(call => call.text + JSON.stringify(call.options.queue)).join(''), /private-lease|membersLease/u)
-  await messenger.sendroommessage(input('ordinary'))
-  assert.ok(calls.filter(call => call.options.queue.message === 'ordinary').every(call => !Object.hasOwn(call.options, 'membersLease')))
+    send: async ({ target, ...input }) => { sent.push({ target, ...input }); if (target === 'bot-b') throw Object.assign(new Error('x'), { code: 'FIXTURE_FAILED' }); return { delivery: 'running', delivery_id: 'd-' + target } } })
+  const result = await messenger.sendroommessage({ from: 'scheduler', room: room.id, message: 'hi', mode: 'all' })
+  assert.deepEqual(sent.map(item => item.target), ['bot-a', 'bot-b'])
+  assert.ok(sent.every(item => item.from === 'scheduler' && item.message === 'hi'))
+  assert.deepEqual(result.failed, [{ target: 'bot-b', code: 'FIXTURE_FAILED' }])
+  assert.equal(result.id, 'bot-a:d-bot-a')
+  const all = new RoomMessenger({ bots, rooms, send: async () => { throw new Error('all failed') } })
+  await assert.rejects(all.sendroommessage({ from: 'scheduler', room: room.id, message: 'hi', mode: 'all' }), /all failed/u)
 })
 
 test('notify拒否は同leaseの一回だけで返し、会話側で再発行しない', async t => {
@@ -73,7 +54,7 @@ test('notify拒否は同leaseの一回だけで返し、会話側で再発行し
   assert.deepEqual(calls, [lease])
 })
 
-for (const roomDelivery of [false, true]) test(`交換中のfresh refreshも同既受付leaseで継続する、部屋=${roomDelivery}`, async t => {
+test('交換中のfresh refreshも同既受付leaseで継続する', async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-refresh-lease-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const lease = opaque(), reads = [], notified = []
@@ -87,18 +68,12 @@ for (const roomDelivery of [false, true]) test(`交換中のfresh refreshも同�
     notified.push(options.queue)
     return { delivery: 'running' }
   } }
-  const room = { id: 'room-a', name: 'fixture', purpose: '', memberIds: ['bot-a'] }
-  const records = [], rooms = new Map([[room.id, room]])
-  rooms.appendMessage = async (id, record) => { records.push(record) }
-  const messenger = roomDelivery ? new RoomMessenger({ bots, rooms, transport, roomTurns: async () => [] })
-    : new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
-  const send = options => roomDelivery
-    ? messenger.sendroommessage({ from: 'scheduler', room: room.id, message: 'fixture', targets: ['bot-a'], membersLease: lease }, options)
-    : messenger.sendmessage({ from: 'scheduler', target: 'bot-a', message: 'fixture', membersLease: lease }, options)
+  const messenger = new BellTeamMessenger({ bots, transport, logPath: join(root, 'messages.jsonl') })
+  const send = options => messenger.sendmessage({ from: 'scheduler', target: 'bot-a', message: 'fixture', membersLease: lease }, options)
   await assert.rejects(send(), { status: 503 })
   assert.equal(notified.length, 0)
   assert.equal((await send({ membersLease: lease })).delivery, 'running')
   assert.deepEqual(reads, [lease])
   assert.equal(notified.length, 1)
-  assert.doesNotMatch(JSON.stringify(records) + JSON.stringify(notified), /membersLease|private-lease/u)
+  assert.doesNotMatch(JSON.stringify(notified), /membersLease|private-lease/u)
 })

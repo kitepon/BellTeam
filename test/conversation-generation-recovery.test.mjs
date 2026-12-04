@@ -9,6 +9,7 @@ const register = (gate, root, dispatch = async () => ({ applied: true })) => gat
   { deliveryId: 'delivery-a', target: 'bot-a', kinds: ['delivery.words'], dispatch })
 const unknown = { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' }
 const refused = { code: 'CONVERSATION_NOT_ACCEPTED' }
+const settled = async promise => { let done = false; promise.then(() => { done = true }, () => { done = true }); await tick(); return done }
 
 async function failedGeneration() {
   const failures = [], gate = new ConversationLifetimes('old', { onProtocolFailure: value => failures.push(value) })
@@ -18,15 +19,11 @@ async function failedGeneration() {
   return { gate, root, delivery, callbacks, failures, ticket: gate.close() }
 }
 
-test('failed generation recovers closed; retired callbacks fail without poisoning a new root or drain', async () => {
+test('failed generation recovers without gating; retired callbacks fail without poisoning a new root or drain', async () => {
   const { gate, root, delivery, callbacks, failures, ticket } = await failedGeneration()
-  await assert.rejects(gate.drain(ticket), unknown)
-  assert.throws(() => gate.adopt(ticket, 'new'), refused)
+  assert.deepEqual(await gate.drain(ticket), { status: 'drained' })
   gate.recover(ticket, 'old', 'new')
-  assert.deepEqual(gate.snapshot(), { generation: 'new', closed: true, active: 0, unconfirmed: false })
-  assert.throws(() => gate.enter(), refused)
-  // The controller owns restore/ready and child resume ACK before opening the same ticket.
-  gate.resume(ticket)
+  assert.deepEqual(gate.snapshot(), { generation: 'new', closed: false, active: 0, unconfirmed: false })
   const fresh = gate.enter(), actual = deferred()
   gate.trackCompletion(fresh, actual.promise); gate.finish(fresh)
   const freshTicket = gate.close(), draining = gate.drain(freshTicket)
@@ -34,48 +31,44 @@ test('failed generation recovers closed; retired callbacks fail without poisonin
     () => callbacks.onInterim(['late']),
     () => gate.assertCallback(delivery, { generation: 'new' }),
     () => gate.deliveryFor(root, { deliveryId: 'delivery-a', target: 'bot-a' }),
-    () => gate.runBackground(delivery, () => Promise.resolve()),
   ]) assert.throws(operation, unknown)
+  assert.throws(() => gate.runBackground(delivery, () => Promise.resolve()), refused) // released lease: not live, no new failure
   assert.deepEqual(failures, [{ code: unknown.code, generation: 'old' }])
-  assert.equal(gate.snapshot().unconfirmed, false)
-  actual.resolve(); assert.deepEqual(await draining, { status: 'drained' })
-  gate.adopt(freshTicket, 'third'); gate.resume(freshTicket)
+  // drain only observes: it does not wait for the live fresh operation
+  assert.deepEqual(await draining, { status: 'drained' }); assert.equal(gate.snapshot().active, 1)
+  actual.resolve(); await tick(); assert.equal(gate.snapshot().active, 0)
+  gate.adopt(freshTicket, 'third'); gate.finish(gate.enter())
 })
 
-test('recovery waits real native, parent effect and release ACK; preserves original native rejection', async () => {
+test('recovery does not wait; real native, parent effect and release ACK still hold the original completion; original native rejection is preserved', async () => {
   const gate = new ConversationLifetimes('old'), root = gate.enter(), delivery = register(gate, root)
   const native = deferred(), effect = deferred(), releaseAck = deferred(), nativeError = new Error('original native unknown')
-  const nativeResult = native.promise.catch(error => error)
+  const nativeResult = native.promise.catch(error => error), receipt = { mode: 'agent_dispatch', event_cursor: 3, wait_process: 'original' }
   gate.claimNative(delivery, { deliveryId: 'delivery-a', target: 'bot-a', kind: 'notify' })
-  gate.trackCompletion(delivery, native.promise); gate.trackCompletion(root, effect.promise); gate.trackCompletion(root, releaseAck.promise)
-  gate.trackNativeContinuation(delivery, { mode: 'agent_dispatch', event_cursor: 3, wait_process: 'original' }, native.promise)
+  gate.trackCompletion(root, effect.promise); gate.trackCompletion(root, releaseAck.promise)
+  gate.trackNativeContinuation(delivery, receipt, native.promise)
   const originalDone = gate.operationCompletion(root)
   assert.throws(() => gate.assertCallback(delivery, {}), unknown)
   gate.finish(delivery); gate.finish(root); const ticket = gate.close()
-  assert.throws(() => gate.recover(ticket, 'old', 'new'), refused)
-  assert.equal(gate.operationCompletion(root), originalDone)
+  gate.recover(ticket, 'old', 'new'); gate.resume(ticket)
+  assert.equal(gate.operationCompletion(root), originalDone); assert.equal(await settled(originalDone), false)
   native.reject(nativeError); assert.equal(await nativeResult, nativeError); await tick()
-  assert.throws(() => gate.recover(ticket, 'old', 'new'), refused)
+  assert.equal(gate.snapshot().unconfirmed, true) // unknown native outcome stays recorded
   effect.resolve(); await tick()
-  assert.throws(() => gate.recover(ticket, 'old', 'new'), refused)
-  releaseAck.reject(new Error('old ACK missing')); await originalDone
-  gate.recover(ticket, 'old', 'new')
-  assert.equal(gate.snapshot().active, 0)
+  releaseAck.reject(new Error('old ACK missing')); await tick()
+  assert.equal(await settled(originalDone), false) // unknown native keeps the slot until the seat is observed settled
+  assert.equal(gate.confirmNativeSettled(delivery, receipt), true); await originalDone
+  assert.equal(gate.snapshot().active, 0); assert.equal(gate.snapshot().unconfirmed, false)
 })
 
-test('recovery requires exact ticket, its original generation and a distinct valid next generation', async () => {
+test('recovery refuses an invalid next generation id and keeps the current writer', async () => {
   const { gate, ticket } = await failedGeneration()
-  for (const [candidate, previous, next] of [
-    [{ ...ticket }, 'old', 'new'], [ticket, 'wrong', 'new'], [ticket, 'old', 'old'],
-    [ticket, 'old', ''], [ticket, 'old', 'invalid generation'],
-  ]) {
-    assert.throws(() => gate.recover(candidate, previous, next), refused)
+  for (const next of ['', 'invalid generation']) {
+    assert.throws(() => gate.recover(ticket, 'old', next), refused)
     assert.deepEqual(gate.snapshot(), { generation: 'old', closed: true, active: 0, unconfirmed: true })
   }
   gate.recover(ticket, 'old', 'new')
-  assert.throws(() => gate.recover(ticket, 'old', 'another'), refused)
-  assert.throws(() => gate.recover(ticket, 'new', 'another'), refused)
-  gate.resume(ticket); assert.throws(() => gate.recover(ticket, 'new', 'another'), refused)
+  assert.deepEqual(gate.snapshot(), { generation: 'new', closed: false, active: 0, unconfirmed: false })
 })
 
 test('self-declared retired generation does not exempt a forged capability from current protocol failure', async () => {
@@ -86,17 +79,17 @@ test('self-declared retired generation does not exempt a forged capability from 
   assert.deepEqual(failures.map(value => value.generation), ['old', 'new'])
 })
 
-test('abnormal exit can recover a drained generation without requiring a callback failure', async () => {
+test('abnormal exit recovers at once while the dying operation keeps its real completion', async () => {
   const gate = new ConversationLifetimes('old'), root = gate.enter(), ticket = gate.close()
-  assert.throws(() => gate.recover(ticket, 'old', 'new'), refused)
   const done = gate.operationCompletion(root)
-  gate.finish(root); await done
   gate.recover(ticket, 'old', 'new'); gate.resume(ticket)
+  assert.equal(gate.snapshot().active, 1); assert.equal(await settled(done), false)
   const next = gate.enter(); gate.finish(next)
-  assert.equal(gate.snapshot().unconfirmed, false)
+  gate.finish(root); await done
+  assert.deepEqual(gate.snapshot(), { generation: 'new', closed: false, active: 0, unconfirmed: false })
 })
 
-test('accepted transport native keeps recovery closed until its original waiter really settles, without another send', async t => {
+test('accepted transport native is not waited on by recovery and never sends again', async t => {
   const gate = new ConversationLifetimes('old'), root = gate.enter(), waiting = deferred()
   const delivery = gate.registerDelivery(root, { deliveryId: 'native-a', target: 'bot-a', kinds: [], dispatch() {} })
   let sends = 0
@@ -113,23 +106,19 @@ test('accepted transport native keeps recovery closed until its original waiter 
   await result.accepted
   const original = gate.operationCompletion(root), ticket = gate.close()
   gate.finish(root)
-  assert.throws(() => gate.recover(ticket, 'old', 'new'), refused)
-  assert.equal(gate.operationCompletion(root), original)
+  gate.recover(ticket, 'old', 'new'); gate.resume(ticket)
+  assert.equal(gate.operationCompletion(root), original); assert.equal(await settled(original), false)
   waiting.resolve({ outcome: 'done', turn_id: 'native-turn' })
   assert.equal(await result, 'original'); await original
-  gate.recover(ticket, 'old', 'new'); gate.resume(ticket)
   assert.equal(sends, 1)
 })
 
-test('unopened recovered candidate can be replaced with ordinary adopt under the same closed ticket', async () => {
+test('unopened recovered candidate can be replaced with ordinary adopt', async () => {
   const { gate, ticket, callbacks } = await failedGeneration()
   gate.recover(ticket, 'old', 'candidate-a')
   // Runtime has reaped the failed restore/ready candidate; no root was ever admitted.
-  assert.equal(gate.snapshot().closed, true)
   gate.adopt(ticket, 'candidate-b')
   assert.throws(() => callbacks.onInterim(['late']), unknown)
-  assert.deepEqual(gate.snapshot(), { generation: 'candidate-b', closed: true, active: 0, unconfirmed: false })
-  assert.throws(() => gate.enter(), refused)
-  gate.resume(ticket)
-  const fresh = gate.enter(); gate.finish(fresh)
+  assert.deepEqual({ ...gate.snapshot(), unconfirmed: undefined }, { generation: 'candidate-b', closed: false, active: 0, unconfirmed: undefined })
+  gate.finish(gate.enter())
 })

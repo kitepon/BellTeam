@@ -53,7 +53,7 @@ test('lifetime helper is dormant and rejects missing runtime, invalid target and
   await f.close(); assert.equal(f.snapshot().closed, true)
 })
 
-for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${kind} holds original operation across timed busy/resume then permits replacement`, { timeout: kind === 'report' ? 80_000 : 15_000 }, async t => {
+for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${kind} survives a planned exchange: no gate, no replay, unknown outcome only for the dying child's callers`, { timeout: kind === 'report' ? 80_000 : 15_000 }, async t => {
   const { fixture, runtime, children } = await setup(t)
   const controller = runtime.services.conversationAssembly.controller, before = controller.snapshot()
   const held = await fixture.hold(kind), pending = held.snapshot()
@@ -64,19 +64,18 @@ for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${k
     assert.equal(pending.reportUsesOriginalOperation, true); assert.equal(pending.reportSends, 1)
   }
   if (kind !== 'report') t.mock.timers.enable({ apis: ['setTimeout'] })
-  const began = performance.now()
   const replacing = controller.replace(version)
-  const rejected = assert.rejects(replacing, { code: 'CONVERSATION_DRAIN_TIMEOUT' })
   for (let n = 0; n < 100 && controller.snapshot().phase !== 'quiescing'; n++) await tick()
-  assert.equal(controller.snapshot().phase, 'quiescing')
   await tick()
   if (kind !== 'report') t.mock.timers.tick(60_000)
-  await rejected
+  await replacing // the exchange is no longer vetoed by the live turn: quiesce bound passes, the old child is replaced
   if (kind !== 'report') t.mock.timers.reset()
-  else assert.ok(performance.now() - began >= 59_000)
-  assert.equal(children.length, 1); assert.equal(controller.snapshot().generation, before.generation)
-  held.assertResumed()
-  await held.release()
+  assert.equal(children.length, 2); assert.notEqual(controller.snapshot().generation, before.generation)
+  assert.equal(held.snapshot().originalOperationLive, true)
+  // The dying child's own callers end with unknown outcome (callback ACK lost with the child); the report ACK is already settled.
+  const outcome = await held.release().then(() => 'ok', error => error.code)
+  assert.equal(outcome, kind === 'report' ? 'ok' : 'CONVERSATION_IPC_ACK_TIMEOUT')
+  assert.equal(held.snapshot().originalOperationLive, false)
   assert.equal(fixture.snapshot().sourceSends, 1); assert.equal(fixture.snapshot().bodyResends, 0)
   assert.equal(fixture.snapshot().nativeAborts, 0); assert.equal(fixture.snapshot().nativeStops, 0)
   assert.equal(fixture.snapshot().sdkCloses, 0); assert.equal(fixture.snapshot().ptyCloses, 0)
@@ -154,26 +153,23 @@ test('original accepted native survives the actual channel 60-second boundary th
   t.diagnostic(JSON.stringify({ scope: 'actual-AppRuntime-original-native61s', elapsedMilliseconds: elapsed, before, retained, ended }))
 })
 
-test('original callback ACK survives actual60s busy and old resume then ends the real root', { timeout: 85_000 }, async t => {
+test('original callback ACK across an actual 60s planned exchange: old child replaced, its caller ends unknown, no resume or replay', { timeout: 85_000 }, async t => {
   const { fixture, runtime, children } = await setup(t)
   const assembly = runtime.services.conversationAssembly, controller = assembly.controller
   const held = await fixture.hold('callback'), before = held.snapshot(), generation = controller.snapshot().generation, pid = children[0].pid
   assert.equal(before.callbackPending, true); assert.equal(before.nativeDone, 1)
   const began = performance.now()
-  await assert.rejects(controller.replace(version), { code: 'CONVERSATION_DRAIN_TIMEOUT' })
+  await controller.replace(version)
   const elapsedMilliseconds = performance.now() - began, retained = held.snapshot()
   assert.ok(elapsedMilliseconds >= 59_000 && elapsedMilliseconds < 80_000)
-  assert.equal(retained.callbackPending, true); assert.equal(retained.originalOperationLive, true)
-  assert.equal(retained.rootResultSettled, false); assert.equal(retained.rootRPCSettled, false)
-  assert.equal(assembly.admission.snapshot().unconfirmed, false)
-  assert.equal(children.length, 1); assert.equal(children[0].pid, pid); assert.equal(children[0].exitCode, null)
-  assert.equal(controller.snapshot().generation, generation); held.assertResumed()
-  await held.release()
+  assert.equal(retained.originalOperationLive, true)
+  assert.equal(children.length, 2); assert.ok(children[0].exitCode !== null || children[0].signalCode !== null); assert.notEqual(children[1].pid, pid)
+  assert.notEqual(controller.snapshot().generation, generation)
+  const outcome = await held.release().then(() => 'ok', error => error.code)
+  assert.match(outcome, /^CONVERSATION_IPC_(ACK_)?TIMEOUT$/)
   const ended = held.snapshot()
   assert.equal(ended.callbackPending, false); assert.equal(ended.originalOperationLive, false)
-  assert.equal(ended.rootResultSettled, true); assert.equal(ended.rootRPCSettled, true)
-  assert.equal(assembly.admission.snapshot().unconfirmed, false)
-  assert.equal(ended.resumed, 1); assert.equal(ended.released, 1)
+  assert.equal(ended.resumed, 0); assert.equal(ended.released, 1)
   assert.equal(ended.sourceSends, 1); assert.equal(ended.nativeDone, 1)
   for (const key of ['nativeAborts', 'nativeStops', 'bodyResends', 'sdkCloses', 'ptyCloses']) assert.equal(ended[key], 0)
   t.diagnostic(JSON.stringify({ scope: 'actual-AppRuntime-original-callback60s-resume', elapsedMilliseconds, before, retained, ended }))
