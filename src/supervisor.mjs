@@ -51,3 +51,5 @@ const stopped = waitForShutdown().then(() => runtime.stop())
 if (await runtime.start().then(() => true, error => { if (error?.code === 'STARTUP_INTERRUPTED') return false; throw error }))
   process.stderr.write('BellTeam ready\n')
 await stopped
+// Anything still holding the event loop (a seat child, a socket) must not keep the container past docker stop's grace.
+setTimeout(() => { process.stderr.write(`BODY_EXIT_FORCED ${process.getActiveResourcesInfo().join(',')}\n`); process.exit(0) }, 3000).unref()
