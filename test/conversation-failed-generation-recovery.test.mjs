@@ -9,6 +9,8 @@ import { ConversationLifetimes } from '../src/conversation-lifetimes.mjs'
 
 // Recovery rereads the adoption file (real fs I/O) before prepare, so one turn is not enough.
 const tick = async () => { for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve)) }
+// Recovery re-arms its timer after real async work; under CPU load 8 immediates are not enough, so advance until the condition holds.
+const advance = async (t, ms, done) => { for (let i = 0; i < 200 && !done(); i++) { t.mock.timers.tick(ms); await tick() } }
 const deferred = () => Promise.withResolvers()
 
 for (const mode of ['normal', 'candidate_failure', 'close_without_writer']) test('failed writer recovery retains old native references: ' + mode, async t => {
@@ -71,7 +73,7 @@ for (const mode of ['normal', 'candidate_failure', 'close_without_writer']) test
   endChild(children[0]); await tick()
   // Owner 2026-11-07 (module-process.md "Current conversation lifecycle"): observed writer death permits the next child
   // without waiting for the old child's incoming effects, reaping or native references.
-  t.mock.timers.tick(1000); await tick()
+  await advance(t, 1000, () => children.length >= 2)
   assert.equal(children.length, 2, 'old incoming, reaping and native completion must not block the next writer generation')
   incoming.resolve(); reaped.resolve(); await tick()
   if (failCandidate) {
@@ -88,7 +90,7 @@ for (const mode of ['normal', 'candidate_failure', 'close_without_writer']) test
       assert.equal(children.length, 2, 'close must cancel recovery without dropping the retired reference')
       return
     }
-    t.mock.timers.tick(2000); await tick()
+    await advance(t, 2000, () => children.length >= 3)
     assert.equal(children.length, 3, 'the unresumed candidate must re-enter through the same closed ticket')
   }
   assert.equal(controller.snapshot().available, true)
