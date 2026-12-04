@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T20:14:53Z",
-  "expiresAt": "2026-12-11T20:14:53Z",
+  "publishedAt": "2026-12-04T20:42:21Z",
+  "expiresAt": "2026-12-11T20:42:21Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "1014bd7d72832e8f959e7ddea187ffdd5f2ce64cac58e6db902c940d0af2d9f9",
+      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
+      "versionId": "fb87ebacc10213474d95df3dbd69daef4a55c398c165038fec9f0fb6650525ea",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz",
-          "bytes": 3801909,
-          "sha256": "1014bd7d72832e8f959e7ddea187ffdd5f2ce64cac58e6db902c940d0af2d9f9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-amd64.tar.gz",
+          "bytes": 3802091,
+          "sha256": "fb87ebacc10213474d95df3dbd69daef4a55c398c165038fec9f0fb6650525ea"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11092,
-          "sha256": "ebea4a48aba6d02c9706fe8cb13ee54490c5e0fc273750e12d889f08af4304f3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11284,
+          "sha256": "50bbc465e62b9614088b120899d82ad5d687198cd3fa7314917596d3090b355a"
         },
-        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28"
+        "signerCommit": "e05830bee8926f2334a131786dc960089cc3a187"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,13 +231,13 @@
         }
       },
       "changes": [
-        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直し、落ちた可能性がある時だけ報告するようになりました。"
+        "再同期のたびの記録を専用のファイルへ書き、取りこぼしの疑いがある時だけ BugHub へ報告するようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "5906f901e151e8d2c358d9c2c2297ceff0406fdee02b991cce41dfaf2e410afc",
+      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
+      "versionId": "19a90aafcefada8bc77c67a0d8ec47ae3fe67eb46d6d3e7fb094844e2f42fe17",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -245,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz",
-          "bytes": 3801909,
-          "sha256": "5906f901e151e8d2c358d9c2c2297ceff0406fdee02b991cce41dfaf2e410afc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-arm64.tar.gz",
+          "bytes": 3802091,
+          "sha256": "19a90aafcefada8bc77c67a0d8ec47ae3fe67eb46d6d3e7fb094844e2f42fe17"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11084,
-          "sha256": "6483817cc3d375c3e6163e37a7c216f60bc93a68df4f3de26652da5ff3dc8084"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11366,
+          "sha256": "ba5f3e05e208c0dd174f18f8f4b74f2283c1959202a4d6f061df11a17a7cbd64"
         },
-        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28"
+        "signerCommit": "e05830bee8926f2334a131786dc960089cc3a187"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,7 +284,7 @@
         }
       },
       "changes": [
-        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直し、落ちた可能性がある時だけ報告するようになりました。"
+        "再同期のたびの記録を専用のファイルへ書き、取りこぼしの疑いがある時だけ BugHub へ報告するようになりました。"
       ]
     },
     {
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621",
+      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
+      "versionId": "sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,21 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直すため、Throughline 0.24.0 以上を同梱しました。",
-        "認証仲介の待ち時間と、通知中継の診断を、記録に残すようになりました。"
+        "再同期の記録を、BugHub へ診断として出さず、専用のファイルへ書くようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621",
+      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
+      "versionId": "sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -747,8 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直すため、Throughline 0.24.0 以上を同梱しました。",
-        "認証仲介の待ち時間と、通知中継の診断を、記録に残すようになりました。"
+        "再同期の記録を、BugHub へ診断として出さず、専用のファイルへ書くようになりました。"
       ]
     },
     {
