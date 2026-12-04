@@ -24,7 +24,7 @@ flowchart TD
 | --- | --- |
 | iPhoneのBotRow | 名前は`displayName`。副題は`CurrentWork.label(currentWork)`（下の現在の仕事）を最大2行（幅80まで全文）で表示。カード外寸は不変（高さ87、アバター57固定）で、文字11.5pt・内側余白11・chevronを名前行へ移す文字配置だけで収める |
 | iPhoneのRoomRow | BotRowと同じ行（`HomeView`の`HomeRow`、アバター57）を縦に並べる。名前はname、日時は`BellDate.short(recent.at)`、副題は`Room.listSubtitle`を1行 |
-| Room.listSubtitle | `recent.preview`。recent無し、または`recent.kind == "machine_event"`（機械席の行は一覧に出さない）ならpurpose、purpose空なら「チームで話す」 |
+| Room.listSubtitle | `summary.text`（`GET /api/rooms`の`summary: {text, botId, at} \| null`。参加メンバーの仕事の要約のうち最新。省略可で、変化はSSE topic `rooms`の読み直しで反映。保存直後は前の値を保持）があればそれ。無ければ`recent.preview`。recent無し、または`recent.kind == "machine_event"`（機械席の行は一覧に出さない）ならpurpose、purpose空なら「チームで話す」 |
 | iPad/MacのBot行 | `SidebarRowLabel`へ`displayName`と`CurrentWork.label(currentWork)`を渡し、副題を最大2行で表示（Roomは1行のまま）。アバターは従来の1.2倍（iPad 40→48、Mac 48→57.6）。副題11pt。一覧の列幅はiPadもMacと同じ320〜420（既定340）で、幅80の全文が2行に収まる |
 | 現在の仕事 | `GET /api/bots`の`currentWork`。working+currentは本人の要約、working+staleは「作業中・要約期限切れ」、他のworkingは「作業中・要約未設定」、idleは「待機中」、unknown・欠落は「仕事状況を未取得」。文言はWebの`workLabel`と同じ。直近発言や予定promptは副題に使わない |
 | iPad/MacのRoom行 | メンバーと同じ`SidebarRowLabel`の行へ`name`と`Room.listSubtitle`を渡す |
