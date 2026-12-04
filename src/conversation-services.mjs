@@ -7,7 +7,7 @@ import { RoomRegistry } from './room-registry.mjs'
 import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { SeatTurns } from './seat-turns.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
-import { SelfTurns, readObserverTurns } from './self-turns.mjs'
+import { SelfTurns, readObserverTurns, resyncLogAppender } from './self-turns.mjs'
 import { checkObserverProjects } from './observer-check.mjs'
 import { chooseRoomMember } from './room-routing.mjs'
 
@@ -40,7 +40,7 @@ export function createConversationServices({ root, bots, transport, notification
     })
     // ハーネスが自分から始めたターンは配送を通らないので、Throughlineの記録から拾って会話画面へ出す。
     const selfTurns = new SelfTurns({
-      bots, statePath: join(root, 'logs/self-turns.json'),
+      bots, statePath: join(root, 'logs/self-turns.json'), log: resyncLogAppender(join(root, 'logs/self-turns-resync.jsonl')),
       appendAnswer: (botId, groupId, text) => messenger.appendInterimWords(botId, groupId, [{ text, kind: 'answer' }]),
       afterTurn: turn => turnReports.afterTurn(turn),
       shown: botId => transport.shownInSelfTurn(botId),

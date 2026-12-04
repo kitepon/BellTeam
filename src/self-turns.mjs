@@ -6,7 +6,7 @@
 // Aitermが子の結果を親の席へ渡して始めたターンも、記録ではpromptになる。BellTeamは配送していないので、selfと同じく出す
 // （2026-10-13、リリーバイスの席で、子の結果で始まったターンの回答がオーナーの画面に出なかった）。
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runtimeEnvironment } from './runtime-home.mjs'
@@ -60,8 +60,13 @@ const reasonOf = (error, fallback) => {
 }
 
 
+// One JSON line per resync, appended to path. A write failure must never reach the observer loop.
+export function resyncLogAppender(path) {
+  return info => { void mkdir(dirname(path), { recursive: true }).then(() => appendFile(path, `${JSON.stringify({ at: new Date().toISOString(), ...info })}\n`)).catch(() => {}) }
+}
+
 export class SelfTurns {
-  constructor({ bots, statePath, appendAnswer, afterTurn = () => {}, shown = () => null, consumeShown = null, observer = null, read = readObserverTurns, check = checkObserverProjects, report = message => process.stderr.write(`${message}\n`), groupId = randomUUID, intervalMs = INTERVAL_MS, childResultPreface = readChildResultPreface }) {
+  constructor({ bots, statePath, appendAnswer, afterTurn = () => {}, shown = () => null, consumeShown = null, observer = null, read = readObserverTurns, check = checkObserverProjects, report = message => process.stderr.write(`${message}\n`), log = info => process.stderr.write(`BellTeam self turns: resync ${JSON.stringify(info)}\n`), groupId = randomUUID, intervalMs = INTERVAL_MS, childResultPreface = readChildResultPreface }) {
     this.bots = bots
     this.statePath = statePath
     this.appendAnswer = appendAnswer
@@ -72,6 +77,7 @@ export class SelfTurns {
     this.read = read
     this.check = check
     this.report = report
+    this.log = log // per-resync line; never BugHub (report files a diagnostic)
     this.groupId = groupId
     this.intervalMs = intervalMs
     this.childResultPreface = childResultPreface
@@ -277,7 +283,7 @@ async resync(bot, current, signal, reason) {
     const info = { botId: bot.id, project: current.project, reason: reason ?? null, oldCursor: current.cursor, lastCompletedAt: current.lastCompletedAt, accepted: 0, skipped: 0 }
     // どこまで見たか分からない時は、初めて見るBotと同じく今の位置から始める（過去のターンを流し込まない。取りこぼしではない）。
     if (!Number.isFinite(current.lastCompletedAt)) {
-      this.report(`BellTeam self turns: resync ${JSON.stringify({ ...info, action: 'reset' })}`)
+      this.log({ ...info, action: 'reset' })
       return this.reset(bot, signal)
     }
     let from = current.lastCompletedAt, truncated = false, through = null
@@ -307,7 +313,7 @@ async resync(bot, current, signal, reason) {
       break
     }
     current.cursor = through
-    this.report(`BellTeam self turns: resync ${JSON.stringify({ ...info, action: 'since', historyTruncated: truncated })}`)
+    this.log({ ...info, action: 'since', historyTruncated: truncated })
     if (truncated) this.fail(bot.id, 'OBSERVER_RESYNC_REQUIRED', `BellTeam self turns: ${bot.id} の読み直しで、古いターンが記録の窓から落ちた恐れがあります`)
     return true
   }
