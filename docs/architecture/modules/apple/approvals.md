@@ -1,6 +1,6 @@
 # 決裁箱（Approval Box拡張）の描画
 
-[全体図](overview.md) / [機能索引](function-index.md)。この窓は、オーナーの決裁箱（Approval Box）の**子の端末**として、埋め込みの部品 ApprovalBoxClient 0.8.1 で決裁を読み、答える（abx-child-join-apple。契約は [child-join.md](../approval-box-extension/child-join.md)・部品の面は client-component.md 0.5 の9章）。サインイン・端末の承認・決裁の読み書き・SSE・再接続は部品が持ち、この窓は部品の状態を描くだけ。BellTeam のホストは親にならない（どの席も、ほかの端末のつなぎを始めない）。BellTeam のサーバーは、決裁の中身・子の鍵・パスを見ない（工程表とのつながりの口 [/api/approvals/by-*](../approval-box-extension/contract/approvals-contract.md) は ID と状態だけ）。画面・導線・失敗の表示・文言は [screen-spec](../approval-box-extension/screen-spec.md) が正本で、ここでは Apple 側の部品と状態の持ち主だけを書く。部品は login-billing 0.26.0 のローカルの形（LocalForm・KeyholeClient、appId dev.kitepon.approvalbox）の上で子の鍵を持ち、運営のパスは使わない。IDは通信にだけ使い、画面に出さない。
+[全体図](overview.md) / [機能索引](function-index.md)。この窓は、オーナーの決裁箱（Approval Box）の**子の端末**として、埋め込みの部品 ApprovalBoxClient 0.10.1 で決裁を読み、答える（abx-child-join-apple。契約は [child-join.md](../approval-box-extension/child-join.md)・部品の面は client-component.md 0.5 の9章）。サインイン・端末の承認・決裁の読み書き・SSE・再接続は部品が持ち、この窓は部品の状態を描くだけ。BellTeam のホストは親にならない（どの席も、ほかの端末のつなぎを始めない）。BellTeam のサーバーは、決裁の中身・子の鍵・パスを見ない（工程表とのつながりの口 [/api/approvals/by-*](../approval-box-extension/contract/approvals-contract.md) は ID と状態だけ）。画面・導線・失敗の表示・文言は [screen-spec](../approval-box-extension/screen-spec.md) が正本で、ここでは Apple 側の部品と状態の持ち主だけを書く。部品は login-billing 0.26.0 のローカルの形（LocalForm・KeyholeClient、appId dev.kitepon.approvalbox）の上で子の鍵を持ち、運営のパスは使わない。IDは通信にだけ使い、画面に出さない。
 
 ## 入口と置き場所（Owner 2026-11-16：MacとiPhoneで決裁箱が見つからない）
 
@@ -23,7 +23,7 @@ flowchart LR
   Link -->|"state → gate / decisions → open・done"| Model
   Link -->|"ApprovalBoxClient（SwiftPM 0.9.1（タグ client-v0.9.1）、696c460。端末の持ち込み＝device carry入り：registry に写しの無い子が自分を申し出て、親が操作なしで受け入れる。待つ間は needsApproval(note: awaiting_parent) で、画面は文字だけ出し requestApproval は呼ばない。construct に peer: PeerConfiguration（履歴の置き場所＝Application Support/ApprovalBoxPeer・端末名・platform・Keychain service dev.kitepon.bellbot.approvalbox.peer）を渡し、サーバーの peer_channel が true の時だけ部品が peer 経路（/pc/v1）を選ぶ。鍵の登録 keys/accept・keys/leave は /v1 の下。ChildJoin.make に hostAppId＝このアプリの bundle id）：requestJoin／cancelJoin／leave・take（戻りのリンク lbr1）・start／stop・retryNow・answer／hold／unhold・attachment"| Comp["埋め込みの部品 ApprovalBoxClient（ChildJoin.make：サインイン Apple／Google・子の鍵・QR・承認待ち・読み・答え・SSE・再接続）"]
   Comp -->|"https://approval-box.kitepon.dev（auth/v1・/pc/v1・/v1）"| AB["Approval Box（Nayuta）"]
-  Comp -.->|"login-billing 0.26.0（部品の依存）"| LB["LoginBilling 0.26.0：LocalForm・KeyholeClient・子の鍵（appId dev.kitepon.approvalbox）。購入なし"]
+  Comp -.->|"login-billing 0.30.4（部品の依存）"| LB["LoginBilling 0.30.4：LocalForm・KeyholeClient・子の鍵（appId dev.kitepon.approvalbox）。購入なし"]
   Comp --> Link
   Link -->|"joinState(of:)：部品の JoinState → ChildJoinState"| CJ["Core/PeerApprovals/ChildJoin.swift：ChildJoinState・ポート ChildJoinSource（requestJoin／cancelJoin／leave／take）・ChildJoinView・参加コードの区画 JoinCodeBlock・接続中の ChildJoinLiveBlock・ChildJoinWords"]
   Link -->|"record(_:)：Decision → PeerDecisionRecord（変わった時だけ・添付の原本は SHA-256 を照合して端末のメモリへ）"| Rec["Core/PeerApprovals/PeerDecisionRecord.swift（画面が読む1つの形）"]
