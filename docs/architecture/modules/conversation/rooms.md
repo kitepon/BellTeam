@@ -23,6 +23,8 @@ flowchart LR
   View --> Read["GET 部屋の履歴 / recent / export / 転送・引用の原本"]
 ```
 
+Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`）は、読む時に`sender: {id, name}`（そのBot）を持つ（`room-timeline.mjs`の`withSender`、古い行も同じ。既にsenderがある行・Ownerの行・peer行は変えない）。クライアントは見出しをsenderから描き、無ければ`bot`へ戻る。
+
 行は `{schema:'bellteam.room-timeline.v1', item}`。`item`はそのメンバーの通常の会話の行そのままに、`id = <botId>:<元の行ID>`、`botId`、`bot:{id,name}`を足したもの。部屋を開く読みはこの一本のログだけで、メンバー別のログを束ねない。追記は部屋ごとに直列で、保存済みの行の後に書く。失敗は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の保存は失敗にしない。`watch`はroom/schedule/timelineのstat差分をtopicへ変換する。履歴初出・inode置換・縮小・同サイズ書換えは全体通知へ、通常追記は対象roomへ。Macで親名しか来ない時は既存fileのstatで確認し、名前から対象を推定しない。監視で失敗した時も未知の変更を無視せずallを通知する。
 
 部屋一覧の副題（`GET /api/rooms`の各部屋の`summary: {text, botId, at} | null`、Owner 2026-12-04）は、部屋のメンバーの作業要約（Bot一覧の`currentWork.summary`と同じ文）のうち、`summaryStatus: current`で`summaryUpdatedAt`が最も新しいものを`roomSummary`（`http-room-api.mjs`）が選ぶ。誰も持たない時は`null`で、クライアントは従来の最新行・目的を出す。要約が変わるたび、本体は`bots`と同時に`rooms`のtopicを通知する（`application-services`の`TeamBackgroundSummary` notify）ので、メンバー一覧と同じに生きて更新される。`currentWork`は`execution`の公開の窓（`transport.currentWork`）から読み、内部は読まない。

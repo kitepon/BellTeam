@@ -16,6 +16,13 @@ export function roomEntry(bot, item) {
 export const appendRoomEntries = (path, entries) =>
   withMachineStreamWriteLock(path, () => appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 }))
 
+// A Bot's own row (words, answer, seat row) names its author as `sender`, as the member's own chat rows do; older rows were written without it,
+// so it is added when the log is read (clients draw the header from sender and fall back to bot).
+export function withSender(item) {
+  return item.direction === 'incoming' && item.bot?.id && !item.sender && ['message', 'interim', 'machine_event'].includes(item.kind)
+    ? { ...item, sender: { id: item.bot.id, name: item.bot.name ?? item.bot.id } } : item
+}
+
 export class RoomTimeline {
   constructor(path) { this.path = path; this.state = empty(); this.queue = Promise.resolve() }
 
@@ -53,7 +60,7 @@ export class RoomTimeline {
       for (const { item } of records) {
         const key = this.state.keys.get(item.id) ?? Symbol(item.id)
         this.state.keys.set(item.id, key)
-        this.state.index.set(key, item)
+        this.state.index.set(key, withSender(item))
       }
       this.state.offset += complete; this.state.signature = signature
       return this.state

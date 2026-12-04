@@ -54,3 +54,16 @@ test('メンバーのいない行や空の行は何も書かず、読めなか�
   await assert.rejects(broken.fanIn.record({}, broken.publish), /ROWS_UNREADABLE/u)
   await assert.rejects(access(join(broken.rooms.roomPath('room-ab'), 'timeline.jsonl')), /ENOENT/u)
 })
+
+test('Botの発言（message/interim/machine_event, incoming）は、読む時にsenderを持つ。古い行も、Ownerの行・既にsenderがある行はそのまま', async t => {
+  const f = await fixture(t, async () => [
+    { botId: 'bot-b', item: row('d1') },
+    { botId: 'bot-b', item: row('d2', { kind: 'interim' }) },
+    { botId: 'bot-b', item: row('d3', { kind: 'machine_event', sender: { id: 'bot-b', name: '席の名' } }) },
+    { botId: 'bot-b', item: row('d4', { direction: 'outgoing' }) },
+    { botId: 'bot-b', item: row('d5', { kind: 'peer', direction: 'received' }) }])
+  await f.fanIn.record({}, f.publish)
+  assert.deepEqual((await f.rooms.messages('room-b')).map(item => [item.id, item.sender ?? null]), [
+    ['bot-b:d1', { id: 'bot-b', name: 'BOT-B' }], ['bot-b:d2', { id: 'bot-b', name: 'BOT-B' }], ['bot-b:d3', { id: 'bot-b', name: '席の名' }],
+    ['bot-b:d4', null], ['bot-b:d5', null]])
+})
