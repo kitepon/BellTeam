@@ -656,6 +656,8 @@ private struct ConversationContent: View {
                     Label(store.bots.first(where: { $0.id == id })?.displayName ?? id,
                           systemImage: roomMode == .member && selectedTargets.contains(id) ? "checkmark.circle.fill" : "circle")
                 }
+                // Several members are ticked in a row; only a tap outside closes the menu.
+                .menuActionDismissBehavior(.disabled)
             }
         } label: {
             HStack(spacing: 6) {
