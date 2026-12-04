@@ -52,7 +52,7 @@ flowchart LR
 | `all` | `memberIds`の全員 | `all` |
 | `auto` | `room-routing.mjs`のJevが選んだ一人 | `jev` / `jev-fallback` |
 
-HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, mode, recipients, routedBy, deliveries, failed?}`。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
+HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, mode, recipients, routedBy, deliveries, failed?}`。部屋投稿(`room.post`)のOwner送信は子から親へ`execution.turn`（と作業要約の`execution.background.begin`）を呼ぶ。親の許可表（`conversation-ipc.mjs`）はこの二つの根メソッドに`room.post`を含める（含まないと保存後に`CONVERSATION_IPC_INVALID`で503になる）。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
 
 ### 自動の宛先（Jev）
 

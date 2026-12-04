@@ -80,9 +80,9 @@ export function createConversationParentChannel(child, { generation, admission, 
     const allowed = {
       'execution.notify': ['direct.post', 'room.post', 'delivery.resume', 'call.receive', 'fork.ask', 'fork.sweep'],
       'execution.fork': ['fork.ask'],
-      'execution.turn': ['user.post', 'user.turn'],
+      'execution.turn': ['user.post', 'user.turn', 'room.post'],
       'execution.reconcile': ['delivery.resume'], 'execution.closeLaunch': ['delivery.closeLaunch'],
-      'execution.background.begin': ['user.post', 'user.turn', 'observation.poll'],
+      'execution.background.begin': ['user.post', 'user.turn', 'room.post', 'observation.poll'],
     }
     if (allowed[method]) check(allowed[method].includes(rootMethod))
     if (method.startsWith('runtime.observer.') || method.startsWith('execution.shown.') || method === 'execution.observation.source')
