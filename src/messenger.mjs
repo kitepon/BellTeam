@@ -428,8 +428,10 @@ export class BellTeamMessenger extends ConversationWriter {
   async replyReference(botId, id, quote) {
     requireReplyTo(id)
     if (quote !== undefined) requireReplyQuote(quote)
+    // A room row id is "<botId>:<row id>" (room-timeline.mjs): the row is read from that member's own conversation, whoever the recipient is.
+    const colon = id.indexOf(':'), member = colon > 0 && this.bots.has(id.slice(0, colon)) ? id.slice(0, colon) : null
     let source = null
-    try { source = await this.store.quoteSource(botId, id) } catch { /* an unreadable original leaves the reply unavailable, not refused */ }
+    try { source = await this.store.quoteSource(member ?? botId, member ? id.slice(colon + 1) : id) } catch { /* an unreadable original leaves the reply unavailable, not refused */ }
     if (source && !source.sender.name) source = { ...source, sender: { ...source.sender, name: memberIdentity(this.bots, source.sender.id).name } }
     return snapshotReply(id, source, quote)
   }
