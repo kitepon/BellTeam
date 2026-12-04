@@ -70,6 +70,7 @@ flowchart LR
 
 - 配置・大きさはbehavior-spec.mdの改訂（描画範囲Dで正規化した力、各軸の広がりに合わせた重力、`S×2.2`の衝突、人数による縮小）と同じ式で、`WorkGraphModel.step`に写している。数値は仕様と[layout-sim.mjs](../work-graph/layout-sim.mjs)が正本。
 - 線とアイコンを重ねない：以前のApple独自の押し出し（`S/2+10pt`の円、位置を直接動かす）は、behavior-spec.md「Clearance」の力（`clearanceForces`）に置き換えた。
+- 稼働中の点滅の輪（Owner裁定 2026-12-04 K-W93RW2）：色は線・会話の窓と同じ`AvatarTone`（`WorkGraphView.tone`。アバター画像の代表色、画像が無ければ`bot.color`）。色の設定画面は設ける気がない。
 - 演出（Owner）：線は依頼元の会話の窓の色（`AvatarTone`、アバター画像からの代表色）を濃くした電線（淡い被覆7pt＋導線2.5pt）。中を同じ色相の明るい筋（破線16/30pt）が90pt/sで依頼元から依頼先へ走る。光はぼかさず太さの違う2本で描く。依頼の文は封筒の印・依頼元の色の左帯と縁・線を指す尖りの付いた白い札。札は最大180pt幅で、文は切らずに折り返し、行の高さ16ptで行数ぶん伸びる（behavior-spec.md、Owner裁定 2026-11-09）。封筒は1行目の高さに置く。
 - 描画は1秒30回（TimelineViewのminimumInterval）。毎表示フレームと毎フレームのぼかしで、Mac 115の相関図がCPUを94%使った。
 - 時計を止めるのは、描くものが無い時（`still`：生きたメンバー・退場中のメンバー・消えかけの線がどれも無い。仕様「Empty state」No animation）と、窓が背景に回った時（`scenePhase == .background`。Macは最小化・隠す）だけ。メンバーがいる間は仕様どおり動き続ける（α下限0.04のゆるい漂い・点滅・流れの点）ので止めない。変化が届けば`finish`が`still`を倒し、そのコマから動かす。

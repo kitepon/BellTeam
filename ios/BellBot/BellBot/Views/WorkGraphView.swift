@@ -340,7 +340,7 @@ struct WorkGraphView: View {
         let size = side * look.scale
         var layer = context
         layer.opacity = look.opacity
-        let accent = BellTheme.accent(body.node.color)
+        let accent = tone(body.node.botId)
         if body.node.working {
             let radius = size / 2 + 5
             let ring = Path(roundedRect: CGRect(x: look.point.x - radius, y: look.point.y - radius, width: radius * 2, height: radius * 2),
