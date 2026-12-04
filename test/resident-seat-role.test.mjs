@@ -46,3 +46,23 @@ test('AitermClient passes seat_role only to an Aiterm whose agent_launch lists i
   }
   assert.deepEqual(sent.map(args => args.seat_role), [undefined, 'resident'])
 })
+
+// Rabbit 2026-11-30: trace the ordinary local Antigravity wake down to the SDK callTool that Aiterm receives.
+test('an ordinary local Antigravity wake delivers seat_role resident unchanged to Aiterm callTool', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'resident-trace-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const client = new AitermClient()
+  const sent = []
+  client.launchOptions = async () => ({})
+  client.client = {
+    request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: {
+      harness: { enum: ['antigravity-machine'] }, auto_approve: { type: 'boolean' }, seat_role: { enum: ['delegated', 'resident'] } } } }] }),
+    callTool: async ({ arguments: args }) => { sent.push(args); return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+      harness: 'antigravity-machine', startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } } },
+  }
+  const transport = new AitermTransport({ client, runtimeLaunchesPath: join(project, 'l.json'), handoffContext: async () => '', captureRuntime: async () => ({ generation: 'g' }) })
+  t.after(() => transport.close())
+  await transport.wakeNow({ id: 'bot-agy', session: 'bot-agy', harness: 'antigravity', project, reasoningEffort: 'medium' })
+  const launch = sent.find(args => args.harness === 'antigravity-machine')
+  assert.equal(launch?.seat_role, 'resident')
+})
