@@ -118,6 +118,25 @@ public sealed class ScrollFollowTests
         window.Close();
     });
 
+    // latest-jump-circle: the way back to the newest is a small text-less circle at the bottom right; tapping it returns to the newest. (The 新着メッセージ name is set by the same ShowLatestButton when Core announces a row below.)
+    [Fact]
+    public Task LatestButtonIsASmallTextlessCircleThatReturnsToTheNewest() => Ui.Run(async () =>
+    {
+        var (model, window, scroll) = await OpenAsync();
+        using (model)
+        {
+            Button Jump() => window.GetVisualDescendants().OfType<Button>().Single(button => Avalonia.Automation.AutomationProperties.GetName(button) is var name && (name == LinuxStrings.MainWindow_latest_1 || name == LinuxStrings.MainWindow_ShowLatestButton_1));
+            scroll.Offset = new Vector(0, scroll.Extent.Height / 2); window.UpdateLayout(); await Settle(5);
+            var jump = Jump();
+            Assert.True(jump.IsVisible); Assert.Equal(LinuxStrings.MainWindow_latest_1, Avalonia.Automation.AutomationProperties.GetName(jump));
+            Assert.True(jump.Bounds.Width <= 48 && jump.Bounds.Height <= 48, "a small circle");
+            Assert.False(jump.GetVisualDescendants().OfType<TextBlock>().Any(text => !string.IsNullOrEmpty(text.Text)), "no text on the button");
+            jump.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); window.UpdateLayout();
+            Assert.True(DistanceToEnd(scroll) < 1 && !jump.IsVisible, "a tap returns to the newest and hides the button");
+        }
+        window.Close();
+    });
+
     // Owner 11/21 17:2x: send = the newest edge + follow, from any position (a471-send-follow): the sent bubble is at the bottom in the layout pass that adds it, and rows after it follow.
     [Fact]
     public Task SendingWhileReadingOlderGoesToTheNewestAndFollows() => Ui.Run(async () =>

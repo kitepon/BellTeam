@@ -442,7 +442,7 @@
   <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>起動できない理由</value><comment> | sites: MainWindow.cs:987 SeatLaunchBar: SetName() | ja chars: 8</comment></data>
   <data name="MainWindow_Select_1" xml:space="preserve"><value>操作が終わってから会話を開いてください。</value><comment> | sites: MainWindow.cs:409 Select: ReportActionError() | ja chars: 20</comment></data>
   <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>決裁のメンバーの会話が見つかりません。メンバーとルームの一覧を更新してください。</value><comment> | sites: MainWindow.cs:632 ShowApprovals: OpenConversationFromWindowAsync() | ja chars: 40</comment></data>
-  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>新着メッセージ ↓</value><comment> | sites: MainWindow.cs:517 ShowLatestButton: latest.Content = ...;  | ja chars: 9</comment></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>新着メッセージ</value><comment> | sites: MainWindow.cs:517 ShowLatestButton: latest.Content = ...;  | ja chars: 9</comment></data>
   <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>工程表のメンバーの会話が見つかりません。メンバーとルームの一覧を更新してください。</value><comment> | sites: MainWindow.cs:660 ShowLattice: OpenConversationFromWindowAsync() | ja chars: 41</comment></data>
   <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0}はLinux版ではまだ使えません。</value><comment>{0} = title;  | sites: MainWindow.cs:696 ShowPage: Text(16) | ja chars: 20</comment></data>
   <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>メンバー間の連絡</value><comment> | sites: MainWindow.cs:886 ShowPeerSheet: OpenSheet() | ja chars: 8</comment></data>
@@ -453,7 +453,7 @@
   <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>への返信</value><comment> | sites: MainWindow.cs:474 UpdateQuoteBar: quoteBarName.Text = ...;  | ja chars: 4</comment></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0}と話しましょう</value><comment>{0} = model.Title;  | sites: MainWindow.cs:435 UpdateWelcome: emptyTitle.Text = ...;  | ja chars: 10</comment></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>メッセージを入力…</value><comment> | sites: MainWindow.cs:87 composer: PlaceholderText = ...; {TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 18, Margin = new Thickness(0, 8)} | ja chars: 9</comment></data>
-  <data name="MainWindow_latest_1" xml:space="preserve"><value>最新へ ↓</value><comment> | sites: MainWindow.cs:71 latest: Content = ...; {HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 12)} ; MainWindow.cs:517 ShowLatestButton: latest.Content = ...;  | ja chars: 5</comment></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>最新へ</value><comment> | sites: MainWindow.cs:71 latest: Content = ...; {HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 12)} ; MainWindow.cs:517 ShowLatestButton: latest.Content = ...;  | ja chars: 5</comment></data>
   <data name="MainWindow_notFound_1" xml:space="preserve"><value>見つかりませんでした</value><comment> | sites: MainWindow.cs:52 notFound: Text(13) | ja chars: 10</comment></data>
   <data name="MainWindow_search_1" xml:space="preserve"><value>メンバー・ルームを検索</value><comment> | sites: MainWindow.cs:41 search: PlaceholderText = ...; {FontSize = 16} ; MainWindow.cs:222 BuildSidebar: SetName() | ja chars: 11</comment></data>
   <data name="MarkdownView_Open_1" xml:space="preserve"><value>リンクを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: MarkdownView.cs:169 Open: Invoke() | ja chars: 16</comment></data>
