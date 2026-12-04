@@ -92,10 +92,12 @@ export function createHostUpdateAdapter({ root, client }) {
           // The body knows only its own source commit (digest null); one published container image exists per commit.
           const same = container.current?.digest ? container.current.digest === selected.release.versionId
             : Boolean(container.current?.sourceCommit) && container.current.sourceCommit === selected.release.sourceCommit
-          container.comparison = { state: !compatible ? 'incompatible' : same ? 'up_to_date' : container.current ? 'update_available' : 'unknown',
-            reason: !compatible ? 'UPDATE_INCOMPATIBLE' : selected.publication.status === 'failed' ? code(selected.publication.error) : null }
-          container.capability = { supported: Boolean(capability.supported && compatible && !same), reason: null }
-          if (!container.capability.supported) container.capability.reason = !compatible ? 'UPDATE_INCOMPATIBLE' : same ? 'UPDATE_ALREADY_CURRENT' : code(capability.reason)
+          // Same release but the Host reports its sibling services not converged (a swap lost mid-way): offer it as a normal update of that release.
+          const converging = same && compatible && capability.converged === false
+          container.comparison = { state: !compatible ? 'incompatible' : same && !converging ? 'up_to_date' : container.current ? 'update_available' : 'unknown',
+            reason: !compatible ? 'UPDATE_INCOMPATIBLE' : converging ? 'UPDATE_CONVERGE' : selected.publication.status === 'failed' ? code(selected.publication.error) : null }
+          container.capability = { supported: Boolean(capability.supported && compatible && (!same || converging)), reason: null }
+          if (!container.capability.supported) container.capability.reason = !compatible ? 'UPDATE_INCOMPATIBLE' : same && !converging ? 'UPDATE_ALREADY_CURRENT' : code(capability.reason)
         }
       }
       if (container.capability.supported) value.notice = { state: 'ready', code: null, message: '固定計画を作成して更新対象を確認できます。' }

@@ -31,6 +31,24 @@ class HostTest(unittest.TestCase):
     def join(self):
         self.release.set()
         for thread in self.threads:thread.join(3);self.assertFalse(thread.is_alive())
+    def test_same_image_is_planned_only_while_the_siblings_are_not_converged(self):
+        self.current['imageRef']='ghcr.io/kitepon/bellteam-server@sha256:'+'e'*64
+        self.updater.converged=lambda current:True
+        with self.assertRaises(module.Failure) as raised:self.plan()
+        self.assertEqual(raised.exception.code,'HOST_UPDATE_ALREADY_CURRENT')
+        self.updater.converged=lambda current:False
+        self.assertEqual(self.plan()['target']['artifact']['reference'],self.current['imageRef'])
+    def test_converged_needs_this_updaters_config_for_the_body_and_a_running_module_installer(self):
+        self.updater.config.update(workerImage=self.current['imageId'],docker='docker')
+        ids=[];self.updater.command=lambda args,**_:('\n'.join(ids)+'\n').encode()
+        self.assertFalse(self.updater.converged(self.current))  # module-installer missing after a lost swap
+        ids.append('a'*64);self.assertTrue(self.updater.converged(self.current))
+        self.updater.config['workerImage']='sha256:'+'f'*64;self.assertFalse(self.updater.converged(self.current))  # updater still on the old image
+        self.updater.inspect_current=lambda:dict(self.current)
+        self.assertIs(self.updater.capabilities()['converged'],False)  # the offer side reads this
+        self.updater.config['workerImage']=self.current['imageId'];self.assertIs(self.updater.capabilities()['converged'],True)
+        self.updater.inspect_current=lambda:1/0  # inspect fails: unknown reads as converged, the offer stays as before
+        self.assertIs(self.updater.capabilities()['converged'],True)
     def make_catalog(self, seconds=-60, revoked=None):
         now=dt.datetime.now(dt.timezone.utc)
         return {'schema':'bellteam.update-catalog.v1','publishedAt':(now+dt.timedelta(seconds=seconds)).isoformat(),

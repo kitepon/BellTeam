@@ -246,3 +246,23 @@ Scope: this runs in the updater that the **current** body carries. Swaps away fr
 ## Production-only fixed body address (2026-11-28)
 
 The updater takes `installation/normal.json` as the compose model and changes no network setting: `container-update-host.py` checks only mounts (`verify_model_mounts`, `assert_model_binding`), and `containerUpdaterModels` clones the model and builds the updater on the default network. A `networks` block in the production `normal.json` therefore passes through unchanged (Centi's box test with the real Update API, docs/fixed-container-address-box-20261128.md): `services.bellteam.networks = {default: {}, bellteam_fixed: {ipv4_address, gw_priority: 100}}` plus a top-level `networks.bellteam_fixed` with an ipam subnet. The body then has a fixed address on `bellteam_fixed` (default route), the updater and module-installer stay on `bellteam_default`, and the address survives restarts and later updates because the model the update writes back keeps the networks. This is a production setting of the host's `normal.json` (Tronie edits it, with a backup, and it applies at the next app update); the repository's default compose files and the public install keep the default network, because a fixed subnet may collide on users' hosts. Needs Compose 2.33+ and Engine 28+ for `gw_priority`. Restoring the backup returns to the default network at the next update; the empty `<project>_bellteam_fixed` network is removed by hand.
+
+## Half state after a lost swap and its exit (2026-12-04)
+
+A host reboot during a Body swap loses the worker (`HOST_UPDATE_WORKER_LOST`). The new body can already run while module-installer is missing and container-updater is still the old image with its old `config.json`. Both the offer (`update-host-adapter.snapshot`: builtin sourceCommit equals the release) and `plan()` (target ref equals the running imageRef) used to look at the body alone, so nothing re-ran the installer.
+
+`converged` (`HostUpdater.converged`) = the running updater's `config.workerImage` equals the running body's image id AND a module-installer container of the project runs. `config.release` is not compared (an emergency body may sit on an older updater). `capabilities()` reports `converged`; if inspecting fails it reports true (unknown keeps the offer as before). Offer: `comparison.state` is `up_to_date` only when converged; otherwise `update_available` of the same release with `comparison.reason = UPDATE_CONVERGE` (capability stays `{supported:true, reason:null}`, so an older client sees a normal update). Plan: `HOST_UPDATE_ALREADY_CURRENT` only when the ref equals and converged. Start: `execute_installer` reruns `install.sh` against the same image; it is idempotent for a same-image rerun (body kept, module-installer up, target `--configure` first, then the updater is force-recreated), and the rollback target is the same image.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Swapping: start (worker runs install.sh)
+  Swapping --> Converged: body, module-installer, configure, updater recreated
+  Swapping --> HalfState: host reboot, HOST_UPDATE_WORKER_LOST (body new, siblings old or missing)
+  HalfState --> Offered: capabilities.converged=false, offer UPDATE_CONVERGE (same release)
+  Offered --> Swapping: plan accepted (ref equals but not converged), start reruns install.sh on the same image
+  Swapping --> Failed: install.sh or verify fails, recover to the same image
+  Failed --> HalfState: still not converged, offered again by the Owner
+  Converged --> [*]: converged=true, offer returns to up_to_date, plan ALREADY_CURRENT
+```
+
+Self-exit: the rerun makes `converged` true, so the offer and the plan return to up-to-date; there is no timer and no automatic retry (the Owner or the Bot operator starts it). Limit: the first rerun needs the old updater to be running (the state seen on Rabbit .3). A reboot after the updater was recreated but before `--configure` cannot occur in the install.sh order (configure runs first) and is not covered. Test: `test/container-update-host.test.py` (converged, plan, capabilities), `test/update-host-adapter.test.mjs` (offer), and Centi kills the worker mid swap on the lab.
