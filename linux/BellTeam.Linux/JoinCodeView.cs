@@ -14,12 +14,12 @@ internal static class JoinCodeView
     /// <summary>A phone sets this at start (null on a PC): opens a link on this phone, so a code can be opened in the parent app that is on the same phone (login-billing 1.60, "on a phone also open").</summary>
     public static Action<string>? OpenOnThisPhone { get; set; }
 
-    public static Control? Create(string? code, string hint, string? openLabel = null)
+    public static Control? Create(string? code, string hint, string? openLabel = null, double size = 12)
     {
         if (code is not { Length: > 0 }) return null;
         var column = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0) };
         column.Children.Add(Text(LocalFormText.CodeLabel, 12, Muted));
-        var text = new SelectableTextBlock { Text = code, FontSize = 12, FontFamily = new FontFamily("monospace"), Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis };
+        var text = new SelectableTextBlock { Text = code, FontSize = size, FontFamily = new FontFamily("monospace"), Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis };   // size: the approval code is typed by hand, so it is drawn large
         Avalonia.Automation.AutomationProperties.SetName(text, LocalFormText.CodeLabel);
         column.Children.Add(text);
         if (openLabel is not null && OpenOnThisPhone is { } open)

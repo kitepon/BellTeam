@@ -40,10 +40,8 @@ internal sealed partial class ApprovalsWindow
         }
         void Waiting(ApprovalOffer offer)
         {
-            var code = Text(offer.Code, 22, Ink, FontWeight.Bold, wrap: true); code.FontFamily = new FontFamily("monospace");   // wrapped, not trimmed: the person types all of it
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0), MaxWidth = 380 };
-            info.Children.Add(code);
-            if (JoinCodeView.Create(offer.QrPayload, "") is { } qrText) info.Children.Add(qrText);   // 11.12: the QR's own text beside it, selectable, with copy
+            if (JoinCodeView.Create(offer.Code, "", size: 22) is { } code) info.Children.Add(code);   // 11.12: the one code beside the QR (typed or pasted), selectable, with copy
             info.Children.Add(Text(Approvals.DeviceApprovalHow, 13, Ink, FontWeight.SemiBold, wrap: true));
             info.Children.Add(Text(Approvals.DeviceApprovalLeft(offer.ExpiresAt - Now()), 12, Muted));
             var stop = Action(LinuxStrings.ApprovalsDetail_Answering_5, null); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 10, 0, 0); stop.Click += (_, _) => hub.CancelApproval?.Invoke(); info.Children.Add(stop);
