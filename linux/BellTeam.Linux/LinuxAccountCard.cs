@@ -101,7 +101,7 @@ public sealed class LinuxAccountCard : StackPanel
         column.Children.Add(code);
         column.Children.Add(Waiting(LocalFormText.ValidUntil(request is null ? DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes) : expiry)));
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
-        if (JoinCodeView.Create(joinCode, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
+        if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -145,7 +145,7 @@ public sealed class LinuxAccountCard : StackPanel
         block.Children.Add(code);
         // 1.49 (11.12): the library's own sentence, word for word, directly under the QR on every client.
         var guidance = Text(LocalFormText.Qr, 14, Ink); guidance.TextAlignment = TextAlignment.Center; block.Children.Add(guidance);
-        if (JoinCodeView.Create(joinCode, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
+        if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
         block.Children.Add(Waiting(LocalFormText.WaitingUntil(expiry)));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10));
         stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();

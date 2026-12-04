@@ -31,7 +31,7 @@ internal static class JoinCodeView
         var copy = Capsule(LocalFormText.CodeCopy, Fill, Ink, 12, 14, new Thickness(16, 10)); copy.HorizontalAlignment = HorizontalAlignment.Left;
         copy.Click += async (_, _) => { if (TopLevel.GetTopLevel(copy)?.Clipboard is { } board) { await board.SetTextAsync(code); copy.Content = LocalFormText.CodeCopied; } };
         column.Children.Add(copy);
-        column.Children.Add(Text(hint, 12.5, Muted, null, new Thickness(0, 2, 0, 0)));
+        if (hint.Length > 0) column.Children.Add(Text(hint, 12.5, Muted, null, new Thickness(0, 2, 0, 0)));
         return column;
     }
 }

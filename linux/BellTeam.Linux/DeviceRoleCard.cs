@@ -92,11 +92,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             var qr = new QrView(link, 150) { HorizontalAlignment = HorizontalAlignment.Left };
             Avalonia.Automation.AutomationProperties.SetName(qr, LinuxStrings.DeviceRoleCard_Render_10);
             Children.Add(qr);
-            Children.Add(ActionButton(LocalFormText.ReturnCopy, async () =>
-            {
-                if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-                    await clipboard.SetTextAsync(link);
-            }));
+            if (JoinCodeView.Create(link, "") is { } text) Children.Add(text);   // 11.12: the QR's own text beside it, selectable, with copy
             Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; Render(); return Task.CompletedTask; }));
         }
         else if (!busy && role == "child")
