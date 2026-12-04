@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T10:04:31Z",
-  "expiresAt": "2026-12-11T10:04:31Z",
+  "publishedAt": "2026-12-04T10:49:15Z",
+  "expiresAt": "2026-12-11T10:49:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -429,24 +429,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "33b7ef9e7def1951fbc9d9de19fe153c46a5ad33e8a58fe13041dc1cbe9b4db4",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "e5eca30bba362e546d79bab2c04621eaed2f80fdf6357a699965bc2c4ce47a75",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
+        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091332Z/web-gateway-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz",
-          "bytes": 4689153,
-          "sha256": "33b7ef9e7def1951fbc9d9de19fe153c46a5ad33e8a58fe13041dc1cbe9b4db4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz",
+          "bytes": 4691843,
+          "sha256": "e5eca30bba362e546d79bab2c04621eaed2f80fdf6357a699965bc2c4ce47a75"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091332Z/web-gateway-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11205,
-          "sha256": "cb689c4f0431f03b450f426793bf1190ff49de350a33fc8d8576b1ffc3dfa43d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11064,
+          "sha256": "b86acebfa25f848784270c844e9b4e449e1ab012202bb2cf5e9cd7d32c07c03b"
         }
       },
       "compatibility": {
@@ -456,30 +456,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "c97060a25414bcbfc98dec0e844a8a613671c8c9b2366fa45a318bf62a0f48c8",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "8733a55a06fdecf017c13198bb5f4cf1a298a52752fd2405ecc514d238fa758c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
+        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091332Z/web-gateway-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz",
-          "bytes": 4689153,
-          "sha256": "c97060a25414bcbfc98dec0e844a8a613671c8c9b2366fa45a318bf62a0f48c8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz",
+          "bytes": 4691843,
+          "sha256": "8733a55a06fdecf017c13198bb5f4cf1a298a52752fd2405ecc514d238fa758c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091332Z/web-gateway-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11252,
-          "sha256": "a1f99fb16ed3618922c48bf66778ea6e5afbf1a6899e5be096042ae14ea2bac1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "1ae30296db1ce90b2671deb61b4decf55f44012c10e20f55212553eb1be83394"
         }
       },
       "compatibility": {
@@ -489,30 +489,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "1460fbbb931d41cdd62d5b7fc7a3f34b820e270b9501488abce18ab714899899",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "18ee058e665a0e9dcecaa20a8bfd88ee57c109571122fe97fc9a272a23aec899",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
+        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091318Z/execution-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz",
-          "bytes": 3900250,
-          "sha256": "1460fbbb931d41cdd62d5b7fc7a3f34b820e270b9501488abce18ab714899899"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104751Z/execution-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz",
+          "bytes": 3901305,
+          "sha256": "18ee058e665a0e9dcecaa20a8bfd88ee57c109571122fe97fc9a272a23aec899"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091318Z/execution-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10989,
-          "sha256": "e578eb5cb57c64b1047eeb7b21f5731bcc29bb43aeaeb4edf5d91d1682e2e224"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104751Z/execution-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10883,
+          "sha256": "774e90b4829ae16188980cdff10f4f87fa14ca61c4ff44eb4b7c298e23918ecb"
         }
       },
       "compatibility": {
@@ -523,30 +523,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
-      "versionId": "504c482ddf0b0b4f47fd36662b16ae58cae5f6ef33ee1f71883cb46bed4e8267",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "0da0e981d48b5613bfe46aa3029a2dd4d5d97107a554a6bf1ea00918597ab766",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2288376fc06c04489964cb2f9fd3a92e95c6e9cd",
+        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091318Z/execution-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz",
-          "bytes": 3900250,
-          "sha256": "504c482ddf0b0b4f47fd36662b16ae58cae5f6ef33ee1f71883cb46bed4e8267"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104751Z/execution-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz",
+          "bytes": 3901305,
+          "sha256": "0da0e981d48b5613bfe46aa3029a2dd4d5d97107a554a6bf1ea00918597ab766"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T091318Z/execution-2288376fc06c04489964cb2f9fd3a92e95c6e9cd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11318,
-          "sha256": "8bff98574f8875f69cce299099cd6608b8d389e7220b623b99aa09eb1a95a46f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104751Z/execution-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10989,
+          "sha256": "94afec6e3cc274ba8fa79c13c7d3bb341b0a0741a71a1acfddfb6d6a4c2aa944"
         }
       },
       "compatibility": {
@@ -557,8 +557,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Bot同士の依頼の要約が、ルームの行に出るようになりました。",
-        "ルーム一覧の要約が、メンバーの最新の作業の要約になりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
@@ -713,15 +713,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
-      "versionId": "sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -730,21 +730,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
-        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
-      "versionId": "sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64",
+      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+      "versionId": "sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:28e22ee3a36088248362fd5aff400a9a34b4decbf1c97f7b9ff42e6d0f093e64"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cdb6cc9b4932834b96177a2d46bb6a66a49370271861a6b58b82e9fc302e3784"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -753,8 +753,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
-        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
+        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
+        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
       ]
     },
     {
