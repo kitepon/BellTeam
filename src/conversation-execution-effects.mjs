@@ -102,7 +102,9 @@ export function createConversationExecutionEffects({ getServices, getController,
         // answer relay (fork-inquiry.md "Live relay members lease"): the fork.ask root's members lease ended with the root result.
         // a149: a room root returns once every delivery is issued (not accepted), and its members lease ends with that result,
         // so the fan-out deliveries re-enter members fresh too (N102 check 11/15).
-        return method === 'execution.report' || (method === 'execution.notify' && ['fork.ask', 'room.post'].includes(context.rootMethod))
+        // A room post answers once saved (messenger userTurn().saved), so its execution.turn also comes after the root result.
+        return method === 'execution.report' || (['execution.notify', 'execution.turn'].includes(method) && context.rootMethod === 'room.post')
+          || (method === 'execution.notify' && context.rootMethod === 'fork.ask')
           ? transport.membersAdmission.withLease(membersLease => deliver({ membersLease }))
           : deliver(context.operationContext)
       }
