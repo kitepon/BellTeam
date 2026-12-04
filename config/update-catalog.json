@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T15:57:32Z",
-  "expiresAt": "2026-12-11T15:57:32Z",
+  "publishedAt": "2026-12-04T20:14:53Z",
+  "expiresAt": "2026-12-11T20:14:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
-      "versionId": "3a59ea4e3dd3c69becb90c8dfe26297bb53c95b7504b4bc77580596727de5858",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "1014bd7d72832e8f959e7ddea187ffdd5f2ce64cac58e6db902c940d0af2d9f9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-amd64.tar.gz",
-          "bytes": 3801450,
-          "sha256": "3a59ea4e3dd3c69becb90c8dfe26297bb53c95b7504b4bc77580596727de5858"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz",
+          "bytes": 3801909,
+          "sha256": "1014bd7d72832e8f959e7ddea187ffdd5f2ce64cac58e6db902c940d0af2d9f9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11096,
-          "sha256": "2c907017aa13b4b4c4dd611e9050399e7fdcdfcaaa13e23303466de8dff4f6b1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11092,
+          "sha256": "ebea4a48aba6d02c9706fe8cb13ee54490c5e0fc273750e12d889f08af4304f3"
         },
-        "signerCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4"
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,14 +231,13 @@
         }
       },
       "changes": [
-        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
-        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
+        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直し、落ちた可能性がある時だけ報告するようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4",
-      "versionId": "a59b746becbd9117753afa0e212e1d06de4bb781a8c28b198a456c54d7131a4c",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "5906f901e151e8d2c358d9c2c2297ceff0406fdee02b991cce41dfaf2e410afc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -246,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-arm64.tar.gz",
-          "bytes": 3801450,
-          "sha256": "a59b746becbd9117753afa0e212e1d06de4bb781a8c28b198a456c54d7131a4c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz",
+          "bytes": 3801909,
+          "sha256": "5906f901e151e8d2c358d9c2c2297ceff0406fdee02b991cce41dfaf2e410afc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T100311Z/conversation-1652d155f55af32f3f756fb234b928b9dc929dd4-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11096,
-          "sha256": "992ddcf22a2049038ecd6321f1df694c9103d3f689aff9cb7c42d1be74bccfbc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201342Z/conversation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11084,
+          "sha256": "6483817cc3d375c3e6163e37a7c216f60bc93a68df4f3de26652da5ff3dc8084"
         },
-        "signerCommit": "1652d155f55af32f3f756fb234b928b9dc929dd4"
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -285,30 +284,29 @@
         }
       },
       "changes": [
-        "Bot同士の依頼の要約が、確実に行へ残るようになりました。",
-        "ルームの記録で、Botの行に送り手の名前とアイコンが出るようになりました。"
+        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直し、落ちた可能性がある時だけ報告するようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "a5dd40971bab899ff09d3a57fe390d7347af4e010f956e59b8bac638734bf165",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "d0f0bbe8f8062555d6af996462077381fa1096b12cb9feae57d504c2da094b80",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz",
-          "bytes": 4679821,
-          "sha256": "a5dd40971bab899ff09d3a57fe390d7347af4e010f956e59b8bac638734bf165"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz",
+          "bytes": 4693418,
+          "sha256": "d0f0bbe8f8062555d6af996462077381fa1096b12cb9feae57d504c2da094b80"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11213,
-          "sha256": "2540ab42c606b20639e16efe7995ae486b702fc75c258105ba1f98d6195bee6d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11166,
+          "sha256": "e7b5ed792c9b390743a5e638e1d4f2ace79740ce4927830e5be472613ef90383"
         }
       },
       "compatibility": {
@@ -318,30 +316,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知中継が、認証仲介の署名で鍵なしの FCM を使えるようにしました。",
-        "復旧した通知中継の設定エラーを消し、診断の分類を残します。"
+        "通知中継が、200 の答えに accepted:true が無い時の形を診断に残すようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
-      "versionId": "d22c8a594b55299689c2e86c8b5f9c3d415c641c28dfa1f619a5f59655cc8ce3",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "859dcdc2c20b7a4940fec413864a1df294f2a194835eaf8002df347215cce445",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "9fbbb89391205c5f9d4858d814af86bc9845b117",
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz",
-          "bytes": 4679821,
-          "sha256": "d22c8a594b55299689c2e86c8b5f9c3d415c641c28dfa1f619a5f59655cc8ce3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz",
+          "bytes": 4693418,
+          "sha256": "859dcdc2c20b7a4940fec413864a1df294f2a194835eaf8002df347215cce445"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261202T233413Z/notifications-9fbbb89391205c5f9d4858d814af86bc9845b117-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10994,
-          "sha256": "e7feecd97763bedff2bc119d0c8891aee54c6a8de3f7523a84ba4cafdd9466f5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11225,
+          "sha256": "8da10db13bb649b3743ed84d5c84b3b6db9a30469e1bf80a4f93691ba1c55842"
         }
       },
       "compatibility": {
@@ -351,8 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知中継が、認証仲介の署名で鍵なしの FCM を使えるようにしました。",
-        "復旧した通知中継の設定エラーを消し、診断の分類を残します。"
+        "通知中継が、200 の答えに accepted:true が無い時の形を診断に残すようになりました。"
       ]
     },
     {
@@ -711,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
-      "versionId": "sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,21 +724,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
-        "本体を止めるとき、動いている席の作業を待たずに引き継いで終わるようになりました。"
+        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直すため、Throughline 0.24.0 以上を同梱しました。",
+        "認証仲介の待ち時間と、通知中継の診断を、記録に残すようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
-      "versionId": "sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eaec1d8e30793da8b28e882e1b922ff68f6ed54549e5307ae9496f2aded52621"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,8 +747,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
-        "本体を止めるとき、動いている席の作業を待たずに引き継いで終わるようになりました。"
+        "席の読んだ位置が古くなったとき、その後に終わったターンを読み直すため、Throughline 0.24.0 以上を同梱しました。",
+        "認証仲介の待ち時間と、通知中継の診断を、記録に残すようになりました。"
       ]
     },
     {
@@ -897,24 +893,24 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "fef8cea29224cbb9b7c746d2456f1ec30968448be19acc94e2fa0cd04d314249",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "3e47960918f45557c393a11800c36e74891a70115389643b6bd82fdbf965951a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012354Z/auth-mediation-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz",
-          "bytes": 3743316,
-          "sha256": "fef8cea29224cbb9b7c746d2456f1ec30968448be19acc94e2fa0cd04d314249"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201350Z/auth-mediation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz",
+          "bytes": 3743543,
+          "sha256": "3e47960918f45557c393a11800c36e74891a70115389643b6bd82fdbf965951a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012354Z/auth-mediation-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11179,
-          "sha256": "57823872990e79cef1b450b7a21eec2dc255f208f4930077e92d96f793ddd3fe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201350Z/auth-mediation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11273,
+          "sha256": "6306d48c047ace3e8836e48227ba8679203463d1887570cf0c09576239243e06"
         }
       },
       "compatibility": {
@@ -927,29 +923,29 @@
         }
       },
       "changes": [
-        "Gmail の送信（messages.send）を、項目ごとの許可と専用の許可種別で使えるようにしました。"
+        "認証仲介の記録に、待ち時間（wait_ms）が残るようになりました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "a855423025d817d0f488d360306636ac7dd4be68b630c41b241d75c1b27c2966",
+      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+      "versionId": "8b2e67fd56dd3ff5c63db418428a4416788611625dacb4f0a81636a86dbf3375",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012354Z/auth-mediation-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz",
-          "bytes": 3743313,
-          "sha256": "a855423025d817d0f488d360306636ac7dd4be68b630c41b241d75c1b27c2966"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201350Z/auth-mediation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz",
+          "bytes": 3743547,
+          "sha256": "8b2e67fd56dd3ff5c63db418428a4416788611625dacb4f0a81636a86dbf3375"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012354Z/auth-mediation-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11453,
-          "sha256": "2ed7e2b42d115aead50694054a337dcd892f83574abe68c03ce7ad56eedf344e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201350Z/auth-mediation-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11265,
+          "sha256": "c49677253dfdaac48b51177da423ea93e097ad8d4302b6a4fd3c852cba63c1bf"
         }
       },
       "compatibility": {
@@ -962,7 +958,7 @@
         }
       },
       "changes": [
-        "Gmail の送信（messages.send）を、項目ごとの許可と専用の許可種別で使えるようにしました。"
+        "認証仲介の記録に、待ち時間（wait_ms）が残るようになりました。"
       ]
     }
   ],
