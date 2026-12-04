@@ -60,9 +60,9 @@ async function fixture(t, { save = async () => {}, failInitialize = false, failC
           if (refuseHandover && versionId === null && action === 'quiesce' && options?.handover) return actual.control('quiesce', { timeoutMs: 0 })
           return actual.control(action, shortDrain && action === 'quiesce' ? { timeoutMs: 0 } : options)
         },
-        disconnect: async () => {
+        disconnect: async options => {
           if (versionId === badVersion && cleanupUnknown && !releaseCleanup) throw Error('synthetic cleanup unconfirmed')
-          const result = await actual.disconnect(); record.retired = true; return result
+          const result = await actual.disconnect(options); record.retired = true; return result
         },
       }
     } })
@@ -226,3 +226,10 @@ for (const stage of ['quiesce', 'export']) {
     assert.equal(f.nativeCloses(), 0)
   })
 }
+
+test('close during live work returns at once: running work is not waited for at shutdown', async t => {
+  const f = await fixture(t)
+  const reading = f.controller.dispatch(request('transport.observe', f.bot)); reading.catch(() => {}); await tick()
+  const outcome = await Promise.race([f.controller.close().then(() => 'closed'), new Promise(resolve => setTimeout(() => resolve('hung'), 1000))])
+  assert.equal(outcome, 'closed'); assert.equal(f.controller.snapshot().phase, 'closed'); assert.equal(f.created[0].retired, true)
+})

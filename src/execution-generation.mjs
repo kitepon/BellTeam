@@ -128,12 +128,13 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
     if (resumed?.resumed !== true) throw fail('RESUME_FAILED')
     target.quiesced = false; state('running', true)
   }
-  const dispose = async target => {
+  // shutdown (generation close): the process is leaving, so live turns are not waited for; update-hold already recorded them interrupted and the next Body resumes them.
+  const dispose = async (target, { shutdown = false } = {}) => {
     if (!target) return
     target.retiring = true
     await target.initializing?.catch(() => {})
-    if (target.initialized && !target.quiesced) await quiesce(target)
-    if ((await within(target.engine.disconnect(), 5000, 'CLEANUP_UNCONFIRMED'))?.closed !== true) throw fail('CLEANUP_UNCONFIRMED')
+    if (target.initialized && !target.quiesced) await quiesce(target, { handover: shutdown })
+    if ((await within(target.engine.disconnect(shutdown ? { shutdown: true } : undefined), 5000, 'CLEANUP_UNCONFIRMED'))?.closed !== true) throw fail('CLEANUP_UNCONFIRMED')
     if (instance === target) instance = null
   }
   // Cleanup only: an engine that refused the handover finishes its own accepted turns, then stops; it drains only its own work, not the whole generation's.
@@ -298,7 +299,7 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
     closed = true; recovery.close(); reservation?.cancel?.(); state('closing')
     await operation?.catch(() => {})
     if (instance) {
-      try { await dispose(instance) }
+      try { await dispose(instance, { shutdown: true }) }
       catch (error) { state('unavailable'); throw error }
     }
     state('closed')
