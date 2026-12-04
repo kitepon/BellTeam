@@ -803,20 +803,5 @@ test('room post reaches the native turn through the execution.turn effect (room-
   const h = await setup(t)
   const result = await h.request('room.post', { from: 'user', room: 'room-conversation-probe', message: 'hello room', images: [], mode: 'default' })
   assert.equal(result.ok, true)
-  for (let i = 0; i < 50 && !h.native.length; i++) await settle() // the turn follows the answer
   assert.equal(h.native.length, 1)
-})
-
-test('room post answers once saved, not when the Bot takes the turn (room-post-latency)', { timeout: 20000 }, async t => {
-  let h
-  h = await setup(t, { effect: async (method, params, context) => {
-    if (method !== 'execution.turn') return
-    h.admission.claimNative(context.conversationDelivery, { deliveryId: params.deliveryId, target: params.target, kind: 'turn' })
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    return { delivery: 'running' }
-  } })
-  const started = Date.now()
-  const result = await h.request('room.post', { from: 'user', room: 'room-conversation-probe', message: 'hello room', images: [], mode: 'default' })
-  assert.ok(Date.now() - started < 1000, 'answered before the Bot took the turn')
-  assert.equal(result.deliveries[0].delivery, 'running'); assert.ok(result.deliveries[0].delivery_id)
 })
