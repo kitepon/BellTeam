@@ -137,7 +137,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   })
   // An Owner post is a direct turn to each recipient; a scheduler post is a direct message (see userPost below).
   const roomMessenger = new RoomMessenger({ rooms, bots, requireAccess: access,
-    send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input),
+    send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input, 'saved'),
     automaticRouting: () => routing.withRouting(current().context, value => value.enabled),
     chooseMember: value => routing.withRouting(current().context, config => chooseRoomMember({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })) })
   const selfTurns = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'),
@@ -189,11 +189,11 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     }
   }
   // The Owner's direct turn to one Bot: the direct chat `user.post` / `user.turn` answer, also used by a room post for each recipient.
-  function userPost(method, params) {
+  function userPost(method, params, early = 'accepted') {
     const state = current(), completion = messenger.userTurn(params)
     state.userSaved = track(completion.then(async result => { await background.awaitStarted(state.context); return result }))
     state.userSaved.catch(() => {})
-    return method === 'user.turn' ? completion : completion.accepted
+    return method === 'user.turn' ? completion : completion[early]
   }
   function execute(method, params) {
     const actor = current().context.actor
