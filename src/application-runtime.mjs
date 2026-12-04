@@ -18,6 +18,12 @@ import { remoteSeatPort } from './remote-seat-port.mjs'
 import { listenBodyQuiesce } from './body-quiesce.mjs'
 
 // Fixed bounds for the optional lifecycle contacts (Z-c slice 2); the shutdown one leaves most of the 30 s stop grace to close().
+// A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket/server (fd, direction) so a holder has an owner.
+export const describeHeld = () => {
+  const handle = value => value?.constructor?.name === 'ChildProcess' ? `ChildProcess(pid=${value.pid},${value.spawnfile})`
+    : `${value?.constructor?.name}(fd=${value?._handle?.fd}${value?.readable ? ',r' : ''}${value?.writable ? ',w' : ''}${value?.remoteAddress ? `,${value.remoteAddress}` : ''})`
+  return `${process.getActiveResourcesInfo().join(',')} ${process._getActiveHandles().map(handle).join(' ')}`
+}
 const AFTER_LISTEN_READY_MS = 60_000, SHUTDOWN_SIGNAL_MS = 10_000, STOP_STEP_MS = 3_000
 
 // Importing this factory does not bootstrap the installation or bind any ports.
@@ -226,7 +232,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
-        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
+        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
         // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
         () => gateway?.close(),
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
@@ -234,7 +240,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         const began = performance.now()
         const label = String(stop).replace(/^\(\) => /, '').slice(0, 60)
         // A step is never cut (stores, ledgers and receipts close inside them): one that is still running after 3 s only names itself.
-        const timer = setTimeout(() => process.stderr.write(`BODY_STOP_PENDING ${label}\n`), STOP_STEP_MS)
+        const timer = setTimeout(() => process.stderr.write(`BODY_STOP_PENDING ${label} ${describeHeld()}\n`), STOP_STEP_MS)
         try { await stop() } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
         // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
         const took = Math.round(performance.now() - began)

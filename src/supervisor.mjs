@@ -36,7 +36,7 @@ if (process.getuid?.() === 1001) {
 const { adoptRuntimeResume } = await import('./runtime-resume.mjs')
 await adoptRuntimeResume()
 const bootstrap = await import('./bootstrap.mjs')
-const { createApplicationRuntime } = await import('./application-runtime.mjs')
+const { createApplicationRuntime, describeHeld } = await import('./application-runtime.mjs')
 const { waitForShutdown } = await import('./lifecycle.mjs')
 const { BODY_QUIESCE_SOCKET } = await import('./body-quiesce.mjs')
 
@@ -52,9 +52,4 @@ if (await runtime.start().then(() => true, error => { if (error?.code === 'START
   process.stderr.write('BellTeam ready\n')
 await stopped
 // Names what still holds the event loop after a finished stop; it never exits early, so no write in flight is cut (the root cause is fixed once the lab names it).
-setTimeout(() => {
-  // A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket (fd, direction) so the holder has an owner.
-  const handle = value => value?.constructor?.name === 'ChildProcess' ? `ChildProcess(pid=${value.pid},${value.spawnfile})`
-    : `${value?.constructor?.name}(fd=${value?._handle?.fd}${value?.readable ? ',r' : ''}${value?.writable ? ',w' : ''}${value?.remoteAddress ? `,${value.remoteAddress}` : ''})`
-  process.stderr.write(`BODY_EXIT_HELD ${process.getActiveResourcesInfo().join(',')} ${process._getActiveHandles().map(handle).join(' ')}\n`)
-}, 3000).unref()
+setTimeout(() => process.stderr.write(`BODY_EXIT_HELD ${describeHeld()}\n`), 3000).unref()

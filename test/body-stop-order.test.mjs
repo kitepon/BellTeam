@@ -57,3 +57,11 @@ test('body stop: the public port answers until the last step, and a step that ne
   const lastOk = Math.max(...answers.filter(([, code]) => code === 200).map(([at]) => at))
   assert.ok(lastOk >= stepDone - 400, `still answering 200 until the gateway is the last thing closed (last 200 ${stepDone - lastOk}ms before the end)`)
 })
+
+test('body stop closes the auth-mediation caller sockets (their listening servers held the idle Body alive to SIGKILL)', { timeout: 20000 }, async t => {
+  const runtime = await started(t)
+  let closed = 0
+  runtime.services.authMediationCallerSockets = { close: async () => { closed++ } }
+  await runtime.stop()
+  assert.equal(closed, 1)
+})
