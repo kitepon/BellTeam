@@ -26,3 +26,21 @@ flowchart TD
 設定保存と実適用の受付を混同しないため親内部waitForApplicationを使い、通常reconfigure Promiseを既configurationChangesへ登録して配送の発行順を保つ。親の同期admissionCheckだけを送信先へ閉包し、child DTO/履歴へ関数や内部設定を出さない。終了時はcoordinatorを閉じ、進行中の受付/設定終端を回収してからSDKを閉じる。既moduleのwriter/guardを再利用し新しい復旧UI/汎用queue/停止権限は作らない。
 
 Claude account limits go to `transport.recoverAccount`, which tries a usable Claude slot before the [configured temporary fallback](harness-accounts.md#shared-rate-limit-fallback). The existing limit-end key limits the continuation to one new input. A matched Antigravity ACP individual quota exhaustion (`group: 'individual'`, `reason: 'individual_quota_reached'`, top-level `reset_at`, Aiterm `0.70.146`) on a saved non-Claude home calls `transport.startHomeFallback` (see [Shared rate-limit fallback](harness-accounts.md#shared-rate-limit-fallback)), then sends the one `resume` message to the new seat. A matched Codex machine, Grok ACP free-allowance, or Antigravity ACP third-party quota exhaustion (`source: 'antigravity_acp'`, `group: 'third_party'`, `reason: 'third_party_quota_reached'`) can advance an active fallback to the next distinct eligible configured step for later input. The additive Aiterm wait field is read for either terminal outcome, including Grok's ordinary error outcome; Antigravity third-party quota requires `outcome: 'rate_limited'` with the exact structured `quota_exhaustion` fields (never inferring Gemini or generic 429 limits, and never treating `reset_at` alone as recovery evidence). Only the exact dispatch receiver supplies the native session metadata, and competing input on the same seat invalidates the evidence. Provider evidence controls when the ordered policy can advance. Usage settings determine every target. Only capacity failures reach catalog-based selection.
+
+## Continuation with the original text
+
+Owner 2026-12-04 (via Trony): when a turn ends on a usage limit and the continuation moves to a fallback seat or another Claude slot, it re-inputs the delivery text that hit the limit, once, instead of the fixed resume message (the Owner's words were lost). Exactly once: the existing claims (the keyed claim of a Claude limit end, `state.sent` of the home path) are unchanged, and an uncertain or stale completion still never repeats a turn.
+
+```mermaid
+flowchart TD
+  Failed["transport: job ends on the usage limit<br/>continuation.failed({ bot, deliveryId, failure, accountLimit, original: { text: info.message, from, fromName } })"] --> State["CapacityContinuation state for the chain: original kept from the first failure only<br/>(a continuation message that fails again keeps the first original)"]
+  State --> Move{moves to}
+  Move -->|"another Claude slot / temporary seat: recoverMember"| Resume
+  Move -->|"Antigravity home to its fallback: startHomeFallback"| Resume
+  Resume["resume(bot, ...): one message"] --> Compose["line 1: the previous seat stopped at the usage limit partway<br/>line 2: sender (fromName or from)<br/>then the original text<br/>(+ the continuation key for a Claude limit end)"]
+  Compose --> Send[messenger.sendmessage from scheduler: one delivery]
+  Resume -->|no original kept: fork, system, missing| Fixed[the fixed resume message as before]
+  Send --> Once[claimResume / state.sent: once per limit end]
+```
+
+Data: `original` is the failed delivery's own queue info held by `transport`; nothing is read from the conversation `history` port and no raw body goes anywhere new (the message goes through the same messenger path as the fixed message). The capacity path (another harness after a capacity error) keeps its fixed message that names the saved delivery.

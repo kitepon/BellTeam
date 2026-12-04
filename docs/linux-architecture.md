@@ -69,9 +69,9 @@ flowchart LR
 
 Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing the CLI clears the model and effort, and both selectors immediately show the CLI default. Choosing a model updates the available efforts and leaves a cleared effort at CLI default until the user chooses one. When a selector replaces its options, the Avalonia template accepts the transient empty selection. The effort selector uses the localized `EffortText` labels, such as `中` for `medium`. The member editor sends the selected IDs through the existing profile PATCH, with an empty string for the CLI default. Reopening the editor reads the saved IDs from the profile and displays the corresponding labels.
 
-### Claude account limit reset
+### Account limit reset
 
-Linux and Android share the account rows and confirmation page. The action is available when the selected slot has recorded limits with IDs. The confirmation displays the selected slot and its observed limits, then sends the captured `(scope, limitId)` pairs exactly once per explicit confirmation. The response displays the remaining limits, including when nothing was cleared. A legacy endpoint shows that the action is unavailable. Closing a successful confirmation refreshes the existing account rows and settings summary.
+Linux and Android share the account rows and confirmation page. The Claude 1st/2nd rows and the Antigravity account row (a limit recorded from its individual quota, `harness: antigravity`, slot `1st`, scope `all`) use the same page; the route is `POST /api/accounts/:harness/:slot/limits/reset` ([contract](architecture/modules/integration/README.md#account-limit-reset)) and clients reach limits only through it. The action is available when the selected slot has recorded limits with IDs. The confirmation displays the selected slot and its observed limits, then sends the captured `(scope, limitId)` pairs exactly once per explicit confirmation. The response displays the remaining limits, including when nothing was cleared. A legacy endpoint shows that the action is unavailable. Closing a successful confirmation refreshes the existing account rows and settings summary.
 
 ```mermaid
 flowchart LR
