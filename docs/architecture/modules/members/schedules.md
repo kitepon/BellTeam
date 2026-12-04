@@ -1,6 +1,6 @@
 # 予定の公開受付・定義・発行
 
-[担当の正本](README.md)。部屋定義/参加者/targetsの正本は[conversation](../conversation/rooms.md)。 **Room v2（2026-12-04）：部屋専用の予定（MCP 3道具・HTTP・scheduler発行）はmembersから撤去した。予定はBotのものだけ。以下の部屋に触れる記述は撤去済みで、現在の契約はBot予定のみ。**
+[担当の正本](README.md)。部屋定義/参加者/targetsの正本は[conversation](../conversation/rooms.md)。 **Room v2（2026-12-04）：部屋専用の予定のMCP 3道具とscheduler発行は撤去した。出荷済みクライアント（Apple/Windows）が部屋を対象に出すため、HTTPだけ不活性の互換を残す：GET /api/schedulesは部屋をschedules:[]のsourceとして含め、GET /api/rooms/:id/schedulesは{schedules:[]}、POST/PUT/DELETE/runは410 ROOM_SCHEDULES_RETIRED、部屋不在は404。クライアントが部屋対象を外したら削除する。**
 
 ## 予定：定義、発行、実行結果は別
 
@@ -8,7 +8,7 @@
 flowchart TD
   Input["予定の編集"] --> Entry["共通MCP入力/席の検証<br/>またはHTTP認証"]
   Entry --> BotMcp["members.schedules-mcp<br/>Botの3道具"]
-  Entry --> Http["members.schedules-http<br/>Bot/全覧/手動run"]
+  Entry --> Http["members.schedules-http<br/>Bot/全覧/手動run（部屋は不活性互換）"]
   BotMcp --> Normalize["定義を検証・次回を計算"]
   Access --> Normalize
   Http --> Normalize
@@ -77,7 +77,7 @@ flowchart TD
 | --- | --- |
 | `src/members/schedules-mcp.mjs` | botScheduleToolsがBot用3道具の説明とschemaを提供し、scheduleToolHandlersがset/list/removeを処理。入力は`{registry,from,args}`、返却は既`{schedule}`/`{schedules}`/`{removed}`。botId省略はfrom。`set_room_schedule/list_room_schedules/remove_room_schedule`は撤去（呼ぶとTOOL_NOT_FOUND） |
 | 共通MCP入口 | tool存在/入力キー/active呼出席/台帳refreshを検証後、3道具を登録・委譲。予定入力を共通入口へ複製しない |
-| `src/members/schedules-http.mjs` | createScheduleApi({bots,scheduler})がBotの予定CRUD、全予定一覧、手動runを担当。既`http-schedule-api.mjs`は同exportの互換re-export。`/api/rooms/*/schedules*`は持たない |
+| `src/members/schedules-http.mjs` | createScheduleApi({bots,rooms,scheduler})がBotの予定CRUD、全予定一覧、手動runを担当。既`http-schedule-api.mjs`は同exportの互換re-export。`/api/rooms/*/schedules*`は上記の不活性互換だけ（roomsは存在確認と一覧のsourceにのみ使う） |
 | 手動run | POST `/api/bots/:id/schedules/:scheduleId/run`。既scheduler.runBotScheduleへ渡し、202/{ran:id}。scheduler不在503、発行時刻/revisionの記録は更新しない |
 
 Room v2の撤去差分：mcp-toolsのroomScheduleTools登録と`rooms`委譲、schedules-httpの部屋分岐、schedulerのroom source/dispatchRoomSchedule/runRoomScheduleとconstructorの`rooms/roomMessenger`、application-servicesのそれらの受け渡し。RoomRegistry自体の予定保存（conversation所有）は本差分で触れない。
@@ -88,13 +88,13 @@ Room v2の撤去差分：mcp-toolsのroomScheduleTools登録と`rooms`委譲、s
 flowchart LR
   Active["BotRegistryのactive Map"] --> List["GET /api/bots<br/>利用者向け名簿"]
   Pending["削除未完のreceipt"] -->|"deleting=true"| List
-  Active --> Schedules["GET /api/schedules<br/>active Botのsources"]
+  Active --> Schedules["GET /api/schedules<br/>active Botのsources＋部屋（schedules:[]）"]
   List -->|"既deletingを任意で読む"| Apple["Appleの期待対象<br/>deleting!=trueのBot"]
   Apple --> Check["sourcesとactive期待集合を照合<br/>既検査を維持"]
   Schedules --> Check
 ```
 
-利用者向け名簿は削除途中のBotを表示に残す。一方、予定の実行対象と全予定のBot所有者集合はactive台帳だけを使い、pending receiptを再採用しない。予定0件のactive Botもsourcesの所有者として含める。部屋のsourcesは返さない。
+利用者向け名簿は削除途中のBotを表示に残す。一方、予定の実行対象と全予定のBot所有者集合はactive台帳だけを使い、pending receiptを再採用しない。予定0件のactive Botもsourcesの所有者として含める。部屋は互換のためschedules:[]のsourceとして返す。
 
 [Apple利用側](../apple/README.md)はGET /api/botsの既`deleting`を任意fieldとして読み、trueのBotを期待する予定所有者から除く。fieldが無い従来のBotはactiveとして扱う。active所有者の欠落を含む既検査は維持する。Appleのdecode/表示/照合の内部はApple担当の正本で管理し、ここへ複製しない。
 

@@ -6,7 +6,7 @@ import { createBellTeamServer } from '../src/http-server.mjs'
 
 test('全予定は認証付き一要求で全Botの既存Scheduleを返し、個別APIを保つ', async t => {
   const bots = new Map([['bot-a', { id: 'bot-a', displayName: '担当A' }], ['bot-b', { id: 'bot-b', name: '担当B' }]])
-  const rooms = new Map()
+  const rooms = new Map([['room-a', { id: 'room-a', name: '相談' }]])
   const reads = [], schedule = { id: 'same-id', kind: 'once', enabled: true, prompt: '原文' }
   bots.listSchedules = async id => { reads.push(id); return id === 'bot-a' ? [schedule] : [] }
   let refreshes = 0
@@ -21,9 +21,16 @@ test('全予定は認証付き一要求で全Botの既存Scheduleを返し、個
   assert.deepEqual(await response.json(), { sources: [
     { kind: 'bot', id: 'bot-a', name: '担当A', schedules: [schedule] },
     { kind: 'bot', id: 'bot-b', name: '担当B', schedules: [] },
+    { kind: 'room', id: 'room-a', name: '相談', schedules: [] },
   ] })
   assert.deepEqual(reads.sort(), ['bot-a', 'bot-b'])
-  assert.equal(refreshes, 0)
+  assert.equal(refreshes, 1)
+  // Room targets are inert compatibility for shipped clients (Apple/Windows).
+  const roomPath = '/api/rooms/room-a/schedules', auth = { headers: { authorization: 'test' } }
+  assert.deepEqual(await (await fetch(base + roomPath, auth)).json(), { schedules: [] })
+  assert.equal((await fetch(base + '/api/rooms/absent/schedules', auth)).status, 404)
+  for (const [path, method] of [[roomPath, 'POST'], [roomPath + '/x', 'PUT'], [roomPath + '/x', 'DELETE'], [roomPath + '/x/run', 'POST']])
+    assert.equal((await fetch(base + path, { ...auth, method })).status, 410, method + path)
   assert.deepEqual(await (await fetch(base + '/api/bots/bot-a/schedules', { headers: { authorization: 'test' } })).json(), { schedules: [schedule] })
   bots.listSchedules = async () => { throw new Error('read failed') }
   assert.equal((await fetch(base + '/api/schedules', { headers: { authorization: 'test' } })).status, 500)

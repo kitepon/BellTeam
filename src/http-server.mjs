@@ -69,7 +69,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       administration: seatAdministration, internal }),
     createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }),
     createDeliveryApi({ messenger, roomMessenger, transport, internal }),
-    createScheduleApi({ bots, scheduler }),
+    createScheduleApi({ bots, rooms, scheduler }),
     createGoalApi({ bots, goals, aiControl, ownerActions: !internal, notify: event => server.notify(event) }),
     createConversationApi({ bots, rooms, timeline }),
     createScreenInputApi({ bots, transport, internal }),

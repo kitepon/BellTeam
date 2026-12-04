@@ -1,15 +1,24 @@
 import { json, readJson } from '../http-response.mjs'
 
-export function createScheduleApi({ bots, scheduler }) {
+// shortcut: room targets stay as inert compatibility until the shipped clients stop offering them (Apple/Windows read them); then delete.
+export function createScheduleApi({ bots, rooms, scheduler }) {
   return async (request, response, url) => {
     if (request.method === 'GET' && url.pathname === '/api/schedules') {
-      const owners = [...bots.values()].map(profile => ({ kind: 'bot', profile, registry: bots }))
+      await rooms?.refresh?.()
       const sources = []
-      for (const { kind, profile, registry } of owners) {
-        sources.push({ kind, id: profile.id, name: profile.displayName ?? profile.name ?? profile.id,
-          schedules: await registry.listSchedules(profile.id) })
+      for (const profile of bots.values()) {
+        sources.push({ kind: 'bot', id: profile.id, name: profile.displayName ?? profile.name ?? profile.id,
+          schedules: await bots.listSchedules(profile.id) })
       }
+      for (const room of rooms?.values() ?? []) sources.push({ kind: 'room', id: room.id, name: room.displayName ?? room.name ?? room.id, schedules: [] })
       return json(response, 200, { sources })
+    }
+    const roomSchedules = url.pathname.match(/^\/api\/rooms\/([a-z0-9-]+)\/schedules(?:\/[^/]+)*$/u)
+    if (roomSchedules) {
+      await rooms?.refresh?.()
+      if (!rooms?.has(roomSchedules[1])) return json(response, 404, { error: 'ROOM_NOT_FOUND' })
+      if (request.method === 'GET' && url.pathname.endsWith('/schedules')) return json(response, 200, { schedules: [] })
+      return json(response, 410, { error: 'ROOM_SCHEDULES_RETIRED' })
     }
     const scheduleRunMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/schedules\/([^/]+)\/run$/u)
     if (request.method === 'POST' && scheduleRunMatch) {
