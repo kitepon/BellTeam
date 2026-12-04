@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T04:39:40Z",
-  "expiresAt": "2026-12-11T04:39:40Z",
+  "publishedAt": "2026-12-04T05:12:41Z",
+  "expiresAt": "2026-12-11T05:12:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
-      "versionId": "bdcdb360d76340be2cbe8f8eca012d6d354e7470dde5e5dab49a2ece7038d0cf",
+      "sourceCommit": "29e511cf8a0b41b16323b7af3322a0318c233241",
+      "versionId": "132604e4479f9eb1ded0846e9d2f5b5cab70a6407ff776350807040c64dc8b68",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-amd64.tar.gz",
-          "bytes": 3800322,
-          "sha256": "bdcdb360d76340be2cbe8f8eca012d6d354e7470dde5e5dab49a2ece7038d0cf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T051132Z/conversation-29e511cf8a0b41b16323b7af3322a0318c233241-linux-amd64.tar.gz",
+          "bytes": 3800312,
+          "sha256": "132604e4479f9eb1ded0846e9d2f5b5cab70a6407ff776350807040c64dc8b68"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10955,
-          "sha256": "f66698128fadce05d4d878739f568ba33a3611efc7c7867b247542c8de2fba04"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T051132Z/conversation-29e511cf8a0b41b16323b7af3322a0318c233241-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11139,
+          "sha256": "a1ea83d564717201021219f42409273cd57e280296b71a7582fd137b359165da"
         },
-        "signerCommit": "568554e8cfa029184a027fd5353e8836de3f62aa"
+        "signerCommit": "29e511cf8a0b41b16323b7af3322a0318c233241"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -228,13 +228,13 @@
         }
       },
       "changes": [
-        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
+        "ルームへ投稿したとき、保存したあとに 503 で答えてしまう不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
-      "versionId": "64a4a44447a9ebd3b22114dd7f4a4c0df7da4baef8901c9d593c8d08f2d18b88",
+      "sourceCommit": "29e511cf8a0b41b16323b7af3322a0318c233241",
+      "versionId": "c05ec0111baf67a77db194b81c78ee3e547c217d5ae950b48e97eb70c2b1a5ff",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -242,16 +242,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-arm64.tar.gz",
-          "bytes": 3800322,
-          "sha256": "64a4a44447a9ebd3b22114dd7f4a4c0df7da4baef8901c9d593c8d08f2d18b88"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T051132Z/conversation-29e511cf8a0b41b16323b7af3322a0318c233241-linux-arm64.tar.gz",
+          "bytes": 3800312,
+          "sha256": "c05ec0111baf67a77db194b81c78ee3e547c217d5ae950b48e97eb70c2b1a5ff"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T043833Z/conversation-568554e8cfa029184a027fd5353e8836de3f62aa-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11002,
-          "sha256": "4b37d1ae1bb88e00f6d5c75f2df4412aa800308fa20505790a189fb2f15a8a83"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T051132Z/conversation-29e511cf8a0b41b16323b7af3322a0318c233241-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11096,
+          "sha256": "df2518f188563e3962400fdb8718cc3e37cccc5fceb3d88da9847c3399afada5"
         },
-        "signerCommit": "568554e8cfa029184a027fd5353e8836de3f62aa"
+        "signerCommit": "29e511cf8a0b41b16323b7af3322a0318c233241"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -280,7 +280,7 @@
         }
       },
       "changes": [
-        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
+        "ルームへ投稿したとき、保存したあとに 503 で答えてしまう不具合を直しました。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
-      "versionId": "sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9",
+      "sourceCommit": "29e511cf8a0b41b16323b7af3322a0318c233241",
+      "versionId": "sha256:320891529dbfb594d6796c323499b48d49e0fcc41cce161b8ce9022bcdc9ec0b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:320891529dbfb594d6796c323499b48d49e0fcc41cce161b8ce9022bcdc9ec0b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
+        "ルームへ投稿したとき、保存したあとに 503 で答えてしまう不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "568554e8cfa029184a027fd5353e8836de3f62aa",
-      "versionId": "sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9",
+      "sourceCommit": "29e511cf8a0b41b16323b7af3322a0318c233241",
+      "versionId": "sha256:320891529dbfb594d6796c323499b48d49e0fcc41cce161b8ce9022bcdc9ec0b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3006b50068c34b114a4efdb19e506e63d61ff887fda0eddc92e8e88c5526a1b9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:320891529dbfb594d6796c323499b48d49e0fcc41cce161b8ce9022bcdc9ec0b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "作業中の入力の進み具合の検証が、状態の行と作業の行の両方を受け付けるようにしました。"
+        "ルームへ投稿したとき、保存したあとに 503 で答えてしまう不具合を直しました。"
       ]
     },
     {
