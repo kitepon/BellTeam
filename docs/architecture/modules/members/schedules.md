@@ -1,6 +1,6 @@
 # 予定の公開受付・定義・発行
 
-[担当の正本](README.md)。部屋定義/参加者/targetsの正本は[conversation](../conversation/rooms.md)。
+[担当の正本](README.md)。部屋定義/参加者/targetsの正本は[conversation](../conversation/rooms.md)。 **Room v2（2026-12-04）：部屋専用の予定のMCP 3道具とscheduler発行は撤去した。出荷済みクライアント（Apple/Windows）が部屋を対象に出すため、HTTPだけ不活性の互換を残す：GET /api/schedulesは部屋をschedules:[]のsourceとして含め、GET /api/rooms/:id/schedulesは{schedules:[]}、POST/PUT/DELETE/runは410 ROOM_SCHEDULES_RETIRED、部屋不在は404。クライアントが部屋対象を外したら削除する。**
 
 ## 予定：定義、発行、実行結果は別
 
@@ -8,9 +8,7 @@
 flowchart TD
   Input["予定の編集"] --> Entry["共通MCP入力/席の検証<br/>またはHTTP認証"]
   Entry --> BotMcp["members.schedules-mcp<br/>Botの3道具"]
-  Entry --> RoomMcp["members.schedules-mcp<br/>部屋の3道具"]
-  RoomMcp --> Access["conversation.room-access<br/>所属/代表の公開検証"]
-  Entry --> Http["members.schedules-http<br/>Bot/部屋/全覧/手動run"]
+  Entry --> Http["members.schedules-http<br/>Bot/全覧/手動run（部屋は不活性互換）"]
   BotMcp --> Normalize["定義を検証・次回を計算"]
   Access --> Normalize
   Http --> Normalize
@@ -18,7 +16,7 @@ flowchart TD
   Mutate --> File["各ownerのschedule.json"]
   File --> Due["runDue<br/>enabled・期限・停止を確認"]
   Due --> Claim["claimDue: 同tupleを検証して消化保存"]
-  Claim -->|"成功の最新snapshotだけ"| Prompt["Bot/部屋へpromptを発行"]
+  Claim -->|"成功の最新snapshotだけ"| Prompt["Botへpromptを発行"]
   Claim --> Command["Bot projectでcommandを開始"]
   Claim --> NoGrant["null/応答不明は発行0・再送0"]
   Command --> Finish["背景の終了<br/>中断は通知0"]
@@ -38,7 +36,6 @@ flowchart TD
 | --- | --- | --- |
 | 編集 | HTTP/MCP → Registry.setSchedule → `mutateSchedules` | 既存IDの存在を確認しrevisionを増やす。prompt/commandはちょうど一方 |
 | 次回計算 | `normalizeSchedule/intervalDaysNext/cronNext` | once/cron/interval_days/interval_hours。timezoneと暦日で計算。disabledはnextRunAtなし |
-| 部屋特有 | `RoomRegistry.setSchedule` | command拒否。targetsは部屋参加者内で重複除去。共通normalizeだけではtargetsを所有しない |
 | 更新の順序 | `mutateSchedules` | registry実体とownerごとの短命Promise。read→edit→write、finallyで解放。配送queueではない |
 | 自動発行 | `BotScheduler.runDue` → claimDue → dispatch | 同module leaseでfresh読取/消化保存/発行受付。claim前と発行前に停止世代を検証。null/不明は発行0、消化を戻さない |
 | 実行記録 | 各Registry.claimDue/skipDue | revision/nextRunAt/enabled/期限を照合し保存。成功時は消化前の最新snapshot、競合はnull。markScheduleRunは互換用に残し自動発行では使わない |
@@ -46,7 +43,7 @@ flowchart TD
 | command結果配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | `notify=result`かつ0の時だけ、終了コードと既末尾5行（stdout優先）を`from:scheduler,target:bot.id`で一回。Ownerへは送らない。配送失敗は元reportErrorへ。job再実行/再送はしない |
 | command失敗配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | 元結果の非0/例外から同じ失敗文を予定所有BotとOwnerへ各一回。両方の受付完了/失敗を回収し、配送失敗を伝播。job再実行/通知再送はしない |
 | command停止 | AiControl → `interruptCommands` | 全jobへ先にabortし、completionを集めstopConfirmedを確認 |
-| 手動 | HTTP run → `runBotSchedule/runRoomSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
+| 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前だけskipDue。lastRunAtと新revisionを保持 |
 | 定時の席整理 | `restartLongSessions/restartLongSession` | 東京03時、当日一回、idleかつ生きた席（`isRunning(bot,{liveOnly:true})`。休眠席は起こさず次の配送で新規起動）、Throughline完了ターン閾値。現役jobを閉じる処理へ一般化しない |
 
@@ -78,14 +75,12 @@ flowchart TD
 
 | 所有する窓口 | 入出力と検証 |
 | --- | --- |
-| `src/members/schedules-mcp.mjs` | botScheduleTools/roomScheduleToolsがBot/部屋各3道具の説明とschemaを提供し、scheduleToolHandlersがset/list/removeを処理。入力は`{registry,rooms,from,args}`、返却は既`{schedule}`/`{schedules}`/`{removed}`。botId省略はfrom |
-| 部屋資格 | set/removeはconversationのrequireRepresentative、listはrequireRoomMember。ROOM_NOT_FOUND/MEMBER_REQUIRED/REPRESENTATIVE_REQUIREDはそのまま伝播。拒否時は予定を書かない。targets検証とcommand拒否はRoomRegistry公開API |
-| 共通MCP入口 | tool存在/入力キー/active呼出席/台帳refreshを検証後、6道具を登録・委譲。代表資格や予定入力を共通入口へ複製しない。6説明/schemaと登録順は抽出前と一致 |
-| `src/members/schedules-http.mjs` | createScheduleApiがBot/部屋の予定CRUD、全予定一覧、手動runを担当。既`http-schedule-api.mjs`は同exportの互換re-export。部屋予定分岐はhttp-room-apiから移管 |
-| HTTP部屋予定 | 既認証・URL/status/JSON・rooms.refreshを保持。MCPの代表/所属制限をHTTPへ追加しない。GET200、POST201、PUT200、DELETE204、部屋不在404。bodyのidよりURLのidを使う |
-| 手動run | POST `/api/{bots,rooms}/:id/schedules/:scheduleId/run`。既scheduler.runBotSchedule/runRoomScheduleへ渡し、202/{ran:id}。scheduler不在503、発行時刻/revisionの記録は更新しない |
+| `src/members/schedules-mcp.mjs` | botScheduleToolsがBot用3道具の説明とschemaを提供し、scheduleToolHandlersがset/list/removeを処理。入力は`{registry,from,args}`、返却は既`{schedule}`/`{schedules}`/`{removed}`。botId省略はfrom。`set_room_schedule/list_room_schedules/remove_room_schedule`は撤去（呼ぶとTOOL_NOT_FOUND） |
+| 共通MCP入口 | tool存在/入力キー/active呼出席/台帳refreshを検証後、3道具を登録・委譲。予定入力を共通入口へ複製しない |
+| `src/members/schedules-http.mjs` | createScheduleApi({bots,rooms,scheduler})がBotの予定CRUD、全予定一覧、手動runを担当。既`http-schedule-api.mjs`は同exportの互換re-export。`/api/rooms/*/schedules*`は上記の不活性互換だけ（roomsは存在確認と一覧のsourceにのみ使う） |
+| 手動run | POST `/api/bots/:id/schedules/:scheduleId/run`。既scheduler.runBotScheduleへ渡し、202/{ran:id}。scheduler不在503、発行時刻/revisionの記録は更新しない |
 
-初回共有差分はmcp-toolsの登録/委譲、http-schedule-apiの互換export、http-room-apiの予定分岐除去。次の予定内部/schema/説明/HTTP修理はmembers内で更新できる。RoomRegistry、公開資格helper、schedulerの内部挙動、保存形式、既config/exportを変更しない。
+Room v2の撤去差分：mcp-toolsのroomScheduleTools登録と`rooms`委譲、schedules-httpの部屋分岐、schedulerのroom source/dispatchRoomSchedule/runRoomScheduleとconstructorの`rooms/roomMessenger`、application-servicesのそれらの受け渡し。RoomRegistry自体の予定保存（conversation所有）は本差分で触れない。
 
 ## 名簿と予定の対象集合
 
@@ -93,15 +88,13 @@ flowchart TD
 flowchart LR
   Active["BotRegistryのactive Map"] --> List["GET /api/bots<br/>利用者向け名簿"]
   Pending["削除未完のreceipt"] -->|"deleting=true"| List
-  Active --> Schedules["GET /api/schedules<br/>active Botと現在の部屋のsources"]
-  Rooms["現在のRoomRegistry"] --> Schedules
-  List -->|"既deletingを任意で読む"| Apple["Appleの期待対象<br/>deleting!=trueのBotと現在の部屋"]
-  Rooms --> Apple
+  Active --> Schedules["GET /api/schedules<br/>active Botのsources＋部屋（schedules:[]）"]
+  List -->|"既deletingを任意で読む"| Apple["Appleの期待対象<br/>deleting!=trueのBot"]
   Apple --> Check["sourcesとactive期待集合を照合<br/>既検査を維持"]
   Schedules --> Check
 ```
 
-利用者向け名簿は削除途中のBotを表示に残す。一方、予定の実行対象と全予定のBot所有者集合はactive台帳だけを使い、pending receiptを再採用しない。部屋は現在のRoomRegistryから取得する。予定0件のactive Botもsourcesの所有者として含める。
+利用者向け名簿は削除途中のBotを表示に残す。一方、予定の実行対象と全予定のBot所有者集合はactive台帳だけを使い、pending receiptを再採用しない。予定0件のactive Botもsourcesの所有者として含める。部屋は互換のためschedules:[]のsourceとして返す。
 
 [Apple利用側](../apple/README.md)はGET /api/botsの既`deleting`を任意fieldとして読み、trueのBotを期待する予定所有者から除く。fieldが無い従来のBotはactiveとして扱う。active所有者の欠落を含む既検査は維持する。Appleのdecode/表示/照合の内部はApple担当の正本で管理し、ここへ複製しない。
 
@@ -111,8 +104,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  HTTP["認証済みGET /api/schedules"] --> Refresh["rooms.refresh"]
-  Refresh --> Owners["active Bot → 現在の部屋を入力順で捕捉"]
+  HTTP["認証済みGET /api/schedules"] --> Owners["active Bot"]
   Owners --> Read["各Registry.listSchedulesを一件ずつawait"]
   Read --> Sources["空予定も含め全sourcesを同順に保持"]
   Sources --> Next["次の所有者"]
@@ -127,15 +119,15 @@ flowchart LR
 
 ## 確認範囲
 
-`test/member-schedules.test.mjs`が専用handlerと共通登録、Bot対象省略/指定、Registry例外の同一性、部屋資格拒否時の無書込み、targets検証、command拒否、HTTP CRUD/refresh/手動runと互換exportを確認する。関連MCP/席API、予定の定義・世代、HTTP、RoomRegistry、conversation公開helperの試験を実行する。予定発行の実データやnative、本番へ操作しない。
+`test/member-schedules.test.mjs`が専用handlerと共通登録、Bot対象省略/指定、Registry例外の同一性、部屋予定道具の不在、互換exportを確認する。`test/http-schedule-list.test.mjs`が全予定一覧（Botのみ）、`test/http-feature-routing.test.mjs`が手動runの経路を確認する。予定発行の実データやnative、本番へ操作しない。
 
-図はhandler所有とroom-access接続を更新した。予定の入出力・保存・発行・失敗の意味は既契約内であり、時刻計算/予定writer/実行結果の図の構造は保つ。全体はmodule.jsonのroom-access利用を登録して再生成する。
+図はhandler所有からroom-access接続を除いた（部屋予定撤去）。予定の入出力・保存・発行・失敗の意味はBot予定について既契約内。
 
 ## 独立更新での予定発行
 
 schedulerは親に同じ実体を保持し、membersAdmission（transportの同一実体、又は共通組立から注入）で一tick/手動run/prepareResumeのrootを取る。Botのrefresh/list/claimと配送の第2内部引数に同`{membersLease}`を渡し、Roomの唯一writerへも同contextを渡す。MollyはAiControl.admitをadmitWorkへ注入し、claim前/発行直前に同じ全体停止世代を検証する。03時maintenanceはこのtick leaseの外で既transportの入場を使い、既commandJobs/maintenanceDateは親に残す。
 
-Room予定のtargetsはlistを使わずclaim返却snapshotだけを発行する。claim後の資格は既RoomMessengerが再検証する。commandは親jobを同期登録し、完走を待たずmodule rootを終える。同leaseのnotify受付までの実completionはKiro transportが追跡し、その後のAI完走はdrainに含めない。
+commandは親jobを同期登録し、完走を待たずmodule rootを終える。同leaseのnotify受付までの実completionはKiro transportが追跡し、その後のAI完走はdrainに含めない。
 
 応答不明のclaimは親の短命unconfirmedClaimsで同tupleの再要求を抑制する。新revision/次時刻又は削除を観測すると解除。永続発行台帳や自動再送queueは足さず、親全体再起動の履歴保証へ広げない。保存後・発行前の喪失では未配送が残り、lastRunAtは配送成功ではない。[固定契約](module-update.md)の範囲である。
 
@@ -146,14 +138,14 @@ Room予定のtargetsはlistを使わずclaim返却snapshotだけを発行する�
 ```mermaid
 flowchart LR
   Reserve[共通moduleOperations.withContext / 両入場] --> Accepted[親schedulerの同opaque context]
-  Accepted --> Fresh[Bot/Room refreshとlistSchedules]
+  Accepted --> Fresh[Bot refreshとlistSchedules]
   Fresh --> Claim[唯一writer claimDue/skipDue]
   Claim --> Delivery[同contextで既配送]
 ```
 
-runDueのRoom refreshも他の読取/claimと同じ内部optionsを受ける。これは親安定Room facadeへ旧受付leaseを渡す修理で、Room writerを複製しない。conversation導入時はconstructorのmoduleOperationsへ共通createModuleOperationContextの実体を注入する。tick/prepareResume/手動runはwithContext(operation, context?)で最初のfresh/消化前に両入場を予約し、親opaque contextをcloneせず読取/claim/skip/配送へ渡す。既contextはassertされた継続で、新予約/finishを増やさない。一方拒否なら作用0、accepted後unknownは再送0。provider未注入の既builtinは従来membersAdmissionだけを使う。両入場の原子性・channel逆effect束縛・交換mutexは共通/runtime所有で、このcallerは再実装しない。
+runDueのrefreshは他の読取/claimと同じ内部optionsを受ける。conversation導入時はconstructorのmoduleOperationsへ共通createModuleOperationContextの実体を注入する。tick/prepareResume/手動runはwithContext(operation, context?)で最初のfresh/消化前に両入場を予約し、親opaque contextをcloneせず読取/claim/skip/配送へ渡す。既contextはassertされた継続で、新予約/finishを増やさない。一方拒否なら作用0、accepted後unknownは再送0。provider未注入の既builtinは従来membersAdmissionだけを使う。両入場の原子性・channel逆effect束縛・交換mutexは共通/runtime所有で、このcallerは再実装しない。
 
-直接境界はtest/members-conversation-operation.test.mjsのcaller用providerと、test/members-module-operation-integration.test.mjsの実共通factory＋実Room CASで確認する。後者のconversation gateは別MembersAdmissionによる機構fixtureで、Kiro実lifetime gate/実IPC/実予定発行を証明しない。
+直接境界はtest/members-conversation-operation.test.mjsのcaller用providerと、test/members-module-operation-integration.test.mjsで確認する。conversation gateは別MembersAdmissionによる機構fixtureで、Kiro実lifetime gate/実IPC/実予定発行を証明しない。
 
 ## Turn-end continuation (`after_turn`)
 
@@ -196,7 +188,7 @@ Released-client edit compatibility: existing Apple/Web editors map an unknown ki
 
 Owner ruling, 2026-11-12 14:45 JST (via Snow White, Trony a26). A Bot waiting on a script, background job or CI check must be told when it ends, without an in-session watcher and without a fake failure shown to the Owner.
 
-Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt, after_turn and room schedules reject it (`SCHEDULE_NOTIFY_INVALID`). The default is stored as absent, so existing documents are unchanged.
+Bot command schedules accept an optional `notify`: `failure` (default, existing behavior) or `result`. `result` requires `command`; prompt and after_turn schedules reject it (`SCHEDULE_NOTIFY_INVALID`). The default is stored as absent, so existing documents are unchanged.
 
 | Exit of the command | Default (`failure`) | `notify=result` |
 | --- | --- | --- |

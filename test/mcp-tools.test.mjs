@@ -431,8 +431,6 @@ test('MCPのルーム設定は代表だけが行い、発言者は呼出元か�
   rooms.create = async input => { const room = { id: 'room-1', ...input }; rooms.set(room.id, room); return room }
   rooms.update = async (id, changes) => { const room = { ...rooms.get(id), ...changes }; rooms.set(id, room); return room }
   rooms.remove = async id => rooms.delete(id)
-  rooms.setSchedule = async (_id, schedule) => ({ id: 's-1', ...schedule })
-  rooms.listSchedules = async () => []
   rooms.messages = async () => [
     ...['room-message-1', 'room-message-2', 'room-message-3'].map(id => ({
       id, sender: { id: 'bot-b' },
@@ -511,8 +509,10 @@ test('MCPのルーム設定は代表だけが行い、発言者は呼出元か�
   )
   assert.deepEqual(await callBellTeamTool({ ...context, name: 'delete_room', arguments: { roomId: 'room-1' } }), { removed: 'room-1' })
   assert.equal(rooms.has('room-1'), false)
-  for (const name of ['list_rooms', 'create_room', 'update_room', 'delete_room', 'sendroommessage', 'respond_to_room', 'set_room_schedule'])
+  for (const name of ['list_rooms', 'create_room', 'update_room', 'delete_room', 'sendroommessage', 'respond_to_room'])
     assert.ok(bellTeamTools.some(tool => tool.name === name), `${name}がない`)
+  for (const name of ['set_room_schedule', 'list_room_schedules', 'remove_room_schedule'])
+    assert.ok(!bellTeamTools.some(tool => tool.name === name), `${name}が残っている`)
 })
 
 test('MCPから既存Botと自分をルームへ招待・退出できる', async () => {

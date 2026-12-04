@@ -64,26 +64,6 @@ test('cron配送失敗は同じ回を繰り返さず、次に指定された時�
   assert.equal(sent, 2)
 })
 
-test('ルーム予定の部分失敗でも発言全体を再送せず、別ルームの予定を妨げない', async t => {
-  const f = await fixture(t)
-  let roomId = 0, scheduleId = 0
-  const rooms = new RoomRegistry({ roomsRoot: join(f.root, 'rooms'), bots: f.registry,
-    roomId: () => `room-${++roomId}`, id: () => `room-schedule-${++scheduleId}` })
-  await rooms.initialize()
-  await rooms.create({ name: 'first', memberIds: ['bot-a'] })
-  await rooms.create({ name: 'second', memberIds: ['bot-b'] })
-  for (const room of rooms.values()) await rooms.setSchedule(room.id, once)
-  const sent = []
-  const scheduler = new BotScheduler({ registry: f.registry, messenger: {}, rooms,
-    roomMessenger: { async sendroommessage(value) { sent.push(value.room); if (value.room === 'room-1') throw uncertain() } } })
-  await assert.doesNotReject(() => scheduler.runDue(now))
-  await scheduler.runDue(new Date('2026-10-22T08:00:16Z'))
-  assert.deepEqual(sent, ['room-1', 'room-2'])
-  const [schedule] = await rooms.listSchedules('room-1')
-  assert.equal(schedule.enabled, false)
-  assert.equal(schedule.lastRunAt, now.toISOString())
-})
-
 test('全体停止による発行前拒否は期限を消費せず、後続予定も発行しない', async t => {
   const f = await fixture(t)
   await f.registry.setSchedule('bot-a', once)

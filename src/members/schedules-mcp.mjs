@@ -1,6 +1,5 @@
 import { objectSchema } from '../mcp-schema.mjs'
 import { expandTemplate, TEMPLATE_KINDS } from '../schedule-templates.mjs'
-import { requireRoomMember, requireRepresentative } from '../room-access.mjs'
 
 const intervalScheduleProperties = {
   intervalDays: { type: 'integer', minimum: 1, description: 'interval_days用。開始日から何日おきに実行するか。2なら開始日・2日後・4日後。' },
@@ -48,32 +47,6 @@ export const botScheduleTools = [
   },
 ]
 
-export const roomScheduleTools = [
-  {
-    name: 'set_room_schedule',
-    description: '代表としてルームの自動実行予定を追加または更新する。',
-    inputSchema: objectSchema({
-      roomId: { type: 'string', minLength: 1 },
-      id: { type: 'string' }, name: { type: 'string', maxLength: 100 },
-      kind: { type: 'string', enum: ['once', 'cron', 'interval_days', 'interval_hours'] }, at: { type: 'string' },
-      ...intervalScheduleProperties,
-      expression: { type: 'string' }, timezone: { type: 'string' },
-      prompt: { type: 'string', minLength: 1, maxLength: 8000 }, enabled: { type: 'boolean' },
-      targets: { type: 'array', items: { type: 'string', minLength: 1 } },
-    }, ['roomId', 'kind', 'prompt']),
-  },
-  {
-    name: 'list_room_schedules',
-    description: '所属ルームの自動実行予定を一覧する。',
-    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 } }, ['roomId']),
-  },
-  {
-    name: 'remove_room_schedule',
-    description: '代表としてルームの自動実行予定を削除する。',
-    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 }, id: { type: 'string', minLength: 1 } }, ['roomId', 'id']),
-  },
-]
-
 export const scheduleToolHandlers = {
   async set_schedule({ registry, from, args }) {
     const { botId = from, ...schedule } = args
@@ -88,20 +61,6 @@ export const scheduleToolHandlers = {
   },
   async remove_schedule({ registry, from, args }) {
     await registry.removeSchedule(args.botId ?? from, args.id)
-    return { removed: args.id }
-  },
-  async set_room_schedule({ rooms, from, args }) {
-    const { roomId, ...schedule } = args
-    requireRepresentative(rooms, roomId, from)
-    return { schedule: await rooms.setSchedule(roomId, schedule) }
-  },
-  async list_room_schedules({ rooms, from, args }) {
-    requireRoomMember(rooms, args.roomId, from)
-    return { schedules: await rooms.listSchedules(args.roomId) }
-  },
-  async remove_room_schedule({ rooms, from, args }) {
-    requireRepresentative(rooms, args.roomId, from)
-    await rooms.removeSchedule(args.roomId, args.id)
     return { removed: args.id }
   },
 }

@@ -59,7 +59,7 @@ flowchart TD
   MCP --> UsageTools["usageTools / usageToolHandlers"]
   MCP --> DeleteTool["members.deleteBotTool / runDeleteBotTool"]
   MCP --> ProfileTools["members.memberReadTools/memberWriteTools/callMemberTool"]
-  MCP --> ScheduleTools["members.botScheduleTools/roomScheduleTools/scheduleToolHandlers"]
+  MCP --> ScheduleTools["members.botScheduleTools/scheduleToolHandlers"]
   MCP --> LatticeTool["lattice.latticeTools/latticeToolHandlers / from=呼んだ席のBot"]
   LatticeTool --> LFacade
   Assembly["application-services / 同じservice実体を接続"] --> TalkFactory["conversation-services"]

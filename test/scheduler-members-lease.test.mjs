@@ -71,21 +71,6 @@ test('stop after claim consumes the occurrence without emission or rewind', asyn
   assert.equal(sent, 0); assert.equal((await f.bots.listSchedules('bot-a'))[0].enabled, false)
 })
 
-test('Room claim emits the latest targets snapshot after same-revision member cleanup', async t => {
-  const f = await fixture(t)
-  await f.bots.removeSchedule('bot-a', f.schedule.id)
-  const rooms = new RoomRegistry({ roomsRoot: join(f.root, 'rooms'), bots: f.bots, roomId: () => 'room-a' })
-  await rooms.initialize(); await rooms.create({ name: 'Synthetic', memberIds: ['bot-a', 'bot-b'] })
-  const original = await rooms.setSchedule('room-a', { ...due, targets: ['bot-b'] })
-  const claim = rooms.claimDue.bind(rooms)
-  rooms.claimDue = async input => { await rooms.removeBot('bot-b'); return claim(input) }
-  let emitted
-  const scheduler = new BotScheduler({ registry: f.bots, rooms, messenger: {}, roomMessenger: { async sendroommessage(input) { emitted = input } } })
-  await scheduler.runDue(now)
-  assert.deepEqual(emitted.targets, [])
-  assert.equal((await rooms.listSchedules('room-a'))[0].revision, original.revision)
-})
-
 test('manual execution leaves due state intact and prepareResume skips under one lease', async t => {
   const f = await fixture(t), observed = []
   const scheduler = new BotScheduler({ registry: f.bots, membersAdmission: f.gate, messenger: { async sendmessage(input, options) { observed.push(options.membersLease) } } })

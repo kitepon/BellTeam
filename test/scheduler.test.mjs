@@ -138,30 +138,6 @@ test('cron予定は実行後に次回時刻へ進む', async () => {
   assert.equal(schedule.nextRunAt, '2026-08-31T02:00:00.000Z')
 })
 
-test('ルーム予定は指定メンバーへscheduled発言として配達する', async () => {
-  const registry = { async refresh() {}, values() { return [] } }
-  const room = { id: 'room-a' }
-  const calls = []
-  const rooms = {
-    async refresh() {}, values() { return [room] },
-    async listSchedules() { return [{ id: 'rs-1', name: '朝会', enabled: true, nextRunAt: '2026-08-31T01:00:00Z', prompt: '共有して', targets: ['bot-b'] }] },
-    async claimDue(input) { calls.push(['claim', input]); return (await this.listSchedules())[0] },
-  }
-  const scheduler = new BotScheduler({
-    registry, messenger: {}, rooms,
-    roomMessenger: { async sendroommessage(value) { calls.push(['send', value]) } },
-  })
-
-  const now = new Date('2026-08-31T01:00:01Z')
-  await scheduler.runDue(now)
-
-  assert.deepEqual(calls[1], ['send', {
-    from: 'scheduler', room: 'room-a', message: '共有して', targets: ['bot-b'],
-    kind: 'schedule', schedule: { id: 'rs-1', name: '朝会' },
-  }])
-  assert.deepEqual(calls[0], ['claim', { roomId: 'room-a', scheduleId: 'rs-1', expectedRevision: 0, expectedNextRunAt: '2026-08-31T01:00:00Z', ranAt: now.toISOString() }])
-})
-
 test('今すぐ実行は予定の次回時刻と有効状態を動かさずに配達する', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-scheduler-'))
   const seedPath = join(root, 'seed.json')

@@ -566,7 +566,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
   rooms = conversationServices.rooms
   const { selfTurns, seatTurns, roomMessenger } = conversationServices
-  scheduler = new BotScheduler({ registry: bots, messenger, transport, rooms, roomMessenger,
+  scheduler = new BotScheduler({ registry: bots, messenger, transport,
     membersAdmission: transport.membersAdmission,
     ...(conversationAssembly ? { moduleOperations: { withContext: (operation, context) => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(operation, context)) } } : {}),
     admitWork: () => aiControl.admit(),

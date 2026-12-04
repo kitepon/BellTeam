@@ -15,7 +15,7 @@ async function fixture(t, { authenticated = true } = {}) {
     onboarding: { async status() { calls.push('setup.status'); return { complete: true } } },
     models: { async list() { calls.push('models.list'); return [] } },
     memory: { async recallMemory(input) { calls.push(['recall', input]); return { items: [] } } },
-    scheduler: { async runRoomSchedule(owner, id) { calls.push(['schedule.run', owner, id]); return { id } } },
+    scheduler: { async runBotSchedule(owner, id) { calls.push(['schedule.run', owner, id]); return { id } } },
     messenger: { async sendmessage(input) { calls.push(['deliver', input]); return { delivery: 'unknown' } } },
   })
   server.listen(0, '127.0.0.1')
@@ -27,7 +27,7 @@ async function fixture(t, { authenticated = true } = {}) {
 
 test('認証は各機能の受付と本文読取の前に一回だけ行い、health/sessionの既存例外を保つ', async t => {
   const { calls, get } = await fixture(t, { authenticated: false })
-  for (const path of ['/api/settings', '/api/owner', '/api/bots/bot-a/memory', '/api/rooms/room-a', '/api/deliveries/direct', '/api/rooms/room-a/schedules/x/run', '/api/bots/bot-a/export', '/api/not-found']) {
+  for (const path of ['/api/settings', '/api/owner', '/api/bots/bot-a/memory', '/api/rooms/room-a', '/api/deliveries/direct', '/api/bots/bot-a/schedules/x/run', '/api/bots/bot-a/export', '/api/not-found']) {
     calls.length = 0
     const response = await get(path, { method: 'POST', body: '{malformed', headers: { 'content-type': 'application/json' } })
     assert.equal(response.status, 401, path)
@@ -58,8 +58,8 @@ test('制御APIの早期返却と機能APIの台帳refresh・共有サービス�
   assert.equal((await get('/api/rooms/room-a')).status, 200)
   assert.deepEqual(calls, ['authorize', 'bots.refresh', 'rooms.refresh'])
   calls.length = 0
-  assert.equal((await get('/api/rooms/room-a/schedules/a%20b/run', { method: 'POST' })).status, 202)
-  assert.deepEqual(calls, ['authorize', 'bots.refresh', ['schedule.run', 'room-a', 'a b']])
+  assert.equal((await get('/api/bots/bot-a/schedules/a%20b/run', { method: 'POST' })).status, 202)
+  assert.deepEqual(calls, ['authorize', 'bots.refresh', ['schedule.run', 'bot-a', 'a b']])
   calls.length = 0
   // Audit H2: the Owner listener never takes a sender from the body; sends are seat-only (internal listener).
   const response = await get('/api/deliveries/direct', { method: 'POST', body: JSON.stringify({ from: 'user', target: 'bot-a', message: 'synthetic' }) })
