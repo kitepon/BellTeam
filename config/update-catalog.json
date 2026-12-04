@@ -1,28 +1,28 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T07:09:31Z",
-  "expiresAt": "2026-12-11T07:09:31Z",
+  "publishedAt": "2026-12-04T08:33:34Z",
+  "expiresAt": "2026-12-11T08:33:34Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "7748f36b4d1102c3035c6e1ee4f8070a7be32143f738d428cc007d94ffe14b7e",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "5b91cc4ad9ca036f1fabb5bf5bf33dcc09e3e35fcac409e3a32054861b9710c8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012440Z/usage-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz",
-          "bytes": 92286,
-          "sha256": "7748f36b4d1102c3035c6e1ee4f8070a7be32143f738d428cc007d94ffe14b7e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083202Z/usage-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz",
+          "bytes": 92397,
+          "sha256": "5b91cc4ad9ca036f1fabb5bf5bf33dcc09e3e35fcac409e3a32054861b9710c8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012440Z/usage-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10964,
-          "sha256": "bf24f1d3e3ad4a19dc29a4a71d3eb78b028d38d90cb41f41e8b8804be6e09e14"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083202Z/usage-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11109,
+          "sha256": "2a6fc245388e5861a8281a6067c7c79fc5d2d76ef757053fd46e7fd5794181b7"
         }
       },
       "compatibility": {
@@ -47,29 +47,30 @@
         }
       },
       "changes": [
-        "購読の問い合わせ先を contact@kitepon.dev にしました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "6ff094d07a13d691c35791d6f1f56a6a7c09513f4e9f2f8c67a4e045c1eccb47",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "b385afdf5241627a5307e9e12ecf650c267483902b4dfa5f150f08b065d7deda",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012440Z/usage-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz",
-          "bytes": 92286,
-          "sha256": "6ff094d07a13d691c35791d6f1f56a6a7c09513f4e9f2f8c67a4e045c1eccb47"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083202Z/usage-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz",
+          "bytes": 92397,
+          "sha256": "b385afdf5241627a5307e9e12ecf650c267483902b4dfa5f150f08b065d7deda"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012440Z/usage-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11003,
-          "sha256": "8bb1c17cf5c1f3f1fe81d19c835b19be1b374e16d2d947cfabe40ee0ce9e6f9b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083202Z/usage-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11187,
+          "sha256": "41bcc413f28a771b535b5712cd8816b7b36da95959833f8c7cae920878ea10c2"
         }
       },
       "compatibility": {
@@ -94,7 +95,8 @@
         }
       },
       "changes": [
-        "購読の問い合わせ先を contact@kitepon.dev にしました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
@@ -181,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "812a99daef76fa2d539e9ae1f611269febc307dc",
-      "versionId": "d46533ee8d8552a133399e34c86d063cf2ca3c7fea134c73012c27fd8fb15e95",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "da937312c0b8f1f3a84117d985c1ead31cfcef2f2c34f608197a22e0e26b26ec",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T070834Z/conversation-812a99daef76fa2d539e9ae1f611269febc307dc-linux-amd64.tar.gz",
-          "bytes": 3800626,
-          "sha256": "d46533ee8d8552a133399e34c86d063cf2ca3c7fea134c73012c27fd8fb15e95"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083152Z/conversation-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz",
+          "bytes": 3800723,
+          "sha256": "da937312c0b8f1f3a84117d985c1ead31cfcef2f2c34f608197a22e0e26b26ec"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T070834Z/conversation-812a99daef76fa2d539e9ae1f611269febc307dc-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11233,
-          "sha256": "16dde27ed799330a92310c09c8e9700b1b46b4ddf809a7a95d1ec78d635ec20e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083152Z/conversation-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11084,
+          "sha256": "9c97aae327ca75a2186d2a1b4c18809b598b9779f40f95a552fbb869ae24d7cf"
         },
-        "signerCommit": "812a99daef76fa2d539e9ae1f611269febc307dc"
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -228,14 +230,14 @@
         }
       },
       "changes": [
-        "ルームへの投稿が、行を保存した時点で答えながら、席への配送も確実に始まるようになりました。",
-        "ルームへの投稿が席へ届かないまま止まる不具合を直しました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "812a99daef76fa2d539e9ae1f611269febc307dc",
-      "versionId": "4050e3c3650952bd747fd938f9e81977adb546210f90dda36eac0d9a4698f869",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "102eabe05143eefc43cbfd94fd824943348506d44f18e1d6133e69198b7f3cf1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T070834Z/conversation-812a99daef76fa2d539e9ae1f611269febc307dc-linux-arm64.tar.gz",
-          "bytes": 3800626,
-          "sha256": "4050e3c3650952bd747fd938f9e81977adb546210f90dda36eac0d9a4698f869"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083152Z/conversation-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz",
+          "bytes": 3800723,
+          "sha256": "102eabe05143eefc43cbfd94fd824943348506d44f18e1d6133e69198b7f3cf1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T070834Z/conversation-812a99daef76fa2d539e9ae1f611269febc307dc-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11080,
-          "sha256": "ab0b98e674e467bac3036bf83055aa6a2f6a018a8d5ed29cb0f20b49a2b0f580"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083152Z/conversation-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10998,
+          "sha256": "1c6a6b5c752e2ea9c790a4f7dafebd4e7a93ee314b7b83a5535fab46bc490191"
         },
-        "signerCommit": "812a99daef76fa2d539e9ae1f611269febc307dc"
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -281,8 +283,8 @@
         }
       },
       "changes": [
-        "ルームへの投稿が、行を保存した時点で答えながら、席への配送も確実に始まるようになりました。",
-        "ルームへの投稿が席へ届かないまま止まる不具合を直しました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
@@ -425,24 +427,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
-      "versionId": "062d8d3b67c1a5284fb492c1bf49d0738682c1a01f31c275e04aa3d051da3f93",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "f23ec7f73e0e027e58c6db469bee0ff6a3dd68b5e8294da2c150d9ca4327d22e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz",
-          "bytes": 4683537,
-          "sha256": "062d8d3b67c1a5284fb492c1bf49d0738682c1a01f31c275e04aa3d051da3f93"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083215Z/web-gateway-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz",
+          "bytes": 4688142,
+          "sha256": "f23ec7f73e0e027e58c6db469bee0ff6a3dd68b5e8294da2c150d9ca4327d22e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11158,
-          "sha256": "d8bbe0728a46bc74ef6d0c9745fc12e47abb9bd4a4675b2baebbd40622585e93"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083215Z/web-gateway-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11205,
+          "sha256": "ee91eddd1c23750072d80956a89ee9b34e5431cb084e8cf3feef35e1a724bcf6"
         }
       },
       "compatibility": {
@@ -452,29 +454,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "Bot 一覧と Bot 個別に、代わりのモデルで動いている情報（activeFallback）を載せるようにしました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
-      "versionId": "af169520f00a23ee0549fc023794ef5fe1245a13762fafe9ba45af5e2ff0893a",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "71b3b73a43c71f9079d4eb5a149cd61eb8b45d33f92018660d8c3590b6c3d8ab",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "0f3a651294b353fb5ad518b7e9bdc4933325d0a8",
+        "signerCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz",
-          "bytes": 4683537,
-          "sha256": "af169520f00a23ee0549fc023794ef5fe1245a13762fafe9ba45af5e2ff0893a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083215Z/web-gateway-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz",
+          "bytes": 4688142,
+          "sha256": "71b3b73a43c71f9079d4eb5a149cd61eb8b45d33f92018660d8c3590b6c3d8ab"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T032700Z/web-gateway-0f3a651294b353fb5ad518b7e9bdc4933325d0a8-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11346,
-          "sha256": "e79e22b22930191641a5f831124c9efffd7a5feef0a5cdd17ef53a43e2400c71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T083215Z/web-gateway-8e028cd66edde9b8a848daadff3b30a130c4dc48-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "6d06daf2fc2d57394d77f98ceb312b37ca06f141b3a4934480e4cb9d8726b736"
         }
       },
       "compatibility": {
@@ -484,7 +487,8 @@
         "containerUpdate": null
       },
       "changes": [
-        "Bot 一覧と Bot 個別に、代わりのモデルで動いている情報（activeFallback）を載せるようにしました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
@@ -705,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "812a99daef76fa2d539e9ae1f611269febc307dc",
-      "versionId": "sha256:9391a0f53c08b092c8e93ab01b96d585e993975e3a264953bb0186d12ef4f35c",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "sha256:0ffa65d0cbadcc9f5b8147f8f377405a38f0991c32f2bf04210cdd9b5e73ad58",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9391a0f53c08b092c8e93ab01b96d585e993975e3a264953bb0186d12ef4f35c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0ffa65d0cbadcc9f5b8147f8f377405a38f0991c32f2bf04210cdd9b5e73ad58"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ルームへの投稿が、行を保存した時点で答えながら、席への配送も確実に始まるようになりました。",
-        "ルームへの投稿が席へ届かないまま止まる不具合を直しました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "812a99daef76fa2d539e9ae1f611269febc307dc",
-      "versionId": "sha256:9391a0f53c08b092c8e93ab01b96d585e993975e3a264953bb0186d12ef4f35c",
+      "sourceCommit": "8e028cd66edde9b8a848daadff3b30a130c4dc48",
+      "versionId": "sha256:0ffa65d0cbadcc9f5b8147f8f377405a38f0991c32f2bf04210cdd9b5e73ad58",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9391a0f53c08b092c8e93ab01b96d585e993975e3a264953bb0186d12ef4f35c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0ffa65d0cbadcc9f5b8147f8f377405a38f0991c32f2bf04210cdd9b5e73ad58"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ルームへの投稿が、行を保存した時点で答えながら、席への配送も確実に始まるようになりました。",
-        "ルームへの投稿が席へ届かないまま止まる不具合を直しました。"
+        "RTK を v1.2.1 に更新しました。",
+        "オーナーが書いた直接のメッセージがルームの記録に残り、ルーム一覧のプレビューに機械の行が出ないようになりました。"
       ]
     },
     {
