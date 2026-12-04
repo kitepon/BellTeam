@@ -179,7 +179,8 @@ test('隔離した本体を組み立て、公開/内部API・設定通知・終�
   }
   await runtime.close(); stopped = true
   assert.deepEqual(closed, ['scheduler', 'idle', 'self', 'seat', 'web', 'internal', 'features', 'client', 'notifications'])
-  await assert.rejects(reader.read(), TypeError)
+  // The stream ends when the body closes it (the gateway still answers until the very last step): a clean end or a reset, never a hang.
+  assert.equal(await reader.read().then(({ done }) => done, () => true), true)
   assert.equal(runtime.services.scheduler.timer, null)
   assert.equal(runtime.services.idleSessions.timer, null)
   await assert.rejects(stat(socketPath), { code: 'ENOENT' })

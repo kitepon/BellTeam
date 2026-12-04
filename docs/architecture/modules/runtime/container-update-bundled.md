@@ -266,3 +266,30 @@ stateDiagram-v2
 ```
 
 Self-exit: the rerun makes `converged` true, so the offer and the plan return to up-to-date; there is no timer and no automatic retry (the Owner or the Bot operator starts it). Limit: the first rerun needs the old updater to be running (the state seen on Rabbit .3). A reboot after the updater was recreated but before `--configure` cannot occur in the install.sh order (configure runs first) and is not covered. Test: `test/container-update-host.test.py` (converged, plan, capabilities), `test/update-host-adapter.test.mjs` (offer), and Centi kills the worker mid swap on the lab.
+
+
+## Body stop on SIGTERM: public port last (body-stop-hang, 2026-12-04)
+
+Fact (production, every Body swap of 2026-12-04, dockerd `Container failed to exit within 30s of signal 15 - using the force`): `docker stop --time 30` always ended in SIGKILL, and the outage swung 27-60 s with when the web gateway (docker 18891 -> 4180) stopped answering. `close()` closed the gateway as the 8th of ~38 sequential steps, so the public port went down at SIGTERM and the rest of the grace was outage.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Serving
+  Serving --> Signalled: SIGTERM (supervisor waitForShutdown)
+  Signalled --> Contact: stop(): onShutdownSignal contact (execution persists markers, bounded 10 s)
+  Contact --> Closing: close(): quiesce socket, modules, scheduler, public/internal servers (open streams ended), providers
+  Closing --> GatewayLast: each step bounded 3 s (BODY_STOP_STEP_TIMEOUT names a hung step, close goes on); steps over 200 ms log BODY_STOP_SLOW
+  GatewayLast --> Exited: gateway.close() then socket directory removed, supervisor exits
+  Exited --> [*]
+  Signalled --> Forced: loop still held 3 s after stop() ends (BODY_EXIT_FORCED lists the resources), process.exit(0)
+  Forced --> [*]
+```
+
+| Step | Owner | Contract |
+| --- | --- | --- |
+| Order | runtime (`application-runtime.mjs close()`) | The gateway and the socket directory are the last two steps; `/healthz` on 18891 answers until then. Other modules stop only through their public `close()/stop()`; none is changed. |
+| Streams | runtime | `closeServer` also calls `closeAllConnections()`, so the gateway's `/api/events` upstream cannot hold `server.close()` now that the gateway no longer closes first. |
+| Bound | runtime | A step that has not finished in 3 s logs `BODY_STOP_STEP_TIMEOUT <step>` and the close continues. Self-exit: the process ends after the last step, or 3 s later by `process.exit(0)` (`supervisor.mjs`). Not a guard on the update: the updater contract and the 30 s grace are unchanged. |
+| Evidence | runtime | stderr lines above are the timestamped record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
+
+Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end of `stop()`; a never-finishing step is bounded and names itself); `test/application-runtime.test.mjs` (close order, stream end). Lab: Centi runs `docker stop` on the new Body and reads the exit time and the log lines.

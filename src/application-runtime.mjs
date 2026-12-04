@@ -18,7 +18,7 @@ import { remoteSeatPort } from './remote-seat-port.mjs'
 import { listenBodyQuiesce } from './body-quiesce.mjs'
 
 // Fixed bounds for the optional lifecycle contacts (Z-c slice 2); the shutdown one leaves most of the 30 s stop grace to close().
-const AFTER_LISTEN_READY_MS = 60_000, SHUTDOWN_SIGNAL_MS = 10_000
+const AFTER_LISTEN_READY_MS = 60_000, SHUTDOWN_SIGNAL_MS = 10_000, STOP_STEP_MS = 3_000
 
 // Importing this factory does not bootstrap the installation or bind any ports.
 export async function createApplicationRuntime({ root, appRoot, bootstrap, environment = process.env, home = runtimeHome(), client, quiesceSocket = null }) {
@@ -199,10 +199,14 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       throw error
     }
   }
-  const closeServer = server => new Promise((resolve, reject) => server.close(error => {
-    if (error && error.code !== 'ERR_SERVER_NOT_RUNNING') reject(error)
-    else resolve()
-  }))
+  // close() alone waits for open streams (the gateway's /api/events upstream) until the gateway ends them; the gateway now closes last, so end them here.
+  const closeServer = server => new Promise((resolve, reject) => {
+    server.close(error => {
+      if (error && error.code !== 'ERR_SERVER_NOT_RUNNING') reject(error)
+      else resolve()
+    })
+    server.closeAllConnections?.()
+  })
   let closing = null
   const close = () => {
     closing ??= (async () => {
@@ -217,16 +221,26 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => olrwAuthCaller?.close(),
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
-        () => gateway?.close(),
         () => scheduler.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
         () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
+        // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
+        () => gateway?.close(),
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
       ]) {
-        try { await stop() } catch (error) { errors.push(error) }
+        const began = performance.now()
+        let timer
+        try {
+          // A step that never finishes must not hold the exit: it names itself and the close goes on (the process ends anyway).
+          const outcome = await Promise.race([Promise.resolve().then(stop).then(() => 'done'), new Promise(resolve => { timer = setTimeout(resolve, STOP_STEP_MS, 'timeout') })])
+          if (outcome === 'timeout') process.stderr.write(`BODY_STOP_STEP_TIMEOUT ${String(stop).replace(/^\(\) => /, '').slice(0, 60)}\n`)
+        } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
+        // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
+        const took = Math.round(performance.now() - began)
+        if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${String(stop).replace(/^\(\) => /, '').slice(0, 60)}\n`)
       }
       if (errors.length) throw new AggregateError(errors, 'APPLICATION_CLOSE_FAILED')
     })()
