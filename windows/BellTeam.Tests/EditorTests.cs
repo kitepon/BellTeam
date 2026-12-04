@@ -368,6 +368,14 @@ public sealed class EditorTests
 
     // ---- the room editor ----
     [Fact]
+    public void RoomSubtitleIsTheMemberSummaryElseTheOldFallback()
+    {
+        Room Read(string extra) => System.Text.Json.JsonSerializer.Deserialize<Room>("{\"id\":\"r\",\"name\":\"部屋\",\"purpose\":\"目的\",\"memberIds\":[]" + extra + "}", BellApi.Json)!;
+        Assert.Equal("目的", Read("").Subtitle); Assert.Equal("目的", Read(",\"summary\":null").Subtitle); Assert.Equal("目的", Read(",\"summary\":{\"text\":\"\"}").Subtitle);
+        Assert.Equal("要約です", Read(",\"summary\":{\"text\":\"要約です\",\"botId\":\"b\",\"at\":\"2026-12-04T00:00:00Z\"}").Subtitle);
+    }
+
+    [Fact]
     public void PeerRowReadsSenderArrowRecipient()
     {
         TimelineMessage Row(string direction) => new() { Id = "p", At = DateTimeOffset.Now, Kind = "peer", Direction = direction, PeerName = "ハル" };

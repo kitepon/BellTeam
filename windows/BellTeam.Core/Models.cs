@@ -91,7 +91,12 @@ public sealed record Room
     public string Avatar { get; init; } = "";
     public string AvatarVersion { get; init; } = "";
     public RecentMessage? Recent { get; init; }
+    // N102: the newest work summary among the members (same text as a member row); absent on older servers.
+    public RoomSummary? Summary { get; init; }
+    // The room row's subtitle (Owner 2026-12-04): the summary when there is one, else the latest message, else the purpose.
+    public string Subtitle => Summary is { Text.Length: > 0 } summary ? summary.Text : Recent is { Kind: not "machine_event" } recent ? recent.Preview : Purpose;
 }
+public sealed record RoomSummary(string Text, string? BotId = null, DateTimeOffset? At = null);
 public sealed record TimelineMessage
 {
     public required string Id { get; init; }
