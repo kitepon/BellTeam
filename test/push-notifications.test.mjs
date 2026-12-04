@@ -208,7 +208,7 @@ test('relayへは証明なしで送り、古いアプリのsignedTransactionは�
   const sends = requests.filter(request => request.url === '/v1/notifications/send')
   assert.deepEqual(sends.map(request => request.input.device.token).sort(), [device.token, other.token].sort())
   for (const { input } of sends) assert.deepEqual([Object.keys(input).sort(), Object.keys(input.device).sort()], [['device', 'id', 'payload'], ['environment', 'server', 'token']])
-  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED') // the relay answered {} instead of {accepted:true}
+  assert.equal(reports.at(-1).diagnostic_log, 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED_ACCEPTED_MISSING') // the relay answered {} instead of {accepted:true}
   assert.ok(!JSON.stringify([requests, reports, [...service.devices.values()]]).includes('OLD_SIGNED_TRANSACTION'))
   await service.unregister(device); await service.unregister(other)
   const sent = requests.length
@@ -479,6 +479,8 @@ test('a relay status failure keeps only the HTTP status and a fixed class in the
 })
 
 test('a relay send answer that is OK JSON without accepted:true is reported with its own class', async () => {
-  const provider = new NotificationRelayProvider({ relayUrl: 'http://127.0.0.1:18920', fetch: async () => Response.json({ ok: true }) })
-  await assert.rejects(provider.send({ token: 'a'.repeat(64) }, {}, 'x'), { code: 'PUSH_RELAY_RESPONSE_INVALID', diagnostic: 'PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED' })
+  for (const [body, why] of [[{ ok: true }, 'ACCEPTED_MISSING'], [{ accepted: false }, 'ACCEPTED_FALSE'], [{ accepted: 'yes' }, 'ACCEPTED_OTHER'], [[1], 'NOT_OBJECT'], [null, 'NOT_OBJECT']]) {
+    const provider = new NotificationRelayProvider({ relayUrl: 'http://127.0.0.1:18920', fetch: async () => Response.json(body) })
+    await assert.rejects(provider.send({ token: 'a'.repeat(64) }, {}, 'x'), { code: 'PUSH_RELAY_RESPONSE_INVALID', diagnostic: `PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED_${why}` })
+  }
 })
