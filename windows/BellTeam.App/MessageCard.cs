@@ -133,7 +133,7 @@ public sealed class MessageCard : ContentControl
         if (machine is not null) machine.Update(message, BotName(message.Sender?.Id, message));
         else if (layout is not null) UpdateRow(message);
         else if (secret is not null || question is not null) UpdateRequest(message);
-        else if (peerLabel is not null) peerLabel.Text = PeerRoute(message);
+        else if (peerLabel is not null) { peerLabel.Text = PeerRoute(message); ShowSummary(message); }
     }
 
     // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
@@ -141,15 +141,19 @@ public sealed class MessageCard : ContentControl
     {
         layout = null;
         var label = new TextBlock { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), Text = PeerRoute(message) };
-        var capsule = new Border { Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 13, Muted), label, Glyph("", 10, Muted) } } };
+        peerSummary = new TextBlock { FontSize = 12, Foreground = Muted, Margin = new Thickness(8, 2, 8, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 }; ShowSummary(message);
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { label, peerSummary } };
+        var capsule = new Border { Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9), Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 13, Muted), words, Glyph("", 10, Muted) } } };
         var button = new Button { Content = capsule, Padding = new Thickness(0), Margin = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
         button.SetResourceReference(StyleProperty, "QuietButton"); button.Padding = new Thickness(0); button.Margin = new Thickness(0);
         System.Windows.Automation.AutomationProperties.SetName(button, label.Text);
         button.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.ShowPeerSheet(Message);
         Content = button; peerLabel = label;
     }
-    private TextBlock? peerLabel;
-    private string PeerRoute(TimelineMessage message) => message.PeerRoute(message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, AppStrings.MemberEditors_Build_11);
+    private TextBlock? peerLabel, peerSummary;
+    private string PeerRoute(TimelineMessage message) => Timeline.PeerRoute(message, message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, message.PeerName ?? AppStrings.MemberEditors_Build_11);
+    // N102 `requestSummary`: absent on older rows and servers, then nothing is shown.
+    private void ShowSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary ?? ""; peerSummary.Visibility = string.IsNullOrWhiteSpace(message.RequestSummary) ? Visibility.Collapsed : Visibility.Visible; }
 
     private void BuildRequest(TimelineMessage message)
     {
