@@ -8,6 +8,13 @@ import { messageImages, MESSAGE_MAX_BYTES } from './http-messages.mjs'
 import { validReplyQuote, validReplyTo } from './reply-reference.mjs'
 import { originFailure, readOrigin } from './origin-reference.mjs'
 
+// The room row's subtitle (Owner 2026-12-04): the newest current work summary among the members, the text a member row shows.
+export function roomSummary(members) {
+  const found = members.flatMap(({ botId, currentWork }) => currentWork?.summaryStatus === 'current' && currentWork.summary && currentWork.summaryUpdatedAt
+    ? [{ text: currentWork.summary, botId, at: currentWork.summaryUpdatedAt }] : [])
+  return found.sort((a, b) => b.at.localeCompare(a.at) || a.botId.localeCompare(b.botId))[0] ?? null
+}
+
 export function createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }) {
   return async (request, response, url) => {
     if (request.method === 'GET' && url.pathname === '/api/rooms') {
@@ -34,7 +41,7 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
           if (!work.has(botId)) work.set(botId, readCurrentWork(transport, bot))
           return [{ botId, currentWork: work.get(botId) }]
         })
-        list.push({ ...room, ...listAvatar(room.avatar, url), recent: history.recent, currentWork: { scope: 'participants', members } })
+        list.push({ ...room, ...listAvatar(room.avatar, url), recent: history.recent, summary: roomSummary(members), currentWork: { scope: 'participants', members } })
       }
       return json(response, 200, { rooms: list })
     }

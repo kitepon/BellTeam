@@ -25,6 +25,8 @@ flowchart LR
 
 行は `{schema:'bellteam.room-timeline.v1', item}`。`item`はそのメンバーの通常の会話の行そのままに、`id = <botId>:<元の行ID>`、`botId`、`bot:{id,name}`を足したもの。部屋を開く読みはこの一本のログだけで、メンバー別のログを束ねない。追記は部屋ごとに直列で、保存済みの行の後に書く。失敗は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の保存は失敗にしない。`watch`はroom/schedule/timelineのstat差分をtopicへ変換する。履歴初出・inode置換・縮小・同サイズ書換えは全体通知へ、通常追記は対象roomへ。Macで親名しか来ない時は既存fileのstatで確認し、名前から対象を推定しない。監視で失敗した時も未知の変更を無視せずallを通知する。
 
+部屋一覧の副題（`GET /api/rooms`の各部屋の`summary: {text, botId, at} | null`、Owner 2026-12-04）は、部屋のメンバーの作業要約（Bot一覧の`currentWork.summary`と同じ文）のうち、`summaryStatus: current`で`summaryUpdatedAt`が最も新しいものを`roomSummary`（`http-room-api.mjs`）が選ぶ。誰も持たない時は`null`で、クライアントは従来の最新行・目的を出す。要約が変わるたび、本体は`bots`と同時に`rooms`のtopicを通知する（`application-services`の`TeamBackgroundSummary` notify）ので、メンバー一覧と同じに生きて更新される。`currentWork`は`execution`の公開の窓（`transport.currentWork`）から読み、内部は読まない。
+
 部屋一覧の最新行（`GET /api/rooms`の`recent`）は、部屋の統合ログの最後の行のうち畳まれた機械の行（`machine_event`で`display`が`show`でないもの）を飛ばして選ぶ。表示する席の行は、Bot一覧と同じ`listRecent`でメッセージの形にする（`recentTimeline(sources, keep)`）。
 
 旧の部屋専用ログ（`messages.jsonl`）はオーナーの指示（2026-12-04）で捨てる。`RoomRegistry.initialize`が各部屋の旧ファイルを削除する。統合ログは別名`timeline.jsonl`で、起動より前にメンバーの会話にあった行は取り込まない（新しい行から）。

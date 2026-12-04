@@ -308,7 +308,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const harnessCli = () => usageAssembly?.harnessCli ?? null
   backgroundSummary = createTeamBackgroundSummary({ project: summaryProject, settings, models, harnessCli,
     conversation: () => conversationAssembly, enabled: () => !aiControl.paused,
-    notify: () => notify?.({ type: 'bots' }) })
+    // a room row's subtitle is its members' newest summary (http-room-api roomSummary), so rooms refresh with the member list.
+    notify: () => notify?.({ type: 'bots', topics: ['bots', 'rooms'] }) })
   // Stable native port: one generation until the updater publishes an activated candidate.
   const initialClient = client ?? new AitermClient({ ...aiterm, ...(seatRuntime ? { seatProject: root } : {}), environmentReady: botEnvironments?.ready })
   executionClient = new AitermGenerationClient({ client: initialClient, runtimeCapture: null })
