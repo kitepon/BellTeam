@@ -119,6 +119,19 @@ final class MachineEventTests: XCTestCase {
         XCTAssertEqual(folded[0].machineEvent?.attached.map(\.id), ["h", "r1", "u2"])
     }
 
+    func testRoomGroupsStayWithOneMemberAndEachMemberHasItsOwnNewestRow() throws {
+        func tool(_ id: String, _ bot: String) -> [String: Any] {
+            row(id, ["seq": 1, "view": "tool_use", "display": "fold", "fold_group": "tools", "text": "t", "truncated": false])
+                .merging(["bot": ["id": bot]]) { _, new in new }
+        }
+        let received = try decode([tool("a1", "a"), tool("a2", "a"), tool("b1", "b")])
+        let folded = received.machineFolded
+        XCTAssertEqual(folded.map(\.id), ["a1", "b1"])
+        XCTAssertTrue(received.endsLog(folded[0], inRoom: true))
+        XCTAssertTrue(received.endsLog(folded[1], inRoom: true))
+        XCTAssertFalse(received.endsLog(folded[0], inRoom: false))
+    }
+
     func testOnlyFoldIsFoldedAndAnythingElseIsShown() throws {
         let rows = try decode([row("a", ["view": "words", "display": "hide", "text": "x"]), row("b", ["view": "words"])])
         XCTAssertEqual(rows.map { $0.machineEvent?.display }, ["show", "show"])

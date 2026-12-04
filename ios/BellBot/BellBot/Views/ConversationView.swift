@@ -322,7 +322,7 @@ private struct ConversationContent: View {
             } else if let event = message.machineEvent, !event.isBubble, thinkingText == nil {
                 MachineEventRow(message: message, event: event, state: event.request.map { cards.machineState(for: $0.requestId) },
                                 fold: event.display == "fold" ? cards.foldState(for: message.id) : nil,
-                                live: isLiveToolGroup(message, event: event, selectedBot: selectedBot))
+                                live: isLiveToolGroup(message, event: event, member: target.isRoom ? message.logOwnerID.flatMap { botsByID[$0] } : selectedBot))
             } else {
                 MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
                            senderBot: senderBot, api: store.api, thinking: thinkingText != nil,
@@ -338,10 +338,9 @@ private struct ConversationContent: View {
         }
     }
 
-    /// The group that ends the loaded history while the seat is working.
-    private func isLiveToolGroup(_ message: TimelineMessage, event: MachineEvent, selectedBot: Bot?) -> Bool {
-        guard event.display == "fold", selectedBot?.isWorking == true, let last = timeline.receivedMessages.last?.id else { return false }
-        return message.id == last || event.attached.last?.id == last
+    /// The group that ends the working member's loaded history (the same label rule in a direct chat and a room).
+    private func isLiveToolGroup(_ message: TimelineMessage, event: MachineEvent, member: Bot?) -> Bool {
+        event.display == "fold" && member?.isWorking == true && timeline.receivedMessages.endsLog(message, inRoom: target.isRoom)
     }
 
     private func startReply(to message: TimelineMessage, senderBot: Bot?, selection: String? = nil) {
