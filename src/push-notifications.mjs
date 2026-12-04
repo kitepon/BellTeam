@@ -253,7 +253,8 @@ export class NotificationRelayProvider {
     const { signedTransaction, ...destination } = device
     const result = await this.call('/v1/notifications/send', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device: destination, payload, id }) })
-    if (result?.accepted !== true) throw pushError('PUSH_RELAY_RESPONSE_INVALID', 'HTTP_200_NOT_ACCEPTED')
+    // The class (never the body) tells a wrong-shaped answer from a refusal: NOT_OBJECT, ACCEPTED_MISSING, ACCEPTED_FALSE or ACCEPTED_OTHER.
+    if (result?.accepted !== true) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_200_NOT_ACCEPTED_${!result || typeof result !== 'object' || Array.isArray(result) ? 'NOT_OBJECT' : !('accepted' in result) ? 'ACCEPTED_MISSING' : result.accepted === false ? 'ACCEPTED_FALSE' : 'ACCEPTED_OTHER'}`)
     return result
   }
 
