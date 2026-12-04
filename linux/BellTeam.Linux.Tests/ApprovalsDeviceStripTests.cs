@@ -71,7 +71,7 @@ public sealed class ApprovalsDeviceStripTests
             Click(window, "承認をお願いする"); Assert.Equal(1, asked);
             device.State = new(ClientStatus.Waiting, Offer: new ApprovalOffer("ABCD-EFGH-JKLM-NPQR", "PC1PAIR-test", DateTimeOffset.UtcNow.AddMinutes(5)));
             var waiting = window.DeviceStrip()!;
-            Assert.True(HasText(waiting, "ABCD-EFGH-JKLM-NPQR")); Assert.True(HasText(waiting, "あと"));
+            Assert.True(HasText(waiting, "ABCD-EFGH-JKLM-NPQR")); Assert.True(HasText(waiting, "あと")); Assert.True(HasText(waiting, "PC1PAIR-test"));   // the QR's own text (11.12)
             device.State = new(ClientStatus.NeedsApproval, Note: "offer_expired");
             device.Raise(); var again = window.DeviceStrip()!;
             Assert.True(HasText(again, Approvals.DeviceApprovalExpired)); Click(window, "もう一度"); Assert.Equal(2, asked);
