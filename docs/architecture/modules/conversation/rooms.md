@@ -4,7 +4,9 @@
 
 ## 部屋定義と会話の所有（ルームv2）
 
-`RoomRegistry.create/update/normalizeRoom`が名前・目的・メンバー・代表・**既定の宛先`defaultBotId`**・アバターを検証し、`rooms/<id>/room.json`に保存する。`defaultBotId`は手で決める。未設定または外れたメンバーは、最初のメンバー（`memberIds[0]`）へ戻る（メンバー無しはnull）。メンバー外の指定は`ROOM_DEFAULT_BOT_INVALID`。`refresh`はファイルmetadataでcacheを確認し、現在のBot台帳に照らして正規化する。MCPの参加者/代表資格は`room-access.mjs`の公開helperを使う`callConversationTool`が持つ。MCPは部屋の管理（`list_rooms`/`get_room`/`create_room`/`update_room`/`delete_room`/`invite_to_room`/`leave_room`、作成・更新は`defaultBotId`付き）と`list_room_messages`だけである。部屋への投稿・返信・silentの道具（`sendroommessage`/`respond_to_room`）は廃止した。
+`RoomRegistry.create/update/normalizeRoom`が名前・目的・メンバー・**既定の宛先`defaultBotId`**・アバターを検証し、`rooms/<id>/room.json`に保存する。`defaultBotId`は手で決める。未設定または外れたメンバーは、最初のメンバー（`memberIds[0]`）へ戻る（メンバー無しはnull）。メンバー外の指定は`ROOM_DEFAULT_BOT_INVALID`。`refresh`はファイルmetadataでcacheを確認し、現在のBot台帳に照らして正規化する。MCPの参加者資格は`room-access.mjs`の公開helperを使う`callConversationTool`が持つ。MCPは部屋の管理（`list_rooms`/`get_room`/`create_room`/`update_room`/`delete_room`/`invite_to_room`/`leave_room`、作成・更新は`defaultBotId`付き）と`list_room_messages`だけである。部屋への投稿・返信・silentの道具（`sendroommessage`/`respond_to_room`）は廃止した。
+
+部屋の代表Bot（`representativeId`）はOwner指示（2026-12-04）で廃止した。部屋の設定・削除・予定の変更は、Ownerか、その部屋の参加者のBotが行う。古いクライアントが`representativeId`を送っても、古い`room.json`に残っていても、無視する（エラーにせず、次の書き込みで消える）。
 
 ## 統合ログ（書込み時に一本へ集める）
 

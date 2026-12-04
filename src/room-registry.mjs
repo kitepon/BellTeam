@@ -11,7 +11,9 @@ import { roomForwardSource } from './origin-reference.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 
 const ROOM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
-const FIELDS = new Set(['name', 'purpose', 'representativeId', 'defaultBotId', 'memberIds', 'avatar'])
+const FIELDS = new Set(['name', 'purpose', 'defaultBotId', 'memberIds', 'avatar'])
+// The room representative Bot was removed (Owner 2026-12-04); an old client may still send the key and an old room.json may still hold it: both are ignored.
+const withoutRepresentative = ({ representativeId: _gone, ...rest } = {}) => rest
 // room-v2: the old per-room log (all room-only conversation) is discarded (Owner 2026-12-04); the unified log is a new file.
 const LEGACY_LOG = 'messages.jsonl', TIMELINE_LOG = 'timeline.jsonl'
 
@@ -82,15 +84,14 @@ export class RoomRegistry extends Map {
     return this.get(id)
   }
 
-  async update(id, changes) {
+  async update(id, input) {
+    const changes = withoutRepresentative(input)
     await this.refresh()
     await this.bots.refresh?.()
     const current = this.get(id)
     if (!current) throw new Error(`ROOM_NOT_FOUND: ${id}`)
     for (const key of Object.keys(changes ?? {})) if (!FIELDS.has(key)) throw new Error(`ROOM_UPDATE_FIELD_INVALID: ${key}`)
     const merged = { ...current, ...changes }
-    if (!Object.hasOwn(changes, 'representativeId') && !merged.memberIds.includes(current.representativeId))
-      merged.representativeId = null
     // A removed default member falls back to the first remaining member.
     if (!Object.hasOwn(changes, 'defaultBotId') && !merged.memberIds.includes(current.defaultBotId)) merged.defaultBotId = null
     const room = normalizeRoom(merged, this.bots)
@@ -122,7 +123,6 @@ export class RoomRegistry extends Map {
     for (const room of [...this.values()].filter(value => value.memberIds.includes(botId))) {
       await this.update(room.id, {
         memberIds: room.memberIds.filter(id => id !== botId),
-        representativeId: room.representativeId === botId ? null : room.representativeId,
       })
       await mutateSchedules(this, room.id, schedules => ({ schedules: schedules.map(schedule => ({
         ...schedule,
@@ -332,13 +332,11 @@ function normalizeRoom(value, bots) {
   if (typeof value.name !== 'string' || !value.name.trim() || value.name.length > 100) throw new Error('ROOM_NAME_INVALID')
   if (typeof (value.purpose ?? '') !== 'string' || (value.purpose ?? '').length > 8000) throw new Error('ROOM_PURPOSE_INVALID')
   const memberIds = uniqueMembers(value.memberIds, [...bots.keys()])
-  const representativeId = value.representativeId || null
-  if (representativeId && !memberIds.includes(representativeId)) throw new Error('ROOM_REPRESENTATIVE_INVALID')
   // room-v2: the default recipient is chosen by hand; unset falls back to the first member (never stalls a send).
   if (value.defaultBotId && !memberIds.includes(value.defaultBotId)) throw new Error('ROOM_DEFAULT_BOT_INVALID')
   const defaultBotId = value.defaultBotId || memberIds[0] || null
   validateAvatar(value.avatar ?? '', 'ROOM_AVATAR_INVALID')
-  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', representativeId, defaultBotId, memberIds, avatar: value.avatar ?? '' }
+  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', defaultBotId, memberIds, avatar: value.avatar ?? '' }
 }
 
 function uniqueMembers(values, allowed) {

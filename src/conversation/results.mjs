@@ -16,7 +16,7 @@ function fields(value, required, optional = {}) {
     || Object.entries(optional).some(([key, validate]) => Object.hasOwn(value, key) && !validate(value[key]))) invalid()
   return true
 }
-const room = value => fields(value, { id, name: text, purpose: text, representativeId: nullable(id), memberIds: array(id), avatar: text }, { defaultBotId: nullable(id) })
+const room = value => fields(value, { id, name: text, purpose: text, memberIds: array(id), avatar: text }, { defaultBotId: nullable(id) })
 // Existing schedule documents may carry future optional data; result wrappers remain closed.
 const schedule = value => plain(value) && nonempty(value.id) && ['once', 'cron', 'interval_days', 'interval_hours'].includes(value.kind)
 const asset = value => fields(value, { owner: id, file: value => text(value) && /^[a-z0-9][a-z0-9-]{0,127}\.(png|jpg|webp|gif)$/u.test(value),

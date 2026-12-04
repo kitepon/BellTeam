@@ -7,7 +7,7 @@ import test from 'node:test'
 import { ConversationWriter, deliveryFailureFields } from '../src/conversation-writer.mjs'
 import { conversationTools, callConversationTool } from '../src/mcp-conversation-tools.mjs'
 import { resolveBotImagePath } from '../src/bot-image-path.mjs'
-import { requireRoomMember, requireRepresentative } from '../src/room-access.mjs'
+import { requireRoomMember } from '../src/room-access.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
 
 test('会話writerは保存後に通知し、失敗結果と表示用の言葉を発言に変えない', async t => {
@@ -45,11 +45,10 @@ test('会話専用MCPは共通入口を編集せず宛先解決と配送窓口�
 })
 
 test('部屋予定も同じ公開資格検証を使える', () => {
-  const room = { id: 'room-a', memberIds: ['bot-a', 'bot-b'], representativeId: 'bot-a' }
+  const room = { id: 'room-a', memberIds: ['bot-a', 'bot-b'] }
   const rooms = new Map([[room.id, room]])
   assert.equal(requireRoomMember(rooms, room.id, 'bot-b'), room)
-  assert.equal(requireRepresentative(rooms, room.id, 'bot-a'), room)
-  assert.throws(() => requireRepresentative(rooms, room.id, 'bot-b'), /ROOM_REPRESENTATIVE_REQUIRED/u)
+  assert.equal(requireRoomMember(rooms, room.id, 'bot-a'), room)
   assert.throws(() => requireRoomMember(rooms, room.id, 'bot-c'), /ROOM_MEMBER_REQUIRED/u)
   assert.throws(() => requireRoomMember(rooms, 'missing', 'bot-a'), /ROOM_NOT_FOUND/u)
 })

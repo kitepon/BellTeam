@@ -634,7 +634,7 @@ test('a487: 本体の公開受付は画面を持たず、API以外のpathは認�
 })
 
 test('Web APIからルーム作成・設定・会話・予定を操作できる', async (t) => {
-  const room = { id: 'room-dev', name: '開発室', purpose: '連携', representativeId: 'bot-a', memberIds: ['bot-a', 'bot-b'] }
+  const room = { id: 'room-dev', name: '開発室', purpose: '連携', memberIds: ['bot-a', 'bot-b'] }
   const rooms = new Map()
   rooms.refresh = async () => rooms
   rooms.create = async input => { const value = { ...room, ...input, id: room.id }; rooms.set(value.id, value); return value }
@@ -654,7 +654,7 @@ test('Web APIからルーム作成・設定・会話・予定を操作できる'
   const base = `http://127.0.0.1:${server.address().port}`
   const headers = { 'cf-access-jwt-assertion': 'test-assertion', 'content-type': 'application/json' }
 
-  assert.equal((await fetch(`${base}/api/rooms`, { method: 'POST', headers, body: JSON.stringify({ name: room.name, purpose: room.purpose, representativeId: room.representativeId, memberIds: room.memberIds }) })).status, 201)
+  assert.equal((await fetch(`${base}/api/rooms`, { method: 'POST', headers, body: JSON.stringify({ name: room.name, purpose: room.purpose, memberIds: room.memberIds }) })).status, 201)
   assert.equal((await fetch(`${base}/api/rooms`, { headers })).status, 200)
   assert.equal((await fetch(`${base}/api/rooms/room-dev`, { method: 'PATCH', headers, body: JSON.stringify({ purpose: '共同開発' }) })).status, 200)
   assert.equal((await fetch(`${base}/api/rooms/room-dev/messages`, { method: 'POST', headers, body: JSON.stringify({ message: '始めよう' }) })).status, 200)

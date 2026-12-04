@@ -1,6 +1,6 @@
 import { objectSchema } from './mcp-schema.mjs'
 import { resolveBotImagePath } from './bot-image-path.mjs'
-import { requireRoom, requireRoomMember, requireRepresentative } from './room-access.mjs'
+import { requireRoom, requireRoomMember } from './room-access.mjs'
 import { sendGate as defaultSendGate } from './conversation/send-gate.mjs'
 
 export const conversationTools = Object.freeze([
@@ -51,19 +51,18 @@ export const conversationTools = Object.freeze([
   },
   {
     name: 'update_room',
-    description: '代表としてルーム名、目的、代表、既定の宛先、メンバーを変更する。',
+    description: 'メンバーとしてルーム名、目的、既定の宛先、メンバーを変更する。',
     inputSchema: objectSchema({
       roomId: { type: 'string', minLength: 1 },
       name: { type: 'string', minLength: 1, maxLength: 100 },
       purpose: { type: 'string', maxLength: 8000 },
-      representativeId: { type: ['string', 'null'] },
       defaultBotId: { type: ['string', 'null'], description: 'オーナーの部屋からの送信の既定の宛先（窓口）。null で最初のメンバーへ戻す' },
       memberIds: { type: 'array', items: { type: 'string', minLength: 1 } },
     }, ['roomId']),
   },
   {
     name: 'delete_room',
-    description: '代表としてルームの設定、会話履歴、予定を削除する。',
+    description: 'メンバーとしてルームの設定、会話履歴、予定を削除する。',
     inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 } }, ['roomId']),
   },
   {
@@ -129,15 +128,15 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'get_room') return { room: requireRoomMember(rooms, args.roomId, from) }
   if (name === 'create_room') {
     const memberIds = [...new Set([...args.memberIds, from])]
-    return { room: await rooms.create({ name: args.name, purpose: args.purpose ?? '', memberIds, representativeId: from, ...(args.defaultBotId ? { defaultBotId: args.defaultBotId } : {}) }) }
+    return { room: await rooms.create({ name: args.name, purpose: args.purpose ?? '', memberIds, ...(args.defaultBotId ? { defaultBotId: args.defaultBotId } : {}) }) }
   }
   if (name === 'update_room') {
     const { roomId, ...changes } = args
-    requireRepresentative(rooms, roomId, from)
+    requireRoomMember(rooms, roomId, from)
     return { room: await rooms.update(roomId, changes) }
   }
   if (name === 'delete_room') {
-    requireRepresentative(rooms, args.roomId, from)
+    requireRoomMember(rooms, args.roomId, from)
     await rooms.remove(args.roomId)
     return { removed: args.roomId }
   }
@@ -155,7 +154,6 @@ export async function callConversationTool({ name, args, from, registry, messeng
     const room = requireRoom(rooms, args.roomId)
     return { room: await rooms.update(args.roomId, {
       memberIds: room.memberIds.filter(id => id !== botId),
-      representativeId: room.representativeId === botId ? null : room.representativeId,
     }) }
   }
   if (name === 'list_queued_messages') return listQueued(args.botId)

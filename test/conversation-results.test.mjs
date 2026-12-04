@@ -17,7 +17,7 @@ test('writer retirement controls and ACKs are exact and generation-bound', () =>
   }
 })
 
-const room = { id: 'room-a', name: 'A', purpose: '', representativeId: null, memberIds: ['bot-a'], avatar: '' }
+const room = { id: 'room-a', name: 'A', purpose: '', memberIds: ['bot-a'], avatar: '' }
 const schedule = { id: 'schedule-a', kind: 'once', at: '2030-01-01', prompt: 'fixture', future: { preserved: true } }
 const post = { delivery: 'running', delivery_id: 'delivery-a', from: 'bot-a', target: 'user' }
 const asset = { owner: 'user', file: 'image-a.png', mime: 'image/png' }

@@ -6,7 +6,7 @@ import { ConversationStore } from '../conversation-store.mjs'
 import { MessageAssets } from '../message-assets.mjs'
 import { RoomRegistry } from '../room-registry.mjs'
 import { RoomMessenger } from '../room-messenger.mjs'
-import { requireRoomMember, requireRepresentative } from '../room-access.mjs'
+import { requireRoomMember } from '../room-access.mjs'
 import { SelfTurns } from '../self-turns.mjs'
 import { TurnReports, judgeOwnerReport } from '../turn-reports.mjs'
 import { chooseRoomMember } from '../room-routing.mjs'
@@ -167,10 +167,10 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     validateConversationCallbackContext(method, context)
     assertContext(context)
   }
-  const authorizeRoom = (roomId, representative = false) => {
+  const authorizeRoom = roomId => {
     const actor = current().context.actor
     if (actor.kind !== 'bot') return rooms.require(roomId)
-    return (representative ? requireRepresentative : requireRoomMember)(rooms, roomId, actor.botId)
+    return requireRoomMember(rooms, roomId, actor.botId)
   }
   const changedRooms = async value => {
     await publish({ type: 'changed', topics: ['rooms', 'schedules', 'timeline'], botIds: [], roomIds: [], all: true }, current().context)
@@ -206,21 +206,20 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     switch (method) {
       case 'rooms.list': return { rooms: [...rooms.values()].filter(room => actor.kind !== 'bot' || room.memberIds.includes(actor.botId)) }
       case 'room.read': return { room: authorizeRoom(params.roomId) }
-      case 'room.authorize': return { room: authorizeRoom(params.roomId, params.requirement === 'representative') }
+      case 'room.authorize': return { room: authorizeRoom(params.roomId) }
       case 'room.create':
-        if (actor.kind === 'bot' && (!params.memberIds.includes(actor.botId) || params.representativeId !== actor.botId)) throw new Error('ROOM_REPRESENTATIVE_REQUIRED')
+        if (actor.kind === 'bot' && !params.memberIds.includes(actor.botId)) throw new Error('ROOM_MEMBER_REQUIRED')
         return rooms.create(params).then(room => changedRooms({ room }))
-      case 'room.update': authorizeRoom(params.roomId, true); return rooms.update(params.roomId, params.changes).then(room => changedRooms({ room }))
-      case 'room.remove': authorizeRoom(params.roomId, true); return rooms.remove(params.roomId).then(() => changedRooms({ removed: params.roomId }))
+      case 'room.update': authorizeRoom(params.roomId); return rooms.update(params.roomId, params.changes).then(room => changedRooms({ room }))
+      case 'room.remove': authorizeRoom(params.roomId); return rooms.remove(params.roomId).then(() => changedRooms({ removed: params.roomId }))
       case 'room.invite': case 'room.leave': {
         if (!bots.has(params.botId)) throw new Error(`BOT_NOT_FOUND: ${params.botId}`)
         const room = rooms.require(params.roomId), leaving = method === 'room.leave'
-        return rooms.update(room.id, { memberIds: leaving ? room.memberIds.filter(id => id !== params.botId) : [...new Set([...room.memberIds, params.botId])],
-          ...(leaving && room.representativeId === params.botId ? { representativeId: null } : {}) }).then(room => changedRooms({ room }))
+        return rooms.update(room.id, { memberIds: leaving ? room.memberIds.filter(id => id !== params.botId) : [...new Set([...room.memberIds, params.botId])] }).then(room => changedRooms({ room }))
       }
       case 'room.schedules.list': authorizeRoom(params.roomId); return rooms.listSchedules(params.roomId).then(schedules => ({ schedules }))
-      case 'room.schedules.set': authorizeRoom(params.roomId, true); return rooms.setSchedule(params.roomId, params.schedule).then(schedule => changedRooms({ schedule }))
-      case 'room.schedules.remove': authorizeRoom(params.roomId, true); return rooms.removeSchedule(params.roomId, params.scheduleId).then(() => changedRooms({ removed: params.scheduleId }))
+      case 'room.schedules.set': authorizeRoom(params.roomId); return rooms.setSchedule(params.roomId, params.schedule).then(schedule => changedRooms({ schedule }))
+      case 'room.schedules.remove': authorizeRoom(params.roomId); return rooms.removeSchedule(params.roomId, params.scheduleId).then(() => changedRooms({ removed: params.scheduleId }))
       case 'room.schedules.claimDue': case 'room.schedules.skipDue': return rooms[method.endsWith('claimDue') ? 'claimDue' : 'skipDue'](params)
         .then(value => value === null ? null : changedRooms(value))
       case 'member.removeFromRooms': return rooms.removeBot(params.botId).then(() => changedRooms({ removed: params.botId }))

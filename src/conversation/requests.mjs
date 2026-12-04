@@ -31,7 +31,7 @@ const image = value => {
     : fields(value, { mime: oneOf('image/png', 'image/jpeg', 'image/webp', 'image/gif'), data: text })
 }
 const changes = value => fields(value, {}, {
-  name: text, purpose: text, memberIds: array(id), representativeId: nullable(id), defaultBotId: nullable(id), avatar: text,
+  name: text, purpose: text, memberIds: array(id), defaultBotId: nullable(id), avatar: text,
 })
 const schedule = value => fields(value, { kind: oneOf('once', 'cron', 'interval_days', 'interval_hours') }, {
   id: nonempty, name: text, prompt: text, command: text, enabled: bool, at: text,
@@ -60,9 +60,9 @@ export function validateConversationInput(method, params, actor) {
     case 'rooms.list': case 'observation.poll': case 'fork.sweep': return fields(params, {})
     case 'room.read': case 'room.schedules.list': case 'room.remove':
     case 'history.listRoomMessages': return fields(params, { roomId })
-    case 'room.authorize': return fields(params, { roomId, requirement: oneOf('member', 'representative') })
+    case 'room.authorize': return fields(params, { roomId, requirement: oneOf('member') })
     case 'room.create': return fields(params, { name: text, memberIds: array(id) }, {
-      purpose: text, representativeId: nullable(id), defaultBotId: nullable(id), avatar: text,
+      purpose: text, defaultBotId: nullable(id), avatar: text,
     })
     case 'room.update': return fields(params, { roomId, changes })
     case 'room.invite': case 'room.leave': return fields(params, { roomId, botId: id })

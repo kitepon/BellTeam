@@ -420,7 +420,7 @@ test('MCPのモデル一覧は画面と同じAPIへCLIを渡す', async () => {
   assert.deepEqual(calls, ['codex'])
 })
 
-test('MCPのルーム設定は代表だけが行い、発言者は呼出元から決まる', async () => {
+test('MCPのルーム設定はメンバーが行い、発言者は呼出元から決まる', async () => {
   const registry = new Map([
     ['bot-a', { id: 'bot-a', name: 'あかり', role: '調査', project: '/bots/bot-a' }],
     ['bot-b', { id: 'bot-b', name: 'ゆず', role: '開発', project: '/bots/bot-b' }],
@@ -447,7 +447,7 @@ test('MCPのルーム設定は代表だけが行い、発言者は呼出元か�
   const created = await callBellTeamTool({
     ...context, name: 'create_room', arguments: { name: '開発室', purpose: '連携', memberIds: ['bot-b'] },
   })
-  assert.equal(created.room.representativeId, 'bot-a')
+  assert.equal(created.room.representativeId, undefined)
   assert.deepEqual(created.room.memberIds, ['bot-b', 'bot-a'])
   await callBellTeamTool({ ...context, name: 'update_room', arguments: { roomId: 'room-1', purpose: '共同開発' } })
   await callBellTeamTool({ ...context, name: 'sendroommessage', arguments: { room: 'room-1', message: '始めよう', targets: ['bot-b'] } })
@@ -522,7 +522,7 @@ test('MCPから既存Botと自分をルームへ招待・退出できる', async
   ])
   registry.refresh = async () => registry
   const rooms = new Map([['room-1', {
-    id: 'room-1', name: '開発室', purpose: '', representativeId: 'bot-a', memberIds: ['bot-a'],
+    id: 'room-1', name: '開発室', purpose: '', memberIds: ['bot-a'],
   }]])
   rooms.refresh = async () => rooms
   rooms.update = async (id, changes) => {
@@ -538,7 +538,6 @@ test('MCPから既存Botと自分をルームへ招待・退出できる', async
   assert.deepEqual(removed.room.memberIds, ['bot-a'])
   const left = await callBellTeamTool({ ...context, from: 'bot-a', name: 'leave_room', arguments: { roomId: 'room-1' } })
   assert.deepEqual(left.room.memberIds, [])
-  assert.equal(left.room.representativeId, null)
   for (const name of ['invite_to_room', 'leave_room'])
     assert.ok(bellTeamTools.some(tool => tool.name === name), `${name}がない`)
 })

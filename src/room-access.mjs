@@ -9,9 +9,3 @@ export function requireRoom(rooms, id) {
   if (!room) throw new Error(`ROOM_NOT_FOUND: ${id}`)
   return room
 }
-
-export function requireRepresentative(rooms, id, from) {
-  const room = requireRoomMember(rooms, id, from)
-  if (room.representativeId !== from) throw new Error(`ROOM_REPRESENTATIVE_REQUIRED: ${id}`)
-  return room
-}

@@ -53,8 +53,9 @@ export function createConversationFacade({ getController, context, memberScoped 
     },
     read: (roomId, options) => readRoom('room.read', { roomId }, options),
     require: id => { const room = projection.get(id); if (!room) throw new Error(`ROOM_NOT_FOUND: ${id}`); return room },
-    create: (input, options) => readRoom('room.create', pick(input, ['name', 'purpose', 'memberIds', 'representativeId', 'defaultBotId', 'avatar']), options),
-    update: (roomId, changes, options) => readRoom('room.update', { roomId, changes }, options),
+    create: (input, options) => readRoom('room.create', pick(input, ['name', 'purpose', 'memberIds', 'defaultBotId', 'avatar']), options),
+    // An old client may still send the removed representativeId: dropped here, never an error.
+    update: (roomId, { representativeId: _gone, ...changes }, options) => readRoom('room.update', { roomId, changes }, options),
     invite: (roomId, botId, options) => readRoom('room.invite', { roomId, botId }, options),
     leave: (roomId, botId, options) => readRoom('room.leave', { roomId, botId }, options),
     remove: (roomId, options) => invoke('room.remove', { roomId }, options, () => { projection.delete(roomId) }),
