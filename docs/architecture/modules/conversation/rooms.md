@@ -54,7 +54,7 @@ flowchart LR
 
 部屋投稿の応答は各宛先の行が保存された時点（`userTurn().saved`、`delivery:'running'`と`delivery_id`）で返す。Botが席でターンを受けるまで（`accepted`）は待たない。席の受付が遅い／失敗する場合は配送状態行（running→failed）が部屋の統合ログへ出る（直接チャットの`user.post`は従来どおり`accepted`で返す）。
 
-HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, mode, recipients, routedBy, deliveries, failed?}`。部屋投稿(`room.post`)のOwner送信は子から親へ`execution.turn`（と作業要約の`execution.background.begin`）を呼ぶ。親の許可表（`conversation-ipc.mjs`）はこの二つの根メソッドに`room.post`を含める（含まないと保存後に`CONVERSATION_IPC_INVALID`で503になる）。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
+HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, id?, mode, recipients, routedBy, deliveries, failed?}`。`id`は最初に保存できた宛先の統合ログ行のid（`<botId>:<delivery_id>`）で、既存クライアント（iOS/Mac/Windows）が部屋の履歴と突き合わせるために読む。消さない。部屋投稿(`room.post`)のOwner送信は子から親へ`execution.turn`（と作業要約の`execution.background.begin`）を呼ぶ。親の許可表（`conversation-ipc.mjs`）はこの二つの根メソッドに`room.post`を含める（含まないと保存後に`CONVERSATION_IPC_INVALID`で503になる）。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
 
 ### 自動の宛先（Jev）
 

@@ -41,8 +41,10 @@ export class RoomMessenger {
     const results = await Promise.allSettled(recipients.map(target => this.send({ from, target, message, images, ...rest })))
     const failed = results.flatMap((result, index) => result.status === 'rejected' ? [{ target: recipients[index], code: String(result.reason?.code ?? 'SEND_FAILED') }] : [])
     if (failed.length === recipients.length) throw results[0].reason
-    return { ok: true, room: room.id, mode: kind, recipients, routedBy,
-      deliveries: results.flatMap((result, index) => result.status === 'fulfilled' ? [{ target: recipients[index], delivery: result.value?.delivery ?? 'queued', delivery_id: result.value?.delivery_id ?? '' }] : []),
+    const deliveries = results.flatMap((result, index) => result.status === 'fulfilled' ? [{ target: recipients[index], delivery: result.value?.delivery ?? 'queued', delivery_id: result.value?.delivery_id ?? '' }] : [])
+    // The room log row of the first delivery (rows are "<botId>:<delivery_id>", room-timeline.mjs): the id existing clients match in the room history.
+    const first = deliveries.find(item => item.delivery_id)
+    return { ok: true, room: room.id, ...(first ? { id: `${first.target}:${first.delivery_id}` } : {}), mode: kind, recipients, routedBy, deliveries,
       ...(failed.length ? { failed } : {}) }
   }
 }

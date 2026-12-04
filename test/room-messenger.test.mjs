@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { RoomMessenger } from '../src/room-messenger.mjs'
 import { chooseRoomMember } from '../src/room-routing.mjs'
+import { validateConversationResult } from '../src/conversation/results.mjs'
 
 const bots = new Map([['bot-a', { id: 'bot-a', name: 'A', position: '統括', role: '全体の相談' }], ['bot-b', { id: 'bot-b', name: 'B', position: '実装', role: '会話の実装' }], ['bot-c', { id: 'bot-c', name: 'C', position: '試験', role: '試験' }]])
 const room = { id: 'room-a', name: '相談', purpose: '開発', memberIds: ['bot-a', 'bot-b', 'bot-c'], defaultBotId: 'bot-a' }
@@ -20,6 +21,8 @@ test('宛先を省くと既定の宛先へ通常の直接送信を一通だけ�
   assert.deepEqual(f.sent.map(item => [item.target, item.message, item.from]), [['bot-a', 'こんにちは', 'user']])
   assert.deepEqual([result.ok, result.mode, result.recipients, result.routedBy], [true, 'default', ['bot-a'], 'default'])
   assert.deepEqual(result.deliveries, [{ target: 'bot-a', delivery: 'running', delivery_id: 'd-bot-a' }])
+  assert.equal(result.id, 'bot-a:d-bot-a') // clients (iOS/Mac/Windows) match the room row by this id
+  validateConversationResult('room.post', result)
 })
 
 test('メンバー指定: targetBotIdと旧targets配列はそのメンバーだけへ送り、メンバー外は拒否する', async () => {
