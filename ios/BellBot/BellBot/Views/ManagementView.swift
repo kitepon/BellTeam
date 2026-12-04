@@ -682,7 +682,6 @@ private struct RoomRequest: Encodable {
     let name: String
     let purpose: String
     let memberIds: [String]
-    let representativeId: String?
     let defaultBotId: String?
     let avatar: String
 }
@@ -694,7 +693,6 @@ struct RoomEditor: View {
     @State private var name = ""
     @State private var purpose = ""
     @State private var members: Set<String> = []
-    @State private var representative = ""
     @State private var defaultBot = ""
     @State private var avatar = ""
     @State private var cropSource: AvatarCropSource?
@@ -716,7 +714,6 @@ struct RoomEditor: View {
     private func toggle(_ id: String) {
         if members.contains(id) {
             members.remove(id)
-            if representative == id { representative = "" }
             if defaultBot == id { defaultBot = "" }
         } else {
             members.insert(id)
@@ -776,14 +773,6 @@ struct RoomEditor: View {
                 } header: {
                     BellSectionHeader(String(localized: "メンバーを追加"))
                 }
-                Section(header: BellSectionHeader(String(localized: "代表"))) {
-                    Picker("代表Bot", selection: $representative) {
-                        Text("代表なし").tag("")
-                        ForEach(store.bots.filter { members.contains($0.id) }) { bot in
-                            Text(bot.displayName).tag(bot.id)
-                        }
-                    }
-                }
                 Section {
                     Picker("デフォルト送信先", selection: $defaultBot) {
                         Text("最初のメンバー").tag("")
@@ -795,7 +784,9 @@ struct RoomEditor: View {
                 } header: {
                     BellSectionHeader(String(localized: "デフォルト送信先"))
                 } footer: {
-                    Text("宛先を選ばずに送ったメッセージは、このメンバー（統括）へ届きます。")
+                    // "最初のメンバー" is the first of the sorted ids that save() sends.
+                    let recipient = defaultBot.isEmpty ? members.sorted().first : defaultBot
+                    Text(Room.defaultRecipientNote(position: store.bots.first { $0.id == recipient }?.position))
                 }
                 if initial != nil {
                     Section {
@@ -848,7 +839,6 @@ struct RoomEditor: View {
         name = initial.name
         purpose = initial.purpose
         members = Set(initial.memberIds)
-        representative = initial.representativeId ?? ""
         defaultBot = initial.defaultMemberId ?? ""
         avatar = initial.avatar
     }
@@ -860,7 +850,6 @@ struct RoomEditor: View {
         saving = true
         defer { saving = false }
         let request = RoomRequest(name: name, purpose: purpose, memberIds: members.sorted(),
-                                  representativeId: representative.isEmpty ? nil : representative,
                                   defaultBotId: defaultBot.isEmpty ? nil : defaultBot, avatar: avatar)
         do {
             let response: RoomResponse

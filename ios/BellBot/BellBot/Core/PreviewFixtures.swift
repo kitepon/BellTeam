@@ -18,8 +18,8 @@ extension AppStore {
             {"id":"bot-three","name":"ナギ","displayName":"ナギ","harness":"grok","model":"","reasoningEffort":"","fastMode":false,"color":"rose","profileText":"","personality":"","speechStyle":"","position":"","role":"","avatar":"","online":false,"recent":{"id":"m3","kind":"message","direction":"outgoing","at":"2026-09-24T08:30:00Z","message":"資料をお願い"}}
           ],
           "rooms": [
-            {"id":"planning","name":"計画室","purpose":"今日の仕事を一緒に進める","representativeId":"bot-one","memberIds":["bot-one","bot-three"],"avatar":"","recent":{"id":"r1","kind":"message","at":"2026-09-26T00:04:00Z","message":"明日の予定を整理しました。","sender":{"id":"bot-three","name":"ナギ"}}},
-            {"id":"ideas","name":"アイデア室","purpose":"アイデアを形にする","representativeId":"bot-two","memberIds":["bot-two","bot-three"],"avatar":"","recent":{"id":"r2","kind":"message","at":"2026-09-25T06:00:00Z","message":"新しい案を見てみよう。","sender":{"id":"bot-two","name":"ハル"}}}
+            {"id":"planning","name":"計画室","purpose":"今日の仕事を一緒に進める","memberIds":["bot-one","bot-three"],"avatar":"","recent":{"id":"r1","kind":"message","at":"2026-09-26T00:04:00Z","message":"明日の予定を整理しました。","sender":{"id":"bot-three","name":"ナギ"}}},
+            {"id":"ideas","name":"アイデア室","purpose":"アイデアを形にする","memberIds":["bot-two","bot-three"],"avatar":"","recent":{"id":"r2","kind":"message","at":"2026-09-25T06:00:00Z","message":"新しい案を見てみよう。","sender":{"id":"bot-two","name":"ハル"}}}
           ],
           "owner": {"name":"利用者","profile":"","avatar":"","xUrl":"","githubUrl":"","links":[]}
         }

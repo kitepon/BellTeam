@@ -235,7 +235,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [confirmSave](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L486) | 保存内容のGET照合 |
 | [close](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L499) | draft削除・sheet/windowを閉じる |
 | [RoomRequest](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L506) | ルーム編集body |
-| [RoomEditor.body](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L528) | メンバーSet選択・代表Picker・画像・削除・エラー |
+| [RoomEditor.body](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L528) | メンバーSet選択・デフォルト送信先Picker・画像・削除・エラー |
 | [populate](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L606) | initialからルームdraftへ |
 | [save](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L615) | POST/PATCH・RoomResponse適用 |
 | [deleteRoom](../../../../ios/BellBot/BellBot/Views/ManagementView.swift#L647) | 削除・dismissと失敗保持 |

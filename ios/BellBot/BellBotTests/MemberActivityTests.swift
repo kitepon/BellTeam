@@ -51,7 +51,7 @@ final class MemberActivityTests: XCTestCase {
         XCTAssertEqual(bots.bots.first?.avatar, "")
         XCTAssertEqual(bots.bots.first?.avatarVersion, "v1")
         let room = try JSONDecoder().decode(Room.self, from: Data("""
-        {"id":"room-one","name":"部屋","purpose":"","representativeId":null,"memberIds":["bot-one"],"avatarVersion":"r1","recent":null}
+        {"id":"room-one","name":"部屋","purpose":"","memberIds":["bot-one"],"avatarVersion":"r1","recent":null}
         """.utf8))
         XCTAssertEqual(room.avatar, "")
         let owner = try JSONDecoder().decode(Owner.self, from: Data("""
@@ -63,7 +63,7 @@ final class MemberActivityTests: XCTestCase {
     /// Room v2 (conversation rooms.md): the default recipient, and the four send modes' request fields.
     func testRoomV2DefaultRecipientAndSendModes() throws {
         func room(_ extra: String) throws -> Room {
-            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"","representativeId":null,"memberIds":["a","b"],"recent":null\#(extra)}"#.utf8))
+            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"","memberIds":["a","b"],"recent":null\#(extra)}"#.utf8))
         }
         XCTAssertEqual(try room(#","defaultBotId":"b""#).defaultMemberId, "b")
         XCTAssertEqual(try room("").defaultMemberId, "a")
@@ -76,10 +76,12 @@ final class MemberActivityTests: XCTestCase {
         XCTAssertEqual(member.targets, ["a", "b"])
         XCTAssertNil(RoomSendMode.request(.member, targets: []).mode)
         func subtitle(_ kind: String) throws -> String {
-            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"目的","representativeId":null,"memberIds":[],"recent":{"id":"m","kind":"\#(kind)","message":"本文","at":"2026-12-04T00:00:00Z"}}"#.utf8)).listSubtitle
+            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"目的","memberIds":[],"recent":{"id":"m","kind":"\#(kind)","message":"本文","at":"2026-12-04T00:00:00Z"}}"#.utf8)).listSubtitle
         }
         XCTAssertEqual(try subtitle("message"), "本文")
         XCTAssertEqual(try subtitle("machine_event"), "目的")
+        XCTAssertEqual(Room.defaultRecipientNote(position: "法務"), "宛先を選ばずに送ったメッセージは、このメンバー（法務）へ届きます。")
+        XCTAssertEqual(Room.defaultRecipientNote(position: ""), "宛先を選ばずに送ったメッセージは、このメンバーへ届きます。")
     }
 
     func testSteeredDeliveryJoinsTheRunningTurnInsteadOfAddingARow() throws {

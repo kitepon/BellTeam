@@ -103,7 +103,7 @@ final class NetworkRecoveryTests: XCTestCase {
         let previous = BellNotifications.shared.onOpen
         defer { BellNotifications.shared.onOpen = previous }
         let store = AppStore(api: api)
-        store.rooms = [Room(id: "previous", name: "保持する一覧", purpose: "", representativeId: nil, memberIds: [], avatar: "", recent: nil)]
+        store.rooms = [Room(id: "previous", name: "保持する一覧", purpose: "", memberIds: [], avatar: "", recent: nil)]
         await store.refreshFromView()
         XCTAssertEqual(store.rooms.first?.name, "保持する一覧")
         XCTAssertNotNil(store.connectionError)
@@ -485,7 +485,7 @@ final class NetworkRecoveryTests: XCTestCase {
         let scenario = NetworkScenario(failures: 1, failureCode: .timedOut, skipAvatarVersion: true)
         let store = AppStore(api: makeAPI(scenario))
         store.phase = .ready
-        store.rooms = [Room(id: "known", name: "既知の一覧", purpose: "", representativeId: nil, memberIds: [], avatar: "", recent: nil)]
+        store.rooms = [Room(id: "known", name: "既知の一覧", purpose: "", memberIds: [], avatar: "", recent: nil)]
         store.draft(for: .bot("bot-network")).text = "未送信の本文"
         await store.refreshFromView()
         XCTAssertNotNil(store.connectionError)

@@ -97,20 +97,20 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Initial["RoomEditor.populate<br/>initialのname・purpose・画像・参加ID・代表"] --> Draft["画面の@State<br/>members: Set of String<br/>representative: String<br/>defaultBot: String"]
+  Initial["RoomEditor.populate<br/>initialのname・purpose・画像・参加ID・デフォルト送信先"] --> Draft["画面の@State<br/>members: Set of String<br/>defaultBot: String"]
   Bots["AppStore.bots"] --> Toggle["全BotのToggle"]
   Toggle -->|"選択"| Draft
-  Toggle -->|"代表Botを解除"| Empty["membersから除去<br/>representativeを空にする"]
+  Toggle -->|"デフォルト送信先を解除"| Empty["membersから除去<br/>defaultBotを空にする"]
   Empty --> Draft
-  Draft --> Picker["代表Picker<br/>選択membersに含まれるBotだけ、代表なしも選べる"]
+  Draft --> Picker["デフォルト送信先Picker<br/>選択membersに含まれるBotと「最初のメンバー」<br/>説明はRoom.defaultRecipientNote(選んだメンバーのposition)"]
   Picker --> Draft
-  Draft --> Save["名前を検査<br/>memberIdsはsorted、空代表はnil"]
+  Draft --> Save["名前を検査<br/>memberIdsはsorted、空のdefaultBotは送らない"]
   Save --> API["POST /api/rooms<br/>またはPATCH /api/rooms/:id"]
   API -->|"RoomResponse"| Apply["AppStore.applySavedRoom<br/>前回recentを残して一覧へ適用・閉じる"]
   API -->|"失敗・結果不明"| Stay["alertを表示<br/>画面内の入力を保持"]
 ```
 
-デフォルト送信先（ルームv2、`defaultBotId`）はPickerで参加メンバーから選び、編集時は`Room.defaultMemberId`（未設定・外れは最初のメンバー）を初期値にする。保存は空なら送らず、参加者を外すとそれがデフォルトなら空に戻す。代表は自動選出しない。Pickerの「代表なし」は空文字、保存時nilへ変換する。参加者を外す時、それが代表なら代表も空にする。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
+デフォルト送信先（ルームv2、`defaultBotId`）はPickerで参加メンバーから選び、編集時は`Room.defaultMemberId`（未設定・外れは最初のメンバー）を初期値にする。保存は空なら送らず、参加者を外すとそれがデフォルトなら空に戻す。説明文は選んでいるメンバー（「最初のメンバー」はsortした参加IDの先頭）の役職を括弧で示し、役職が空なら括弧を出さない。ルームの代表Botという項目は無く、`representativeId`は読まず送らない。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
 
 ルーム保存は一覧GETを待たずRoomResponseからapplySavedRoomしてdismissする。recentは既存roomの値を保持し、応答のavatarVersionを新しいRoomへ渡す処理はapplySavedRoom内に無い。その後のSSE/共通一覧GETは別経路。保存失敗時は入力と画面を残し、invalidResponseやURLErrorでは結果未確認の案内を出す。再送・照合GETを自動では行わない。認証失敗はrequireLoginへ渡す。RoomEditorのdraftをAppStoreへ退避する処理は無い。
 
@@ -135,6 +135,6 @@ flowchart TD
 
 ## 未調査
 
-- 本体のメンバー/ルーム保存・削除、モデルの実適用、代表の本体検証、削除完了の内部条件。
+- 本体のメンバー/ルーム保存・削除、モデルの実適用、削除完了の内部条件。
 - 実UIの未保存状態、sheetのスワイプ終了、Mac windowの閉じる操作、再認証後の画面再生成、複数windowの同時編集。ビルド・試験は未実行。
 - BotSave/MemberDeletion/RoomDeletion/ProfileTerminal等のXCTest本文・fixture。索引には宣言で確認した対象だけ記載。
