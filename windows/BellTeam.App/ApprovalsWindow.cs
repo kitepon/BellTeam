@@ -375,12 +375,13 @@ internal sealed class ApprovalsPage : Grid
         }
         void Waiting(ApprovalOffer offer)
         {
-            var code = Text(offer.Code, 22, Ink, FontWeights.Bold); code.FontFamily = new FontFamily("Consolas");
+            var code = new System.Windows.Controls.TextBox { Text = offer.Code, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, FontSize = 22, FontWeight = FontWeights.Bold, FontFamily = new FontFamily("Consolas") };   // the one code beside the QR: selectable, with a copy button (contract 1.70 s11.12)
+            System.Windows.Automation.AutomationProperties.SetAutomationId(code, "approvals-device-code"); System.Windows.Automation.AutomationProperties.SetName(code, ChildJoinText.CodeLabel);
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0), MaxWidth = 380 };
             info.Children.Add(code);
             info.Children.Add(Text(Approvals.DeviceApprovalHow, 13, Ink, FontWeights.SemiBold, TextWrapping.Wrap));
             info.Children.Add(Text(Approvals.DeviceApprovalLeft(offer.ExpiresAt - Now()), 12, Muted));
-            ChildJoinView.AddCodeBlock(info, offer.Qr, "approvals-device");
+            var copy = Action(ChildJoinText.CopyCode, ""); System.Windows.Automation.AutomationProperties.SetAutomationId(copy, "approvals-device-code-copy"); copy.Click += (_, _) => { try { System.Windows.Clipboard.SetText(offer.Code); } catch (Exception) { return; } }; copy.HorizontalAlignment = HorizontalAlignment.Left; copy.Margin = new Thickness(0, 8, 0, 0); info.Children.Add(copy);
             var stop = Action(AppStrings.ApprovalsWindow_DeviceStrip_1, ""); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 10, 0, 0); stop.Click += (_, _) => hub.CancelApproval?.Invoke(); info.Children.Add(Key(stop, AppStrings.ApprovalsWindow_DeviceStrip_2));
             var border = new Border { Child = Row(new QrView(offer.Qr, 150), info), CornerRadius = new CornerRadius(14), Padding = new Thickness(16), Margin = new Thickness(18, 0, 18, 8), Background = Brush(Muted, 0x14), BorderBrush = Brush(Muted, 0x44), BorderThickness = new Thickness(1) };
             System.Windows.Automation.AutomationProperties.SetAutomationId(border, "approvals-device-waiting"); panel.Children.Add(border);
