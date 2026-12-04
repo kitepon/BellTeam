@@ -10,7 +10,7 @@ namespace BellTeam.Linux;
 
 internal sealed record DeviceRoleOperations(
     Func<Task<string>> Read,
-    Func<string, Task<string>> Recover,
+    Func<string, Task<string>>? Recover,   // null on a PC: only a store-capable child (iPhone, iPad, Mac, Android) can be promoted (contract 1.70 11.13 rule 3)
     Func<string, Func<string?, Task<bool>>, Task<string?>> Approve);
 
 internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exception, string> describe, CancellationToken token) : StackPanel
@@ -37,7 +37,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     private Task RecoverAsync(string provider)
     {
         confirmRecovery = false;
-        return RunAsync(async () => role = await operations!.Recover(provider));
+        return RunAsync(async () => role = await operations!.Recover!(provider));
     }
 
     private async Task RunAsync(Func<Task> action)
@@ -95,7 +95,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             if (JoinCodeView.Create(link, "") is { } text) Children.Add(text);   // 11.12: the QR's own text beside it, selectable, with copy
             Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; Render(); return Task.CompletedTask; }));
         }
-        else if (!busy && role == "child")
+        else if (!busy && role == "child" && operations?.Recover is not null)
             Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_12, () => { confirmRecovery = true; Render(); return Task.CompletedTask; }));
         else if (!busy && role == "parent")
         {

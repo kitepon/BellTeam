@@ -64,7 +64,7 @@ public sealed class DeviceRoleCardTests
             }
             Assert.Equal(new Uri("https://body.example/api/device-roles/keys/me"), body.Path);
             Assert.Contains($"k={key} ", body.Signature);
-            Assert.Contains(card.Children.OfType<Button>(), button => Equals("使えない親端末から引き継ぐ", button.Content));
+            Assert.Empty(card.Children.OfType<Button>());   // a PC child is never offered promotion (contract 1.70 11.13 rule 3)
             Assert.Null(LocalStore.ForApp(storage.FullName).Read());
         }
         finally { storage.Delete(recursive: true); }
