@@ -508,7 +508,6 @@ internal static class AppStrings
     public static string MemberFolderView_picker_1 => Get("MemberFolderView_picker_1");
     public static string MessageCard_BuildRow_2 => Get("MessageCard_BuildRow_2");
     public static string MessageCard_ForkBadge_1 => Get("MessageCard_ForkBadge_1");
-    public static string MessageCard_Render_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MessageCard_Render_2"), a0);
     public static string MessageCard_UpdateRow_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MessageCard_UpdateRow_1"), a0);
     public static string MessageCard_UpdateRow_3(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("MessageCard_UpdateRow_3"), a0, a1);
     public static string MessageCard_UpdateRow_4(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("MessageCard_UpdateRow_4"), a0, a1);
