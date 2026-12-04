@@ -138,19 +138,14 @@ struct HomeView: View {
     private func roomsSection(_ rooms: [Room]) -> some View {
         VStack(alignment: .leading, spacing: 15) {
             sectionTitle("ルーム", symbol: "person.3.sequence.fill")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 13) {
-                    ForEach(rooms) { room in
-                        NavigationLink(value: ChatTarget.room(room.id)) {
-                            RoomCard(room: room)
-                        }
-                        .buttonStyle(.plain)
+            LazyVStack(spacing: 10) {
+                ForEach(rooms) { room in
+                    NavigationLink(value: ChatTarget.room(room.id)) {
+                        RoomRow(room: room)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 4)
-                .padding(.horizontal, 1)
             }
-            .contentMargins(.trailing, 22)
         }
     }
 
@@ -186,41 +181,6 @@ struct HomeView: View {
                 .foregroundStyle(BellTheme.ink)
             Spacer()
         }
-    }
-}
-
-private struct RoomCard: View {
-    let room: Room
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                AvatarView(name: room.name, avatar: room.avatar, color: BellTheme.violet, size: 48, isRoom: true)
-                Spacer()
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(BellTheme.violet)
-                    .frame(width: 30, height: 30)
-                    .background(BellTheme.violetLight, in: Circle())
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(room.name)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .foregroundStyle(BellTheme.ink)
-                    .lineLimit(1)
-                Text(room.recent?.preview ?? (room.purpose.isEmpty ? String(localized: "チームで話す") : room.purpose))
-                    .font(.system(size: 13))
-                    .foregroundStyle(BellTheme.muted)
-                    .lineLimit(2)
-                    .frame(height: 34, alignment: .topLeading)
-            }
-            Text("\(room.memberIds.count)人のメンバー")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(BellTheme.violet)
-        }
-        .frame(width: 174, alignment: .leading)
-        .padding(18)
-        .bellCard()
     }
 }
 
@@ -267,38 +227,73 @@ struct BotRow: View {
 
     var body: some View {
         // Card size is set by the 57pt avatar; the summary gets 2 lines through text layout only (11.5pt, tight spacing, chevron moved to the name row).
-        HStack(spacing: Self.spacing) {
+        HomeRow(name: bot.displayName, at: bot.recent?.at) {
             AvatarView(name: bot.name, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: Self.avatarSize)
                 .overlay(alignment: .bottomTrailing) {
                     BotPresenceDot(online: bot.online, working: working, size: 13)
                         .offset(x: 2, y: 2)
                 }
+        } marks: {
+            if bot.fastMode { BotFastModeBadge() }
+            if bot.isPinned { PinMark() }
+            if approvalPending { SeatApprovalBadge() }
+        } detail: {
+            Text(CurrentWork.label(bot.currentWork))
+                .font(.system(size: Self.summaryFontSize))
+                .foregroundStyle(BellTheme.muted)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let line = bot.seatLaunch?.line { SeatLaunchLine(text: line, size: Self.summaryFontSize) }
+        }
+    }
+}
+
+struct RoomRow: View {
+    let room: Room
+
+    var body: some View {
+        HomeRow(name: room.name, at: room.recent?.at) {
+            AvatarView(name: room.name, avatar: room.avatar, color: BellTheme.violet, size: BotRow.avatarSize, isRoom: true)
+        } marks: {
+        } detail: {
+            Text(room.listSubtitle)
+                .font(.system(size: BotRow.summaryFontSize))
+                .foregroundStyle(BellTheme.muted)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// The home list row shared by members and rooms.
+private struct HomeRow<Avatar: View, Marks: View, Detail: View>: View {
+    let name: String
+    let at: String?
+    @ViewBuilder let avatar: Avatar
+    @ViewBuilder let marks: Marks
+    @ViewBuilder let detail: Detail
+
+    var body: some View {
+        HStack(spacing: BotRow.spacing) {
+            avatar
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
-                    Text(bot.displayName)
+                    Text(name)
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(BellTheme.ink)
                         .lineLimit(1)
-                    if bot.fastMode { BotFastModeBadge() }
-                    if bot.isPinned { PinMark() }
-                    if approvalPending { SeatApprovalBadge() }
+                    marks
                     Spacer(minLength: 4)
-                    Text(BellDate.short(bot.recent?.at))
+                    Text(BellDate.short(at))
                         .font(.system(size: 12))
                         .foregroundStyle(BellTheme.muted)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(BellTheme.line)
                 }
-                Text(CurrentWork.label(bot.currentWork))
-                    .font(.system(size: Self.summaryFontSize))
-                    .foregroundStyle(BellTheme.muted)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let line = bot.seatLaunch?.line { SeatLaunchLine(text: line, size: Self.summaryFontSize) }
+                detail
             }
         }
-        .padding(.horizontal, Self.horizontalPadding)
+        .padding(.horizontal, BotRow.horizontalPadding)
         .padding(.vertical, 15)
         .bellCard()
     }

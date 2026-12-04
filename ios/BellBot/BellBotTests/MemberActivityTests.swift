@@ -75,6 +75,11 @@ final class MemberActivityTests: XCTestCase {
         XCTAssertEqual(member.mode, "member")
         XCTAssertEqual(member.targets, ["a", "b"])
         XCTAssertNil(RoomSendMode.request(.member, targets: []).mode)
+        func subtitle(_ kind: String) throws -> String {
+            try JSONDecoder().decode(Room.self, from: Data(#"{"id":"r","name":"部屋","purpose":"目的","representativeId":null,"memberIds":[],"recent":{"id":"m","kind":"\#(kind)","message":"本文","at":"2026-12-04T00:00:00Z"}}"#.utf8)).listSubtitle
+        }
+        XCTAssertEqual(try subtitle("message"), "本文")
+        XCTAssertEqual(try subtitle("machine_event"), "目的")
     }
 
     func testSteeredDeliveryJoinsTheRunningTurnInsteadOfAddingARow() throws {

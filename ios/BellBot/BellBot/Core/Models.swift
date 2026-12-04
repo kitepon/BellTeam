@@ -217,6 +217,11 @@ struct Room: Decodable, Identifiable, Equatable {
     /// Room v2: the default recipient (統括). Older servers send none; the first member is then the default.
     var defaultBotId: String? = nil
     var defaultMemberId: String? { defaultBotId.flatMap { memberIds.contains($0) ? $0 : nil } ?? memberIds.first }
+    /// The list row's one line. A machine seat's stream row is never shown there (Owner 2026-12-04).
+    var listSubtitle: String {
+        if let recent, recent.kind != "machine_event" { return recent.preview }
+        return purpose.isEmpty ? String(localized: "チームで話す") : purpose
+    }
 }
 
 struct Owner: Decodable, Equatable {

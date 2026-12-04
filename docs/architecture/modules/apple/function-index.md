@@ -186,10 +186,10 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [searchField](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L64) | 検索入力・消去 |
 | [header](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L83) | 追加メニューとOwner画像 |
 | [introduction](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L112) | Owner名・オンライン数・部屋数 |
-| [roomsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L135) | RoomCardと会話へのリンク |
+| [roomsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L135) | RoomRowと会話へのリンク（縦並び） |
 | [botsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L154) | BotRowと会話へのリンク |
 | [sectionTitle](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L174) | 一覧見出し |
-| [RoomCard.body](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L190) | ルームの名前・副題・人数 |
+| [RoomRow.body / HomeRow](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L180) | ルームの名前・日時・副題1行。HomeRowはBotRowと共通の行 |
 | [BotRow.body](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L226) | Botの名前・副題・日時・稼働丸。`seatLaunch.line`があれば副題の下に`SeatLaunchLine` |
 
 ## Views/DesktopWorkspaceView.swift
