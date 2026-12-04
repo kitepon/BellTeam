@@ -278,7 +278,7 @@ stateDiagram-v2
   Serving --> Signalled: SIGTERM (supervisor waitForShutdown)
   Signalled --> Contact: stop(): onShutdownSignal contact (execution persists markers, bounded 10 s)
   Contact --> Closing: close(): quiesce socket, modules, scheduler, public/internal servers (open streams ended), providers
-  Closing --> GatewayLast: every step is awaited to its end; one still running after 3 s logs BODY_STOP_PENDING, a finished one over 200 ms logs BODY_STOP_SLOW
+  Closing --> GatewayLast: every step is awaited to its end; one still running after 3 s logs BODY_STOP_PENDING (with the live children and sockets), a finished one over 200 ms logs BODY_STOP_SLOW
   GatewayLast --> Exited: gateway.close() then socket directory removed, supervisor exits
   Exited --> [*]
   Exited --> Held: loop still held 3 s after stop() ends (BODY_EXIT_HELD lists the resources, no exit is forced)
@@ -289,6 +289,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | Order | runtime (`application-runtime.mjs close()`) | The gateway and the socket directory are the last two steps; `/healthz` on 18891 answers until then. Other modules stop only through their public `close()/stop()`; none is changed. |
 | Streams | runtime | `closeServer` also calls `closeAllConnections()`, so the gateway's `/api/events` upstream cannot hold `server.close()` now that the gateway no longer closes first. |
+| Listeners | runtime | Every listening server the Body opens is closed by a close() step, including the auth-mediation caller sockets (one unix server per caller; Rabbit 2026-12-04: four of them stayed listening after every step and held an idle Body to SIGKILL; they were closed only on a failed startup). |
 | Naming, not cutting | runtime | No step is skipped and the process is not forced out: stores, ledgers, receipts and queues close inside their steps and must finish (Tronie 2026-12-04). A step still running after 3 s logs `BODY_STOP_PENDING <step>`; the holder is then fixed at its root. The 30 s grace stays the only cut, as before. |
 | Evidence | runtime | stderr lines above (BODY_STOP_PENDING / BODY_STOP_SLOW / BODY_EXIT_HELD) are the record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
 
