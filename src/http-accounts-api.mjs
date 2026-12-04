@@ -3,7 +3,7 @@ import { json, readJson } from './http-response.mjs'
 // Routes for the Claude 1st/2nd accounts (docs/architecture/modules/execution/harness-accounts.md, "Public HTTP").
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
 const unsupported = error => error?.code === 'EXECUTION_REQUEST_INVALID'
-const resetRoute = /^\/api\/accounts\/claude\/([^/]+)\/limits\/reset$/u
+const resetRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/limits\/reset$/u
 
 // Bot item fields read synchronously from the engine: undefined (field absent) when this body/engine lacks the method,
 // null when unset or on another failure, otherwise a copy of the object.
@@ -33,11 +33,14 @@ export function createAccountsApi({ accounts, internal }) {
       const body = await readJson(request, 4096)
       if (!Array.isArray(body?.observedLimits) || Object.keys(body).length !== 1)
         return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
-      return json(response, 200, await accounts.resetLimits(reset[1], body.observedLimits))
+      // An older engine ignores the harness argument and would clear the Claude slot of that name: refuse unless it lists antigravity.
+      if (reset[1] === 'antigravity' && !(await accounts.list())?.harnesses?.some(row => row?.harness === 'antigravity'))
+        return json(response, 404, { error: 'NOT_FOUND' })
+      return json(response, 200, await accounts.resetLimits(reset[2], body.observedLimits, reset[1]))
     } catch (error) {
       if (unsupported(error)) return json(response, 404, { error: 'NOT_FOUND' })
       if (reset) {
-        if (error?.code === 'ACCOUNT_SLOT_INVALID' || error?.code === 'ACCOUNT_LIMIT_RESET_INVALID')
+        if (['ACCOUNT_SLOT_INVALID', 'ACCOUNT_LIMIT_RESET_INVALID', 'ACCOUNT_HARNESS_INVALID'].includes(error?.code))
           return json(response, 400, { error: error.code })
         if (error?.message === 'INVALID_JSON' || error?.message === 'REQUEST_TOO_LARGE')
           return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
