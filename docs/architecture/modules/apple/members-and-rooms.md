@@ -13,7 +13,7 @@ flowchart TD
   Models --> WideFilter
   PhoneFilter --> PhoneOrder["recentFirst<br/>日時をparse・同日時は元の順<br/>→ pinnedFirst（Botだけ）"]
   WideFilter --> WideOrder["recent.atの文字列降順<br/>→ pinnedFirst（Botだけ）"]
-  PhoneOrder --> PhoneRows["RoomCard / BotRow"]
+  PhoneOrder --> PhoneRows["RoomRow / BotRow<br/>共通の行HomeRow・縦並び"]
   WideOrder --> WideRows["row<br/>引数subtitleを表示"]
   Models -->|"Bot.seatLaunch.line<br/>(null・欠落・不正は無し)"| Notice["SeatLaunchLine<br/>BotRow・SidebarRowLabel・会話ヘッダー"]
   PhoneRows --> Nav["ChatTargetを選択<br/>AppStore.chatPath"]
@@ -23,10 +23,11 @@ flowchart TD
 | 表示 | タイトル・副題と補助表示の出どころ |
 | --- | --- |
 | iPhoneのBotRow | 名前は`displayName`。副題は`CurrentWork.label(currentWork)`（下の現在の仕事）を最大2行（幅80まで全文）で表示。カード外寸は不変（高さ87、アバター57固定）で、文字11.5pt・内側余白11・chevronを名前行へ移す文字配置だけで収める |
-| iPhoneのRoomCard | 名前はname。副題は`recent.preview`、recent無しならpurpose、purpose空なら「チームで話す」。memberIds.countを人数表示 |
+| iPhoneのRoomRow | BotRowと同じ行（`HomeView`の`HomeRow`、アバター57）を縦に並べる。名前はname、日時は`BellDate.short(recent.at)`、副題は`Room.listSubtitle`を1行 |
+| Room.listSubtitle | `recent.preview`。recent無し、または`recent.kind == "machine_event"`（機械席の行は一覧に出さない）ならpurpose、purpose空なら「チームで話す」 |
 | iPad/MacのBot行 | `SidebarRowLabel`へ`displayName`と`CurrentWork.label(currentWork)`を渡し、副題を最大2行で表示（Roomは1行のまま）。アバターは従来の1.2倍（iPad 40→48、Mac 48→57.6）。副題11pt。一覧の列幅はiPadもMacと同じ320〜420（既定340）で、幅80の全文が2行に収まる |
 | 現在の仕事 | `GET /api/bots`の`currentWork`。working+currentは本人の要約、working+staleは「作業中・要約期限切れ」、他のworkingは「作業中・要約未設定」、idleは「待機中」、unknown・欠落は「仕事状況を未取得」。文言はWebの`workLabel`と同じ。直近発言や予定promptは副題に使わない |
-| iPad/MacのRoom行 | rowへ`name`と`recent.preview ?? purpose`を渡す。purpose空時の固定文は無い |
+| iPad/MacのRoom行 | メンバーと同じ`SidebarRowLabel`の行へ`name`と`Room.listSubtitle`を渡す |
 | RecentMessage.preview | messageの前後空白・改行を除き、空なら「画像」、本文の改行は半角空白へ置換。副題専用の追加HTTPなし |
 | 起動できない理由（`seatLaunch`） | `GET /api/bots`のBot項目`seatLaunch`（`null` \| `{code, action, terminalId, at}`。契約は[execution remote-seat](../execution/remote-seat.md)の「Launch notice」）。全項目を省略可で読み、型の違う項目は無いものとして扱い、`seatLaunch`自体が不正な値（文字列・数・配列など）でも名簿の読込は壊さず「無し」と同じ扱い。表示は赤い1行「端末で起動できません：<action>」で、`action`が空・空白だけ・無い時は`code`。両方空なら「端末で起動できません。」。`null`・欠落（旧本体）でも出さない。置き場所はiPhoneのBotRowとiPad/Macの`SidebarRowLabel`（副題の下。Roomには無い）と、Botの会話ヘッダー（ナビゲーションバー直下に同じ行を最大3行で折り返して出す。状態語は残す）。変更はSSE topic `bots`（既存の`requestRefreshFromEvent`）で読み直す。新しい取得・状態・保存は無い |
 | ピン留め（a480） | 契約は[members/profiles.md](../members/profiles.md)のピン留め。`Bot.pinnedAt`（ISO文字列、`null`・欠落・不正は未ピン）を読み、`isPinned = pinnedAt != nil`。並びは`[Bot].pinnedFirst()`：ピン済みを`pinnedAt`昇順（同時刻は`id`）で先頭へ、残りは直前の並び（iPhoneはrecentFirst、iPad/Macは`recent.at`降順）のまま。iPhoneの`HomeView.bots`とiPad/Macの`DesktopWorkspaceView.visibleBots`が検索の後に適用（検索中もピン済みが先）。ピン済みの行はピンの印`PinMark`（`pin.fill`、ラベル「ピン留め中」）を名前の横に出す（iPhoneの`BotRow`、iPad/Macの`SidebarRowLabel`）。操作はBot行の長押し（Macは右クリック）の`botPinMenu`：「ピン留めする」／「ピン留めを外す」。押すと`AppStore.setPinned(bot, pinned)`が`PATCH /api/bots/:id`へ`{"pinned": bool}`を1回送り（冪等）、成功したら名簿を読み直して本体の順を取る（画面側で先に並べ替えない）。認証拒否はログインへ。それ以外の失敗は`AppStore.pinError`に理由を置き、`pinErrorAlert`の警告で「ピン留めを変えられませんでした」と出す（診断に`.write`で記録）。自動再送はせず、利用者が操作し直す。Roomにはピンが無い。新しい取得・保存の経路は無い |
