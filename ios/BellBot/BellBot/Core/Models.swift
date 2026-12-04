@@ -324,6 +324,17 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     var origin: MessageOrigin? = nil
     /// conversation machine-stream.md. Present only on a machine seat's stream row (`kind: "machine_event"`).
     var machineEvent: MachineEvent? = nil
+    /// Room rows only: whose log the row came from. A direct row has none (it is the open chat's Bot).
+    var bot: Member? = nil
+    /// Peer rows only: what was asked, under the label. Absent on older rows and servers.
+    var requestSummary: String? = nil
+
+    /// The Bot-to-Bot row's label: "sender → recipient" (Owner 2026-12-04).
+    func peerLabel(logName: String?) -> String {
+        let member = String(localized: "メンバー")
+        let own = bot?.name ?? logName ?? member, other = peerName ?? member
+        return direction == "sent" ? "\(own) → \(other)" : "\(other) → \(own)"
+    }
 
     var isOutgoing: Bool { direction == "outgoing" || sender?.id == "user" }
     var isFork: Bool { seat?.kind == "fork" }

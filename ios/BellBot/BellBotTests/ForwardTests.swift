@@ -54,6 +54,15 @@ final class ForwardTests: XCTestCase {
         XCTAssertFalse(try row(#"{"id":"local-pending-1","at":"t","kind":"message"}"#).isForwardable)
     }
 
+    func testPeerRowLabelNamesSenderThenRecipient() throws {
+        let sent = try row(#"{"id":"a","at":"t","kind":"peer","direction":"sent","peerName":"アニス","bot":{"id":"b","name":"トロニー"}}"#)
+        XCTAssertEqual(sent.peerLabel(logName: nil), "トロニー → アニス")
+        XCTAssertNil(sent.requestSummary)
+        XCTAssertEqual(try row(#"{"id":"a","at":"t","kind":"peer","requestSummary":"依頼"}"#).requestSummary, "依頼")
+        let received = try row(#"{"id":"a","at":"t","kind":"peer","direction":"received","peerName":"アニス"}"#)
+        XCTAssertEqual(received.peerLabel(logName: "トロニー"), "アニス → トロニー")
+    }
+
     func testFailureMessagesUsePlainWords() {
         XCTAssertTrue(ForwardSheet.failureMessage(BellAPIError.httpStatus(415, "FILE_NOT_SUPPORTED")).contains("まだ転送できません"))
         XCTAssertTrue(ForwardSheet.failureMessage(BellAPIError.httpStatus(404, "FORWARD_SOURCE_NOT_FOUND")).contains("見つかりません"))

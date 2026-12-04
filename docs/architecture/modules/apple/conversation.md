@@ -250,7 +250,7 @@ flowchart TD
 
 | 部品 | 処理と返却先 |
 | --- | --- |
-| MessageRow / MessageImages | 横幅（chat-width）：吹き出しは行の幅いっぱいに広げる。ルームの相手のアバターは吹き出し横の列を取らず、送信者名の行の先頭に21ptで置く。反対側の余白は compact 14pt／regular 22pt、一覧の左右マージンは compact 9pt／regular 18pt、吹き出しの内側の左右は compact 13pt／regular 16pt。displayedImageURLs（複数形式優先、旧imageUrlも利用）を受ける。1枚は本文の吹き出し内、複数は先頭3枚を重ね全枚数を表示。URL無しでimage=trueなら枚数label。peer行は連絡sheetへ |
+| MessageRow / MessageImages | 横幅（chat-width）：吹き出しは行の幅いっぱいに広げる。ルームの相手のアバターは吹き出し横の列を取らず、送信者名の行の先頭に21ptで置く。反対側の余白は compact 14pt／regular 22pt、一覧の左右マージンは compact 9pt／regular 18pt、吹き出しの内側の左右は compact 13pt／regular 16pt。displayedImageURLs（複数形式優先、旧imageUrlも利用）を受ける。1枚は本文の吹き出し内、複数は先頭3枚を重ね全枚数を表示。URL無しでimage=trueなら枚数label。peer行は「送った人 → 受けた人」（`TimelineMessage.peerLabel`。ログの持ち主は行の`bot.name`、直接の会話では開いているBotの名前。`direction: sent`なら持ち主が送った人、`received`なら`peerName`が送った人）の行で、その下に行の`requestSummary`（無い・空なら何も出さない）を出し、押すと連絡sheetへ |
 | MessageImageGallery | 会話の根またはpeer sheetからfullScreenCover。paths全件、選択index、原寸表示・192px thumbnail、前後循環ボタン/矢印キー・page swipe・閉じる操作を所有。拡大・保存・共有は下の「画像ビューア」 |
 | AuthenticatedImage | originとpathをtask IDにしてcacheから取得。待機/画像/失敗labelを表示。catchでfailedと診断。認証失敗・取消もこのcatchを通り、この部品からrequireLoginは呼ばない |
 | ConversationImageCache actor | origin＋pathでDataと進行中Taskを共有し、origin＋path＋maxPixelSizeでUIImageをcache。各NSCacheは64MiB。Data取得成功後cacheへ、失敗は進行中辞書を消してthrow。ImageIOの復号はdetached task。表示側の取消から共有取得taskをcancelする処理はない |
