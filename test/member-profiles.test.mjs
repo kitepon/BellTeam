@@ -127,3 +127,16 @@ test('Members protocol accepts interactionMode/runtimeMode in profile results an
   assert.throws(() => validateMembersResult('profile.create', { bot: { ...bot, runtimeMode: 'x' } }))
   assert.throws(() => validateMembersResult('profile.create', { bot: { ...bot, interactionMode: 'x' } }))
 })
+
+test('プロフィールHTTPはactiveFallbackを単体GETに載せ、未対応のtransportでは項目を出さない', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic' }, bots = new Map([[bot.id, bot]])
+  const fallback = { harness: 'codex', model: 'synthetic-model', reasoningEffort: 'high' }
+  const read = async transport => {
+    const out = response()
+    await createMemberProfileApi({ bots, transport, administration: {} })({ method: 'GET' }, out, new URL('http://synthetic/api/bots/bot-a'))
+    return out.body.bot
+  }
+  assert.deepEqual((await read({ seatFallback: () => fallback })).activeFallback, fallback)
+  assert.equal((await read({ seatFallback: () => null })).activeFallback, null)
+  assert.equal(Object.hasOwn(await read({}), 'activeFallback'), false)
+})
