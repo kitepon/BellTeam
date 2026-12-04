@@ -15,7 +15,8 @@ const REASSIGN = 'Lattice: on charts you created, these tasks are in progress or
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
 // Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
-const AUDIT = 'Lattice: every task in these phases is finished, and the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
+// Starts with "Lattice: you are not running" so BellTeam's sweep launch gate (SWEEP_PROMPT) applies identically when a Bot has only audit_pending phases.
+const AUDIT = 'Lattice: you are not running, and every task in these phases is finished, so the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
 const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? 'the schedule waits again' : 'the target was reopened: the task waits again')
   : item.state === 'settled' ? (item.kind === 'schedule' ? 'the schedule ran' : 'the target is done')
     : item.reason === 'target_retired' ? 'the target was retired' : item.reason === 'schedule_removed' ? 'the schedule was removed' : 'the target no longer exists'

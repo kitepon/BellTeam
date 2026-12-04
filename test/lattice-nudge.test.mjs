@@ -361,6 +361,8 @@ test('audit_pending: projectChart extracts verified audit_pending phases and nud
   assert.equal(out1.prompted, 2)
   const msgA = sent.find(m => m.target === 'bot-a').message
   const msgB = sent.find(m => m.target === 'bot-b').message
+  assert.ok(msgA.startsWith('Lattice: you are not running'), 'audit_pending-only prompt must match SWEEP_PROMPT prefix')
+  assert.ok(msgB.startsWith('Lattice: you are not running'), 'audit_pending-only prompt must match SWEEP_PROMPT prefix')
   assert.ok(msgA.includes('lattice todo phase close-unaudited --plan p-conv --phase ph1 --reason <text>'), msgA)
   assert.ok(msgB.includes('lattice todo phase review --plan p-enf --phase ph1 --reason <text>'), msgB)
   assert.ok(!msgB.includes('close-unaudited --plan p-enf --phase ph1'), 'enforced + heavy must not offer close-unaudited')
