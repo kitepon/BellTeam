@@ -469,10 +469,12 @@ public partial class MainWindow : Window, IInspectorHost
             item.Click += (_, _) => model.SetSendMode(mode); menu.Items.Add(item);
         }
         menu.Items.Add(new Separator());
+        // Owner 2026-12-04: ticking members keeps the menu open so several can be chosen in a row; it closes on an outside click, Escape or one of the three modes.
+        var ticks = new List<(MenuItem Item, MemberChoice Member)>();
         foreach (var member in model.ReplyMembers.ToArray())
         {
-            var item = new MenuItem { Header = member.Name, Icon = Check(member.Selected) };
-            item.Click += (_, _) => model.ToggleReplyMember(member); menu.Items.Add(item);
+            var item = new MenuItem { Header = member.Name, Icon = Check(member.Selected), StaysOpenOnClick = true };
+            item.Click += (_, _) => { model.ToggleReplyMember(member); foreach (var (tick, choice) in ticks) tick.Icon = Check(choice.Selected); }; menu.Items.Add(item); ticks.Add((item, member));
         }
         menu.IsOpen = true;
     }
