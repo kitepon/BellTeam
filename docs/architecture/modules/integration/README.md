@@ -52,7 +52,7 @@ flowchart TD
   HTTP --> Accounts["http-accounts-api / account list and Owner-only Claude limit reset"]
   Accounts --> ExecAccounts["execution.accounts list / resetLimits"]
   HTTP --> BotItems["members profiles-http / Bot items"]
-  BotItems --> SeatProjection["transport.seatAccount / seatLaunch (sync)"]
+  BotItems --> SeatProjection["transport.seatAccount / seatLaunch / seatFallback (sync)"]
   HTTP --> Assets["http-assets"]
   Assets --> Web["web.assets"]
   MCP["mcp-tools / 本人・引数確認"] --> TalkTools["mcp-conversation-tools"]

@@ -16,8 +16,10 @@ export function readSeatProjection(transport, method, botId) {
 }
 
 // 'account' (harness-accounts.md): the seat's slot. 'seatLaunch' (remote-seat.md): the last not-started remote launch.
+// 'seatFallback': the fallback the seat is running on during a rate-limit fallback, { harness, model, reasoningEffort }, else null.
 export const readSeatAccount = (transport, botId) => readSeatProjection(transport, 'seatAccount', botId)
 export const readSeatLaunch = (transport, botId) => readSeatProjection(transport, 'seatLaunch', botId)
+export const readSeatFallback = (transport, botId) => readSeatProjection(transport, 'seatFallback', botId)
 
 export function createAccountsApi({ accounts, internal }) {
   return async (request, response, url) => {
