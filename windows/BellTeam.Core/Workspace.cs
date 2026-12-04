@@ -183,11 +183,13 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string ActivityText => selected is { } entry ? string.Join('\n', SelectedQueue.Select(item => item.Line(entry.Name))) : "";
     public bool HasActivity => SelectedQueue.Length != 0;
     // The active tool run (machine-stream.md "Live tool input preview"): the seat is working and nothing after the run is shown, a result, or another tool call.
+    // In a room the run belongs to one member: that member's own running delivery and that member's own later rows decide, as the member's direct chat does (Owner 2026-12-04).
     public bool IsLiveToolRun(TimelineMessage head)
     {
-        if (!SelectedQueue.Any(item => item.Status == "running")) return false;
+        var owner = selected?.Target.IsRoom == true ? head.RoomMember?.Id : null;
+        if (!SelectedQueue.Any(item => item.Status == "running" && (owner is null || item.BotId == owner))) return false;
         var at = Messages.ToList().FindIndex(item => item.Message.Id == head.Id);
-        return at >= 0 && Messages.Skip(at + 1).All(item => item.Message.MachineEvent is { IsFolded: true, View: not ("result" or "tool_use") });
+        return at >= 0 && Messages.Skip(at + 1).Where(item => owner is null || item.Message.RoomMember?.Id == owner).All(item => item.Message.MachineEvent is { IsFolded: true, View: not ("result" or "tool_use") });
     }
     // A direct chat's running line: the server's workingWord (or the plain queued/running word); null when idle or in a room. The view adds the moving dots.
     public string? DirectWorkingWord => selected is { Target.IsRoom: false } && SelectedQueue.FirstOrDefault(item => item.IsActive) is { } item
