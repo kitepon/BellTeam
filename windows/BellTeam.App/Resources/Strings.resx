@@ -449,8 +449,6 @@
   <data name="MemberEditors_Build_23" xml:space="preserve"><value>ルーム</value><comment> | sites: MemberEditors.cs:538 Build: FormSection() | ja chars: 3</comment></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>参加メンバー</value><comment> | sites: MemberEditors.cs:540 Build: FormSection() ; ProfileView.cs:145 Render: Heading() | ja chars: 6</comment></data>
   <data name="MemberEditors_Build_25" xml:space="preserve"><value>名前や役職で探す</value><comment> | sites: MemberEditors.cs:541 Build: Field() | ja chars: 8</comment></data>
-  <data name="MemberEditors_Build_27" xml:space="preserve"><value>代表Bot</value><comment> | sites: MemberEditors.cs:546 Build: Popup() ; MemberEditors.cs:548 Build: Labeled() | ja chars: 5</comment></data>
-  <data name="MemberEditors_Build_28" xml:space="preserve"><value>代表</value><comment> | sites: MemberEditors.cs:548 Build: FormSection() | ja chars: 2</comment></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>役職</value><comment> | sites: MemberEditors.cs:223 Build: LabeledField() | ja chars: 2</comment></data>
   <data name="MemberEditors_Build_30" xml:space="preserve"><value>ルームを削除</value><comment> | sites: MemberEditors.cs:549 Build: Bordered() | ja chars: 6</comment></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>例：BellTeam Appleアプリ</value><comment> | sites: MemberEditors.cs:223 Build: LabeledField() | ja chars: 19</comment></data>
@@ -480,7 +478,6 @@
   <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>まだ誰もいません。下から追加してください。</value><comment> | sites: MemberEditors.cs:562 RenderJoined: Text(13) | ja chars: 21</comment></data>
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLIの既定</value><comment> | sites: MemberEditors.cs:95 Render: new List&lt;FormOption&gt; {} ; MemberEditors.cs:108 RenderEffort: new List&lt;FormOption&gt; {} | ja chars: 6</comment></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>その他</value><comment> | sites: MemberEditors.cs:96 Render: Add() | ja chars: 3</comment></data>
-  <data name="MemberEditors_ShowRepresentatives_1" xml:space="preserve"><value>代表なし</value><comment> | sites: MemberEditors.cs:595 ShowRepresentatives: new FormOption() | ja chars: 4</comment></data>
   <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>ファストモード</value><comment> | sites: MemberEditors.cs:21 fastRowParts: SwitchRow() | ja chars: 7</comment></data>
   <data name="MemberEditors_installHint_1" xml:space="preserve"><value>設定の「AIの認証」で入れられます。</value><comment> | sites: MemberEditors.cs:28 installHint: Text(13) | ja chars: 18</comment></data>
   <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>固定</value><comment> | sites: MemberEditors.cs:23 lockRowParts: SwitchRow() | ja chars: 2</comment></data>

@@ -39,7 +39,7 @@ public sealed class PhaseThreeTests
     public void UnchangedModelAndRoomMembersAreNotSent()
     {
         Assert.Empty(Original.ChangesFrom(Original));
-        var room = new RoomSettings("部屋", "仕事", ["b", "a"], "b", "元の画像");
+        var room = new RoomSettings("部屋", "仕事", ["b", "a"], "元の画像");
         var changes = (room with { Name = "部屋2", MemberIds = ["a", "b"] }).ChangesFrom(room);
         Assert.Single(changes); Assert.Equal("部屋2", changes["name"]);
         Assert.False(changes.ContainsKey("avatar"));
@@ -62,7 +62,7 @@ public sealed class PhaseThreeTests
     [Fact]
     public async Task RoomCreateUpdateAndDeleteUseTheirOwnMethodsAndOnlyChangedFields()
     {
-        var original = new RoomSettings("部屋", "仕事", ["bot-bell"], "bot-bell", "");
+        var original = new RoomSettings("部屋", "仕事", ["bot-bell"], "");
         var seen = new List<HttpMethod>();
         using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
         {

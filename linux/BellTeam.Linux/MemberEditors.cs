@@ -479,21 +479,20 @@ public sealed class MemberEditorView : EditorFormView
     internal void ShowFolderRefusalForRender(string code) { errorText = SaveRefusal(new BellApiException("", System.Net.HttpStatusCode.Conflict, code)); RenderNotices(); }
 }
 
-// Mac RoomEditor: ルーム (photo, name, shared work), メンバー, 代表, and 削除 for an existing room. Failures open the 操作を完了できませんでした alert.
+// Mac RoomEditor: ルーム (photo, name, shared work), メンバー, デフォルト送信先, and 削除 for an existing room. Failures open the 操作を完了できませんでした alert.
 public sealed class RoomEditorView : EditorFormView
 {
     private readonly LinuxWorkspace workspace;
     private readonly string? id;
-    private RoomSettings original = new("", "", [], null, "");
+    private RoomSettings original = new("", "", [], "");
     private readonly HashSet<string> members = [];
-    private string representative = "", defaultBot = "";
+    private string defaultBot = "";
     private TextBox name = null!, purpose = null!;
     private AvatarPicker avatar = null!;
-    private ComboBox picker = null!, defaultPicker = null!;
+    private ComboBox defaultPicker = null!;
     private readonly List<(Bot Bot, CheckBox Choice)> toggles = [];
     private bool updating;
     public RoomEditorView(LinuxWorkspace workspace, string? id) : base(workspace) { this.workspace = workspace; this.id = id; }
-    internal ComboBox RepresentativePicker => picker;
     internal ComboBox DefaultBotPicker => defaultPicker;
     internal IReadOnlyList<(Bot Bot, CheckBox Choice)> Members => toggles;
     public async Task InitializeAsync()
@@ -511,7 +510,7 @@ public sealed class RoomEditorView : EditorFormView
     }
     private void Build()
     {
-        members.UnionWith(original.MemberIds); representative = original.RepresentativeId ?? ""; defaultBot = original.DefaultBotId ?? "";
+        members.UnionWith(original.MemberIds); defaultBot = original.DefaultBotId ?? "";
         avatar = new AvatarPicker(original.Avatar, name: original.Name, isRoom: true) { HorizontalAlignment = HorizontalAlignment.Center }; InitialLoads.Add(avatar.LoadAsync());
         var nameField = Field(LinuxStrings.MemberEditors_Build_17, original.Name); name = nameField.Box; var purposeField = Field(LinuxStrings.MemberEditors_Build_18, original.Purpose, multiline: true, minHeight: 48); purpose = purposeField.Box; purpose.MaxHeight = 150;
         Form.Children.Add(FormSection(LinuxStrings.MemberEditors_Build_19, new FormGroup(Row(avatar, 0), Row(nameField.Element), Row(purposeField.Element))));
@@ -523,25 +522,20 @@ public sealed class RoomEditorView : EditorFormView
             toggles.Add((bot, choice)); group.Add(Row(choice));
         }
         Form.Children.Add(FormSection(LinuxStrings.MemberEditors_Build_9, group));
-        picker = Popup(LinuxStrings.MemberEditors_Build_21, [], representative); picker.MinWidth = 180;
-        picker.SelectionChanged += (_, _) => { if (!updating && picker.SelectedId() is { } value) representative = value; };
-        Form.Children.Add(FormSection(LinuxStrings.MemberEditors_Build_22, new FormGroup(Labeled(LinuxStrings.MemberEditors_Build_21, picker))));
         defaultPicker = Popup(LinuxStrings.MemberEditors_Build_DefaultBot, [], defaultBot); defaultPicker.MinWidth = 180;
         defaultPicker.SelectionChanged += (_, _) => { if (!updating && defaultPicker.SelectedId() is { } value) defaultBot = value; };
-        Form.Children.Add(FormSection(LinuxStrings.MemberEditors_Build_DefaultBot, new FormGroup(Labeled(LinuxStrings.MemberEditors_Build_DefaultBot, defaultPicker)))); ShowRepresentatives();
+        Form.Children.Add(FormSection(LinuxStrings.MemberEditors_Build_DefaultBot, new FormGroup(Labeled(LinuxStrings.MemberEditors_Build_DefaultBot, defaultPicker)))); ShowDefaultRecipients();
         if (id is not null) Form.Children.Add(FormSection(null, new FormGroup(Row(LinkButton(LinuxStrings.MemberEditors_Build_24, AskDelete, destructive: true))), EditorText.RoomDeleteFooter));
     }
-    // Mac: unchecking the representative clears the choice; the list offers only the members checked now.
+    // Unchecking the default recipient clears the choice; the list offers only the members checked now.
     private void Toggled(string botId, bool on)
     {
-        if (on) members.Add(botId); else { members.Remove(botId); if (representative == botId) representative = ""; if (defaultBot == botId) defaultBot = ""; }
-        ShowRepresentatives();
+        if (on) members.Add(botId); else { members.Remove(botId); if (defaultBot == botId) defaultBot = ""; }
+        ShowDefaultRecipients();
     }
-    private void ShowRepresentatives()
+    private void ShowDefaultRecipients()
     {
         updating = true;
-        picker.SetOptions(new[] { new FormOption("", LinuxStrings.MemberEditors_ShowRepresentatives_1) }.Concat(toggles.Where(item => members.Contains(item.Bot.Id)).Select(item => new FormOption(item.Bot.Id, item.Bot.DisplayName))));
-        picker.SelectId(representative);
         // The server falls back to the first member when no default is set; the picker shows that member then and sends nothing until the Owner chooses.
         var candidates = toggles.Where(item => members.Contains(item.Bot.Id)).ToArray();
         defaultPicker.SetOptions(candidates.Select(item => new FormOption(item.Bot.Id, item.Bot.DisplayName)));
@@ -564,7 +558,7 @@ public sealed class RoomEditorView : EditorFormView
     public override Task SaveAsync() => !CanSave ? Task.CompletedTask : RunAsync(async () =>
     {
         if (string.IsNullOrWhiteSpace(name.Text)) { Fail(EditorText.RoomNameRequired); return; }
-        var edited = new RoomSettings(name.Text.Trim(), purpose.Text ?? "", members.Order(StringComparer.Ordinal).ToArray(), representative.Length == 0 ? null : representative, avatar.Value, defaultBot.Length == 0 ? null : defaultBot);
+        var edited = new RoomSettings(name.Text.Trim(), purpose.Text ?? "", members.Order(StringComparer.Ordinal).ToArray(), avatar.Value, defaultBot.Length == 0 ? null : defaultBot);
         var api = workspace.Management;
         try
         {

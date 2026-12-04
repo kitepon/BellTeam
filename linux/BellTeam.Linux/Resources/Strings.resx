@@ -7,7 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Appleの戻りの記録を書けませんでした。{0}</value><comment>{0} = error.Message;  | sites: AppleReturnLog.cs:23 Append: WriteLine() | ja chars: 24</comment></data>
   <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>取り下げ</value><comment> | sites: ApprovalsDetail.cs:152 Answered: Heading() ; ApprovalsViews.cs:262 DoneRow: ApprovalsViews_DoneRow_6() | ja chars: 4</comment></data>
-  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0}が取り下げました</value><comment>{0} = Approvals.OriginOf(decision).Who;  | sites: ApprovalsDetail.cs:152 Answered: Text(14) | ja chars: 11</comment></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0}が取り下げました</value><comment>{0} = Approvals.OriginOf(decision).Who;  | sites: ApprovalsDetail.cs:152 Answered: Text(14) | ja chars: 8</comment></data>
   <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>答え</value><comment> | sites: ApprovalsDetail.cs:153 Answered: Heading() | ja chars: 2</comment></data>
   <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>、</value><comment> | sites: ApprovalsDetail.cs:154 Answered: Join() ; LatticeWindow.cs:600 RenderRail: Join() ; MachineCards.cs:161 AnswerLine: Join() ; UpdateContent.cs:271 Confirmation: Join() | ja chars: 1</comment></data>
   <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>添付：{0}</value><comment>{0} = string.Join("、", files.Select(file =&gt; file.Name));  | sites: ApprovalsDetail.cs:154 Answered: Text(12.5) | ja chars: 6</comment></data>
@@ -470,9 +470,7 @@
   <data name="MemberEditors_Build_18" xml:space="preserve"><value>この部屋で共有する仕事</value><comment> | sites: MemberEditors.cs:515 Build: Field(48) ; ProfileView.cs:132 Render: Heading() ; ProfileView.cs:133 Render: Body() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_19" xml:space="preserve"><value>ルーム</value><comment> | sites: MemberEditors.cs:516 Build: FormSection() | ja chars: 3</comment></data>
   <data name="MemberEditors_Build_2" xml:space="preserve"><value>役職</value><comment> | sites: MemberEditors.cs:222 Build: Field() ; ProfileView.cs:121 Render: statement | ja chars: 2</comment></data>
-  <data name="MemberEditors_Build_21" xml:space="preserve"><value>代表Bot</value><comment> | sites: MemberEditors.cs:525 Build: Popup() ; MemberEditors.cs:527 Build: Labeled() | ja chars: 5</comment></data>
-  <data name="MemberEditors_Build_22" xml:space="preserve"><value>代表</value><comment> | sites: MemberEditors.cs:527 Build: FormSection() | ja chars: 2</comment></data>
-  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>デフォルト送信先（統括）</value><comment> | sites: MemberEditors.cs Build: Popup() ; FormSection() | ja chars: 11</comment></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>デフォルト送信先</value><comment> | sites: MemberEditors.cs Build: Popup() ; FormSection() | ja chars: 11</comment></data>
   <data name="MemberEditors_Build_24" xml:space="preserve"><value>ルームを削除</value><comment> | sites: MemberEditors.cs:528 Build: LinkButton() | ja chars: 6</comment></data>
   <data name="MemberEditors_Build_3" xml:space="preserve"><value>テーマ色</value><comment> | sites: MemberEditors.cs:223 Build: Popup() ; MemberEditors.cs:230 Build: Labeled() | ja chars: 4</comment></data>
   <data name="MemberEditors_Build_4" xml:space="preserve"><value>紫</value><comment> | sites: MemberEditors.cs:223 Build: Popup() | ja chars: 1</comment></data>
@@ -497,7 +495,6 @@
   <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLIの既定</value><comment> | sites: MemberEditors.cs:94 Render: new List&lt;FormOption&gt; {} ; MemberEditors.cs:107 RenderEffort: new List&lt;FormOption&gt; {} | ja chars: 6</comment></data>
   <data name="MemberEditors_Render_2" xml:space="preserve"><value>その他</value><comment> | sites: MemberEditors.cs:95 Render: Add() | ja chars: 3</comment></data>
   <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>接続が切れました。</value><comment> | sites: MemberEditors.cs:370 ShowDeletionUnconfirmedForRender: new BellApiException() | ja chars: 9</comment></data>
-  <data name="MemberEditors_ShowRepresentatives_1" xml:space="preserve"><value>代表なし</value><comment> | sites: MemberEditors.cs:539 ShowRepresentatives: new FormOption() | ja chars: 4</comment></data>
   <data name="MemberEditors_fast_1" xml:space="preserve"><value>ファストモード</value><comment> | sites: MemberEditors.cs:21 fast: Content = ...; {FontSize = 13} ; MemberEditors.cs:51 ModelPicker: SetName() | ja chars: 7</comment></data>
   <data name="MemberEditors_locked_1" xml:space="preserve"><value>固定</value><comment> | sites: MemberEditors.cs:22 locked: Content = ...; {FontSize = 13} | ja chars: 2</comment></data>
   <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>ホーム</value><comment> | sites: MemberFolderView.cs:185 Listed: Text(12) | ja chars: 3</comment></data>

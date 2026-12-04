@@ -54,7 +54,7 @@ public sealed class NewlineTests
         var changes = (original with { ProfileText = "前\r\n後", Role = "元\r\nの担当" }).ChangesFrom(original);
         Assert.Single(changes); Assert.False(changes.ContainsKey("role"));
         var management = new ManagementApi(api); await management.SaveBotAsync("bot-bell", changes);
-        var room = new RoomSettings("部屋", "元\nの文", [], null, "");
+        var room = new RoomSettings("部屋", "元\nの文", [], "");
         Assert.Empty((room with { Purpose = "元\r\nの文" }).ChangesFrom(room));
         await management.CreateRoomAsync(room with { Purpose = "前\r\n後" });
         await management.UpdateRoomAsync("room-a", (room with { Purpose = "前\r\n後" }).ChangesFrom(room));
