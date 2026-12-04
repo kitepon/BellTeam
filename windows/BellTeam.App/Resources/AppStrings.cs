@@ -731,6 +731,7 @@ internal static class AppStrings
     public static string SettingsPages_LoadClaudeAsync_4 => Get("SettingsPages_LoadClaudeAsync_4");
     public static string ClaudeReset_Action => Get("ClaudeReset_Action");
     public static string ClaudeReset_Confirm(string slot, string scopes) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Confirm"), slot, scopes);
+    public static string AntigravityReset_Confirm(string scopes) => string.Format(CultureInfo.CurrentCulture, Get("AntigravityReset_Confirm"), scopes);
     public static string ClaudeReset_AllModels => Get("ClaudeReset_AllModels");
     public static string ClaudeReset_Unavailable => Get("ClaudeReset_Unavailable");
     public static string ClaudeReset_Unchanged => Get("ClaudeReset_Unchanged");

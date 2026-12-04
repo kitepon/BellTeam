@@ -184,6 +184,7 @@ public sealed partial class SettingsWindow
             foreach (var harness in harnesses)
             {
                 if (harness.Id == "claude") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadClaudeAsync(host, harness, api, token, () => _ = LoadHarnessesAsync(list, token))); continue; }
+                if (harness.Id == "antigravity") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadAntigravityAsync(host, harness, api, token)); continue; }
                 var (row, ready) = AuthRow(harness.Name, [(harness.UsageText, Muted)], harness, api, null, false, null, null, token); list.Children.Add(row); states.Add(ready);
             }
             await Task.WhenAll(states);
@@ -330,6 +331,50 @@ public sealed partial class SettingsWindow
             host.Children.Add(reset);
         }
         await Task.WhenAll(ready);
+    }
+
+    // Antigravity: the plain row, plus a limit line and a reset button while the account has a recorded individual-quota limit
+    // (GET /api/accounts 'antigravity' row). An older body (404), a body without the row, or a failed read leaves the plain row; a failed read says why.
+    private async Task LoadAntigravityAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, string? notice = null)
+    {
+        host.Children.Clear();
+        var accounts = new HarnessAccountsApi(workspace.Management.Api);
+        AccountSlot? slot = null; string? readFailure = null;
+        try { slot = (await accounts.ReadAsync(token))?.Antigravity?.Slots.FirstOrDefault(item => item.Slot == "1st"); token.ThrowIfCancellationRequested(); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { readFailure = error.Message; }
+        var limit = slot is null ? null : AccountText.AntigravityLimitLine(slot, DateTimeOffset.Now);
+        var lines = new List<(string Text, Brush Color)> { (harness.UsageText, Muted) };
+        if (limit is not null) lines.Add((limit, Orange));
+        var (row, state) = AuthRow(harness.Name, lines, harness, auth, null, false, null, limit, token);
+        host.Children.Add(row);
+        var text = notice ?? readFailure;
+        if (text is not null) host.Children.Add(Text(text, 13, readFailure is null ? Muted : Red, null, new Thickness(0, 6, 0, 6)));
+        var observed = slot?.ObserveLimits() ?? [];
+        if (observed.Length != 0)
+        {
+            var reset = Capsule(AppStrings.ClaudeReset_Action, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));
+            reset.HorizontalAlignment = HorizontalAlignment.Left;
+            System.Windows.Automation.AutomationProperties.SetAutomationId(reset, "antigravity-limit-reset");
+            reset.Click += async (_, _) =>
+            {
+                var scopes = string.Join(AppStrings.ApprovalsWindow_Answered_5, observed.Select(item => item.Scope == "all" ? AppStrings.ClaudeReset_AllModels : item.Scope));
+                var confirmation = new ConfirmationWindow(AppStrings.ClaudeReset_Action, AppStrings.AntigravityReset_Confirm(scopes), AppStrings.ClaudeReset_Action) { Owner = DialogOwner };
+                if (confirmation.ShowDialog() != true || token.IsCancellationRequested) return;
+                host.IsEnabled = false; string message;
+                try
+                {
+                    var result = await accounts.ResetLimitsAsync("1st", observed, token, "antigravity");
+                    message = result switch { null => AppStrings.ClaudeReset_Unavailable, { ClearedScopes.Length: 0 } => AppStrings.ClaudeReset_Unchanged, _ => AppStrings.ClaudeReset_Updated(result.ClearedScopes.Length, result.Limits.Length) };
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+                catch (Exception error) { message = AppStrings.ClaudeReset_Failed(error.Message); }
+                finally { host.IsEnabled = true; }
+                if (!token.IsCancellationRequested) await LoadAntigravityAsync(host, harness, auth, token, message);
+            };
+            host.Children.Add(reset);
+        }
+        await state;
     }
 
     // Claude's two account rows share one install: the sentence and the button sit under the heading; a first install rebuilds the list so the account rows read their login.

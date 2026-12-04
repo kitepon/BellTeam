@@ -262,6 +262,7 @@ internal static class CoreStrings
     public static string HarnessAccounts_CardBannerTexts_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("HarnessAccounts_CardBannerTexts_2"), a0);
     public static string HarnessAccounts_CardBannerTexts_5(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("HarnessAccounts_CardBannerTexts_5"), a0, a1);
     public static string HarnessAccounts_LimitLine_2 => Get("HarnessAccounts_LimitLine_2");
+    public static string HarnessAccounts_AntigravityLimit_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("HarnessAccounts_AntigravityLimit_1"), a0);
     public static string HarnessAccounts_LimitLine_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("HarnessAccounts_LimitLine_4"), a0);
     public static string HarnessAccounts_LimitLine_5 => Get("HarnessAccounts_LimitLine_5");
     public static string HarnessAccounts_LimitLine_6 => Get("HarnessAccounts_LimitLine_6");
