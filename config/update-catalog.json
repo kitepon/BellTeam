@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T15:26:55Z",
-  "expiresAt": "2026-12-11T15:26:55Z",
+  "publishedAt": "2026-12-04T15:57:32Z",
+  "expiresAt": "2026-12-11T15:57:32Z",
   "releases": [
     {
       "componentId": "usage",
@@ -495,24 +495,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "16b2781d5d6efa606065903b70b83ec7a4e07432",
-      "versionId": "d303154215ba7987b4e4ab499c354b7d644de188339ea8fbb71d117832ec9250",
+      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+      "versionId": "47f9d2021e8c39790573904d918d7b90e3246a94e04932f7cc67641e12ba4dea",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "16b2781d5d6efa606065903b70b83ec7a4e07432",
+        "signerCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T150236Z/execution-16b2781d5d6efa606065903b70b83ec7a4e07432-linux-amd64.tar.gz",
-          "bytes": 3901293,
-          "sha256": "d303154215ba7987b4e4ab499c354b7d644de188339ea8fbb71d117832ec9250"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-amd64.tar.gz",
+          "bytes": 3901373,
+          "sha256": "47f9d2021e8c39790573904d918d7b90e3246a94e04932f7cc67641e12ba4dea"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T150236Z/execution-16b2781d5d6efa606065903b70b83ec7a4e07432-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10989,
-          "sha256": "ac5bda422b28707991a6a8ad69d64aba0df3257fed92e559d795d39b0a22b001"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10942,
+          "sha256": "8c57b955a70f754291d0969245f1b44714f60a4f954dd4b296c59d6e6f1b72e2"
         }
       },
       "compatibility": {
@@ -523,29 +523,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "本体を止めるとき、動いている席のターンの終了を待たずに閉じるようになりました。"
+        "本体を止めるとき、実行部が動いている席の作業を待たずに引き継いで閉じるようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "16b2781d5d6efa606065903b70b83ec7a4e07432",
-      "versionId": "201680ce0191f9749328c18d1c3bd4264c527bb712b61925c17ac895ad763dc4",
+      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+      "versionId": "86407776d9a15fe9dba4512142f7d9eaa5d60a548414b759a6250f329cdf7e08",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "16b2781d5d6efa606065903b70b83ec7a4e07432",
+        "signerCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T150236Z/execution-16b2781d5d6efa606065903b70b83ec7a4e07432-linux-arm64.tar.gz",
-          "bytes": 3901293,
-          "sha256": "201680ce0191f9749328c18d1c3bd4264c527bb712b61925c17ac895ad763dc4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-arm64.tar.gz",
+          "bytes": 3901373,
+          "sha256": "86407776d9a15fe9dba4512142f7d9eaa5d60a548414b759a6250f329cdf7e08"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T150236Z/execution-16b2781d5d6efa606065903b70b83ec7a4e07432-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "2331af23a657d371720e3385e7c9fdf5ec2479d7d9c435418c006b95995d8cac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10848,
+          "sha256": "8e0d8976df704c25f7d596c74c1e083e7ee500f4180b4b5add3f7873afb29290"
         }
       },
       "compatibility": {
@@ -556,7 +556,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "本体を止めるとき、動いている席のターンの終了を待たずに閉じるようになりました。"
+        "本体を止めるとき、実行部が動いている席の作業を待たずに引き継いで閉じるようになりました。"
       ]
     },
     {
@@ -711,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8e3f65a5c5de06af5b1b527c648ad30522c0022",
-      "versionId": "sha256:a4e6c494dbec2c1fa3d759620b0c91a2cf095e1ae4fef8dbdbe9b7bdc389fd44",
+      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+      "versionId": "sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a4e6c494dbec2c1fa3d759620b0c91a2cf095e1ae4fef8dbdbe9b7bdc389fd44"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -729,20 +729,20 @@
       },
       "changes": [
         "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
-        "本体を止めるとき、認証の窓口のソケットを閉じ、動いている席のターンを待たずに終わるようになりました。"
+        "本体を止めるとき、動いている席の作業を待たずに引き継いで終わるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8e3f65a5c5de06af5b1b527c648ad30522c0022",
-      "versionId": "sha256:a4e6c494dbec2c1fa3d759620b0c91a2cf095e1ae4fef8dbdbe9b7bdc389fd44",
+      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+      "versionId": "sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a4e6c494dbec2c1fa3d759620b0c91a2cf095e1ae4fef8dbdbe9b7bdc389fd44"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e5b6eb1aee0bf6d427bbccfded05459ea5fbbd0baada17fd018c99cc3ea2df17"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,7 +752,7 @@
       },
       "changes": [
         "本体を止めるとき、公開の窓口が最後まで応答し続けるようになりました。",
-        "本体を止めるとき、認証の窓口のソケットを閉じ、動いている席のターンを待たずに終わるようになりました。"
+        "本体を止めるとき、動いている席の作業を待たずに引き継いで終わるようになりました。"
       ]
     },
     {
