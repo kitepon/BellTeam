@@ -476,3 +476,12 @@ Deltaの図の改め（seat-link-qr-in-chat）で廃止した区画（QR・コ�
 - 確認: zipのSHA-256が`SHA256SUMS`と合う。x64・arm64のzipとも`BellTeam.exe`は`0.9.12+91f81756`、`BellTeam.dll`の`GoogleDesktopSecret`は35文字（値は表示していない）。
 - 確認（利用者の道）: 公開のURLから`install-windows.ps1`を取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.12+91f817563152d6712ce1dbcd2fc567569b192fc6`、`--smoke-test`は成功。
 - 確認できていない: arm64の導入と起動、本番サーバーがルームv2になった後の統合ログの行。
+
+## Windows 0.9.13 の公開（チャットとルームの吹き出しを全幅に、2026-12-04 11:5x JST、アニス）
+
+オーナーの指示で、吹き出しの横幅を広げた0.9.13（main `7007b591`、#3276）を、foxのクローンで配布物（`package-windows-app.ps1`）を作り、`publish-windows-app.ps1 -Commit 7007b591`で公開版`windows-app`へ置き換えた。
+
+- 公開: https://github.com/kitepon/BellTeam/releases/tag/windows-app （0.9.13）。
+- 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.13+7007b5910791b2eefff84fffdb2807d1436a42b3`、`--smoke-test`は成功。
+- 確認（画面）: `--render-conversation room`で、送り主のアバター（22）が吹き出しの中の名前の行に出て、吹き出しが全幅を使う。
+- 確認できていない: arm64の導入と起動、複数画像の行（名前だけでアバターは出さない）。
