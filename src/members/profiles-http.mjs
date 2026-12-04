@@ -1,5 +1,5 @@
 import { readCurrentWork } from '../current-work-contract.mjs'
-import { readSeatAccount, readSeatLaunch } from '../http-accounts-api.mjs'
+import { readSeatAccount, readSeatLaunch, readSeatFallback } from '../http-accounts-api.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
 import { avatarVersion, sendAvatar } from '../http-assets.mjs'
@@ -74,6 +74,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         if (account !== undefined) item.account = state === 'active' ? account : null
         const seatLaunch = readSeatLaunch(transport, item.id)
         if (seatLaunch !== undefined) item.seatLaunch = state === 'active' ? seatLaunch : null
+        const activeFallback = readSeatFallback(transport, item.id)
+        if (activeFallback !== undefined) item.activeFallback = state === 'active' ? activeFallback : null
         current.push(item)
       }
       // a480: pinned Bots first by the time they were pinned, then the rest in the order above (Array sort is stable).
@@ -135,8 +137,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       const bot = await readMember(botId)
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
-        const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId)
-        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }) } })
+        const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
+        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) } })
       }
       if (request.method === 'PATCH') {
         const updated = await administration.update(botId, await readJson(request))
