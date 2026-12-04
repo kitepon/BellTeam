@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
-import { createAccountsApi, readSeatAccount, readSeatLaunch } from '../src/http-accounts-api.mjs'
+import { createAccountsApi, readSeatAccount, readSeatFallback, readSeatLaunch } from '../src/http-accounts-api.mjs'
 
 function call(handler, method, path, body) {
   const request = Object.assign(Readable.from(body === undefined ? [] : [Buffer.from(body)]), { method, headers: { 'content-type': 'application/json' } })
@@ -77,4 +77,14 @@ test('seat launch notice follows the same rule and is a copy', () => {
   assert.equal(readSeatLaunch({ seatAccount: () => null }, 'a'), undefined)
   assert.equal(readSeatLaunch({ seatLaunch: () => { throw Object.assign(new Error('x'), { code: 'EXECUTION_REQUEST_INVALID' }) } }, 'a'), undefined)
   assert.equal(readSeatLaunch({ seatLaunch: () => { throw new Error('other') } }, 'a'), null)
+})
+
+test('seat fallback follows the same rule: a copy, null when none, absent on a body without the method', () => {
+  const fallback = { harness: 'codex', model: 'gpt-x', reasoningEffort: 'high' }
+  const read = readSeatFallback({ seatFallback: id => id === 'bot-a' ? fallback : null }, 'bot-a')
+  assert.deepEqual(read, fallback); assert.notEqual(read, fallback)
+  assert.equal(readSeatFallback({ seatFallback: () => null }, 'a'), null)
+  assert.equal(readSeatFallback({ seatLaunch: () => null }, 'a'), undefined)
+  assert.equal(readSeatFallback({ seatFallback: () => { throw Object.assign(new Error('x'), { code: 'EXECUTION_REQUEST_INVALID' }) } }, 'a'), undefined)
+  assert.equal(readSeatFallback({ seatFallback: () => { throw new Error('other') } }, 'a'), null)
 })
