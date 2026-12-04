@@ -276,6 +276,7 @@ public sealed class WorkGraphCanvas : Control
         var node = body.Node; var slot = Slot(node);
         Color Tint(Color color) => live ? color : WorkGraphColors.Dim(color);
         var accent = Tint(BellColors.Accent(node.Color));
+        var ringTone = Tint(Tone(node.BotId)); // the ring follows the avatar's representative colour like the request lines (Mac AvatarTone), else node.Color
         using var all = context.PushOpacity(look.Opacity);
         if (node.Working)
         {
@@ -283,8 +284,8 @@ public sealed class WorkGraphCanvas : Control
             var ring = new Rect(look.Point.X - radius, look.Point.Y - radius, radius * 2, radius * 2);
             var strength = Model.ReduceMotion || !live ? 0.8 : Blink(now, body.ActiveSince);
             // The glow is a wide faint stroke under the ring.
-            context.DrawRectangle(null, Stroke(accent, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
-            context.DrawRectangle(null, Stroke(accent, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
+            context.DrawRectangle(null, Stroke(ringTone, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
+            context.DrawRectangle(null, Stroke(ringTone, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
         }
         // A linked member (it only receives requests) is drawn fainter.
         var tile = R(avatar); var corner = tile.Width * 0.31;
