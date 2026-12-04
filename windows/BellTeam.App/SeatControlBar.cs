@@ -163,10 +163,12 @@ public sealed class SeatControlBar : StackPanel
         runtimeText.Text = runtimeBtn.Content as string;
         runtimeText.Visibility = modeAvailable ? Visibility.Collapsed : Visibility.Visible;
 
-        var modelLabel = string.IsNullOrEmpty(bot.Model) ? AppStrings.SeatControlBar_Refresh_6 : bot.Model;
-        if (!string.IsNullOrEmpty(bot.ReasoningEffort)) modelLabel += $" · {EffortText.Label(bot.ReasoningEffort)}";
-        if (bot.FastMode) modelLabel += " ⚡";
-        modelBtn.Content = modelLabel;
+        modelBtn.Content = ModelLabel(bot);
+        // In fallback the pill is yellow and names the model the seat really runs on; the click still opens the configured-model picker.
+        var fallback = bot.ActiveFallback is not null;
+        modelBtn.Background = fallback ? Frozen(0xFF, 0xF3, 0xC4) : Brushes.White;
+        modelBtn.BorderBrush = fallback ? Frozen(0xE0, 0xA8, 0x00) : new SolidColorBrush(Color.FromRgb(0xE0, 0xDB, 0xE8));
+        modelBtn.Foreground = fallback ? Frozen(0x5A, 0x43, 0x00) : Brushes.Black;
         modelBtn.ToolTip = AppStrings.SeatControlBar_Refresh_7;
         modelBtn.IsEnabled = !busy;
 
@@ -475,6 +477,18 @@ public sealed class SeatControlBar : StackPanel
         { Text = value, FontSize = 12, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = margin };
 
     private static TextBlock StatusText() => new() { FontSize = 12, Foreground = Brushes.DimGray, VerticalAlignment = VerticalAlignment.Center };
+    private static SolidColorBrush Frozen(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
+
+    /// <summary>The bottom model pill's text: the fallback model and effort while the seat is in fallback, else the configured model, effort and fast mark.</summary>
+    public static string ModelLabel(Bot bot)
+    {
+        var model = bot.ActiveFallback?.Model ?? bot.Model; var effort = bot.ActiveFallback is { } fallback ? fallback.ReasoningEffort : bot.ReasoningEffort;
+        var label = string.IsNullOrEmpty(model) ? AppStrings.SeatControlBar_Refresh_6 : model;
+        if (!string.IsNullOrEmpty(effort)) label += $" · {EffortText.Label(effort)}";
+        if (bot.ActiveFallback is null && bot.FastMode) label += " ⚡";
+        return label;
+    }
+
     private static Button PillButton() => new()
     {
         FontSize = 12,

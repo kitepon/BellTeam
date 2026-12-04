@@ -30,6 +30,7 @@ public sealed record RecentMessage
     public Member? Sender { get; init; }
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
+public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null);
 public sealed record Bot
 {
     public required string Id { get; init; }
@@ -38,6 +39,8 @@ public sealed record Bot
     public string Harness { get; init; } = "";
     public string Model { get; init; } = "";
     public string ReasoningEffort { get; init; } = "";
+    // Server field activeFallback: the model the seat runs on while it has fallen back; null/absent (an older server) is not in fallback.
+    public ActiveFallback? ActiveFallback { get; init; }
     public string ProfileText { get; init; } = "";
     public string Personality { get; init; } = "";
     public string SpeechStyle { get; init; } = "";
