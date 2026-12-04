@@ -446,7 +446,6 @@
   <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>工程表のメンバーの会話が見つかりません。メンバーとルームの一覧を更新してください。</value><comment> | sites: MainWindow.cs:660 ShowLattice: OpenConversationFromWindowAsync() | ja chars: 41</comment></data>
   <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0}はLinux版ではまだ使えません。</value><comment>{0} = title;  | sites: MainWindow.cs:696 ShowPage: Text(16) | ja chars: 20</comment></data>
   <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>メンバー間の連絡</value><comment> | sites: MainWindow.cs:886 ShowPeerSheet: OpenSheet() | ja chars: 8</comment></data>
-  <data name="MainWindow_ShowReplyMenu_1" xml:space="preserve"><value>返信者を自動選択</value><comment> | sites: MainWindow.cs:622 ShowReplyMenu: Item() | ja chars: 8</comment></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>サーバーの導入ガイド</value><comment> | sites: MainWindow.cs:748 ShowServerGuide: OpenSheet() | ja chars: 10</comment></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>相関図のメンバーの会話が見つかりません。メンバーとルームの一覧を更新してください。</value><comment> | sites: MainWindow.cs:628 ShowWorkGraph: OpenConversationFromWindowAsync() | ja chars: 41</comment></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}の今の動作を止める</value><comment>{0} = row.Name;  | sites: MainWindow.cs:449 UpdateQueue: SetName() | ja chars: 12</comment></data>
@@ -666,7 +665,6 @@
   <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>実行するコマンド</value><comment> | sites: ScheduleEditors.cs:213 ScheduleEditorView: Field(36) | ja chars: 8</comment></data>
   <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>減らす</value><comment> | sites: ScheduleEditors.cs:290 Stepper: Step() | ja chars: 3</comment></data>
   <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>増やす</value><comment> | sites: ScheduleEditors.cs:290 Stepper: Step(1) | ja chars: 3</comment></data>
-  <data name="ScheduleEditors_TargetChanged_1" xml:space="preserve"><value>返信するメンバーを指定。未選択なら自動選択し、発言は全員に届きます。</value><comment> | sites: ScheduleEditors.cs:257 TargetChanged: Note(12) | ja chars: 34</comment></data>
   <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0}（時）</value><comment>{0} = label;  | sites: ScheduleEditors.cs:354 TimeBox: Popup() | ja chars: 6</comment></data>
   <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0}（分）</value><comment>{0} = label;  | sites: ScheduleEditors.cs:355 TimeBox: Popup() | ja chars: 6</comment></data>
   <data name="ScreenView_Banner_1" xml:space="preserve"><value>許可を求められています</value><comment> | sites: ScreenView.cs:178 Banner: Text = ...; {FontSize = 15} | ja chars: 11</comment></data>

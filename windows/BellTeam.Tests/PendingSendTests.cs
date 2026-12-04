@@ -18,9 +18,9 @@ public sealed class PendingSendTests
         var echo = new PendingSend(PendingSend.NewId(), "送るよ", 0, Now);
         Assert.True(PendingSend.IsLocal(echo.Id)); Assert.False(PendingSend.IsLocal("m1"));
         var message = echo.ToMessage();
-        Assert.Equal((echo.Id, true, "送るよ", "submitting", "受付確認中"), (message.Id, message.IsOutgoing, message.Message, message.Delivery, Timeline.DeliveryLabel(message, false)));
+        Assert.Equal((echo.Id, true, "送るよ", "submitting", "受付確認中"), (message.Id, message.IsOutgoing, message.Message, message.Delivery, Timeline.DeliveryLabel(message)));
         var accepted = (echo with { AcceptedId = "srv1" }).ToMessage();
-        Assert.Equal(("accepted", "受付済み・反映待ち"), (accepted.Delivery, Timeline.DeliveryLabel(accepted, false)));
+        Assert.Equal(("accepted", "受付済み・反映待ち"), (accepted.Delivery, Timeline.DeliveryLabel(accepted)));
         Assert.Equal((true, 2), (new PendingSend("local-pending-x", "", 2, Now).ToMessage().Image, new PendingSend("local-pending-x", "", 2, Now).ToMessage().ImageCount));
         Assert.NotEqual(PendingSend.NewId(), PendingSend.NewId());
     }
@@ -60,7 +60,7 @@ public sealed class PendingSendTests
         return (workspace, server);
     }
     private static string[] Ids(Workspace workspace) => workspace.Messages.Select(item => item.Message.Id).ToArray();
-    private static string Label(Workspace workspace, int index) => Timeline.DeliveryLabel(workspace.Messages[index].Message, workspace.IsRoom);
+    private static string Label(Workspace workspace, int index) => Timeline.DeliveryLabel(workspace.Messages[index].Message);
 
     [Fact]
     public async Task SendShowsTheEchoAtOnceThenAcceptedThenTheServerCopyReplacesItWithoutADuplicate()

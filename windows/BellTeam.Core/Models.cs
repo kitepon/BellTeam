@@ -84,6 +84,8 @@ public sealed record Room
     public string Purpose { get; init; } = "";
     public required string[] MemberIds { get; init; }
     public string? RepresentativeId { get; init; }
+    // room-v2: the member a send with no chosen recipient goes to (the 統括); the server falls back to the first member.
+    public string? DefaultBotId { get; init; }
     public string Avatar { get; init; } = "";
     public string AvatarVersion { get; init; } = "";
     public RecentMessage? Recent { get; init; }
@@ -102,7 +104,8 @@ public sealed record TimelineMessage
     public string? Delivery { get; init; }
     public JsonElement DeliveryTracking { get; init; }
     public JsonElement Deliveries { get; init; }
-    public JsonElement Routing { get; init; }
+    // room-v2 unified log: the member whose conversation the row belongs to (rooms.md "統合ログ").
+    public Member? Bot { get; init; }
     // A row of the read-only fork inquiry: `seat.kind == "fork"`. A seat of another type or kind is a normal row.
     [JsonConverter(typeof(MessageSeatReader))] public MessageSeat? Seat { get; init; }
     public bool IsFork => Seat?.Kind == "fork";
@@ -119,6 +122,8 @@ public sealed record TimelineMessage
     // A machine seat's stream-json entry (conversation machine-stream.md): `kind == "machine_event"`.
     [JsonPropertyName("machine_event")] public MachineEvent? MachineEvent { get; init; }
     public string[] DisplayedImageUrls => ImageUrls ?? (ImageUrl is { } url ? [url] : []);
+    // The member a room row is about: the unified log names it in `bot`; a direct row's own sender otherwise.
+    public Member? RoomMember => Bot ?? Sender;
     public bool IsOutgoing => Direction == "outgoing" || Sender?.Id == "user";
 }
 // `origin` of a history row. Message holds the Owner's comment then the content; ContentStart is where the content starts, in Unicode code points.
@@ -303,7 +308,9 @@ public sealed record QuestionResponse { public required OwnerQuestion Question {
 public sealed record ScreenResponse { public required bool Online { get; init; } public required string Screen { get; init; } public bool Machine { get; init; } }
 public sealed record ImageAttachment(string Name, string Mime, byte[] Bytes);
 public sealed record ImagePayload(string Mime, string Data);
-public sealed record DraftContent(string Text, ImageAttachment[] Images, string[] Targets, ReplyReference? Quote = null, QuoteSelection? Selection = null);
+public sealed record DraftContent(string Text, ImageAttachment[] Images, string[] Targets, ReplyReference? Quote = null, QuoteSelection? Selection = null, string Mode = RoomSendMode.Default);
+// room-v2 send modes (rooms.md "部屋からの送信"): who a room post goes to. Choosing members is mode "member".
+public static class RoomSendMode { public const string Default = "default", Auto = "auto", All = "all", Member = "member"; }
 public sealed record MessagePage
 {
     public required TimelineMessage[] Items { get; init; }

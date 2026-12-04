@@ -17,13 +17,10 @@ public sealed class DeliveryTrackingTests
         using var fixture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "delivery-tracking-wire.json")));
         var direct = fixture.RootElement.GetProperty("direct").Deserialize<MessagePage>(BellApi.Json)!;
         Assert.Equal("d1", direct.Items[0].Id);
-        Assert.Equal("受付済み・完了未確認", Timeline.DeliveryLabel(direct.Items[0], false));
+        Assert.Equal("受付済み・完了未確認", Timeline.DeliveryLabel(direct.Items[0]));
         Assert.Equal("d2", direct.Items[1].Id);
         Assert.Equal("received", direct.Items[1].Direction);
-        Assert.Equal("", Timeline.DeliveryLabel(direct.Items[1], false));
-        var room = fixture.RootElement.GetProperty("room").Deserialize<MessagePage>(BellApi.Json)!;
-        Assert.Equal("room-message", room.Items[0].Id);
-        Assert.Equal("配達失敗", Timeline.DeliveryLabel(room.Items[0], true));
+        Assert.Equal("", Timeline.DeliveryLabel(direct.Items[1]));
     }
 
     [Theory]
@@ -34,7 +31,7 @@ public sealed class DeliveryTrackingTests
     [InlineData("{\"schema\":\"bellteam.delivery-tracking.v1\",\"admission\":\"accepted\",\"completion\":42}")]
     public void InvalidTrackingKeepsExistingDirectStatus(string tracking)
     {
-        Assert.Equal("配達失敗", Timeline.DeliveryLabel(Read($"\"delivery\":\"failed\",\"deliveryTracking\":{tracking}"), false));
+        Assert.Equal("配達失敗", Timeline.DeliveryLabel(Read($"\"delivery\":\"failed\",\"deliveryTracking\":{tracking}")));
     }
 
     [Fact]
@@ -42,23 +39,10 @@ public sealed class DeliveryTrackingTests
     {
         var old = Read("\"delivery\":\"failed\"");
         var updated = Read($"\"delivery\":\"failed\",\"deliveryTracking\":{Tracking}");
-        Assert.Equal("配達失敗", Timeline.DeliveryLabel(old, false));
-        Assert.Equal("受付済み・完了未確認", Timeline.DeliveryLabel(Timeline.Merge([old], [updated])[0], false));
-        Assert.Equal("配達済み", Timeline.DeliveryLabel(Read($"\"delivery\":\"delivered\",\"deliveryTracking\":{Tracking}"), false));
-        Assert.Equal("配達済み", Timeline.DeliveryLabel(Timeline.Merge([updated], [Read("\"delivery\":\"delivered\"")])[0], false));
-    }
-
-    [Fact]
-    public void RoomUsesPerRecipientEvidenceAndPrioritizesFailures()
-    {
-        var uncertain = $$"""{"delivery":"failed","deliveryTracking":{{Tracking}}}""";
-        string Label(string deliveries, string routing = "{}") => Timeline.DeliveryLabel(Read($"\"deliveries\":[{deliveries}],\"routing\":{routing}"), true);
-        Assert.Equal("完了未確認の宛先あり", Label($"{uncertain},{{\"delivery\":\"running\"}},{{\"delivery\":\"queued\"}},{{\"delivery\":\"stopped\"}}"));
-        Assert.Equal("配達失敗", Label($"{uncertain},{{\"delivery\":\"failed\"}}"));
-        Assert.Equal("配達失敗", Label(uncertain, "{\"status\":\"failed\"}"));
-        Assert.Equal("配達失敗", Label("{\"delivery\":\"failed\"}"));
-        Assert.Equal("", Label($"{uncertain},null"));
-        Assert.Equal("", Timeline.DeliveryLabel(Read($"\"deliveryTracking\":{Tracking}"), true));
+        Assert.Equal("配達失敗", Timeline.DeliveryLabel(old));
+        Assert.Equal("受付済み・完了未確認", Timeline.DeliveryLabel(Timeline.Merge([old], [updated])[0]));
+        Assert.Equal("配達済み", Timeline.DeliveryLabel(Read($"\"delivery\":\"delivered\",\"deliveryTracking\":{Tracking}")));
+        Assert.Equal("配達済み", Timeline.DeliveryLabel(Timeline.Merge([updated], [Read("\"delivery\":\"delivered\"")])[0]));
     }
 
     [Fact]

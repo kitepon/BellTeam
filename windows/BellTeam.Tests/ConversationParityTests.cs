@@ -21,39 +21,10 @@ public sealed class ConversationParityTests
     [InlineData("failed", "配達失敗")]
     [InlineData("something-new", "")]
     public void EveryMacDeliveryStateHasItsWording(string state, string expected)
-        => Assert.Equal(expected, Timeline.DeliveryLabel(Read($"\"delivery\":\"{state}\""), false));
+        => Assert.Equal(expected, Timeline.DeliveryLabel(Read($"\"delivery\":\"{state}\"")));
 
     [Fact]
-    public void IncomingMessagesShowNoDeliveryState() => Assert.Equal("", Timeline.DeliveryLabel(Read("\"delivery\":\"delivered\"", "incoming"), false));
-
-    [Fact]
-    public void RoomStatusFollowsTheMacPrecedence()
-    {
-        string Label(string fields) => Timeline.DeliveryLabel(Read(fields), true);
-        // routing failure > the message's own delivery > worst recipient (failed, running, queued, stopped) > delivered
-        Assert.Equal("配達失敗", Label("\"delivery\":\"delivered\",\"routing\":{\"status\":\"failed\"}"));
-        Assert.Equal("送信待ち", Label("\"delivery\":\"queued\",\"deliveries\":[{\"delivery\":\"delivered\"}]"));
-        Assert.Equal("配達失敗", Label("\"deliveries\":[{\"delivery\":\"running\"},{\"delivery\":\"failed\"}]"));
-        Assert.Equal("処理中", Label("\"deliveries\":[{\"delivery\":\"queued\"},{\"delivery\":\"running\"}]"));
-        Assert.Equal("送信待ち", Label("\"deliveries\":[{\"delivery\":\"stopped\"},{\"delivery\":\"queued\"}]"));
-        Assert.Equal("中断", Label("\"deliveries\":[{\"delivery\":\"delivered\"},{\"delivery\":\"stopped\"}]"));
-        Assert.Equal("配達済み", Label("\"deliveries\":[{\"delivery\":\"delivered\"},{\"delivery\":\"delivered\"}]"));
-        Assert.Equal("", Label("\"deliveries\":[]"));
-    }
-
-    [Fact]
-    public void ReplyLabelNamesTheChosenMembers()
-    {
-        string? Label(string routing, bool room = true) => Timeline.ReplyLabel(Read($"\"routing\":{routing}"), room, id => id == "a" ? "ユキ" : id == "b" ? "ナギ" : null);
-        Assert.Equal("返信者を判定中", Label("{\"status\":\"pending\",\"responders\":[]}"));
-        Assert.Equal("返信者の判定に失敗", Label("{\"status\":\"failed\",\"responders\":[]}"));
-        Assert.Equal("返信: ユキ、ナギ", Label("{\"status\":\"ready\",\"responders\":[\"a\",\"b\"]}"));
-        Assert.Equal("返信: ユキ、unknown-id", Label("{\"status\":\"ready\",\"responders\":[\"a\",\"unknown-id\"]}"));
-        Assert.Equal("返信: なし", Label("{\"status\":\"ready\",\"responders\":[]}"));
-        Assert.Null(Label("{\"status\":\"other\"}"));
-        Assert.Null(Label("{\"status\":\"ready\",\"responders\":[\"a\"]}", room: false));
-        Assert.Null(Timeline.ReplyLabel(Read("\"delivery\":\"queued\""), true, _ => null));
-    }
+    public void IncomingMessagesShowNoDeliveryState() => Assert.Equal("", Timeline.DeliveryLabel(Read("\"delivery\":\"delivered\"", "incoming")));
 
     [Fact]
     public void TimeLineShowsTheClockTodayYesterdayThenTheDate()
@@ -104,10 +75,39 @@ public sealed class ConversationParityTests
     [Fact]
     public void ReplyTargetLabelNamesAutoOneOrMany()
     {
-        Assert.Equal("返信者を自動選択", ReplyTarget.Label(true, []));
-        Assert.Equal("返信するメンバーを選択", ReplyTarget.Label(false, []));
-        Assert.Equal("返信: ユキ", ReplyTarget.Label(true, ["ユキ"]));
-        Assert.Equal("返信: 2人", ReplyTarget.Label(false, ["ユキ", "ナギ"]));
+        Assert.Equal("デフォルト（統括）", ReplyTarget.Label("default", [], null));
+        Assert.Equal("デフォルト: ベル", ReplyTarget.Label("default", [], "ベル"));
+        Assert.Equal("自動判定", ReplyTarget.Label("auto", [], "ベル"));
+        Assert.Equal("全員", ReplyTarget.Label("all", [], "ベル"));
+        Assert.Equal("送信先: ユキ", ReplyTarget.Label("auto", ["ユキ"], "ベル"));
+        Assert.Equal("送信先: 2人", ReplyTarget.Label("default", ["ユキ", "ナギ"], null));
+    }
+
+    [Fact]
+    public void RoomRowsNameTheirMemberAndRoomSettingsCarryTheDefaultRecipient()
+    {
+        var row = JsonSerializer.Deserialize<TimelineMessage>("""{"id":"bot-a:m1","at":"2026-12-04T01:00:00Z","direction":"incoming","botId":"bot-a","bot":{"id":"bot-a","name":"ユキ"}}""", BellApi.Json)!;
+        Assert.Equal(("bot-a", "ユキ"), (row.RoomMember!.Id, row.RoomMember.Title));
+        var room = JsonSerializer.Deserialize<Room>("""{"id":"r","name":"部屋","memberIds":["bot-a","bot-b"],"defaultBotId":"bot-b"}""", BellApi.Json)!;
+        var before = RoomSettings.From(room);
+        Assert.Equal("bot-b", before.DefaultBotId);
+        Assert.Equal(("bot-a", 1), (before with { DefaultBotId = "bot-a" }).ChangesFrom(before) is { } changes ? ((string)changes["defaultBotId"]!, changes.Count) : default);
+    }
+
+    [Fact]
+    public async Task RoomSendCarriesTheChosenModeAndMembers()
+    {
+        var posts = new List<string>();
+        using var workspace = RoomWorkspace("{}", ApiTests.EmptyQueue, request => { if (request.Method != HttpMethod.Post) return null; posts.Add(request.Content!.ReadAsStringAsync().Result); return StubHandler.Json("""{"id":"m-sent"}"""); });
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        await workspace.SelectAsync(workspace.Entries.Single(item => item.Target.IsRoom));
+        Assert.Equal("デフォルト: ベル 開発", workspace.ReplyTargetLabel);
+        foreach (var mode in new[] { "default", "auto", "all" }) { workspace.SetSendMode(mode); workspace.DraftText = "よろしく"; await workspace.SendAsync(); }
+        workspace.ToggleReplyMember(workspace.ReplyMembers[0]); Assert.Equal("送信先: ベル 開発", workspace.ReplyTargetLabel);
+        workspace.DraftText = "お願い"; await workspace.SendAsync();
+        Assert.Equal(new[] { "default", "auto", "all", "member" }, posts.Select(post => JsonDocument.Parse(post).RootElement.GetProperty("mode").GetString()));
+        Assert.Equal("bot-bell", JsonDocument.Parse(posts[3]).RootElement.GetProperty("targets")[0].GetString());
+        workspace.SetSendMode("all"); Assert.Equal("全員", workspace.ReplyTargetLabel); Assert.False(workspace.ReplyMembers[0].Selected);
     }
 
     private static Workspace RoomWorkspace(string settings, string queue, Func<HttpRequestMessage, HttpResponseMessage?> custom)
@@ -116,54 +116,6 @@ public sealed class ConversationParityTests
             "/api/session" => "{\"authenticated\":true,\"authMode\":\"local\"}", "/api/bots" => ApiTests.Bots, "/api/owner" => ApiTests.Owner, "/api/queue" => queue,
             "/api/rooms" => ApiTests.Rooms, "/api/settings" => settings, _ => ApiTests.Page
         })))));
-
-    [Fact]
-    public async Task RoomSendNeedsATargetWhenRoutingIsOffAndKeepsTheDraft()
-    {
-        var posts = 0;
-        using var workspace = RoomWorkspace("""{"settings":[{"id":"routing","status":"disabled"}]}""", ApiTests.EmptyQueue, request => { if (request.Method != HttpMethod.Post) return null; posts++; return StubHandler.Json("""{"id":"m-sent"}"""); });
-        await workspace.ConnectAsync("http://localhost", listen: false);
-        await workspace.SelectAsync(workspace.Entries.Single(item => item.Target.IsRoom));
-        Assert.False(workspace.RoutingEnabled); Assert.Equal("返信するメンバーを選択", workspace.ReplyTargetLabel);
-        workspace.DraftText = "お願いします";
-        await workspace.SendAsync();
-        Assert.Equal(("返信者の自動選択は未設定です。入力欄の上で返信するメンバーを選んでください。", "お願いします", 0), (workspace.SendError, workspace.DraftText, posts));
-        workspace.ToggleReplyMember(workspace.ReplyMembers[0]);
-        Assert.Equal("返信: ベル 開発", workspace.ReplyTargetLabel);
-        await workspace.SendAsync();
-        Assert.Equal(1, posts); Assert.Null(workspace.SendError);
-        workspace.ClearReplyMembers(); Assert.Equal("返信するメンバーを選択", workspace.ReplyTargetLabel);
-    }
-
-    [Fact]
-    public async Task RoutingOnLabelsTheAutomaticChoiceAndSendsWithoutATarget()
-    {
-        var posts = 0;
-        using var workspace = RoomWorkspace("""{"settings":[{"id":"other","status":"enabled"},{"id":"routing","status":"enabled"}]}""", ApiTests.EmptyQueue, request => { if (request.Method != HttpMethod.Post) return null; posts++; return StubHandler.Json("""{"id":"m-sent"}"""); });
-        await workspace.ConnectAsync("http://localhost", listen: false);
-        await workspace.SelectAsync(workspace.Entries.Single(item => item.Target.IsRoom));
-        Assert.True(workspace.RoutingEnabled); Assert.Equal("返信者を自動選択", workspace.ReplyTargetLabel);
-        workspace.DraftText = "よろしく"; await workspace.SendAsync(); Assert.Equal(1, posts);
-    }
-
-    [Fact]
-    public async Task SettingsReadFailureKeepsTheRefreshAndLetsTheServerDecideARoomSend()
-    {
-        var posts = 0; var failSettings = false;
-        using var workspace = RoomWorkspace("""{"settings":[{"id":"routing","status":"disabled"}]}""", ApiTests.EmptyQueue, request =>
-        {
-            if (request.Method == HttpMethod.Post) { posts++; return StubHandler.Json("""{"id":"m-sent"}"""); }
-            return failSettings && request.RequestUri!.AbsolutePath == "/api/settings" ? new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable) : null;
-        });
-        await workspace.ConnectAsync("http://localhost", listen: false);
-        await workspace.SelectAsync(workspace.Entries.Single(item => item.Target.IsRoom));
-        Assert.Equal(false, workspace.RoutingState);
-        failSettings = true;
-        await workspace.RefreshManagementAsync();
-        Assert.Null(workspace.ConnectionError); Assert.NotEmpty(workspace.Entries); Assert.Null(workspace.RoutingState);
-        workspace.DraftText = "お願いします"; await workspace.SendAsync();
-        Assert.Equal(1, posts); Assert.Null(workspace.SendError);
-    }
 
     [Fact]
     public async Task StopRowsAndOneStopRequestWithoutResend()

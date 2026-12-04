@@ -419,7 +419,6 @@ internal static class AppStrings
     public static string MainWindow_xaml_OpenNotificationAsync_3 => Get("MainWindow_xaml_OpenNotificationAsync_3");
     public static string MainWindow_xaml_OpenNotificationAsync_4 => Get("MainWindow_xaml_OpenNotificationAsync_4");
     public static string MainWindow_xaml_Pin_Click_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_xaml_Pin_Click_1"), a0);
-    public static string MainWindow_xaml_ReplyTarget_Click_1 => Get("MainWindow_xaml_ReplyTarget_Click_1");
     public static string MainWindow_xaml_ShowLatestButton_1 => Get("MainWindow_xaml_ShowLatestButton_1");
     public static string MainWindow_xaml_ShowLatestButton_2 => Get("MainWindow_xaml_ShowLatestButton_2");
     public static string MainWindow_xaml_ShowMemberSheet_1 => Get("MainWindow_xaml_ShowMemberSheet_1");
@@ -649,7 +648,6 @@ internal static class AppStrings
     public static string ScheduleEditors_SchedulesWindow_1 => Get("ScheduleEditors_SchedulesWindow_1");
     public static string ScheduleEditors_Stepper_1 => Get("ScheduleEditors_Stepper_1");
     public static string ScheduleEditors_Stepper_2 => Get("ScheduleEditors_Stepper_2");
-    public static string ScheduleEditors_TargetChanged_1 => Get("ScheduleEditors_TargetChanged_1");
     public static string ScheduleEditors_TimeBox_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ScheduleEditors_TimeBox_1"), a0);
     public static string ScheduleEditors_TimeBox_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ScheduleEditors_TimeBox_2"), a0);
     public static string ScreenView_Banner_1 => Get("ScreenView_Banner_1");
@@ -1037,4 +1035,7 @@ internal static class AppStrings
     public static string SettingsPages_Heading_Diagnostics => Get("SettingsPages_Heading_Diagnostics");
     public static string StartupViews_ServerSetupView_LocalFound => Get("StartupViews_ServerSetupView_LocalFound");
     public static string StartupViews_ServerSetupView_LocalConnect => Get("StartupViews_ServerSetupView_LocalConnect");
+    public static string MemberEditors_Build_DefaultBot_1 => Get("MemberEditors_Build_DefaultBot_1");
+    public static string MemberEditors_Build_DefaultBot_2 => Get("MemberEditors_Build_DefaultBot_2");
+    public static string MemberEditors_Build_DefaultBot_3 => Get("MemberEditors_Build_DefaultBot_3");
 }

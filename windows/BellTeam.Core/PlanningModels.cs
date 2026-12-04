@@ -16,7 +16,6 @@ public sealed record Schedule
     public string? Timezone { get; init; }
     public string? NextRunAt { get; init; }
     public bool Enabled { get; init; } = true;
-    public string[]? Targets { get; init; }
     public int? IntervalDays { get; init; }
     public string? StartDate { get; init; }
     public string? Time { get; init; }
@@ -92,12 +91,10 @@ public sealed class ScheduleDraft
         draft.Frequency = "weekly"; draft.Hour = hour; draft.Minute = minute; draft.Weekdays = days.Select(int.Parse).ToHashSet();
     }
     private static bool Plain(string text, int max, out int value) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= max && value.ToString(CultureInfo.InvariantCulture) == text;
-    public Dictionary<string, object?> Payload(bool room, string[] targets)
+    public Dictionary<string, object?> Payload()
     {
         if (string.IsNullOrWhiteSpace(Content)) throw new ArgumentException(CoreStrings.PlanningModels_Payload_1);
-        if (room && Action == "command") throw new ArgumentException(CoreStrings.PlanningModels_Payload_2);
         var body = new Dictionary<string, object?> { ["name"] = Name.Trim(), ["kind"] = Frequency is "once" or "interval_days" or "interval_hours" ? Frequency : "cron", [Action] = TextContent.Normalize(Content), ["enabled"] = Enabled };
-        if (room) body["targets"] = targets.Length == 0 ? null : targets;
         if (Frequency == "once") body["at"] = new DateTimeOffset(DateTime.SpecifyKind(Date, DateTimeKind.Local)).ToUniversalTime().ToString("O");
         else
         {

@@ -13,11 +13,12 @@ public sealed class PlanningApi(BellApi api)
             var response = await api.GetAsync<AllSchedulesResponse>("/api/schedules", token);
             if (response.Sources is null || response.Sources.Any(source => source is null || source.Kind is not ("bot" or "room") || string.IsNullOrEmpty(source.Id) || source.Name is null || source.Schedules is null))
                 throw new BellApiException(CoreStrings.PlanningApi_AllSchedulesAsync_1);
-            return response.Sources;
+            // room-v2: a room has no schedules of its own; the server lists its rooms with none.
+            return response.Sources.Where(source => source.Kind == "bot").ToArray();
         }
         catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound)
         {
-            return await Task.WhenAll(owners.Select(async owner => new ScheduleSource { Kind = owner.Target.IsRoom ? "room" : "bot", Id = owner.Target.Id, Name = owner.Name, Schedules = (await SchedulesAsync(owner.Target, token)).Schedules }));
+            return await Task.WhenAll(owners.Where(owner => !owner.Target.IsRoom).Select(async owner => new ScheduleSource { Kind = "bot", Id = owner.Target.Id, Name = owner.Name, Schedules = (await SchedulesAsync(owner.Target, token)).Schedules }));
         }
     }
     public Task<ScheduleResponse> SaveScheduleAsync(ChatTarget target, string? id, Dictionary<string, object?> body, CancellationToken token = default)

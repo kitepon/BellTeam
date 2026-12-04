@@ -31,7 +31,6 @@ public sealed class MessageCard : ContentControl
     private RemoteImages? images;
     private StackPanel? imagePlaceholder;
     private TextBlock? imageLabel;
-    private TextBlock? replyLabel;
     // Reply (conversation reply.md): the quote above the text (tap = jump), the reply icon of the action row under the bubble and the right-click menu.
     private Button? quoteButton;
     private TextBlock? quoteName, quoteText, quoteNote;
@@ -113,7 +112,7 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message) return;
-        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.Sender?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
+        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.RoomMember?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
         if (accentName == name) return;
         accentName = name; var accent = BellColors.Accent(name);
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
@@ -195,7 +194,6 @@ public sealed class MessageCard : ContentControl
         imageLabel = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         imagePlaceholder = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { Icons.Draw(Icons.Image, 16, Brushes.SlateGray, thickness: 1.6), imageLabel } };
         body = new MarkdownView { FontSize = 18 };
-        replyLabel = new TextBlock { FontSize = 11, Foreground = BellTheme.Muted };
         quoteName = new TextBlock { FontSize = 13, FontWeight = FontWeight.Bold, Foreground = BellTheme.Violet, TextTrimming = TextTrimming.CharacterEllipsis };
         quoteText = new TextBlock { FontSize = 14, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
         quoteNote = new TextBlock { FontSize = 13, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, Margin = new Thickness(0, 3, 0, 0) };
@@ -207,7 +205,7 @@ public sealed class MessageCard : ContentControl
         originMark = new TextBlock { FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Muted, TextTrimming = TextTrimming.CharacterEllipsis };
         contentBody = new MarkdownView { FontSize = 16 };
         contentBorder = new Border { BorderBrush = BellTheme.Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(12, 2, 0, 0), Child = contentBody };
-        stack = new StackPanel { Children = { quoteButton, originMark, heading, images, imagePlaceholder, body, contentBorder, replyLabel } };
+        stack = new StackPanel { Children = { quoteButton, originMark, heading, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(16, 12, 16, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
         accentName = null;
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left;
@@ -252,15 +250,14 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && !outgoing ? message.Sender?.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.RoomMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
         var (text, content) = origin is null ? (message.MachineEvent is { Text.Length: > 0 } machine ? machine.Text : message.Message ?? "", "") : Timeline.OriginParts(message);
-        var reply = Timeline.ReplyLabel(message, isRoom, workspace.MemberName);
         var quote = message.ReplyTo;
-        var hasBubble = !hasStack || text.Length != 0 || content.Length != 0 || reply is not null || quote is not null || origin is not null;
-        if (avatar is not null && message.Sender is { } sender)
+        var hasBubble = !hasStack || text.Length != 0 || content.Length != 0 || quote is not null || origin is not null;
+        if (avatar is not null && message.RoomMember is { } sender)
         {
             var entry = workspace.MemberEntry(sender.Id) ?? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null);
             if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
@@ -283,7 +280,6 @@ public sealed class MessageCard : ContentControl
         contentBorder!.IsVisible = content.Length != 0;
         originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.IsVisible = originMark.Text.Length != 0;
-        replyLabel!.Text = reply ?? ""; replyLabel.IsVisible = reply is not null;
         quoteButton!.IsVisible = quote is not null;
         if (quote is not null)
         {
@@ -299,7 +295,7 @@ public sealed class MessageCard : ContentControl
         // VStack(spacing: 8): space only between the parts that are showing.
         var first = true;
         foreach (var part in stack!.Children) { if (!part.IsVisible) continue; part.Margin = new Thickness(0, first ? 0 : 8, 0, 0); first = false; }
-        var state = Timeline.DeliveryLabel(message, isRoom);
+        var state = Timeline.DeliveryLabel(message);
         delivery.Text = string.Join(" · ", new[] { Timeline.ShortTime(message.At, DateTimeOffset.Now), state }.Where(part => part.Length != 0));
         delivery.Foreground = state == "配達失敗" ? BellTheme.Red : BellTheme.Muted;
         delivery.IsVisible = delivery.Text.Length != 0;

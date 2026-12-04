@@ -627,7 +627,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             var item = new MenuItem { Header = header, IsEnabled = enabled, ToggleType = MenuItemToggleType.CheckBox, IsChecked = on }; item.Click += (_, _) => click(); return item;
         }
-        menu.Items.Add(Item(LinuxStrings.MainWindow_ShowReplyMenu_1, !model.ReplyMembers.Any(member => member.Selected), model.RoutingEnabled, model.ClearReplyMembers));
+        foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All }) menu.Items.Add(Item(model.ModeLabel(mode), model.SendMode == mode, true, () => model.SetSendMode(mode)));
         foreach (var member in model.ReplyMembers.ToArray()) menu.Items.Add(Item(member.Name, member.Selected, true, () => model.ToggleReplyMember(member)));
         menu.ShowAt(button);
     }

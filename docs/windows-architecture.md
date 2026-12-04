@@ -16,7 +16,9 @@ flowchart LR
 
 画面、端末での操作と通知、接続先・窓・通知設定、端末の認証情報はWindowsアプリが扱う。会話、メンバー、予定、利用設定など本体の状態は共通入口を通じて利用する。画面の具体的な機能と端末設定は[Windowsアプリ](windows-app.md)を参照する。接続登録上の本体公開窓口は統合の `HTTP/MCP` で、現行Windows実装が利用するのはHTTP APIとSSEである。本体の内部状態を直接読み書きしない。
 
-会話履歴の `deliveryTracking` は本体が受付の根拠を保存・投影し、Windowsは既知の値だけを表示する。直接会話の受付済み・完了未確認と、部屋の宛先別の完了未確認を区別し、部屋の他の配送失敗や振り分け失敗を優先する。履歴のない値や未知の値は従来の表示を維持する。配送の状態名はMacの7状態に合わせ、ルームの振り分け失敗、メッセージ自身の値、宛先ごとの最悪の値の順で決め、その上へ完了未確認を重ねる。ルームの返信先の自動選択は、`/api/settings`の`routing`が有効な間だけ使える。
+会話履歴の `deliveryTracking` は本体が受付の根拠を保存・投影し、Windowsは既知の値だけを表示する。履歴のない値や未知の値は従来の表示を維持する。配送の状態名はMacの7状態に合わせ、メッセージ自身の値の上へ完了未確認を重ねる（ルームの行も各メンバーの直接会話の行そのものなので、直接会話と同じ規則）。
+
+ルームv2（契約は[rooms.md](architecture/modules/conversation/rooms.md)）：ルームの履歴は各メンバーの通常の会話の行を一本に集めた統合ログで、行は`bot:{id,name}`を持つ。Windowsは`TimelineMessage.RoomMember`（`bot`、無ければ`sender`）で行の持ち主を決め、受信の行には名前とアバター、送信の行には「名前宛て」を出す。入力欄の送信先は`RoomSendMode`の4つで、デフォルト（`room.defaultBotId`＝統括。外れていれば最初のメンバー）・自動判定（Jev）・全員・メンバーを選んだ個別。`Workspace.SetSendMode`が既定・自動・全員を選び、メンバーを1人でも選ぶと個別（`mode:"member"`＋`targets`）になる。`POST /api/rooms/:id/messages`には`mode`を付け、自動判定が使えない時のdefaultへの戻しはサーバーが決める（クライアントは設定を読まない）。ルームの編集は「デフォルトの送信先」（`defaultBotId`。空は最初のメンバー）を持つ。ルーム宛ての予定と、返信者の判定中・失敗の表示は無くなった。予定の担当はメンバーだけで、一覧の`room`の源は読み捨てる。
 
 ## Machine seat controls in member conversations
 
@@ -81,7 +83,7 @@ flowchart LR
     S10[全体停止（最下部単独）]
   end
   subgraph Sheets[主窓に重ねるシート 720×540〜820×680]
-    MemberSheet[メンバーを追加] --- RoomSheet[ルームを作る・編集<br/>参加メンバー（外す行）・名前や役職で探す・すべてのメンバーから選ぶ（加える行）・代表] --- GoalSheet[ゴールの編集] --- ScheduleSheet[予定の追加・編集<br/>コマンドは「コマンドを表示して編集」に畳む・空なら開く・等幅・8行まで]
+    MemberSheet[メンバーを追加] --- RoomSheet[ルームを作る・編集<br/>参加メンバー（外す行）・名前や役職で探す・すべてのメンバーから選ぶ（加える行）・代表・デフォルトの送信先] --- GoalSheet[ゴールの編集] --- ScheduleSheet[予定の追加・編集<br/>コマンドは「コマンドを表示して編集」に畳む・空なら開く・等幅・8行まで]
     ImageSheet[小画像・大画像の操作] --- Crop[切り抜き 680×520] --- PeerSheet[メンバー間の連絡] --- SecretSheet[秘密の入力<br/>会話のカードと端末の鍵から開くモーダル窓 720幅]
     TerminalSheet[端末を追加・編集 16a<br/>ID・ホスト・ユーザー・ポート・OS・持ち主] --- HostKeySheet[ホスト鍵 16a<br/>端末で読んだ指紋を入れる]
   end
@@ -282,7 +284,7 @@ flowchart LR
   Draft -.->|送信の失敗| Draft
 ```
 
-- 引用できる行：種別が`message`・`interim`・`schedule`で、秘密・問いのカードと仮の吹き出しは除く。ルームの「返信者」（`ReplyMembers`・誰が答えるか）とは別物で、名前も分ける（`Quote`・`StartQuote`）。
+- 引用できる行：種別が`message`・`interim`・`schedule`で、秘密・問いのカードと仮の吹き出しは除く。ルームの送信先の個別選択（`ReplyMembers`・誰へ送るか）とは別物で、名前も分ける（`Quote`・`StartQuote`）。
 - 範囲の返信：選んだ文は入力欄の帯・仮の吹き出しに300字で切って出し、送るのは全文（1〜10000字）。履歴の`reply_to.text`は本体が切って保存した選択部分で、`range`は生の本文の位置なので描画済みの本文では使わず、文を探して塗る（Mac・Webと同じ決まり）。元が消えた範囲の返信は保存された抜粋に固定の一行を添える。
 - 古い本体は`reply_to`を知らない。履歴に鍵が無ければ引用は出ず、送った鍵は無視される（契約のCompatibility）。
 - Coreの公開名を変えたのでlinux/BellTeam.Linuxもビルドして確かめる。LinuxのUI（a272）はこのCoreの上に載る。

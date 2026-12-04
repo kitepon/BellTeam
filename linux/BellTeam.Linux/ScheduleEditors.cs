@@ -180,8 +180,6 @@ public sealed class ScheduleEditorView : SheetFormView
     private readonly ConversationEntry[] owners;
     private readonly FormPopup target, action, frequency;
     private readonly FormGroup ownerCard = new(), contentCard = new(), timingCard = new();
-    private readonly List<Control> memberRows = [];
-    private readonly HashSet<string> replyTo;
     private readonly TextBox name, prompt, command, expression;
     private readonly Border kindRow, promptRow, commandRow;
     private readonly CalendarDatePicker once, startDate;
@@ -198,8 +196,7 @@ public sealed class ScheduleEditorView : SheetFormView
     {
         this.workspace = workspace; this.initial = initial; this.dismissed = dismissed;
         draft = initial is null ? new ScheduleDraft() : ScheduleDraft.From(initial.Schedule);
-        owners = workspace.Conversations.Where(entry => !entry.Target.IsRoom).Concat(workspace.Conversations.Where(entry => entry.Target.IsRoom)).ToArray();
-        replyTo = [.. initial?.Schedule.Targets ?? []];
+        owners = workspace.Conversations.Where(entry => !entry.Target.IsRoom).ToArray();
 
         // 担当
         target = Popup(LinuxStrings.ScheduleEditors_ScheduleEditorView_1, owners.Select(entry => new FormOption(entry.Target.Path, entry.Name)), initial?.Target.Path ?? owners.FirstOrDefault()?.Target.Path);
@@ -238,35 +235,18 @@ public sealed class ScheduleEditorView : SheetFormView
         minute.SelectionChanged += (_, _) => minute2.SelectedId = minute.SelectedId; minute2.SelectionChanged += (_, _) => minute.SelectedId = minute2.SelectedId;
 
         Form.Children.Add(Section(LinuxStrings.LatticeWindow_ViewSwitch_4, ownerCard)); Form.Children.Add(Section(LinuxStrings.ScheduleEditors_ScheduleEditorView_31, contentCard)); Form.Children.Add(Section(LinuxStrings.ScheduleEditors_ScheduleEditorView_32, timingCard)); Form.Children.Add(errors);
-        target.SelectionChanged += (_, _) => { replyTo.Clear(); TargetChanged(); }; action.SelectionChanged += (_, _) => ShowContent(); frequency.SelectionChanged += (_, _) => ShowTiming();
-        TargetChanged(); ShowTiming(); Ready = true; Notify();
+        action.SelectionChanged += (_, _) => ShowContent(); frequency.SelectionChanged += (_, _) => ShowTiming();
+        ShowContent(); ShowTiming(); Ready = true; Notify();
     }
 
     private ConversationEntry? Owner => owners.FirstOrDefault(entry => entry.Target.Path == target.SelectedId);
-    private bool Commands => action.SelectedId == "command" && Owner?.Target.IsRoom != true;
+    private bool Commands => action.SelectedId == "command";
     protected override bool SaveBlocked => Owner is null;
     public override void Dispose() { base.Dispose(); var done = dismissed; dismissed = null; done?.Invoke(); }
 
-    // Mac: a room has no 種類 and always sends an instruction; its members can be named as repliers.
-    private void TargetChanged()
-    {
-        foreach (var row in memberRows) ownerCard.Remove(row);
-        memberRows.Clear();
-        if (Owner?.Room is { } room)
-        {
-            var hint = Note(LinuxStrings.ScheduleEditors_TargetChanged_1, BellTheme.Ink, 12); memberRows.Add(hint); ownerCard.Add(hint);
-            foreach (var id in room.MemberIds)
-            {
-                var row = SwitchRow(workspace.Bots.FirstOrDefault(bot => bot.Id == id)?.DisplayName ?? id, replyTo.Contains(id), null, on => { if (on) replyTo.Add(id); else replyTo.Remove(id); });
-                memberRows.Add(row); ownerCard.Add(row);
-            }
-        }
-        ShowContent();
-    }
     private void ShowContent()
     {
-        var room = Owner?.Target.IsRoom == true;
-        contentCard.SetVisible(kindRow, !room); contentCard.SetVisible(commandRow, Commands); contentCard.SetVisible(promptRow, !Commands);
+        contentCard.SetVisible(commandRow, Commands); contentCard.SetVisible(promptRow, !Commands);
     }
     private void ShowTiming() { foreach (var (row, modes) in timing) timingCard.SetVisible(row, frequency.SelectedId is { } mode && modes.Contains(mode)); }
 
@@ -302,7 +282,7 @@ public sealed class ScheduleEditorView : SheetFormView
     internal Dictionary<string, object?> Collect(out ConversationEntry owner)
     {
         var picked = owner = Owner ?? throw new ArgumentException(LinuxStrings.ScheduleEditors_Collect_1);
-        var room = picked.Target.IsRoom; var frequencyId = frequency.SelectedId!;
+        var frequencyId = frequency.SelectedId!;
         draft.Name = name.Text ?? ""; draft.Action = Commands ? "command" : "prompt"; draft.Content = (Commands ? command.Text : prompt.Text) ?? ""; draft.Frequency = frequencyId;
         if (frequencyId == "once")
         {
@@ -315,7 +295,7 @@ public sealed class ScheduleEditorView : SheetFormView
         draft.IntervalDays = intervalDays(); draft.IntervalHours = intervalHours(); draft.StartHour = startHour(); draft.EndHour = endHour();
         if (startDate.SelectedDate is { } start) draft.StartDate = start.Date;
         draft.Expression = expression.Text ?? "";
-        return draft.Payload(room, room ? replyTo.Where(id => picked.Room?.MemberIds.Contains(id) == true).ToArray() : []);
+        return draft.Payload();
     }
     public override Task SaveAsync()
     {

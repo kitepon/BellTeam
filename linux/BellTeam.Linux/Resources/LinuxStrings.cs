@@ -448,7 +448,6 @@ internal static class LinuxStrings
     public static string MainWindow_ShowLattice_1 => Get("MainWindow_ShowLattice_1");
     public static string MainWindow_ShowPage_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_ShowPage_1"), a0);
     public static string MainWindow_ShowPeerSheet_1 => Get("MainWindow_ShowPeerSheet_1");
-    public static string MainWindow_ShowReplyMenu_1 => Get("MainWindow_ShowReplyMenu_1");
     public static string MainWindow_ShowServerGuide_1 => Get("MainWindow_ShowServerGuide_1");
     public static string MainWindow_ShowWorkGraph_1 => Get("MainWindow_ShowWorkGraph_1");
     public static string MainWindow_UpdateQueue_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_UpdateQueue_1"), a0);
@@ -668,7 +667,6 @@ internal static class LinuxStrings
     public static string ScheduleEditors_ScheduleEditorView_8 => Get("ScheduleEditors_ScheduleEditorView_8");
     public static string ScheduleEditors_Stepper_1 => Get("ScheduleEditors_Stepper_1");
     public static string ScheduleEditors_Stepper_2 => Get("ScheduleEditors_Stepper_2");
-    public static string ScheduleEditors_TargetChanged_1 => Get("ScheduleEditors_TargetChanged_1");
     public static string ScheduleEditors_TimeBox_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ScheduleEditors_TimeBox_1"), a0);
     public static string ScheduleEditors_TimeBox_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ScheduleEditors_TimeBox_2"), a0);
     public static string ScreenView_Banner_1 => Get("ScreenView_Banner_1");

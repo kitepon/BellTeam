@@ -7,6 +7,8 @@ public sealed class ConversationDraft
     public bool Sending { get; private set; }
     public bool Attaching { get; set; }
     public string[] Targets { get; set; } = [];
+    // room-v2: default / auto / all; choosing members (Targets) sends as "member" (Workspace.SendMode).
+    public string Mode { get; set; } = RoomSendMode.Default;
     // The message picked for the next send (reply.md); sent as reply_to, cleared when the send starts.
     public ReplyReference? Quote { get; set; }
     // The selected text of a part reply (full, for the request; Quote.Text is cut for display).
@@ -17,7 +19,7 @@ public sealed class ConversationDraft
     public DraftContent BeginSendContent()
     {
         if (Sending || Attaching || !HasContent) throw new InvalidOperationException(CoreStrings.ConversationDraft_BeginSendContent_1);
-        var sent = new DraftContent(Text.Trim(), Attachments.ToArray(), Targets.ToArray(), Quote, Selection);
+        var sent = new DraftContent(Text.Trim(), Attachments.ToArray(), Targets.ToArray(), Quote, Selection, Targets.Length != 0 ? RoomSendMode.Member : Mode);
         Text = "";
         Quote = null; Selection = null;
         Attachments.Clear();
@@ -45,8 +47,10 @@ public sealed class ConversationDraft
 // The composer's reply-target capsule in a room, worded like the Mac targetLabel.
 public static class ReplyTarget
 {
-    public static string Label(bool routingEnabled, IReadOnlyList<string> selectedNames)
-        => selectedNames.Count == 0 ? routingEnabled ? CoreStrings.ConversationDraft_Label_1 : CoreStrings.ConversationDraft_Label_2
-        : selectedNames.Count == 1 ? CoreStrings.ConversationDraft_Label_3(selectedNames[0]) : CoreStrings.ConversationDraft_Label_4(selectedNames.Count);
-    public static string RoutingUnsetError  => CoreStrings.ConversationDraft_RoutingUnsetError_1;
+    public static string Label(string mode, IReadOnlyList<string> selectedNames, string? defaultName)
+        => selectedNames.Count == 1 ? CoreStrings.ConversationDraft_Label_3(selectedNames[0])
+        : selectedNames.Count > 1 ? CoreStrings.ConversationDraft_Label_4(selectedNames.Count)
+        : mode == RoomSendMode.Auto ? CoreStrings.ConversationDraft_Label_1 : mode == RoomSendMode.All ? CoreStrings.ConversationDraft_Label_2
+        : defaultName is null ? CoreStrings.ConversationDraft_Label_5 : CoreStrings.ConversationDraft_Label_6(defaultName);
+    public static string RoomRowTo(string name) => CoreStrings.Timeline_RoomRowTo_1(name);
 }
