@@ -169,18 +169,26 @@ struct StoreAccountCard: View {
             }
         }
 
-        /// 払っているiPhone・iPad: 別の端末のQRを読んで承認する。
+        /// 払っている端末: 別の端末を承認する。QRはカメラのある端末で読み、参加コードの貼り付けはカメラの無い端末（Macも）でもできる（契約1.70 11.12）。
         @ViewBuilder private var approver: some View {
-            #if os(iOS) && !targetEnvironment(macCatalyst)
-            if QRScannerView.isAvailable {
-                Divider()
-                Text("別の端末を承認する").font(.subheadline.weight(.semibold))
-                Text("承認したい端末に出ているQRを読み取ります。自分で始めたものだけ承認してください。2台は同じネットワーク（同じLAN）につないでください。")
-                    .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+            Divider()
+            Text("別の端末を承認する").font(.subheadline.weight(.semibold))
+            Text(canScan
+                 ? String(localized: "承認したい端末に出ているQRを読み取ります。自分で始めたものだけ承認してください。2台は同じネットワーク（同じLAN）につないでください。")
+                 : String(localized: "承認したい端末に出ている参加コードを貼り付けます。自分で始めたものだけ承認してください。2台は同じネットワーク（同じLAN）につないでください。"))
+                .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+            if canScan {
                 Button("QRを読み取る", systemImage: "qrcode.viewfinder") { scanning = true }
                     .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("store-scan")
-                paste
             }
+            paste
+        }
+
+        private var canScan: Bool {
+            #if os(iOS) && !targetEnvironment(macCatalyst)
+            QRScannerView.isAvailable
+            #else
+            false
             #endif
         }
 
