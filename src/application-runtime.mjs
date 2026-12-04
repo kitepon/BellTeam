@@ -232,15 +232,13 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
       ]) {
         const began = performance.now()
-        let timer
-        try {
-          // A step that never finishes must not hold the exit: it names itself and the close goes on (the process ends anyway).
-          const outcome = await Promise.race([Promise.resolve().then(stop).then(() => 'done'), new Promise(resolve => { timer = setTimeout(resolve, STOP_STEP_MS, 'timeout') })])
-          if (outcome === 'timeout') process.stderr.write(`BODY_STOP_STEP_TIMEOUT ${String(stop).replace(/^\(\) => /, '').slice(0, 60)}\n`)
-        } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
+        const label = String(stop).replace(/^\(\) => /, '').slice(0, 60)
+        // A step is never cut (stores, ledgers and receipts close inside them): one that is still running after 3 s only names itself.
+        const timer = setTimeout(() => process.stderr.write(`BODY_STOP_PENDING ${label}\n`), STOP_STEP_MS)
+        try { await stop() } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
         // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
         const took = Math.round(performance.now() - began)
-        if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${String(stop).replace(/^\(\) => /, '').slice(0, 60)}\n`)
+        if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${label}\n`)
       }
       if (errors.length) throw new AggregateError(errors, 'APPLICATION_CLOSE_FAILED')
     })()

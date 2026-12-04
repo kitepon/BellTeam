@@ -278,18 +278,18 @@ stateDiagram-v2
   Serving --> Signalled: SIGTERM (supervisor waitForShutdown)
   Signalled --> Contact: stop(): onShutdownSignal contact (execution persists markers, bounded 10 s)
   Contact --> Closing: close(): quiesce socket, modules, scheduler, public/internal servers (open streams ended), providers
-  Closing --> GatewayLast: each step bounded 3 s (BODY_STOP_STEP_TIMEOUT names a hung step, close goes on); steps over 200 ms log BODY_STOP_SLOW
+  Closing --> GatewayLast: every step is awaited to its end; one still running after 3 s logs BODY_STOP_PENDING, a finished one over 200 ms logs BODY_STOP_SLOW
   GatewayLast --> Exited: gateway.close() then socket directory removed, supervisor exits
   Exited --> [*]
-  Signalled --> Forced: loop still held 3 s after stop() ends (BODY_EXIT_FORCED lists the resources), process.exit(0)
-  Forced --> [*]
+  Exited --> Held: loop still held 3 s after stop() ends (BODY_EXIT_HELD lists the resources, no exit is forced)
+  Held --> [*]: the lab names the holder, its owner fixes it
 ```
 
 | Step | Owner | Contract |
 | --- | --- | --- |
 | Order | runtime (`application-runtime.mjs close()`) | The gateway and the socket directory are the last two steps; `/healthz` on 18891 answers until then. Other modules stop only through their public `close()/stop()`; none is changed. |
 | Streams | runtime | `closeServer` also calls `closeAllConnections()`, so the gateway's `/api/events` upstream cannot hold `server.close()` now that the gateway no longer closes first. |
-| Bound | runtime | A step that has not finished in 3 s logs `BODY_STOP_STEP_TIMEOUT <step>` and the close continues. Self-exit: the process ends after the last step, or 3 s later by `process.exit(0)` (`supervisor.mjs`). Not a guard on the update: the updater contract and the 30 s grace are unchanged. |
-| Evidence | runtime | stderr lines above are the timestamped record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
+| Naming, not cutting | runtime | No step is skipped and the process is not forced out: stores, ledgers, receipts and queues close inside their steps and must finish (Tronie 2026-12-04). A step still running after 3 s logs `BODY_STOP_PENDING <step>`; the holder is then fixed at its root. The 30 s grace stays the only cut, as before. |
+| Evidence | runtime | stderr lines above (BODY_STOP_PENDING / BODY_STOP_SLOW / BODY_EXIT_HELD) are the record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
 
-Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end of `stop()`; a never-finishing step is bounded and names itself); `test/application-runtime.test.mjs` (close order, stream end). Lab: Centi runs `docker stop` on the new Body and reads the exit time and the log lines.
+Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end of `stop()`; a slow step is awaited and names itself); `test/application-runtime.test.mjs` (close order, stream end). Lab: Centi runs `docker stop` on the new Body and reads the exit time and the log lines.
