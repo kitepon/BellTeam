@@ -62,6 +62,7 @@ test('launchContext composes global, member, AGENTS.local and remote note in mem
   assert.ok(at('# BellTeam Common Rules') < at('# 自分のBot情報') && at('# 自分のBot情報') < at('HANDOFF-TEXT'))
   assert.ok(at('HANDOFF-TEXT') < at('LOCAL-RULES') && at('LOCAL-RULES') < at('# Remote seat'))
   assert.ok(launchContext.text.includes(binding.projectRoot))
+  assert.equal(launchContext.text.includes('# Role: Orchestrator'), at('# Role: Orchestrator') > at('# Remote seat'), 'Claude-only rule is appended last when the member is Claude')
   assert.match(launchContext.revision, /^[a-f0-9]{16}$/u)
   assert.deepEqual(f.effects, ['project.composeInstructions'], 'launchContext writes nothing')
   await f.request('profile.update', { botId: 'bot-a', changes: { projectRoot: '/Users/quo/other' } })

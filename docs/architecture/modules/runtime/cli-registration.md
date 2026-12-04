@@ -158,6 +158,8 @@ flowchart TD
   Files --> Trust["Codex: hooks.state trust re-issued for every moved position, same pass"]
   Files -->|Claude, Codex, Cursor PreToolUse| RatchetHook["Ratchet advisory hook in the tool call's working directory"]
   Members["members module (Belota)"] --> Rules["AGENTS.md / CLAUDE.md in CLI homes: ONE writer"]
+  Rule["config/common-claude.md (members-owned text)"] -->|"CLAUDE.md only: @AGENTS.md + rule"| Rules
+  Rule -->|"remote Claude seat: appended to launchContext text"| Remote["remote seat append_system_prompt"]
 ```
 
 | Step | From → to | Data | Owner |
@@ -165,7 +167,7 @@ flowchart TD
 | E1 | product → BellTeam | `bellteam.harness-entries.v1` (v1.1 below), printed by the product's own CLI (`<product> harness-entries --json`, read-only: no init, no network, no file write (one narrow exception: Aiterm's `aiterm-setup harness-entries` writes only Aiterm's own `~/.config/aiterm-mcp/codex-parent-hooks/config.json`, which its Codex hook reads; every CLI file stays BellTeam's); may take `--home <seat home>` and the product's own scope flags) or placed by a shared tool as `/srv/bellteam/shared/tools/<id>/harness-entries.json` (atomic, its own file). | the product |
 | E2 | `config/harness-products.json` | the ordered list of products BellTeam reads and how (command or file). The order fixes hook positions, so Codex trust stays valid. | BellTeam |
 | E3 | CLI registration → CLI files | MCP entries go through the CLI's public command or API (P1). Hooks and the MCP files no CLI writes go through BellTeam's single atomic writer (P2), merged by product tag; entries from a product absent from E2 are not touched. `settings` keys only from a fixed allowlist. | BellTeam |
-| E4 | members → CLI homes | AGENTS.md / CLAUDE.md: one implementation (members-project-files.mjs); the body's global-instructions.mjs second writer retires. For Antigravity, the same operation writes the first part to `~/.gemini/AGENTS.md` and later parts to `~/.gemini/config/rules/bellteam-global-N.md`. Both normal and temporary ACP use this shared effective HOME. | Members (render) / Runtime (write) |
+| E4 | members → CLI homes | AGENTS.md / CLAUDE.md: one implementation (members-project-files.mjs); the body's global-instructions.mjs second writer retires. For Antigravity, the same operation writes the first part to `~/.gemini/AGENTS.md` and later parts to `~/.gemini/config/rules/bellteam-global-N.md`. Both normal and temporary ACP use this shared effective HOME. `CLAUDE.md` (`~/.claude` and each Bot project) is `@AGENTS.md` + a blank line + `config/common-claude.md` read by the writer at write time; no other CLI file gets it. A remote seat whose Bot harness is `claude` gets the same file appended to the members `launchContext` text (`members/dispatcher.mjs`), so other harnesses get nothing new. | Members (render) / Runtime (write) |
 
 Ratchet publishes the read-only E1 at `/srv/bellteam/shared/tools/ratchet/current/harness-entries.json`. Runtime reads it through the existing E2 order at the end of the pass so existing hooks keep their positions. Claude and Codex receive their native `PreToolUse` groups and Cursor receives its native `preToolUse` handler. The existing ownership match updates only Ratchet commands on subsequent passes. Ratchet gives advice through each harness's hook response. A missing or invalid E1 uses the existing diagnostic and preserves the seat's settings. The published E1 scopes registration to those three harnesses.
 

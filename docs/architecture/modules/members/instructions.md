@@ -36,7 +36,7 @@ flowchart LR
   Render --> Compose
   Compose --> Agents[生成AGENTS.md]
   Agents --> CLI[各CLIの既project指示読込]
-  Claude["CLAUDE.md = @AGENTS.md"] --> Agents
+  Claude["CLAUDE.md = @AGENTS.md + common-claude.md"] --> Agents
 ```
 
 正本は `/srv/bellteam/bots/<bot-id>/AGENTS.local.md`。これは全席が任意に使える個別指示で、生成処理が作成・編集するファイルではない。本人と正規の設置担当はこのファイルを保存し、次の起動準備又は既プロフィール更新から再生成する。roleへ本文を入れず、生成AGENTS/CLAUDEを直接編集しない。
