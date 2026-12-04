@@ -6,6 +6,7 @@ import test from 'node:test'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 import { authMediationTools, authMediationToolHandlers } from '../src/auth-mediation/mcp.mjs'
 import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
+import { queueStore } from '../src/auth-mediation/queue-store.mjs'
 import { authMediationEffectTimeout, authMediationRootTimeout, createSlots } from '../src/auth-mediation-ipc.mjs'
 import { validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
   validateAuthMediationReady, AUTH_MEDIATION_STATE_COMPATIBILITY } from '../src/auth-mediation-protocol.mjs'
@@ -150,6 +151,14 @@ test('a long MCP run does not block a socket caller, and each call keeps its own
   const quick = await dispatcher.dispatch('resolve', { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }, { generation }, fast)
   assert.equal(quick.outcome, 'granted'); assert.deepEqual(quick.env, { API_KEY: SECRET })
   release(); assert.equal((await run).stdout, 'done')
+})
+
+test('audit lines carry the call\'s wait_ms from the queue store, and none outside a queued call', async () => {
+  const { call, dir } = await fixture(), req = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }
+  const lines = async () => { await new Promise(r => setTimeout(r, 20)); return (await readFile(join(dir, 'audit.jsonl'), 'utf8')).trim().split('\n').map(l => JSON.parse(l)) }
+  await call('resolve', req); const before = (await lines()).length
+  await queueStore.run({ wait_ms: 1234 }, () => call('resolve', req))
+  const all = await lines(); assert.equal(all.slice(0, before).some(l => 'wait_ms' in l), false); assert.ok(all.length > before); assert.ok(all.slice(before).every(l => l.wait_ms === 1234))
 })
 
 test('slots: at most 8 run at once, the ninth waits in order and starts when one ends', async () => {

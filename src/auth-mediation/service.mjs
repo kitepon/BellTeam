@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createReadStream } from 'node:fs'
+import { queueStore } from './queue-store.mjs'
 import { appendFile, readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { createAuthCore } from './core.mjs'
@@ -30,7 +31,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
   }
   const items = createItemCache({ runOp: args => (runOp ?? (lab ? labOp : opRunner({ exe: opExe, withToken })))(args) })
   const core = createAuthCore({ realpath, store: createPolicyStore(policyPath, firstAdmins, lab), items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
-    audit: line => appendLine(auditPath, JSON.stringify(line) + '\n') })
+    audit: line => appendLine(auditPath, JSON.stringify({ ...line, ...queueStore.getStore() }) + '\n') })
   const within = (effect, work) => calls.run(effect, work)
   // Admin verbs read, change and rewrite policy.json, so they run one after another.
   const serial = work => { const next = adminTail.then(work, work); adminTail = next.catch(() => {}); return next }

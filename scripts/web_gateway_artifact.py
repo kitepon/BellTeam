@@ -241,6 +241,7 @@ BUSINESS_FILES = {
         'src/auth-mediation/keyuse.mjs',
         'src/auth-mediation/mail.mjs',
         'src/auth-mediation/policy.mjs',
+        'src/auth-mediation/queue-store.mjs',
         'src/auth-mediation/redact.mjs',
         'src/auth-mediation/service.mjs',
         'src/auth-mediation/sshkey.mjs',
