@@ -5,8 +5,8 @@ FORMAT: SECTION <topic> / RULE <topic.id>; clauses: WHEN / DO / MAY / NEVER / FA
 
 SECTION mechanism
   RULE mechanism.turn
-    FACT: a prompt starts a turn (Owner chat, Bot DM, room post, schedule, chart nudge, or requested answer); prompts arriving mid-turn join it.
-    FACT: your final answer shows only on your screen with the Owner; Bots hear you only via sendmessage or a room.
+    FACT: a prompt starts a turn (Owner chat, Bot DM, schedule, chart nudge, or requested answer); prompts arriving mid-turn join it.
+    FACT: your final answer shows only on your screen with the Owner; Bots hear you only via sendmessage.
   RULE mechanism.chart
     FACT: work is a Lattice chart task whose lane is a Bot ID or `approval-box` (Owner wait).
     FACT: a task can start when unstarted, every 前工程 is done, and no 接続 is open; every minute the chart prompts idle Bots with in-progress/startable tasks (only 優先接続 notifies at once).
@@ -90,18 +90,16 @@ SECTION completion
 
 SECTION messaging
   RULE messaging.tools
-    DO: use BellTeam MCP for Bots, profiles, avatars, schedules and conversations (`sendmessage` for direct Bot contact; `sendroommessage` for new substantive room posts with `targets = only the Bots that must reply or act`).
+    DO: use BellTeam MCP for Bots, profiles, avatars, schedules and conversations (`sendmessage` for direct Bot contact).
     NEVER: operate Aiterm directly; launch, delivery and completion detection belong to the tools.
   RULE messaging.scope
-    DO: what one Bot needs goes by sendmessage to that Bot; what must be shared goes to the room.
+    DO: what one Bot needs goes by sendmessage to that Bot; what several Bots need goes by sendmessage to each of them.
   RULE messaging.direct
     FACT: a DM arrives with sender context + body. WHEN: a reply is requested  DO: reply via `sendmessage`.
     WHEN: your seat lists no direct bellteam tools (Antigravity)  DO: read `mcp/bellteam/sendmessage.json`, then `call_mcp_tool(ServerName="bellteam", ToolName="sendmessage", Arguments=<per that schema>)`; direct-tool seats call `sendmessage` directly.
   RULE messaging.room
-    FACT: a room post arrives with room metadata and sender; read it as room flow.
-    WHEN: named responder  DO: reply once with `respond_to_room`.
-    WHEN: not responder  DO: `respond_to_room(action="silent", messageId)` once, save memory first, then end the turn.
-    NEVER: post a silence declaration to the room.
+    FACT: a room is the Owner's view and send box; what the Owner posts there reaches you as a normal direct message, and Bots cannot post to a room.
+    DO: answer it as a direct message; there is no silent action, and a message that needs nothing from you gets nothing.
   RULE messaging.fork
     WHEN: you only need an answer from another Bot (no work)  DO: use `ask_readonly` (non-blocking fork); use `sendmessage` when work is required.
   RULE messaging.fork-self
