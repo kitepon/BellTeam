@@ -9,7 +9,7 @@ import { SeatTurns } from './seat-turns.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
 import { SelfTurns, readObserverTurns } from './self-turns.mjs'
 import { checkObserverProjects } from './observer-check.mjs'
-import { chooseRoomResponder } from './room-routing.mjs'
+import { chooseRoomMember } from './room-routing.mjs'
 
 // 最初に直接会話を接続し、初期案内の初期化後に観測と部屋を初期化する。
 export function createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime = null, seatObservation = true, onLogCorruption,
@@ -57,14 +57,11 @@ export function createConversationServices({ root, bots, transport, notification
     await rooms.initialize()
     sourceRooms = rooms
     const roomMessenger = new RoomMessenger({
-      rooms, bots, transport, assets, forwardSource,
-      admitWork: () => aiControl.admit(),
+      rooms, bots,
       requireAccess: () => aiControl.assertEnabled(),
+      send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : messenger.userTurn(input).accepted,
       automaticRouting: () => settings.configuration('routing').enabled,
-      chooseResponder: value => chooseRoomResponder({ ...value, apiKey: settings.configuration('routing').apiKey }),
-      onMessage: record => notifications.room(record),
-      onInterimWords: (botId, groupId, words) => messenger.appendInterimWords(botId, groupId, words),
-      onTurnEnd: turn => turnReports.afterTurn(turn),
+      chooseMember: value => chooseRoomMember({ ...value, apiKey: settings.configuration('routing').apiKey }),
     })
     return { selfTurns, seatTurns, rooms, roomMessenger }
   }

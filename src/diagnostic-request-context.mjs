@@ -36,7 +36,7 @@ export function diagnosticRequestContext({ method, url }, frames = [], error = n
     route = `/api/${messages[1]}/:id/messages`
     operation = requestMethod === 'POST' ? 'message_send' : 'conversation_read'
     expected = requestMethod === 'POST' ? 'message_acceptance_response' : 'conversation_data_response'
-  } else if (requestMethod === 'POST' && ['/api/deliveries/direct', '/api/deliveries/room'].includes(path)) {
+  } else if (requestMethod === 'POST' && path === '/api/deliveries/direct') {
     route = path
     operation = 'message_send'
     expected = 'message_acceptance_response'

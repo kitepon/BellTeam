@@ -6,7 +6,6 @@ import { mkdtemp, mkdir, writeFile, appendFile, readFile, rm, stat } from 'node:
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { ConversationStore } from '../src/conversation-store.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
 import { createConversationDispatcher } from '../src/conversation/dispatcher.mjs'
 import { createConversationFacade } from '../src/conversation-facade.mjs'
 import { createConversationParentChannel, createConversationChildChannel } from '../src/conversation-ipc.mjs'
@@ -71,22 +70,18 @@ const work = anchor => ({ botId: anchor.target, sessionId: 'session-original', l
   inputRevision: 'job-original', deliveryId: anchor.deliveryId, context: anchor.context, contextId: anchor.contextId })
 
 test('work input reads only committed unique target originals and closed saved status', async t => {
-  const root = await directory(t), path = join(root, 'direct.jsonl'), roomPath = join(root, 'room.jsonl')
-  const store = new ConversationStore({ logPath: path, onCorruption: () => {} }), rooms = new RoomHistory(roomPath)
-  const expected = work(input), roomExpected = work(roomInput)
-  await writeFile(path, JSON.stringify(direct)); await writeFile(roomPath, JSON.stringify(room))
-  assert.equal(await store.workInput(expected), null); assert.equal(await rooms.workInput(roomExpected), null)
-  await appendFile(path, '\n'); await appendFile(roomPath, '\n')
+  const root = await directory(t), path = join(root, 'direct.jsonl')
+  const store = new ConversationStore({ logPath: path, onCorruption: () => {} })
+  const expected = work(input)
+  await writeFile(path, JSON.stringify(direct))
+  assert.equal(await store.workInput(expected), null)
+  await appendFile(path, '\n')
   assert.deepEqual(await store.workInput(expected), { ...expected, text: direct.message, progress: 'running' })
-  assert.deepEqual(await rooms.workInput(roomExpected), { ...roomExpected, text: room.message, progress: 'running' })
   assert.equal(await store.workInput({ ...expected, botId: 'bot-other', contextId: 'bot-other' }), null)
-  assert.equal(await rooms.workInput({ ...roomExpected, contextId: 'room-other' }), null)
   await appendFile(path, line({ schema: 'bellteam.delivery-status.v1', delivery_id: input.deliveryId, delivery: 'failed', error: 'private error' }))
-  await appendFile(roomPath, line({ schema: 'bellteam.room-delivery-status.v1', message_id: input.deliveryId, target: input.target, delivery: 'stopped', error: 'private error' }))
   assert.equal((await store.workInput(expected)).progress, 'failed')
-  assert.equal((await rooms.workInput(roomExpected)).progress, 'stopped')
-  await appendFile(path, line(direct)); await appendFile(roomPath, line(room))
-  assert.equal(await store.workInput(expected), null); assert.equal(await rooms.workInput(roomExpected), null)
+  await appendFile(path, line(direct))
+  assert.equal(await store.workInput(expected), null)
   await writeFile(path, line({ ...direct, message: '😀'.repeat(4001), delivery: 'private-status' }))
   const replaced = new ConversationStore({ logPath: path, onCorruption: () => {} })
   const bounded = await replaced.workInput(expected)
@@ -104,11 +99,11 @@ test('work-input dispatcher and real V8 IPC preserve closed binding and actual c
   } })
   const expected = work(h.directInput), roomExpected = work(h.roomRequest)
   const before = await readFile(h.directPath), beforeStat = await stat(h.directPath, { bigint: true })
-  for (const request of [expected, roomExpected]) {
-    const attempt = facade.store.workInput(request)
-    assert(attempt.completion instanceof Promise)
-    assert.deepEqual(await attempt, { ...request, text: direct.message, progress: 'running' }); await attempt.completion
-  }
+  const attempt = facade.store.workInput(expected)
+  assert(attempt.completion instanceof Promise)
+  assert.deepEqual(await attempt, { ...expected, text: direct.message, progress: 'running' }); await attempt.completion
+  // room-v2: a room has no deliveries of its own, so a room context has no work input.
+  assert.equal(await facade.store.workInput(roomExpected), null)
   assert.deepEqual(await readFile(h.directPath), before)
   assert.equal((await stat(h.directPath, { bigint: true })).mtimeNs, beforeStat.mtimeNs)
   const context = { generation, operationId: 'schema', actor: h.bot, continuation: false }
@@ -132,19 +127,8 @@ test('facade refuses mismatched work input and preserves the real completion on 
   actual.resolve(); await attempt.completion
 })
 
-test('work-input read freshly enforces room members and rejects oversized or non-closed output', async t => {
-  const h = await setup(t), d = h.dispatcher
-  await d.control('initialize', { generation, mode: 'restore', bots: h.fixture.bots }, control)
-  await d.control('resume', {}, control)
-  const request = work(h.roomRequest)
-  const run = params => d.dispatch('history.workInput', params,
-    { generation, operationId: 'fresh-room', actor: h.bot, continuation: false })
-  assert.equal((await run(request)).text, direct.message)
-  const path = join(h.root, 'rooms/room-conversation-probe/room.json')
-  const definition = JSON.parse(await readFile(path))
-  await writeFile(path, line({ ...definition, memberIds: definition.memberIds.filter(id => id !== h.bot.botId),
-    representativeId: definition.representativeId === h.bot.botId ? null : definition.representativeId }))
-  await assert.rejects(run(request), /ROOM_/)
+test('work-input rejects oversized or non-closed output', async () => {
+  const request = work({ ...input, context: 'direct', contextId: input.target })
   for (const value of [{ ...request, text: '😀'.repeat(4001), progress: '' },
     { ...request, text: 'work', progress: '', secret: 'no' }])
     assert.throws(() => validateConversationResult('history.workInput', value), { code: 'CONVERSATION_RESULT_INVALID' })

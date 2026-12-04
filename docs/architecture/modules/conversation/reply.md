@@ -13,7 +13,7 @@ Base read: `main` a1a98ae9 — `src/messenger.mjs` (`prepareUserTurn`, `userEnve
 - In: the Owner's direct conversation with a Bot, and rooms. One reply names exactly one earlier message of the same conversation.
 - Also in: a reply may name a selected part of the original's text ([Quoting a selected part](#quoting-a-selected-part)). A reply without a selection is exactly the whole-message reply below.
 - Out (v1, additive later): a Bot replying to a message through `sendmessage` / `sendroommessage` (those tools keep their closed input); replying to a Bot↔Bot `peer` row, a secret/question card, or a call row; quote chains (a quote never shows the original's own quote); editing or deleting a sent reply; an `around=<id>` page query (see [Jump](#jump-to-the-original)).
-- The prompt text is assembled here (`userEnvelope`, `directEnvelope`, `roomEnvelope`) and handed to execution as one opaque string. Execution (`transport.turn` / `notify`) and the queue items are unchanged, so no agreement with Kiro is needed. The queue item `message` stays the reply's own text.
+- The prompt text is assembled here (`userEnvelope`, `directEnvelope`) and handed to execution as one opaque string. Execution (`transport.turn` / `notify`) and the queue items are unchanged, so no agreement with Kiro is needed. The queue item `message` stays the reply's own text.
 
 ## Names (do not mix)
 
@@ -21,7 +21,6 @@ Base read: `main` a1a98ae9 — `src/messenger.mjs` (`prepareUserTurn`, `userEnve
 | --- | --- | --- |
 | `reply_to` | NEW. The message this one replies to. Request body, saved record, history item. | added |
 | `in_reply_to` | Direct record only: a fork answer relayed for an `ask_readonly` delivery ([fork-inquiry](fork-inquiry.md)). Never projected to clients. | none |
-| `responseTo` | Room post only: the idempotency key of a responder's `respond_to_room` answer ([rooms](rooms.md)). | none |
 | `reply_id` (result of a turn) | The id of the Bot's saved final answer. | none |
 
 ## Contract
@@ -45,7 +44,7 @@ Base read: `main` a1a98ae9 — `src/messenger.mjs` (`prepareUserTurn`, `userEnve
 | Conversation | Quotable originals | Not quotable |
 | --- | --- | --- |
 | Direct (Owner ↔ Bot) | rows shown as `kind: "message"` (the Owner's sends, the Bot's sends to the Owner, a saved final answer) and `kind: "interim"` (the Bot's in-turn words) | `peer` rows, secret/question cards |
-| Room | any room message of that room (`bellteam.room-message.v1`, kind `message` or `schedule`) | status/routing rows, cards |
+| Room | any shown text row of that room's unified log (`RoomTimeline`; the sender is the member, or the Owner for an Owner row; room-v2) | cards, machine rows |
 
 A row of another conversation, an unknown id and a quotable id whose row cannot be read all count as [not available](#original-not-available).
 
@@ -68,7 +67,7 @@ reply_to := { id, available: true,  sender: {id, name}, at, text, truncated?, im
 | `truncated` | `true` only when `text` was cut (clients add the ellipsis) |
 | `image` | `true` when the original carried images (an image-only original has `text: ""`) |
 
-- Direct rows: `bellteam.direct-message.v1` gains optional `reply_to` (`validateDirectLogRecord` allows it). Room rows: `bellteam.room-message.v1` gains optional `reply_to`. A row without the field is exactly today's row.
+- Direct rows: `bellteam.direct-message.v1` gains optional `reply_to` (`validateDirectLogRecord` allows it). A room has no rows of its own: a room post is the same direct post per recipient, and the unified log carries those rows as written. A row without the field is exactly today's row.
 - `bellteam.delivery-status.v1`, interim words and routing/delivery status rows never carry it.
 
 ### History (read)
@@ -76,7 +75,7 @@ reply_to := { id, available: true,  sender: {id, name}, at, text, truncated?, im
 Every place that projects the saved row to a client returns the field unchanged and untouched by later events: the history page (`GET /api/bots/{id}/messages`, `GET /api/rooms/{id}/messages`) and the export built from the same projection. SSE payloads stay topic + target ids only.
 
 - Direct: `messageItem` (`kind: "message"`, direction `outgoing`) adds `reply_to`. Rows that cannot carry it (`interim`, `peer`, answers) are unchanged.
-- Room: `RoomHistory.project` already returns the saved row, so `reply_to` passes through.
+- Room: the unified log carries the member's row as written, so `reply_to` passes through.
 - An item without `reply_to` has no key. Clients treat a missing key as "not a reply".
 
 ### Original not available
@@ -121,18 +120,7 @@ Direct (`userEnvelope` → `directEnvelope`):
 <message>
 ```
 
-Room (`roomEnvelope`, same block after the `「sender」からあなたへ…` line; the `silent` suffix is unchanged):
-
-```text
-メッセージID: <this message id>
-「オーナー」からあなたへ次のメッセージが届いています。
-
-これは次の発言への返信です。
-返信先: 「<sender>」 <JST time>（メッセージID: <id>）
-> <quoted text>
-
-<message>
-```
+Room: there is no room envelope (room-v2); a room post is the same direct post per recipient, so the block above is what every recipient reads.
 
 - Time is JST `YYYY-MM-DD HH:mm JST` (the helper `jst` already in `messenger.mjs`). The Owner is written 「オーナー」 like the existing envelopes.
 - Every quoted line starts with `> `; when `truncated`, the last line ends with `…`; an empty text with `image: true` is `> （画像）`.
@@ -255,8 +243,7 @@ flowchart TD
     Dsp["direct-receipt-assembly dispatch: passes record.reply_to to userEnvelope"]
   end
   subgraph Room["room path"]
-    RM["CHANGED RoomMessenger.sendRoomMessageInOrder: resolve snapshot, save in record"]
-    REnv["CHANGED roomEnvelope: replyNotice(record.reply_to)"]
+    RM["RoomMessenger.sendroommessage: picks recipients; each gets the direct post above (room-v2)"]
   end
   subgraph Reply["NEW src/reply-reference.mjs"]
     Valid["validReplyTo(value)"]
@@ -266,11 +253,10 @@ flowchart TD
   end
   subgraph Lookup["lookup of the original (read only)"]
     SQ["NEW ConversationStore.quoteSource(botId, id)"]
-    RQ["NEW RoomRegistry.quoteSource(roomId, id) via RoomHistory.byId"]
+    RQ["RoomRegistry.quoteSource(roomId, id) via RoomTimeline (unified log)"]
   end
   subgraph Read["history projection"]
     MI["CHANGED conversation-store messageItem: reply_to"]
-    RP["RoomHistory.project: passes saved row (no change)"]
     WM["webMessage: unchanged, copies keys"]
   end
   Pick --> Val --> Fac --> Req --> Disp
@@ -283,9 +269,7 @@ flowchart TD
   Snap --> RM
   Rec --> Env
   Dsp --> Env --> Notice
-  RM --> REnv --> Notice
   Rec --> MI --> WM --> Draw
-  RM --> RP --> WM
 ```
 
 Public surface after the change: the two HTTP POST bodies gain `reply_to`; history items gain `reply_to`; the module exports `reply-reference` helpers. No MCP tool, SSE event, queue item, status or execution port changes.
@@ -299,7 +283,7 @@ flowchart LR
   Child -->|"read by id, same conversation only"| Source["direct-messages.jsonl view / room messages view"]
   Source -->|"original row"| Child
   Child -->|"snapshot {sender, at, text<=300, image?}"| Row["new row with reply_to"]
-  Row -->|"append, fsync"| Log["logs/direct-messages.jsonl or rooms/ID/messages.jsonl"]
+  Row -->|"append, fsync"| Log["logs/direct-messages.jsonl"]
   Row -->|"replyNotice(snapshot) + body = one string"| Transport["execution transport.turn / notify"]
   Transport --> Bot["Bot turn"]
   Log -->|"project, reply_to unchanged"| Page["history page / export"]

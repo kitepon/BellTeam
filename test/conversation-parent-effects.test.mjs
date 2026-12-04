@@ -39,24 +39,6 @@ test('parent adapter reads fresh display fields and delegates only closed usage/
     { code: 'CONVERSATION_OBSERVER_SOURCE_CHANGED' })
 })
 
-test('room context uses the existing runner with only the fixed parent rooms root', async t => {
-  const ctx = context(), params = { roomId: 'room-a', messageId: 'message-a', speaker: 'A', text: 'Q' }
-  let captured
-  t.mock.method(childProcess, 'spawn', (command, args, options) => {
-    assert.equal(command, 'throughline'); assert.deepEqual(args, ['room-context', '--json'])
-    assert.deepEqual(options, { stdio: ['pipe', 'pipe', 'pipe'] })
-    const child = new EventEmitter(); child.stdout = new PassThrough(); child.stderr = new PassThrough()
-    child.stdin = new Writable({ write(chunk, _encoding, done) { captured = JSON.parse(chunk); done() },
-      final(done) { child.stdout.end(JSON.stringify({ schema: 'throughline.room_context.v1', status: 'ready',
-        turns: [{ messageId: params.messageId, speaker: params.speaker, text: params.text }] })); done(); setImmediate(() => child.emit('close', 0)) } })
-    return child
-  })
-  syncBuiltinESMExports()
-  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports() })
-  const adapter = createConversationParentEffects({ getServices: () => ({ roomsRoot: '/parent/fixed/rooms' }) })
-  assert.deepEqual(await adapter('runtime.room.context', params, ctx), { turns: [{ speaker: 'A', text: 'Q' }] })
-  assert.deepEqual(captured, { projectPath: '/parent/fixed/rooms', ...params })
-})
 
 test('save handles retain their original parent gate/runtime and track real root/read completion before read', async () => {
   const ctx = context(), actual = Promise.withResolvers(), read = Promise.withResolvers(), gateDone = Promise.withResolvers()

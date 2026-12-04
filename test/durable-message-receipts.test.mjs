@@ -152,7 +152,12 @@ test('actual dispatcher sends direct append through the parent writer and emits 
   const result = await dispatcher.dispatch('direct.post', input, { generation, operationId: 'receipt-child', actor: { kind: 'owner' }, continuation: false })
   assert.equal((await f.service.store.records()).find(row => row.delivery_id === result.delivery_id).message, input.message)
   assert.equal(methods.filter(method => method === 'direct.log.append').length, 1)
-  assert.equal(events.length, 1); assert.equal(f.notices.length, 0)
+  assert.equal(events.filter(event => !event.roomIds.length).length, 1); assert.equal(f.notices.length, 0)
+  // room-v2: the same saved row is written once into the unified log of the room the Bot is in, and that room is told.
+  const lines = (await readFile(join(f.root, 'rooms/room-conversation-probe/timeline.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
+  assert.equal(lines.length, 1)
+  assert.deepEqual([lines[0].item.botId, lines[0].item.id, lines[0].item.message], [fixtureData.bots[0].id, `${fixtureData.bots[0].id}:${result.delivery_id}`, 'child saved'])
+  assert.deepEqual(events.filter(event => event.roomIds.length).map(event => event.roomIds), [['room-conversation-probe']])
 })
 
 const until = async predicate => { for (let n = 0; n < 2000 && !await predicate(); n++) await new Promise(resolve => setTimeout(resolve, 1)); assert.ok(await predicate(), 'did not settle') }

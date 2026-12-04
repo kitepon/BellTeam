@@ -5,12 +5,14 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { CONVERSATION_STATE_COMPATIBILITY as compatibility, assertConversationStateCompatibility } from '../src/conversation/state-compatibility.mjs'
 import { ConversationStore } from '../src/conversation-store.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
+import { RoomTimeline } from '../src/room-timeline.mjs'
 import { MessageAssets } from '../src/message-assets.mjs'
 import { SelfTurns } from '../src/self-turns.mjs'
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/conversation-reader-v1.json', import.meta.url), 'utf8'))
 const line = value => JSON.stringify(value) + '\n'
+// room-v2: the unified room log row (the member's row, room-unique id, member identity)
+const roomRow = { schema: 'bellteam.room-timeline.v1', item: { id: 'bot-a:message-a', kind: 'message', direction: 'incoming', at: '2026-11-03T00:00:00.000Z', message: '部屋の履歴', botId: 'bot-a', bot: { id: 'bot-a', name: 'A' }, optional_future: { keep: true } } }
 async function file(t) {
   const root = await mkdtemp(join(tmpdir(), 'conversation-reader-contract-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -43,64 +45,56 @@ test('direct reader preserves optional fields and accepted/unknown status withou
   assert.equal(await readFile(path, 'utf8'), content)
 })
 
-test('both readers preview complete JSON without newline exactly once when the newline arrives', async t => {
-  for (const room of [false, true]) {
-    const { path } = await file(t), record = room ? fixture.room : fixture.direct
-    await writeFile(path, JSON.stringify(record))
-    const reader = room ? new RoomHistory(path) : new ConversationStore({ logPath: path })
-    const read = () => room ? reader.messages() : reader.records()
-    assert.equal((await read()).length, 1)
-    await appendFile(path, '\n')
-    assert.equal((await read()).length, 1)
-  }
+test('direct reader previews complete JSON without newline exactly once; the room log waits for the newline', async t => {
+  const { path } = await file(t)
+  await writeFile(path, JSON.stringify(fixture.direct))
+  const store = new ConversationStore({ logPath: path })
+  assert.equal((await store.records()).length, 1)
+  await appendFile(path, '\n')
+  assert.equal((await store.records()).length, 1)
+  const room = await file(t)
+  await writeFile(room.path, JSON.stringify(roomRow))
+  const timeline = new RoomTimeline(room.path)
+  assert.deepEqual(await timeline.messages(), [])
+  await appendFile(room.path, '\n')
+  assert.deepEqual((await timeline.messages()).map(item => [item.id, item.optional_future]), [['bot-a:message-a', { keep: true }]])
 })
 
-test('incomplete tail is held by direct and rejected by Room without repair', async t => {
+test('an incomplete tail is held by direct and by the room log, never repaired', async t => {
   for (const room of [false, true]) {
-    const { path } = await file(t), content = line(room ? fixture.room : fixture.direct) + '{"schema":'
+    const { path } = await file(t), content = line(room ? roomRow : fixture.direct) + '{"schema":'
     await writeFile(path, content)
-    if (room) await assert.rejects(new RoomHistory(path).messages(), SyntaxError)
+    if (room) assert.equal((await new RoomTimeline(path).messages()).length, 1)
     else assert.equal((await new ConversationStore({ logPath: path }).records()).length, 1)
     assert.equal(await readFile(path, 'utf8'), content)
   }
 })
 
-test('direct rejects an unknown schema while Room retains the existing unknown object behavior', async t => {
+test('direct and the room log both reject an unknown schema', async t => {
   const { path } = await file(t)
   await writeFile(path, line(fixture.unknownRoom))
   await assert.rejects(new ConversationStore({ logPath: path }).entries(), /MESSAGE_LOG_INVALID/u)
-  assert.deepEqual(await new RoomHistory(path).messages(), [{ ...fixture.unknownRoom, routing: undefined }])
+  await assert.rejects(new RoomTimeline(path).messages(), /ROOM_TIMELINE_INVALID/u)
 })
 
 test('invalid complete batches do not partially replace a previously read snapshot', async t => {
   for (const room of [false, true]) {
-    const { path } = await file(t), initial = room ? fixture.room : fixture.direct
+    const { path } = await file(t), initial = room ? roomRow : fixture.direct
     await writeFile(path, line(initial))
-    const reader = room ? new RoomHistory(path) : new ConversationStore({ logPath: path })
+    const reader = room ? new RoomTimeline(path) : new ConversationStore({ logPath: path })
     const read = () => room ? reader.messages() : reader.records()
     assert.equal((await read()).length, 1)
-    await appendFile(path, line({ ...initial, id: 'second', delivery_id: 'second' }) + 'null\n')
+    await appendFile(path, line(room ? { ...roomRow, item: { ...roomRow.item, id: 'second' } } : { ...initial, delivery_id: 'second' }) + 'null\n')
     await assert.rejects(read())
-    assert.equal(reader.read.offset, Buffer.byteLength(line(initial)))
+    assert.equal((room ? reader.state : reader.read).offset, Buffer.byteLength(line(initial)))
     await assert.rejects(read())
   }
-})
-
-test('Room routing and target status remain separate, including accepted completion unknown', async t => {
-  const { path } = await file(t), content = line(fixture.room) + line(fixture.routing) + line(fixture.roomStatus)
-  await writeFile(path, content)
-  const [message] = await new RoomHistory(path).messages()
-  assert.deepEqual(message.routing, fixture.routing.routing)
-  assert.equal(message.deliveries[0].delivery, 'failed')
-  assert.deepEqual(message.deliveries[0].deliveryTracking, fixture.roomStatus.delivery_tracking)
-  assert.deepEqual(message.optional_future, { keep: true })
-  assert.equal(await readFile(path, 'utf8'), content)
 })
 
 test('missing histories remain empty and an existing self-turn cursor is read without observer calls', async t => {
   const { root, path } = await file(t)
   assert.deepEqual(await new ConversationStore({ logPath: path }).records(), [])
-  assert.deepEqual(await new RoomHistory(path).messages(), [])
+  assert.deepEqual(await new RoomTimeline(path).messages(), [])
   const statePath = join(root, 'self-turns.json'), content = line(fixture.selfTurns)
   await writeFile(statePath, content)
   const forbidden = () => assert.fail('reader fixture must not issue external work')

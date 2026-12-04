@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, appendFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { ConversationStore } from '../src/conversation-store.mjs'
-import { RoomMessenger } from '../src/room-messenger.mjs'
-import { RoomHistory } from '../src/room-history.mjs'
 import { validateConversationCallback, normalizeConversationCallback } from '../src/conversation/callbacks.mjs'
 import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { callConversationTool } from '../src/mcp-conversation-tools.mjs'
@@ -23,7 +21,7 @@ test('delivery.status accepts steered only as true with delivered, and normalize
   assert.throws(() => validateDirectLogRecord({ ...row, delivery: 'failed', steered: true }))
 })
 
-test('a steered delivered status is stored and exposed on direct list_messages and room deliveries; a later status clears it', async t => {
+test('a steered delivered status is stored and exposed on direct list_messages; a later status clears it', async t => {
   const root = await mkdtemp(join(tmpdir(), 'delivery-steered-')); t.after(() => rm(root, { recursive: true, force: true }))
   const bots = new Map([['bot-a', { id: 'bot-a', name: 'A' }], ['bot-b', { id: 'bot-b', name: 'B' }]])
   const logPath = join(root, 'direct.jsonl'), store = new ConversationStore({ logPath })
@@ -39,19 +37,4 @@ test('a steered delivered status is stored and exposed on direct list_messages a
   await callback.onStatus('failed')
   assert.equal((await store.timeline('bot-a')).at(-1).steered, undefined)
 
-  const path = join(root, 'room.jsonl'), history = new RoomHistory(path)
-  const room = { id: 'room-a', name: 'fixture', memberIds: ['bot-a', 'bot-b'] }
-  const rooms = new Map([[room.id, room]])
-  rooms.messages = () => history.messages()
-  rooms.appendMessage = (_id, value) => appendFile(path, JSON.stringify(value) + '\n')
-  const options = []
-  const roomMessenger = new RoomMessenger({ bots, rooms, automaticRouting: () => false, roomTurns: async () => [],
-    transport: { async notify(_bot, _text, value) { options.push(value); return { delivery: 'running' } } },
-    messageId: () => 'room-message', now: () => '2026-11-12T00:00:00Z' })
-  await roomMessenger.sendroommessage({ from: 'user', room: room.id, message: 'fixture', targets: ['bot-a'] })
-  await options[0].onStatus('delivered', null, null, { steered: true })
-  await options[1].onStatus('delivered')
-  const [message] = await history.messages()
-  assert.deepEqual(message.deliveries.map(item => item.steered), [true, undefined])
-  assert.equal(message.steered, undefined)
 })

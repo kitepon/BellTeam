@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { ConversationStore } from '../../src/conversation-store.mjs'
 import { RoomRegistry } from '../../src/room-registry.mjs'
+import { roomEntry } from '../../src/room-timeline.mjs'
 import { SecretRequests } from '../../src/secret-requests.mjs'
 import { OwnerQuestions, ownerAnswerMessage } from '../../src/owner-questions.mjs'
 import { AitermTransport } from '../../src/aiterm-transport.mjs'
@@ -102,7 +103,7 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
     for (const room of fixture.rooms) {
       const { id, recent, ...definition } = room
       await rooms.create(definition)
-      await rooms.appendMessage(id, { schema: 'bellteam.room-message.v1', kind: 'message', id: `baseline-${id}-1`, at: '2026-01-01T00:00:00Z', message: `${room.name}の初期行`, sender: { id: room.representativeId, name: bots.get(room.representativeId).name } })
+      await rooms.appendEntries(id, [roomEntry(bots.get(room.representativeId), { kind: 'message', id: `baseline-${id}-1`, at: '2026-01-01T00:00:00Z', message: `${room.name}の初期行`, direction: 'incoming' })])
       await rooms.messageView(id)
     }
     const logPath = join(root, 'direct.jsonl')
@@ -169,7 +170,7 @@ export async function startAppleIntegrationServer({ port = 0 } = {}) {
       await appendFile(state.logPath, line({ schema: 'bellteam.delivery-status.v1', delivery_id: scene === 'unknown' ? 'missing-fixture-id' : q.get('id') ?? 'baseline-bot-one-1', delivery: q.get('delivery') ?? 'failed' }))
     } else if (scene === 'room') {
       const definition = state.rooms.require(room), from = definition.representativeId
-      await state.rooms.appendMessage(room, { schema: 'bellteam.room-message.v1', kind: 'message', id, at: new Date().toISOString(), message: text, sender: { id: from, name: state.bots.get(from).name } })
+      await state.rooms.appendEntries(room, [roomEntry(state.bots.get(from), { kind: 'message', id, at: new Date().toISOString(), message: text, direction: 'incoming' })])
     } else if (scene === 'queue') {
       requireBot(bot)
       const roomId = q.get('room')

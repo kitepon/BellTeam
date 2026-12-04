@@ -78,11 +78,10 @@ export function createConversationParentChannel(child, { generation, admission, 
     validateConversationEffect(method, params, record.context)
     const rootMethod = (record.root ?? record).method
     const allowed = {
-      'execution.notify': ['direct.post', 'room.post', 'room.reply', 'delivery.resume', 'call.receive', 'fork.ask', 'fork.sweep'],
+      'execution.notify': ['direct.post', 'room.post', 'delivery.resume', 'call.receive', 'fork.ask', 'fork.sweep'],
       'execution.fork': ['fork.ask'],
       'execution.turn': ['user.post', 'user.turn'],
       'execution.reconcile': ['delivery.resume'], 'execution.closeLaunch': ['delivery.closeLaunch'],
-      'runtime.room.context': ['room.post', 'room.reply'],
       'execution.background.begin': ['user.post', 'user.turn', 'observation.poll'],
     }
     if (allowed[method]) check(allowed[method].includes(rootMethod))
@@ -92,7 +91,7 @@ export function createConversationParentChannel(child, { generation, admission, 
     if (method === 'runtime.observer.check') check(params.projects.every(item => record.allowedBots?.has(item.id)))
     if (method === 'execution.observation.source') check(record.allowedBots?.has(params.target))
     if (method === 'usage.routing.read') check(record.context.callbackKind === 'turn.end'
-      || ['room.post', 'room.reply', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
+      || ['room.post', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
     let value, delivery
     if (method === 'execution.background.begin') {
       const source = admission.deliveryFor(record.lease, params)

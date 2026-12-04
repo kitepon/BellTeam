@@ -20,7 +20,7 @@ class ConversationWriterTest(unittest.TestCase):
         self.f.setUp()
         self.addCleanup(self.f.doCleanups)
         manifest = dict(schema='bellteam.conversation.artifact.v1', component='conversation', sourceCommit='a'*40,
-            entry='payload/src/conversation-entry.mjs', runtime=dict(os='linux',arch='amd64',nodeMajor=26,parentProtocol=1,stateSchema=None,stateCompatibility=dict(directRecordSchemas=['bellteam.direct-message.v1','bellteam.interim-word.v1','bellteam.delivery-status.v1'],roomRecordSchemas=['bellteam.room-message.v1','bellteam.room-routing-status.v1','bellteam.room-delivery-status.v1'],roomSchema='bellteam.room.v1',scheduleSchema='bellteam.schedule.v1',selfTurnsSchema='bellteam.self-turns.v1',imageMimeTypes=['image/png','image/jpeg','image/webp','image/gif'],readerContract='bellteam.conversation-reader.v1')))
+            entry='payload/src/conversation-entry.mjs', runtime=dict(os='linux',arch='amd64',nodeMajor=26,parentProtocol=1,stateSchema=None,stateCompatibility=dict(directRecordSchemas=['bellteam.direct-message.v1','bellteam.interim-word.v1','bellteam.delivery-status.v1'],roomRecordSchemas=['bellteam.room-timeline.v1'],roomSchema='bellteam.room.v1',scheduleSchema='bellteam.schedule.v1',selfTurnsSchema='bellteam.self-turns.v1',imageMimeTypes=['image/png','image/jpeg','image/webp','image/gif'],readerContract='bellteam.conversation-reader.v1')))
         files={name: b'fixture\n' for name in artifact.contract('conversation')[2]}
         manifest['files']=[dict(path=k,bytes=len(v),sha256=hashlib.sha256(v).hexdigest()) for k,v in files.items()]
         self.manifest=manifest

@@ -173,36 +173,6 @@ test('pending background begin holds the final save ACK and resume invalidates a
   assert.deepEqual(await h.d.control('exit', {}, controlContext), { closed: true })
 })
 
-test('same-room posts retain order, partial fanout and assigned reply/silent authorization', async t => {
-  const firstContext = deferred(), entered = deferred(), order = []
-  const h = await setup(t, async (method, params) => {
-    if (method === 'execution.notify' && params.target === 'bot-other') throw new Error('target unavailable')
-    if (method === 'runtime.room.context') {
-      order.push(params.text)
-      if (params.text === 'first') { entered.resolve(); await firstContext.promise }
-    }
-  }, fixture => {
-    fixture.bots.push({ id: 'bot-other', name: 'Other' })
-    fixture.files['rooms/room-conversation-probe/room.json'].memberIds.push('bot-other')
-  })
-  await initialize(h)
-  const room = 'room-conversation-probe', target = h.fixture.bots[0].id
-  const first = h.dispatch('room.post', { from: 'user', room, message: 'first', images: [], targets: [target] })
-  await entered.promise
-  const second = h.dispatch('room.post', { from: 'user', room, message: 'second', images: [], targets: [target] })
-  await settle(); assert.deepEqual(order, ['first'])
-  firstContext.resolve(); const [a] = await Promise.all([first, second])
-  assert.deepEqual(order, ['first', 'second'])
-  // flow.md: returned once issued; bot-other's refusal lands in the room record, not in the result.
-  assert.equal(a.delivery, 'running')
-  assert.equal(a.failedTargets, undefined)
-  assert.equal(h.native.length, 4)
-  assert.deepEqual(await h.dispatch('room.silent', { roomId: room, messageId: a.id }, { kind: 'bot', botId: 'bot-other' }), { delivery: 'suppressed' })
-  await assert.rejects(h.dispatch('room.reply', { roomId: room, messageId: a.id, message: 'no', images: [] }, { kind: 'bot', botId: 'bot-other' }), /NOT_ASSIGNED/)
-  await assert.rejects(h.dispatch('room.update', { roomId: room, changes: { name: 'no' } }, { kind: 'bot', botId: 'bot-other' }), /REPRESENTATIVE/)
-  h.native.forEach(h.release)
-  await h.d.control('quiesce', {}, controlContext)
-})
 
 test('user.post keeps saving after its accepted root has returned', async t => {
   const h = await setup(t); await initialize(h)

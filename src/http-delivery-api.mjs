@@ -2,9 +2,9 @@ import { json, readJson } from './http-response.mjs'
 import { withWorkingWord } from './working-words.mjs'
 
 // Sends are seat-only: the sender is the internal seat (conversation authority), never the Owner listener's body (audit H2).
-export function createDeliveryApi({ messenger, roomMessenger, transport, internal = false }) {
+export function createDeliveryApi({ messenger, transport, internal = false }) {
   return async (request, response, url) => {
-    if (!internal && request.method === 'POST' && ['/api/deliveries/direct', '/api/deliveries/fork', '/api/deliveries/room'].includes(url.pathname)) return false
+    if (!internal && request.method === 'POST' && ['/api/deliveries/direct', '/api/deliveries/fork'].includes(url.pathname)) return false
     if (request.method === 'POST' && url.pathname === '/api/deliveries/direct') {
       return json(response, 200, await messenger.sendmessage(await readJson(request)))
     }
@@ -20,9 +20,6 @@ export function createDeliveryApi({ messenger, roomMessenger, transport, interna
     if (request.method === 'POST' && closeLaunchMatch) {
       const { target } = await readJson(request)
       return json(response, 200, await messenger.closeDeliveryLaunch(closeLaunchMatch[1], target))
-    }
-    if (request.method === 'POST' && url.pathname === '/api/deliveries/room') {
-      return json(response, 200, await roomMessenger.sendroommessage(await readJson(request)))
     }
     if (request.method === 'GET' && url.pathname === '/api/queue') {
       return json(response, 200, { items: withWorkingWord(await transport.queueItems()) })

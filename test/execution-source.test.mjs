@@ -28,12 +28,11 @@ test('sourceは受信ヘッダーの世代だけを保持し、欠測をBot名�
     { sourceSession: null, source: { launch: null, boundary: null } })
 })
 
-test('内部APIでは受信時sourceを配送とroomへ結び、入力内の偽sourceより優先する', async () => {
+test('内部APIでは受信時sourceを配送へ結び、入力内の偽sourceより優先する', async () => {
   const source = seatExecutionSource({ headers: headers('bot-a', 'a'.repeat(32)) }, bots()), sent = []
   const api = internalApi(123, async (url, options) => { sent.push({ url, body: JSON.parse(options.body) }); return { ok: true, json: async () => ({}) } }, { executionSource: source })
   await api.deliverMessage({ from: 'bot-a', target: 'bot-b', message: 'fixture', executionSource: { sourceSession: 'forged' } })
-  await api.deliverRoomMessage({ from: 'bot-a', room: 'room-a', message: 'fixture' })
-  assert.equal(sent.length, 2)
+  assert.equal(sent.length, 1)
   for (const item of sent) assert.deepEqual(item.body.executionSource, source)
 })
 
@@ -48,17 +47,6 @@ test('4CLI設定はruntime変数を動的に輸送し、生成時の世代を埋
   }
 })
 
-test('roomの返信者以外を含む全fanoutへ同じsourceと既存message参照を渡す', async () => {
-  const registry = bots(), room = { id: 'room-a', name: 'fixture', memberIds: ['bot-a', 'bot-b'] }, rooms = new Map([[room.id, room]])
-  const sent = [], source = seatExecutionSource({ headers: headers('bot-a', 'a'.repeat(32)) }, registry)
-  rooms.appendMessage = async () => {}
-  const messenger = new RoomMessenger({ bots: registry, rooms, messageId: () => 'message-1', roomTurns: async () => [],
-    transport: { async notify(bot, text, options) { sent.push({ bot, options }); return { delivery: 'running' } } },
-  })
-  await messenger.sendroommessage({ from: 'bot-a', room: room.id, message: 'fixture', targets: ['bot-b'], executionSource: source })
-  assert.deepEqual(sent.map(item => item.bot.id), ['bot-a', 'bot-b'])
-  for (const item of sent) { assert.deepEqual(item.options.executionSource, source); assert.equal(item.options.queue.groupId, 'message-1') }
-})
 
 test('SM08: 同じセッションでも、実行世代が変わった後のupdate_selfは新しい世代で受け付ける', async t => {
   const registry = bots(), applied = []

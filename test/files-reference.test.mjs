@@ -80,24 +80,6 @@ test('files can be fetched only as a download of opaque bytes', async t => {
   assert.equal(await api({ method: 'GET' }, response, new URL('http://localhost/api/message-images/user/m1-d-1.dat')), false)
 })
 
-test('room: files are saved once and handed to every Bot; a Bot cannot post files; forwarding a message with files is refused', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'files-room-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const bots = new Map([['bot-a', { id: 'bot-a', name: 'あかり' }]])
-  const room = { id: 'room-a', name: '相談', purpose: '共有', memberIds: ['bot-a'] }
-  const rooms = new Map([[room.id, room]]), records = [], notified = []
-  rooms.appendMessage = async (_id, record) => { records.push(record) }
-  rooms.messages = async () => records
-  const messenger = new RoomMessenger({ rooms, bots, assets: new MessageAssets({ root }), messageId: () => 'r1', roomTurns: async () => [], chooseResponder: async () => ['bot-a'],
-    forwardSource: async () => ({ sender: { id: 'user', name: 'ユーザー' }, at, text: '添付つき', imageAssets: [], fileAssets: [{ owner: 'user', file: 'x-d-1.dat' }] }),
-    transport: { async notify(_bot, text, options) { notified.push(options.files); return { delivery: 'running' } } } })
-  await messenger.sendroommessage({ from: 'user', room: room.id, message: '見て', files: [file('中身')] })
-  const row = records.find(record => record.schema === 'bellteam.room-message.v1')
-  assert.deepEqual([row.file_count, row.file_assets[0].file, row.file_assets[0].name], [1, 'r1-d-1.dat', '報告書.pdf'])
-  assert.equal(notified[0][0].name, '報告書.pdf')
-  await assert.rejects(messenger.sendroommessage({ from: 'bot-a', room: room.id, message: 'x', files: [file('中身')] }), { message: 'ORIGIN_NOT_ALLOWED' })
-  await assert.rejects(messenger.sendroommessage({ from: 'user', room: room.id, message: '', forward: { source: { kind: 'bot', id: 'bot-a' }, message_id: 'm' } }), { code: 'FILE_NOT_SUPPORTED', status: 415 })
-  assert.equal(records.filter(record => record.schema === 'bellteam.room-message.v1').length, 1)
-})
 
 test('the module validators carry files to the execution effect and the request', () => {
   const context = { generation: 'g1', operationId: 'o1', continuation: false, actor: { kind: 'owner' } }

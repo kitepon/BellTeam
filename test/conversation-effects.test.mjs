@@ -30,7 +30,6 @@ const samples = {
   'assets.endSave': [{ leaseId: 'lease-a' }, { requested: true }],
   'assets.read': [{ owner: 'bot-a', file: 'message-a-1.png', leaseId: 'lease-a' }, { data: 'iVBORw0KGgo=' }],
   'runtime.image.read': [{ image: { path: '/parent/validated/image.png' }, leaseId: 'lease-a' }, { data: 'iVBORw0KGgo=' }],
-  'runtime.room.context': [{ roomId: 'room-a', messageId: 'message-a', speaker: 'A', text: 'Q' }, { turns: [{ speaker: 'A', text: 'Q' }] }],
   'runtime.observer.snapshot': [{}, { projects: [{ botId: 'bot-a', scope, projectBytes: 20 }] }],
   'runtime.observer.check': [{ projects: [{ id: 'bot-a', scope, after: null }] }, { schema: 'throughline.observer_check_result.v1', status: 'complete', results: [{ id: 'bot-a', status: 'changed', token: 'tloc1.token' }] }],
   'runtime.observer.read': [{ botId: 'bot-a', scope, afterCursor: null }, { status: 'projection_pending', throughCursor: null, turns: [] }],

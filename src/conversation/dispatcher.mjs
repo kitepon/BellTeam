@@ -9,7 +9,8 @@ import { RoomMessenger } from '../room-messenger.mjs'
 import { requireRoomMember, requireRepresentative } from '../room-access.mjs'
 import { SelfTurns } from '../self-turns.mjs'
 import { TurnReports, judgeOwnerReport } from '../turn-reports.mjs'
-import { chooseRoomResponder } from '../room-routing.mjs'
+import { chooseRoomMember } from '../room-routing.mjs'
+import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
 import { ConversationRouting } from './routing.mjs'
@@ -89,24 +90,20 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       endSave: leaseId => invoke('assets.endSave', { leaseId }),
     } })
   const reportFailure = () => diagnostic({ code: 'CONVERSATION_BACKGROUND_FAILED' })
-  const emit = async (record, room = false) => {
+  const emit = async record => {
     const context = current().context
-    if (!room) await publish({ type: 'changed', topics: ['timeline'], all: record.schema === 'bellteam.delivery-status.v1',
+    await publish({ type: 'changed', topics: ['timeline'], all: record.schema === 'bellteam.delivery-status.v1',
       botIds: [...new Set([record.bot, record.from, record.target].filter(id => bots.has(id)))], roomIds: [] }, context)
-    if (record.schema === 'bellteam.direct-message.v1' || room) {
-      try {
-        await invoke(room ? 'usage.notify.room' : 'usage.notify.direct', room
-          ? { id: record.id, sender: { id: record.sender.id, name: record.sender.name }, room: { id: record.room.id, name: record.room.name } }
-          : { deliveryId: record.delivery_id, from: record.from, target: record.target })
-      } catch { await diagnostic({ code: 'CONVERSATION_NOTIFICATION_FAILED' }) }
+    // The saved record is already visible to the Bot; a room log that fails to take it is reported, never a failed save.
+    await fanIn.record(record, value => publish(value, context)).catch(() => diagnostic({ code: 'CONVERSATION_ROOM_FANIN_FAILED' }))
+    if (record.schema === 'bellteam.direct-message.v1') {
+      try { await invoke('usage.notify.direct', { deliveryId: record.delivery_id, from: record.from, target: record.target }) }
+      catch { await diagnostic({ code: 'CONVERSATION_NOTIFICATION_FAILED' }) }
     }
   }
   const access = () => invoke('execution.assertAccess', {})
-  const appendRoomMessage = rooms.appendMessage.bind(rooms)
-  rooms.appendMessage = async (roomId, record) => {
-    await appendRoomMessage(roomId, record)
-    await publish({ type: 'changed', topics: ['timeline'], all: false, botIds: [], roomIds: [roomId] }, current().context)
-  }
+  // room-v2: a member's chat row is also written, once, into the unified log of every room the member is in.
+  const fanIn = new RoomFanIn({ rooms, bots, rowsOf: record => store.rowsOf(record) })
   const afterTurn = turn => {
     const state = current()
     if (state.inlineReport) return reports.check(turn)
@@ -137,13 +134,11 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     },
     judge: value => routing.withRouting(current().context, config => judgeOwnerReport({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })),
   })
-  const roomMessenger = new RoomMessenger({ rooms, bots, transport: native, assets, forwardSource,
-    failureFields: conversationCallbackFailureFields, admitWork: () => () => {}, requireAccess: access,
+  // An Owner post is a direct turn to each recipient; a scheduler post is a direct message (see userPost below).
+  const roomMessenger = new RoomMessenger({ rooms, bots, requireAccess: access,
+    send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input),
     automaticRouting: () => routing.withRouting(current().context, value => value.enabled),
-    chooseResponder: value => routing.withRouting(current().context, config => chooseRoomResponder({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })),
-    roomTurns: async ({ projectPath: _root, ...params }) => (await invoke('runtime.room.context', params)).turns,
-    onMessage: record => emit(record, true),
-    onInterimWords: (...args) => messenger.appendInterimWords(...args), onTurnEnd: afterTurn })
+    chooseMember: value => routing.withRouting(current().context, config => chooseRoomMember({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })) })
   const selfTurns = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'),
     observer: {
       snapshot: async () => (await invoke('runtime.observer.snapshot', {})).projects.map(({ botId, scope, projectBytes }) => ({ id: botId, project: scope, projectBytes })),
@@ -192,20 +187,12 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       async throw(error) { finish(); throw error },
     }
   }
-  async function roomResponse(params, silent) {
-    const actor = current().context.actor
-    if (actor.kind !== 'bot') throw new Error('ROOM_MEMBER_REQUIRED')
-    authorizeRoom(params.roomId)
-    const received = (await rooms.messages(params.roomId)).find(row => row.id === params.messageId
-      && row.deliveries?.some(delivery => delivery.target === actor.botId))
-    if (!received) throw new Error('ROOM_RESPONSE_CONTEXT_MISSING')
-    if (received.routing?.status !== 'ready') throw new Error('ROOM_ROUTING_NOT_READY')
-    const assigned = received.routing.responders.includes(actor.botId)
-    if (silent) { if (assigned) throw new Error('ROOM_REPLY_EXPECTED'); return { delivery: 'suppressed' } }
-    if (!assigned) throw new Error('ROOM_REPLY_NOT_ASSIGNED')
-    const result = await roomMessenger.sendroommessage({ from: actor.botId, room: params.roomId,
-      responseTo: params.messageId, message: params.message, images: params.images, targets: params.targets })
-    return { id: result.id, delivery: result.delivery, ...(result.failedTargets ? { failedTargets: result.failedTargets } : {}) }
+  // The Owner's direct turn to one Bot: the direct chat `user.post` / `user.turn` answer, also used by a room post for each recipient.
+  function userPost(method, params) {
+    const state = current(), completion = messenger.userTurn(params)
+    state.userSaved = track(completion.then(async result => { await background.awaitStarted(state.context); return result }))
+    state.userSaved.catch(() => {})
+    return method === 'user.turn' ? completion : completion.accepted
   }
   function execute(method, params) {
     const actor = current().context.actor
@@ -242,17 +229,14 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       case 'history.listRoomMessages': authorizeRoom(params.roomId); return rooms.messages(params.roomId).then(history)
       case 'history.workInput': {
         if (!bots.has(params.botId)) return null
-        if (params.context === 'room') {
-          authorizeRoom(params.contextId)
-          if (!rooms.require(params.contextId).memberIds.includes(params.botId)) return null
-          return rooms.workInput(params)
-        }
+        // room-v2: a room has no deliveries of its own; a room context has no work input.
+        if (params.context === 'room') return null
         return store.workInput(params)
       }
       case 'history.deliveryAnchor': {
         if (current().context.actor.botId !== params.target) throw Object.assign(failure('CONVERSATION_ACTOR_INVALID'), { status: 403 })
         if (!bots.has(params.target)) throw new Error(`BOT_NOT_FOUND: ${params.target}`)
-        if (params.context === 'room') { authorizeRoom(params.contextId); return rooms.deliveryAnchor(params) }
+        if (params.context === 'room') return null
         return store.deliveryAnchor(params)
       }
       case 'history.page': {
@@ -276,15 +260,8 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       case 'direct.post': return messenger.sendmessage(params)
       case 'fork.ask': return messenger.askReadonly(params)
       case 'fork.sweep': return messenger.sweepForkNotices()
-      case 'user.post': case 'user.turn': {
-        const state = current(), completion = messenger.userTurn(params)
-        state.userSaved = track(completion.then(async result => { await background.awaitStarted(state.context); return result }))
-        state.userSaved.catch(() => {})
-        return method === 'user.turn' ? completion : completion.accepted
-      }
+      case 'user.post': case 'user.turn': return userPost(method, params)
       case 'room.post': return roomMessenger.sendroommessage(params)
-      case 'room.reply': return roomResponse(params, false)
-      case 'room.silent': return roomResponse(params, true)
       case 'assets.save': return assets.save(params)
       case 'assets.saveAll': return assets.saveAll(params)
       case 'delivery.resume': return messenger.resumeDelivery(params.deliveryId, params.target)

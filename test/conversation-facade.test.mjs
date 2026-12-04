@@ -44,7 +44,7 @@ test('facade gathers one history stream, preserves UTF8 and maps existing Timeli
   const view = await f.rooms.messageView('room-a', options); assert.equal(view.length, 1); assert.equal(view.at(0).text, '日本語')
 })
 
-test('facade normalizes fixed callbacks, onboarding flag, room replies and schedule ports without fake delivery', async () => {
+test('facade normalizes fixed callbacks, onboarding flag, room posts and schedule ports without fake delivery', async () => {
   const calls = [], controller = { request: (...args) => { calls.push(['root', ...args]); return task({}) },
     callback: (...args) => { calls.push(['callback', ...args]); return task({ applied: true }) } }
   const options = {}, captured = {}
@@ -53,8 +53,8 @@ test('facade normalizes fixed callbacks, onboarding flag, room replies and sched
   assert.deepEqual(calls[0], ['callback', 'display.words', { botId: 'bot-a', groupId: 'group-a', words: [{ text: 'hello' }] }, captured])
   await f.messenger.enqueueUserTurn({ target: 'bot-a', message: 'guide', recordUser: false }, options)
   assert.equal(calls[1][2].recordUser, false)
-  await f.roomMessenger.sendroommessage({ from: 'bot-a', room: 'room-a', responseTo: 'message-a', message: 'reply' }, options)
-  assert.deepEqual(calls[2].slice(0, 3), ['root', 'room.reply', { roomId: 'room-a', messageId: 'message-a', message: 'reply', images: [] }])
+  await f.roomMessenger.sendroommessage({ from: 'user', room: 'room-a', mode: 'auto', message: 'post' }, options)
+  assert.deepEqual(calls[2].slice(0, 3), ['root', 'room.post', { from: 'user', room: 'room-a', message: 'post', images: [], mode: 'auto' }])
   const claim = { roomId: 'room-a', scheduleId: 'schedule-a' }; await f.rooms.claimDue(claim, options)
   assert.equal(calls[3][2], claim); assert.equal(calls[3][3], captured)
   assert.equal(f.assets.open, undefined); assert.equal(f.selfTurns.start, undefined)

@@ -208,6 +208,15 @@ export class ConversationStore {
     const state = await this.snapshot()
     return new Map(botIds.map(id => [id, botView(state, id).index]))
   }
+  // room-v2: the member rows a just-saved record shows or changes (a status record redraws its delivery's rows), drawn as the Bot's own chat draws them.
+  async rowsOf(record) {
+    const state = await this.snapshot(), out = []
+    const refs = record.schema === STATUS ? state.byDelivery.get(record.delivery_id) ?? []
+      : record.schema === INTERIM ? [state.interims.get(interimKey(record.bot, record.id))].filter(Boolean)
+        : (state.byDelivery.get(record.delivery_id) ?? []).slice(-1)
+    for (const ref of refs) if (listed(ref)) for (const bot of participants(ref)) out.push({ botId: bot, item: display(load(state, ref), bot, state.statuses) })
+    return out
+  }
   changed(change) {
     for (const listener of this.listeners) listener({ topics: ['timeline'], botIds: [], roomIds: [], all: false, ...change })
   }

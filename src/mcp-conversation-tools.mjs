@@ -46,16 +46,18 @@ export const conversationTools = Object.freeze([
       name: { type: 'string', minLength: 1, maxLength: 100 },
       purpose: { type: 'string', maxLength: 8000 },
       memberIds: { type: 'array', items: { type: 'string', minLength: 1 } },
+      defaultBotId: { type: ['string', 'null'], description: 'オーナーの部屋からの送信の既定の宛先（窓口）。省略時は最初のメンバー' },
     }, ['name', 'memberIds']),
   },
   {
     name: 'update_room',
-    description: '代表としてルーム名、目的、代表、メンバーを変更する。',
+    description: '代表としてルーム名、目的、代表、既定の宛先、メンバーを変更する。',
     inputSchema: objectSchema({
       roomId: { type: 'string', minLength: 1 },
       name: { type: 'string', minLength: 1, maxLength: 100 },
       purpose: { type: 'string', maxLength: 8000 },
       representativeId: { type: ['string', 'null'] },
+      defaultBotId: { type: ['string', 'null'], description: 'オーナーの部屋からの送信の既定の宛先（窓口）。null で最初のメンバーへ戻す' },
       memberIds: { type: 'array', items: { type: 'string', minLength: 1 } },
     }, ['roomId']),
   },
@@ -81,27 +83,6 @@ export const conversationTools = Object.freeze([
     }, ['roomId']),
   },
   {
-    name: 'respond_to_room',
-    description: '現在処理中のルーム発言への結果を返す。同時に複数のルーム発言を受けた時は、届いたメッセージIDをmessageIdへ指定する。返信者に指定されたBotはaction=replyと本文を指定する。返信も新しい発言として全メンバーへ届き、その発言に対する返信の要否と返信者を改めて決める。返信者以外は発言を把握してaction=silentを指定する。silentは表示されず、通常の最終回答もルームへ表示されない。返信は記録と全員への配送の発行が済んだ時点で返り、各メンバーの受付は待たない。各メンバーへの配送結果は部屋の記録に残る。running・posted・already_posted・posted_with_failed_deliveriesは投稿済みなので再送しない。',
-    inputSchema: objectSchema({
-      action: { type: 'string', enum: ['reply', 'silent'] },
-      messageId: { type: 'string', minLength: 1, description: '同時に複数受信した場合の返信対象メッセージID' },
-      message: { type: 'string', minLength: 1, description: 'action=replyの場合の返答全文' },
-      image: { type: 'string', minLength: 1, description: 'action=replyの場合の任意の画像ファイルパス。絶対パスか、自分のprojectからの相対パス' },
-      targets: { type: 'array', items: { type: 'string', minLength: 1 }, description: 'この返信に対して返答するBotを指定する。指定した全員が返答する。省略または空配列では、TypeSafeを設定して有効にした時だけJevが返信の要否と返信者を決める。未設定・無効の時も返信は全メンバーへ届くが、返信者は選ばれず全員へsilentを指示する。返答が必要なメンバーはtargetsで指定する' },
-    }, ['action']),
-  },
-  {
-    name: 'sendroommessage',
-    description: '所属ルームへ新しい実質的なメッセージを投稿する。発言は全メンバーへ届く。targets省略時にJevが返信の要否と返信者を決めるのは、TypeSafeを設定して有効にした時だけ。未設定・無効の時は返信するメンバーをtargetsで指定する。省略または空配列では返信者の自動選択が未設定というエラーになり、投稿されない。targets指定時は指定した全員が返答し、それ以外のメンバーはサイレントに把握する。記録と全員への配送の発行が済んだ時点で返り、各メンバーの受付は待たない。各メンバーへの配送結果は部屋の記録に残る。結果のid・running・postedは投稿済みなので再送しない。受信したルーム発言への返答にはrespond_to_roomを使う。',
-    inputSchema: objectSchema({
-      room: { type: 'string', minLength: 1 },
-      message: { type: 'string', minLength: 1 },
-      image: { type: 'string', minLength: 1, description: '任意の画像ファイルパス。絶対パスか、自分のprojectからの相対パス。画像生成ツールが返した絶対パスはそのまま渡す' },
-      targets: { type: 'array', items: { type: 'string', minLength: 1 } },
-    }, ['room', 'message']),
-  },
-  {
     name: 'list_queued_messages',
     annotations: { readOnlyHint: true },
     description: 'BellTeamがAitermへ渡して処理中のメッセージを一覧する。botId指定時はそのBot宛てだけを返す。',
@@ -120,7 +101,7 @@ export const conversationTools = Object.freeze([
 const imagePath = (bot, image) => bot?.terminalId && bot?.projectRoot ? image : resolveBotImagePath(bot, image)
 
 // 呼出元のidentity・引数キー・台帳refreshは共通MCP入口で確認する。
-export async function callConversationTool({ name, args, from, registry, messenger, store, rooms, roomMessenger, deliverMessage, deliverForkInquiry, deliverRoomMessage, listQueued, sendGate = defaultSendGate }) {
+export async function callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate = defaultSendGate }) {
   if (name === 'sendmessage') {
     const { image, ...message } = args
     const target = args.target === 'user' ? 'user' : resolveBotTarget(registry, args.target)
@@ -148,7 +129,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'get_room') return { room: requireRoomMember(rooms, args.roomId, from) }
   if (name === 'create_room') {
     const memberIds = [...new Set([...args.memberIds, from])]
-    return { room: await rooms.create({ name: args.name, purpose: args.purpose ?? '', memberIds, representativeId: from }) }
+    return { room: await rooms.create({ name: args.name, purpose: args.purpose ?? '', memberIds, representativeId: from, ...(args.defaultBotId ? { defaultBotId: args.defaultBotId } : {}) }) }
   }
   if (name === 'update_room') {
     const { roomId, ...changes } = args
@@ -176,55 +157,6 @@ export async function callConversationTool({ name, args, from, registry, messeng
       memberIds: room.memberIds.filter(id => id !== botId),
       representativeId: room.representativeId === botId ? null : room.representativeId,
     }) }
-  }
-  if (name === 'sendroommessage') {
-    const { image, ...message } = args
-    return (deliverRoomMessage ?? (value => roomMessenger.sendroommessage(value)))({
-      from, ...message,
-      ...(args.targets ? { targets: args.targets.map(target => resolveBotTarget(registry, target)) } : {}),
-      image: image ? { path: await imagePath(registry.get(from), image) } : null,
-    })
-  }
-  if (name === 'respond_to_room') {
-    const queue = await listQueued(from)
-    const roomMessages = queue.items.filter(item => item.status === 'running' && item.context === 'room')
-    if (!args.messageId && roomMessages.length > 1) throw new Error('ROOM_RESPONSE_CONTEXT_AMBIGUOUS')
-    let active = roomMessages.find(item => !args.messageId || item.groupId === args.messageId)
-    if (!active && args.messageId) {
-      await rooms.refresh?.()
-      for (const room of [...rooms.values()].filter(value => value.memberIds.includes(from))) {
-        const message = (await rooms.messages(room.id)).find(item => item.id === args.messageId
-          && item.deliveries?.some(delivery => delivery.target === from))
-        if (message) {
-          active = { contextId: room.id, groupId: message.id, from: message.sender.id }
-          break
-        }
-      }
-    }
-    if (!active) throw new Error('ROOM_RESPONSE_CONTEXT_MISSING')
-    const roomId = active.contextId
-    requireRoomMember(rooms, roomId, from)
-    const received = (await rooms.messages(roomId)).find(item => item.id === active.groupId)
-    if (received?.routing?.status !== 'ready') throw new Error('ROOM_ROUTING_NOT_READY')
-    const assigned = received.routing.responders.includes(from)
-    if (args.action === 'silent') {
-      if (args.message || args.image || args.targets) throw new Error('ROOM_SILENT_ARGUMENT_INVALID')
-      if (assigned) throw new Error('ROOM_REPLY_EXPECTED')
-      return { delivery: 'suppressed' }
-    }
-    if (args.action !== 'reply') throw new Error('ROOM_REPLY_ACTION_INVALID')
-    if (!assigned) throw new Error('ROOM_REPLY_NOT_ASSIGNED')
-    if (!args.message && !args.image) throw new Error('ROOM_REPLY_MESSAGE_REQUIRED')
-    const { action, image, messageId, ...message } = args
-    const replyTargets = args.targets
-      ? args.targets.map(target => resolveBotTarget(registry, target))
-      : undefined
-    const result = await (deliverRoomMessage ?? (value => roomMessenger.sendroommessage(value)))({
-      from, room: roomId, responseTo: active.groupId, ...message,
-      ...(replyTargets ? { targets: replyTargets } : {}),
-      image: image ? { path: await imagePath(registry.get(from), image) } : null,
-    })
-    return { id: result.id, delivery: result.delivery ?? 'posted', ...(result.failedTargets ? { failedTargets: result.failedTargets } : {}) }
   }
   if (name === 'list_queued_messages') return listQueued(args.botId)
   if (name === 'list_room_messages') {

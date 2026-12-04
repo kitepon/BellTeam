@@ -84,7 +84,7 @@ export function createConversationExecutionEffects({ getServices, getController,
             recoveredExecution = entry.value; handles.delete(params.recoveryId)
           }
           const summaryAuthority = ['owner', 'bot', 'scheduler'].includes(context.actor?.kind)
-            && ['user.post', 'user.turn', 'direct.post', 'room.post', 'room.reply'].includes(context.rootMethod)
+            && ['user.post', 'user.turn', 'direct.post', 'room.post'].includes(context.rootMethod)
             ? { context, assertCurrent: check } : null
           const options = { summaryAuthority, images: params.images ?? [], files: params.files ?? [], queue: params.queue, conversationDelivery: context.conversationDelivery,
             membersLease: membersContext.membersLease, admissionCheck: context.admissionCheck,
@@ -102,7 +102,7 @@ export function createConversationExecutionEffects({ getServices, getController,
         // answer relay (fork-inquiry.md "Live relay members lease"): the fork.ask root's members lease ended with the root result.
         // a149: a room root returns once every delivery is issued (not accepted), and its members lease ends with that result,
         // so the fan-out deliveries re-enter members fresh too (N102 check 11/15).
-        return method === 'execution.report' || (method === 'execution.notify' && ['fork.ask', 'room.post', 'room.reply'].includes(context.rootMethod))
+        return method === 'execution.report' || (method === 'execution.notify' && ['fork.ask', 'room.post'].includes(context.rootMethod))
           ? transport.membersAdmission.withLease(membersLease => deliver({ membersLease }))
           : deliver(context.operationContext)
       }

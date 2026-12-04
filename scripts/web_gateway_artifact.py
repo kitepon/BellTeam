@@ -61,9 +61,10 @@ src/reply-reference.mjs
 src/resume-policy.mjs
 src/returned-mcp-error.mjs
 src/room-access.mjs
-src/room-history.mjs
+src/room-fan-in.mjs
 src/room-messenger.mjs
 src/room-registry.mjs
+src/room-timeline.mjs
 src/room-routing.mjs
 src/runtime-home.mjs
 src/runtime-selection.mjs
@@ -372,7 +373,7 @@ def contract(component):
         runtime['stateSchema'] = None
         runtime['stateCompatibility'] = dict(
             directRecordSchemas=['bellteam.direct-message.v1', 'bellteam.interim-word.v1', 'bellteam.delivery-status.v1'],
-            roomRecordSchemas=['bellteam.room-message.v1', 'bellteam.room-routing-status.v1', 'bellteam.room-delivery-status.v1'],
+            roomRecordSchemas=['bellteam.room-timeline.v1'],
             roomSchema='bellteam.room.v1', scheduleSchema='bellteam.schedule.v1', selfTurnsSchema='bellteam.self-turns.v1',
             imageMimeTypes=['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
             readerContract='bellteam.conversation-reader.v1')
