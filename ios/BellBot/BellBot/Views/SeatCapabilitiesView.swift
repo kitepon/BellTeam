@@ -293,11 +293,6 @@ struct ChatSeatControlBar: View {
             && capabilities?.status(for: operation) == .supported
     }
 
-    private var modelBadgeText: String {
-        let base = bot.model.isEmpty ? String(localized: "既定モデル") : bot.model
-        let effort = bot.reasoningEffort.isEmpty ? "" : " · \(EffortText.label(bot.reasoningEffort))"
-        return base + effort
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -347,13 +342,13 @@ struct ChatSeatControlBar: View {
                     Button { showingModelSheet = true } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "cpu")
-                            Text(modelBadgeText).lineLimit(1)
-                            if bot.fastMode { Image(systemName: "bolt.fill").foregroundStyle(.orange) }
+                            Text(bot.modelPillText).lineLimit(1)
+                            if bot.fastMode && bot.activeFallback == nil { Image(systemName: "bolt.fill").foregroundStyle(.orange) }
                         }
                         .font(.caption.weight(.medium))
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(BellTheme.canvas, in: Capsule())
-                        .overlay(Capsule().strokeBorder(BellTheme.line))
+                        .background(bot.activeFallback == nil ? BellTheme.canvas : Color.yellow.opacity(0.35), in: Capsule())
+                        .overlay(Capsule().strokeBorder(bot.activeFallback == nil ? BellTheme.line : Color.orange.opacity(0.6)))
                         .foregroundStyle(BellTheme.ink)
                     }
                     .buttonStyle(.plain)
