@@ -149,7 +149,7 @@ public sealed class AccountCard : StackPanel
         if (!joining)
         {
             if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
-                yield return Text(freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
+                yield return Text(free.BillingPeriod == "P1M" ? FreePeriod : freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
             yield return Text(LocalFormText.JoinLead, 13, Secondary, null, new Thickness(0, 6, 0, 8));
             yield return Way(LocalFormText.Google, ParentAsync, Look.Google, stretch);
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
@@ -252,6 +252,7 @@ public sealed class AccountCard : StackPanel
     // 「アカウントを削除」: the last item, under a divider (Rapi's Mac reference); only the subscription sentences name this platform's store.
     private static string Subscription  => AndroidStrings.AccountCard_Subscription_1;
         private static string Cancel  => AndroidStrings.AccountCard_Cancel_1;
+    private static string FreePeriod  => AndroidStrings.AccountCard_FreePeriod_1;
     private void RenderDelete()
     {
         if (AccountDeletion.Run is null) return;

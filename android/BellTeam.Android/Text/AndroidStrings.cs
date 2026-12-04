@@ -15,6 +15,7 @@ internal static class AndroidStrings
     public static string AccessLogin_CheckAsync_1 => Get("AccessLogin_CheckAsync_1");
     public static string AccessLogin_status_1 => Get("AccessLogin_status_1");
     public static string AccountCard_Cancel_1 => Get("AccountCard_Cancel_1");
+    public static string AccountCard_FreePeriod_1 => Get("AccountCard_FreePeriod_1");
     public static string AccountCard_Subscription_1 => Get("AccountCard_Subscription_1");
     public static string PhoneSettingsPage_Link_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("PhoneSettingsPage_Link_1"), a0);
     public static string PhoneSettingsPage_PhoneSettingsPage_1 => Get("PhoneSettingsPage_PhoneSettingsPage_1");
