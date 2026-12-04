@@ -1038,6 +1038,7 @@
   <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>このPCで動いているBellTeamが見つかりました</value></data>
   <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>このPCのBellTeamに接続</value></data>
   <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>デフォルトの送信先</value></data>
-  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバー（統括）へ届きます。</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバーへ届きます。</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバー（{0}）へ届きます。</value></data>
   <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>最初のメンバー</value></data>
 </root>

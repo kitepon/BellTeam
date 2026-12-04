@@ -510,6 +510,9 @@ public sealed class RoomEditorView : EditorFormView
     private TextBox name = null!, purpose = null!;
     private AvatarPicker avatar = null!;
     private ComboBox defaultPicker = null!;
+    private TextBlock defaultCaption = null!;
+    internal ComboBox DefaultPicker => defaultPicker;
+    internal string DefaultCaption => defaultCaption.Text;
     private readonly GroupCard joined = new(), adding = new();
     private readonly List<UIElement> candidateRows = [];
     private TextBlock joinedHeader = null!;
@@ -544,8 +547,8 @@ public sealed class RoomEditorView : EditorFormView
         RenderJoined(); RenderCandidates();
         // room-v2: who a send with no chosen recipient goes to (統括); blank = the first member.
         defaultPicker = Popup(AppStrings.MemberEditors_Build_DefaultBot_1, [], defaultBot); defaultPicker.MinWidth = 180;
-        defaultPicker.SelectionChanged += (_, _) => { if (!updating && defaultPicker.SelectedValue is string value) defaultBot = value; };
-        Form.Children.Add(FormSection(AppStrings.MemberEditors_Build_DefaultBot_1, new GroupCard(Labeled(AppStrings.MemberEditors_Build_DefaultBot_1, defaultPicker)), AppStrings.MemberEditors_Build_DefaultBot_2)); ShowRepresentatives();
+        defaultPicker.SelectionChanged += (_, _) => { if (!updating && defaultPicker.SelectedValue is string value) { defaultBot = value; ShowCaption(); } };
+        var defaultSection = FormSection(AppStrings.MemberEditors_Build_DefaultBot_1, new GroupCard(Labeled(AppStrings.MemberEditors_Build_DefaultBot_1, defaultPicker)), ""); defaultCaption = (TextBlock)defaultSection.Children[^1]; Form.Children.Add(defaultSection); ShowDefaults();
         if (id is not null) { var delete = InspectorUi.Bordered(AppStrings.MemberEditors_Build_30, "", wide: true, destructive: true); delete.HorizontalAlignment = HorizontalAlignment.Stretch; delete.Click += (_, _) => AskDelete(); Form.Children.Add(FormSection(null, new GroupCard(Row(delete)), EditorText.RoomDeleteFooter)); }
     }
     // Mac: removing the default recipient clears the choice; the list offers only the members in the room now.
@@ -563,7 +566,7 @@ public sealed class RoomEditorView : EditorFormView
             joined.Add(Row(empty));
         }
         foreach (var bot in workspace.Bots.Where(bot => members.Contains(bot.Id))) joined.Add(Row(MemberRow(bot, true)));
-        if (defaultPicker is not null) ShowRepresentatives();
+        if (defaultPicker is not null) ShowDefaults();
     }
     // Not yet in the room, narrowed by the search text (name, display name, position); the whole list opens on 「すべてのメンバーから選ぶ」.
     private void RenderCandidates()
@@ -589,11 +592,18 @@ public sealed class RoomEditorView : EditorFormView
         var button = InspectorUi.Plain(grid, selected ? AppStrings.MemberEditors_MemberRow_1(bot.DisplayName) : AppStrings.MemberEditors_MemberRow_2(bot.DisplayName)); button.Click += (_, _) => Toggle(bot.Id);
         return button;
     }
-    private void ShowRepresentatives()
+    private void ShowDefaults()
     {
         updating = true;
-        if (defaultPicker is not null) { defaultPicker.ItemsSource = new[] { new FormOption("", AppStrings.MemberEditors_Build_DefaultBot_3) }.Concat(workspace.Bots.Where(bot => members.Contains(bot.Id)).Select(bot => new FormOption(bot.Id, bot.DisplayName))).ToArray(); defaultPicker.SelectedValue = defaultBot; }
-        updating = false;
+        defaultPicker.ItemsSource = new[] { new FormOption("", AppStrings.MemberEditors_Build_DefaultBot_3) }.Concat(workspace.Bots.Where(bot => members.Contains(bot.Id)).Select(bot => new FormOption(bot.Id, bot.DisplayName))).ToArray(); defaultPicker.SelectedValue = defaultBot;
+        updating = false; ShowCaption();
+    }
+    // The caption names the role of who a send with no chosen recipient reaches: the chosen member, else the first one.
+    private void ShowCaption()
+    {
+        var id = defaultBot.Length != 0 ? defaultBot : original.MemberIds.FirstOrDefault(members.Contains) ?? members.Order(StringComparer.Ordinal).FirstOrDefault();
+        var position = workspace.Bots.FirstOrDefault(bot => bot.Id == id)?.Position ?? "";
+        defaultCaption.Text = position.Length == 0 ? AppStrings.MemberEditors_Build_DefaultBot_2 : AppStrings.MemberEditors_Build_DefaultBot_4(position);
     }
     internal void AskDelete()
     {
