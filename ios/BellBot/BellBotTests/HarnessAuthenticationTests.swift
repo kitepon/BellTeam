@@ -285,8 +285,8 @@ final class HarnessAuthenticationTests: XCTestCase {
         }
         let list: HarnessAccountsResponse = try await api.get("/api/accounts")
         let selected = try XCTUnwrap(list.harnesses.first?.slots.last)
-        let request = try XCTUnwrap(ClaudeLimitResetRequest(slot: selected))
-        let result = try await api.resetClaudeLimits(request)
+        let request = try XCTUnwrap(AccountLimitResetRequest(slot: selected))
+        let result = try await api.resetAccountLimits(request)
         XCTAssertEqual(result.slot, "2nd")
         XCTAssertTrue(result.clearedScopes.isEmpty)
         XCTAssertEqual(result.limits.map(\.limitId), ["newer"])
@@ -298,12 +298,12 @@ final class HarnessAuthenticationTests: XCTestCase {
     func testClaudeResetSurfacesOldServerAndInvalidRequestWithoutRetry() async throws {
         let slot = AccountSlot(slot: "1st", loggedIn: true, label: nil, history: nil,
                                limits: [AccountLimit(scope: "all", resetAt: nil, limitId: "observed")], seats: [])
-        let request = try XCTUnwrap(ClaudeLimitResetRequest(slot: slot))
+        let request = try XCTUnwrap(AccountLimitResetRequest(slot: slot))
         for (status, code) in [(404, "NOT_FOUND"), (400, "ACCOUNT_LIMIT_RESET_INVALID")] {
             let log = RequestLog()
             let api = makeAPI(log) { _, _ in (status, #"{"error":"\#(code)"}"#) }
             do {
-                _ = try await api.resetClaudeLimits(request)
+                _ = try await api.resetAccountLimits(request)
                 XCTFail("Expected HTTP \(status)")
             } catch BellAPIError.httpStatus(let received, let message, _) {
                 XCTAssertEqual(received, status)

@@ -31,6 +31,16 @@ final class HarnessAccountsTests: XCTestCase {
                        "1つ目と2つ目のアカウントがどちらもFableが上限中です（解除時刻不明）")
     }
 
+    func testAntigravityLimitLineAndResetRequest() throws {
+        let json = #"{"harnesses":[{"harness":"antigravity","slots":[{"slot":"1st","loggedIn":null,"label":null,"history":"shared","limits":[{"scope":"all","since":"x","resetAt":"2099-01-02T03:00:00.000Z","resetSource":"assumed","limitId":"L1"}],"seats":[]}],"allLimited":[]}]}"#
+        let account = try XCTUnwrap(JSONDecoder().decode(HarnessAccountsResponse.self, from: Data(json.utf8)).harnesses.first)
+        let slot = try XCTUnwrap(account.slots.first)
+        XCTAssertEqual(account.limitLine(for: slot), "Antigravityは利用上限です。解除予定: 1/2 12:00")
+        XCTAssertEqual(AccountText.antigravityLimitLine([AccountLimit(scope: "all", resetAt: nil)]), "Antigravityは利用上限です。解除予定: 解除時刻不明")
+        XCTAssertNil(AccountText.antigravityLimitLine([]))
+        XCTAssertEqual(AccountLimitResetRequest(harness: "antigravity", slot: slot)?.harness, "antigravity")
+    }
+
     func testDecodesAccountsAndBotWithOrWithoutAccount() throws {
         let json = #"{"harnesses":[{"harness":"claude","slots":[{"slot":"1st","loggedIn":true,"label":"a@example.com","history":"shared","limits":[],"seats":["b1"]},{"slot":"2nd","loggedIn":false,"label":null,"history":"shared","limits":[{"scope":"fable","since":"x","resetAt":null,"resetSource":null}],"seats":[]}],"allLimited":[]}],"rules":[{"harness":"claude","modelPrefix":"claude-fable","slot":"2nd"}]}"#
         let response = try JSONDecoder().decode(HarnessAccountsResponse.self, from: Data(json.utf8))
@@ -38,7 +48,7 @@ final class HarnessAccountsTests: XCTestCase {
         XCTAssertEqual(response.harnesses.first?.slots.last?.limits.first?.scope, "fable")
         let oldSlot = try XCTUnwrap(response.harnesses.first?.slots.last)
         XCTAssertNil(oldSlot.limits.first?.limitId)
-        XCTAssertNil(ClaudeLimitResetRequest(slot: oldSlot))
+        XCTAssertNil(AccountLimitResetRequest(slot: oldSlot))
         let bot = #"{"id":"b","name":"n","displayName":"n","harness":"claude","model":"claude-fable-5-1","reasoningEffort":"","fastMode":false,"color":"violet","profileText":"","personality":"","speechStyle":"","position":"","role":"","online":true,"recent":null"#
         XCTAssertNil(try JSONDecoder().decode(Bot.self, from: Data((bot + "}").utf8)).account, "旧本体はaccountを返さない")
         let withAccount = try JSONDecoder().decode(Bot.self, from: Data((bot + #","account":{"harness":"claude","slot":"1st","preferredSlot":"1st"}}"#).utf8))

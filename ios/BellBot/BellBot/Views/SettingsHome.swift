@@ -133,10 +133,12 @@ final class SettingsHomeState: ObservableObject {
         do {
             let list: HarnessAuthenticationsResponse = try await store.api.get("/api/harness-auth")
             var claude: HarnessAccounts?
+            var antigravity: HarnessAccounts?
             var accounts = ClaudeAccountsRead.listed
             do {
                 let response: HarnessAccountsResponse = try await store.api.get("/api/accounts")
                 claude = response.harnesses.first { $0.harness == "claude" }
+                antigravity = response.harnesses.first { $0.harness == "antigravity" }
             } catch is CancellationError { throw CancellationError() }
             catch let error where BellAPIError.isAuthenticationError(error) { throw error }
             catch {
@@ -153,7 +155,8 @@ final class SettingsHomeState: ObservableObject {
                                               name: "\(option.name) \(AccountText.slotName(slot.slot))", signedOut: slot.signedOutAt != nil, label: slot.label, limitLine: claude.limitLine(for: slot)))
                     }
                 } else {
-                    targets.append(Target(option: option, slot: nil, name: option.name, signedOut: false, label: nil, limitLine: nil))
+                    let limitLine = option.id == "antigravity" ? antigravity.flatMap { account in account.slots.first.flatMap { account.limitLine(for: $0) } } : nil
+                    targets.append(Target(option: option, slot: nil, name: option.name, signedOut: false, label: nil, limitLine: limitLine))
                 }
             }
             var entries: [AIAuthEntry] = []

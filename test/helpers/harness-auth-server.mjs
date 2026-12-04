@@ -15,6 +15,7 @@ let unreadable = null
 let accounts = null // null: older body (404). 'fable': 1st limited for Fable. 'both': both slots limited for Fable.
 let requests = []
 let secondLimits = []
+let antigravityLimits = []
 // Claudeのslotごとの段階（Appleの認証の状態機械の撮影用）。null は従来の status に従う。
 let claude = {}
 const binding = { session_id: 'ui-session', launch_id: null, metadata_identity: 'metadata', native_id: 'native', pane_id: 'pane',
@@ -70,6 +71,7 @@ const server = createServer(async (request, response) => {
     installMs = Number(url.searchParams.get('installMs') ?? 3000)
     blocked = url.searchParams.get('blocked'); unreadable = url.searchParams.get('unreadable'); accounts = url.searchParams.get('accounts')
     secondLimits = accounts === 'reset' ? [{ scope: 'sonnet', limitId: 'fixture-second' }] : []
+    antigravityLimits = accounts === 'reset' ? [{ scope: 'all', resetAt: '2026-12-31T03:00:00.000Z', limitId: 'fixture-antigravity' }] : []
     return json({ ok: true })
   }
   // 一覧が全AIを読むので、失敗は対象のAIだけに当てる。
@@ -106,7 +108,8 @@ const server = createServer(async (request, response) => {
     return json({ rules: [], harnesses: [{ harness: 'claude', slots: [
       { slot: '1st', loggedIn: true, label: 'owner@example.com', history: 'shared', limits: fable(2), seats: ['bot-one'] },
       { slot: '2nd', loggedIn: accounts !== 'signedout', signedOutAt: accounts === 'signedout' ? at(-1) : null, label: 'second@example.com', history: 'shared', limits: accounts === 'both' ? fable(30) : secondLimits, seats: accounts === 'both' ? [] : ['bot-three'] },
-    ], allLimited: accounts === 'both' ? [{ scope: 'fable', earliestResetAt: at(2) }] : [] }] })
+    ], allLimited: accounts === 'both' ? [{ scope: 'fable', earliestResetAt: at(2) }] : [] },
+    { harness: 'antigravity', slots: [{ slot: '1st', loggedIn: null, label: null, history: 'shared', limits: antigravityLimits, seats: [] }], allLimited: [] }] })
   }
   if (request.method === 'POST' && path === '/api/accounts/claude/2nd/limits/reset' && accounts === 'reset') {
     let text = ''
@@ -117,6 +120,13 @@ const server = createServer(async (request, response) => {
       observed.scope === limit.scope && observed.limitId === limit.limitId)).map(limit => limit.scope)
     secondLimits = secondLimits.filter(limit => !clearedScopes.includes(limit.scope))
     return json({ slot: '2nd', clearedScopes, limits: secondLimits })
+  }
+  if (request.method === 'POST' && path === '/api/accounts/antigravity/1st/limits/reset' && accounts === 'reset') {
+    let text = ''
+    for await (const chunk of request) text += chunk
+    requests.push({ path, method: request.method, body: JSON.parse(text) })
+    antigravityLimits = []
+    return json({ slot: '1st', clearedScopes: ['all'], limits: [] })
   }
   if (path.startsWith('/api/harness-auth/')) {
     let text = ''

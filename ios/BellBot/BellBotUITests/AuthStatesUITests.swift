@@ -117,6 +117,22 @@ final class AuthStatesUITests: XCTestCase {
         XCTAssertEqual(writes.count, 1)
         XCTAssertEqual(writes.first?["body"] as? [String: [[String: String]]],
                        ["observedLimits": [["scope": "sonnet", "limitId": "fixture-second"]]])
+
+        let antigravity = app.buttons["antigravity-limit-reset-1st"]
+        XCTAssertTrue(scrollTo(antigravity, in: app))
+        shot(app, "antigravity-limit")
+        antigravity.tap()
+        let second = app.alerts["Antigravity のリセットを反映しますか？"]
+        XCTAssertTrue(second.waitForExistence(timeout: 5))
+        shot(app, "antigravity-confirm")
+        second.buttons["リセットを反映"].tap()
+        XCTAssertTrue(waitLabel(app.staticTexts["antigravity-limit-reset-result-1st"], contains: "利用制限を解除しました"))
+        XCTAssertTrue(antigravity.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["antigravity-limit"].exists)
+        let after = try await fixtureCall(server: server, path: "/test/proof")
+        let sent = try XCTUnwrap(after["requests"] as? [[String: Any]]).filter { ($0["path"] as? String) == "/api/accounts/antigravity/1st/limits/reset" }
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertEqual(sent.first?["body"] as? [String: [[String: String]]], ["observedLimits": [["scope": "all", "limitId": "fixture-antigravity"]]])
     }
 
     private func waitLabel(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 8) -> Bool {

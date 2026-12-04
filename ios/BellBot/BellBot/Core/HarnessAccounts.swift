@@ -16,6 +16,7 @@ struct HarnessAccounts: Decodable, Equatable {
 extension HarnessAccounts {
     /// The one limit line of an account ("上限中・11/13 17:00に戻ります（いまは2つ目で動いています）"), nil without a limit.
     @MainActor func limitLine(for slot: AccountSlot) -> String? {
+        if harness == "antigravity" { return AccountText.antigravityLimitLine(slot.limits) }
         let secondAvailable = slots.contains { $0.slot == "2nd" && $0.loggedIn == true && !$0.limits.contains { $0.scope == "all" } }
         return AccountText.limitLine(slot.limits, runningOnOther: slot.slot == "1st" && secondAvailable ? String(localized: "2つ目") : nil)
     }
@@ -39,29 +40,31 @@ struct AccountLimit: Decodable, Equatable {
     var limitId: String? = nil
 }
 
-struct ClaudeLimitResetRequest: Encodable {
+struct AccountLimitResetRequest: Encodable {
     struct Observation: Encodable, Equatable {
         let scope: String
         let limitId: String
     }
 
+    let harness: String
     let slot: String
     let observedLimits: [Observation]
 
     private enum CodingKeys: String, CodingKey { case observedLimits }
 
-    init?(slot: AccountSlot) {
-        guard ["1st", "2nd"].contains(slot.slot), !slot.limits.isEmpty else { return nil }
+    init?(harness: String = "claude", slot: AccountSlot) {
+        guard (harness == "antigravity" ? ["1st"] : ["1st", "2nd"]).contains(slot.slot), !slot.limits.isEmpty else { return nil }
         let observations = slot.limits.compactMap { limit in
             limit.limitId.map { Observation(scope: limit.scope, limitId: $0) }
         }
         guard observations.count == slot.limits.count else { return nil }
+        self.harness = harness
         self.slot = slot.slot
         observedLimits = observations
     }
 }
 
-struct ClaudeLimitResetResult: Decodable {
+struct AccountLimitResetResult: Decodable {
     let slot: String
     let clearedScopes: [String]
     let limits: [AccountLimit]
@@ -130,6 +133,14 @@ enum AccountText {
 
     static func slotUsersLine(_ count: Int) -> String {
         count == 0 ? String(localized: "いまこのアカウントで動いているメンバーはいません") : String(localized: "いま\(count)人がこのアカウントで動いています")
+    }
+
+    /// Antigravityは1アカウントで枠も"all"だけ。いちばん早い解除予定を1行で（上限が無ければnil）。
+    static func antigravityLimitLine(_ limits: [AccountLimit], now: Date = Date()) -> String? {
+        guard !limits.isEmpty else { return nil }
+        let earliest = limits.compactMap { limit in BellDate.parse(limit.resetAt ?? "").map { (limit, $0) } }.min { $0.1 < $1.1 }?.0
+        let when = time(earliest?.resetAt, now: now) ?? String(localized: "解除時刻不明")
+        return String(localized: "Antigravityは利用上限です。解除予定: \(when)")
     }
 
     /// ログインの札とは別に、上限を1行で。「上限中・11/13 17:00に戻ります（いまは2ndで動いています）」。

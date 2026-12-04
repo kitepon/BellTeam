@@ -129,7 +129,7 @@ stateDiagram-v2
 
 ### 4.1 AIの認証（U1）
 
-Claude で利用制限をリセットしたら、「AIの認証」で対象アカウントの「リセットを反映」を押す。枠と制限を確認して反映すると、解除件数と残った制限が同じ行に出る。[送信と旧本体の扱い](requests-and-auth.md#claude-の利用制限リセットを反映する)。
+Claude や Antigravity で利用制限がリセットされたら、「AIの認証」で対象アカウントの「リセットを反映」を押す（Antigravity は上限中の時だけ行の下に解除予定とボタンが出る）。枠と制限を確認して反映すると、解除件数と残った制限が同じ行に出る。[送信と旧本体の扱い](requests-and-auth.md#claude-の利用制限リセットを反映する)。
 
 段階・文・遷移は[requests-and-auth.md 状態機械](requests-and-auth.md#表示する認証の段階状態機械)が正本（checking / unknown / waitingSite / waitingCode / sendingCode / confirming / done / failed / needsLogin）。ここでは導線だけ。
 
