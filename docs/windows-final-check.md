@@ -485,3 +485,12 @@ Deltaの図の改め（seat-link-qr-in-chat）で廃止した区画（QR・コ�
 - 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.13+7007b5910791b2eefff84fffdb2807d1436a42b3`、`--smoke-test`は成功。
 - 確認（画面）: `--render-conversation room`で、送り主のアバター（22）が吹き出しの中の名前の行に出て、吹き出しが全幅を使う。
 - 確認できていない: arm64の導入と起動、複数画像の行（名前だけでアバターは出さない）。
+
+## Windows 0.9.14 の公開（フォールバック中の黄色いモデル欄、2026-12-04 12:1x JST、アニス）
+
+オーナーの指示で、フォールバック中に下のモデル欄を黄色にしてフォールバック先のモデルとエフォートを出す0.9.14（main `79a8e10a`、#3283）を、foxのクローンで配布物を作り、`publish-windows-app.ps1 -Commit 79a8e10a`で公開版`windows-app`へ置き換えた。
+
+- 公開: https://github.com/kitepon/BellTeam/releases/tag/windows-app （0.9.14）。
+- 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.14+79a8e10ad27967611e4020a4c82cfadcba46cf14`、`--smoke-test`は成功。
+- 確認（試験）: `FallbackBadgeTests`（`activeFallback`の読み取り・表示文字・effort無し）を含む関連27件が通った。
+- 確認できていない: 黄色い欄の実画面。本番の`/api/bots`が`activeFallback`を返すのはBelortaのPRの後で、それまで欄は変わらない。arm64の導入と起動。
