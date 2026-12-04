@@ -10,10 +10,10 @@
 
 ```mermaid
 flowchart LR
-  Save["メンバーの通常の会話に行が増える・変わる&lt;br/&gt;(直接/Bot間/interim/answer/配送状態)"] --> Rows["ConversationStore.rowsOf(record)&lt;br/&gt;そのBotの画面と同じ行"]
+  Save["メンバーの通常の会話に行が増える・変わる<br/>(直接/Bot間/interim/answer/配送状態)"] --> Rows["ConversationStore.rowsOf(record)<br/>そのBotの画面と同じ行"]
   Rows --> FanIn["RoomFanIn.record: メンバーが入っている部屋ごと"]
   FanIn --> Skip["Bot間の受信側の行は、送信者も同じ部屋にいる時は省く(一通は一行)"]
-  Skip --> Append["RoomRegistry.appendEntries&lt;br/&gt;rooms/ID/timeline.jsonl に一行ずつ"]
+  Skip --> Append["RoomRegistry.appendEntries<br/>rooms/ID/timeline.jsonl に一行ずつ"]
   Append --> Notify["部屋のSSE: timeline + roomIds"]
   Append --> View["RoomTimeline.view: 同じ行IDの後の行が前を置き換える"]
   View --> Read["GET 部屋の履歴 / recent / export / 転送・引用の原本"]
@@ -23,7 +23,23 @@ flowchart LR
 
 旧の部屋専用ログ（`messages.jsonl`）はオーナーの指示（2026-12-04）で捨てる。`RoomRegistry.initialize`が各部屋の旧ファイルを削除する。統合ログは別名`timeline.jsonl`で、起動より前にメンバーの会話にあった行は取り込まない（新しい行から）。
 
-**範囲の限界（実装済みの範囲）**: 統合ログに入るのは会話モジュールが保存する行（直接・Bot間・合間の言葉・最終回答・配送状態）。機械席のstream行（`machine_event`、親のMachineStreamが保持）と秘密/質問カードは、まだ部屋の統合ログへ入らない（親から部屋ログへ書く接点が別途必要。工程`room-v2-machine-rows`）。
+### 機械席の行とOwnerカード（本体が書く）
+
+```mermaid
+flowchart LR
+  Ingest["MachineStream.ingest / expire / answer<br/>(本体が機械席のstream行を持つ)"] --> Rows["rowsChanged: そのBotの画面が描く行だけ<br/>(omit済みと考え中の行は除く)"]
+  Cards["SecretRequests / OwnerQuestions の変更通知(botIds)"] --> Diff["timelineView(botId): 描画行が変わったカードだけ"]
+  Rows --> Body["RoomRowFanIn.rows(botId, rows)"]
+  Diff --> Body
+  Body --> Member["親のRoomRegistry.refresh: そのBotが入っている部屋"]
+  Member --> Lock["appendRoomEntries: 機械席ログと同じ書込みロック"]
+  Lock --> Unified["rooms/ID/timeline.jsonl (子の追記と同じファイル)"]
+  Body --> SSE["部屋のSSE(timeline, roomIds)"]
+```
+
+`MachineStream`は`onRows(botId, rows)`を持ち、取り込み・期限切れ・回答で行が変わるたびに、そのBotの画面が描く行（`machine_event`: 畳まれたツール行・質問/承認カード・語り）を渡す。省略表（omit）に入る行と考え中の行（thinking）は入れない。考え中は設定で表示が変わるため、部屋へは入れない。カードのうち部屋IDを持つもの（部屋宛の秘密入力）は従来どおり部屋の履歴へ別に出るので、ここでは部屋IDを持たない（Botの会話に出る）カードだけを写す。書き手は子（直接の行）と本体（機械席の行・カード）の二つで、同じ`timeline.jsonl`へ同じ書込みロック（`.write-lock`、`withMachineStreamWriteLock`）の下で一行ずつ追記する。行が書けない時は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の行は失敗にしない。
+
+**範囲の限界**: 考え中の行は部屋へ入らない。デプロイより前の行は取り込まない。
 
 ## 部屋からの送信（4つの宛先）
 

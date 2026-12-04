@@ -1,4 +1,5 @@
-import { open } from 'node:fs/promises'
+import { appendFile, open } from 'node:fs/promises'
+import { withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex } from './timeline-index.mjs'
 
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
@@ -9,6 +10,11 @@ export const ROOM_TIMELINE_SCHEMA = 'bellteam.room-timeline.v1'
 export function roomEntry(bot, item) {
   return { schema: ROOM_TIMELINE_SCHEMA, item: { ...item, id: `${bot.id}:${item.id}`, botId: bot.id, bot: { id: bot.id, name: bot.name } } }
 }
+
+// The conversation child (direct rows) and the body (machine rows, cards) both append to one room log: one line per entry, under the same
+// cross-process write lock the machine stream file uses, so two writers never interleave bytes.
+export const appendRoomEntries = (path, entries) =>
+  withMachineStreamWriteLock(path, () => appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 }))
 
 export class RoomTimeline {
   constructor(path) { this.path = path; this.state = empty(); this.queue = Promise.resolve() }
