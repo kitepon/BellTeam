@@ -503,3 +503,21 @@ test('a seat awaiting its user keeps the saved ID queued without a failed row or
   await settled(async () => notified === 2 && await status(saved.delivery_id) === 'delivered')
   assert.deepEqual(f.errors, [])
 })
+
+// BugHub 3beb1932: the same delivery's launch refusal (a seat not ready, typed not_started), asked again with a growing wait, is filed once per delivery.
+test('a not-started launch refusal asked again is filed once per delivery', async t => {
+  let asks = 0
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(bot, _envelope, options) {
+      asks++
+      await options.onStatus('failed', { code: 'BOT_LAUNCH_FAILED', delivery_error: { code: 'BOT_LAUNCH_FAILED' } })
+      throw Object.assign(new Error('BOT_SESSION_UNCONFIRMED'), { code: 'BOT_SESSION_UNCONFIRMED', effect: 'not_started', normalInputPending: {
+        schema: 'bellteam.normal-input-pending.v1', deliveryId: options.queue.groupId, botId: bot.id, sessionId: 's1', launchId: null,
+        stage: 'before_execution_registration', effect: 'not_started', reason: 'session_absent' } })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'launch keeps failing' }))
+  for (let n = 0; n < 400 && asks < 2; n++) await new Promise(resolve => setTimeout(resolve, 10)) // #3414: the second ask comes after the 1 s wait
+  assert.ok(asks >= 2)
+  assert.equal(f.errors.filter(error => error.code === 'BOT_LAUNCH_FAILED').length, 1)
+})

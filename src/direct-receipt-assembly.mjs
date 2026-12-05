@@ -53,6 +53,8 @@ export function directFailureReport(error, context) {
 export function createDirectReceiptAssembly({ root, bots, assets, legacy, conversation, transport, aiControl,
   exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onTurnEnd, onError = error => console.error(error), onLogCorruption = null, machineRow = null }) {
   let started = false, closed = false, requested = false, draining = null, unwatchQueue = null
+  // BugHub 3beb1932: a delivery's refused launch is asked again with a growing wait; each stage is filed once per delivery, not once per ask. Memory only.
+  const filed = new Set()
   // a413 (durable-receipt.md "A seat awaiting its user"): a Bot whose seat refused for an open question dialog is skipped by the drain
   // until its turn ends (queue change, Bot idle) or AWAITING_REVIEW_MS passes. Memory only; a restart tries once.
   const awaiting = new Map()
@@ -113,6 +115,10 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (!accepted && evidence?.code === 'BOT_MEMORY_PRESSURE') return
       // The status-stage failure object carries no mcp_request; the thrown error does (a444n).
       const unknown = !accepted && stage !== 'preflight' && sendOutcomeUnknown(evidence)
+      const key = `${record.delivery_id}:${stage}:${accepted}`
+      if (filed.has(key)) return
+      filed.add(key)
+      if (filed.size > 1000) filed.delete(filed.values().next().value) // shortcut: oldest key forgotten past 1000 deliveries, so a very old retry may file once more
       report(unknown ? evidence : error, { delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}) })
     }
     try {
