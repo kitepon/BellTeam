@@ -149,7 +149,7 @@ test('a token FCM calls malformed (INVALID_ARGUMENT on message.token) is dropped
   for (const token of [tokenA, tokenB, bad]) await service.register({ token, server })
   service.publish(reply); await settle(service)
   assert.deepEqual([...service.devices.keys()].sort(), [tokenA, tokenB].sort())
-  assert.deepEqual(reports, [{ code: 'SERVER_PUSH_SEND_FAILED', module: 'notifications', diagnostic_log: 'FCM_INVALID_ARGUMENT' }])
+  assert.deepEqual(reports, [{ code: 'SERVER_PUSH_SEND_FAILED', module: 'notifications', diagnostic_log: 'FCM_INVALID_ARGUMENT_MESSAGE_DATA' }])
 })
 
 test('the update notice reaches Android with the APNs wording; the Owner notification setting keeps FCM quiet', async t => {
