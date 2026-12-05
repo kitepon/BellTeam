@@ -105,3 +105,7 @@ Guard kept: "unknown is never replayed" protects against duplicate input. The pr
 既executionSourceは親だけの一時参照としてdispatchへ渡し、本文JSONLへ保存しない。process再生成後に元authorityを捏造して復元しない。入力済callback後の実delivered/running追跡と、stale markerに該当しないfailed追跡は後着例外でqueued/unknownへ上書きしない。
 
 親認可・同asset gate・実dispatcher・通常再開・closeの正本は[integration/message-receipt.md](../integration/message-receipt.md)を参照。親callbacksは同writerへ直接保存するため、会話child追跡不明だけで新規AI入力を待たせない。
+
+### Not-started launch refusal waits with a growing delay (BugHub 3beb1932)
+
+A launch refused with `effect=not_started` that has no release event of its own (for example `BOT_LAUNCH_FAILED`) is saved `queued` again. Its next ask now waits: `DurableMessageReceipts.backoff` (memory only) holds `{failures, notBefore}` per delivery ID; the wait is 1 s, doubling to 60 s. `drainTarget` skips an ID until `notBefore`, and one timer per refusal calls `onPending(deliveryId)` when the wait ends. Self-exit: an accepted launch, any terminal status, or a later refusal of another kind clears the entry; a restart tries once. Hold (`BOT_UPDATE_HOLD`), awaiting-user, typed stale swap and remote-seat proofs are excluded: they keep their own release events and are asked at once. The per-dispatch diagnostic filing stays in `direct-receipt-assembly` (Molly). Test: `test/durable-message-receipts-backoff.test.mjs`.

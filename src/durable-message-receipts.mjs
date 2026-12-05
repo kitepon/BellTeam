@@ -39,6 +39,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.lanes = new Map()
     this.executionSources = new Map()
     this.childRecords = new WeakSet()
+    this.backoff = new Map() // deliveryId -> { failures, notBefore }; memory only, a restart tries once
   }
 
   async appendFromChild(record) {
@@ -151,7 +152,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     if (originals.length !== 1) fail('DURABLE_RECEIPT_NOT_FOUND')
     if (matches.length !== 1 || matches[0].durable_receipt !== true) fail('DURABLE_RECEIPT_NOT_FOUND')
     const record = matches[0]
-    if (record.delivery !== 'queued') return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false }
+    if (record.delivery !== 'queued') { this.backoff.delete(deliveryId); return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false } }
     await this.appendDeliveryStatus(deliveryId, 'dispatching')
     let observed = false
     const callbacks = this.notificationCallbacks(record.target, deliveryId, record.session_id ? 'call' : 'direct')
@@ -196,13 +197,26 @@ export class DurableMessageReceipts extends BellTeamMessenger {
         : unsent || (observed && saved !== 'dispatching') ? saved : 'unknown'
       if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, delivery)
       if (delivery !== 'queued') this.executionSources.delete(deliveryId)
+      // BugHub 3beb1932: a plain not-started launch refusal has no release event, so its next ask waits longer each time;
+      // hold, awaiting-user, stale-swap and remote proofs keep their own release events and are asked at once.
+      if (delivery === 'queued' && !observed && !staleTerminal && !remoteWaiting && !['BOT_UPDATE_HOLD', 'BOT_AWAITING_USER'].includes(error?.code)) this.delayAsk(deliveryId)
+      else this.backoff.delete(deliveryId)
       return { delivery_id: deliveryId, delivery, dispatched: false }
     }
     // A synchronous completion callback may already have saved a terminal status.
     const latest = (await this.store.byId(deliveryId))[0]
     if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, result.delivery)
     this.executionSources.delete(deliveryId)
+    this.backoff.delete(deliveryId) // accepted: the wait ends
     return { delivery_id: deliveryId, delivery: result.delivery, dispatched: true }
+  }
+
+  // 1 s, doubling to 60 s; the timer asks once when the wait ends, the drain skips the ID until then.
+  delayAsk(deliveryId) {
+    const failures = (this.backoff.get(deliveryId)?.failures ?? 0) + 1
+    const wait = Math.min(1000 * 2 ** (failures - 1), 60_000)
+    this.backoff.set(deliveryId, { failures, notBefore: Date.now() + wait })
+    setTimeout(() => this.report(() => this.onPending(deliveryId)), wait).unref?.()
   }
 
   // One lane per target: a seat's slow or failing acceptance never delays another target's saved input.
@@ -213,7 +227,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     // A record saved while the lane was ending is drained by a fresh lane after it, never left queued.
     if (running) return running.then(() => this.drainTarget(target), () => this.drainTarget(target))
     const seen = new Set(), results = []
-    const next = async () => this.deferred(target) ? undefined : (await this.pending()).find(record => record.target === target && !seen.has(record.delivery_id))
+    const waiting = id => this.backoff.get(id)?.notBefore > Date.now()
+    const next = async () => this.deferred(target) ? undefined : (await this.pending()).find(record => record.target === target && !seen.has(record.delivery_id) && !waiting(record.delivery_id))
     const lane = (async () => {
       for (let record = await next(); record; record = await next()) { seen.add(record.delivery_id); results.push(await this.dispatchSaved(record.delivery_id)) }
       return results
