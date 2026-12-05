@@ -101,6 +101,8 @@ export class FcmProvider {
     // INVALID_ARGUMENT alone does not say which part FCM refused (#3419 did not stop the rows): name the refused field paths, as fixed uppercase words (never FCM's own text).
     const refused = body?.error?.status === 'INVALID_ARGUMENT' ? (body.error.details ?? []).flatMap(row => (row?.fieldViolations ?? []).map(violation => String(violation?.field ?? '').toUpperCase().replace(/[^A-Z0-9]+/gu, '_'))).filter(Boolean).slice(0, 3).join('_') : ''
     const detail = badToken ? 'UNREGISTERED' : body?.error?.details?.find(row => typeof row?.errorCode === 'string')?.errorCode ?? (refused ? `INVALID_ARGUMENT_${refused}`.slice(0, 60) : body?.error?.status)
+    // #3426 showed no field paths, so FCM's INVALID_ARGUMENT carries something else: leave its shape in the host log only (detail @types and its message with every long token-like word masked, 200 chars; never in a diagnostic row).
+    if (body?.error?.status === 'INVALID_ARGUMENT') process.stderr.write(`BellTeam: FCMが送信を断りました (INVALID_ARGUMENT) ${JSON.stringify({ types: (body.error.details ?? []).map(row => String(row?.['@type'] ?? Object.keys(row ?? {}).join('+')).slice(0, 80)).slice(0, 5), message: String(body.error.message ?? '').replace(/[A-Za-z0-9_:\-.]{24,}/gu, '*').slice(0, 200) })}\n`)
     throw fcmError(`FCM_${/^[A-Z_0-9]{1,60}$/u.test(detail ?? '') ? detail : `HTTP_${response.status}`}`)
   }
 
