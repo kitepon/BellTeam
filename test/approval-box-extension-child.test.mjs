@@ -92,9 +92,9 @@ test('refresh: a BellTeam decision becomes one approval-box-lane task (link firs
   const first = await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(first.summary.pending, 1)
   const order = h.calls.filter(([method]) => method.startsWith('lattice.')).map(([method, params]) => params.args ? params.args.slice(0, 2).join(' ') : method)
-  assert.deepEqual(order.filter(item => item !== 'lattice.charts' && item !== 'lattice.chart'), ['lattice.link', 'plan create'])
+  assert.deepEqual(order.filter(item => item !== 'lattice.charts' && item !== 'lattice.chart'), ['lattice.link', 'plan backchain'])
   const created = [...h.writes.values()][0]
-  assert.equal(created.input.tasks[0].task_id, 'dec-k-aaaa'); assert.equal(created.input.tasks[0].lane, 'approval-box')
+  assert.equal(created.input.plan_key, 'approval-k-aaaa'); assert.equal(created.input.final.task.task_id, 'decide'); assert.equal(created.input.final.task.lane, 'approval-box')
 })
 
 test('refresh: an answered decision with a link row starts then finishes its task, once', async () => {
@@ -177,10 +177,10 @@ test('dispatcher: a root is served only after resume and within its generation',
   assert.equal((await dispatcher.dispatch('connection', {}, { generation: 'g1' }, async () => null)).state, 'not_connected')
 })
 
-test('link-plan: free text that starts with dashes never reaches the owner-task allowlist as a flag', () => {
+test('link-plan: free text that starts with dashes never leads a title (the draft carries it as JSON)', () => {
   const d = { id: 'K-9', title: '--evil title', status: 'pending', version: 1, origin: { kind: 'bellteam', sessionLabel: '' }, requester: null, amended: { is: false, fields: [] }, options: [] }
-  const add = planLink({ d, row: null, chart: { projectId: 'bellteam', cards: [], edges: [] } }).actions.find(a => a.args?.[1] === 'add').args
-  assert.ok(!add[add.indexOf('--title') + 1].startsWith('--'))
+  const { input } = planLink({ d, row: null, chart: { projectId: 'bellteam', cards: [], edges: [] } }).actions.find(a => a.input)
+  assert.ok(!input.final.task.title.startsWith('--'))
 })
 
 // ---- http handler with a fake facade and a fake response

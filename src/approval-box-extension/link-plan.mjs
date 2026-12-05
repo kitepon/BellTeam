@@ -3,14 +3,15 @@
 import { CHART_LABEL } from './origin-view.mjs'
 import { isOwnerLane } from './owner-lane.mjs'
 
-export const DECISION_PLAN = 'approval-box'
 export const DECISION_LANE = 'approval-box' // the extension is the worker of a wait on the Owner; lane `owner` is no longer used (a188)
-export const taskIdOf = decisionId => `dec-${decisionId.toLowerCase()}`
+// One goal-declared plan per decision (Lattice 0.119.0 retired `todo add`; Snow White 2026-12-05): plan `approval-<id>`, its one task `decide`. Older `approval-box/dec-*` rows still resolve by their stored plan/task.
+export const DECIDE_TASK = 'decide'
+export const planKeyOf = decisionId => `approval-${decisionId.toLowerCase()}`
 const ended = card => card?.state === 'done' || card?.state === 'retired'
 export const jst = iso => { const t = new Date(Date.parse(iso) + 9 * 3_600_000); return `${t.getUTCMonth() + 1}月${t.getUTCDate()}日 ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}` }
 // The owner-task allowlist reads a value that starts with `--` as a missing value and refuses (documented shortcut there), so free text never starts with dashes.
 export const safe = text => String(text ?? '').replace(/^[\s-]+/u, '') || '決裁'
-export const owner = (projectId, args) => ({ op: 'ownerTask', projectId, args })
+export const owner = (projectId, args, input) => ({ op: 'ownerTask', projectId, args, ...(input ? { input } : {}) })
 export const attachTarget = sessionLabel => { const m = CHART_LABEL.exec(sessionLabel ?? ''); return m ? { projectId: m[1], plan: m[2], taskId: m[3] } : null }
 
 // Rule T: which chart a BellTeam decision's task goes on. charts: [{projectId, createdBy, coordinator}].
@@ -21,7 +22,7 @@ export function targetChart(d, charts) {
 }
 
 // d: ViewDecision; row: this decision's link row or null; rows: every link row; chart: {projectId, cards:[{id:'<plan>/<task>', plan, taskId, state, lane, title}], edges:[{from, to}]}.
-// -> {actions: [{op:'link', projectId, plan, taskId} | {op:'ensurePlan', projectId} | {op:'ownerTask', projectId, args}], row: next link row or null}
+// -> {actions: [{op:'link', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?}], row: next link row or null}
 export function planLink({ d, row, rows = [], chart }) {
   const live = d.status === 'pending' || d.status === 'held'
   const cardOf = r => chart.cards.find(card => card.id === `${r.plan}/${r.taskId}`)
@@ -35,21 +36,22 @@ export function planLink({ d, row, rows = [], chart }) {
       if (!card || !isOwnerLane(card.lane)) return { actions: [], row: null }
       return { actions: [{ op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }], row: { ...base, plan: named.plan, taskId: named.taskId, state: 'linked', attached: true } }
     }
-    const taskId = taskIdOf(d.id)
-    const actions = [{ op: 'link', projectId: chart.projectId, plan: DECISION_PLAN, taskId }] // link BEFORE add so the hand-over cannot take the card in between
-    if (!chart.cards.some(card => card.plan === DECISION_PLAN)) actions.push({ op: 'ensurePlan', projectId: chart.projectId })
+    const taskId = DECIDE_TASK, planKey = planKeyOf(d.id)
+    const actions = [{ op: 'link', projectId: chart.projectId, plan: planKey, taskId }] // link BEFORE the plan exists so the hand-over cannot take the card in between
     // L7: a new decision of the same session, after a done decision task whose successors are not finished: insert after it, before them.
     const prev = d.origin.sessionLabel && rows.filter(r => r.projectId === chart.projectId && r.sessionLabel === d.origin.sessionLabel && r.state === 'answered').at(-1)
     const prevId = prev && `${prev.plan}/${prev.taskId}`
     const successors = prev ? chart.edges.filter(edge => edge.from === prevId).map(edge => chart.cards.find(c => c.id === edge.to)).filter(c => c && !ended(c)) : []
     const memo = `決裁箱の決裁「${safe(d.title)}」に指揮官が答えるまでの工程。決裁の内容は決裁箱にあり、ここへは写していない。`
-    actions.push(owner(chart.projectId, ['todo', 'add', '--plan', DECISION_PLAN, '--task', taskId, '--title', safe(d.title), '--phase', 'decisions', '--lane', DECISION_LANE,
-      ...(successors.length ? ['--after', prev.plan === DECISION_PLAN ? prev.taskId : prevId] : []), '--design-memo', memo, '--reason', '決裁箱に申請が出たため']))
+    const title = safe(d.title)
+    actions.push(owner(chart.projectId, ['plan', 'backchain', '--json'], { schema: 'lattice.plan_draft.v1', project_id: chart.projectId, plan_key: planKey,
+      goal: { purpose: '決裁箱に申請が出たため、指揮官の判断が要る', outcome: `指揮官の答え：${title}`, acceptance: '決裁箱の答えが記録されている' },
+      final: { task: { task_id: taskId, title, lane: DECISION_LANE, design_memo: memo, done: '指揮官が答えた' }, result: { capability: `決裁「${title}」への指揮官の答え`, acceptance: '答えが記録されている' } }, steps: [], observations: [] }))
     for (const next of successors) {
-      actions.push(owner(chart.projectId, ['todo', 'predecessor', 'add', '--plan', next.plan, '--task', next.taskId, '--after', `${DECISION_PLAN}/${taskId}`, '--reason', '決裁が先に要るため']))
+      actions.push(owner(chart.projectId, ['todo', 'predecessor', 'add', '--plan', next.plan, '--task', next.taskId, '--after', `${planKey}/${taskId}`, '--reason', '決裁が先に要るため']))
       actions.push(owner(chart.projectId, ['todo', 'predecessor', 'remove', '--plan', next.plan, '--task', next.taskId, '--after', prevId, '--reason', '新しい決裁を間に差し込むため']))
     }
-    return { actions, row: { ...base, plan: DECISION_PLAN, taskId, state: 'linked', attached: false } }
+    return { actions, row: { ...base, plan: planKey, taskId, state: 'linked', attached: false } }
   }
   const card = cardOf(row)
   const to = (state, actions = [], extra = {}) => ({ actions, row: { ...row, state, handledVersion: Math.max(row.handledVersion, d.version), ...extra } })
