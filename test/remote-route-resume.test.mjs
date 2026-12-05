@@ -156,3 +156,11 @@ test('only a timeout with no Aiterm answer is read; a returned Aiterm refusal or
     assert.equal(await AitermTransport.prototype.resumeRemoteSeat.call(self, bot).catch(value => value), error)
   }
 })
+
+// BugHub 829de1dc (1,659): a remote seat's AGENT_BUSY arrived with the code only in the message (reason=none) and was filed every route.
+test('a refusal that carries its code only in the message is the same designed hold: no diagnostic', async () => {
+  const held = fake({ resume: async () => { throw new Error('aiterm: AGENT_BUSY: turn_end_unconfirmed: 席は作業中のため休止していません。') } })
+  run(held, { route_since: later }); await setImmediate(); await setImmediate()
+  assert.equal(held.routeResumes.get(`s1@${later}`), 'turn')
+  assert.deepEqual(held.errors, [])
+})

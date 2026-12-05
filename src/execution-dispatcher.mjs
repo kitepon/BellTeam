@@ -420,10 +420,15 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
               if (resumed && requestRestartSummary && Date.parse(resumed.resumedAt) > Date.parse(reference.observedAt))
                 await requestRestartSummary({ botId: bot.id, from: reference.observedAt, to: resumed.resumedAt })
             })())
-            const report = (error, continuation = null) => { try { Promise.resolve(ports.diagnostics?.record?.({
+            const report = (error, continuation = null) => {
+              // BugHub d23c7c27: a confirmed stop ending the resume is the stop's own record, not a failed resume.
+              if (error?.code === 'BOT_STOPPED') return
+              try { Promise.resolve(ports.diagnostics?.record?.({
               code: 'RESTART_RESUME_FAILED', module: 'execution', diagnostic_log: JSON.stringify({
                 stage: 'restart_resume', code: 'RESTART_RESUME_UNAVAILABLE', botId: bot.id, sessionId: reference.sessionId,
                 cause_code: ['AGENT_RESUME_UNAVAILABLE', 'RESUME_CAPABILITY_UNAVAILABLE', 'RESTART_RESUME_UNCONFIRMED'].includes(error?.code) ? error.code : null,
+                // cause_code null named nothing (14 rows): keep the refusal's own symbolic code so the next sample says why.
+                error_code: /^[A-Z][A-Z0-9_]{2,96}$/u.test(error?.aitermErrorCode ?? error?.code ?? '') ? (error.aitermErrorCode ?? error.code) : null,
                 ...(continuation ? { continuation } : {}),
               }),
             })).catch(() => {}) } catch {} }

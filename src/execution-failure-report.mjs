@@ -13,6 +13,8 @@ const configurationCodes = new Set(['CONFIGURATION_INTENT_SAVE_UNCONFIRMED', 'CO
 export function executionFailureReport(botId, phase, error, context = {}) {
   if (!['configuration', 'delivery_wait', 'seat_watch', 'delivery_completion'].includes(phase)) return null
   if (phase === 'delivery_completion') return completionFailureReport(botId, error, context)
+  // BugHub b5159a79: a confirmed stop (Owner stop, restart, delete) that ends a model change is the stop's record, not a configuration failure.
+  if (phase === 'configuration' && error?.code === 'BOT_STOPPED') return null
   if (phase !== 'configuration' && (error?.turnCompleted === true || ['timeout', 'running'].includes(error?.waitOutcome))) return null
   // A confirmed stop (Owner stop, explicit restart, member delete) aborted this wait on purpose: not a tracking failure.
   if (phase === 'delivery_wait' && context?.stopped === true) return null
