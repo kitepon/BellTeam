@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T08:32:47Z",
-  "expiresAt": "2026-12-12T08:32:47Z",
+  "publishedAt": "2026-12-05T11:56:33Z",
+  "expiresAt": "2026-12-12T11:56:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -425,25 +425,25 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfcfe15f3208d18de970c55e41c84c8664a12670",
-      "versionId": "f11292a665ae5bfd61e85b4938d14904ffff0320a15952eee1918eb2c32d28e1",
+      "sourceCommit": "b73565a0c2c9f183f3ee6ea924c4e5691f547348",
+      "versionId": "20d726f1ca82093efe8c51ebadf156c5aa15489fae6adeeb724f1589837e69c4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "dfcfe15f3208d18de970c55e41c84c8664a12670",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T055129Z/web-gateway-dfcfe15f3208d18de970c55e41c84c8664a12670-linux-amd64.tar.gz",
-          "bytes": 4697972,
-          "sha256": "f11292a665ae5bfd61e85b4938d14904ffff0320a15952eee1918eb2c32d28e1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T115532Z/web-gateway-b73565a0c2c9f183f3ee6ea924c4e5691f547348-linux-amd64.tar.gz",
+          "bytes": 4698573,
+          "sha256": "20d726f1ca82093efe8c51ebadf156c5aa15489fae6adeeb724f1589837e69c4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T055129Z/web-gateway-dfcfe15f3208d18de970c55e41c84c8664a12670-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10970,
-          "sha256": "6a9885b5b54850dc16c04009a690e73c6231b34f60635436326721494c76ca23"
-        }
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T115532Z/web-gateway-b73565a0c2c9f183f3ee6ea924c4e5691f547348-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11299,
+          "sha256": "32f20bedfdf304bb682d52f86787be8e0dbad3fff444f9f25d527f30bdb2d294"
+        },
+        "signerCommit": "b73565a0c2c9f183f3ee6ea924c4e5691f547348"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -452,30 +452,30 @@
         "containerUpdate": null
       },
       "changes": [
-        "Lattice の担当確認が、計画の下書きの担当にも効くようになりました。"
+        "工程表の催促の既定値を読み書きする口（/api/lattice/reminders/default）を受け付けます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfcfe15f3208d18de970c55e41c84c8664a12670",
-      "versionId": "861717801ee672fc1fd39624565c74e50a166093af64dbb3735625aa7f4b71f8",
+      "sourceCommit": "b73565a0c2c9f183f3ee6ea924c4e5691f547348",
+      "versionId": "556911f581949f914bf86c97e16a94b3c351d59e746ca90422dea418ff213d77",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "dfcfe15f3208d18de970c55e41c84c8664a12670",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T055129Z/web-gateway-dfcfe15f3208d18de970c55e41c84c8664a12670-linux-arm64.tar.gz",
-          "bytes": 4697972,
-          "sha256": "861717801ee672fc1fd39624565c74e50a166093af64dbb3735625aa7f4b71f8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T115532Z/web-gateway-b73565a0c2c9f183f3ee6ea924c4e5691f547348-linux-arm64.tar.gz",
+          "bytes": 4698573,
+          "sha256": "556911f581949f914bf86c97e16a94b3c351d59e746ca90422dea418ff213d77"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T055129Z/web-gateway-dfcfe15f3208d18de970c55e41c84c8664a12670-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11017,
-          "sha256": "4c88f09ac0356ac4d24d41df9ea95f6e2e796360435e58cea9f991ba3ad6f1a9"
-        }
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T115532Z/web-gateway-b73565a0c2c9f183f3ee6ea924c4e5691f547348-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "bbabe1d9be42eef6078f4ca5110f105d9ee9dec98e9e59a236204865e802bfb2"
+        },
+        "signerCommit": "b73565a0c2c9f183f3ee6ea924c4e5691f547348"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -484,7 +484,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "Lattice の担当確認が、計画の下書きの担当にも効くようになりました。"
+        "工程表の催促の既定値を読み書きする口（/api/lattice/reminders/default）を受け付けます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
-      "versionId": "sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0",
+      "sourceCommit": "ca5e4fa5807f7ad4b91317638e5813643fa6d4ae",
+      "versionId": "sha256:ade943b8ba2f142f04d8cbac8478d95fd8e8070bee43a81be2826ced1546915c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ade943b8ba2f142f04d8cbac8478d95fd8e8070bee43a81be2826ced1546915c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.119.1にします。新しい計画を下書きだけで始められるようにする修正です。"
+        "工程表の催促の既定値をサーバーで持ちます（GET/PUT /api/lattice/reminders/default、既定はオン）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
-      "versionId": "sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0",
+      "sourceCommit": "ca5e4fa5807f7ad4b91317638e5813643fa6d4ae",
+      "versionId": "sha256:ade943b8ba2f142f04d8cbac8478d95fd8e8070bee43a81be2826ced1546915c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ade943b8ba2f142f04d8cbac8478d95fd8e8070bee43a81be2826ced1546915c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.119.1にします。新しい計画を下書きだけで始められるようにする修正です。"
+        "工程表の催促の既定値をサーバーで持ちます（GET/PUT /api/lattice/reminders/default、既定はオン）。"
       ]
     },
     {
