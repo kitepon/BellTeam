@@ -44,8 +44,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private readonly Dictionary<ChatTarget, ConversationRow> rows = [];
     private readonly TextBox search = new() { Classes = { "bare" }, FontSize = 16, PlaceholderText = AndroidStrings.PhoneShell_search_1, MinHeight = 44, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly TextBlock title = new() { FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly TextBlock status = new() { FontSize = 13, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(12, 6) };
-    private readonly Grid listPage = new() { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Background = BellTheme.SidebarFill };
+    private readonly TextBlock status = new() { FontSize = 13, Foreground = BellTheme.Red, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+    private readonly Border statusStrip = new() { Background = BellTheme.BandFill, Padding = new Thickness(12, 6), IsVisible = false };
+    private readonly Grid listPage = new() { RowDefinitions = new RowDefinitions("Auto,*"), Background = BellTheme.SidebarFill };
     private readonly Grid conversationPage = new() { RowDefinitions = new RowDefinitions("52,*,Auto"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private readonly Grid settingsPage = new() { RowDefinitions = new RowDefinitions("52,*"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private PhoneSettingsPage? settingsBody;
@@ -63,7 +64,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private readonly GoalPill goalPill = new();
     private readonly WorkingLine workingLine = new();
     private readonly Button send = new() { Classes = { "plain" }, Content = AndroidStrings.PhoneShell_send_1, Background = BellTheme.Violet, Foreground = Brushes.White, Padding = new Thickness(18, 10) };
-    private readonly Button stopCurrent = new() { Classes = { "plain" }, Background = BellTheme.Red, Width = 44, Height = 44, CornerRadius = new CornerRadius(22), Padding = default, VerticalAlignment = VerticalAlignment.Bottom, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), IsVisible = false,
+    private readonly Button stopCurrent = new() { Classes = { "plain" }, Background = BellTheme.Red, Width = 44, Height = 44, CornerRadius = new CornerRadius(22), Padding = default, VerticalAlignment = VerticalAlignment.Bottom, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), IsVisible = false,
         Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White } };
     private readonly TextBlock stopNotice = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock sendError = new() { Foreground = BellTheme.Red, FontSize = 14, TextWrapping = TextWrapping.Wrap, IsVisible = false };
@@ -106,8 +107,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var graph = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_2, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); graph.Click += (_, _) => ShowWorkGraph();
         var entries = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(12, 0, 12, 8), Children = { approvalsEntry, chart, graph } };
         var barAndEntries = new StackPanel { Children = { searchBar, entries } };
-        listPage.Children.Add(barAndEntries); Grid.SetRow(status, 1); listPage.Children.Add(status);
-        var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 2); listPage.Children.Add(scroll);
+        listPage.Children.Add(barAndEntries);
+        var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
         search.TextChanged += (_, _) => model.Search = search.Text ?? "";
 
         var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model)) };
@@ -144,7 +145,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var settingsHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { settingsBack, new TextBlock { Text = AndroidStrings.PhoneShell_PhoneShell_4, FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center } } };
         Grid.SetColumn(settingsHeader.Children[1], 1); settingsPage.Children.Add(settingsHeader);
         var pageHost = new Grid { Children = { listPage, conversationPage, settingsPage } };
-        var column = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { pageHost } };
+        statusStrip.Child = status; Grid.SetRow(statusStrip, 1);
+        var column = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { pageHost, statusStrip } };
         var closeSheet = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Close, 20, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, HorizontalAlignment = HorizontalAlignment.Left };
         closeSheet.Click += (_, _) => CloseSheet();
         sheetSave.Click += (_, _) => { if (sheetSaving is { CanSave: true } save) _ = save.SaveAsync(); };
@@ -485,7 +487,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
             case nameof(LinuxWorkspace.NeedsLogin):
                 if (!model.NeedsLogin || phase == StartupPhase.SignIn) break;
                 ShowStartup(StartupPhase.SignIn); break;
-            case nameof(LinuxWorkspace.ConnectionError) or nameof(LinuxWorkspace.ActionError): { var text = model.ActionError ?? model.ConnectionError; status.Text = text; status.IsVisible = !string.IsNullOrEmpty(text); break; }
+            case nameof(LinuxWorkspace.ConnectionError) or nameof(LinuxWorkspace.ActionError): { var text = model.ActionError ?? model.ConnectionError; status.Text = text; statusStrip.IsVisible = !string.IsNullOrEmpty(text); break; }
             case nameof(LinuxWorkspace.Loading): if (!model.Loading && !loadingOlder) Dispatcher.UIThread.Post(async () => await PrefetchOlderAsync(), DispatcherPriority.Background); break;
             case nameof(LinuxWorkspace.CurrentBotCanStop) or nameof(LinuxWorkspace.StopEnabled):
                 stopCurrent.IsVisible = model.CurrentBotCanStop; stopCurrent.IsEnabled = model.StopEnabled; break;
