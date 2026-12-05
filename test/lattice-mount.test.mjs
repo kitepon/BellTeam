@@ -39,12 +39,13 @@ test('internal seats get the module 403; an unavailable child is 503', async t =
   assert.equal((await down('/api/lattice/charts')).status, 503)
 })
 
-test('Owner chart reminders default OFF and survive facade restart; a sweep reads only saved ON charts', async t => {
+test('Owner chart reminders default ON, an explicit OFF and the default survive facade restart; a sweep covers the charts that are ON', async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-reminders-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const path = join(root, 'reminders.json'), sweeps = []
   const controller = { request: async (method, { projectId, projectIds }) => {
     if (method === 'nudge') { sweeps.push(projectIds); return }
+    if (method === 'charts') return { charts: ['alpha', 'beta', 'gamma'].map(id => ({ projectId: id })) }
     assert.equal(method, 'chart')
     if (!['alpha', 'beta', 'gamma'].includes(projectId)) throw Object.assign(new Error('missing'), { code: 'LATTICE_CHART_NOT_FOUND', status: 404 })
     return { ...chart, projectId }
@@ -61,9 +62,9 @@ test('Owner chart reminders default OFF and survive facade restart; a sweep read
     assert.deepEqual([schema, projectId], ['bellteam.lattice-reminders.v1', id])
     return enabled
   }
-  assert.equal(await saved(api, 'alpha'), false)
+  assert.equal(await saved(api, 'alpha'), true, 'a chart with no setting follows the default, ON')
   await first.nudge()
-  assert.deepEqual(sweeps, [[]])
+  assert.deepEqual(sweeps, [['alpha', 'beta', 'gamma']])
   const responses = await Promise.all([put(api, 'alpha', { enabled: true }), put(api, 'beta', { enabled: true })])
   assert.deepEqual(await Promise.all(responses.map(response => response.json())), ['alpha', 'beta'].map(projectId => ({
     schema: 'bellteam.lattice-reminders.v1', projectId, enabled: true,
@@ -79,9 +80,20 @@ test('Owner chart reminders default OFF and survive facade restart; a sweep read
   const internal = await fixture(t, { lattice: first, internal: true })
   assert.equal((await put(internal, 'alpha', { enabled: false })).status, 403)
   const restarted = create(), after = await fixture(t, { lattice: restarted })
-  assert.deepEqual(await Promise.all(['alpha', 'beta', 'gamma'].map(id => saved(after, id))), [true, false, false])
+  assert.deepEqual(await Promise.all(['alpha', 'beta', 'gamma'].map(id => saved(after, id))), [true, false, true])
   await restarted.nudge()
-  assert.deepEqual(sweeps, [[], ['alpha']])
+  assert.deepEqual(sweeps.at(-1), ['alpha', 'gamma'])
+  const route2 = '/api/lattice/reminders/default'
+  const putDefault = (api, value, type = 'application/json') => api(route2, { method: 'PUT', headers: { authorization: 'test-owner', 'content-type': type }, body: JSON.stringify(value) })
+  assert.deepEqual(await (await after(route2)).json(), { schema: 'bellteam.lattice-reminders-default.v1', enabled: true })
+  assert.deepEqual(await (await putDefault(after, { enabled: false })).json(), { schema: 'bellteam.lattice-reminders-default.v1', enabled: false })
+  assert.equal((await putDefault(after, { enabled: 'no' })).status, 400)
+  assert.equal((await putDefault(after, { enabled: false }, 'text/plain')).status, 415)
+  assert.equal((await putDefault(internal, { enabled: true })).status, 403)
+  const again = create(), last = await fixture(t, { lattice: again })
+  assert.deepEqual(await Promise.all(['alpha', 'beta', 'gamma'].map(id => saved(last, id))), [true, false, false], 'the default OFF reaches gamma only; explicit values stay')
+  await again.nudge()
+  assert.deepEqual(sweeps.at(-1), ['alpha'])
 })
 
 test('the seat tool is listed, open to forks, and runs as the calling seat', async () => {

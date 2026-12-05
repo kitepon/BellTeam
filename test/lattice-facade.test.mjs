@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText, MAX_WRITES, NUDGE_MS, QUEUE_WAIT_MS, SEAT_ANSWER_MS } from '../src/lattice-facade.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
+// A reminder store with the shape of lattice/reminders.mjs; `state` may change between calls.
+const switches = state => ({ read: async () => state, effective: (store, id) => store.charts[id] ?? store.default, enabledOf: async ids => ids.filter(id => state.charts[id] ?? state.default) })
 const snap = (projectId, version) => ({ schema: 'bellteam.lattice-chart.v1', projectId, epoch: 'e', version })
 
 function fixture({ respond = () => null, now, nudgeMs, reminders } = {}) {
@@ -218,9 +220,11 @@ test('late answer: a write answered PENDING gives its real outcome to onLate onc
 test('f30: the chart list carries the saved 催促 switch per chart; an unreadable setting or no store leaves the rows as the child sent them', async () => {
   const list = () => ({ schema: 'bellteam.lattice-charts.v1', at: 'a', charts: [{ projectId: 'alpha', name: 'A' }, { projectId: 'beta', name: 'B' }] })
   const respond = method => method === 'charts' ? list() : null
-  const on = fixture({ respond, reminders: { enabledProjects: async () => ['beta', 'gone'] } })
+  const on = fixture({ respond, reminders: switches({ default: false, charts: { beta: true, gone: true } }) })
   assert.deepEqual((await on.facade.charts()).charts, [{ projectId: 'alpha', name: 'A', reminders: false }, { projectId: 'beta', name: 'B', reminders: true }])
-  const broken = fixture({ respond, reminders: { enabledProjects: async () => { throw new Error('disk') } } })
+  const followsDefault = fixture({ respond, reminders: switches({ default: true, charts: { alpha: false } }) })
+  assert.deepEqual((await followsDefault.facade.charts()).charts.map(chart => chart.reminders), [false, true], 'a chart with no setting follows the default; an explicit OFF stays off')
+  const broken = fixture({ respond, reminders: { read: async () => { throw new Error('disk') } } })
   assert.deepEqual((await broken.facade.charts()).charts, list().charts, 'the list never fails for the badge')
   assert.deepEqual((await fixture({ respond }).facade.charts()).charts, list().charts)
 })
@@ -306,13 +310,13 @@ test('nudge: one 60 s timer from creation, re-armed after each call, failures sw
 })
 
 test('a sweep queued behind a write of its lane uses the switches saved before dispatch', async () => {
-  let enabled = ['alpha']
-  const f = fixture({ reminders: { enabledProjects: async () => enabled } })
+  const state = { default: false, charts: { alpha: true } }
+  const f = fixture({ respond: method => method === 'charts' ? { charts: [{ projectId: 'alpha' }, { projectId: 'beta' }] } : null, reminders: switches(state) })
   const release = f.hold()
   const write = f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' })
   f.nudges.shift().run()
   assert.deepEqual(f.calls.map(([method]) => method), ['link'])
-  enabled = ['beta']
+  state.charts = { beta: true }
   release()
   await write
   await tick()
