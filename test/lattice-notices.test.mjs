@@ -42,6 +42,19 @@ test('notices: a plain notice (no waiter) is acked with no message; a waiting la
     'alpha todo notice ack --lane bot-a --notice n4', 'alpha todo notice ack --lane bot-gone --notice n5'])
 })
 
+test('notices: an audit finding goes to its lane Bot only (no waiter needed), falls to the chart creator for a non-Bot lane, never to the Owner lane', async () => {
+  const x = rig()
+  const finding = (id, lane, extra = {}) => ({ notice_id: id, kind: 'audit_finding', plan_key: 'p1', task_id: `t-${id}`, title: `Task ${id}`, lane, finding: 'unused_output',
+    why: 'its result reaches no goal', proposed_change: 'link it', related_task_ids: [], chart_owner: 'bot-c', waiting: [], waiting_digest: 'nw', acked_recipients: [],
+    summary: `p1/t-${id} 「Task ${id}」: its result reaches no goal. Proposed: link it. Report this to the chart owner bot-c.`, ...extra })
+  const notices = [finding('f1', 'bot-b'), finding('f2', 'bot-gone'), finding('f3', 'owner'), finding('f4', 'bot-a'), notice('n1', 'bot-b', waits('bot-b'))]
+  await x.delivery.afterRun('alpha', { notices }, { from: 'bot-a', roster: roster(['bot-a', 'bot-b', 'bot-c']), effect: x.effect })
+  assert.deepEqual(x.sent.map(item => item.target), ['bot-b', 'bot-c', 'bot-b'], 'f1 to its lane, f2 to the creator, f3 (Owner) and f4 (the writer) unsent, the waiter path unchanged')
+  assert.match(x.sent[0].message, /^Lattice audit finding \(advice, not an order\) on chart alpha: p1\/t-f1 「Task f1」: its result reaches no goal\. Proposed: link it\. Report this to the chart owner bot-c\.$/u)
+  assert.match(x.sent[2].message, /can start now/u)
+  assert.deepEqual(x.calls.filter(call => call.includes('ack')), ['alpha todo notice ack --lane bot-b --notice f1,n1', 'alpha todo notice ack --lane bot-gone --notice f2', 'alpha todo notice ack --lane owner --notice f3', 'alpha todo notice ack --lane bot-a --notice f4'])
+})
+
 test('notices: a failed or refused send stays unacked and is re-listed at the next run; notices:null re-lists at once', async () => {
   const x = rig()
   const context = { from: 'bot-a', roster: roster(['bot-a', 'bot-b', 'bot-c']), effect: x.effect }
