@@ -96,7 +96,9 @@ export class FcmProvider {
       if (response.ok) return
       body = await response.json().catch(() => null)
     } catch { throw fcmError('FCM_CONNECTION_FAILED') }
-    const detail = body?.error?.details?.find(row => typeof row?.errorCode === 'string')?.errorCode ?? body?.error?.status
+    // A token FCM calls malformed comes as INVALID_ARGUMENT with a violation on message.token (not UNREGISTERED); it can never succeed, so it is treated like UNREGISTERED and the device is dropped. Any other violation keeps INVALID_ARGUMENT.
+    const badToken = body?.error?.status === 'INVALID_ARGUMENT' && body.error.details?.some(row => row?.fieldViolations?.some(violation => violation?.field === 'message.token'))
+    const detail = badToken ? 'UNREGISTERED' : body?.error?.details?.find(row => typeof row?.errorCode === 'string')?.errorCode ?? body?.error?.status
     throw fcmError(`FCM_${/^[A-Z_0-9]{1,60}$/u.test(detail ?? '') ? detail : `HTTP_${response.status}`}`)
   }
 
