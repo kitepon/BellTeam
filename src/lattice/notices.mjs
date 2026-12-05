@@ -1,4 +1,4 @@
-// Startable notices (Lattice 0.90.0; waiting marks 0.92.0, Lattice docs/architecture/dfd-done-notice.md) to every waiting Bot only
+// Audit finding notices (Lattice i2, 2026-12-05) go to the task's lane Bot through the same relay (README L10); startable notices (Lattice 0.90.0; waiting marks 0.92.0, Lattice docs/architecture/dfd-done-notice.md) to every waiting Bot only
 // (plain lane notices abolished 2026-11-13: the 1-minute sweep in nudge.mjs prompts the idle lane) through the public send path (effect messages.send -> messenger.sendmessage; waking a sleeping seat stays the messenger's). README L10-L12.
 export const NOTICE_SLICE = 50
 // Messenger results that confirm the message was accepted; anything else (refused, unknown, failed, stopped, thrown) is retried later.
@@ -23,6 +23,9 @@ export function noticeMessage(projectId, notice, target = notice.lane) {
   ].filter(Boolean).join('\n').slice(0, 4000)
 }
 
+// Audit finding (Lattice i2, kind 'audit_finding'): advice for the task's lane; the contract's own one-line summary is the text.
+export const auditMessage = (projectId, notice) => `Lattice audit finding (advice, not an order) on chart ${projectId}: ${notice.summary ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.finding}`}`.slice(0, 4000)
+
 // run(id, args) -> parsed Lattice JSON, throws on a failed CLI run.
 export function createNoticeDelivery({ run, log }) {
   // Charts whose notices may still be unacked (failed send, notices:null, slice exhausted): re-listed at their next run and at deliver.
@@ -39,7 +42,11 @@ export function createNoticeDelivery({ run, log }) {
     for (const notice of notices) {
       if (notice.acked) continue
       // The lane is a recipient only through its own waiting mark; a notice with no roster waiter is acked with nothing sent.
-      const recipients = [...new Set((notice.waiting ?? []).map(entry => entry.agent))].filter(id => bots.has(id))
+      // An audit finding goes to its lane Bot; a lane that is no roster Bot (not the Owner's) falls to the chart creator, as L14 does. Everything else: the waiters.
+      const audit = notice.kind === 'audit_finding'
+      const recipients = audit
+        ? [bots.has(notice.lane) ? notice.lane : notice.lane !== 'owner' && bots.has(notice.chart_owner) ? notice.chart_owner : null].filter(Boolean)
+        : [...new Set((notice.waiting ?? []).map(entry => entry.agent))].filter(id => bots.has(id))
       const actor = notice.triggers?.at(-1)?.actor?.agent
       const from = sender ?? (bots.has(actor) ? actor : 'scheduler')
       const key = `${projectId}\0${notice.notice_id}\0${notice.waiting_digest ?? ''}`
@@ -51,7 +58,7 @@ export function createNoticeDelivery({ run, log }) {
         if (done.has(target)) continue
         if (budget.left <= 0) { pending.add(projectId); complete = false; break }
         budget.left--
-        const value = await effect('messages.send', { from, target, message: noticeMessage(projectId, notice, target) }).catch(() => null)
+        const value = await effect('messages.send', { from, target, message: audit ? auditMessage(projectId, notice) : noticeMessage(projectId, notice, target) }).catch(() => null)
         // Only a confirmed acceptance covers a recipient; the notice stays unacked and the chart is re-listed at the next run or generation.
         if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(projectId); complete = false; continue }
         done.add(target)
