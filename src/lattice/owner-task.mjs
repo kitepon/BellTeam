@@ -5,13 +5,16 @@ import { latticeError } from '../lattice-protocol.mjs'
 export const DECISION_PLAN = 'approval-box'
 // The Owner-wait lane (a189, a192): the extension writes only `approval-box` since Delta's a188; the retired `owner` is refused here (cards already in it still resolve, projection.mjs).
 const OWNER_LANE = 'approval-box'
-export const decisionTask = (plan, task) => plan === DECISION_PLAN && typeof task === 'string' && /^dec-[a-z0-9-]{1,100}$/u.test(task)
+// Since Lattice 0.119.0 a new decision is its own goal-declared plan `approval-k-<id>` with the one task `decide` (Snow White 2026-12-05); `approval-box/dec-*` are the older ones.
+export const decisionTask = (plan, task) => typeof task === 'string' && (plan === DECISION_PLAN ? /^dec-[a-z0-9-]{1,100}$/u.test(task) : task === 'decide' && typeof plan === 'string' && /^approval-k-[a-z0-9-]{1,100}$/u.test(plan))
 const refuse = reason => Object.assign(latticeError('LATTICE_OWNER_TASK_REFUSED', 403), { detail: reason })
 // The flags each command may carry (value = takes one value, bool = none), read from the bundled Lattice's `todo --help`. Anything else is refused,
 // so a file flag (`--evidence`, `--input`, `--test-result`, ...) now or in a later Lattice never reaches the CLI as the server uid (Epinel gate, #1573).
+const DRAFT_KEYS = ['schema', 'project_id', 'plan_key', 'goal', 'final', 'steps', 'observations']
 const PLAN_REF = ['--plan', '--task']
 const FLAGS = {
   'plan create': { '--json': 'bool', '--serialization-reviewed': 'bool' },
+  'plan backchain': { '--json': 'bool', '--dry-run': 'bool' },
   add: Object.fromEntries([...PLAN_REF, '--title', '--phase', '--lane', '--done-condition', '--design-memo', '--after', '--before', '--reason'].map(name => [name, 'value'])),
   start: { '--plan': 'value', '--task': 'value', '--override-reason': 'value', '--parallel-frontier': 'bool' },
   done: { '--plan': 'value', '--task': 'value', '--message': 'value' },
@@ -43,6 +46,14 @@ export function ownerTaskCheck(args, input, linked) {
     readFlags(args, 2, FLAGS['plan create'])
     const tasks = input?.tasks
     if (input?.plan_key !== DECISION_PLAN || !Array.isArray(tasks) || !tasks.every(task => task?.lane === OWNER_LANE && decisionTask(DECISION_PLAN, task.task_id))) throw refuse('plan create input')
+    return
+  }
+  // A final-only plan draft that creates one decision plan: no steps, no observations, nothing but the keys below, the one task `decide` in lane approval-box.
+  if (args[0] === 'plan' && args[1] === 'backchain') {
+    readFlags(args, 2, FLAGS['plan backchain'])
+    const final = input?.final?.task
+    if (!input || Object.keys(input).some(key => !DRAFT_KEYS.includes(key)) || !decisionTask(input.plan_key, 'decide') || typeof input.goal !== 'object' || !final
+      || final.task_id !== 'decide' || final.lane !== OWNER_LANE || input.steps?.length || input.observations?.length) throw refuse('plan backchain input')
     return
   }
   if (args[0] !== 'todo' || input !== null) throw refuse('command')

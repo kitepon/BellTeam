@@ -17,7 +17,7 @@ const setup = (answer = { exitCode: 0, result: {} }) => {
   const call = (args, input, from = 'bot-a') => latticeToolHandlers.lattice({ lattice, from, registry, addGate, args: { project: 'p', args, ...(input && { input }) } })
   return { runs, call }
 }
-const publish = ['plan', 'backchain', '--plan', 'p', '--json']
+const publish = ['plan', 'backchain', '--json']
 const draft = (...lanes) => ({ schema: 'lattice.plan_draft.v1', steps: lanes.map((lane, i) => ({ before: 't0', task: { task_id: `t${i + 1}`, lane } })) })
 
 test('first draft publish naming a lane Bot is refused and runs nothing, the next one runs, the pass is spent', async () => {
