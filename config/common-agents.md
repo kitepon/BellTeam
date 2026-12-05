@@ -47,7 +47,7 @@ SECTION lattice
     WHEN: starting a task in a `witness` or `enforced` plan (shown by `session-context`)
     DO: read the target code (`lattice.code-graph`), then declare by function before `todo start`: `todo independence witness declare --plan P --task T --owns path#fn,... --reads path#g,...` (no flags if no code; no `#` claims the whole file). EXCEPT: already declared by you from code.
     FACT: a new declaration replaces the prior one; conflicts are reported in `declaration.conflicts` and never block declare/add. An undeclared task is unjudged and refused by `enforced` plans; missing/stale coverage means unjudged, never safe.
-    WHEN: adding a task to such a plan  MAY: set `--owns`/`--reads` (`tasks[].touches`) on `todo add` only if you do it yourself or know its functions; otherwise leave declaration to its worker.
+    WHEN: adding a task to such a plan  MAY: set `owns`/`reads` on the draft step (`plan backchain --draft`) only if you do it yourself or know its functions; otherwise leave declaration to its worker.
     WHEN: `todo start` reports `conflicts_with_active`  DO: make that task a 前工程 or settle with its owner/coordinator before editing shared code.
   RULE lattice.structure
     WHEN: the plan uses `todo structure` and your PR is adopted  DO: run `structure realize` before `todo done`.
@@ -61,7 +61,7 @@ SECTION waiting
     DO: escalate to the coordinator or Owner if no one can move it.
   RULE waiting.bot
     WHEN: waiting on a Bot/AI  DO: ask for one result message when done (failures included), OR link to its existing chart task (same chart: `todo predecessor add`; other chart: `todo connect condition add --to task:<project>/<plan>/<task>`) and say so.
-    WHEN: that work has no chart task  DO: tell that Bot, then add it in its lane (`todo add --before <task>`).
+    WHEN: that work has no chart task  DO: tell that Bot, then add it in its lane with a draft step before your task (`plan backchain --draft`, `before: <task>`).
     NEVER: set a timed schedule just to check on another AI.
   RULE waiting.script
     WHEN: waiting on a script/build/test/CI you started  DO: stay in your CLI until it finishes; never hand it to a schedule.
