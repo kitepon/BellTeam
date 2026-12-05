@@ -1,5 +1,5 @@
 import { objectSchema } from '../mcp-schema.mjs'
-import { addGate as defaultAddGate, addLaneBot } from './add-gate.mjs'
+import { addGate as defaultAddGate, draftLaneBots } from './add-gate.mjs'
 
 export const latticeTools = [
   {
@@ -10,9 +10,9 @@ export const latticeTools = [
       'args は lattice コマンドの引数で、最初の語は plan, todo, status, session-context, help, --help, --version のいずれか。' +
       '例: ["session-context"]、["status"]、["plan","create","--template","--json"]（plan create の input のひな形。--json が要る）、["todo","start","--plan","p1","--task","t01"]、' +
       '["todo","note","--plan","p1","--task","t01","--message","..."]。' +
-      '工程を1件足す: ["todo","add","--plan","p1","--task","t23","--title","...","--phase","ph1","--lane","<担当のBot ID>","--after","t10","--design-memo","..."]（計画全体を送り直さない）。' +
-      '担当が Bot の工程を足す最初の一回は、足さずに TODO_ADD_OWNER_CHECK_REQUIRED が返る（宛先ごと、sendmessage と同じ二段構え）。担当の名前と役割が書いてあるので、スキル assign-owner で正しい担当か判定し、正しければ同じ担当でもう一度呼ぶと足される。' +
-      '工程には必ず設計メモ（plan の input では各 task の design_memo、todo add では --design-memo）を書く。空だと DESIGN_MEMO_REQUIRED で断られる。--template のひな形は設計メモが空なので、そのまま送らない。本当に計画が無い時だけ自分で NO_PLAN と書く。1件取り下げる: ["todo","retire","--plan","p1","--task","t23","--reason","..."]。' +
+      '工程を足す（todo add は廃止。Lattice が断る）: 下書きで足す。まず ["plan","backchain","--template","--plan","p1","--json"] でひな形を取り、input に下書き（steps[]）を入れて ["plan","backchain","--plan","p1","--dry-run","--json"] で試す（書かない）。指摘（draft_findings）を見て直し、--dry-run を外して公開する。step は {before: その結果を必要とする工程, task: {task_id, title, design_memo, lane, phase_id, done, reason, owns, reads}, result, after, unlink}。lane・phase・設計メモ・完了条件・触るコードは todo add と同じく残る。' +
+      '担当が Bot の工程を含む下書きを公開する最初の一回は、足さずに TODO_ADD_OWNER_CHECK_REQUIRED が返る（宛先ごと、sendmessage と同じ二段構え。--dry-run と --template は対象外）。担当の名前と役割が書いてあるので、スキル assign-owner で正しい担当か判定し、正しければ同じ下書きでもう一度呼ぶと足される。' +
+      '工程には必ず設計メモ（plan の input では各 task の design_memo、下書きでは steps[].task.design_memo）を書く。空だと DESIGN_MEMO_REQUIRED で断られる。--template のひな形は設計メモが空なので、そのまま送らない。本当に計画が無い時だけ自分で NO_PLAN と書く。1件取り下げる: ["todo","retire","--plan","p1","--task","t23","--reason","..."]。' +
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
       '前工程（同じ工程表の工程の完了を待つ）: ["todo","predecessor","add","--plan","p1","--task","t23","--after","p1/t10","--reason","..."]。他の工程表の工程を待つ時は 他条件に接続: ["todo","connect","condition","add","--plan","p1","--task","t23","--to","task:<工程表ID>/<plan>/<task>","--reason","..."]。時間・CI・PRのマージ・npm公開・URLなど、BellTeam の予定で確かめられるものは、予定を条件にする: set_schedule に command と connect {project, plan, task} を渡す（予定は一回きりの確認になり、終了コード0で接続が解消され、75はまだ・次回また確認、それ以外は担当レーンのBotへ一回だけ知らせる）。接続は自分で ["todo","connect","condition","add","--to","schedule:<予定ID>"] と足さない（set_schedule が足す）。待っている相手の工程が既にあるならそれにつなぐ。無い時だけ、その人の lane に工程を足す。ブロックは最後の手段（誰にも動かせない外の待ちだけ）: ["todo","block","--plan","p1","--task","t23","--reason","..."]。' +
       '優先接続: ["todo","connect","priority","--plan","p1","--task","t23","--reason","..."]。着手できたらすぐ動きたいという意思表示で、付けると、着手できるようになった時に作業中でも割り込んで知らせが届く。割り込まれて構わない時だけ付ける。付けなくても、手が空いていれば1分ごとの見回りが着手を促す（もう着手できる時は startable_now が返る。やめる時は --cancel）。' +
@@ -31,10 +31,10 @@ export const latticeTools = [
 
 export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
-    const bot = addLaneBot(args.args, registry)
-    const settle = bot ? addGate.admit(from, bot) : null
+    const bots = draftLaneBots(args.args, args.input, registry)
+    const settle = bots.length ? addGate.admit(from, bots) : null
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
-    // A refused or failed add keeps the pass, so the retry is not refused twice.
+    // A refused or failed draft keeps the pass, so the retry is not refused twice.
     if (result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING') settle?.()
     return result
   },
