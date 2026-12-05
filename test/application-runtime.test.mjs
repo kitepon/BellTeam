@@ -266,6 +266,22 @@ test('任意機能の起動失敗を残して他を起動し、設定保存は�
   assert.deepEqual(notifications.map(value => value.featureId), ['notifications', 'callBridge'])
 })
 
+test('a relay that is not reachable yet at start is retried and leaves no feature-configuration row; the module reports it', { timeout: 3000 }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-feature-transient-'))
+  const settings = new FeatureSettings({ root, environment: {} })
+  await settings.initialize()
+  const records = [], tries = []
+  const features = createApplicationFeatures({ recoveryDelayMs: 5, home: join(root, 'home'), callBridgeHeaders: join(root, 'auth/headers'), environment: {},
+    aiterm: { command: 'synthetic-aiterm', args: ['/synthetic/native.js', '--execution-interrupt'] },
+    services: { bots: new Map(), messenger: {}, settings, diagnostics: { async record(value) { records.push(value) } },
+      notifications: { async configure() { if (tries.push(1) === 1) throw Object.assign(new Error('relay'), { code: 'PUSH_RELAY_RESPONSE_INVALID' }) } },
+      transport: { async runningBots() { return new Set() } } }, notify: () => {} })
+  t.after(async () => { await features.close(); await rm(root, { recursive: true, force: true }) })
+  await features.initialize()
+  while (tries.length < 2) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.deepEqual(records, [])
+})
+
 test('Z-c起動/停止の接点: listen後・dispatch前に一度、失敗/期限でもdispatch、起動中signalはdrain主張なしで同じclose', { timeout: 10000 }, async t => {
   const runtimes = []
   const build = async () => {
