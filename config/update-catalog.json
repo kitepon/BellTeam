@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T02:51:47Z",
-  "expiresAt": "2026-12-12T02:51:47Z",
+  "publishedAt": "2026-12-05T03:21:51Z",
+  "expiresAt": "2026-12-12T03:21:51Z",
   "releases": [
     {
       "componentId": "usage",
@@ -289,24 +289,24 @@
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
-      "versionId": "24671a3d25947993d8d8f3fa4bfd58f295dc3cd06e584da107a0011c509087b1",
+      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+      "versionId": "b1ad7331b7e37eff621347f1a16138a33baaccad18580ba1bbaf99bdb1f52cec",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+        "signerCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz",
-          "bytes": 4694209,
-          "sha256": "24671a3d25947993d8d8f3fa4bfd58f295dc3cd06e584da107a0011c509087b1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-amd64.tar.gz",
+          "bytes": 4695008,
+          "sha256": "b1ad7331b7e37eff621347f1a16138a33baaccad18580ba1bbaf99bdb1f52cec"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11084,
-          "sha256": "61719bddba1a21bb3e15c3e96f72d6e093c452f883cb72264e9bbb7600287739"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11260,
+          "sha256": "9231917c9fe1e80377601fa8b1b53ffc6a1a7e1d2f472e8dc84c11765927cbc4"
         }
       },
       "compatibility": {
@@ -316,29 +316,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の失敗の診断に、中継の答えの種類が残るようになりました。"
+        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
-      "versionId": "7de641d4cbb9715deb06f1278c21a6ada9ac1ccf27ae3b3dd5b19f981d8f6ffa",
+      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+      "versionId": "8491f7b745102205361088f0005cad5d8926cb34146c215d9fe9012154b6762b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+        "signerCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz",
-          "bytes": 4694209,
-          "sha256": "7de641d4cbb9715deb06f1278c21a6ada9ac1ccf27ae3b3dd5b19f981d8f6ffa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-arm64.tar.gz",
+          "bytes": 4695008,
+          "sha256": "8491f7b745102205361088f0005cad5d8926cb34146c215d9fe9012154b6762b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11119,
-          "sha256": "44dd7fae72df09ca1665362237234c2f4173b4b19255a147313aaa1d7efcbd18"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11260,
+          "sha256": "cbd3f04403ddf88b46b80a5f05f3d5c4e45109335cf6913b97803b264712d329"
         }
       },
       "compatibility": {
@@ -348,7 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の失敗の診断に、中継の答えの種類が残るようになりました。"
+        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "892f35d02fd9017a0d9bd8550d79c170afb692bc",
-      "versionId": "sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789",
+      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+      "versionId": "sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "起動できなかった配送の失敗を、配送ごと・段階ごとに1回だけ記録するようになりました。"
+        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "892f35d02fd9017a0d9bd8550d79c170afb692bc",
-      "versionId": "sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789",
+      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+      "versionId": "sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "起動できなかった配送の失敗を、配送ごと・段階ごとに1回だけ記録するようになりました。"
+        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
       ]
     },
     {
