@@ -145,6 +145,8 @@ Place a gear button with the accessible label 「工程表の設定」 in the ch
 
 Read the [reminders API](README.md#get-and-put-apilatticechartsprojectidreminders) when the sheet opens and on reconnect. Show the saved value as ON or OFF. Leave the switch disabled while reading or saving. Send one PUT with the desired value on a change, and show the value returned by the server. If a save fails, show 「設定を保存できませんでした。」 and read back the server value to reconcile an uncertain write. Keep the confirmed value when the read fails and offer 「読み直す」. Retry transient reads with the app’s existing backoff while the sheet is open. A route-level 404 (`NOT_FOUND`) means the server predates the setting. Show 「このサーバーでは催促の設定を変更できません。」 A chart-level 404 uses the existing missing-chart path. Sign-in recovery follows the app’s existing rules. Close or back works in every state and returns to the same chart view. Ignore replies for a closed sheet or another chart.
 
+The app's global settings carry one more switch, 「工程表の催促（既定）」, with the supporting text 「個別に設定していない工程表は、この設定に従います。」 It reads and saves `GET|PUT /api/lattice/reminders/default` with the same rules as the chart switch (disabled while reading or saving, show the server's value, 「設定を保存できませんでした。」 and a read-back on failure, route-level 404 = 「このサーバーでは催促の既定を変更できません。」). A chart's own switch always wins: turning the default on or off changes only charts the Owner never set. A new chart shows the default (ON until changed).
+
 ```mermaid
 stateDiagram-v2
   [*] --> Loading: open settings

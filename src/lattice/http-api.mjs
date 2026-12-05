@@ -31,6 +31,18 @@ export function createLatticeApi({ facade, internal, heartbeatMs = 15000 }) {
       if (value.outcome !== 'refused') return json(response, 200, value)
       return json(response, 409, { error: 'LATTICE_UNBLOCK_REFUSED', outcome: 'refused', code: value.code, reason: value.reason })
     }
+    if (url.pathname === '/api/lattice/reminders/default') {
+      if (internal) return json(response, 403, { error: 'LATTICE_OWNER_REQUIRED' })
+      if (request.method !== 'GET' && request.method !== 'PUT') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      let enabled
+      if (request.method === 'PUT') {
+        if (!/^application\/json\s*(;|$)/iu.test(request.headers['content-type'] ?? '')) return json(response, 415, { error: 'LATTICE_JSON_REQUIRED' })
+        const body = await readJson(request, 1024).catch(() => null)
+        if (!latticeObject(body, ['enabled']) || typeof body.enabled !== 'boolean') return json(response, 400, { error: 'LATTICE_INVALID' })
+        enabled = body.enabled
+      }
+      try { return json(response, 200, await facade.reminderDefault(enabled)) } catch (error) { return failed(response, error) }
+    }
     const reminders = /^\/api\/lattice\/charts\/([^/]+)\/reminders$/u.exec(url.pathname)
     if (reminders) {
       if (internal) return json(response, 403, { error: 'LATTICE_OWNER_REQUIRED' })

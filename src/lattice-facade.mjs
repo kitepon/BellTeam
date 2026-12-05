@@ -62,7 +62,8 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
         }
         // Read at dispatch so a switch saved while the sweep was queued applies to this sweep.
         if (job.method === 'nudge' && reminders) {
-          void reminders.enabledProjects().then(projectIds => sendJob({ projectIds }), () => {
+          // Every chart the child knows, minus the ones switched OFF (a default ON covers charts with no setting).
+          void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
             job.reject(unavailable())
             finish()
           })
@@ -120,17 +121,22 @@ export function createLatticeFacade({ controller, reminders = null, onLate = nul
     // The 催促 switch is the body's (README L25): the list carries it per chart so an app can badge the charts the sweep covers. An unreadable setting leaves the field out.
     charts: async () => {
       const value = await call('charts', {})
-      const enabled = reminders ? await reminders.enabledProjects().then(ids => new Set(ids), () => null) : null
-      return enabled ? { ...value, charts: value.charts.map(chart => ({ ...chart, reminders: enabled.has(chart.projectId) })) } : value
+      const store = reminders ? await reminders.read().catch(() => null) : null
+      return store ? { ...value, charts: value.charts.map(chart => ({ ...chart, reminders: reminders.effective(store, chart.projectId) })) } : value
     },
     nudge,
     async reminderSettings(projectId, enabled) {
       if (!reminders) throw unavailable()
       await call('chart', { projectId })
       try {
-        const saved = enabled === undefined ? (await reminders.enabledProjects()).includes(projectId) : await reminders.set(projectId, enabled)
+        const saved = enabled === undefined ? reminders.effective(await reminders.read(), projectId) : await reminders.set(projectId, enabled)
         return { schema: 'bellteam.lattice-reminders.v1', projectId, enabled: saved }
       } catch { throw unavailable() }
+    },
+    // The default every chart without its own switch follows (Owner 2026-12-05, R4); the Owner's global setting.
+    async reminderDefault(enabled) {
+      if (!reminders) throw unavailable()
+      try { return { schema: 'bellteam.lattice-reminders-default.v1', enabled: enabled === undefined ? (await reminders.read()).default : await reminders.setDefault(enabled) } } catch { throw unavailable() }
     },
     blockers: () => call('blockers', {}),
     async unblock({ projectId, stopId }) {
