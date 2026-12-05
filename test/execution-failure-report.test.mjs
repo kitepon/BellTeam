@@ -201,3 +201,9 @@ test('b5159a79 (a401): a configuration failure Aiterm returned keeps only its sy
   assert.equal(failure(new Error('SESSION_NOT_FOUND: local')).aiterm_error_code, undefined)
   assert.equal(failure(Object.assign(new Error('plain words'), { aitermResponseReturned: true })).aiterm_error_code, undefined)
 })
+
+// BugHub b5159a79: a confirmed stop that ends a model change is not a configuration failure; any other configuration failure still files.
+test('a confirmed stop during a model change files nothing; another failure still files', () => {
+  assert.equal(executionFailureReport('bot-a', 'configuration', Object.assign(new Error('stopped'), { code: 'BOT_STOPPED' })), null)
+  assert.equal(executionFailureReport('bot-a', 'configuration', Object.assign(new Error('x'), { code: 'CONFIGURATION_STORAGE_INVALID' })).code, 'SERVER_MODEL_CONFIGURATION_FAILED')
+})

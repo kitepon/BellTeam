@@ -86,6 +86,8 @@ const RESUME_RETRY_MS = 60_000
 const PROMPT_CACHE_MS = 60 * 60_000
 // pty_close {hibernate:true} answers about the seat itself (background work, no resume recipe): asking again before it works is futile.
 const SEAT_REFUSALS = new Set(['AGENT_BUSY', 'AGENT_HIBERNATE_UNAVAILABLE'])
+// A remote seat's refusal can arrive with the code only in the "aiterm: CODE: text" message (BugHub 829de1dc, 1,659: reason=none, AGENT_BUSY).
+const aitermCode = error => error?.aitermErrorCode ?? error?.code ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]{2,63}):/u.exec(String(error?.message ?? ''))?.[1] ?? null
 // pty_list current_command of a listed seat that is not running (Aiterm agent lifecycle/resume states and "vanished").
 // shortcut: a state name Aiterm adds later reads as a running seat (goal read failure shape), extend this set when one appears.
 // a442b (remote-seat.md "Code Mode for every Claude seat"): every claude-code launch asks for Code Mode through Aiterm's settings_env.
@@ -2185,7 +2187,7 @@ export class AitermTransport {
       void this.resumeRemoteSeat(bot).then(() => this.routeResumes.delete(key), error => {
         if (!Number.isFinite(error?.routeClosedAt)) {
           // remote-seat.md: the hold until the seat's next turn is the designed path, not a failure; it files no diagnostic (829de1dc).
-          this.routeResumes.set(key, SEAT_REFUSALS.has(error?.aitermErrorCode ?? error?.code) ? 'turn' : this.routeRetryAt(bot, key, error))
+          this.routeResumes.set(key, SEAT_REFUSALS.has(aitermCode(error)) ? 'turn' : this.routeRetryAt(bot, key, error))
           return
         }
         this.routeResumes.delete(key)
@@ -2197,7 +2199,7 @@ export class AitermTransport {
   // No give-up: AGENT_BUSY tries at the next idle poll, any other failure after RESUME_RETRY_MS (one diagnostic per route and stage).
   // The close stage holds SEAT_REFUSALS until the seat's next turn instead (resumeLostRoutes).
   routeRetryAt(bot, key, error) {
-    const code = error?.aitermErrorCode ?? error?.code ?? null
+    const code = aitermCode(error)
     // a401b: a close that timed out and whose seat could not be read proves no failure; asked again at the retry.
     if (!this.routeReported.has(key) && error?.closeUnconfirmed !== true) {
       this.routeReported.add(key)
