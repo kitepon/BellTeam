@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T03:21:51Z",
-  "expiresAt": "2026-12-12T03:21:51Z",
+  "publishedAt": "2026-12-05T03:48:08Z",
+  "expiresAt": "2026-12-12T03:48:08Z",
   "releases": [
     {
       "componentId": "usage",
@@ -425,24 +425,24 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
-      "versionId": "e5eca30bba362e546d79bab2c04621eaed2f80fdf6357a699965bc2c4ce47a75",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "698e25468ea325e9dd48c8aed7081e317ad56aa04917b4344f72470613763a22",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+        "signerCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz",
-          "bytes": 4691843,
-          "sha256": "e5eca30bba362e546d79bab2c04621eaed2f80fdf6357a699965bc2c4ce47a75"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034548Z/web-gateway-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-amd64.tar.gz",
+          "bytes": 4696222,
+          "sha256": "698e25468ea325e9dd48c8aed7081e317ad56aa04917b4344f72470613763a22"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034548Z/web-gateway-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-amd64.tar.gz.sigstore.json",
           "bytes": 11064,
-          "sha256": "b86acebfa25f848784270c844e9b4e449e1ab012202bb2cf5e9cd7d32c07c03b"
+          "sha256": "c3a1f7f3f189f47441af612b32d6e7365e156039295b997fd99b5b1baaf437a7"
         }
       },
       "compatibility": {
@@ -452,30 +452,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
-        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
+        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
-      "versionId": "8733a55a06fdecf017c13198bb5f4cf1a298a52752fd2405ecc514d238fa758c",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "4bc1e7921e5e7c29f2f02b8b2c25459abfbf9e2801cfae385e0b109ace44f52e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "88c3eb4fb85a001d0bd4aba566717ab45e574e9d",
+        "signerCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz",
-          "bytes": 4691843,
-          "sha256": "8733a55a06fdecf017c13198bb5f4cf1a298a52752fd2405ecc514d238fa758c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034548Z/web-gateway-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-arm64.tar.gz",
+          "bytes": 4696222,
+          "sha256": "4bc1e7921e5e7c29f2f02b8b2c25459abfbf9e2801cfae385e0b109ace44f52e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T104805Z/web-gateway-88c3eb4fb85a001d0bd4aba566717ab45e574e9d-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034548Z/web-gateway-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10876,
-          "sha256": "1ae30296db1ce90b2671deb61b4decf55f44012c10e20f55212553eb1be83394"
+          "sha256": "51e9ca072a7acc850d677ae313b74ba088187caa3548420a47ef3b5940639b08"
         }
       },
       "compatibility": {
@@ -485,30 +484,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "Antigravity の上限もアカウントごとに記録し、オーナーが上限を解除できるようになりました。",
-        "工程表へ作業を足すとき、担当の Bot がオーナーの確認を2段階で受けるようになりました。"
+        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
-      "versionId": "c1337b4fda61aa8d2750a1cb07702e49118549684a040fe0f8013a08ff4f2da1",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "ca82cbfd8b0f460a84984f830d0fef4c2afd00f3c4d6d409831ca41726595c5f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+        "signerCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz",
-          "bytes": 3901884,
-          "sha256": "c1337b4fda61aa8d2750a1cb07702e49118549684a040fe0f8013a08ff4f2da1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034535Z/execution-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-amd64.tar.gz",
+          "bytes": 3902149,
+          "sha256": "ca82cbfd8b0f460a84984f830d0fef4c2afd00f3c4d6d409831ca41726595c5f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11134,
-          "sha256": "5f2802f3ce1ebf1a3e9629f75c1e3a216f13101c7c3473f2a3d4367c6b99287d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034535Z/execution-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11114,
+          "sha256": "92279091bb2179afd30b675e3c7a822494df24171723d48fbc83c08d270369bd"
         }
       },
       "compatibility": {
@@ -519,30 +517,29 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "フォールバックの設定が、動いているフォールバックの席に届くようになりました。",
-        "ターンの追跡の失敗を、配送ごとに1回だけ記録するようになりました。"
+        "AGENT_BUSY を Aiterm のメッセージから読み、設計どおりの実行の断りを記録しないようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
-      "versionId": "d49f20bd079311466a3563e85355a352b0ce7aeb4a9ced6776e2404b5e41e917",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "ef0efa12fb036ba9cf5ef02a5ff2af25c286f4a038c31a81f8559879c9864bbe",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+        "signerCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz",
-          "bytes": 3901884,
-          "sha256": "d49f20bd079311466a3563e85355a352b0ce7aeb4a9ced6776e2404b5e41e917"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034535Z/execution-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-arm64.tar.gz",
+          "bytes": 3902149,
+          "sha256": "ef0efa12fb036ba9cf5ef02a5ff2af25c286f4a038c31a81f8559879c9864bbe"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11040,
-          "sha256": "da695a904deca1beebdb17aaf75cbd4a9316afd7ef12e8ff0d2e4782b2436476"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T034535Z/execution-c180e131fd97d024ca733a1bb62ac35f0020ef55-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10895,
+          "sha256": "b50d4fc18990d76b10fefa5383a6db7ec18d84c17c52c64131a25f0e1fe3341d"
         }
       },
       "compatibility": {
@@ -553,8 +550,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "フォールバックの設定が、動いているフォールバックの席に届くようになりました。",
-        "ターンの追跡の失敗を、配送ごとに1回だけ記録するようになりました。"
+        "AGENT_BUSY を Aiterm のメッセージから読み、設計どおりの実行の断りを記録しないようになりました。"
       ]
     },
     {
@@ -709,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
-      "versionId": "sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
+        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。",
+        "通信の中継の一時的な失敗が起動時に再試行されたとき、設定の失敗を記録しないようになりました。",
+        "起動を断られる設計どおりの実行の失敗を、記録しないようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
-      "versionId": "sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83",
+      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
+      "versionId": "sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:080521186bfd1f16a15e14d5dd0b9ef4467e6c8da5c3c7cc2af1e19e77985c83"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +746,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
+        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。",
+        "通信の中継の一時的な失敗が起動時に再試行されたとき、設定の失敗を記録しないようになりました。",
+        "起動を断られる設計どおりの実行の失敗を、記録しないようになりました。"
       ]
     },
     {
