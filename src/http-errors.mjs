@@ -29,7 +29,9 @@ export async function respondHttpError(request, response, error, diagnostics, co
   const unreadable = error.code === 'UNREADABLE' && error.status === 503
   if (typeof error.code === 'string' && Number.isInteger(error.status)) {
     // A designed update hold ends by itself when the swap is released (update-hold.md H2), so it is not a failure to file (a444m).
-    if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics) {
+    // A request cut by the Body's own stop (closeAllConnections) finishes after its client is gone: no client received this 503 (BugHub ef83d4ee).
+    const undelivered = response.destroyed === true || request.socket?.destroyed === true
+    if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered) {
       try {
         await diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server', diagnostic_log: JSON.stringify({
           schema: 'bellteam.http-unavailable.v1',
