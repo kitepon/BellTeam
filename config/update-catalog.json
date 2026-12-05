@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T01:05:00Z",
-  "expiresAt": "2026-12-12T01:05:00Z",
+  "publishedAt": "2026-12-05T02:35:44Z",
+  "expiresAt": "2026-12-12T02:35:44Z",
   "releases": [
     {
       "componentId": "usage",
@@ -289,24 +289,24 @@
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "d0f0bbe8f8062555d6af996462077381fa1096b12cb9feae57d504c2da094b80",
+      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+      "versionId": "24671a3d25947993d8d8f3fa4bfd58f295dc3cd06e584da107a0011c509087b1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz",
-          "bytes": 4693418,
-          "sha256": "d0f0bbe8f8062555d6af996462077381fa1096b12cb9feae57d504c2da094b80"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz",
+          "bytes": 4694209,
+          "sha256": "24671a3d25947993d8d8f3fa4bfd58f295dc3cd06e584da107a0011c509087b1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11166,
-          "sha256": "e7b5ed792c9b390743a5e638e1d4f2ace79740ce4927830e5be472613ef90383"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11084,
+          "sha256": "61719bddba1a21bb3e15c3e96f72d6e093c452f883cb72264e9bbb7600287739"
         }
       },
       "compatibility": {
@@ -316,29 +316,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知中継が、200 の答えに accepted:true が無い時の形を診断に残すようになりました。"
+        "通知の失敗の診断に、中継の答えの種類が残るようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
-      "versionId": "859dcdc2c20b7a4940fec413864a1df294f2a194835eaf8002df347215cce445",
+      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+      "versionId": "7de641d4cbb9715deb06f1278c21a6ada9ac1ccf27ae3b3dd5b19f981d8f6ffa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "6d9664a336854186f2fe9928c2f9b084a2435c28",
+        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz",
-          "bytes": 4693418,
-          "sha256": "859dcdc2c20b7a4940fec413864a1df294f2a194835eaf8002df347215cce445"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz",
+          "bytes": 4694209,
+          "sha256": "7de641d4cbb9715deb06f1278c21a6ada9ac1ccf27ae3b3dd5b19f981d8f6ffa"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T201358Z/notifications-6d9664a336854186f2fe9928c2f9b084a2435c28-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11225,
-          "sha256": "8da10db13bb649b3743ed84d5c84b3b6db9a30469e1bf80a4f93691ba1c55842"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023445Z/notifications-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11119,
+          "sha256": "44dd7fae72df09ca1665362237234c2f4173b4b19255a147313aaa1d7efcbd18"
         }
       },
       "compatibility": {
@@ -348,7 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知中継が、200 の答えに accepted:true が無い時の形を診断に残すようになりました。"
+        "通知の失敗の診断に、中継の答えの種類が残るようになりました。"
       ]
     },
     {
@@ -491,24 +491,24 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
-      "versionId": "47f9d2021e8c39790573904d918d7b90e3246a94e04932f7cc67641e12ba4dea",
+      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+      "versionId": "c1337b4fda61aa8d2750a1cb07702e49118549684a040fe0f8013a08ff4f2da1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-amd64.tar.gz",
-          "bytes": 3901373,
-          "sha256": "47f9d2021e8c39790573904d918d7b90e3246a94e04932f7cc67641e12ba4dea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz",
+          "bytes": 3901884,
+          "sha256": "c1337b4fda61aa8d2750a1cb07702e49118549684a040fe0f8013a08ff4f2da1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10942,
-          "sha256": "8c57b955a70f754291d0969245f1b44714f60a4f954dd4b296c59d6e6f1b72e2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11134,
+          "sha256": "5f2802f3ce1ebf1a3e9629f75c1e3a216f13101c7c3473f2a3d4367c6b99287d"
         }
       },
       "compatibility": {
@@ -519,29 +519,30 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "本体を止めるとき、実行部が動いている席の作業を待たずに引き継いで閉じるようになりました。"
+        "フォールバックの設定が、動いているフォールバックの席に届くようになりました。",
+        "ターンの追跡の失敗を、配送ごとに1回だけ記録するようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
-      "versionId": "86407776d9a15fe9dba4512142f7d9eaa5d60a548414b759a6250f329cdf7e08",
+      "sourceCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
+      "versionId": "d49f20bd079311466a3563e85355a352b0ce7aeb4a9ced6776e2404b5e41e917",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "33c0088776b556a7c7c49b81b26523a814d208e9",
+        "signerCommit": "31883b7067e15a75977206d73d6e3af6758b663a",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-arm64.tar.gz",
-          "bytes": 3901373,
-          "sha256": "86407776d9a15fe9dba4512142f7d9eaa5d60a548414b759a6250f329cdf7e08"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz",
+          "bytes": 3901884,
+          "sha256": "d49f20bd079311466a3563e85355a352b0ce7aeb4a9ced6776e2404b5e41e917"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T155717Z/execution-33c0088776b556a7c7c49b81b26523a814d208e9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10848,
-          "sha256": "8e0d8976df704c25f7d596c74c1e083e7ee500f4180b4b5add3f7873afb29290"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T023433Z/execution-31883b7067e15a75977206d73d6e3af6758b663a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11040,
+          "sha256": "da695a904deca1beebdb17aaf75cbd4a9316afd7ef12e8ff0d2e4782b2436476"
         }
       },
       "compatibility": {
@@ -552,7 +553,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "本体を止めるとき、実行部が動いている席の作業を待たずに引き継いで閉じるようになりました。"
+        "フォールバックの設定が、動いているフォールバックの席に届くようになりました。",
+        "ターンの追跡の失敗を、配送ごとに1回だけ記録するようになりました。"
       ]
     },
     {
@@ -707,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
-      "versionId": "sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70",
+      "sourceCommit": "0cfdb1439b4cda526b9392cf89c1c10e4fb9717c",
+      "versionId": "sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
+        "起動できなかった配送を再び頼むまでの待ち時間が、回ごとに長くなるようになりました。",
+        "通知の中継の失敗の診断に、答えの種類が残るようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
-      "versionId": "sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70",
+      "sourceCommit": "0cfdb1439b4cda526b9392cf89c1c10e4fb9717c",
+      "versionId": "sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +749,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
+        "起動できなかった配送を再び頼むまでの待ち時間が、回ごとに長くなるようになりました。",
+        "通知の中継の失敗の診断に、答えの種類が残るようになりました。"
       ]
     },
     {
