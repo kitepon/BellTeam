@@ -18,9 +18,8 @@ function askMessage(chart, card) {
     + `You created this chart, so make sure exactly ONE Approval Box request exists for this decision: if you or the Bot that added this task already filed one, file nothing; otherwise file it yourself with request_decision.\n`
     + `Set its session_label to \`Lattice ${chart.projectId} ${card.plan}/${card.taskId}\`, so the answer that reaches you names this task.\n`
     + `Write it to the Approval Box instructions, in plain Japanese: the title says in one sentence what the Owner should decide; the background gives the reason and the impact first; put on the card what he must see to decide (a draft he approves, the exact setting, the cost); each option says what happens after it. No task ids, no English chart text.\n`
-    + `When he answers, record it: \`lattice todo start --plan ${card.plan} --task ${card.taskId}\` (skip if already in progress), then \`lattice todo done --plan ${card.plan} --task ${card.taskId} --message "<the Owner's answer>"\`;`
-    + ` or \`lattice todo note --plan ${card.plan} --task ${card.taskId} --message "<the Owner's answer>"\`. If the task is retired or done before he answers, cancel_decision your request.\n`
-    + `No Approval Box extension drives this card, so you close it on his answer. A card the extension drives is closed by the extension itself (it is skipped here), and a hand close of it shows as diverged.`
+    + `Who records his answer: a request filed with that session_label is attached to this task and driven by the Approval Box extension, which starts and closes the task itself when he decides, and only notes a 'not yet' answer so the task stays open. Do not close it by hand (a hand close shows as diverged). Only if you filed no request with that label do you record his answer yourself: \`lattice todo start --plan ${card.plan} --task ${card.taskId}\` (skip if already in progress), then \`lattice todo done --plan ${card.plan} --task ${card.taskId} --message "<the Owner's answer>"\`, or \`lattice todo note --plan ${card.plan} --task ${card.taskId} --message "<the Owner's answer>"\` if the answer is 'not yet'.\n`
+    + `If the task is retired or done before he answers, cancel_decision your request.`
 }
 
 function answerMessage(chart, item, answer) {
