@@ -25,7 +25,7 @@ const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.par
 // shortcut: a refused-because-it-exists Lattice code is read by its name; widen if Lattice names a duplicate differently.
 const existsAlready = result => /EXIST|ALREADY|UNCHANGED/iu.test(result?.code ?? '') || /final_on_existing_plan/u.test(JSON.stringify(result ?? ''))
 
-export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000 } = {}) {
+export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, stream = null, sessionInvalid = false, lastEventId = null
@@ -413,7 +413,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         return row ? { project: row.projectId, plan: row.plan, task: row.taskId, state: row.state, attached: Boolean(row.attached) } : null
       } catch { return null } // any failure draws no badge
     },
-    async refresh({ since }, effect) {
+    async refresh({ since }, rawEffect) {
+     // One effect the parent never answers would hold this refresh for ever, and every later refresh queues behind it in the child's write lane (2026-12-05: no link for 65 min across two child starts). A late answer is dropped; the id retries on the next tick.
+     const effect = (method, params) => new Promise((resolve, reject) => {
+       const timer = setTimeout(() => reject(fail('APPROVALS_EFFECT_FAILED', 503)), effectTimeoutMs)
+       rawEffect(method, params).then(resolve, reject).finally(() => clearTimeout(timer))
+     })
      try {
       await ready(effect)
       await loadBook() // the ledger starts at the first tick after install, never at the first entitled tick (A2)
