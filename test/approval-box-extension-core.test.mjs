@@ -3,7 +3,7 @@ import test from 'node:test'
 import { classifyOrigin, toViewDecision, summarize } from '../src/approval-box-extension/origin-view.mjs'
 import { entitlementFrom, cacheMillis } from '../src/approval-box-extension/entitlement.mjs'
 import { nextConnect } from '../src/approval-box-extension/connect-state.mjs'
-import { planLink, targetChart, taskIdOf, attachTarget } from '../src/approval-box-extension/link-plan.mjs'
+import { planLink, targetChart, planKeyOf, attachTarget } from '../src/approval-box-extension/link-plan.mjs'
 
 const roster = [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
 const decision = (extra = {}) => ({ id: 'K-1', title: '請求を同じにするか', context: '', options: [{ id: 'o1', label: '同じにする' }, { id: 'o2', label: '別にする' }], recommendation: 'o1', urgency: 'high',
@@ -68,14 +68,16 @@ test('L9: an external decision causes no chart action and no row', () => {
   assert.deepEqual(plan, { actions: [], row: null })
 })
 
-test('L1: a BellTeam decision links first, ensures the plan, then adds one approval-box-lane task', () => {
+test('L1: a BellTeam decision links first, then makes its own goal-declared plan with one approval-box-lane task (plan backchain draft)', () => {
   const plan = planLink({ d: view(), row: null, chart: chart() })
-  assert.deepEqual(kinds(plan), ['link', 'ensurePlan', 'todo add'])
-  assert.equal(plan.actions[0].taskId, 'dec-k-1')
-  const add = plan.actions[2].args
-  assert.equal(add[add.indexOf('--lane') + 1], 'approval-box'); assert.ok(!add.includes('--after'))
+  assert.deepEqual(kinds(plan), ['link', 'plan backchain'])
+  assert.deepEqual([plan.actions[0].plan, plan.actions[0].taskId], ['approval-k-1', 'decide'])
+  const { input } = plan.actions[1]
+  assert.equal(input.schema, 'lattice.plan_draft.v1'); assert.equal(input.plan_key, 'approval-k-1'); assert.deepEqual(input.steps, [])
+  assert.equal(input.final.task.task_id, 'decide'); assert.equal(input.final.task.lane, 'approval-box'); assert.ok(input.goal.outcome)
+  assert.deepEqual([plan.row.plan, plan.row.taskId], ['approval-k-1', 'decide'])
   assert.equal(plan.row.state, 'linked')
-  assert.deepEqual(planLink({ d: view(), row: plan.row, chart: chart([{ id: 'approval-box/dec-k-1', plan: 'approval-box', taskId: 'dec-k-1', state: 'ready', lane: 'approval-box' }]) }).actions, []) // replay is quiet
+  assert.deepEqual(planLink({ d: view(), row: plan.row, chart: chart([{ id: 'approval-k-1/decide', plan: 'approval-k-1', taskId: 'decide', state: 'ready', lane: 'approval-box' }]) }).actions, []) // replay is quiet
 })
 
 test('L2: answered -> start then done; an in-progress card only gets done; a done card gets nothing', () => {
@@ -100,14 +102,14 @@ test('L3/L4/L6: cancel retires, amend notes, a card closed by hand is only marke
   assert.deepEqual(diverged.actions, []); assert.equal(diverged.row.state, 'diverged')
 })
 
-test('L7: a new decision of the same session is inserted after the answered one and before its unfinished successors', () => {
+test('L7: a new decision of the same session takes over the unfinished successors of the answered one', () => {
   const answeredRow = { decisionId: 'K-0', projectId: 'bellteam', plan: 'approval-box', taskId: 'dec-k-0', state: 'answered', attached: false, sessionLabel: 'ブレッディ / billing', handledVersion: 2 }
   const c = chart([{ id: 'approval-box/dec-k-0', plan: 'approval-box', taskId: 'dec-k-0', state: 'done', lane: 'approval-box' }, { id: 'p/impl', plan: 'p', taskId: 'impl', state: 'pending', lane: 'bot-823b56e9' }],
     [{ from: 'approval-box/dec-k-0', to: 'p/impl' }])
   const plan = planLink({ d: view(), row: null, rows: [answeredRow], chart: c })
-  const add = plan.actions.find(a => a.args?.[1] === 'add').args
-  assert.equal(add[add.indexOf('--after') + 1], 'dec-k-0')
-  assert.deepEqual(plan.actions.filter(a => a.args?.[1] === 'predecessor').map(a => a.args[2]), ['add', 'remove'])
+  const preds = plan.actions.filter(a => a.args?.[1] === 'predecessor')
+  assert.deepEqual(preds.map(a => a.args[2]), ['add', 'remove'])
+  assert.equal(preds[0].args[preds[0].args.indexOf('--after') + 1], 'approval-k-1/decide')
 })
 
 test('L8/L10: a decision naming a chart task attaches to it (never creates), kind does not matter; a missing card, or one outside lane approval-box (owner included), waits', () => {
@@ -125,7 +127,7 @@ test('rule T: the named chart, else the requester Bot chart, else the coordinato
   assert.equal(targetChart(view(), charts), 'billing')
   assert.equal(targetChart(view({}, { client: 'codex', requester: 'ブレッディ' }), [charts[0]]), 'bellteam')
   assert.equal(targetChart(view({}, { ...decision().source, session_label: 'Lattice bellteam a/b' }), charts), 'bellteam')
-  assert.equal(taskIdOf('K-1A2'), 'dec-k-1a2')
+  assert.equal(planKeyOf('K-1A2'), 'approval-k-1a2')
 })
 
 test('L3: a dec-* task made by L1 is retired when its request is cancelled; an attached task is not (a withdrawn request is not the end of the work)', async () => {

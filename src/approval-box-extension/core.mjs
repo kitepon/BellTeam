@@ -7,7 +7,7 @@ import { createApprovalBoxClient } from './client.mjs'
 import { toViewDecision, summarize } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
-import { planLink, targetChart, DECISION_PLAN, DECISION_LANE } from './link-plan.mjs'
+import { planLink, targetChart } from './link-plan.mjs'
 import { WITHDRAW_REASON, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
@@ -23,7 +23,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 // shortcut: a refused-because-it-exists Lattice code is read by its name; widen if Lattice names a duplicate differently.
-const existsAlready = result => /EXIST|ALREADY|UNCHANGED/iu.test(result?.code ?? '')
+const existsAlready = result => /EXIST|ALREADY|UNCHANGED/iu.test(result?.code ?? '') || /final_on_existing_plan/u.test(JSON.stringify(result ?? ''))
 
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
@@ -209,15 +209,9 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const owner = (projectId, args, input = null) => effect('lattice.ownerTask', { projectId, args, input }).then(result => {
       if (result.exitCode !== 0 && !existsAlready(result.result)) throw fail('APPROVALS_EFFECT_FAILED', 503)
     })
-    for (let i = 0; i < plan.actions.length; i++) {
-      const action = plan.actions[i]
+    for (const action of plan.actions) {
       if (action.op === 'link') await effect('lattice.link', { projectId: action.projectId, plan: action.plan, taskId: action.taskId })
-      else if (action.op === 'ensurePlan') {
-        // The first decision task rides in `plan create` itself (a plan may not be empty); the planner's `todo add` for it is then skipped.
-        const add = plan.actions[++i].args, at = name => add[add.indexOf(name) + 1]
-        await owner(action.projectId, ['plan', 'create', '--json'], { schema: 'lattice.plan_create_input.v5', plan_key: DECISION_PLAN, phases: [{ phase_id: 'decisions', title: '決裁箱の決裁' }],
-          tasks: [{ task_id: at('--task'), title: at('--title'), phase_id: 'decisions', design_memo: at('--design-memo'), lane: DECISION_LANE }], hard_dependencies: [] })
-      } else await owner(action.projectId, action.args)
+      else await owner(action.projectId, action.args, action.input)
     }
   }
   const process_ = async (effect, id, memo) => {
