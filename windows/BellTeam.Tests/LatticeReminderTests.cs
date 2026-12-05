@@ -33,6 +33,20 @@ public sealed class LatticeReminderTests
     });
 
     [Fact]
+    public void TheGlobalDefaultIsReadOnAndOneChangeSendsOneBodyAndAnOlderServerSaysSo() => RunSta(() =>
+    {
+        var fixture = new LatticeFixture("chart");
+        using var model = new LatticeReminderModel(new BellApi(new Uri("http://localhost/"), fixture), null, CancellationToken.None, Forever);
+        model.Refresh(); Until(() => model.Ready);
+        Assert.True(model.Confirmed);   // the default is ON until the Owner changes it
+        Await(model.SetAsync(false));
+        Assert.False(model.Confirmed); Assert.Equal(["{\"enabled\":false}"], fixture.ReminderDefaultWrites); Assert.Empty(fixture.ReminderWrites);
+        using var old = new LatticeReminderModel(new BellApi(new Uri("http://localhost/"), new LatticeFixture("reminders-old")), null, CancellationToken.None, Forever);
+        old.Refresh(); Until(() => old.Status == AppStrings.LatticeReminders_OldServerDefault_1);
+        Assert.False(old.Ready); Assert.False(old.CanRetry);
+    });
+
+    [Fact]
     public void AFailedSaveSaysSoAndReadsTheServerValueWithoutSendingAgain() => RunSta(() =>
     {
         var fixture = new LatticeFixture("reminders-save-fails"); using var model = Open(fixture);

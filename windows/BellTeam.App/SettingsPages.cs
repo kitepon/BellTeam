@@ -550,6 +550,7 @@ public sealed partial class SettingsWindow
     private async Task AdvancedPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Advanced);
+        AddReminderDefault(page, token);
         var exclusionsCard = new StackPanel();
         var exGrid = new Grid(); exGrid.ColumnDefinitions.Add(new ColumnDefinition()); exGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var exTitles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -560,6 +561,32 @@ public sealed partial class SettingsWindow
         exclusionsCard.Children.Add(FillRow(exGrid, () => _ = SelectAsync(SettingsPage.Exclusions)));
         var exHolder = Card(exclusionsCard); exHolder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(exHolder);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_Diagnostics, token, "diagnostics");
+    }
+
+    // 工程表の催促（既定）: the global default of the reminder switch (lattice screen-spec 工程表の設定, last paragraph). The server owns the value; a chart's own switch wins over it.
+    private void AddReminderDefault(StackPanel page, CancellationToken token)
+    {
+        var model = new LatticeReminderModel(workspace.Management.Api, null, token); token.Register(model.Dispose);
+        var toggle = Switch("#34C759"); System.Windows.Automation.AutomationProperties.SetName(toggle, AppStrings.LatticeReminders_DefaultLabel_1);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(toggle, "lattice-reminder-default-switch");
+        var line = new Grid(); line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.Children.Add(Text(AppStrings.LatticeReminders_DefaultLabel_1, 14, Ink)); Grid.SetColumn(toggle, 1); line.Children.Add(toggle);
+        var status = Text("", 13, Secondary, null, new Thickness(0)); var failed = Text(LatticeReminderModel.SaveFailure, 13, Red, null, new Thickness(0));
+        var retry = Capsule(AppStrings.ApprovalsWindow_Toolbar_15, Brushes.Transparent, Violet, 8, 13, new Thickness(0, 4, 0, 4)); retry.HorizontalAlignment = HorizontalAlignment.Left;
+        var statusRow = Row(status); var failedRow = Row(failed); var retryRow = Row(retry);
+        // Click, not Checked: only the person's press asks the server; the model's own redraw never does.
+        toggle.Click += (_, _) => { if (toggle.IsChecked is { } next) _ = model.SetAsync(next); };
+        retry.Click += (_, _) => model.Refresh();
+        void Draw()
+        {
+            toggle.IsChecked = model.Confirmed == true; toggle.IsEnabled = model.Ready;
+            status.Text = model.Status; statusRow.Visibility = model.Status.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            failedRow.Visibility = model.SaveFailed ? Visibility.Visible : Visibility.Collapsed;
+            retryRow.Visibility = model.CanRetry ? Visibility.Visible : Visibility.Collapsed;
+        }
+        model.Changed += Draw; Draw();
+        page.Children.Add(FormSection(null, new GroupCard(Row(line), statusRow, failedRow, retryRow), AppStrings.LatticeReminders_DefaultNote_1));
+        model.Refresh();
     }
 
     // The existing FeatureEditor, hosted in the pane. Secrets are cleared when the app window loses focus and when the editor closes.

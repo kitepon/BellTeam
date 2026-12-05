@@ -11,7 +11,7 @@ using static BellTeam.App.LatticeLook;
 namespace BellTeam.App;
 
 /// <summary>
-/// One chart's reminder switch (screen-spec "工程表の設定", reminders API GET/PUT /api/lattice/charts/{id}/reminders): the last value the server confirmed and the one request in flight.
+/// One reminder switch (screen-spec "工程表の設定": a chart's, GET/PUT /api/lattice/charts/{id}/reminders; or, with no project, the global default, GET/PUT /api/lattice/reminders/default): the last value the server confirmed and the one request in flight.
 /// Reads when it opens and on reconnect; one PUT {enabled} per change; a failed PUT is reconciled by reading the server, never by sending it again. Saves nothing: the server owns the value.
 /// </summary>
 internal sealed class LatticeReminderModel : IDisposable
@@ -24,16 +24,18 @@ internal sealed class LatticeReminderModel : IDisposable
     private sealed record Setting(string Schema, string ProjectId, bool? Enabled);
 
     private readonly BellApi api;
-    private readonly string projectId, path;
+    private readonly string? projectId;
+    private readonly string path, oldServer;
     private readonly Func<TimeSpan, CancellationToken, Task> delay;
     private readonly CancellationTokenSource lifetime;
     private CancellationTokenSource? backoff;
     private bool working, saving, rereadAfterSave;
 
-    public LatticeReminderModel(BellApi api, string projectId, CancellationToken connection, Func<TimeSpan, CancellationToken, Task>? delay = null)
+    public LatticeReminderModel(BellApi api, string? projectId, CancellationToken connection, Func<TimeSpan, CancellationToken, Task>? delay = null)
     {
         this.api = api; this.projectId = projectId; this.delay = delay ?? Task.Delay;
-        path = $"/api/lattice/charts/{Uri.EscapeDataString(projectId)}/reminders";
+        path = projectId is null ? "/api/lattice/reminders/default" : $"/api/lattice/charts/{Uri.EscapeDataString(projectId)}/reminders";
+        oldServer = projectId is null ? AppStrings.LatticeReminders_OldServerDefault_1 : OldServer;
         lifetime = CancellationTokenSource.CreateLinkedTokenSource(connection);
         Status = Loading;
     }
@@ -102,7 +104,7 @@ internal sealed class LatticeReminderModel : IDisposable
             }
             catch (Exception) when (Token.IsCancellationRequested) { return; }
             catch (BellApiException error) when (error.RequiresLogin) { Show(LatticeChart.LoginRequired); return; }
-            catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { Show(OldServer); return; }
+            catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { Show(oldServer); return; }
             catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "LATTICE_CHART_NOT_FOUND" }) { Show(LatticeChart.NotFound, missing: true); return; }
             catch (BellApiException error) when (error.Status == HttpStatusCode.Forbidden) { Show(Forbidden, retry: true); return; }
             catch (Exception error)
@@ -128,7 +130,8 @@ internal sealed class LatticeReminderModel : IDisposable
     private void Confirm(Setting result)
     {
         Token.ThrowIfCancellationRequested();
-        if (result.Schema != "bellteam.lattice-reminders.v1" || result.ProjectId != projectId || result.Enabled is not { } enabled)
+        var schema = projectId is null ? "bellteam.lattice-reminders-default.v1" : "bellteam.lattice-reminders.v1";
+        if (result.Schema != schema || result.ProjectId != projectId || result.Enabled is not { } enabled)
             throw new BellApiException(AppStrings.LatticeReminders_Confirm_1);
         Confirmed = enabled;
     }
