@@ -98,7 +98,9 @@ export class FcmProvider {
     } catch { throw fcmError('FCM_CONNECTION_FAILED') }
     // A token FCM calls malformed comes as INVALID_ARGUMENT with a violation on message.token (not UNREGISTERED); it can never succeed, so it is treated like UNREGISTERED and the device is dropped. Any other violation keeps INVALID_ARGUMENT.
     const badToken = body?.error?.status === 'INVALID_ARGUMENT' && body.error.details?.some(row => row?.fieldViolations?.some(violation => violation?.field === 'message.token'))
-    const detail = badToken ? 'UNREGISTERED' : body?.error?.details?.find(row => typeof row?.errorCode === 'string')?.errorCode ?? body?.error?.status
+    // INVALID_ARGUMENT alone does not say which part FCM refused (#3419 did not stop the rows): name the refused field paths, as fixed uppercase words (never FCM's own text).
+    const refused = body?.error?.status === 'INVALID_ARGUMENT' ? (body.error.details ?? []).flatMap(row => (row?.fieldViolations ?? []).map(violation => String(violation?.field ?? '').toUpperCase().replace(/[^A-Z0-9]+/gu, '_'))).filter(Boolean).slice(0, 3).join('_') : ''
+    const detail = badToken ? 'UNREGISTERED' : body?.error?.details?.find(row => typeof row?.errorCode === 'string')?.errorCode ?? (refused ? `INVALID_ARGUMENT_${refused}`.slice(0, 60) : body?.error?.status)
     throw fcmError(`FCM_${/^[A-Z_0-9]{1,60}$/u.test(detail ?? '') ? detail : `HTTP_${response.status}`}`)
   }
 
