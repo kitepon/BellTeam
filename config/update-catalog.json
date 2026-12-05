@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T07:29:49Z",
-  "expiresAt": "2026-12-12T07:29:49Z",
+  "publishedAt": "2026-12-05T08:32:47Z",
+  "expiresAt": "2026-12-12T08:32:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce",
-      "versionId": "sha256:9af0d8c1db47abd9ed94b74f76e252e3c3f9c12a749a1d90cf7749e6cc2ba5be",
+      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
+      "versionId": "sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9af0d8c1db47abd9ed94b74f76e252e3c3f9c12a749a1d90cf7749e6cc2ba5be"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.119.0にします（todo addの廃止に合わせた版）。"
+        "同梱のLatticeを0.119.1にします。新しい計画を下書きだけで始められるようにする修正です。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce",
-      "versionId": "sha256:9af0d8c1db47abd9ed94b74f76e252e3c3f9c12a749a1d90cf7749e6cc2ba5be",
+      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
+      "versionId": "sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9af0d8c1db47abd9ed94b74f76e252e3c3f9c12a749a1d90cf7749e6cc2ba5be"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b1640ad44e127b351bb215f9799528df464e49e50097ebeda137c528aa6293d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.119.0にします（todo addの廃止に合わせた版）。"
+        "同梱のLatticeを0.119.1にします。新しい計画を下書きだけで始められるようにする修正です。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce",
-      "versionId": "e9c95692098f678c91e8ef19db1f001c484c98315228078a199d281c163294ba",
+      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
+      "versionId": "39ce51326519a4eed9b624ca74bb940f8497c841f850029769fd6671cce64750",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T072206Z/lattice-2ae2822a27f0c6596ea1a5112f833e40fb010cce-linux-amd64.tar.gz",
-          "bytes": 15404260,
-          "sha256": "e9c95692098f678c91e8ef19db1f001c484c98315228078a199d281c163294ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T082908Z/lattice-7acccd041c3ccb2815c1fd3b94f4760e72e2fabb-linux-amd64.tar.gz",
+          "bytes": 15404991,
+          "sha256": "39ce51326519a4eed9b624ca74bb940f8497c841f850029769fd6671cce64750"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T072206Z/lattice-2ae2822a27f0c6596ea1a5112f833e40fb010cce-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11278,
-          "sha256": "bb34262916944e2ab64009635ceecc0ba44a777f71544f54327f2cf48a38de09"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T082908Z/lattice-7acccd041c3ccb2815c1fd3b94f4760e72e2fabb-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10624,
+          "sha256": "0709e0129de7575d5baeeb94c086fb07cbd5f82a4fefef5e95d078b034c83444"
         },
-        "signerCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce"
+        "signerCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice 0.119.0を取り込みます。工程の追加は計画の下書き経由だけになります。"
+        "Lattice 0.119.1を取り込みます。新しい計画を下書きだけで始められるようにする修正です。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce",
-      "versionId": "87a99eab5056ea9602f93bcd1034f92140565164ff24c6868b86967c3bb4f4e5",
+      "sourceCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb",
+      "versionId": "4d7064d24250e8a44a037a6361c104e4be4b7e717639995374792f28e7bbcd93",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T072206Z/lattice-2ae2822a27f0c6596ea1a5112f833e40fb010cce-linux-arm64.tar.gz",
-          "bytes": 15404260,
-          "sha256": "87a99eab5056ea9602f93bcd1034f92140565164ff24c6868b86967c3bb4f4e5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T082908Z/lattice-7acccd041c3ccb2815c1fd3b94f4760e72e2fabb-linux-arm64.tar.gz",
+          "bytes": 15404991,
+          "sha256": "4d7064d24250e8a44a037a6361c104e4be4b7e717639995374792f28e7bbcd93"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T072206Z/lattice-2ae2822a27f0c6596ea1a5112f833e40fb010cce-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "086833d2c3fccc14cfb80802bc391640ab25dc385579060b87fac1092fa6c41d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T082908Z/lattice-7acccd041c3ccb2815c1fd3b94f4760e72e2fabb-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10839,
+          "sha256": "8ffcbee75d927f55ff48f24a47b81e6ac5189d2d8fdcbaef587897022e06af65"
         },
-        "signerCommit": "2ae2822a27f0c6596ea1a5112f833e40fb010cce"
+        "signerCommit": "7acccd041c3ccb2815c1fd3b94f4760e72e2fabb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice 0.119.0を取り込みます。工程の追加は計画の下書き経由だけになります。"
+        "Lattice 0.119.1を取り込みます。新しい計画を下書きだけで始められるようにする修正です。"
       ]
     },
     {
