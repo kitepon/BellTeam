@@ -6,6 +6,9 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 keys=${BELLTEAM_ANDROID_KEYS:-$HOME/.config/bellteam-android}
 [ -f "$keys/upload.jks" ] && [ -f "$keys/upload.pass" ] || { echo "アップロード鍵が見つかりません: $keys/upload.jks と upload.pass" >&2; exit 1; }
+# The Firebase client settings are not in git. Without them the build still passes and push registration is silently off (0.1.39, 0.1.41, 0.1.42 shipped like that), so a missing file stops the build.
+gs="$here/BellTeam.Android/google-services.json"
+[ -f "$gs" ] || { [ -f "$keys/google-services.json" ] && cp "$keys/google-services.json" "$gs"; } || { echo "google-services.json が見つかりません: $gs か $keys/google-services.json" >&2; exit 1; }
 code=${1:-$(( ($(date +%s) - 1767225600) / 60 ))}
 BELLTEAM_UPLOAD_PASS=$(cat "$keys/upload.pass"); export BELLTEAM_UPLOAD_PASS
 dotnet=$(command -v dotnet || echo "$HOME/.dotnet/dotnet")
@@ -15,4 +18,6 @@ jdk=${JAVA_HOME:-$HOME/opt/jdk-17}
   -p:ApplicationVersion="$code" -p:AndroidSdkDirectory="$sdk" -p:JavaSdkDirectory="$jdk" \
   -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$keys/upload.jks" -p:AndroidSigningKeyAlias=upload \
   -p:AndroidSigningKeyPass=env:BELLTEAM_UPLOAD_PASS -p:AndroidSigningStorePass=env:BELLTEAM_UPLOAD_PASS
-echo "$here/BellTeam.Android/bin/Release/net10.0-android/publish/dev.kitepon.bellbot-Signed.aab (versionCode $code)"
+aab="$here/BellTeam.Android/bin/Release/net10.0-android/publish/dev.kitepon.bellbot-Signed.aab"
+unzip -p "$aab" base/resources.pb | grep -aq google_app_id || { echo "AABにFirebase設定(google_app_id)がありません: $aab" >&2; exit 1; }
+echo "$aab (versionCode $code, Firebase config present)"
