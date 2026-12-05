@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T13:13:29Z",
-  "expiresAt": "2026-12-12T13:13:29Z",
+  "publishedAt": "2026-12-05T13:54:38Z",
+  "expiresAt": "2026-12-12T13:54:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -819,8 +819,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "797ede8f082ce5645f9217e9ae71921762d8549b",
-      "versionId": "dbc680bf517fb733b3192746328daf2eb9513ca7486dbe89050cc9f982c08f83",
+      "sourceCommit": "423061be6ab2bdc3d5f5de52edccdd065876713f",
+      "versionId": "5d6085423433db6b2c059145a9ac1a09afe69dc020259649326ffc3e6888eaf6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -828,16 +828,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T122253Z/approval-box-extension-797ede8f082ce5645f9217e9ae71921762d8549b-linux-amd64.tar.gz",
-          "bytes": 3719821,
-          "sha256": "dbc680bf517fb733b3192746328daf2eb9513ca7486dbe89050cc9f982c08f83"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T135336Z/approval-box-extension-423061be6ab2bdc3d5f5de52edccdd065876713f-linux-amd64.tar.gz",
+          "bytes": 3720280,
+          "sha256": "5d6085423433db6b2c059145a9ac1a09afe69dc020259649326ffc3e6888eaf6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T122253Z/approval-box-extension-797ede8f082ce5645f9217e9ae71921762d8549b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11421,
-          "sha256": "af4b1dafa8a8fd4ade34b0df88da7ad93cc712ab1c8e56ffcb13cb56ed2f72db"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T135336Z/approval-box-extension-423061be6ab2bdc3d5f5de52edccdd065876713f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11143,
+          "sha256": "6fde9d67b1570c53dc9cc1a9268ad122974fc576c618b355e7030efa69521997"
         },
-        "signerCommit": "797ede8f082ce5645f9217e9ae71921762d8549b"
+        "signerCommit": "423061be6ab2bdc3d5f5de52edccdd065876713f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -849,13 +849,13 @@
         }
       },
       "changes": [
-        "付いた決裁箱の依頼への「まだ」の答えは、待ちの工程を閉じず、注記だけにします。"
+        "応答しない副作用があっても、決裁箱の工程の結び付けが止まらないようにします（60秒で失敗として扱う）。更新や結び付けの失敗は標準エラーに残します。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "797ede8f082ce5645f9217e9ae71921762d8549b",
-      "versionId": "7e8d67961245230bab923a5d7930e1d417e4285b2f8248ea00638fcfdbc5a195",
+      "sourceCommit": "423061be6ab2bdc3d5f5de52edccdd065876713f",
+      "versionId": "86a4ce850efbfa48a94b5cf088e2fc2b0e7b86bfc2139ee8dbd21c510d59b4d3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -863,16 +863,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T122253Z/approval-box-extension-797ede8f082ce5645f9217e9ae71921762d8549b-linux-arm64.tar.gz",
-          "bytes": 3719821,
-          "sha256": "7e8d67961245230bab923a5d7930e1d417e4285b2f8248ea00638fcfdbc5a195"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T135336Z/approval-box-extension-423061be6ab2bdc3d5f5de52edccdd065876713f-linux-arm64.tar.gz",
+          "bytes": 3720280,
+          "sha256": "86a4ce850efbfa48a94b5cf088e2fc2b0e7b86bfc2139ee8dbd21c510d59b4d3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T122253Z/approval-box-extension-797ede8f082ce5645f9217e9ae71921762d8549b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11562,
-          "sha256": "d4ad42bad01a6ecc7b6b70b9ff588e79cc9db0293e0bc96dbd84f29d3a609fe0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T135336Z/approval-box-extension-423061be6ab2bdc3d5f5de52edccdd065876713f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11280,
+          "sha256": "2f4b556994a0501438c1eea6bf6791c10515a468de51aadc33001f49a691d746"
         },
-        "signerCommit": "797ede8f082ce5645f9217e9ae71921762d8549b"
+        "signerCommit": "423061be6ab2bdc3d5f5de52edccdd065876713f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -884,7 +884,7 @@
         }
       },
       "changes": [
-        "付いた決裁箱の依頼への「まだ」の答えは、待ちの工程を閉じず、注記だけにします。"
+        "応答しない副作用があっても、決裁箱の工程の結び付けが止まらないようにします（60秒で失敗として扱う）。更新や結び付けの失敗は標準エラーに残します。"
       ]
     },
     {
