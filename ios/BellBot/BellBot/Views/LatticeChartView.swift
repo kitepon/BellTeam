@@ -834,6 +834,46 @@ private struct LatticeReminderSettingsSheet: View {
     }
 }
 
+/// 設定 > 通知：the default that charts without their own 催促 switch follow.
+struct LatticeReminderDefaultCard: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var model = LatticeRemindersModel()
+
+    private var signedIn: Bool {
+        if case .ready = store.phase { return true }
+        return false
+    }
+
+    var body: some View {
+        let request = model.request
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("工程表の催促（既定）", isOn: Binding(get: { model.enabled ?? false }, set: model.setEnabled))
+                .toggleStyle(.switch)
+                .disabled(model.phase != .ready)
+                .accessibilityValue(model.enabled.map { $0 ? "オン" : "オフ" } ?? "未確認")
+                .accessibilityIdentifier("lattice-reminders-default")
+            Text("個別に設定していない工程表は、この設定に従います。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+            if model.saveFailed { Text("設定を保存できませんでした。").foregroundStyle(.red) }
+            switch model.phase {
+            case .loading: ProgressView("設定を読み込んでいます。")
+            case .saving: ProgressView("設定を保存しています。")
+            case .retry(let reason), .refused(let reason):
+                Text(reason).foregroundStyle(.secondary)
+                Button("読み直す", action: model.reread)
+            case .unsupported, .notFound: Text("このサーバーでは催促の既定を変更できません。").foregroundStyle(.secondary)
+            case .signIn: Text(LatticeText.login)
+            case .ready: EmptyView()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20).bellCard()
+        .task(id: request) { await model.run(request, api: store.api, requireLogin: store.requireLogin(for:)) }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { model.reread() } }
+        .onChange(of: signedIn) { _, ready in if ready { model.reread() } }
+    }
+}
+
 private struct LatticeSelection: Identifiable { let id: String }
 
 #if DEBUG

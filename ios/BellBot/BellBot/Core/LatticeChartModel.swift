@@ -300,7 +300,7 @@ final class LatticeRemindersModel: ObservableObject {
 
     private struct Setting: Decodable {
         let schema: String
-        let projectId: String
+        let projectId: String?
         let enabled: Bool
     }
 
@@ -309,11 +309,12 @@ final class LatticeRemindersModel: ObservableObject {
     @Published private(set) var saveFailed = false
     @Published private(set) var request = Request()
     private var rereadAfterSave = false
-    private let projectId: String
+    private let projectId: String?
 
-    init(projectId: String) { self.projectId = projectId }
+    /// nil = the global default that charts without their own switch follow.
+    init(projectId: String? = nil) { self.projectId = projectId }
 
-    private var path: String { "/api/lattice/charts/\(projectId)/reminders" }
+    private var path: String { projectId.map { "/api/lattice/charts/\($0)/reminders" } ?? "/api/lattice/reminders/default" }
 
     func reread() {
         if phase == .saving {
@@ -386,7 +387,8 @@ final class LatticeRemindersModel: ObservableObject {
     private func confirm(_ result: Setting, for request: Request) throws {
         try Task.checkCancellation()
         guard request == self.request else { throw CancellationError() }
-        guard result.schema == "bellteam.lattice-reminders.v1", result.projectId == projectId else {
+        let schema = projectId == nil ? "bellteam.lattice-reminders-default.v1" : "bellteam.lattice-reminders.v1"
+        guard result.schema == schema, result.projectId == projectId else {
             throw BellAPIError.invalidResponse
         }
         enabled = result.enabled
