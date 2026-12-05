@@ -200,23 +200,23 @@ Input schema: `{ project: string, name?: string, args: string[], input?: object 
 - CLI stdout is kept up to 64 MiB, the size Lattice itself accepts for its display checkpoint (`DISPLAY_CHECKPOINT_MAX_BYTES`); named protection: memory. A larger output reads as `LATTICE_CLI_BAD_JSON` and the chart is degraded until it shrinks. a453 (2026-11-19 16:09 JST): bellteam's display read grew past the old 16 MiB cap (17,502,583 bytes: 1,255 tasks in one plan plus journals), the chart read `unavailable` in every app. The cap was raised (a453) and the module now reads the compact display read (K3, a456), whose size does not follow the journal; the 64 MiB cap stays as the memory protection.
 - At most 3 Lattice CLI children run at once (`LATTICE_CHILDREN_MAX`, a466f; named protection: the box memory bound). One child on bellteam is 451-540 MB resident (Kiro a466, 2026-11-19: up to 8 at once, 3.4 GB, with the box at its 18 GiB bound the kernel killed seat processes, 86 times between 22:19 and 00:56 JST); the module's own bound is 3 x that. Every spawn (seat `run`, the K1-K10 host and read calls, code chart sync) takes a slot first, and the wait is in arrival order. The 60 s / 120 s run bound starts when the child starts, so waiting costs a caller time and never kills a child. Self-exit: a slot is freed when its child ends, is killed at its bound, or fails to spawn; no caller holds a slot while it waits for another spawn, so the gate cannot lock. What one child weighs is Lattice's (Snow White).
 - The CLI run is bounded at 60 s (named protection: a hung CLI would hold its write lane and stop every write of that chart; self-exit: the process is killed, the result says `LATTICE_CLI_TIMEOUT`, the next call runs).
-- Tool errors (not Lattice results): `TODO_ADD_OWNER_CHECK_REQUIRED` (first `todo add` for a lane Bot, see Two-step `todo add`), `LATTICE_PROJECT_INVALID`, `LATTICE_NAME_INVALID`, `LATTICE_INPUT_CONFLICT`, `LATTICE_COMMAND_NOT_SEAT_SURFACE`, `LATTICE_UNAVAILABLE` (child not serving). A write accepted but unanswered after 40 s, whether still queued behind others or already sent, is not an error (a292: a queued write is no longer dropped as `LATTICE_WRITE_NOT_SENT`): the result is `{exitCode: null, result: {code: 'LATTICE_WRITE_PENDING', next_action}}`; it keeps running, never resend, never poll `todo show` / `todo note list`: its real outcome comes later as one message from the scheduler (lattice-child.md, Late answer) (Claude Code aborts the MCP call at 60 s with "The operation timed out.", a162).
+- Tool errors (not Lattice results): `TODO_ADD_OWNER_CHECK_REQUIRED` (first publishing `plan backchain` draft naming a lane Bot, see Two-step draft lanes), `LATTICE_PROJECT_INVALID`, `LATTICE_NAME_INVALID`, `LATTICE_INPUT_CONFLICT`, `LATTICE_COMMAND_NOT_SEAT_SURFACE`, `LATTICE_UNAVAILABLE` (child not serving). A write accepted but unanswered after 40 s, whether still queued behind others or already sent, is not an error (a292: a queued write is no longer dropped as `LATTICE_WRITE_NOT_SENT`): the result is `{exitCode: null, result: {code: 'LATTICE_WRITE_PENDING', next_action}}`; it keeps running, never resend, never poll `todo show` / `todo note list`: its real outcome comes later as one message from the scheduler (lattice-child.md, Late answer) (Claude Code aborts the MCP call at 60 s with "The operation timed out.", a162).
 
-## Two-step `todo add` for a Bot lane (`src/lattice/add-gate.mjs`)
+## Two-step draft lanes for a Bot lane (`src/lattice/add-gate.mjs`)
 
-Owner 2026-12-04 19:34 JST (「採用」; task `bellteam-dev/todo-add-owner-gate-flora`, Tronie): same shape as the sendmessage send gate ([send-gate.md](../conversation/send-gate.md)), but only on chart task adds, and in the tool so every harness gets it. Why: work was assigned from memory instead of the owner map (skill `assign-owner`, `who-owns.mjs`).
+Owner 2026-12-04 19:34 JST (「採用」; task `bellteam-dev/todo-add-owner-gate-flora`, Tronie): same shape as the sendmessage send gate ([send-gate.md](../conversation/send-gate.md)), but only on chart task adds, and in the tool so every harness gets it. Since Lattice 0.119.0 (Owner 2026-12-05, `todo add` retired) a task is added only as a step of a `plan backchain` draft, so the check follows the lanes written in the draft. Why: work was assigned from memory instead of the owner map (skill `assign-owner`, `who-owns.mjs`).
 
 - Where: `latticeToolHandlers.lattice` (L1), before `lattice.run`. `mcp-tools.mjs` passes the Bot registry; `context.addGate` is for tests (default: the process-wide gate).
-- Trigger: `args` start `todo add` and `--lane` (or `--lane=<v>`) is a Bot in the registry. Any other command or lane (`approval-box`, none) is not checked. The Owner-lane path L20 (`facade.ownerTask`) does not pass here.
-- First call of a (caller Bot `from`, lane Bot) pair: nothing runs; the tool errors `TODO_ADD_OWNER_CHECK_REQUIRED` with the Owner's text (lane Bot's name, position / role, id; skills `assign-owner` and, for a coordinator, `coordinator-guidance`). Next call for the pair runs; the pass is spent when Lattice accepts the add (exit 0 or `LATTICE_WRITE_PENDING`). A refused add keeps the pass.
+- Trigger: `args` start `plan backchain` (a publish: not `--template`, not `--dry-run`) and `input.steps[].task.lane` names a Bot in the registry. Any other command or lane (`approval-box`, none) is not checked; a draft with several Bot lanes is one refusal naming every unarmed Bot. The Owner-lane path L20 (`facade.ownerTask`) does not pass here.
+- First call of a (caller Bot `from`, lane Bot) pair: nothing runs; the tool errors `TODO_ADD_OWNER_CHECK_REQUIRED` with the Owner's text (lane Bot's name, position / role, id; skills `assign-owner` and, for a coordinator, `coordinator-guidance`). Next call for the pair runs; the pass is spent when Lattice accepts the draft (exit 0 or `LATTICE_WRITE_PENDING`). A refused draft keeps the pass.
 - Named protection: work assigned to the wrong party (connection to the wrong target). Self-exit: the next call for the same pair runs. State is memory only; a body restart arms every pair again. Known limit: two parallel first calls to one pair let the second pass.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Open
-  Open --> Armed: todo add, lane Bot (first call)<br/>not run, error returns, key stored
-  Armed --> Open: todo add, same pair<br/>runs, key deleted when accepted
-  Armed --> Armed: that add refused by Lattice<br/>(pass kept)
+  Open --> Armed: plan backchain publish, lane Bot (first call)<br/>not run, error returns, key stored
+  Armed --> Open: plan backchain publish, same pair<br/>runs, key deleted when accepted
+  Armed --> Armed: that draft refused by Lattice<br/>(pass kept)
   Armed --> Open: body restart (memory only)
   Open --> Open: other command, or lane is not a Bot
 ```
@@ -225,7 +225,7 @@ stateDiagram-v2
 flowchart LR
   Seat["seat: lattice {project, args}<br/>from = resolved seat"] --> H["latticeToolHandlers.lattice"]
   Reg[("Bot registry")] --> H
-  H --> G{"addLaneBot: todo add + lane Bot?"}
+  H --> G{"draftLaneBots: plan backchain publish + lane Bot?"}
   G -- no --> Run
   G -- yes --> Gate{"addGate.admit(from, bot)"}
   Armed[("armed set: from|laneBot<br/>memory, add-gate.mjs only")] <--> Gate
@@ -501,6 +501,7 @@ The per-chart switch is OFF by default. Immediate priority notices continue thro
 ## How it updates
 
 - Module code and the bundled Lattice version ship together as a module-only exchange (`publish-lattice.yml` attestation; Epinel adopts catalog rows; Molly exchanges). The body does not stop.
+- Release with 0.119.0 (Snow White 2026-12-05, `lattice-todo-add-retire-20261205`): `todo add` is refused (`INPUT_INVALID` / `todo_add_retired`, next_action to `plan backchain --template --plan <key> --json`, then the draft with `--dry-run` first); draft steps carry lane, phase_id, design_memo, done, reason, owns, reads, after, before, and the result has `draft.steps[].already_feeding`. Notices carry `kind`; `audit_finding` is relayed by L10a. BellTeam: the two-step lane check moved to the draft (above), the seat tool text and the chart reminder text name the draft route. The pin moves to 0.119.0 only with Delta's change of the Approval Box extension decision tasks (L20), which still use `todo add`. No wire, host or store format change.
 - Release with 0.118.0 (Snow White 2026-12-01, #287 finding handoff): a plan draft preview/publication returns `finding_handoff` beside `draft_findings`, and ordinary edits and `todo done` return `advice.handoff` when relevant (`lattice.finding_handoff.v1`: `recipient.created_by` read from K4/K1, null with a lookup when unknown; items with `task_id`, `finding`, `why`, `proposed_change`). Advice only: the representative decides, edits and completion persist normally. The seat tool passes the output through; no wire, host or store format change.
 - Release with 0.117.0 (Snow White 2026-12-01, #285 `plan backchain`): `plan backchain --template [--plan <key>]` yields `lattice.plan_draft.v1`; `plan backchain --input <file>` (alias `--draft`, optional `--dry-run`) plans from a draft. The seat tool already passes `plan backchain` and its `input`. No wire change, no host change, no store format change.
 - Release with 0.116.0 (w2 note lineage, lattice-pending-hidden-20261128; Snow White 2026-11-28): `todo show` / `todo note list` / `todo note` on bellteam-dev-added drop from 17-26 s to about 1-1.5 s warm. No wire change, no host change. The first read of a big plan pays one chain read (7-12 s, about 0.4 GB) and writes `.lattice/generated/store-note-lineage/<plan>.json`: after the swap, Molly runs one `lattice todo show` on bellteam-dev-added so seats do not pay it.
