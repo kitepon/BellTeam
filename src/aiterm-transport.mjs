@@ -353,6 +353,7 @@ export class AitermTransport {
     // Claude 1st/2nd accounts (harness-accounts.md). Null keeps every launch on the default root.
     this.accounts = accounts
     this.rateLimitFallback = rateLimitFallback
+    this.filedDeliveryFailures = new Set()
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
@@ -1863,6 +1864,10 @@ export class AitermTransport {
         const statusFailure = { code: stage, delivery_error: { code: stage },
           ...(detail ? { mcp_error: detail } : {}),
           ...(error.turnCompleted === true ? { turnCompleted: true } : {}) }
+        // The cause of a launch-stage failure that carries no Aiterm answer was in no record (BugHub 3beb1932 / 7681ba25): keep one stderr line.
+        if (!detail && !job.receipt && !job.stopped && !awaitingUser) {
+          try { process.stderr.write(`BellTeam delivery failed at ${stage}: ${bot.id} ${error?.code ?? error?.name ?? 'Error'}: ${String(error?.message ?? '').slice(0, 160)}\n`) } catch { /* logging only */ }
+        }
         if (!job.receipt && !job.stopped && !awaitingUser) this.activity.recordFailure(job, stage)
         // a526 (harness-accounts.md "A delivery whose turn ends at the usage limit"): the seat took the text and only the TURN stopped at the
         // limit, so the delivery is delivered; the limit words, the registry entry and the one continuation at the reset are unchanged.
@@ -2566,7 +2571,14 @@ export class AitermTransport {
     return delivery
   }
 
+  // One filing per delivery and stage: a durable receipt re-asks a not-started launch every ~1 s, and each attempt filed again
+  // (BugHub 7681ba25 reached 11,997 from a few deliveries retried for up to an hour). The retry itself belongs to the receipt drain.
   async recordDeliveryFailure(botId, deliveryId, code, cause = {}) {
+    const key = `${botId}|${deliveryId}|${code}`
+    if (this.filedDeliveryFailures.has(key)) return
+    this.filedDeliveryFailures.add(key)
+    // shortcut: oldest-first drop at 2000 keys; a very old delivery that fails again after that is filed once more.
+    if (this.filedDeliveryFailures.size > 2000) this.filedDeliveryFailures.delete(this.filedDeliveryFailures.values().next().value)
     try {
       await this.reportError({ code: 'SERVER_TURN_TRACKING_FAILED', module: 'queue',
         diagnostic_log: JSON.stringify({ stage: 'delivery', botId, deliveryId, code, ...cause }) })
