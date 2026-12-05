@@ -205,7 +205,12 @@ export class SelfTurns {
       current.cursor = cursor
       current.checkToken = checkToken
       current.project = project
-      if (!signal.aborted) this.fail(bot.id, reasonOf(error, 'OBSERVER_CONSUME_FAILED'), `BellTeam self turns: ${bot.id} OBSERVER_CONSUME_FAILED`)
+      // BugHub 9d0288c9: the Bot left the set or changed project mid-read. The cursor is rolled back and `seen` dedups, so while the Bot
+      // stays in the set the next poll reads the same turns again: nothing is lost, so it is a log line, not a diagnostic.
+      if (error?.message === 'OBSERVER_PROJECT_CHANGED') {
+        if (!this.bots.has(bot.id)) this.pending.delete(bot.id)
+        this.log({ botId: bot.id, action: 'project-changed' })
+      } else if (!signal.aborted) this.fail(bot.id, reasonOf(error, 'OBSERVER_CONSUME_FAILED'), `BellTeam self turns: ${bot.id} OBSERVER_CONSUME_FAILED`)
     }
   }
 

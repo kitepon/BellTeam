@@ -356,3 +356,26 @@ test('since読みの引数は--since-completed-atだけで、cursor系を付け�
   await readObserverTurns({ project: '/p', afterCursor: 'c1', sinceCompletedAt: 1234 }, { run })
   assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--since-completed-at', '1234']])
 })
+
+test('読んでいる間にBotが外れた時は診断を出さず、記録だけ残し、戻れば同じターンを1回だけ出す（9d0288c9）', async () => {
+  const bot = bots.get('bot-r')
+  let leave = true
+  const { service, reported, answers, logged, cleanup } = await feed([], {
+    state: { 'bot-r': { cursor: 'c1', seen: [], lastCompletedAt: 1000 } },
+    read: () => {
+      if (leave) bots.delete('bot-r')
+      return { status: 'delta', throughCursor: 'c2', page: { complete: true }, turns: [turn('p', 'self', '報告', 3000)] }
+    },
+  })
+  try {
+    await service.poll()
+    assert.deepEqual(reported, [])
+    assert.deepEqual(answers, [])
+    assert.deepEqual(logged.map(info => info.action), ['project-changed'])
+    assert.equal(service.pending.has('bot-r'), false) // left the set: nothing to read
+    bots.set('bot-r', bot); leave = false
+    await service.poll(); await service.poll()
+    assert.deepEqual(answers.map(([, , text]) => text), ['報告'])
+    assert.deepEqual(reported, [])
+  } finally { bots.set('bot-r', bot); await cleanup() }
+})
