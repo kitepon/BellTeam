@@ -83,8 +83,10 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
       catch (error) {
         await setError(id, error, state?.epoch)
         process.stderr.write(`BellTeam: ${id}の設定を反映できませんでした\n`)
-        await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id })
-        if (id === 'notifications' && transient.has(error.code)) recover(id, state?.epoch, error.code)
+        // A relay that is not reachable yet at Body start (BugHub 593f17c0: the first check, 13 s after start, never reached the relay's host) is retried below and reported by the notifications module itself (SERVER_PUSH_UNAVAILABLE on every failed try); a second row for the same try would only count Body starts.
+        const retried = id === 'notifications' && transient.has(error.code)
+        if (!retried) await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id })
+        else recover(id, state?.epoch, error.code)
       }
     }
     settings.onChange = async (id, config, { epoch } = {}) => {
