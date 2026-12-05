@@ -41,6 +41,7 @@
     "src/lattice/reminders.mjs",
     "src/lattice/owner-decisions.mjs",
     "src/lattice/owner-task.mjs",
+    "src/lattice/add-gate.mjs",
     "src/lattice-decisions.mjs",
     "src/lattice-protocol.mjs",
     "src/lattice-ipc.mjs",
