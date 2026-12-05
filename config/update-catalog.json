@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T02:35:44Z",
-  "expiresAt": "2026-12-12T02:35:44Z",
+  "publishedAt": "2026-12-05T02:51:47Z",
+  "expiresAt": "2026-12-12T02:51:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "0cfdb1439b4cda526b9392cf89c1c10e4fb9717c",
-      "versionId": "sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758",
+      "sourceCommit": "892f35d02fd9017a0d9bd8550d79c170afb692bc",
+      "versionId": "sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,21 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "起動できなかった配送を再び頼むまでの待ち時間が、回ごとに長くなるようになりました。",
-        "通知の中継の失敗の診断に、答えの種類が残るようになりました。"
+        "起動できなかった配送の失敗を、配送ごと・段階ごとに1回だけ記録するようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "0cfdb1439b4cda526b9392cf89c1c10e4fb9717c",
-      "versionId": "sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758",
+      "sourceCommit": "892f35d02fd9017a0d9bd8550d79c170afb692bc",
+      "versionId": "sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:020a0856cf4162bc4ef105d605f562ef4e0ca3355896bd2562020e3bd38ff758"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:849772de30be9b7e956c9c174bb960b6939d3252b648698b3622e7332b301789"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,8 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "起動できなかった配送を再び頼むまでの待ち時間が、回ごとに長くなるようになりました。",
-        "通知の中継の失敗の診断に、答えの種類が残るようになりました。"
+        "起動できなかった配送の失敗を、配送ごと・段階ごとに1回だけ記録するようになりました。"
       ]
     },
     {
