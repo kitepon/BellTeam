@@ -227,7 +227,9 @@ export class FcmNotifications {
   async #fail(error, report, record = true) {
     const code = safe(error.code)
     this.error = { code, message: MESSAGES[code] ?? DEFAULT_MESSAGE }
-    if (record) await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: code })
+    // Same as APNs recordFailure: a relay answer's HTTP status class (error.diagnostic, never body/URL/credential) goes to the diagnostic only.
+    const log = /^[A-Z_0-9]{1,100}$/u.test(error.diagnostic ?? '') ? error.diagnostic : code
+    if (record) await this.diagnostics.record({ code: report, module: 'notifications', diagnostic_log: log })
   }
 
   save() {
