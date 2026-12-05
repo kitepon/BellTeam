@@ -36,7 +36,8 @@ export function createNotificationRelay({ provider, fcmProvider = null }) {
       if (typeof input.id !== 'string' || !input.id || Buffer.byteLength(input.id) > 64) throw new Error('PUSH_RELAY_REQUEST_INVALID')
       validateRelayFcmMessage(input.message, device)
     } catch (error) { return failure(error.code ?? 'PUSH_RELAY_REQUEST_INVALID', 400, '通知情報の形式が正しくありません。') }
-    try { await fcmProvider.post(input.message) }
+    // FcmProvider.post sends its argument as the whole FCM v1 body, whose only top-level name is `message` (Google: Unknown name "token"/"data"/"notification", b5960e3f).
+    try { await fcmProvider.post({ message: input.message }) }
     catch (error) {
       const code = /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'PUSH_SEND_FAILED'
       return failure(code, code === 'FCM_UNREGISTERED' ? 410 : PROVIDER_FAILED, 'FCMへの通知送信に失敗しました。')

@@ -186,7 +186,7 @@ test('the dispatcher routes provider fcm through the relay, the four events and 
   await request('publish', { type: 'room', id: 'm2', botId: 'bot-a', senderName: 'Alice', roomId: 'room-1', roomName: '開発' })
   await request('publish', { type: 'update', id: 'a'.repeat(64) })
   await dispatcher.control('quiesce', {})
-  assert.deepEqual(world.posted.map(message => message.notification).sort((a, b) => a.title.localeCompare(b.title)),
+  assert.deepEqual(world.posted.map(message => message.message.notification).sort((a, b) => a.title.localeCompare(b.title)),
     [{ title: 'Alice · 開発', body: 'ルームに新しいメッセージが届きました。' }, { title: 'BellTeam', body: '更新があります。Updateで確認してください。' }])
   await dispatcher.control('exit', {})
 })
@@ -206,7 +206,7 @@ test('the operator relay sends Android with no proof and ignores a proof or tick
   const { call, posted } = relayWorld()
   assert.equal((await (await call('/v1/notifications/status', null, 'GET')).json()).android, true)
   assert.equal((await call('/v1/notifications/fcm/send', goodRelayBody())).status, 200)
-  assert.equal(posted.length, 1); assert.equal(posted[0].token, tokenA)
+  assert.equal(posted.length, 1); assert.deepEqual(Object.keys(posted[0]), ['message']); assert.equal(posted[0].message.token, tokenA)
   assert.equal((await call('/v1/notifications/fcm/send', goodRelayBody({ proof: { ticket: 'old.ticket' } }))).status, 200)
   assert.equal((await call('/v1/notifications/fcm/send', goodRelayBody({ proof: { signedTransaction: 'old.jws' } }))).status, 200)
   assert.equal(posted.length, 3)
@@ -250,7 +250,7 @@ test('with the relay URL the child sends every device through the relay with no 
   await service.register({ token: tokenA, server, proof: { ticket: 'synthetic.ticket.value' } })
   await service.register({ token: tokenB, server })
   service.publish(reply); await settle(service)
-  assert.deepEqual(relay.posted.map(message => message.token).sort(), [tokenA, tokenB].sort())
+  assert.deepEqual(relay.posted.map(message => message.message.token).sort(), [tokenA, tokenB].sort())
   assert.deepEqual(reports, [])
   assert.ok(!JSON.stringify([...service.devices.values()]).includes('synthetic.ticket'))
   answer = 'FCM_UNREGISTERED'
