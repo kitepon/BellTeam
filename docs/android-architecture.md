@@ -41,6 +41,7 @@ flowchart LR
 ```
 
 - Linux版の画面部品は、`BellTeam.Android.csproj` が `linux/BellTeam.Linux/*.cs`（`Program.cs`・`App.cs`を除く）をそのままコンパイルして使う。画面の直しは1か所（Linux側）で両方へ届く。窓（`Window`）に載る画面は携帯では使えないため、`PhoneShell` が1画面ずつの頁として載せ直す。
+- エラー帯：`PhoneShell`は`ConnectionError`・`ActionError`を、頁の外側（頁の下、全頁共通の1本）の帯に出す。会話・設定・一覧のどの頁でも同じ帯が見える（Macの窓全体の帯と同じ。Core・共有部品は変えない）。
 - `BellTeam.Core`の所有者はアニス。Coreを変える時は小さなPRでアニスをレビューに入れ、Windowsの挙動を変えない（Linuxと同じ合意）。
 - アセンブリ名は `BellTeam`（WindowsとLinuxと同じ）。Coreの`InternalsVisibleTo("BellTeam")`と`avares://BellTeam/`の資源が同じ名前で届くため。
 - 本体の状態は共通入口のHTTP APIとSSEだけで使う。本体の内部状態を直接読み書きしない。
