@@ -204,6 +204,9 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     })()
   }
 
+  const warned = new Map()
+  const warnRefresh = error => { const code = error?.code ?? 'FAILED'; if (code === 'APPROVALS_NOT_CONNECTED' || now() - (warned.get(code) ?? -Infinity) < 5 * 60_000) return; warned.set(code, now()); process.stderr.write(`approval-box-extension refresh ${code}\n`) } // once per code per 5 min; not connected is a normal state
+
   // ---- link engine: one decision at a time, idempotent; a failed step keeps the id for the next tick
   const execute = async (effect, plan) => {
     const owner = (projectId, args, input = null) => effect('lattice.ownerTask', { projectId, args, input }).then(result => {
@@ -235,7 +238,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const chart = { projectId, ...(memo[projectId] ??= await effect('lattice.chart', { projectId })) }
     const plan = planLink({ d, row, rows: list, chart })
     if (!plan.actions.length && !plan.row) return
-    try { await execute(effect, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') return; throw error }
+    try { await execute(effect, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
     delete memo[projectId] // the chart changed
     if (plan.row) {
       const next = { ...plan.row, updatedAt: new Date(now()).toISOString() }
@@ -411,6 +414,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       } catch { return null } // any failure draws no badge
     },
     async refresh({ since }, effect) {
+     try {
       await ready(effect)
       await loadBook() // the ledger starts at the first tick after install, never at the first entitled tick (A2)
       const idle = { seq, events: [], summary: null }
@@ -428,6 +432,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
       if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
       return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
+     } catch (error) { warnRefresh(error); throw error } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
     },
   }
   async function hold(effect, id, verb) {
