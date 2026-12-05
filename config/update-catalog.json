@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-05T03:48:08Z",
-  "expiresAt": "2026-12-12T03:48:08Z",
+  "publishedAt": "2026-12-05T04:44:47Z",
+  "expiresAt": "2026-12-12T04:44:47Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
-      "versionId": "fb87ebacc10213474d95df3dbd69daef4a55c398c165038fec9f0fb6650525ea",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "947cf6acf38ea1a8370a66782a818e88a008909c705afed5b5f6f916e731ba74",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-amd64.tar.gz",
-          "bytes": 3802091,
-          "sha256": "fb87ebacc10213474d95df3dbd69daef4a55c398c165038fec9f0fb6650525ea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044256Z/conversation-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz",
+          "bytes": 3802255,
+          "sha256": "947cf6acf38ea1a8370a66782a818e88a008909c705afed5b5f6f916e731ba74"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11284,
-          "sha256": "50bbc465e62b9614088b120899d82ad5d687198cd3fa7314917596d3090b355a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044256Z/conversation-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11139,
+          "sha256": "7b1210febf7e09eec50c177a85bf7173e95e5386b407ff0160573ddbf4c0dbd4"
         },
-        "signerCommit": "e05830bee8926f2334a131786dc960089cc3a187"
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,13 +231,13 @@
         }
       },
       "changes": [
-        "再同期のたびの記録を専用のファイルへ書き、取りこぼしの疑いがある時だけ BugHub へ報告するようになりました。"
+        "席の「見る対象が変わった」記録を、不具合として出さず、記録の行だけにするようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
-      "versionId": "19a90aafcefada8bc77c67a0d8ec47ae3fe67eb46d6d3e7fb094844e2f42fe17",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "684a03949271531944850a17a22afdd2151cef345519b108ac42d1e344e63537",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -245,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-arm64.tar.gz",
-          "bytes": 3802091,
-          "sha256": "19a90aafcefada8bc77c67a0d8ec47ae3fe67eb46d6d3e7fb094844e2f42fe17"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044256Z/conversation-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz",
+          "bytes": 3802255,
+          "sha256": "684a03949271531944850a17a22afdd2151cef345519b108ac42d1e344e63537"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T204101Z/conversation-e05830bee8926f2334a131786dc960089cc3a187-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11366,
-          "sha256": "ba5f3e05e208c0dd174f18f8f4b74f2283c1959202a4d6f061df11a17a7cbd64"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044256Z/conversation-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11221,
+          "sha256": "8d60d78d52e04174162056bdedb0793fb59ced4c6625625cdb1b909fc72073c9"
         },
-        "signerCommit": "e05830bee8926f2334a131786dc960089cc3a187"
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,29 +284,29 @@
         }
       },
       "changes": [
-        "再同期のたびの記録を専用のファイルへ書き、取りこぼしの疑いがある時だけ BugHub へ報告するようになりました。"
+        "席の「見る対象が変わった」記録を、不具合として出さず、記録の行だけにするようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
-      "versionId": "b1ad7331b7e37eff621347f1a16138a33baaccad18580ba1bbaf99bdb1f52cec",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "6fe5d9c8eea5a79f9acf5869d49a3eb97a8b15a7928421732ebad12f2f826a19",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-amd64.tar.gz",
-          "bytes": 4695008,
-          "sha256": "b1ad7331b7e37eff621347f1a16138a33baaccad18580ba1bbaf99bdb1f52cec"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044333Z/notifications-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz",
+          "bytes": 4696576,
+          "sha256": "6fe5d9c8eea5a79f9acf5869d49a3eb97a8b15a7928421732ebad12f2f826a19"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11260,
-          "sha256": "9231917c9fe1e80377601fa8b1b53ffc6a1a7e1d2f472e8dc84c11765927cbc4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044333Z/notifications-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11213,
+          "sha256": "8f02c17765baac953571b842083f85ab86c25dc4f67962abed8d41722b164c22"
         }
       },
       "compatibility": {
@@ -316,29 +316,29 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
+        "通知の失敗の診断に、拒否された項目の場所が残るようになりました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
-      "versionId": "8491f7b745102205361088f0005cad5d8926cb34146c215d9fe9012154b6762b",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "23c6987e68e4f4ee0a32a0dcc4036d35d19777bb150ea9f58263c2619a83ab16",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "c323ec82b6e3de7c453371d5dcb4579d74822a82",
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-arm64.tar.gz",
-          "bytes": 4695008,
-          "sha256": "8491f7b745102205361088f0005cad5d8926cb34146c215d9fe9012154b6762b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044333Z/notifications-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz",
+          "bytes": 4696576,
+          "sha256": "23c6987e68e4f4ee0a32a0dcc4036d35d19777bb150ea9f58263c2619a83ab16"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T032041Z/notifications-c323ec82b6e3de7c453371d5dcb4579d74822a82-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11260,
-          "sha256": "cbd3f04403ddf88b46b80a5f05f3d5c4e45109335cf6913b97803b264712d329"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044333Z/notifications-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11213,
+          "sha256": "020fc60004f1cabd4f169c3f6c099f08991b7199b703866a5c9b851ad1e8c8f1"
         }
       },
       "compatibility": {
@@ -348,7 +348,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知で、FCM が端末の登録を不正と答えたとき、その端末を登録解除と同じに扱うようになりました。"
+        "通知の失敗の診断に、拒否された項目の場所が残るようになりました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
-      "versionId": "sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "sha256:8b417d69745ab50e5ec1c752c23f73633061b5c6d9ab360fa25ccf688bba8037",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8b417d69745ab50e5ec1c752c23f73633061b5c6d9ab360fa25ccf688bba8037"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。",
-        "通信の中継の一時的な失敗が起動時に再試行されたとき、設定の失敗を記録しないようになりました。",
-        "起動を断られる設計どおりの実行の失敗を、記録しないようになりました。"
+        "席の「見る対象が変わった」記録を、不具合として出さず、記録の行だけにするようになりました。",
+        "通知の失敗の診断に、拒否された項目の場所が残るようになりました。",
+        "Lattice の通知が、監査の指摘を担当の席へ届けるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c180e131fd97d024ca733a1bb62ac35f0020ef55",
-      "versionId": "sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "sha256:8b417d69745ab50e5ec1c752c23f73633061b5c6d9ab360fa25ccf688bba8037",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dc7b64de20fbf4d3cb6f866b994dac7ff24b62847b05250b0baff091753b8346"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8b417d69745ab50e5ec1c752c23f73633061b5c6d9ab360fa25ccf688bba8037"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,15 +746,15 @@
         "containerUpdate": 1
       },
       "changes": [
-        "停止で切られた要求の503を、誰にも届かないので不具合として記録しないようになりました。",
-        "通信の中継の一時的な失敗が起動時に再試行されたとき、設定の失敗を記録しないようになりました。",
-        "起動を断られる設計どおりの実行の失敗を、記録しないようになりました。"
+        "席の「見る対象が変わった」記録を、不具合として出さず、記録の行だけにするようになりました。",
+        "通知の失敗の診断に、拒否された項目の場所が残るようになりました。",
+        "Lattice の通知が、監査の指摘を担当の席へ届けるようになりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "56a59c143f2b5e3d8196f10987af4b55cb782986493bd419b7a5929e31c7da33",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "b2a3ad732276b787937dab972c423eb95d7342d76606bf889d0e6bead5c5d71c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -762,16 +762,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012426Z/lattice-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz",
-          "bytes": 15394643,
-          "sha256": "56a59c143f2b5e3d8196f10987af4b55cb782986493bd419b7a5929e31c7da33"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044316Z/lattice-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz",
+          "bytes": 15394924,
+          "sha256": "b2a3ad732276b787937dab972c423eb95d7342d76606bf889d0e6bead5c5d71c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012426Z/lattice-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "d63d91ceedc9da99c62f97e2f2c4c308702b9e0ccd5eaee7f9b36849b0dc3afb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044316Z/lattice-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10855,
+          "sha256": "0e8b46ab7401ca5eaf18b1c7c1f956492321c4f191fc51477acf235733d87fce"
         },
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076"
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -783,13 +783,13 @@
         }
       },
       "changes": [
-        "工程表の催促で、監査待ちの段階の担当にも知らせるようにしました。"
+        "Lattice の通知が、監査の指摘を担当の席へ届けるようになりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076",
-      "versionId": "d73698f1742551040af88ac5b7af6e60f8ecc0005fe36fd59da3c7f2246dae04",
+      "sourceCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d",
+      "versionId": "02966ce8efd0f122d99e7b8d7b037e0e7129cd8d4136e88669485ea50b1a8ef4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -797,16 +797,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012426Z/lattice-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz",
-          "bytes": 15394643,
-          "sha256": "d73698f1742551040af88ac5b7af6e60f8ecc0005fe36fd59da3c7f2246dae04"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044316Z/lattice-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz",
+          "bytes": 15394924,
+          "sha256": "02966ce8efd0f122d99e7b8d7b037e0e7129cd8d4136e88669485ea50b1a8ef4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T012426Z/lattice-3d655d6efc49a2b1d019dbb95dd0cfa87a216076-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "c11c014fa3d109c2a47d13daa7d238b1b69b4e0a64282bd0236f31cf5035a70a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T044316Z/lattice-5ec249f5c01fdd3416c4bd37e86e7fc602be183d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11243,
+          "sha256": "0a8c79d27b5ae4bcf954e57a8eb4092528e54371f37fabd63fae8554627073e7"
         },
-        "signerCommit": "3d655d6efc49a2b1d019dbb95dd0cfa87a216076"
+        "signerCommit": "5ec249f5c01fdd3416c4bd37e86e7fc602be183d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -818,7 +818,7 @@
         }
       },
       "changes": [
-        "工程表の催促で、監査待ちの段階の担当にも知らせるようにしました。"
+        "Lattice の通知が、監査の指摘を担当の席へ届けるようになりました。"
       ]
     },
     {
