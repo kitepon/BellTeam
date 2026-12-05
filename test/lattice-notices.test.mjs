@@ -12,8 +12,8 @@ const notice = (id, lane, extra = {}) => ({ notice_id: id, plan_key: 'p1', plan_
 const waits = (...agents) => ({ waiting: agents.map(agent => ({ agent, since: '2026-11-12T09:00:00.000Z', reason: null })), waiting_digest: 'w', acked_recipients: [] })
 
 function rig({ listed = [], ackFails = false } = {}) {
-  const calls = [], sent = [], logs = []
-  const world = { listed, deliveries: {} }
+  const calls = [], sent = [], logs = [], reads = []
+  const world = { listed, deliveries: {}, switches: { default: true, charts: {} } }
   const run = async (id, args) => {
     calls.push([id, ...args].join(' '))
     if (args[2] === 'list') return { notices: world.listed }
@@ -21,13 +21,14 @@ function rig({ listed = [], ackFails = false } = {}) {
     throw new Error(`unexpected ${args}`)
   }
   const effect = async (method, params) => {
+    if (method === 'reminders.read') { reads.push(method); if (!world.switches) throw new Error('down'); return world.switches }
     assert.equal(method, 'messages.send')
     sent.push(params)
     const delivery = world.deliveries[params.target] ?? 'running'
     if (delivery === 'throw') throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' })
     return { delivery, deliveryId: delivery === 'refused' ? null : 'd1' }
   }
-  return { delivery: createNoticeDelivery({ run, log: line => logs.push(line) }), calls, sent, logs, world, effect }
+  return { delivery: createNoticeDelivery({ run, log: line => logs.push(line) }), calls, sent, logs, world, effect, reads }
 }
 
 test('notices: a plain notice (no waiter) is acked with no message; a waiting lane is sent from the releasing Bot', async () => {
@@ -40,6 +41,23 @@ test('notices: a plain notice (no waiter) is acked with no message; a waiting la
   // the releasing Bot's own notice is acked without a message (it sees it in its tool result); plain notices of any lane are acked unsent
   assert.deepEqual(x.calls, ['alpha todo notice ack --lane bot-b --notice n1,n2', 'alpha todo notice ack --lane owner --notice n3',
     'alpha todo notice ack --lane bot-a --notice n4', 'alpha todo notice ack --lane bot-gone --notice n5'])
+})
+
+test('notices: R3 - a lane is told at once only when the reminder of the chart of its task is OFF; ON acks unsent; priority waiters and audit findings are unchanged', async () => {
+  const x = rig()
+  const connection = (id, chart, lane, kind = 'connection_settled') => ({ notice_id: id, kind, project_id: chart, plan_key: 'p1', task_id: `t-${id}`, title: `Task ${id}`, lane,
+    reason: 'target_done', waiting: [], waiting_digest: 'nw', acked_recipients: [], summary: `p1/t-${id} 「Task ${id}」: the target is done.` })
+  x.world.switches = { default: true, charts: { off: false } }
+  const notices = [connection('c1', 'off', 'bot-b'), connection('c2', 'on', 'bot-b'), connection('c3', 'off', 'bot-b', 'connection_removed'), notice('n1', 'bot-c'), notice('n2', 'bot-b', waits('bot-c'))]
+  await x.delivery.afterRun('off', { notices }, { from: 'bot-a', roster: roster(['bot-a', 'bot-b', 'bot-c']), effect: x.effect })
+  assert.match(x.sent[0].message, /on chart off: p1\/t-c1 「Task c1」: the target is done\.$/u, 'the connection notice carries the waiting chart and the contract summary')
+  assert.deepEqual(x.sent.map(item => item.target), ['bot-b', 'bot-b', 'bot-c', 'bot-c', 'bot-b'], 'c1 and c3, n1 (chart off), n2 (its priority waiter bot-c, then its lane bot-b); c2 (chart on) is unsent')
+  assert.deepEqual(x.calls.filter(call => call.includes('ack')).sort(), ['off todo notice ack --lane bot-b --notice c1,c3,n2', 'off todo notice ack --lane bot-c --notice n1', 'on todo notice ack --lane bot-b --notice c2'])
+  assert.equal(x.reads.length, 1, 'one switch read per call')
+  const y = rig()
+  y.world.switches = null
+  await y.delivery.afterRun('alpha', { notices: [connection('c4', 'alpha', 'bot-b')] }, { from: 'bot-a', roster: roster(['bot-a', 'bot-b']), effect: y.effect })
+  assert.deepEqual(y.sent.map(item => item.target), ['bot-b'], 'an unreadable setting counts as OFF')
 })
 
 test('notices: an audit finding goes to its lane Bot only (no waiter needed), falls to the chart creator for a non-Bot lane, never to the Owner lane', async () => {

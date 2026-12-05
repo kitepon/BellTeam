@@ -184,7 +184,7 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, decisions = null, runAs = (actor, send) => send() }) {
+export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, runAs = (actor, send) => send() }) {
   const text = value => value == null ? '' : String(value)
   return async (method, params) => {
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
@@ -217,6 +217,11 @@ export function createLatticeEffects({ bots, messenger, transport, decisions = n
       const states = await Promise.all(claude.map(turnOf))
       const cap = Number.parseInt(process.env.LATTICE_CLAUDE_CAP ?? '', 10)
       return { cap: cap >= 1 ? cap : 5, claude, working: claude.filter((id, i) => states[i] === 'working') }
+    }
+    if (method === 'reminders.read') {
+      if (!reminders) throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })
+      const { default: on, charts } = await reminders.read()
+      return { default: on, charts }
     }
     if (method === 'decisions.file' || method === 'decisions.read' || method === 'decisions.cancel') {
       if (!decisions) throw Object.assign(new Error('LATTICE_DECISIONS_UNAVAILABLE'), { code: 'LATTICE_DECISIONS_UNAVAILABLE', status: 503 })

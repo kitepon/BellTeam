@@ -323,6 +323,12 @@ test('a sweep queued behind a write of its lane uses the switches saved before d
   assert.deepEqual(f.calls.at(-1), ['nudge', { projectIds: ['beta'] }])
 })
 
+test('reminders.read: the body\'s switches reach the child; no store is unavailable', async () => {
+  const effect = createLatticeEffects({ bots: {}, reminders: switches({ default: true, charts: { a: false } }) })
+  assert.deepEqual(await effect('reminders.read', {}), { default: true, charts: { a: false } })
+  await assert.rejects(createLatticeEffects({ bots: {} })('reminders.read', {}), { code: 'LATTICE_UNAVAILABLE' })
+})
+
 test('turns.read: working and idle pass, anything else or a failed read is unknown', async () => {
   const transport = { currentTurn: id => id === 'w' ? { state: 'working' } : id === 'i' ? Promise.resolve({ state: 'idle' }) : id === 'x' ? Promise.reject(new Error('down')) : { state: 'paused' } }
   const effect = createLatticeEffects({ bots: {}, transport })
