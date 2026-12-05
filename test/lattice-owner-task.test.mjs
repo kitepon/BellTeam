@@ -15,6 +15,24 @@ const refused = (args, input = null, linked = () => false) => assert.throws(() =
 const ok = (args, input = null, linked = () => false) => assert.doesNotThrow(() => ownerTaskCheck(args, input, linked))
 const dec = 'dec-k-abc123'
 
+test('owner task check: a decision draft (0.119.0) is one final-only plan approval-k-<id> with the task decide', () => {
+  const draft = { schema: 'lattice.plan_draft.v1', project_id: 'bellteam', plan_key: 'approval-k-rh2nqh', goal: { purpose: 'p', outcome: 'o', acceptance: 'a' }, final: { task: { task_id: 'decide', title: 't', lane: 'approval-box', design_memo: 'm', done: 'd' }, result: { capability: 'c', acceptance: 'a' } }, steps: [], observations: [] }
+  ok(['plan', 'backchain', '--json'], draft)
+  ok(['plan', 'backchain', '--dry-run', '--json'], draft)
+  refused(['plan', 'backchain', '--json'], { ...draft, plan_key: 'approval-box' })
+  refused(['plan', 'backchain', '--json'], { ...draft, plan_key: 'p1' })
+  refused(['plan', 'backchain', '--json'], { ...draft, final: { task: { ...draft.final.task, lane: 'bot-a' } } })
+  refused(['plan', 'backchain', '--json'], { ...draft, final: { task: { ...draft.final.task, task_id: 'dec-k-x' } } })
+  refused(['plan', 'backchain', '--json'], { ...draft, steps: [{ before: 'decide' }] })
+  refused(['plan', 'backchain', '--json'], { ...draft, base_plan_version: 'v1' })
+  refused(['plan', 'backchain', '--json'], null)
+  refused(['plan', 'backchain', '--template', '--json'], draft)
+  refused(['plan', 'backchain', '--input', '/etc/passwd', '--json'], draft)
+  for (const verb of ['start', 'done', 'note']) ok(['todo', verb, '--plan', 'approval-k-rh2nqh', '--task', 'decide'])
+  refused(['todo', 'start', '--plan', 'approval-k-rh2nqh', '--task', 'other'])
+  ok(['todo', 'predecessor', 'add', '--plan', 'p1', '--task', 't1', '--after', 'approval-k-rh2nqh/decide', '--reason', 'waits'])
+})
+
 test('owner task check: only decision tasks, and cards that were linked; no file flags, no other verbs', () => {
   const plan = { plan_key: 'approval-box', tasks: [{ task_id: dec, lane: 'approval-box' }] }
   ok(['plan', 'create', '--json'], plan)
