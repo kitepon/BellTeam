@@ -2,6 +2,8 @@ import { validatePushDevice } from '../../src/push-notifications.mjs'
 import { validateFcmDevice, validateRelayFcmMessage } from '../../src/usage/fcm-schema.mjs'
 
 const MAX_BODY_BYTES = 64 * 1024
+// 424, not 502: Caddy showed the relay's own 99-byte JSON 502 reaching it, yet the client read it as not JSON (BugHub b5960e3f); a 502 is the status a Cloudflare edge answers for itself, so the fixed code was lost on the way.
+const PROVIDER_FAILED = 424
 
 function failure(code, status, message) {
   return Response.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -37,7 +39,7 @@ export function createNotificationRelay({ provider, fcmProvider = null }) {
     try { await fcmProvider.post(input.message) }
     catch (error) {
       const code = /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'PUSH_SEND_FAILED'
-      return failure(code, code === 'FCM_UNREGISTERED' ? 410 : 502, 'FCMへの通知送信に失敗しました。')
+      return failure(code, code === 'FCM_UNREGISTERED' ? 410 : PROVIDER_FAILED, 'FCMへの通知送信に失敗しました。')
     }
     return Response.json({ accepted: true }, { headers: { 'Cache-Control': 'no-store' } })
   }
@@ -67,7 +69,7 @@ export function createNotificationRelay({ provider, fcmProvider = null }) {
       try { receipt = await provider.send(device, input.payload, input.id) }
       catch (error) {
         const code = /^[A-Z_0-9]+$/u.test(error.code ?? '') ? error.code : 'PUSH_SEND_FAILED'
-        return failure(code, code === 'APNS_UNREGISTERED' ? 410 : 502, 'APNsへの通知送信に失敗しました。')
+        return failure(code, code === 'APNS_UNREGISTERED' ? 410 : PROVIDER_FAILED, 'APNsへの通知送信に失敗しました。')
       }
       return Response.json({ accepted: true, ...(receipt && typeof receipt === 'object' ? receipt : {}) }, { headers: { 'Cache-Control': 'no-store' } })
     },

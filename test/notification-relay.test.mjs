@@ -38,7 +38,7 @@ test('a request with no proof is sent, and a proof of an older shape is ignored,
 })
 
 test('APNs failures are returned without a retry and without the private text', async () => {
-  for (const [code, status] of [['APNS_CONNECTION_FAILED', 502], ['APNS_UNREGISTERED', 410]]) {
+  for (const [code, status] of [['APNS_CONNECTION_FAILED', 424], ['APNS_UNREGISTERED', 410]]) {
     const item = fixture({ send: async () => { throw Object.assign(new Error('PRIVATE_TOKEN'), { code }) } })
     const result = await send(item.relay, item.input)
     assert.equal(result.status, status)
