@@ -14,6 +14,6 @@ public sealed class NativeEngineTests
         Assert.True(NativeLibrary.TryLoad(path, out var handle), "libdatachannel.so did not load: " + path);
         foreach (var name in new[] { "rtcCreatePeerConnection", "rtcSetLocalDescription", "rtcCreateDataChannelEx", "rtcSendMessage", "rtcDeletePeerConnection" })
             Assert.True(NativeLibrary.TryGetExport(handle, name, out _), name + " is not exported");
-        NativeLibrary.Free(handle);
+        // Never NativeLibrary.Free here: libdatachannel starts its own threads, and unloading it makes the test host SIGSEGV at exit.
     }
 }
