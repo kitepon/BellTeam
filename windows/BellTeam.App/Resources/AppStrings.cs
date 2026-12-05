@@ -277,6 +277,9 @@ internal static class AppStrings
     public static string LatticeReminders_LatticeReminderSheet_2 => Get("LatticeReminders_LatticeReminderSheet_2");
     public static string LatticeReminders_Loading_1 => Get("LatticeReminders_Loading_1");
     public static string LatticeReminders_OldServer_1 => Get("LatticeReminders_OldServer_1");
+    public static string LatticeReminders_DefaultLabel_1 => Get("LatticeReminders_DefaultLabel_1");
+    public static string LatticeReminders_DefaultNote_1 => Get("LatticeReminders_DefaultNote_1");
+    public static string LatticeReminders_OldServerDefault_1 => Get("LatticeReminders_OldServerDefault_1");
     public static string LatticeReminders_ReadAsync_1 => Get("LatticeReminders_ReadAsync_1");
     public static string LatticeReminders_ReadAsync_2 => Get("LatticeReminders_ReadAsync_2");
     public static string LatticeReminders_ReadAsync_3 => Get("LatticeReminders_ReadAsync_3");

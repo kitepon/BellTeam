@@ -171,7 +171,7 @@ flowchart LR
   A13 -->|"工程表で見る・工程表の工程を開く・前後の工程（MainWindow.ShowLattice → LatticeWindow.OpenCard）"| A12
   A12 -->|"決裁を開く（Ownerの札の詳細。ApprovalsHub.Show → 決裁箱の窓でその決裁の詳細）"| A13
   A12 -->|"アバター（既存の画像キャッシュ）・名簿の名前（作った人の工程表）"| C1
-  A12 -->|"工程表の設定（上の帯の歯車→シート。LatticeReminderModelが、開いた時と再接続のたびにGET、スイッチ1回につきPUT {enabled}だけ）: GET・PUT /api/lattice/charts/{id}/reminders（BellApi）。保存された値は本体が持ち、窓は最後に確かめた値と今の1件の要求だけを覚える（保存しない）"| API
+  A12 -->|"工程表の設定（上の帯の歯車→シート。LatticeReminderModelが、開いた時と再接続のたびにGET、スイッチ1回につきPUT {enabled}だけ）: GET・PUT /api/lattice/charts/{id}/reminders（BellApi）。保存された値は本体が持ち、窓は最後に確かめた値と今の1件の要求だけを覚える（保存しない）。全体設定の「詳細設定」ページの「工程表の催促（既定）」は同じLatticeReminderModelをprojectIdなしで使い、GET・PUT /api/lattice/reminders/defaultを読み書きする（個別の値が常に勝つ）"| API
   A12 -->|"会話を開く・統括と話す（MainWindow.OpenFromLatticeAsync）"| A2
   Inspector -->|"メンバーの工程表ボタン（MainWindow.OpenLatticeChart）"| A12
   A2 -->|"秘密のカード「安全な入力欄を開く」"| A9

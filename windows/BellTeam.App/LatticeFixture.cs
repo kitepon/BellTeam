@@ -44,6 +44,8 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
     private int reminderReads;
     /// <summary>The bodies of the PUTs this server saw, in order (tests count them).</summary>
     internal List<string> ReminderWrites { get; } = [];
+    private bool reminderDefault = true;
+    internal List<string> ReminderDefaultWrites { get; } = [];
     private string State => scene switch { "unverified" => "unverified", "last-verified" => "last_verified", "unavailable" => "unavailable", _ => "verified" };
     private static string Ago(double minutes) => DateTimeOffset.UtcNow.AddMinutes(-minutes).ToString("O");
 
@@ -149,6 +151,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
                 ? Json(new { error = "LATTICE_UNBLOCK_REFUSED", outcome = "refused", code = "TODO_TRANSITION_REFUSED", reason = "この工程はもう取り下げられています。" }, HttpStatusCode.Conflict)
                 : Json(new { schema = "bellteam.lattice-unblock.v1", projectId = Uri.UnescapeDataString(path["/api/lattice/charts/".Length..^"/unblock".Length]), stopId = "", outcome = "removed" }),
             "/api/approvals/by-task" when scene == "owner" && request.RequestUri.Query.Contains("task=t11") => Json(new { decisionId = "K-FIXTUR", status = "pending", title = "3画面の受け取りを承認しますか" }),
+            "/api/lattice/reminders/default" => ReminderDefault(request, Json),
             _ when path.StartsWith("/api/lattice/charts/", StringComparison.Ordinal) && path.EndsWith("/reminders", StringComparison.Ordinal) => Reminders(request, Uri.UnescapeDataString(path["/api/lattice/charts/".Length..^"/reminders".Length]), Json),
             "/api/lattice/charts" => Json(new { schema = "bellteam.lattice-charts.v1", at = Ago(0), charts = scene == "single" ? Charts().Take(1) : Charts() }),
             _ when path.EndsWith("/messages", StringComparison.Ordinal) => Json(new { items = Array.Empty<object>(), hasMore = false }),
@@ -158,6 +161,20 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             _ => Json(new { error = "NOT_FOUND" }, HttpStatusCode.NotFound)
         };
         return Task.FromResult(response);
+    }
+
+    // The global default: ON until changed; the same scenes as a chart's switch.
+    private HttpResponseMessage ReminderDefault(HttpRequestMessage request, Func<object, HttpStatusCode, HttpResponseMessage> json)
+    {
+        if (scene == "reminders-old") return json(new { error = "NOT_FOUND" }, HttpStatusCode.NotFound);
+        object Saved() => new { schema = "bellteam.lattice-reminders-default.v1", enabled = reminderDefault };
+        if (request.Method == HttpMethod.Put)
+        {
+            var body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult(); ReminderDefaultWrites.Add(body);
+            reminderDefault = JsonDocument.Parse(body).RootElement.GetProperty("enabled").GetBoolean();
+            return scene == "reminders-save-fails" ? json(new { error = "LATTICE_UNAVAILABLE" }, HttpStatusCode.ServiceUnavailable) : json(Saved(), HttpStatusCode.OK);
+        }
+        return scene == "reminders-read-fails" && Interlocked.Increment(ref reminderReads) == 1 ? json(new { error = "LATTICE_UNAVAILABLE" }, HttpStatusCode.ServiceUnavailable) : json(Saved(), HttpStatusCode.OK);
     }
 
     private HttpResponseMessage Reminders(HttpRequestMessage request, string projectId, Func<object, HttpStatusCode, HttpResponseMessage> json)

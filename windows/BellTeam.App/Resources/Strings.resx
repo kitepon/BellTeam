@@ -274,6 +274,9 @@
   <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>着手できる工程や作業中の工程があるとき、手が空いている担当に知らせます。</value><comment> | sites: LatticeReminders.cs:190 LatticeReminderSheet: Text(12.5) | ja chars: 36</comment></data>
   <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>設定を読み込んでいます。</value><comment> | sites: LatticeReminders.cs:19 Loading: - | ja chars: 12</comment></data>
   <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>このサーバーでは催促の設定を変更できません。</value><comment> | sites: LatticeReminders.cs:22 OldServer: - | ja chars: 22</comment></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>工程表の催促（既定）</value><comment> | sites: SettingsPages.cs AdvancedPageAsync / LatticeReminders.cs | ja chars: 10</comment></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>個別に設定していない工程表は、この設定に従います。</value><comment> | sites: SettingsPages.cs AdvancedPageAsync / LatticeReminders.cs | ja chars: 25</comment></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>このサーバーでは催促の既定を変更できません。</value><comment> | sites: SettingsPages.cs AdvancedPageAsync / LatticeReminders.cs | ja chars: 22</comment></data>
   <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>サーバーが応答できません。</value><comment> | sites: LatticeReminders.cs:112 ReadAsync: statement | ja chars: 13</comment></data>
   <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>サーバーから届いた設定を読み取れません。</value><comment> | sites: LatticeReminders.cs:113 ReadAsync: statement | ja chars: 20</comment></data>
   <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>サーバーに接続できません。</value><comment> | sites: LatticeReminders.cs:114 ReadAsync: statement | ja chars: 13</comment></data>
