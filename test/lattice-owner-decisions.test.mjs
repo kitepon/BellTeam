@@ -44,8 +44,8 @@ test('owner hand-over: an in-progress or startable Owner-lane task goes once to 
   assert.deepEqual(sends.map(params => [params.from, params.target]), [['scheduler', 'bot-c'], ['scheduler', 'bot-c']])
   for (const text of ['p1/t1 「Task t1」', 'exactly ONE Approval Box request', 'already filed one, file nothing', 'request_decision', 'plain Japanese',
     'each option says what happens after it', 'lattice todo done --plan p1 --task t1', 'cancel_decision',
-    'driven by the Approval Box extension', "only notes a 'not yet' answer", 'hold, wait, later or not-yet']) assert.ok(sends[0].message.includes(text), text)
-  assert.ok(!sends[0].message.includes('No Approval Box extension drives this card'))
+    'driven by the Approval Box extension', 'hold, wait, later or not-yet', 'is only noted and the task stays open', "Offer a 'not yet' choice only with one of those four ids"]) assert.ok(sends[0].message.includes(text), text)
+  assert.ok(!sends[0].message.includes('No Approval Box extension drives this card') && !sends[0].message.includes('Do not close it by hand'))
   for (const params of sends) validateLatticeEffect('messages.send', params)
   assert.deepEqual(Object.fromEntries(Object.entries(x.stored()).map(([key, item]) => [key, item.status])), { 'alpha/p1/t1': 'asked', 'alpha/p1/t2': 'asked' })
   assert.deepEqual(x.logs, ['lattice-owner-ask beta no-creator'])
