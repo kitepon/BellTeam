@@ -132,6 +132,17 @@ test('publish sends to every device with one OAuth token, drops UNREGISTERED sil
   assert.ok(!JSON.stringify([reports, service.status()]).includes('synthetic-access-token'))
 })
 
+test('a relay answer that is not the contracted shape reports its HTTP class, status keeps the bare code', async t => {
+  const reports = []
+  const { service } = await fixture(t, { reports })
+  await service.register({ token: tokenA, server })
+  const error = Object.assign(new Error('PUSH_RELAY_RESPONSE_INVALID'), { code: 'PUSH_RELAY_RESPONSE_INVALID', diagnostic: 'PUSH_RELAY_RESPONSE_INVALID_HTTP_502_NOT_JSON' })
+  service.provider = { async send() { throw error } }
+  service.publish(reply); await settle(service)
+  assert.deepEqual(reports, [{ code: 'SERVER_PUSH_SEND_FAILED', module: 'notifications', diagnostic_log: 'PUSH_RELAY_RESPONSE_INVALID_HTTP_502_NOT_JSON' }])
+  assert.equal(service.status().error.code, 'PUSH_RELAY_RESPONSE_INVALID')
+})
+
 test('the update notice reaches Android with the APNs wording; the Owner notification setting keeps FCM quiet', async t => {
   const { service, fake } = await fixture(t)
   await service.register({ token: tokenA, server })
