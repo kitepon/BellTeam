@@ -2912,7 +2912,7 @@ export class AitermTransport {
   }
 
   async accountFallback(bot, { refreshOrder = false } = {}) {
-    if (!this.claudeAccountBot(bot)) return this.homeAccountFallback(bot)
+    if (!this.claudeAccountBot(bot)) return this.homeAccountFallback(bot, { refreshOrder })
     const skip = this.antigravityLimited()
     const current = await this.currentFallback(bot)
     if (current) {
@@ -2937,12 +2937,14 @@ export class AitermTransport {
 
   // A Bot whose saved home is Antigravity goes straight to its configured fallback while the account is limited, and back home once the
   // limit is gone (expired or reset by the Owner). The one routing decision for that account; no per-session copy of the limit.
-  async homeAccountFallback(bot) {
+  // refreshOrder (a delivery): a saved setting that differs from the running plan replaces it, as for Claude-home Bots.
+  async homeAccountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.homeAccountBot(bot) || !this.antigravityLimited()) return null
     const current = await this.currentFallback(bot)
-    if (current) return current
+    if (current && !(refreshOrder && this.rateLimitFallback)) return current
     if (!this.rateLimitFallback) return null
-    return configuredFallback(bot, await this.rateLimitFallback().catch(() => null), true)
+    const configured = configuredFallback(bot, await this.rateLimitFallback().catch(() => null), true)
+    return configured && !(current && sameFallbackSteps(current.steps, configured.steps)) ? configured : current
   }
 
   // Aiterm reported the Antigravity account's individual quota exhausted on this home seat (bound evidence): record it for the account,

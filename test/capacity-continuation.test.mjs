@@ -562,6 +562,11 @@ test('bound Antigravity individual quota is recorded for the account: the home m
   // Before the reset the next delivery stays on the fallback seat.
   await f.start(); await f.settle()
   assert.equal(f.bots.get(f.bot.id).session, fallback)
+  // The Owner saves another fallback step (effort high): the next delivery moves the running fallback seat to it.
+  record.patterns[0].steps[1] = { harness: 'claude', model: 'opus', reasoningEffort: 'high' }
+  await f.start(); await f.settle()
+  assert.notEqual(f.bots.get(f.bot.id).session, fallback)
+  assert.deepEqual(f.transport.seatFallback(f.bot.id), { harness: 'claude', model: 'opus', reasoningEffort: 'high' })
   // The Owner clears the limit (one public clear): the next delivery goes home.
   assert.deepEqual((await accounts.resetLimits('1st', [{ scope: 'all', limitId: rows[0].limitId }], 'antigravity')).clearedScopes, ['all'])
   assert.deepEqual(accounts.limitFor('antigravity', '1st', null), [])
