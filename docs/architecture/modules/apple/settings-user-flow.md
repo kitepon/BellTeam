@@ -41,6 +41,7 @@ flowchart TD
   T --> TR["端末の行"] --> TD["端末の詳細<br/>接続先・つながるか・ホスト鍵・鍵"]
   T --> TA["端末を追加"]
   Home --> S3["通知と表示"]
+  N --> NR["工程表の催促（既定）<br/>GET・PUT /api/lattice/reminders/default"]
   S3 --> N["通知（端末登録 + notifications）"]
   S3 --> D["表示（会話の開き方 + thinkingDisplay）"]
   Home --> S4["接続と外部連携"]

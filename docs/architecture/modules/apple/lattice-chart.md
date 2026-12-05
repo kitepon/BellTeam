@@ -59,6 +59,8 @@ The chart toolbar presents the same native settings sheet on iPhone and Mac. It 
 
 Open, chart reconnection and the app returning to the foreground trigger a read. Manual reread replaces a pending read or its backoff. Reads retry using the chart's capped backoff, with the last confirmed value visible and editing disabled. A save sends one PUT and displays its confirmed result. A failed save shows the failure and reads back the value. A read requested during a save runs after the PUT settles. Route-level 404 leaves the chart usable and explains that this server does not support the setting. Chart-level 404 offers the chart's existing return-to-list action. Authentication failure hands off to the standard app sign-in flow. A sheet that remains open after sign-in reads again.
 
+The global default (Owner 2026-12-05, R4) is a card on 設定 > 通知 (`LatticeReminderDefaultCard`, switch 「工程表の催促（既定）」). It uses the same `LatticeRemindersModel` without a chart ID against `GET|PUT /api/lattice/reminders/default`, with the same read, save and retry rules. A chart's own switch wins over it; the list badge shows the effective value the server sends.
+
 ## 広い面と縦の流れの選び方
 
 `LatticeChartScreen`は`GeometryReader`で、列から渡された幅（工程表自身の幅ではない）を測り、760未満なら縦の流れにする。工程表はその幅に左寄せで置くので、それでも広い時は右の端（画面の端）へはみ出し、サイドバーの側へは出ない。広い面がその列より広いと、SwiftUIははみ出した工程表を中央に置き、iPadでは左のレールと上の帯がサイドバーの下へ入り込んで、サイドバー（メンバー・予定・相関図・工程表）へのタッチを受け取っていた（Owner 2026-11-14。凡例が1文字ずつ折れたのも、中央の列が潰れた同じ原因）。

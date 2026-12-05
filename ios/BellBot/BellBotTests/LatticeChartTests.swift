@@ -555,6 +555,23 @@ final class LatticeChartTests: XCTestCase {
     }
 
     /// a110: a next-step chip with a long title must stay inside the row it is given, not widen the detail panel.
+    @MainActor
+    func testReminderDefaultReadsAndSavesTheGlobalPath() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ReminderDefaultProtocol.self]
+        ReminderDefaultProtocol.seen = []
+        let api = BellAPI(baseURL: URL(string: "https://reminders.test.invalid")!, session: URLSession(configuration: configuration),
+                          diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }))
+        let model = LatticeRemindersModel()
+        await model.run(model.request, api: api, requireLogin: { _ in })
+        XCTAssertEqual(model.phase, .ready)
+        XCTAssertEqual(model.enabled, true)
+        model.setEnabled(false)
+        await model.run(model.request, api: api, requireLogin: { _ in })
+        XCTAssertEqual(model.enabled, false)
+        XCTAssertEqual(ReminderDefaultProtocol.seen, ["GET /api/lattice/reminders/default", "PUT /api/lattice/reminders/default"])
+    }
+
     func testFlowLayoutKeepsLongChipsInsideTheProposedWidth() {
         let long = String(repeating: "Detail panel content outside its panel ", count: 6)
         let flow = LatticeFlowLayout(spacing: 6) {
@@ -565,4 +582,19 @@ final class LatticeChartTests: XCTestCase {
         XCTAssertLessThanOrEqual(size.width, 300)
         XCTAssertGreaterThan(size.height, 0)
     }
+}
+
+private final class ReminderDefaultProtocol: URLProtocol {
+    static var seen: [String] = []
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.seen.append("\(request.httpMethod ?? "") \(request.url!.path)")
+        let body = #"{"schema":"bellteam.lattice-reminders-default.v1","enabled":\#(request.httpMethod == "GET")}"#
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }

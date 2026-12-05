@@ -153,6 +153,15 @@ const server = createServer((request, response) => {
   }
   const historyRoute = /^\/api\/lattice\/charts\/([^/]+)\/history$/u.exec(path)
   if (historyRoute && state.mode.paged) { state.asks.push(url.search); return send(200, historyPage(url)) }
+  if (path === '/api/lattice/reminders/default' && state.mode.reminders !== 'old') {
+    const setting = () => ({ schema: 'bellteam.lattice-reminders-default.v1', enabled: state.reminderDefault ?? true })
+    if (request.method === 'GET') return send(200, setting())
+    let body = ''
+    request.setEncoding('utf8')
+    request.on('data', chunk => { body += chunk })
+    request.on('end', () => { state.reminderDefault = JSON.parse(body).enabled; send(200, setting()) })
+    return
+  }
   const reminderRoute = /^\/api\/lattice\/charts\/([^/]+)\/reminders$/u.exec(path)
   if (reminderRoute && state.mode.reminders !== 'old') {
     const [, projectId] = reminderRoute

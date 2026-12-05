@@ -616,6 +616,7 @@ private struct NotificationSettingsPage: View {
             Text("本文や秘密の値は通知に表示しません。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
             RelocatedFeatureCard(featureIDs: ["notifications"])
+            LatticeReminderDefaultCard()
         }
         .task { await notifications.refreshAuthorization() }
         .sheet(item: $editingServerFeature) { FeatureSettingSheet(setting: $0).environmentObject(store).bellEditorSheet() }
