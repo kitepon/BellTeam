@@ -91,6 +91,19 @@ test('L2: answered -> start then done; an in-progress card only gets done; a don
   assert.deepEqual(planLink({ d: answered, row, chart: card('done') }).actions, [])
 })
 
+test('L2 hold: on an attached task a not-yet option (id hold|wait|later|not-yet) or a free-text answer only notes; a go option closes; an unattached decision task closes on any answer', () => {
+  const attached = { decisionId: 'K-1', projectId: 'bellteam', plan: 'p', taskId: 't0', state: 'linked', attached: true, sessionLabel: 's', handledVersion: 1 }
+  const own = { ...attached, plan: 'approval-k-1', taskId: 'decide', attached: false }
+  const answer = (answer, source) => view({ status: 'answered', version: 2, options: [{ id: 'go', label: '再開する' }, { id: 'hold', label: 'まだ止めておく' }], answer: { answered_at: '2026-11-15T01:30:00Z', ...answer } }, source)
+  const card = (plan, taskId) => chart([{ id: `${plan}/${taskId}`, plan, taskId, state: 'in-progress', lane: 'approval-box' }])
+  for (const a of [{ option_id: 'hold' }, { option_id: 'wait' }, { option_id: 'later' }, { option_id: 'not-yet' }, { text: 'まだ止めておく' }]) {
+    const plan = planLink({ d: answer(a), row: attached, chart: card('p', 't0') })
+    assert.deepEqual(kinds(plan), ['todo note']); assert.equal(plan.row.state, 'answered'); assert.match(plan.actions[0].args.at(-1), /開いたまま/u)
+  }
+  assert.deepEqual(kinds(planLink({ d: answer({ option_id: 'go' }), row: attached, chart: card('p', 't0') })), ['todo done'])
+  assert.deepEqual(kinds(planLink({ d: answer({ option_id: 'hold' }), row: own, chart: card('approval-k-1', 'decide') })), ['todo done'])
+})
+
 test('L3/L4/L6: cancel retires, amend notes, a card closed by hand is only marked diverged', () => {
   const row = { decisionId: 'K-1', projectId: 'bellteam', plan: 'approval-box', taskId: 'dec-k-1', state: 'linked', attached: false, sessionLabel: 's', handledVersion: 1 }
   const card = state => chart([{ id: 'approval-box/dec-k-1', plan: 'approval-box', taskId: 'dec-k-1', state, lane: 'approval-box' }])
