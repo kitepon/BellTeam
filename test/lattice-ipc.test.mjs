@@ -57,6 +57,9 @@ test('protocol: request validators are exact', () => {
 
 test('protocol: effect and its result', () => {
   const member = { id: 'a', name: 'A', color: '', avatarVersion: '', deleting: false }
+  validateLatticeEffect('reminders.read', {})
+  validateLatticeEffectResult('reminders.read', { default: true, charts: { a: false } })
+  bad(() => validateLatticeEffectResult('reminders.read', { default: true, charts: { a: 'no' } }))
   validateLatticeEffect('members.list', {})
   bad(() => validateLatticeEffect('members.list', { x: 1 }), 'LATTICE_INVALID')
   bad(() => validateLatticeEffect('queue.read', {}), 'LATTICE_INVALID')

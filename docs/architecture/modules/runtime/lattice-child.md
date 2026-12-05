@@ -14,7 +14,7 @@ flowchart LR
     Nudge["nudge timer (Flora, in the facade)<br/>compatible body: off<br/>arming body: facade’s 60 s default"]
     Settings["body state: lattice-reminders.json"]
     Proc["src/lattice-process.mjs (Molly)<br/>common createModuleProcess"]
-    Ports["onEffect handler (Molly)<br/>members.list over bots.listForClient,<br/>messages.send over messenger.sendmessage in the from actor scope,<br/>turns.read and claude.load over transport.runningState<br/>(fallback transport.currentTurn)"]
+    Ports["onEffect handler (Molly)<br/>members.list over bots.listForClient,<br/>messages.send over messenger.sendmessage in the from actor scope,<br/>turns.read and claude.load over transport.runningState<br/>(fallback transport.currentTurn),<br/>reminders.read over the reminder store (lattice/reminders.mjs, README L10b)"]
     Update["catalog / installer / updater / adapters (Molly)<br/>componentId lattice"]
   end
   subgraph Child["lattice child (Flora)"]

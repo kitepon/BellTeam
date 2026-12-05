@@ -26,6 +26,10 @@ export function noticeMessage(projectId, notice, target = notice.lane) {
 // Audit finding (Lattice i2, kind 'audit_finding'): advice for the task's lane; the contract's own one-line summary is the text.
 export const auditMessage = (projectId, notice) => `Lattice audit finding (advice, not an order) on chart ${projectId}: ${notice.summary ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.finding}`}`.slice(0, 4000)
 
+// Connection notice (Lattice 0.120.0, kinds connection_settled | connection_removed): addressed to the WAITING task's lane on the waiting chart; the contract's one-line summary is the text.
+export const connectionMessage = notice => `Lattice notice (information, not a request) on chart ${notice.project_id}: ${notice.summary ?? `${notice.plan_key}/${notice.task_id}: ${notice.why ?? notice.reason}`}`.slice(0, 4000)
+const CONNECTION = new Set(['connection_settled', 'connection_removed'])
+
 // run(id, args) -> parsed Lattice JSON, throws on a failed CLI run.
 export function createNoticeDelivery({ run, log }) {
   // Charts whose notices may still be unacked (failed send, notices:null, slice exhausted): re-listed at their next run and at deliver.
@@ -38,43 +42,55 @@ export function createNoticeDelivery({ run, log }) {
   async function send(projectId, notices, { sender, roster, effect, budget }) {
     const bots = new Set(roster.filter(member => !member.deleting).map(member => member.id))
     const acks = new Map(), out = { delivered: 0, failed: 0 }
-    const ack = (lane, id, key) => acks.set(lane, [...acks.get(lane) ?? [], [id, key]])
+    // R3 (Owner 2026-12-05): a lane is told at the moment only when the reminder of the chart of its task is OFF; ON -> acked with nothing sent, the 1-minute sweep prompts.
+    // One read per call; an unreadable setting counts as OFF (a notice too many, never one lost).
+    let switches
+    const reminderOn = async chart => {
+      switches ??= effect('reminders.read', {}).catch(() => null)
+      const value = await switches
+      return value ? (value.charts[chart] ?? value.default) : false
+    }
+    const ack = (chart, lane, id, key) => { const at = `${chart}\0${lane}`; acks.set(at, [...acks.get(at) ?? [], [id, key]]) }
     for (const notice of notices) {
       if (notice.acked) continue
+      // A connection notice is derived in the waiting chart (project_id) and also rides the result of the chart that changed.
+      const chart = notice.project_id ?? projectId
       // The lane is a recipient only through its own waiting mark; a notice with no roster waiter is acked with nothing sent.
       // An audit finding goes to its lane Bot; a lane that is no roster Bot (not the Owner's) falls to the chart creator, as L14 does. Everything else: the waiters.
-      const audit = notice.kind === 'audit_finding'
+      const audit = notice.kind === 'audit_finding', connection = CONNECTION.has(notice.kind)
+      const lane = !audit && bots.has(notice.lane) && !(await reminderOn(chart)) ? [notice.lane] : []
       const recipients = audit
         ? [bots.has(notice.lane) ? notice.lane : notice.lane !== 'owner' && bots.has(notice.chart_owner) ? notice.chart_owner : null].filter(Boolean)
-        : [...new Set((notice.waiting ?? []).map(entry => entry.agent))].filter(id => bots.has(id))
+        : [...new Set([...connection ? [] : (notice.waiting ?? []).map(entry => entry.agent), ...lane])].filter(id => bots.has(id))
       const actor = notice.triggers?.at(-1)?.actor?.agent
       const from = sender ?? (bots.has(actor) ? actor : 'scheduler')
-      const key = `${projectId}\0${notice.notice_id}\0${notice.waiting_digest ?? ''}`
+      const key = `${chart}\0${notice.notice_id}\0${notice.waiting_digest ?? ''}`
       // The releasing Bot already sees it in its own tool result; acked_recipients were informed under an earlier waiter set.
       const done = covered.get(key) ?? new Set([from, ...(notice.acked_recipients ?? [])])
       covered.set(key, done)
       let complete = true
       for (const target of recipients) {
         if (done.has(target)) continue
-        if (budget.left <= 0) { pending.add(projectId); complete = false; break }
+        if (budget.left <= 0) { pending.add(chart); complete = false; break }
         budget.left--
-        const value = await effect('messages.send', { from, target, message: audit ? auditMessage(projectId, notice) : noticeMessage(projectId, notice, target) }).catch(() => null)
+        const value = await effect('messages.send', { from, target, message: audit ? auditMessage(chart, notice) : connection ? connectionMessage(notice) : noticeMessage(chart, notice, target) }).catch(() => null)
         // Only a confirmed acceptance covers a recipient; the notice stays unacked and the chart is re-listed at the next run or generation.
-        if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(projectId); complete = false; continue }
+        if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(chart); complete = false; continue }
         done.add(target)
         out.delivered++
       }
       // shortcut: a notice with no lane cannot be acked; only `covered` stops re-sends, so a new child generation sends it again. Upgrade if lane-less waited tasks appear.
-      if (complete && typeof notice.lane === 'string') ack(notice.lane, notice.notice_id, key)
+      if (complete && typeof notice.lane === 'string') ack(chart, notice.lane, notice.notice_id, key)
       if (budget.left <= 0 && !complete) break
     }
-    for (const [lane, entries] of acks) {
+    for (const [at, entries] of acks) {
+      const [chart, lane] = at.split('\0')
       try {
-        await run(projectId, ['todo', 'notice', 'ack', '--lane', lane, '--notice', entries.map(([id]) => id).join(',')])
+        await run(chart, ['todo', 'notice', 'ack', '--lane', lane, '--notice', entries.map(([id]) => id).join(',')])
         for (const [, key] of entries) covered.delete(key)
       } catch (error) {
-        pending.add(projectId)
-        log(`lattice-notice-ack ${projectId} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
+        pending.add(chart)
+        log(`lattice-notice-ack ${chart} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
       }
     }
     return out
