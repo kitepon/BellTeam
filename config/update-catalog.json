@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-04T20:42:21Z",
-  "expiresAt": "2026-12-11T20:42:21Z",
+  "publishedAt": "2026-12-05T01:05:00Z",
+  "expiresAt": "2026-12-12T01:05:00Z",
   "releases": [
     {
       "componentId": "usage",
@@ -557,24 +557,24 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
-      "versionId": "a8257d0a04f99757e19c48674207834c7b3c48d688327eeed90a2eeb216cac78",
+      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
+      "versionId": "282a04a53fa5b0d7ac1df2efa5162a7d0826e3a8645cd91effb28f800469d2f7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+        "signerCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-amd64.tar.gz",
-          "bytes": 4699736,
-          "sha256": "a8257d0a04f99757e19c48674207834c7b3c48d688327eeed90a2eeb216cac78"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T010342Z/members-627694f339f6a258fe448dd5d51d8cf97742eab7-linux-amd64.tar.gz",
+          "bytes": 4702156,
+          "sha256": "282a04a53fa5b0d7ac1df2efa5162a7d0826e3a8645cd91effb28f800469d2f7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "6f981235ef86e5acc6d77c22b9fef62b0b098fccfd336cde9ca110150c28c2c7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T010342Z/members-627694f339f6a258fe448dd5d51d8cf97742eab7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11051,
+          "sha256": "8cd5ba8c7fb02c9b92940137104a5d6d37eccc12f1107763efee83b9d66c7acc"
         }
       },
       "compatibility": {
@@ -592,29 +592,29 @@
         }
       },
       "changes": [
-        "Claude の席を別の端末で動かすとき、Claude だけが読む共通の規範が起動時の指示に加わるようになりました。"
+        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
-      "versionId": "fe11f85327343c083bff219172819ac0cab096a1f9aeb878803e4fe7aef3855a",
+      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
+      "versionId": "c646f7e47dd6685203a29688ec859ed2822f79d3656eb2dd4be2cc9d47d1abe3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "archive",
-        "signerCommit": "2f3e2141b1538912d3f463659a393fff82bf5bd7",
+        "signerCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-arm64.tar.gz",
-          "bytes": 4699736,
-          "sha256": "fe11f85327343c083bff219172819ac0cab096a1f9aeb878803e4fe7aef3855a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T010342Z/members-627694f339f6a258fe448dd5d51d8cf97742eab7-linux-arm64.tar.gz",
+          "bytes": 4702156,
+          "sha256": "c646f7e47dd6685203a29688ec859ed2822f79d3656eb2dd4be2cc9d47d1abe3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261204T134819Z/members-2f3e2141b1538912d3f463659a393fff82bf5bd7-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10996,
-          "sha256": "971c2b8f09e29df812f7f1d0203084fa0bfd544c92f9b06c59395fa74bcccf42"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261205T010342Z/members-627694f339f6a258fe448dd5d51d8cf97742eab7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11000,
+          "sha256": "c6a1ede959e0a7b9f4e2d147b7ced2f878fe720c86b9c812cae30468c8f86767"
         }
       },
       "compatibility": {
@@ -632,7 +632,7 @@
         }
       },
       "changes": [
-        "Claude の席を別の端末で動かすとき、Claude だけが読む共通の規範が起動時の指示に加わるようになりました。"
+        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
       ]
     },
     {
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
-      "versionId": "sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d",
+      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
+      "versionId": "sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -724,20 +724,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "再同期の記録を、BugHub へ診断として出さず、専用のファイルへ書くようになりました。"
+        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e05830bee8926f2334a131786dc960089cc3a187",
-      "versionId": "sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d",
+      "sourceCommit": "627694f339f6a258fe448dd5d51d8cf97742eab7",
+      "versionId": "sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:59345575fcd2a81a607982503656d192a9f9186ac5ee46a7b54985924210862d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1a33e1097acc2b6f1cea64bfd6d69eee9725c0845c8bf989a58db48ef8ea8b70"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +746,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "再同期の記録を、BugHub へ診断として出さず、専用のファイルへ書くようになりました。"
+        "Claude の席の CLAUDE.md に入れる規範を、全体を見渡すことを最初に置く改訂版にしました。"
       ]
     },
     {
