@@ -92,14 +92,17 @@ public sealed class PhoneShell : UserControl, IMessageHost
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         var back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
+        Avalonia.Automation.AutomationProperties.SetName(back, AndroidStrings.PhoneShell_A11y_Back);
         back.Click += (_, _) => ShowList();
         // A member's conversation has its edit form (profile, AI, schedules) as a page of the linked Linux screen.
         edit = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(edit, AndroidStrings.PhoneShell_A11y_MemberEdit);
         edit.Click += (_, _) => ShowMemberEditor();
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Background = BellTheme.BandFill, Children = { back, title, edit } };
         Grid.SetColumn(title, 1); Grid.SetColumn(edit, 2);
         Grid.SetRow(header, 0);
         var settingsButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 48, Height = 48 };
+        Avalonia.Automation.AutomationProperties.SetName(settingsButton, AndroidStrings.PhoneShell_A11y_Settings);
         settingsButton.Click += (_, _) => ShowSettings();
         var searchBar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(12, 8), Children = { new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 0), Child = search }, settingsButton } };
         Grid.SetColumn(settingsButton, 1);
@@ -128,11 +131,13 @@ public sealed class PhoneShell : UserControl, IMessageHost
         ToolTip.SetTip(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Click += (_, _) => _ = model.StopCurrentAsync();
         attachmentScroll.Content = attachments;
+        Avalonia.Automation.AutomationProperties.SetName(attach, AndroidStrings.PhoneShell_A11y_Attach);
         attach.Click += async (_, _) => await AttachAsync();
         var input = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Children = { attach, composer, stopCurrent, send } };
         Grid.SetColumn(composer, 1); composer.Margin = new Thickness(0, 4, 8, 4); Grid.SetColumn(stopCurrent, 2); Grid.SetColumn(send, 3); send.VerticalAlignment = VerticalAlignment.Bottom;
         var pill = new Border { Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24), Padding = new Thickness(14, 4, 6, 4), Child = input };
         var cancelQuote = new Button { Classes = { "plain" }, Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), Background = Brushes.Transparent, Content = Icons.Draw(Icons.Close, 16, BellTheme.Muted) };
+        Avalonia.Automation.AutomationProperties.SetName(cancelQuote, AndroidStrings.PhoneShell_A11y_CancelQuote);
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
         var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
@@ -142,6 +147,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(seatApprovalBar);
 
         var settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
+        Avalonia.Automation.AutomationProperties.SetName(settingsBack, AndroidStrings.PhoneShell_A11y_Back);
         settingsBack.Click += (_, _) => ShowList();
         var settingsHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { settingsBack, new TextBlock { Text = AndroidStrings.PhoneShell_PhoneShell_4, FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center } } };
         Grid.SetColumn(settingsHeader.Children[1], 1); settingsPage.Children.Add(settingsHeader);
@@ -149,10 +155,12 @@ public sealed class PhoneShell : UserControl, IMessageHost
         statusStrip.Child = status; Grid.SetRow(statusStrip, 1);
         var column = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { pageHost, statusStrip } };
         var closeSheet = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Close, 20, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, HorizontalAlignment = HorizontalAlignment.Left };
+        Avalonia.Automation.AutomationProperties.SetName(closeSheet, AndroidStrings.PhoneShell_A11y_Close);
         closeSheet.Click += (_, _) => CloseSheet();
         sheetSave.Click += (_, _) => { if (sheetSaving is { CanSave: true } save) _ = save.SaveAsync(); };
         sheetLayer.Children.Add(new Grid { Background = BellTheme.BandFill, Children = { sheetTitle, closeSheet, sheetSave } }); Grid.SetRow(sheetBody, 1); sheetLayer.Children.Add(sheetBody);
         var pageBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
+        Avalonia.Automation.AutomationProperties.SetName(pageBack, AndroidStrings.PhoneShell_A11y_Back);
         pageBack.Click += (_, _) => GoBackPage();
         var pageHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { pageBack, pageTitle } }; Grid.SetColumn(pageTitle, 1);
         pageLayer.Children.Add(pageHeader); Grid.SetRow(pageBody, 1); pageLayer.Children.Add(pageBody);
@@ -252,6 +260,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
 
     private void Begin()
     {
+        MainActivity.Current.AskNotificationPermission();   // F18: asked once the account gate is passed, not at launch
         var saved = settings.Load().ServerUrl;
         if (StartupRoute.Initial(saved, signedIn: true) != StartupPhase.Checking) ShowStartup(StartupPhase.Setup); else _ = ConnectAsync(saved!);   // the account gate has run before Begin
     }
@@ -361,6 +370,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         foreach (var item in previews)
         {
             var remove = new Button { Classes = { "plain" }, Width = 24, Height = 24, Padding = default, CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.Parse("#BF21293D")), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Content = Icons.Draw(Icons.Close, 10, Brushes.White) };
+            Avalonia.Automation.AutomationProperties.SetName(remove, AndroidStrings.PhoneShell_A11y_RemoveAttachment);
             var data = item.Data; remove.Click += (_, _) => model.RemoveAttachment(data);
             var tile = new Border { CornerRadius = new CornerRadius(12), ClipToBounds = true, Width = 64, Height = 64, Child = AttachmentTile.Content(item, 64) };
             attachments.Children.Add(new Grid { Margin = new Thickness(0, 4, 10, 8), Width = 64, Height = 64, Children = { tile, remove } });

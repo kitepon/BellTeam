@@ -51,4 +51,14 @@
   <data name="PhoneShell_search_1" xml:space="preserve"><value>メンバー・ルームを検索</value><comment> | sites: PhoneShell.cs:45 search: PlaceholderText = ...; {FontSize = 16, MinHeight = 44} | ja chars: 11</comment></data>
   <data name="PhoneShell_send_1" xml:space="preserve"><value>送信</value><comment> | sites: PhoneShell.cs:61 send: Content = ...; {Padding = new Thickness(18, 10)} | ja chars: 2</comment></data>
   <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>メンバーの返信・秘密情報の入力・選んでほしいこと</value><comment> | sites: PushNotifications.cs:25 Ensure: Description = ...; {} | ja chars: 24</comment></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>戻る</value><comment> | sites: PhoneShell: SetName() | ja chars: 2</comment></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>設定を開く</value><comment> | sites: PhoneShell: SetName() | ja chars: 5</comment></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>メンバーの設定を開く</value><comment> | sites: PhoneShell: SetName() | ja chars: 10</comment></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>ファイルを添付</value><comment> | sites: PhoneShell: SetName() | ja chars: 7</comment></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>引用をやめる</value><comment> | sites: PhoneShell: SetName() | ja chars: 6</comment></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>閉じる</value><comment> | sites: PhoneShell: SetName() | ja chars: 3</comment></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>添付を外す</value><comment> | sites: PhoneShell: SetName() | ja chars: 5</comment></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>利用規約</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 4</comment></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 6</comment></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 2</comment></data>
 </root>

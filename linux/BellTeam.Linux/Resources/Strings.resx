@@ -748,7 +748,7 @@
   <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>AIの認証が切れたときや、別のアカウントで入り直すときに使います。</value><comment> | sites: SettingsPages.cs:114 AiPageAsync: Text(14) | ja chars: 33</comment></data>
   <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>メンバー一覧に出る「今の仕事」を、チームで一人のAIがまとめます。</value><comment> | sites: SettingsPages.cs:117 AiPageAsync: Text(14) | ja chars: 33</comment></data>
   <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>BellTeamの利用</value><comment> | sites: SettingsPages.cs:457 BillingPage: CardTitle(17) | ja chars: 11</comment></data>
-  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Web版は無料です。サーバーとAIは、ご自身の契約で利用します。</value><comment> | sites: SettingsPages.cs:458 BillingPage: Text(14) | ja chars: 32</comment></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>サーバー本体と初期設定の案内は無料です。サーバーとAIは、ご自身の契約で利用します。</value><comment> | sites: SettingsPages.cs:458 BillingPage: Text(14) | ja chars: 32</comment></data>
   <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>プライバシー方針</value><comment> | sites: SettingsPages.cs:461 BillingPage: OpenLink() | ja chars: 8</comment></data>
   <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>サポート</value><comment> | sites: SettingsPages.cs:462 BillingPage: OpenLink() | ja chars: 4</comment></data>
   <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>いまの接続</value><comment> | sites: SettingsPages.cs:413 ConnectionPage: FormSection() | ja chars: 5</comment></data>
@@ -1063,4 +1063,7 @@
   <data name="Memory_NotStarted" xml:space="preserve"><value>メモリ上限の変更は始まっていません。</value></data>
   <data name="Memory_Waiting" xml:space="preserve"><value>つながりません。再起動が終わるのを待っています。</value></data>
   <data name="Memory_Cause" xml:space="preserve"><value>原因: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>利用規約</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 4</comment></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 6</comment></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 2</comment></data>
 </root>
