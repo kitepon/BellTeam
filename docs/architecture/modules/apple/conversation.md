@@ -357,15 +357,16 @@ flowchart TD
 flowchart LR
   Folder["ConversationView 右上のフォルダ（メンバー=その Bot、部屋=botId なし）"] --> Req["WorkspaceRequest(path nil)"]
   Link["MessageText の絶対パス（2区間以上、本文・`コード`、fenced 除く）→ bellworkspace://open?path="] --> Req
-  Req --> Sheet["WorkspacePanelView（sheet）"]
+  Req --> Sheet["WorkspacePanelView（compact=sheet / regular=右ペイン）"]
   Sheet -->|"POST /api/workspace/panel-ticket {botId?, path?}（BellAPI.workspacePanelURL）"| Srv["サーバー（30秒・単発の ticket → openPath）"]
   Sheet -->|"serverURL + openPath"| Web["WKWebView（store.webDataStore。パネルの HttpOnly cookie は /api/ 限定）"]
   Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
 ```
 
+- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `.sheet`、regular（Mac Catalyst・iPad）は会話の右に並ぶペイン（`HStack`、最小幅360ずつ）。ペインを開いたまま別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` でパネルが新しいパスで開き直る。ペインの「閉じる」とフォルダボタン（開いている間）で閉じる。ペインを開いたまま compact へ変わると sheet に切り替わる。
 - 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。保存する状態は増やさない。
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
-- 試験：`WorkspacePathLinksTests`。実機・実サーバーでの表示は未確認。
+- 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
 
 ## 整理候補
 

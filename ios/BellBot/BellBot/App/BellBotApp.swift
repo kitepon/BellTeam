@@ -31,8 +31,12 @@ struct BellBotApp: App {
             LatticeHomeView()
                 .environmentObject(store)
                 .tint(BellTheme.violet)
-                .frame(minWidth: 720, minHeight: 520)
-                .background(SceneReader { MainWindow.sessionIDs["lattice"] = $0.session.persistentIdentifier })
+                .frame(minWidth: 720, maxWidth: .infinity, minHeight: 520, maxHeight: .infinity)
+                .background(SceneReader {
+                    MainWindow.sessionIDs["lattice"] = $0.session.persistentIdentifier
+                    // No upper size: the window may grow as large as the Owner drags it.
+                    $0.sizeRestrictions?.maximumSize = CGSize(width: 100_000, height: 100_000)
+                })
         }
         .defaultSize(width: 1360, height: 860)
         .windowResizability(.contentMinSize)

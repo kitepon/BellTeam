@@ -112,6 +112,7 @@ private struct ConversationContent: View {
     @State private var cards = ConversationCardStates()
     @State private var presentedSheet: ConversationSheet?
     @State private var workspacePath: WorkspaceRequest?
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
@@ -124,7 +125,24 @@ private struct ConversationContent: View {
     private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 
+    // Regular width (Mac Catalyst, iPad): the workspace sits beside the chat; compact width keeps the sheet.
+    private var paneOpen: Bool { sizeClass == .regular && workspacePath != nil }
+
     var body: some View {
+        HStack(spacing: 0) {
+            chat.frame(minWidth: 360)
+            if paneOpen, let request = workspacePath {
+                Divider()
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, path: request.path, onClose: { workspacePath = nil })
+                    .id(request.id)
+                    .environmentObject(store)
+                    .frame(minWidth: 360)
+                    .accessibilityIdentifier("conversation-workspace-pane")
+            }
+        }
+    }
+
+    private var chat: some View {
         let botsByID: [String: Bot] = target.isRoom
             ? Dictionary(store.bots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             : [:]
@@ -195,7 +213,7 @@ private struct ConversationContent: View {
             if changedTarget == target && appIsActive { Task { await load() } }
         }
         .environment(\.openWorkspacePath, { workspacePath = WorkspaceRequest(path: $0) })
-        .sheet(item: $workspacePath) { request in
+        .sheet(item: Binding(get: { sizeClass == .regular ? nil : workspacePath }, set: { workspacePath = $0 })) { request in
             WorkspacePanelView(botId: target.isRoom ? nil : target.id, path: request.path)
                 .environmentObject(store)
         }
@@ -252,7 +270,7 @@ private struct ConversationContent: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { workspacePath = WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
+                Button { workspacePath = paneOpen ? nil : WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
                     .accessibilityLabel("ワークスペース")
                     .accessibilityIdentifier("conversation-workspace")
             }
