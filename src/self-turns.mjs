@@ -20,6 +20,12 @@ import { captureRuntime } from './runtime-selection.mjs'
 const INTERVAL_MS = 5000
 // thread_switched（/clearなど）で読み終えた分がまた届くので、Botごとに最近の鍵を覚えて重複を落とす。
 const SEEN_LIMIT = 500
+const READ_CONCURRENCY = 4
+
+async function eachLimited(items, limit, run) {
+  const queue = [...items]
+  await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, async () => { for (let item; (item = queue.shift()) !== undefined;) await run(item) }))
+}
 // Aitermが子の結果を渡す文の頭は、Aitermが約束した入口 exports['./child-result'] の CHILD_RESULT_PREFACE だけから読む
 // （Aiterm docs/architecture/bellteam-boundary.md「公開の入口」0.70.58、bd05c。図: conversation/flow.md）。
 // 配送したターンの途中に子の結果が差し込まれた時は、頭が配送した文になるので当たらない。
@@ -84,6 +90,7 @@ export class SelfTurns {
     this.prefaceRead = null // per poll; a missing entry recovers when a later poll finds it
     this.state = {}
     this.pending = new Set()
+    this.saving = Promise.resolve()
     this.failures = new Map() // key -> last reported reason: report once per reason change, not every retry
     this.timer = null
     this.running = null
@@ -155,10 +162,7 @@ export class SelfTurns {
     this.prefaceRead = null
     const bots = this.observer ? await this.observer.snapshot() : [...this.bots.values()].map(({ id, project }) => ({ id, project }))
     const pending = new Set(this.pending)
-    for (const bot of bots.filter(bot => pending.has(bot.id))) {
-      if (signal.aborted) return
-      await this.consume(bot, undefined, signal)
-    }
+    await eachLimited(bots.filter(bot => pending.has(bot.id)), READ_CONCURRENCY, bot => signal.aborted ? undefined : this.consume(bot, undefined, signal))
     if (signal.aborted) return
     const remaining = bots.filter(bot => !pending.has(bot.id))
     const requests = this.observer ? observerScopedRequests(remaining.map(bot => ({ id: bot.id, scope: bot.project,
@@ -177,13 +181,14 @@ export class SelfTurns {
         if (!signal.aborted) this.fail('check', reasonOf(error, 'THROUGHLINE_OBSERVER_CHECK_FAILED'), 'BellTeam self turns: THROUGHLINE_OBSERVER_CHECK_FAILED')
         continue
       }
+      // F34: each changed Bot is one Throughline read (~165 ms); a few run together, so 10 Bots ending at once are not read one after another.
+      const changed = []
       for (const [index, result] of results.entries()) {
-        if (signal.aborted) return
         if (result.status === 'unchanged') continue
-        const item = request.projects[index]
-        await this.consume(bots.find(bot => bot.id === item.id),
-          result.status === 'changed' ? result.token : result.status === 'resync_required' ? null : undefined, signal)
+        changed.push([bots.find(bot => bot.id === request.projects[index].id), result.status === 'changed' ? result.token : result.status === 'resync_required' ? null : undefined])
       }
+      await eachLimited(changed, READ_CONCURRENCY, ([bot, token]) => signal.aborted ? undefined : this.consume(bot, token, signal))
+      if (signal.aborted) return
     }
   }
 
@@ -345,7 +350,14 @@ async resync(bot, current, signal, reason) {
       : this.read({ project: bot.project, ...request }, { signal })
   }
 
-  async save(signal) {
+  // One write at a time: concurrent consumes share the temporary file name and the whole-state snapshot.
+  save(signal) {
+    const run = this.saving.then(() => this.write(signal))
+    this.saving = run.catch(() => {})
+    return run
+  }
+
+  async write(signal) {
     await mkdir(dirname(this.statePath), { recursive: true })
     const temporary = `${this.statePath}.${process.pid}.tmp`
     try {
