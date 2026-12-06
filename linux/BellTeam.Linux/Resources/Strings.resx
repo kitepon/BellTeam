@@ -26,6 +26,7 @@
   <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>1つ20MBまでです。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 11</comment></data>
   <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>この種類のファイルは決裁箱が受け付けません。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 22</comment></data>
   <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>選択肢を選ぶと、ここに書いたコメントと添付も一緒に送ります。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 30</comment></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>{0}のチャットを開く</value><comment>{0} = member name | sites: ApprovalsViews.cs Card</comment></data>
   <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>答えを送っています…</value><comment> | sites: ApprovalsDetail.cs:107 Answering: Heading() | ja chars: 10</comment></data>
   <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>答えを選ぶ</value><comment> | sites: ApprovalsDetail.cs:109 Answering: Heading() ; ApprovalsDetail.cs:126 Answering: Heading() | ja chars: 5</comment></data>
   <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>答える</value><comment> | sites: ApprovalsDetail.cs:111 Answering: Action() | ja chars: 3</comment></data>
