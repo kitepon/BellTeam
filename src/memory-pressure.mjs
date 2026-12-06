@@ -7,18 +7,32 @@ export const HOLD = 0.70
 // About what one live seat costs (claude + host + MCP helpers; measured 2026-11-22). shortcut: a constant, not read per seat; re-measure when seat tooling changes.
 export const SEAT_BYTES = 0.75 * 2 ** 30
 
-export function memoryPressure({ root = '/sys/fs/cgroup', read = file => readFile(file, 'utf8'), now = Date.now, ttlMs = 2000 } = {}) {
+export function memoryPressure({ root = '/sys/fs/cgroup', read = file => readFile(file, 'utf8'), now = Date.now, ttlMs = 2000, limitBytes = null } = {}) {
   let cached = null
+  const resolveLimit = () => {
+    const value = typeof limitBytes === 'function' ? limitBytes() : limitBytes
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
+  }
   return async () => {
-    if (cached && now() - cached.at < ttlMs) return cached.value
-    let value = null
-    try {
-      const max = (await read(`${root}/memory.max`)).trim()
-      const anon = Number(/^anon (\d+)$/m.exec(await read(`${root}/memory.stat`))?.[1])
-      // "max" (no limit) or an unreadable file is no reading: unknown is not danger, nothing waits or sleeps early.
-      if (/^\d+$/u.test(max) && Number(max) > 0 && Number.isFinite(anon)) value = { anon, max: Number(max), ratio: anon / Number(max) }
-    } catch { /* no reading */ }
-    cached = { at: now(), value }
-    return value
+    let raw
+    if (cached && now() - cached.at < ttlMs) {
+      raw = cached.raw
+    } else {
+      raw = null
+      try {
+        const maxText = (await read(`${root}/memory.max`)).trim()
+        const anon = Number(/^anon (\d+)$/m.exec(await read(`${root}/memory.stat`))?.[1])
+        const cgroupMax = /^\d+$/u.test(maxText) && Number(maxText) > 0 ? Number(maxText) : null
+        if (Number.isFinite(anon)) raw = { anon, cgroupMax }
+      } catch { /* no reading */ }
+      cached = { at: now(), raw }
+    }
+    if (!raw) return null
+    const configured = resolveLimit()
+    // When both a configured soft budget and a cgroup hard limit exist, the smaller ceiling protects the container from OOM.
+    const max = configured !== null && raw.cgroupMax !== null ? Math.min(configured, raw.cgroupMax) : (configured ?? raw.cgroupMax)
+    // "max" (no limit) with no configured budget, or an unreadable file, is no reading: unknown is not danger.
+    if (max === null) return null
+    return { anon: raw.anon, max, ratio: raw.anon / max }
   }
 }
