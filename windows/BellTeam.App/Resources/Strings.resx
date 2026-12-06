@@ -89,6 +89,7 @@
   <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>決裁を選ぶと、ここに内容が出ます。</value><comment> | sites: ApprovalsWindow.cs:559 DetailColumn: Text(14) | ja chars: 17</comment></data>
   <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>保留を戻す</value><comment> | sites: ApprovalsWindow.cs:589 DetailColumn: Action() | ja chars: 5</comment></data>
   <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>保留にする</value><comment> | sites: ApprovalsWindow.cs:589 DetailColumn: Action() | ja chars: 5</comment></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>チャットを開く</value><comment> | sites: ApprovalsWindow.cs Card: Action() | ja chars: 7</comment></data>
   <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>工程表で見る</value><comment> | sites: ApprovalsWindow.cs:590 DetailColumn: Action() | ja chars: 6</comment></data>
   <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>経過</value><comment> | sites: ApprovalsWindow.cs:597 DetailColumn: Section() | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>修正あり</value><comment> | sites: ApprovalsWindow.cs:600 DetailColumn: new ApprovalBadge() | ja chars: 4</comment></data>

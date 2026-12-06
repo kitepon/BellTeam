@@ -520,6 +520,7 @@ internal sealed class ApprovalsPage : Grid
         var top = new WrapPanel(); foreach (var badge in row.Badges) top.Children.Add(ApprovalsLook.Badge(badge));
         top.Children.Add(Text(row.Age, 11.5, Muted));
         var who = Row(ApprovalsLook.Origin(row.Origin, 22, PersonOf, Avatar), Spaced(Text(NameOf(row.Origin), 12.5, Ink), 8)); who.Margin = new Thickness(0, 8, 0, 0);
+        if (row.Origin.Member?.BotId is { Length: > 0 } botId && Workspace.Bots.Any(bot => bot.Id == botId)) { var chat = Action(AppStrings.ApprovalsWindow_Card_1, ""); chat.Margin = new Thickness(10, 0, 0, 0); chat.Padding = new Thickness(9, 2, 9, 2); chat.FontSize = 12; chat.Click += (_, _) => hub.OpenChat?.Invoke(botId); who.Children.Add(Key(chat, "chat:" + decision.Id)); }
         var title = Text(row.Title, 15.5, Ink, FontWeights.Bold, TextWrapping.Wrap); title.Margin = new Thickness(0, 8, 0, 0); title.MaxHeight = 15.5 * 1.34 * 2; title.TextTrimming = TextTrimming.CharacterEllipsis;
         var noteColor = row.Note.Tone == "link" ? Violet : Muted;
         var note = Row(ApprovalsLook.Glyph("link", 13, noteColor), Spaced(Text(row.Note.Text, 12.5, noteColor, null, TextWrapping.Wrap), 6)); note.Margin = new Thickness(0, 8, 0, 0);
