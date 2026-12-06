@@ -121,7 +121,7 @@ private struct ConversationContent: View {
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
     private var title: String { target.isRoom ? (room?.name ?? String(localized: "ルーム")) : (bot?.displayName ?? String(localized: "メンバー")) }
-    private var avatar: String { target.isRoom ? (room?.avatar ?? "") : (bot?.avatar ?? "") }
+    private var avatar: String { target.isRoom ? (room?.displayAvatar(bots: store.bots) ?? "") : (bot?.avatar ?? "") }
     private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 

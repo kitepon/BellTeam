@@ -196,6 +196,12 @@ struct BotEditor: View {
                         }
                         Button("小画像を再調整") { reopenCrop(.small) }
                             .disabled(avatar.isEmpty || !canEditVariantImages)
+                        Button("小画像を削除", role: .destructive) {
+                            avatar = ""; avatarSource = ""; avatarCrop = nil
+                            smallAvatarChanged = true
+                            persistDraft()
+                        }
+                        .disabled(avatar.isEmpty || !canEditVariantImages)
                         if !(avatarSource?.isEmpty == false), !avatar.isEmpty {
                             Text("元画像が残っていないため、現在の切り抜きの外側は再調整できません。")
                                 .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
@@ -219,7 +225,7 @@ struct BotEditor: View {
                                 Text("大画像の元画像が残っていないため、現在の切り抜きの外側は再調整できません。")
                                     .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
                             }
-                            Button("大画像を小画像と同じに戻す") {
+                            Button("大画像を削除（小画像と同じに戻す）", role: .destructive) {
                                 avatarLarge = ""; avatarLargeSource = ""; avatarLargeCrop = nil
                                 largeAvatarChanged = true
                                 persistDraft()
@@ -729,10 +735,14 @@ struct RoomEditor: View {
                         AvatarImagePicker(onSelect: { cropSource = AvatarCropSource(image: $0) },
                                           onFailure: { errorText = String(localized: "画像を読み込めませんでした。") }) {
                             VStack(spacing: 8) {
-                                AvatarView(name: name.isEmpty ? "R" : name, avatar: avatar,
+                                AvatarView(name: name.isEmpty ? "R" : name,
+                                           avatar: avatar.isEmpty ? (store.bots.first { $0.id == defaultBot }?.avatar ?? "") : avatar,
                                            color: BellTheme.violet, size: 80, isRoom: true)
                                 Text("写真を変更").font(.caption)
                             }
+                        }
+                        if !avatar.isEmpty {
+                            Button("写真を削除", role: .destructive) { avatar = "" }.font(.caption)
                         }
                         Spacer()
                     }

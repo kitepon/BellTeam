@@ -25,7 +25,7 @@ struct ConversationDetailView: View {
                             BotProfileHero(bot: bot, smallSize: UIDevice.current.userInterfaceIdiom == .phone ? 88 : 176,
                                            images: images)
                         } else if let room {
-                            AvatarView(name: room.name, avatar: room.avatar, color: BellTheme.violet,
+                            AvatarView(name: room.name, avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet,
                                        size: 88, isRoom: true)
                             Text(room.name)
                                 .font(.system(size: 27, weight: .bold, design: .rounded))

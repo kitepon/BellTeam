@@ -250,10 +250,11 @@ struct BotRow: View {
 
 struct RoomRow: View {
     let room: Room
+    @EnvironmentObject private var store: AppStore
 
     var body: some View {
         HomeRow(name: room.name, at: room.recent?.at) {
-            AvatarView(name: room.name, avatar: room.avatar, color: BellTheme.violet, size: BotRow.avatarSize, isRoom: true)
+            AvatarView(name: room.name, avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, size: BotRow.avatarSize, isRoom: true)
         } marks: {
         } detail: {
             Text(room.listSubtitle)
