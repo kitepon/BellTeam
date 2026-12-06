@@ -29,11 +29,22 @@ RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-m
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)'
 # No AI CLI (Claude Code, Codex, Grok, Cursor) is installed here: the user installs each with 最新版を入れる in AIの認証 into /home/bell/.local (a451, Owner 2026-11-19).
-# RTK（担当ドリリー）。本家のinstall.shがsha256を照合する。~/.localは利用者のCLIの置き場（cursor-cliのvolume）で隠れるため/usr/local/binへ置く。
-# 版を固定する: 最新版の検索はGitHub APIを使い、CIの共有IPでは回数制限で失敗する（2026-11-08）。版の更新はドリリー。
+# RTK（担当ドリリー）。~/.localは利用者のCLIの置き場（cursor-cliのvolume）で隠れるため/usr/local/binへ置く。
+# SEC-170: 第三者のinstall.shをmasterから取ってrootで実行しない。公式Releaseのtar.gzを、ここに記録したsha256で照合してから展開する。
+# 版を上げる時は、版と2つのsha256（rtk-<target>.tar.gzのRelease digest）を一緒に更新する（担当ドリリー）。1文字でも違えばbuildは止まる。
 ARG RTK_VERSION=v1.2.1
-RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | RTK_VERSION=$RTK_VERSION RTK_INSTALL_DIR=/usr/local/bin sh \
-  && rtk --version
+ARG RTK_SHA256_AMD64=75f64525711be935657a6b228d929c24bd9d1ab7d640ea374a8b913e5b5bac05
+ARG RTK_SHA256_ARM64=cae1a911eda9e898dbb90039436e9d53922b20afb1e3e4ae341f749eb62b7781
+ARG RTK_INSTALL_DIR=/usr/local/bin
+ARG TARGETARCH
+RUN set -eu; arch=${TARGETARCH:-$(dpkg --print-architecture)}; \
+  case "$arch" in amd64) target=x86_64-unknown-linux-musl; sha=$RTK_SHA256_AMD64;; arm64) target=aarch64-unknown-linux-musl; sha=$RTK_SHA256_ARM64;; *) echo "RTK: unsupported architecture $arch" >&2; exit 1;; esac; \
+  work=$(mktemp -d); \
+  curl -fsSL -o "$work/rtk.tar.gz" "https://github.com/rtk-ai/rtk/releases/download/${RTK_VERSION}/rtk-$target.tar.gz"; \
+  echo "$sha  $work/rtk.tar.gz" | sha256sum -c -; \
+  tar -xzf "$work/rtk.tar.gz" -C "$work" rtk; \
+  install -m 0755 "$work/rtk" "$RTK_INSTALL_DIR/rtk"; rm -rf "$work"; \
+  rtk --version | grep -F "${RTK_VERSION#v}"
 # 1Password CLI for the usage module (UID1001, fixed PATH /usr/local/bin). Latest from 1Password's update feed (no GitHub API);
 # the binary runs only after its signature matches 1Password's signing key (fingerprint per developer.1password.com/docs/cli/get-started).
 ARG TARGETARCH
