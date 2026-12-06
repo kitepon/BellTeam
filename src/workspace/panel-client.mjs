@@ -9,6 +9,8 @@ const state = {
   mode: 'editor',
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
+  special: [], // open non-file tabs: 'browser' | 'diff'
+  activeSpecial: '',
   sideBySide: window.innerWidth >= 900,
   diffData: null,
   selectedDiffFile: '',
@@ -54,7 +56,6 @@ function highlightCode(text) {
 
 function setMode(mode) {
   state.mode = mode
-  document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode))
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + mode))
   if (mode === 'diff') void loadDiff()
   if (mode === 'preview') void refreshPreview()
@@ -67,30 +68,86 @@ function activeTab() {
   return state.tabs.find(t => t.path === state.activeTabPath) || null
 }
 
+function isHtmlTab(tab) { return /\\.(html?)$/i.test(tab.path) }
+function isPreviewable(tab) { return !tab.isBinary && /\\.(html?|md)$/i.test(tab.path) }
+
+// One strip, one active thing: a file, or the Live Browser / Git Diff tab, or nothing (empty state).
+function showActive() {
+  const tab = activeTab()
+  if (state.activeSpecial) setMode(state.activeSpecial)
+  else if (tab) {
+    if (!tab.view) tab.view = isHtmlTab(tab) ? 'preview' : 'code'
+    if (tab.view === 'preview' && isPreviewable(tab)) setMode('preview')
+    else { setMode('editor'); renderEditor() }
+  } else {
+    setMode('empty')
+    $('sidebar').classList.remove('hidden')
+  }
+  renderTabs()
+  syncPills()
+  syncInstructBar()
+}
+
+function syncPills() {
+  const tab = activeTab()
+  const show = !state.activeSpecial && tab && isPreviewable(tab)
+  document.querySelectorAll('[data-htmlpill]').forEach(p => {
+    p.style.display = show ? '' : 'none'
+    p.querySelectorAll('button').forEach(b => b.classList.toggle('active', show && b.dataset.view === (tab.view || 'code')))
+  })
+}
+
+function syncInstructBar() {
+  const tab = activeTab()
+  const dirty = tab && !tab.isBinary && tab.content !== tab.savedContent
+  $('instructBar').style.display = (dirty || getSelectedLines()) ? 'flex' : 'none'
+}
+
+function addSpecial(kind) {
+  if (!state.special.includes(kind)) state.special.push(kind)
+  state.activeSpecial = kind
+  showActive()
+}
+
+function closeFileTab(path) {
+  state.tabs = state.tabs.filter(t => t.path !== path)
+  if (state.activeTabPath === path) state.activeTabPath = state.tabs.at(-1)?.path || ''
+  showActive()
+}
+
+function closeSpecial(kind) {
+  state.special = state.special.filter(k => k !== kind)
+  if (state.activeSpecial === kind) state.activeSpecial = state.special.at(-1) || ''
+  showActive()
+}
+
 function renderTabs() {
   if (state.roomId) renderRoomMembers()
   const box = $('openTabs')
   box.innerHTML = ''
+  const chip = (label, active, onPick, onClose) => {
+    const el = document.createElement('div')
+    el.className = 'tab-chip' + (active ? ' active' : '')
+    const t = document.createElement('span')
+    t.className = 't'
+    t.textContent = label
+    const x = document.createElement('span')
+    x.className = 'x'
+    x.textContent = '×'
+    x.onclick = e => { e.stopPropagation(); onClose() }
+    el.append(t, x)
+    el.onclick = onPick
+    box.appendChild(el)
+  }
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
-    const chip = document.createElement('div')
-    chip.className = 'tab-chip' + (tab.path === state.activeTabPath ? ' active' : '')
     const name = tab.path.split('/').pop() || tab.path
-    chip.innerHTML = '<span>' + escapeHtml((dirty ? '● ' : '') + name) + '</span>'
-    const closeBtn = document.createElement('span')
-    closeBtn.textContent = '×'
-    closeBtn.style.padding = '0 3px'
-    closeBtn.onclick = e => {
-      e.stopPropagation()
-      state.tabs = state.tabs.filter(t => t.path !== tab.path)
-      if (state.activeTabPath === tab.path) state.activeTabPath = state.tabs.at(-1)?.path || ''
-      renderTabs()
-      renderEditor()
-    }
-    chip.appendChild(closeBtn)
-    chip.onclick = () => { state.activeTabPath = tab.path; renderTabs(); renderEditor() }
-    box.appendChild(chip)
+    chip((dirty ? '● ' : '') + name, !state.activeSpecial && tab.path === state.activeTabPath,
+      () => { state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
+  const SPECIAL = { browser: '🌐 ブラウザ', diff: '± 変更差分' }
+  for (const kind of state.special)
+    chip(SPECIAL[kind], state.activeSpecial === kind, () => { state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
 }
 
 function updateEditorHighlight() {
@@ -146,9 +203,9 @@ async function openFile(path, jumpLine = null) {
     state.tabs.push(tab)
   }
   state.activeTabPath = tab.path
-  setMode('editor')
-  renderTabs()
-  renderEditor()
+  state.activeSpecial = ''
+  if (jumpLine) tab.view = 'code'
+  showActive()
   if (jumpLine && !tab.isBinary) {
     const lines = tab.content.split('\\n')
     let offset = 0
@@ -172,6 +229,7 @@ async function saveActiveFile(force = false) {
     tab.savedContent = tab.content
     $('conflictBanner').classList.add('hidden')
     renderTabs()
+    syncInstructBar()
     toast('保存しました')
   } catch (err) {
     if (err.status === 409) {
@@ -459,7 +517,18 @@ function connectBrowserSession(sessionId) {
 }
 
 function wireEvents() {
-  document.querySelectorAll('.mode-tabs button').forEach(btn => { btn.onclick = () => setMode(btn.dataset.mode) })
+  $('addTabBtn').onclick = e => { e.stopPropagation(); $('addMenu').classList.toggle('open') }
+  document.addEventListener('click', () => $('addMenu').classList.remove('open'))
+  $('addMenu').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      $('addMenu').classList.remove('open')
+      if (b.dataset.add === 'pick') $('sidebar').classList.remove('hidden')
+      else addSpecial(b.dataset.add)
+    }
+  })
+  document.querySelectorAll('[data-htmlpill] button').forEach(b => {
+    b.onclick = () => { const tab = activeTab(); if (tab) { tab.view = b.dataset.view; showActive() } }
+  })
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => void switchBot(e.target.value)
   $('goDirBtn').onclick = () => void loadTree($('dirInput').value.trim())
@@ -485,7 +554,7 @@ function wireEvents() {
   }
   $('codeInput').addEventListener('input', () => {
     const tab = activeTab()
-    if (tab && !tab.isBinary) { tab.content = $('codeInput').value; updateEditorHighlight(); renderTabs() }
+    if (tab && !tab.isBinary) { tab.content = $('codeInput').value; updateEditorHighlight(); renderTabs(); syncInstructBar() }
   })
   $('codeInput').addEventListener('keydown', e => {
     if (e.key === 'Tab') {
@@ -499,6 +568,7 @@ function wireEvents() {
   const updateSel = () => {
     const sel = getSelectedLines()
     $('selectionBadge').textContent = sel ? ('選択中: L' + sel.startLine + '-L' + sel.endLine) : '行未選択（ファイル全体または選択行をBotへ送信）'
+    syncInstructBar()
   }
   $('codeInput').addEventListener('select', updateSel)
   $('codeInput').addEventListener('keyup', updateSel)
@@ -512,7 +582,6 @@ function wireEvents() {
     await openFile(tab.path)
   }
   $('conflictForceBtn').onclick = () => void saveActiveFile(true)
-  $('openPreviewBtn').onclick = () => setMode('preview')
   $('reloadPreviewBtn').onclick = () => void refreshPreview()
   $('renameFileBtn').onclick = async () => {
     const tab = activeTab()
@@ -522,7 +591,7 @@ function wireEvents() {
     await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'rename', path: tab.path, newPath: next }) })
     tab.path = next
     state.activeTabPath = next
-    renderTabs(); renderEditor(); await loadTree(state.currentDir)
+    showActive(); await loadTree(state.currentDir)
   }
   $('deleteFileBtn').onclick = async () => {
     const tab = activeTab()
@@ -530,7 +599,7 @@ function wireEvents() {
     await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: state.botId, path: tab.path }) })
     state.tabs = state.tabs.filter(t => t.path !== tab.path)
     state.activeTabPath = state.tabs.at(-1)?.path || ''
-    renderTabs(); renderEditor(); await loadTree(state.currentDir)
+    showActive(); await loadTree(state.currentDir)
   }
   $('sendInstructBtn').onclick = async () => {
     const note = $('instructInput').value.trim()
@@ -654,8 +723,7 @@ async function switchBot(id) {
   state.activeTabPath = saved?.activeTabPath || ''
   $('botSelect').value = id
   renderRoomMembers()
-  renderTabs()
-  renderEditor()
+  showActive()
   await loadTree(saved?.currentDir || '')
 }
 
@@ -694,6 +762,7 @@ async function init() {
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
   renderRoomMembers()
   await loadTree(state.currentDir)
+  showActive()
 }
 
 void init().catch(err => toast('初期化エラー: ' + err.message))
