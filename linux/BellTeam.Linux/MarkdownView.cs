@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -23,6 +24,8 @@ public sealed class MarkdownView : ContentControl
     private static readonly IBrush LinkBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(118, 97, 171));
     // Where a link that cannot be opened reports to (the main window's action line).
     public static Action<string>? LinkFailed { get; set; }
+    // Chat file-path click-to-open: an absolute server path in a message opens the workspace panel on it. The window sets this; null draws plain text.
+    public static Action<string>? OpenPath { get; set; }
     private string source = "";
     // Throws NotSupportedException for a Markdown element the view cannot draw; the caller shows that text instead.
     public string Source { get => source; set { if (source == value) return; source = value; Content = Build(value, FontSize); Decorate(); } }
@@ -110,7 +113,7 @@ public sealed class MarkdownView : ContentControl
         }
     }
 
-    private sealed class LinkMap { public int Length; public readonly List<(int Start, int End, Uri Uri)> Links = []; }
+    private sealed class LinkMap { public int Length; public readonly List<(int Start, int End, Action Open)> Links = []; }
     private static SelectableTextBlock Paragraph(LeafBlock block, double size, FontWeight weight)
     {
         var map = new LinkMap();
@@ -122,7 +125,7 @@ public sealed class MarkdownView : ContentControl
             {
                 if (args.InitialPressMouseButton != MouseButton.Left || text.SelectionStart != text.SelectionEnd) return;
                 var index = text.TextLayout.HitTestPoint(args.GetPosition(text)).TextPosition;
-                foreach (var (start, end, uri) in map.Links) if (index >= start && index < end) { Open(uri); return; }
+                foreach (var (start, end, open) in map.Links) if (index >= start && index < end) { open(); return; }
             };
         return text;
     }
@@ -130,10 +133,13 @@ public sealed class MarkdownView : ContentControl
     {
         switch (inline)
         {
-            case LiteralInline literal: map.Length += literal.Content.Length; return new Run(literal.Content.ToString());
+            case LiteralInline literal: return Paths(literal.Content.ToString(), map);
             case HtmlEntityInline entity: map.Length += entity.Transcoded.Length; return new Run(entity.Transcoded.ToString());
             case AutolinkInline auto: return Link(auto.IsEmail ? "mailto:" + auto.Url : auto.Url, map, () => { map.Length += auto.Url.Length; return new Span { Inlines = { new Run(auto.Url) } }; });
-            case CodeInline code: map.Length += code.Content.Length; return new Run(code.Content) { FontFamily = BellTheme.Mono, Background = Brushes.Lavender };
+            case CodeInline code:
+                var codeRun = new Run(code.Content) { FontFamily = BellTheme.Mono, Background = Brushes.Lavender };
+                if (OpenPath is { } openCode && WorkspacePanel.ServerPath.Match(code.Content) is { Success: true } whole && whole.Length == code.Content.Length) return PathLink(codeRun, code.Content, openCode, map);
+                map.Length += code.Content.Length; return codeRun;
             // A line break counts as one character, like the "\n" the text block lays out for it.
             case LineBreakInline: map.Length++; return new LineBreak();
             case TaskList task: map.Length += 2; return new Run(task.Checked ? "☑ " : "☐ ");
@@ -160,8 +166,26 @@ public sealed class MarkdownView : ContentControl
     {
         var start = map.Length; var span = content();
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return span;
-        span.Foreground = LinkBrush; span.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, uri));
+        span.Foreground = LinkBrush; span.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, () => Open(uri)));
         return span;
+    }
+    private static AvInline Paths(string text, LinkMap map)
+    {
+        if (OpenPath is not { } open || !WorkspacePanel.ServerPath.IsMatch(text)) { map.Length += text.Length; return new Run(text); }
+        var span = new Span(); var at = 0;
+        foreach (Match match in WorkspacePanel.ServerPath.Matches(text))
+        {
+            if (match.Index > at) { span.Inlines!.Add(new Run(text[at..match.Index])); map.Length += match.Index - at; }
+            span.Inlines!.Add(PathLink(new Run(match.Value), match.Value, open, map)); at = match.Index + match.Length;
+        }
+        if (at < text.Length) { span.Inlines!.Add(new Run(text[at..])); map.Length += text.Length - at; }
+        return span;
+    }
+    private static AvInline PathLink(Run content, string path, Action<string> open, LinkMap map)
+    {
+        var start = map.Length; map.Length += path.Length;
+        content.Foreground = LinkBrush; content.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, () => open(path)));
+        return content;
     }
     private static void Open(Uri uri)
     {

@@ -240,6 +240,7 @@ flowchart TD
 ```
 
 - 接続先・窓の大きさ・通知の設定・ログイン情報はCoreの`LocalSettings`（`SpecialFolder.LocalApplicationData`＝`$XDG_DATA_HOME`、既定`~/.local/share`）の`BellTeam/`に置く。アプリ本体とは別の場所で、削除しても残す。
+- ワークスペース枠（契約は[workspace](architecture/modules/workspace/README.md)の`workspace-panel`）：会話の右上のフォルダのボタン（メンバーの会話ではそのメンバーの、ルームではサーバーが選ぶBotのワークスペース）と、メッセージ本文の絶対パス（`/srv/…/…`のように2区間以上。本文の中でも`コード`でも）の押下が、`WorkspacePanel.OpenAsync`で`POST /api/workspace/panel-ticket`（`{botId, path}`。Core`Workspace.WorkspacePanelAsync`）の30秒・単発のチケットを取り、返った`openPath`をサーバーのオリジンへ付けて既定のブラウザで開く。ファイルの読み書き・編集・Diffはパネル（サーバー配信）が行う。失敗は理由付きで会話の操作行に出す。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Windowsと同じ上限付きバックオフで再試行を続ける（Coreの`ReconnectBackoff`）。
 
 The reminder sheet owns only the last confirmed value for its open chart. It keeps that value during an unsuccessful read, offers an immediate retry during backoff, and reads back after a failed PUT without replaying the write. The sheet cancels its requests on close or when leaving the chart. A missing chart offers the existing return to the chart list, and authentication is handled through `BellApi`. The UI also compiles into Android through the shared Avalonia chart code. The [shared screen contract](architecture/modules/lattice/screen-spec.md#工程表の設定) and [API contract](architecture/modules/lattice/README.md#get-and-put-apilatticechartsprojectidreminders) govern both clients.

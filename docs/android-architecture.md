@@ -93,6 +93,7 @@ flowchart TD
 - LAN上のサーバーは平文のhttpなので、Androidの`UsesCleartextTraffic`を有効にする（接続先の検査は`ServerOrigin`が行い、httpsかlocalhost・LANのhttpだけを通す）。
 - アプリが背景にある間はSSEを閉じる（`MainActivity.OnPause` → `Workspace.PauseListening`）。通知はFCMが届ける。前面へ戻ると（`OnResume` → `ResumeListeningAsync`）一覧を1回読み直してSSEを開き直す。接続・開いている会話・一覧は保つ。
 - 会話のカード画像は幅の2倍（460px）で復号し、全画面ビューアだけが原寸で復号する（Linux/Android共通の`RemoteImage`）。会話一覧の行はメンバーとルームの数だけで、行を作り直さず更新する。
+- ワークスペース枠：Linux版と同じ`WorkspacePanel.OpenAsync`（フォルダのボタンとメッセージ本文の絶対パスの押下）が取ったチケットの`openPath`を、`WorkspacePanelPage`のシステムWebViewで開く（`WorkspacePanel.Show`をPhoneShellが差し替える）。パネルのセッションはサーバーが付ける`HttpOnly`のクッキーで、Accessログインと同じWebViewのクッキー保管に残る。戻る操作はパネルの履歴を先にたどり、別サイトへのリンクはシステムのブラウザで開く。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Coreの上限付きバックオフ（`ReconnectBackoff`）で再試行を続ける。起動の失敗画面は同じ間隔で自動再試行し、回数の上限で打ち切らない。
 
 ## 画面の文言（多言語対応 第1段）

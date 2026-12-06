@@ -1098,4 +1098,6 @@
   <data name="Exclusions_Pending" xml:space="preserve"><value>承認を待っている提案</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 10</comment></data>
   <data name="Exclusions_PendingNote" xml:space="preserve"><value>承認箱で答えると一覧に反映します。</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 17</comment></data>
   <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>コマンドを表示して編集</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 11</comment></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>ワークスペース</value><comment> | sites: WorkspacePanel.cs / MainWindow (workspace-panel frame) | ja chars: 7</comment></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>ワークスペースを開けませんでした: {0}</value><comment>{0} = error text | sites: WorkspacePanel.cs OpenAsync | ja chars: 17</comment></data>
 </root>

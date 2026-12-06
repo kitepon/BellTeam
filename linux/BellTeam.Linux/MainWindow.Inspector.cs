@@ -35,7 +35,7 @@ public sealed partial class MainWindow
         inspectorToggle = new Button { Classes = { "plain" }, Width = 38, Height = 38, Padding = default, CornerRadius = new CornerRadius(19), Background = BellTheme.Violet, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(InspectorIcons.Panel, 20, Brushes.White) };
         AutomationProperties.SetName(inspectorToggle, LinuxStrings.MainWindow_Inspector_AddInspector_1); AutomationProperties.SetAutomationId(inspectorToggle, "inspector-toggle"); ToolTip.SetTip(inspectorToggle, LinuxStrings.MainWindow_Inspector_AddInspector_2);
         inspectorToggle.Click += (_, _) => ToggleInspector();
-        cornerButtons.Children.Add(inspectorToggle); cornerButtons.Children.Add(exportButton);
+        cornerButtons.Children.Add(inspectorToggle); cornerButtons.Children.Add(workspaceButton); cornerButtons.Children.Add(exportButton);
         Grid.SetColumn(cornerButtons, 2); Grid.SetColumnSpan(cornerButtons, 2); main.Children.Add(cornerButtons);
         UpdateInspectorPanels();
     }
