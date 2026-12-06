@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T15:01:16Z",
-  "expiresAt": "2026-12-13T15:01:16Z",
+  "publishedAt": "2026-12-06T15:31:15Z",
+  "expiresAt": "2026-12-13T15:31:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "446ea11349c180599ea2be0f7a8884b186702801",
-      "versionId": "923d47106d20364d3ab1db0b6a55e7d45c8f34177f77f8bd829b3d4ee932c9ed",
+      "sourceCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7",
+      "versionId": "5499cc6c7a5dc409faccee933441729d2729d9c734d2b85e68717d5a4ae09bbe",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T024949Z/conversation-446ea11349c180599ea2be0f7a8884b186702801-linux-amd64.tar.gz",
-          "bytes": 3802512,
-          "sha256": "923d47106d20364d3ab1db0b6a55e7d45c8f34177f77f8bd829b3d4ee932c9ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153054Z/conversation-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-amd64.tar.gz",
+          "bytes": 3806933,
+          "sha256": "5499cc6c7a5dc409faccee933441729d2729d9c734d2b85e68717d5a4ae09bbe"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T024949Z/conversation-446ea11349c180599ea2be0f7a8884b186702801-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10857,
-          "sha256": "870f52694490b27cc3c764d9955cda0de4f0f15d33d233c0b06fa572924c5749"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153054Z/conversation-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11139,
+          "sha256": "ece0467b0532818f72a002a5acb8432d28d08a980f6cf3edacb8657dc016687c"
         },
-        "signerCommit": "446ea11349c180599ea2be0f7a8884b186702801"
+        "signerCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "会話の履歴から、部屋ごとの最新の1件をまとめて返せるようにします（部屋一覧の高速化）。"
+        "直接会話の索引の保存点を取り込み、最初の読み込みを軽くします。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "446ea11349c180599ea2be0f7a8884b186702801",
-      "versionId": "f181ae7c0aafb7a8eb07683246eab13b1c276e807cdcd35b0ea9584efeb7d018",
+      "sourceCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7",
+      "versionId": "67d29596c64c58a166b93d9d255f7c7e510fe42a0caf451836093d79034d88cf",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T024949Z/conversation-446ea11349c180599ea2be0f7a8884b186702801-linux-arm64.tar.gz",
-          "bytes": 3802512,
-          "sha256": "f181ae7c0aafb7a8eb07683246eab13b1c276e807cdcd35b0ea9584efeb7d018"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153054Z/conversation-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-arm64.tar.gz",
+          "bytes": 3806933,
+          "sha256": "67d29596c64c58a166b93d9d255f7c7e510fe42a0caf451836093d79034d88cf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T024949Z/conversation-446ea11349c180599ea2be0f7a8884b186702801-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10951,
-          "sha256": "4401fa0fdf1f80491217beec08726f3ea1bfb3153bae2cbac9555b31ebc225ca"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153054Z/conversation-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11221,
+          "sha256": "c21e0f59f7212da08f8d1d8a2c36f7f0743bc02d90c5782c099a301abf0f6557"
         },
-        "signerCommit": "446ea11349c180599ea2be0f7a8884b186702801"
+        "signerCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "会話の履歴から、部屋ごとの最新の1件をまとめて返せるようにします（部屋一覧の高速化）。"
+        "直接会話の索引の保存点を取り込み、最初の読み込みを軽くします。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "c739ac4b25abe4709fec3e07e5923d8cdd78f8f53f2d168e7dbd8d4e96d30027",
+      "sourceCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7",
+      "versionId": "f4aef9e56ccc18f45649a84952497a882d4b35454663f7c350b2cc67de246ba5",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145930Z/web-gateway-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz",
-          "bytes": 4718652,
-          "sha256": "c739ac4b25abe4709fec3e07e5923d8cdd78f8f53f2d168e7dbd8d4e96d30027"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153046Z/web-gateway-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-amd64.tar.gz",
+          "bytes": 4759654,
+          "sha256": "f4aef9e56ccc18f45649a84952497a882d4b35454663f7c350b2cc67de246ba5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145930Z/web-gateway-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "d42f1e4045cfeb8de2059e4e82a2f736115d16298c6b32aec87555ce2646e0ef"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153046Z/web-gateway-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "3aebfd6a6b957d356a53d5b0709d6d8108fcd977a9305a44a7d08e3451967920"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席からの呼び出しの制限と、Host と Origin の検査を取り込みます。"
+        "ワークスペースのパネルと、ブラウザの画面中継を配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "cf6b6a93fb42b41f77fb1a259e40ca18485f29b76c758fcc31e6e07f8b3da8f4",
+      "sourceCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7",
+      "versionId": "304ae97d4335c18320f7e3ed825eb77eacdd15d7086fc2f920e0a0dd0c3249c2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145930Z/web-gateway-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz",
-          "bytes": 4718652,
-          "sha256": "cf6b6a93fb42b41f77fb1a259e40ca18485f29b76c758fcc31e6e07f8b3da8f4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153046Z/web-gateway-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-arm64.tar.gz",
+          "bytes": 4759654,
+          "sha256": "304ae97d4335c18320f7e3ed825eb77eacdd15d7086fc2f920e0a0dd0c3249c2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145930Z/web-gateway-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "9c7d784b00cad0e4ed49ccbde42b8452adeb1d92a57c9a9b2dcfd866c8b2c8c3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T153046Z/web-gateway-43406bffecb8c09beb29025e49d7477c4c8a3da7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "2e13d666ce751947c7dbb2417689b21b99e82e869ca0179a963786c6e2b54a1f"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "43406bffecb8c09beb29025e49d7477c4c8a3da7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "席からの呼び出しの制限と、Host と Origin の検査を取り込みます。"
+        "ワークスペースのパネルと、ブラウザの画面中継を配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "sha256:eb494263e3c190bf11a6ea5939b4b6ed0bcb549945b830363a1236f2b7e17a7a",
+      "sourceCommit": "8e45097e8e661923998aba2f14c37a3fba4eec9d",
+      "versionId": "sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eb494263e3c190bf11a6ea5939b4b6ed0bcb549945b830363a1236f2b7e17a7a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "セキュリティの直し（Host と Origin の検査、RTK の固定、席の呼び出しの制限）と性能の直しを取り込みます。"
+        "ワークスペースのパネルと、内蔵ブラウザの仕組みを取り込みます。ブラウザの本体（サイドカー）は別の更新で届けます。直接会話の索引を軽くします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "sha256:eb494263e3c190bf11a6ea5939b4b6ed0bcb549945b830363a1236f2b7e17a7a",
+      "sourceCommit": "8e45097e8e661923998aba2f14c37a3fba4eec9d",
+      "versionId": "sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eb494263e3c190bf11a6ea5939b4b6ed0bcb549945b830363a1236f2b7e17a7a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "セキュリティの直し（Host と Origin の検査、RTK の固定、席の呼び出しの制限）と性能の直しを取り込みます。"
+        "ワークスペースのパネルと、内蔵ブラウザの仕組みを取り込みます。ブラウザの本体（サイドカー）は別の更新で届けます。直接会話の索引を軽くします。"
       ]
     },
     {
