@@ -56,6 +56,17 @@ export class LiveModelCatalog {
     }
   }
 
+  // Audit F47: the MCP's `list_models` is asked by seats again and again; it may read one list a minute (the settings screen keeps reading live).
+  listCached(harness, { ttlMs = 60_000, now = Date.now } = {}) {
+    const key = harness ?? '', hit = (this.cached ??= new Map()).get(key)
+    if (hit && now() - hit.at < ttlMs) return hit.read
+    const read = this.list(harness)
+    this.cached.set(key, { at: now(), read })
+    // A refusal (an unsupported harness) is not worth keeping.
+    read.catch(() => this.cached.delete(key))
+    return read
+  }
+
   async list(harness) {
     const names = harness ? [harness] : Object.keys(HARNESSES)
     if (harness && !Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')

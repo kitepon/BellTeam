@@ -81,6 +81,8 @@ export async function seatFiles(op, ...args) {
     for (const path of args) { try { await unlink(path) } catch (cause) { if (cause.code !== 'ENOENT') throw cause } }
     return null
   }
+  // Several token mtimes in one seat process (F19): args[0] is a list of paths, the answer a list in the same order.
+  if (op === 'stamps') return Promise.all(args[0].map(async path => { const entry = await present(path); return entry?.isFile() ? entry.mtimeMs : null }))
   // The token file's mtime only (one login per slot); never its content.
   if (op === 'stamp') { const entry = await present(args[0]); return entry?.isFile() ? entry.mtimeMs : null }
   // Token probe (harness-accounts.md "Signed out"): does the API accept the slot's token? verdict 'accepted' (200), 'rejected'
@@ -193,7 +195,8 @@ export class HarnessAccounts {
   }
 
   watch(listener) { this.listeners.add(listener); return () => this.listeners.delete(listener) }
-  emit() { for (const listener of this.listeners) { try { listener() } catch {} } }
+  // force: a change the registry itself does not show (a login file added or removed), so listeners must not skip it (audit F21).
+  emit(force = false) { for (const listener of this.listeners) { try { listener(force) } catch {} } }
 
   // A failed write keeps the previous state in memory and on disk. `change` computes the next state from the state current
   // inside the serialized write (two clears at one resetAt must not restore each other, production 2026-11-11 22:25 JST);
@@ -299,6 +302,19 @@ export class HarnessAccounts {
     catch { return this.seat('stamp', path).then(value => Number.isFinite(value) ? value : null, () => null) }
   }
 
+  // Every slot's stamp: an untraversable home (0700) costs ONE seat process for all slots, not one per slot (audit F19).
+  async stamps(harness) {
+    const out = {}, missing = []
+    for (const slot of ACCOUNT_SLOTS) {
+      try { const entry = await present(this.tokenFile(harness, slot)); out[slot] = entry?.isFile() ? entry.mtimeMs : null } catch { missing.push(slot) }
+    }
+    if (missing.length) {
+      const read = await this.seat('stamps', missing.map(slot => this.tokenFile(harness, slot))).catch(() => null)
+      missing.forEach((slot, index) => { out[slot] = Array.isArray(read) && Number.isFinite(read[index]) ? read[index] : null })
+    }
+    return out
+  }
+
   signedOutEntry(harness, slot, stamp) { return this.state.signedOut.find(entry => entry.harness === harness && entry.slot === slot && entry.stamp === stamp) ?? null }
 
   // Logged in = the slot's token, unless it failed authentication at this very mtime. No token = not logged in, the 1st too:
@@ -369,15 +385,15 @@ export class HarnessAccounts {
         if (hasStaleSeat) changed = true
       }
     }
-    if (changed) this.emit()
+    if (changed) this.emit(true)
   }
 
   // Seats that must start again on their effective slot even when it is the same one (a running CLI keeps its env token).
   // Only onto a logged-in slot: a seat whose every slot is signed out waits for a new login instead of relaunching in a loop.
   // Includes any seat still recorded on an older token stamp of that slot (e.g. a manual re-login before or without E6).
   async renewDue(botId, harness, model, resolved = null) {
-    const slot = resolved?.slot ?? await this.effectiveSlot(harness, model)
-    const stamp = resolved && 'stamp' in resolved ? resolved.stamp : await this.stamp(harness, slot)
+    const { slot, stamp } = resolved && 'stamp' in resolved ? resolved
+      : resolved?.slot ? { slot: resolved.slot, stamp: await this.stamp(harness, resolved.slot) } : await this.resolveSlot(harness, model)
     if (stamp === null || this.signedOutEntry(harness, slot, stamp)) return false
     if (this.state.renew.includes(botId)) return true
     return this.state.seats[botId] === slot && Number.isFinite(this.state.logins[botId]) && this.state.logins[botId] !== stamp
@@ -397,18 +413,21 @@ export class HarnessAccounts {
 
   // Never refuses: with every slot limited for this scope, the earliest known reset wins.
   // Only logged-in slots are usable (a signed-out 1st never holds seats while the 2nd works); none: the 1st.
-  async effectiveSlot(harness, model) {
-    const usable = []
-    for (const slot of ACCOUNT_SLOTS) if (await this.loggedIn(harness, slot)) usable.push(slot)
+  async effectiveSlot(harness, model) { return (await this.resolveSlot(harness, model)).slot }
+
+  // The slot and its stamp from ONE read of the slots' stamps.
+  async resolveSlot(harness, model) {
+    const stamps = await this.stamps(harness)
+    const usable = ACCOUNT_SLOTS.filter(slot => stamps[slot] !== null && !this.signedOutEntry(harness, slot, stamps[slot]))
     const free = usable.find(slot => !this.limitFor(harness, slot, model).length)
-    if (free) return free
     const reset = slot => Math.max(...this.limitFor(harness, slot, model).map(entry => entry.resetAt ? Date.parse(entry.resetAt) : Infinity))
-    return usable.sort((a, b) => reset(a) - reset(b))[0] ?? '1st'
+    const slot = free ?? usable.sort((a, b) => reset(a) - reset(b))[0] ?? '1st'
+    return { slot, stamp: stamps[slot] ?? null }
   }
 
   async selection(harness, model) {
-    const slot = await this.effectiveSlot(harness, model)
-    return { slot, configurationRoot: this.root(harness, slot), stamp: await this.stamp(harness, slot) }
+    const { slot, stamp } = await this.resolveSlot(harness, model)
+    return { slot, configurationRoot: this.root(harness, slot), stamp }
   }
 
   // A seat's own limit signal. The text decides scope and time first; the usage reading only fills what it lacks.
@@ -493,7 +512,7 @@ export class HarnessAccounts {
     this.labels.delete(`${harness}:${slot}`)
     this.tokenStamps.delete(`${harness}:${slot}`)
     this.syncReread()
-    this.emit()
+    this.emit(true)
     return { harness, slot, loggedIn: false }
   }
 

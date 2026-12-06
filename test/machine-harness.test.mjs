@@ -334,7 +334,7 @@ test('observed-only ACP seats use observation for screen and refuse forks before
       harness: `${provider}-machine`, launch_id: 'a'.repeat(32), pane_alive: true, harness_alive: true }
     let observation = observed
     const calls = []
-    const transport = new AitermTransport({ captureRuntime: async () => ({ generation: null }),
+    const transport = new AitermTransport({ screenShareMs: 0, captureRuntime: async () => ({ generation: null }),
       client: { launchOptions: async () => ({}), async call(name, args) {
         calls.push([name, args])
         if (name === 'pty_observe') return { structuredContent: observation }

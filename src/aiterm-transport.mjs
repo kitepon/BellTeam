@@ -82,6 +82,7 @@ const INTERIM_INTERVAL_MS = 3000
 const STREAM_IDLE_SETTLE_MS = 120_000
 // remote-seat.md "Resume after the route came back": a failed resume is tried again after this, never given up.
 const RESUME_RETRY_MS = 60_000
+const SCREEN_SHARE_MS = 500
 // Claude's prompt cache lives one hour after the last turn.
 const PROMPT_CACHE_MS = 60 * 60_000
 // pty_close {hibernate:true} answers about the seat itself (background work, no resume recipe): asking again before it works is futile.
@@ -311,7 +312,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null } = {}) {
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -380,8 +381,16 @@ export class AitermTransport {
     this.pressedHolds = new Set()
     // Members whose last move ended unconfirmed, with their count of unconfirmed moves in a row (retryMoves).
     this.moveFailures = new Map()
-    this.accountsUnsubscribe = accounts?.watch(() => {
-      this.activity.emitChange({ all: false, topics: ['accounts'], botIds: [], roomIds: [] })
+    this.screenShareMs = screenShareMs
+    this.screenReads = new Map() // `${session}:${history}` -> { at, read }: the last screen read, shared for SCREEN_SHARE_MS (audit F41)
+    this.accountsUnsubscribe = accounts?.watch(force => {
+      // Audit F21: a recorded input, intent, claim or seat record writes the registry on every delivery; the settings screens show only
+      // limits, signed-out marks, seats and login stamps, so only a change of those (or a forced one) is announced.
+      const shown = accounts.state ? JSON.stringify([accounts.state.limits, accounts.state.signedOut, accounts.state.seats, [...(accounts.tokenStamps ?? [])]]) : null
+      if (force === true || shown === null || shown !== this.shownAccounts) {
+        this.shownAccounts = shown
+        this.activity.emitChange({ all: false, topics: ['accounts'], botIds: [], roomIds: [] })
+      }
       // harness-accounts.md "Triggers": only limits, signedOut, or a slot's observed token stamp review every member;
       // inputs, intents, claims and seat records write the registry too, and a review on each of them reran every member's recovery many times a minute (11-26 OOM).
       const reviewed = accounts.state
@@ -482,7 +491,16 @@ export class AitermTransport {
 
   // 履歴表示もscreen captureを使い、配送の共有読取位置を進めない。
   // a471 (screen-observation.md): `machine` = the seat was launched in machine mode, read from BellTeam's own launch record (no native call).
-  async screen(bot, { history = false } = {}) {
+  // Audit F41: terminals watching the same seat share one read for 500 ms (each polls once a second); a screen key or approval answer drops it.
+  screen(bot, options = {}) {
+    const key = `${this.session(bot)}:${options.history === true}`, hit = this.screenReads.get(key), at = Date.now()
+    if (hit && at - hit.at < this.screenShareMs) return hit.read
+    const read = this.readScreen(bot, options)
+    this.screenReads.set(key, { at, read })
+    return read
+  }
+
+  async readScreen(bot, { history = false } = {}) {
     let result
     try {
       const acp = await this.seatAcpEvidence(bot, { observe: true })
@@ -578,6 +596,7 @@ export class AitermTransport {
   }
 
   async screenKey(bot, key) {
+    this.screenReads.clear()
     if (!SCREEN_KEYS.has(key)) throw screenFailure('SCREEN_KEY_INVALID', 400)
     if (!await this.isRunning(bot)) throw screenFailure('SCREEN_SEAT_ABSENT', 409)
     try { await this.client.call('pty_key', { session_id: this.session(bot), key }) }
@@ -586,6 +605,7 @@ export class AitermTransport {
   }
 
   async screenApproval(bot, { action, decision, promptDigest } = {}) {
+    this.screenReads.clear()
     const tool = { claude: 'claude_approval', codex: 'agent_approval' }[bot.harness]
     const digest = value => typeof value === 'string' && /^sha256:[0-9a-f]{64}$/u.test(value)
     if (action === 'respond' && (!['approve_once', 'deny'].includes(decision) || !digest(promptDigest))) throw screenFailure('SCREEN_APPROVAL_INVALID', 400)
@@ -709,6 +729,9 @@ export class AitermTransport {
     const antigravity = harness === 'antigravity-machine'
     // a451: a local seat whose CLI is not ready is refused before anything is prepared; remote terminals run their own CLI.
     if (!isRemoteBot(bot)) this.requireCli(bot)
+    // Audit F20: the slot choice only reads accounts state; it runs beside the startup preparation instead of after it.
+    const accountRead = harness === 'claude-code' && this.accounts ? this.accounts.selection('claude', bot.model) : null
+    accountRead?.catch(() => {})
     const shortTermMemory = isRemoteBot(bot) && this.remoteSeats
       ? await this.remoteSeats.handoffContext(bot.id) : await this.handoffContext(bot.project)
     await this.prepareStartup(bot, shortTermMemory, { membersLease })
@@ -748,7 +771,7 @@ export class AitermTransport {
         || (firstWake && codexObserved?.exists === false && codexObserved.state === 'missing')
       ))
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
-    const account = harness === 'claude-code' && this.accounts ? await this.accounts.selection('claude', bot.model) : null
+    const account = accountRead ? await accountRead : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
     try {
       this.requireStopVersion(bot.id, version)
