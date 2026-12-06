@@ -225,7 +225,7 @@ function renderMarkdownAndMermaid(md) {
   text = text.replace(/\`\`\`mermaid\\n([\\s\\S]*?)\`\`\`/g, (_, graph) => {
     const lines = graph.trim().split('\\n').filter(l => !l.startsWith('flowchart') && !l.startsWith('graph'))
     const cards = lines.map(l => '<div style="padding:4px 8px;margin:4px 0;background:var(--panel);border-left:3px solid var(--accent);font-family:var(--font-mono);font-size:12px;">' + l.trim() + '</div>').join('')
-    blocks.push('<div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0;background:#090d13;"><div style="color:var(--accent);font-weight:600;margin-bottom:6px;">Mermaid Diagram</div>' + cards + '</div>')
+    blocks.push('<div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0;background:var(--inset);"><div style="color:var(--accent);font-weight:600;margin-bottom:6px;">Mermaid Diagram</div>' + cards + '</div>')
     return '@@BLOCK_' + (blocks.length - 1) + '@@'
   })
   text = text.replace(/\`\`\`([a-zA-Z0-9_-]*)\\n([\\s\\S]*?)\`\`\`/g, (_, _lang, code) => {

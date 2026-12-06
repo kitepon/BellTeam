@@ -8,6 +8,7 @@ import test from 'node:test'
 import { promisify } from 'node:util'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { createWorkspaceService } from '../src/workspace/http-api.mjs'
+import { WORKSPACE_PANEL_CSS } from '../src/workspace/panel-html.mjs'
 
 const execFile = promisify(execFileCb)
 
@@ -220,4 +221,13 @@ test('roomId付きチケットはルームのメンバーBotへ限定され、ro
   const members = await (await fetch(ownerBase + '/api/workspace/room-members?roomId=room-1', { headers: { cookie } })).json()
   assert.deepEqual(members.members.map(m => m.id), ['bot-cinderella'])
   assert.equal((await fetch(ownerBase + '/api/workspace/room-members?roomId=nope', { headers: { cookie } })).status, 404)
+})
+
+test('パネルCSSはlight/darkのBellTeam配色を変数で持ち、GitHub配色の直書きを残さない', () => {
+  assert.match(WORKSPACE_PANEL_CSS, /color-scheme: light dark/)
+  assert.match(WORKSPACE_PANEL_CSS, /@media \(prefers-color-scheme: light\)[\s\S]*--bg: #F4F3FA[\s\S]*--accent: #6355E0/)
+  assert.match(WORKSPACE_PANEL_CSS, /--bg: #12131C[\s\S]*--accent: #8B7CF6/)
+  const rules = WORKSPACE_PANEL_CSS.split('@media (prefers-color-scheme: light)')[1].split('\n}\n').slice(1).join('\n') // after the variable blocks
+  assert.doesNotMatch(rules.replace(/background: #fff; \}/, ''), /#[0-9a-fA-F]{3,8}\b/) // preview-frame keeps white for rendered pages
+  assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb/i)
 })
