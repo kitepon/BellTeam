@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T06:57:14Z",
-  "expiresAt": "2026-12-13T06:57:14Z",
+  "publishedAt": "2026-12-06T11:40:16Z",
+  "expiresAt": "2026-12-13T11:40:16Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298",
-      "versionId": "f0b5353d9505e241a6bd5a9b65a23760c8a8e521f9efec7b9a460a56cb02d4a9",
+      "sourceCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301",
+      "versionId": "d27dbf46417f9f207e8b1461432a020f3b01685955b9667d7b0660e77a850c08",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045044Z/usage-727c4f1dbbf04b967536ca9bd9809fccf4dd0298-linux-amd64.tar.gz",
-          "bytes": 94815,
-          "sha256": "f0b5353d9505e241a6bd5a9b65a23760c8a8e521f9efec7b9a460a56cb02d4a9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113951Z/usage-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-amd64.tar.gz",
+          "bytes": 94831,
+          "sha256": "d27dbf46417f9f207e8b1461432a020f3b01685955b9667d7b0660e77a850c08"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045044Z/usage-727c4f1dbbf04b967536ca9bd9809fccf4dd0298-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11050,
-          "sha256": "01ea69916683bfea37bc43909bbf542f7f1dc607706a1867cc7a975e32c5c178"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113951Z/usage-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "78f25cb894433bdb4dd3f1cad26a4cdc00be15647a1d40fba3f159715b589b7f"
         },
-        "signerCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298"
+        "signerCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "メモリ制御の設定（上限・割合・休止時間）を保存し、設定のAPIで読み書きできるようにします。"
+        "購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298",
-      "versionId": "16cad3d8104821efbf1887d839d18a1d37bcca53edf3b328c23f841a22140323",
+      "sourceCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301",
+      "versionId": "afa9bc1aba35b9b1876e20bf34e659ea88849964c80c120dd08deb0afe2e2220",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045044Z/usage-727c4f1dbbf04b967536ca9bd9809fccf4dd0298-linux-arm64.tar.gz",
-          "bytes": 94815,
-          "sha256": "16cad3d8104821efbf1887d839d18a1d37bcca53edf3b328c23f841a22140323"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113951Z/usage-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-arm64.tar.gz",
+          "bytes": 94831,
+          "sha256": "afa9bc1aba35b9b1876e20bf34e659ea88849964c80c120dd08deb0afe2e2220"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045044Z/usage-727c4f1dbbf04b967536ca9bd9809fccf4dd0298-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11046,
-          "sha256": "6bc9d7050b60b2e43f5380c9679b200b0cb2534cd55b34688a40bec068bcff15"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113951Z/usage-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10952,
+          "sha256": "c44fb7abae825c15ddab2c7240aa7e3099895c7b4576b8c6de0356c3b8b511c1"
         },
-        "signerCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298"
+        "signerCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "メモリ制御の設定（上限・割合・休止時間）を保存し、設定のAPIで読み書きできるようにします。"
+        "購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
-      "versionId": "b3b7e25ed38b9d97c445741af0eab033920c2b034b8887f50024479e0065f164",
+      "sourceCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301",
+      "versionId": "1b1fafd54b0938fdf761175116f136661e21860195372591ee9c5534b170163b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-amd64.tar.gz",
-          "bytes": 4708046,
-          "sha256": "b3b7e25ed38b9d97c445741af0eab033920c2b034b8887f50024479e0065f164"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113944Z/web-gateway-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-amd64.tar.gz",
+          "bytes": 4708067,
+          "sha256": "1b1fafd54b0938fdf761175116f136661e21860195372591ee9c5534b170163b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11115,
-          "sha256": "95c41dcf627717645cd7733232ec6f123aa037475119a56c503399c9d2de6db8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113944Z/web-gateway-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11205,
+          "sha256": "8e3810c481589f5cd5b39e2cb9ec0129ebe866d7e28e92b35eff897952df0653"
         },
-        "signerCommit": "b1d214e4965ac000670e7254ad74b311b71f5788"
+        "signerCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "コンテナのメモリ上限を読み、反映する経路を公開します（オーナーだけ）。"
+        "購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
-      "versionId": "f6c642dee089699756a0e5b4489c2f2ce52ef5d8b9b796111fe0523dd78d6a59",
+      "sourceCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301",
+      "versionId": "1e7f8af444640c3777bd402001e377405a618d2f0d90e06662104799ed320503",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-arm64.tar.gz",
-          "bytes": 4708046,
-          "sha256": "f6c642dee089699756a0e5b4489c2f2ce52ef5d8b9b796111fe0523dd78d6a59"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113944Z/web-gateway-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-arm64.tar.gz",
+          "bytes": 4708067,
+          "sha256": "1e7f8af444640c3777bd402001e377405a618d2f0d90e06662104799ed320503"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11158,
-          "sha256": "dd6a563d8481ebd59c7b4239a0fc037762352841f032051f459d02f5eb551afe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T113944Z/web-gateway-75dcdc2ad2169c23abc0fc84ef5af2b76b811301-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11052,
+          "sha256": "789643fb0f84bfcf628e88eaa3944b8ef6e3631c417daaaea786ed8e9962b7d3"
         },
-        "signerCommit": "b1d214e4965ac000670e7254ad74b311b71f5788"
+        "signerCommit": "75dcdc2ad2169c23abc0fc84ef5af2b76b811301"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "コンテナのメモリ上限を読み、反映する経路を公開します（オーナーだけ）。"
+        "購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
-      "versionId": "sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1",
+      "sourceCommit": "ac2e93ec5aa2abd25b6c846a35da81db0e40280d",
+      "versionId": "sha256:66b679d351af15de21eb29f78b862735df114c5782c7c55ba1056c08e54e0d10",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:66b679d351af15de21eb29f78b862735df114c5782c7c55ba1056c08e54e0d10"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.122.4にします。"
+        "コンテナのメモリ上限を変えるとき、swapの上限も合わせて更新します。22GBを超える値や無制限でも失敗しません。購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
-      "versionId": "sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1",
+      "sourceCommit": "ac2e93ec5aa2abd25b6c846a35da81db0e40280d",
+      "versionId": "sha256:66b679d351af15de21eb29f78b862735df114c5782c7c55ba1056c08e54e0d10",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:66b679d351af15de21eb29f78b862735df114c5782c7c55ba1056c08e54e0d10"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のLatticeを0.122.4にします。"
+        "コンテナのメモリ上限を変えるとき、swapの上限も合わせて更新します。22GBを超える値や無制限でも失敗しません。購読の案内に利用規約のリンクを加えます。"
       ]
     },
     {
