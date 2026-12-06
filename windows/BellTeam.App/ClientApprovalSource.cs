@@ -18,7 +18,27 @@ internal sealed class ClientApprovalSource : IApprovalSource, IAsyncDisposable
     public IReadOnlyList<ViewDecision> Decisions { get { var lists = client.Decisions; return [.. lists.Open.Concat(lists.Closed).Select(ViewOf)]; } }
     public void Start() => _ = client.StartAsync();
     public void Refresh() => client.RetryNow();
-    public async Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version) => OutcomeOf(await client.AnswerAsync(decisionId, optionId, text, version));
+    public async Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds = null)
+        => OutcomeOf(attachmentIds is { Count: > 0 } ? await client.AnswerAsync(decisionId, optionId, text, version, attachmentIds) : await client.AnswerAsync(decisionId, optionId, text, version));
+    public async Task<(DraftFile? File, SendOutcome Outcome)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => await client.UploadDraftAttachmentAsync(decisionId, name, contentType, data) switch
+    {
+        AttachmentUploadResult.Uploaded { Attachment: var a } => (new DraftFile(a.Id, a.Name), new SendOutcome("ok")),
+        AttachmentUploadResult.Unknown => (null, new("unknown")),
+        AttachmentUploadResult.Refused { Code: var code } => (null, new("refused:" + code)),
+        AttachmentUploadResult.Gone => (null, new("gone")),
+        AttachmentUploadResult.NoSession => (null, new("no_session")),
+        _ => (null, new("failed"))
+    };
+    public async Task<SendOutcome> DeleteDraftAsync(string decisionId, string attachmentId) => await client.DeleteDraftAttachmentAsync(decisionId, attachmentId) switch
+    {
+        AttachmentDeleteResult.Deleted => new("ok"),
+        AttachmentDeleteResult.Conflict => new("refused:conflict"),
+        AttachmentDeleteResult.Unknown => new("unknown"),
+        AttachmentDeleteResult.Refused { Code: var code } => new("refused:" + code),
+        AttachmentDeleteResult.Gone => new("gone"),
+        AttachmentDeleteResult.NoSession => new("no_session"),
+        _ => new("failed")
+    };
     public async Task<SendOutcome> HoldAsync(string decisionId, bool held) => OutcomeOf(held ? await client.HoldAsync(decisionId) : await client.UnholdAsync(decisionId));
     public Task<byte[]?> AttachmentAsync(string decisionId, string attachmentId) => client.AttachmentAsync(decisionId, attachmentId);
     public ValueTask DisposeAsync() => client.DisposeAsync();

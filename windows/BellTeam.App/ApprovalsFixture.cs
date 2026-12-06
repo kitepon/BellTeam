@@ -91,8 +91,14 @@ internal sealed class ApprovalsFixture(string scene) : HttpMessageHandler
         public string Ack { get; set; } = "ok";
         public void Raise() => Changed?.Invoke();
         private void Set(string id, Func<ViewDecision, ViewDecision> change) { var at = list.FindIndex(d => d.Id == id); list[at] = change(list[at]); }
-        public Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version)
+        public Task<(DraftFile? File, SendOutcome Outcome)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) { var file = new DraftFile("F" + (++uploads), name); Uploads.Add((decisionId, name)); return Task.FromResult<(DraftFile?, SendOutcome)>((file, new("ok"))); }
+        public Task<SendOutcome> DeleteDraftAsync(string decisionId, string attachmentId) => Task.FromResult(new SendOutcome("ok"));
+        public List<(string Id, string Name)> Uploads { get; } = [];
+        public List<string[]> AnswerFiles { get; } = [];
+        private int uploads;
+        public Task<SendOutcome> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds)
         {
+            AnswerFiles.Add(attachmentIds?.ToArray() ?? []);
             Answers.Add((decisionId, optionId, text));
             if (Ack != "ok") return Task.FromResult(new SendOutcome(Ack));
             Set(decisionId, d => d with { Status = "answered", Answer = new ApprovalAnswer { OptionId = optionId, Text = text, AnsweredAt = DateTimeOffset.UtcNow.ToString("O") }, Delivery = "waiting" }); Changed?.Invoke();

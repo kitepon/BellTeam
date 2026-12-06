@@ -218,7 +218,7 @@ public static class Approvals
     public static string ConfirmText(ViewDecision decision, string label = "", string text = "")
     {
         var origin = OriginOf(decision); var title = decision.Link?.Task?.Title;
-        var head = text.Length > 0 ? CoreStrings.Approvals_ConfirmText_1 : CoreStrings.Approvals_ConfirmText_2(label);
+        var head = label.Length > 0 ? CoreStrings.Approvals_ConfirmText_2(label) : CoreStrings.Approvals_ConfirmText_1;
         return origin.External && decision.Link is null || string.IsNullOrEmpty(title) ? CoreStrings.Approvals_ConfirmText_3(head, origin.Who) : CoreStrings.Approvals_ConfirmText_4(head, origin.Who, title);
     }
     public static ApprovalDeliveryNote DeliveryNote(ViewDecision decision)

@@ -49,7 +49,7 @@ internal sealed class ApprovalsWindow : Window
 internal sealed class ApprovalsPage : Grid
 {
     internal enum Tab { Pending, Held, Done }
-    private sealed record Answer(string Id, long Version, string Key, string? OptionId, string? Label, string? Text) { public string Step { get; set; } = "confirm"; public string? Note { get; set; } }
+    private sealed record Answer(string Id, long Version, string Key, string? OptionId, string? Label, string? Text, DraftFile[] Files) { public string Step { get; set; } = "confirm"; public string? Note { get; set; } }
     private sealed record Connect(string Phase, string? Server = null, string Note = "");
 
     private readonly ApprovalsHub hub;
@@ -64,6 +64,9 @@ internal sealed class ApprovalsPage : Grid
     private Connect connect = new("idle");
     private (string Step, string? Note)? drop;
     private (string? Id, string Text) draft = (null, "");
+    private readonly Dictionary<string, List<DraftFile>> draftFiles = [];   // answer-draft files held on the Approval Box side, per decision
+    private string? attachNote;
+    private List<DraftFile> FilesOf(string id) => draftFiles.TryGetValue(id, out var list) ? list : draftFiles[id] = [];
     private string? copied, bannerId, bannerText;
     private string? linkState;   // the 工程表との連携 connection (GET /api/approvals/connection): connected / not_connected, null = not read yet or not readable
     private bool linkOpen;       // the 工程表との連携 panel replaces the columns
@@ -89,8 +92,10 @@ internal sealed class ApprovalsPage : Grid
     /// <summary>Picks an option of the selected decision (the confirm opens in place).</summary>
     internal void Choose(string optionId)
     {
-        if (SelectedId is { } id && Known(id) is { } decision && decision.Options?.FirstOrDefault(option => option.Id == optionId) is { } option) Ask(decision, option.Id, option.Label, null);
+        if (SelectedId is { } id && Known(id) is { } decision && decision.Options?.FirstOrDefault(option => option.Id == optionId) is { } option) Ask(decision, option.Id, option.Label, CommentOf(decision));
     }
+    // The comment written beside the options goes with the chosen option.
+    private string? CommentOf(ViewDecision decision) => draft.Id == decision.Id && draft.Text.Trim() is { Length: > 0 } comment ? comment : null;
     internal void Write(string text) { if (SelectedId is { } id && Known(id) is { } decision) Ask(decision, null, null, text); }
     internal string? ConnectPhase => connect.Phase;
     private Answer? answer;
@@ -145,7 +150,7 @@ internal sealed class ApprovalsPage : Grid
     private void OnDevice()
     {
         if (!Running) return;
-        if (answer is { Step: "sending" } mine && Known(mine.Id) is { } known && known.Status is not ("pending" or "held")) { answer = null; draft = (null, ""); bannerId = null; }
+        if (answer is { Step: "sending" } mine && Known(mine.Id) is { } known && known.Status is not ("pending" or "held")) { answer = null; draft = (null, ""); draftFiles.Remove(mine.Id); bannerId = null; }
         Paint();
     }
     private ViewDecision? Known(string id) => DeviceViews.FirstOrDefault(item => item.Id == id);
@@ -174,7 +179,7 @@ internal sealed class ApprovalsPage : Grid
 
     private void Ask(ViewDecision decision, string? optionId, string? label, string? text)
     {
-        answer = new Answer(decision.Id!, decision.Version, Guid.NewGuid().ToString(), optionId, label, text); Paint("confirm");
+        answer = new Answer(decision.Id!, decision.Version, Guid.NewGuid().ToString(), optionId, label, text, [.. FilesOf(decision.Id!)]); Paint("confirm");
     }
     internal void CancelAnswer(bool refocus)
     {
@@ -187,7 +192,7 @@ internal sealed class ApprovalsPage : Grid
         if (Device is not { } device) return;
         mine.Step = "sending"; mine.Note = null; Paint();
         SendOutcome outcome;
-        try { outcome = await device.AnswerAsync(decision.Id!, mine.OptionId, mine.OptionId is null ? mine.Text : null, mine.Version); }
+        try { outcome = await device.AnswerAsync(decision.Id!, mine.OptionId, mine.Text, mine.Version, mine.Files.Select(file => file.Id).ToArray()); }
         catch (Exception error) when (error is InvalidOperationException or KeyNotFoundException or ArgumentException) { outcome = new("gone"); }
         if (!Running || !ReferenceEquals(answer, mine)) return;
         switch (outcome.Ack)
@@ -690,6 +695,7 @@ internal sealed class ApprovalsPage : Grid
         {
             var box = new StackPanel(); var ask = Text(Approvals.ConfirmText(decision, mine.Label ?? "", mine.Text ?? ""), 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap); System.Windows.Automation.AutomationProperties.SetAutomationId(ask, "approvals-confirm-text"); box.Children.Add(ask);
             if (mine.Text is { Length: > 0 } text) { var quote = Text(text, 13, Muted, null, TextWrapping.Wrap); quote.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(quote); }
+            if (mine.Files.Length > 0) { var names = Text(AppStrings.ApprovalsWindow_Answered_6(string.Join(AppStrings.ApprovalsWindow_Answered_5, mine.Files.Select(file => file.Name))), 13, Muted, null, TextWrapping.Wrap); names.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(names); }
             if (mine.Note is { } note) box.Children.Add(FailLine(note, "approvals-answer-note"));
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
             var no = Action(AppStrings.ApprovalsWindow_DeviceStrip_1, ""); no.Click += (_, _) => CancelAnswer(true); buttons.Children.Add(Key(no, "cancel"));
@@ -703,15 +709,59 @@ internal sealed class ApprovalsPage : Grid
             var row = Row(ApprovalsLook.Glyph(option.Recommended ? "check" : "arrow", 14, option.Recommended ? Colors.White : Violet), Spaced(Text(option.Label ?? "", 14, option.Recommended ? Colors.White : Ink, FontWeights.SemiBold, TextWrapping.Wrap), 10));
             if (option.Recommended) row.Children.Add(Spaced(Pill(Text(AppStrings.ApprovalsWindow_AnswerArea_5, 11.5, Violet, FontWeights.Bold), Colors.White, 0xE6, new Thickness(8, 1, 8, 1)), 10));
             var frame = new Border { Child = row, CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Background = option.Recommended ? Brush(Violet) : Brush(Colors.White, 0xE0), BorderBrush = option.Recommended ? Brush(Violet) : Brush(Line), BorderThickness = new Thickness(1) };
-            var button = Plain(frame, $"{option.Label}{(option.Recommended ? AppStrings.ApprovalsWindow_AnswerArea_6 : "")}"); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; var id = option.Id; var label = option.Label; button.Click += (_, _) => Ask(decision, id, label, null);
+            var button = Plain(frame, $"{option.Label}{(option.Recommended ? AppStrings.ApprovalsWindow_AnswerArea_6 : "")}"); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; var id = option.Id; var label = option.Label; button.Click += (_, _) => Ask(decision, id, label, CommentOf(decision));
             stack.Children.Add(Key(button, "o:" + option.Id));
         }
         Section(stack, "pencil", AppStrings.ApprovalsWindow_AnswerArea_8);
         var box2 = new TextBox { Text = draft.Id == decision.Id ? draft.Text : "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64, MaxHeight = 140, FontSize = 14, Padding = new Thickness(8) };
         System.Windows.Automation.AutomationProperties.SetName(box2, AppStrings.ApprovalsWindow_AnswerArea_8); box2.TextChanged += (_, _) => draft = (decision.Id, box2.Text); Key(box2, "text"); stack.Children.Add(box2);
-        var send = Action(AppStrings.ApprovalsWindow_AnswerArea_10, ""); send.Margin = new Thickness(0, 8, 0, 0); send.HorizontalAlignment = HorizontalAlignment.Left;
-        send.Click += (_, _) => { var text = box2.Text.Trim(); if (text.Length > 0) Ask(decision, null, null, text); }; stack.Children.Add(Key(send, "send-text"));
+        var hint = Text(AppStrings.ApprovalsWindow_Attach_Hint, 12, Muted, null, TextWrapping.Wrap); hint.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(hint);
+        var files = FilesOf(decision.Id!);
+        foreach (var file in files.ToArray())
+        {
+            var remove = Plain(Text(AppStrings.ApprovalsWindow_Attach_Remove, 12, Violet, FontWeights.SemiBold), AppStrings.ApprovalsWindow_Attach_Remove + " " + file.Name); var attached = file;
+            remove.Click += async (_, _) => { if (Device is { } d && (await d.DeleteDraftAsync(decision.Id!, attached.Id)).Ack is "ok" or "gone") files.Remove(attached); else attachNote = AppStrings.ApprovalsWindow_Attach_Failed(AttachWhy("failed")); if (Running) Paint("attach"); };
+            var line = Row(Text(file.Name, 13, Ink, null, TextWrapping.Wrap), Spaced(remove, 10)); line.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(line);
+        }
+        if (attachNote is { } why) stack.Children.Add(FailLine(why, "approvals-attach-note"));
+        var composeButtons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var attach = Action(AppStrings.ApprovalsWindow_Attach_Add, ""); attach.Click += async (_, _) => await AttachAsync(decision); composeButtons.Children.Add(Key(attach, "attach"));
+        var send = Action(AppStrings.ApprovalsWindow_AnswerArea_10, ""); send.Margin = new Thickness(8, 0, 0, 0);
+        send.Click += (_, _) => { var text = box2.Text.Trim(); if (text.Length > 0 || files.Count > 0) Ask(decision, null, null, text.Length > 0 ? text : null); }; composeButtons.Children.Add(Key(send, "send-text"));
+        stack.Children.Add(composeButtons);
     }
+
+    private async Task AttachAsync(ViewDecision decision)
+    {
+        if (Device is not { } device) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Filter = AppStrings.MainWindow_xaml_Attach_Click_3, Title = AppStrings.ApprovalsWindow_Attach_Add };
+        if (dialog.ShowDialog(window) != true) return;
+        attachNote = null;
+        foreach (var path in dialog.FileNames)
+        {
+            try
+            {
+                var (file, outcome) = await device.UploadDraftAsync(decision.Id!, Path.GetFileName(path), ContentTypeOf(path), await File.ReadAllBytesAsync(path));
+                if (file is null) { attachNote = AppStrings.ApprovalsWindow_Attach_Failed(AttachWhy(outcome.Ack)); break; }
+                FilesOf(decision.Id!).Add(file);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { attachNote = AppStrings.ApprovalsWindow_Attach_Failed(error.Message); break; }
+        }
+        if (Running) Paint("attach");
+    }
+    private static string AttachWhy(string ack) => ack switch
+    {
+        "refused:too_large" => AppStrings.ApprovalsWindow_Attach_TooLarge,
+        "refused:unsupported_type" => AppStrings.ApprovalsWindow_Attach_Unsupported,
+        _ => Approvals.Retry
+    };
+    // The Approval Box decides by the type the sender names (images and documents only), so the usual ones are named; anything else goes as binary and is refused there.
+    private static string ContentTypeOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".webp" => "image/webp",
+        ".pdf" => "application/pdf", ".txt" or ".md" or ".log" => "text/plain", ".csv" => "text/csv", ".json" => "application/json",
+        _ => "application/octet-stream"
+    };
 
     // ---- 工程とのつながり
     private FrameworkElement LinksColumn()

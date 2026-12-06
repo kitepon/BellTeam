@@ -184,6 +184,19 @@ public sealed class ApprovalsWindowTests
     });
 
     [Fact]
+    public void ACommentWrittenBesideTheOptionsGoesWithTheChosenOption() => RunSta(() =>
+    {
+        using var rig = Open(); Until(() => rig.Page.Settled);
+        rig.Page.Select("K-2");
+        var box = LogicalTree.Find<System.Windows.Controls.TextBox>(rig.Window.Content).First(text => System.Windows.Automation.AutomationProperties.GetAutomationId(text) == "ab:text");
+        box.Text = "夜だけで頼む";
+        Press(Find(rig.Window, "o:o1")); Assert.Equal("confirm", rig.Page.AnswerStep);
+        Press(Find(rig.Window, "confirm"));
+        Until(() => rig.Page.AnswerStep is null && rig.Page.Done.Any(item => item.Id == "K-2"));
+        Assert.Equal([("K-2", "o1", (string?)"夜だけで頼む")], rig.Device!.Answers);
+    });
+
+    [Fact]
     public void AnAmendedDecisionKeepsTheAnswerOutAndNamesWhoAmendedAndAnUnknownOrFailedSendKeepsItsConfirm() => RunSta(() =>
     {
         var device = new ApprovalsFixture.Demo().Fill();

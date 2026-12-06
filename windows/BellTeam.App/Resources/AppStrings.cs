@@ -403,6 +403,12 @@ internal static class AppStrings
     public static string MainWindow_xaml_AskServerChange_1 => Get("MainWindow_xaml_AskServerChange_1");
     public static string MainWindow_xaml_AskServerChange_2 => Get("MainWindow_xaml_AskServerChange_2");
     public static string MainWindow_xaml_Attach_Click_2 => Get("MainWindow_xaml_Attach_Click_2");
+    public static string ApprovalsWindow_Attach_Add => Get("ApprovalsWindow_Attach_Add");
+    public static string ApprovalsWindow_Attach_Hint => Get("ApprovalsWindow_Attach_Hint");
+    public static string ApprovalsWindow_Attach_Remove => Get("ApprovalsWindow_Attach_Remove");
+    public static string ApprovalsWindow_Attach_Failed(string reason) => string.Format(CultureInfo.CurrentCulture, Get("ApprovalsWindow_Attach_Failed"), reason);
+    public static string ApprovalsWindow_Attach_TooLarge => Get("ApprovalsWindow_Attach_TooLarge");
+    public static string ApprovalsWindow_Attach_Unsupported => Get("ApprovalsWindow_Attach_Unsupported");
     public static string MainWindow_xaml_Attach_Click_3 => Get("MainWindow_xaml_Attach_Click_3");
     public static string MainWindow_xaml_Composer_Pasting_1 => Get("MainWindow_xaml_Composer_Pasting_1");
     public static string MainWindow_xaml_DeleteAccountAsync_1 => Get("MainWindow_xaml_DeleteAccountAsync_1");
