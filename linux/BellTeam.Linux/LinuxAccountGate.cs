@@ -17,7 +17,8 @@ internal sealed class LinuxAccountGate : StartupBackdrop, IDisposable
         Card = new LinuxAccountCard(life.Token, firstScreen: true, previewQr);
         var next = MacUi.Prominent(StoreAccountText.GateNext, onContinue); next.HorizontalAlignment = HorizontalAlignment.Center; next.Margin = new Thickness(0, 18, 0, 0); next.IsVisible = Card.Entitled;
         Card.EntitledChanged += () => next.IsVisible = Card.Entitled;
-        var column = new StackPanel { Children = { Card, next } };
+        // F8: before any sign-in or purchase, say what the app needs (a server of one's own and one's own AI accounts).
+        var column = new StackPanel { Children = { Card, SettingsUi.Text(LinuxStrings.AccountGate_SelfHost, 13, BellTheme.Muted, null, new Thickness(4, 14, 4, 0)), next } };
         Children.Add(Scroll(column, 520, new Thickness(30, 40)));
     }
 

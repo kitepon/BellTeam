@@ -85,6 +85,14 @@ public sealed class AccountCard : StackPanel
 
     private Task AskBuy() { warning = true; Render(); return Task.CompletedTask; }
 
+    // F24: the system Back key leaves one sub-state of the card (the purchase notice, the join form, the deletion question) instead of the whole screen; false at the card's first level.
+    public bool GoBack()
+    {
+        if (busy) return false;
+        if (warning) warning = false; else if (joining) joining = false; else if (confirmingDelete) confirmingDelete = false; else return false;
+        Render(); return true;
+    }
+
     // Contract 1.69 11.13 (1), the Owner 2026-12-03: before the store purchase, say plainly what is lost when every device is lost and why (the privacy policy), and recommend a child device.
     private Control WarningPanel(ProductInfo offered)
     {

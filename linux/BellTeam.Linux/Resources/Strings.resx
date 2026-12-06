@@ -1074,4 +1074,5 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>もう一度押すと、実行中の作業を止めて再起動します</value><comment> | sites: ProfileView.cs AiCard | ja chars: 24</comment></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>このサーバーの会話や設定は消えません。もう一度使うには、ログインが必要です。</value><comment> | sites: SettingsPages.cs ConnectionPage | ja chars: 38</comment></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>「{0}」を削除しますか？</value><comment> | sites: ScheduleEditors.cs AskDelete; {0} = schedule title | ja chars: 13</comment></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeamは、ご自身のDockerサーバーを用意し、ご自身のAI（Claude・Codexなどのアカウント）をつないで使うアプリです。サーバーとAIの料金は、それぞれの契約でかかります。</value><comment> | sites: AccountGate.cs, LinuxAccountGate.cs | ja chars: 96</comment></data>
 </root>
