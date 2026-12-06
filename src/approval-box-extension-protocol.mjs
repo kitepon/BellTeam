@@ -2,12 +2,13 @@
 // Roots (parent -> child) are the calls of contract/approvals-contract.md; effects (child -> parent) exist only inside a root call.
 export const APPROVAL_BOX_EXTENSION_PROTOCOL_VERSION = 1
 export const APPROVAL_BOX_EXTENSION_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const APPROVAL_BOX_EXTENSION_METHODS = Object.freeze(['summary', 'list', 'get', 'answer', 'hold', 'unhold', 'attachment', 'byTask',
+export const APPROVAL_BOX_EXTENSION_METHODS = Object.freeze(['summary', 'list', 'get', 'answer', 'hold', 'unhold', 'attachment', 'uploadAttachment', 'deleteAttachment', 'drafts', 'byTask',
   'connection', 'connect', 'cancelConnect', 'disconnect', 'refresh', 'byDecision'])
 export const APPROVAL_BOX_EXTENSION_EFFECTS = Object.freeze(['lattice.ownerTask', 'lattice.link', 'lattice.chart', 'lattice.charts', 'members.list',
   'session.get', 'session.put', 'session.erase', 'seat.message', 'decisions.cancel'])
 export const APPROVALS_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 const PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
+const ATTACHMENT_ID = /^[A-Za-z0-9_-]{1,64}$/u
 const REF = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u
 
 export const approvalsError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
@@ -25,7 +26,7 @@ const decisionId = value => str(value) && APPROVALS_DECISION_ID.test(value)
 const STATUSES = ['pending', 'held', 'answered', 'cancelled']
 
 // A read root changes nothing (the dispatcher lets reads run beside the one write at a time). refresh is the engine tick: it writes charts, so it is a write.
-export const approvalsRootReads = method => ['summary', 'list', 'get', 'attachment', 'byTask', 'byDecision', 'connection'].includes(method)
+export const approvalsRootReads = method => ['summary', 'list', 'get', 'attachment', 'drafts', 'byTask', 'byDecision', 'connection'].includes(method)
 
 export function validateApprovalsRequest(method, params, context) {
   const check = condition => { if (!condition) throw approvalsError('APPROVALS_INVALID') }
@@ -36,10 +37,16 @@ export function validateApprovalsRequest(method, params, context) {
     && params.status.length <= 4 && params.status.every(item => STATUSES.includes(item)) && (params.origin === undefined || ['bellteam', 'external'].includes(params.origin))
     && (params.cursor === undefined || str(params.cursor) && params.cursor.length <= 512) && (params.limit === undefined || Number.isInteger(params.limit) && params.limit >= 1 && params.limit <= 100))
   else if (method === 'get' || method === 'hold' || method === 'unhold' || method === 'byDecision') check(approvalsObject(params, ['id']) && decisionId(params.id))
-  else if (method === 'answer') check(approvalsObject(params, ['id', 'version', 'idempotencyKey'], ['optionId', 'text']) && decisionId(params.id) && Number.isInteger(params.version) && params.version >= 1
-    && str(params.idempotencyKey) && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey) && (params.optionId === undefined) !== (params.text === undefined)
-    && (params.optionId === undefined || str(params.optionId) && params.optionId.length >= 1 && params.optionId.length <= 64) && (params.text === undefined || str(params.text) && params.text.length >= 1 && params.text.length <= 20000))
-  else if (method === 'attachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && /^[A-Za-z0-9_-]{1,64}$/u.test(params.aid))
+  else if (method === 'answer') check(approvalsObject(params, ['id', 'version', 'idempotencyKey'], ['optionId', 'text', 'attachmentIds']) && decisionId(params.id) && Number.isInteger(params.version) && params.version >= 1
+    && str(params.idempotencyKey) && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey)
+    && (params.optionId !== undefined || params.text !== undefined || params.attachmentIds?.length > 0) // any of the three, at least one (api.md)
+    && (params.optionId === undefined || str(params.optionId) && params.optionId.length >= 1 && params.optionId.length <= 64) && (params.text === undefined || str(params.text) && params.text.length >= 1 && params.text.length <= 20000)
+    && (params.attachmentIds === undefined || Array.isArray(params.attachmentIds) && params.attachmentIds.length <= 10 && params.attachmentIds.every(aid => str(aid) && ATTACHMENT_ID.test(aid))))
+  else if (method === 'uploadAttachment') check(approvalsObject(params, ['id', 'name', 'contentType', 'data', 'idempotencyKey']) && decisionId(params.id) && str(params.name) && params.name.length >= 1 && params.name.length <= 255
+    && str(params.contentType) && params.contentType.length <= 200 && str(params.data) && params.data.length <= 28_000_000 && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey))
+  else if (method === 'deleteAttachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))
+  else if (method === 'drafts') check(approvalsObject(params, ['id']) && decisionId(params.id))
+  else if (method === 'attachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))
   else if (method === 'byTask') check(approvalsObject(params, ['project', 'plan', 'task']) && str(params.project) && PROJECT_ID.test(params.project) && str(params.plan) && REF.test(params.plan) && str(params.task) && REF.test(params.task))
   else check(approvalsObject(params, ['since']) && count(params.since)) // refresh
 }
@@ -97,6 +104,7 @@ const summary = value => approvalsObject(value, ['schema', 'pending', 'urgent', 
   && [value.pending, value.urgent, value.held, value.answeredToday, value.filedToday].every(count) && approvalsObject(value.byOrigin, ['bellteam', 'external']) && count(value.byOrigin.bellteam) && count(value.byOrigin.external)
 const viewDecision = value => plain(value) && decisionId(value.id) && str(value.title) && STATUSES.includes(value.status) && Number.isInteger(value.version) && Array.isArray(value.options)
   && plain(value.origin) && ['bellteam', 'external', 'unknown'].includes(value.origin.kind)
+const attachmentItem = value => plain(value) && str(value.id) && str(value.name) && str(value.contentType) && count(value.size)
 const connection = value => approvalsObject(value, ['state', 'entitled', 'entitlement'], ['connectedAt', 'expiresAt']) && ['connected', 'waiting', 'denied', 'not_connected', 'expired'].includes(value.state)
   && typeof value.entitled === 'boolean' && plain(value.entitlement) && str(value.entitlement.state)
 
@@ -106,6 +114,9 @@ export function validateApprovalsResult(method, value) {
   else if (method === 'get' || method === 'hold' || method === 'unhold') need(viewDecision(value))
   else if (method === 'answer') need(approvalsObject(value, ['outcome', 'decision']) && ['answered', 'conflict'].includes(value.outcome) && viewDecision(value.decision))
   else if (method === 'attachment') need(approvalsObject(value, ['contentType', 'size', 'etag', 'data']) && str(value.contentType) && count(value.size) && strOrNull(value.etag) && str(value.data))
+  else if (method === 'uploadAttachment') need(attachmentItem(value))
+  else if (method === 'deleteAttachment') need(approvalsObject(value, ['ok']) && value.ok === true)
+  else if (method === 'drafts') need(approvalsObject(value, ['items']) && Array.isArray(value.items) && value.items.every(attachmentItem))
   else if (method === 'byDecision') need(value === null || approvalsObject(value, ['project', 'plan', 'task', 'state', 'attached']) && str(value.project) && PROJECT_ID.test(value.project) && str(value.plan) && REF.test(value.plan)
     && str(value.task) && REF.test(value.task) && ['linked', 'answered', 'closed', 'diverged'].includes(value.state) && typeof value.attached === 'boolean')
   else if (method === 'byTask') need(value === null || approvalsObject(value, ['decisionId', 'status', 'title']) && decisionId(value.decisionId) && STATUSES.includes(value.status) && str(value.title))
@@ -120,7 +131,7 @@ export function validateApprovalsResult(method, value) {
 const knownErrors = new Map([
   ['APPROVALS_INVALID', 400], ['APPROVALS_CONTROL_INVALID', 400], ['APPROVALS_VALIDATION_FAILED', 400], ['APPROVALS_NOT_FOUND', 404], ['APPROVALS_NOT_ACCEPTED', 503],
   ['APPROVALS_UNAVAILABLE', 503], ['APPROVALS_NOT_QUIESCED', 503], ['APPROVALS_EFFECT_FAILED', 503], ['APPROVALS_NOT_ENTITLED', 403], ['APPROVALS_NOT_CONNECTED', 409],
-  ['APPROVALS_SUBSCRIPTION_EXPIRED', 402], ['APPROVALS_RATE_LIMITED', 429], ['APPROVALS_ANSWER_ON_DEVICE', 409],
+  ['APPROVALS_SUBSCRIPTION_EXPIRED', 402], ['APPROVALS_RATE_LIMITED', 429], ['APPROVALS_ANSWER_ON_DEVICE', 409], ['APPROVALS_TOO_LARGE', 413], ['APPROVALS_UNSUPPORTED_TYPE', 415],
 ])
 export function approvalsWireError(error, outcome) {
   const code = knownErrors.has(error?.code) ? error.code : knownErrors.has(error?.message) ? error.message : 'APPROVALS_OPERATION_FAILED'

@@ -155,10 +155,16 @@ test('byTask: a linked task answers its decision; anything else (or any failure)
   assert.equal(await h.core.byTask({ project: 'bellteam', plan: 'approval-box', task: 'dec-k-aaaa' }, h.effect), null)
 })
 
-test('protocol: requests and effects are validated; a bad answer (both option and text) is refused', () => {
+test('protocol: requests and effects are validated; an empty answer is refused, option + comment + files is allowed', () => {
   const ctx = { generation: 'g1' }
   validateApprovalsRequest('answer', { id: 'K-AAAA', optionId: 'o1', version: 1, idempotencyKey: 'abcdefgh' }, ctx)
-  assert.throws(() => validateApprovalsRequest('answer', { id: 'K-AAAA', optionId: 'o1', text: 'x', version: 1, idempotencyKey: 'abcdefgh' }, ctx), { code: 'APPROVALS_INVALID' })
+  validateApprovalsRequest('answer', { id: 'K-AAAA', optionId: 'o1', text: 'x', attachmentIds: ['a1'], version: 1, idempotencyKey: 'abcdefgh' }, ctx)
+  validateApprovalsRequest('answer', { id: 'K-AAAA', attachmentIds: ['a1'], version: 1, idempotencyKey: 'abcdefgh' }, ctx)
+  assert.throws(() => validateApprovalsRequest('answer', { id: 'K-AAAA', version: 1, idempotencyKey: 'abcdefgh' }, ctx), { code: 'APPROVALS_INVALID' })
+  assert.throws(() => validateApprovalsRequest('answer', { id: 'K-AAAA', optionId: 'o1', attachmentIds: Array(11).fill('a'), version: 1, idempotencyKey: 'abcdefgh' }, ctx), { code: 'APPROVALS_INVALID' })
+  validateApprovalsRequest('uploadAttachment', { id: 'K-AAAA', name: 'メモ.pdf', contentType: 'application/pdf', data: 'AA==', idempotencyKey: 'abcdefgh' }, ctx)
+  validateApprovalsRequest('deleteAttachment', { id: 'K-AAAA', aid: 'a1' }, ctx)
+  validateApprovalsRequest('drafts', { id: 'K-AAAA' }, ctx)
   assert.throws(() => validateApprovalsRequest('list', { status: ['bogus'] }, ctx))
   validateApprovalsEffect('lattice.ownerTask', { projectId: 'bellteam', args: ['todo', 'note'], input: null })
   assert.throws(() => validateApprovalsEffect('lattice.ownerTask', { projectId: 'bellteam', args: ['todo'], input: null, from: 'owner' }))
@@ -466,4 +472,60 @@ test('F9 protocol: only the withdrawal effect exists', () => {
   assert.throws(() => validateApprovalsEffect('decisions.file', { title: 't' }))
   assert.throws(() => validateApprovalsEffect('decisions.read', { decisionId: 'K-AAAA' }))
   validateApprovalsEffectResult('decisions.cancel', { status: 'cancelled' }); validateApprovalsEffectResult('decisions.cancel', { status: 'gone' })
+})
+
+const sentCalls = []
+function rigAnswer() {
+  const decision = raw('K-AAAA')
+  const client = {
+    async call(_token, method, path, options = {}) {
+      sentCalls.push({ method, path, json: options.json, bytes: options.bytes, headers: options.headers })
+      if (path === '/v1/me') return { status: 200, json: ME }
+      if (method === 'POST' && path.startsWith('/v1/decisions/K-AAAA/attachments?')) return options.bytes.length > 20 ? { status: 413, json: null } : { status: 201, json: { id: 'att1', name: 'メモ.pdf', content_type: 'application/pdf', size: options.bytes.length, sha256: 'x' } }
+      if (method === 'GET' && path === '/v1/decisions/K-AAAA/attachments') return { status: 200, json: { items: [{ id: 'att1', name: 'メモ.pdf', content_type: 'application/pdf', size: 3, sha256: 'x' }] } }
+      if (method === 'DELETE') return { status: 200, json: { ok: true } }
+      if (path === '/v1/decisions/K-AAAA/answer') return { status: 200, json: { ...decision, status: 'answered', version: 2, answer: { option_id: options.json.option_id, text: options.json.text, attachments: [], answered_at: '2026-11-15T02:00:00Z' } } }
+      return { status: 404, json: null }
+    },
+    async *events() { await new Promise(() => {}) },
+  }
+  const effect = async method => { if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }; if (method === 'members.list') return []; throw new Error('unexpected ' + method) }
+  return { core: createApprovalBoxExtensionCore({ client, files: { read: async () => null, write: async () => {} }, streamBackoffMs: 5, stateDir: '/x' }), effect }
+}
+
+test('answer: option + comment + attachment ids go to Approval Box as one answer; upload, list and delete pass through; a too-large file is 413', async () => {
+  const { core, effect } = rigAnswer()
+  sentCalls.length = 0
+  const done = await core.answer({ id: 'K-AAAA', optionId: 'o1', text: '先に確認して', attachmentIds: ['att1'], version: 1, idempotencyKey: 'abcdefgh-1' }, effect)
+  assert.equal(done.outcome, 'answered')
+  assert.deepEqual(sentCalls.at(-1).json, { option_id: 'o1', text: '先に確認して', attachment_ids: ['att1'], version: 1 })
+  assert.deepEqual((await core.answer({ id: 'K-AAAA', text: 'だけ', version: 1, idempotencyKey: 'abcdefgh-2' }, effect)).decision.answer.text, 'だけ')
+  assert.deepEqual(sentCalls.at(-1).json, { text: 'だけ', version: 1 })
+  const up = await core.uploadAttachment({ id: 'K-AAAA', name: 'メモ.pdf', contentType: 'application/pdf', data: Buffer.from('abc').toString('base64'), idempotencyKey: 'abcdefgh-3' }, effect)
+  assert.deepEqual([up.id, up.contentType, up.size], ['att1', 'application/pdf', 3])
+  const post = sentCalls.at(-1)
+  assert.equal(post.path, '/v1/decisions/K-AAAA/attachments?name=' + encodeURIComponent('メモ.pdf')); assert.equal(post.headers['content-type'], 'application/pdf'); assert.equal(post.bytes.toString(), 'abc')
+  assert.equal((await core.drafts({ id: 'K-AAAA' }, effect)).items[0].id, 'att1')
+  assert.deepEqual(await core.deleteAttachment({ id: 'K-AAAA', aid: 'att1' }, effect), { ok: true })
+  await assert.rejects(() => core.uploadAttachment({ id: 'K-AAAA', name: 'big', contentType: 'application/pdf', data: Buffer.alloc(100).toString('base64'), idempotencyKey: 'abcdefgh-4' }, effect), { code: 'APPROVALS_TOO_LARGE' })
+})
+
+test('http: upload sends the raw body with name and type; delete and list route; answer accepts option + text + attachmentIds', async () => {
+  const seen = []
+  const facade = { uploadAttachment: async p => (seen.push(['up', p]), { id: 'att1', name: p.name, contentType: p.contentType, size: 3 }), drafts: async p => (seen.push(['drafts', p]), { items: [] }),
+    deleteAttachment: async p => (seen.push(['del', p]), { ok: true }), answer: async p => (seen.push(['answer', p]), { outcome: 'answered', decision: { id: 'K-AAAA' } }), connection: async () => ({ entitlement: { state: 'paid' } }) }
+  const api = createApprovalsApi({ facade, internal: false })
+  const { out, response } = reply()
+  const request = Object.assign((async function* () { yield Buffer.from('abc') })(), { method: 'POST', headers: { 'content-type': 'application/pdf', 'idempotency-key': 'abcdefgh-1' }, on() {} })
+  await api(request, response, new URL('http://x/api/approvals/K-AAAA/attachments?name=' + encodeURIComponent('メモ.pdf')))
+  assert.equal(out.status, 200)
+  assert.deepEqual([seen[0][1].name, seen[0][1].contentType, seen[0][1].data, seen[0][1].idempotencyKey], ['メモ.pdf', 'application/pdf', Buffer.from('abc').toString('base64'), 'abcdefgh-1'])
+  assert.equal((await call(api, 'DELETE', '/api/approvals/K-AAAA/attachments/att1')).status, 200)
+  assert.equal((await call(api, 'GET', '/api/approvals/K-AAAA/attachments')).status, 200)
+  const json = { 'content-type': 'application/json', 'idempotency-key': 'abcdefgh-2' }
+  assert.equal((await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers: json, body: { optionId: 'o1', text: 'メモ', attachmentIds: ['att1'], version: 2 } })).status, 200)
+  assert.deepEqual(seen.at(-1)[1], { id: 'K-AAAA', optionId: 'o1', text: 'メモ', attachmentIds: ['att1'], version: 2, idempotencyKey: 'abcdefgh-2' })
+  assert.equal((await call(api, 'POST', '/api/approvals/K-AAAA/answer', { headers: json, body: { version: 2 } })).status, 400)
+  const noKey = reply(); await api(Object.assign((async function* () { yield Buffer.from('abc') })(), { method: 'POST', headers: { 'content-type': 'application/pdf' }, on() {} }), noKey.response, new URL('http://x/api/approvals/K-AAAA/attachments?name=a'))
+  assert.equal(noKey.out.status, 400)
 })

@@ -5,7 +5,7 @@ import { isOwnerLane } from './owner-lane.mjs'
 
 // An answer that does not end the wait on an attached task: free text, or an option whose id says so (README L2; agreed with Flora's hand-over text). No prose is read.
 export const HOLD_OPTION_IDS = new Set(['hold', 'wait', 'later', 'not-yet'])
-const keepsWaiting = d => d.answer?.text != null || HOLD_OPTION_IDS.has(d.answer?.optionId)
+const keepsWaiting = d => (d.answer?.optionId == null && d.answer?.text != null) || HOLD_OPTION_IDS.has(d.answer?.optionId) // option + comment follows the option
 export const DECISION_LANE = 'approval-box' // the extension is the worker of a wait on the Owner; lane `owner` is no longer used (a188)
 // One goal-declared plan per decision (Lattice 0.119.0 retired `todo add`; Snow White 2026-12-05): plan `approval-<id>`, its one task `decide`. Older `approval-box/dec-*` rows still resolve by their stored plan/task.
 export const DECIDE_TASK = 'decide'
@@ -60,7 +60,7 @@ export function planLink({ d, row, rows = [], chart }) {
   const to = (state, actions = [], extra = {}) => ({ actions, row: { ...row, state, handledVersion: Math.max(row.handledVersion, d.version), ...extra } })
   if (d.status === 'answered') { // L2
     if (row.state === 'answered') return { actions: [], row }
-    const label = d.answer?.text ?? d.options.find(option => option.id === d.answer?.optionId)?.label ?? ''
+    const chosen = d.options.find(option => option.id === d.answer?.optionId)?.label, label = [chosen, d.answer?.text].filter(Boolean).join(' / ')
     if (!card || ended(card)) return to('answered')
     if (row.attached && keepsWaiting(d)) return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
     if (card.state === 'pending' || card.state === 'blocked') return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open

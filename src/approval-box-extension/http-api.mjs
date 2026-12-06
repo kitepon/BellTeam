@@ -6,11 +6,12 @@ import { APPROVALS_DECISION_ID } from '../approval-box-extension-protocol.mjs'
 const MESSAGES = {
   not_entitled: '決裁箱の拡張は、まだ使えません。', not_connected: '決裁箱につながっていません。', subscription_expired: '決裁箱の契約が切れています。',
   not_found: '見つかりません。', rate_limited: 'しばらく待って、もう一度お試しください。', validation_failed: '内容を確かめてください。', unavailable: 'いまは決裁箱を読めません。',
-  conflict: '答える前に、内容が直されました。', answer_on_device: 'この決裁は、決裁箱のアプリで答えてください。',
+  too_large: 'ファイルが大きすぎます（1つ20MBまで）。', unsupported_type: 'この形式のファイルは添付できません。', conflict: '答える前に、内容が直されました。', answer_on_device: 'この決裁は、決裁箱のアプリで答えてください。',
 }
 const FAILS = { APPROVALS_NOT_ENTITLED: [403, 'not_entitled'], APPROVALS_NOT_CONNECTED: [409, 'not_connected'], APPROVALS_SUBSCRIPTION_EXPIRED: [402, 'subscription_expired'],
-  APPROVALS_NOT_FOUND: [404, 'not_found'], APPROVALS_RATE_LIMITED: [429, 'rate_limited'], APPROVALS_VALIDATION_FAILED: [400, 'validation_failed'], APPROVALS_ANSWER_ON_DEVICE: [409, 'answer_on_device'] }
+  APPROVALS_NOT_FOUND: [404, 'not_found'], APPROVALS_RATE_LIMITED: [429, 'rate_limited'], APPROVALS_VALIDATION_FAILED: [400, 'validation_failed'], APPROVALS_ANSWER_ON_DEVICE: [409, 'answer_on_device'], APPROVALS_TOO_LARGE: [413, 'too_large'], APPROVALS_UNSUPPORTED_TYPE: [415, 'unsupported_type'] }
 const IDEMPOTENCY = /^[A-Za-z0-9-]{8,64}$/u
+const MAX_UPLOAD = 20 * 1024 * 1024 // Approval Box's per-file limit (api.md); it checks type and the 10-file / 50 MB totals
 
 export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
   const error = (response, status, code, extra = {}) => json(response, status, { error: { code, message: MESSAGES[code] ?? code, ...extra } })
@@ -81,7 +82,18 @@ export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
     if (!APPROVALS_DECISION_ID.test(first)) return error(response, 404, 'not_found')
     if (!second) return method === 'GET' ? run(() => facade.get({ id: first })) : wrongMethod()
     if (second === 'hold' || second === 'unhold') return method === 'POST' ? run(() => facade[second]({ id: first })) : wrongMethod()
+    if (second === 'attachments' && !third) { // answer drafts (Approval Box api.md): list, or upload one file as the raw body
+      if (method === 'GET') return run(() => facade.drafts({ id: first }))
+      if (method !== 'POST') return wrongMethod()
+      const key = request.headers['idempotency-key'], name = url.searchParams.get('name'), contentType = String(request.headers['content-type'] ?? '').split(';')[0].trim()
+      if (typeof key !== 'string' || !IDEMPOTENCY.test(key) || !name || name.length > 255 || !contentType) return error(response, 400, 'validation_failed')
+      const chunks = []; let size = 0
+      for await (const chunk of request) { size += chunk.length; if (size > MAX_UPLOAD) return error(response, 413, 'too_large'); chunks.push(chunk) }
+      if (!size) return error(response, 400, 'validation_failed')
+      return run(() => facade.uploadAttachment({ id: first, name, contentType, data: Buffer.concat(chunks).toString('base64'), idempotencyKey: key }))
+    }
     if (second === 'attachments' && third) {
+      if (method === 'DELETE' && /^[A-Za-z0-9_-]{1,64}$/u.test(third)) return run(() => facade.deleteAttachment({ id: first, aid: third }))
       if (method !== 'GET') return wrongMethod()
       if (!/^[A-Za-z0-9_-]{1,64}$/u.test(third)) return error(response, 404, 'not_found')
       let file
@@ -95,11 +107,12 @@ export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
       if (typeof key !== 'string' || !IDEMPOTENCY.test(key)) return error(response, 400, 'validation_failed')
       const body = await jsonBody(64 * 1024)
       if (!body) return
-      const { optionId, text, version, ...rest } = body
-      if (Object.keys(rest).length || !Number.isInteger(version) || version < 1 || (optionId === undefined) === (text === undefined)
-        || optionId !== undefined && typeof optionId !== 'string' || text !== undefined && (typeof text !== 'string' || !text || text.length > 20000)) return error(response, 400, 'validation_failed')
+      const { optionId, text, attachmentIds, version, ...rest } = body
+      if (Object.keys(rest).length || !Number.isInteger(version) || version < 1 || optionId === undefined && text === undefined && !attachmentIds?.length
+        || optionId !== undefined && typeof optionId !== 'string' || text !== undefined && (typeof text !== 'string' || !text || text.length > 20000)
+        || attachmentIds !== undefined && (!Array.isArray(attachmentIds) || attachmentIds.length > 10 || !attachmentIds.every(aid => typeof aid === 'string' && /^[A-Za-z0-9_-]{1,64}$/u.test(aid)))) return error(response, 400, 'validation_failed')
       let result
-      try { result = await facade.answer({ id: first, ...(optionId === undefined ? { text } : { optionId }), version, idempotencyKey: key }) } catch (caught) { return failed(response, caught) }
+      try { result = await facade.answer({ id: first, ...(optionId === undefined ? {} : { optionId }), ...(text === undefined ? {} : { text }), ...(attachmentIds?.length ? { attachmentIds } : {}), version, idempotencyKey: key }) } catch (caught) { return failed(response, caught) }
       return result.outcome === 'conflict' ? error(response, 409, 'conflict', { decision: result.decision }) : json(response, 200, result.decision)
     }
     return error(response, 404, 'not_found')

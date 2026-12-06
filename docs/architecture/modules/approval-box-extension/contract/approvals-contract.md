@@ -15,9 +15,12 @@ Source facts come from Approval Box `docs/api.md` v0.38 and `docs/owner-credenti
 | `GET /api/approvals/summary` | `{schema:"bellteam.approvals-summary.v1", pending, urgent, held, answeredToday, filedToday, byOrigin:{bellteam, external}}`. Counts include every origin; `byOrigin` counts the pending ones. For the menu badge, the ring and the 出どころ chips |
 | `GET /api/approvals?status=pending,held` or `?status=answered,cancelled&cursor=<c>` (+ optional `origin=bellteam\|external`; absent = all; `unknown` counts as `external` for the filter) | `{items:[ViewDecision], nextCursor?}` in Approval Box's order (急ぎ, nearer 期限, older first; answered/cancelled by `updatedAt` newest first) |
 | `GET /api/approvals/:id` | `ViewDecision` |
-| `POST /api/approvals/:id/answer` `{optionId?, text?, version}` + `Idempotency-Key: <uuid>` | updated `ViewDecision`. `optionId` or `text` is required, `version` is required |
+| `POST /api/approvals/:id/answer` `{optionId?, text?, attachmentIds?: string[], version}` + `Idempotency-Key: <uuid>` | updated `ViewDecision`. Any of `optionId`, `text`, `attachmentIds` (1 to 10 ids of this decision's drafts) is required, at least one; an option may carry a comment and files (2026-12-06, Owner; Approval Box api.md `option_id`, `text`, `attachment_ids`). `version` is required. 409 `conflict` keeps the drafts: show the new decision and answer again with the same `attachmentIds` |
+| `POST /api/approvals/:id/attachments?name=<url-encoded file name>` | upload one answer file: the body is the file as it is (no multipart), `Content-Type` is the file's type, `Idempotency-Key` required, at most 20 MiB (413 `too_large` otherwise; the server also refuses a type it does not take with 415 `unsupported_type`; show the message). → `Attachment` (a draft, not yet part of an answer). Ten drafts per decision, 50 MB per answer (Approval Box's limits) |
+| `GET /api/approvals/:id/attachments` | the drafts this decision holds, `{items:[Attachment]}`, for a client that restarts before answering |
+| `DELETE /api/approvals/:id/attachments/:aid` | delete one draft → `{ok:true}`; not possible once an answer holds it (409) |
 | `POST /api/approvals/:id/hold`, `…/unhold` | updated `ViewDecision` |
-| `GET /api/approvals/:id/attachments/:aid` | the bytes with Approval Box's `Content-Type` and `ETag`; for request images and answer attachments (read only; BellTeam cannot upload, the Owner credential does not allow it). The sender may not be ours, so every response carries `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'` and `Content-Disposition: inline` only for png/jpeg/gif/webp (`attachment` for any other type) |
+| `GET /api/approvals/:id/attachments/:aid` | the bytes with Approval Box's `Content-Type` and `ETag`; for request images and answer attachments (a draft before the answer, an answer attachment after it). The sender may not be ours, so every response carries `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'` and `Content-Disposition: inline` only for png/jpeg/gif/webp (`attachment` for any other type) |
 | `GET /api/approvals/events` (SSE) | `event: summary` (the summary body), `event: decision.created\|updated\|deleted` `data: {id, version}`; `Last-Event-ID` resumes; the app refetches what changed. Heartbeat every 25 s |
 | `GET /api/approvals/connection` | `{state: "connected"\|"waiting"\|"denied"\|"not_connected"\|"expired", connectedAt?, expiresAt?}` (no secret ever) |
 | `POST /api/approvals/connect` | starts the connect (device-authorization style, no redirect to the user's server) → `{authorizationUrl, expiresAt}`; `authorizationUrl` is Approval Box's hosted consent page with the request code already in it; the app opens it in the browser, the module polls Approval Box in the background (interval and backoff as Approval Box says) until granted, denied or expired; a second call while waiting returns the same request |
@@ -91,6 +94,8 @@ Visibility never depends on `kind`. A decision whose `session_label` names a Bel
 | 402 | `subscription_expired` | view 2 |
 | 404 | `not_found` | drop it from the list; `by-task`: no block |
 | 429 | `rate_limited` (`Retry-After`) | wait, same button |
+| 413 | `too_large` | upload only: the file is over 20 MiB; say so, same button |
+| 415 | `unsupported_type` | upload only: Approval Box does not take this type; say so, keep the other files |
 | 503 | `unavailable` | view 3 (reconnecting) |
 | 404 on the whole route | module not installed (older body) | view 9 |
 

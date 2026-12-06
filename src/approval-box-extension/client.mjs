@@ -12,9 +12,9 @@ export function createApprovalBoxClient({ fetchImpl = fetch, base = APPROVAL_BOX
   }
   return {
     // method, path ('/v1/...'), {json?, headers?, raw?} -> {status, headers, json | bytes}
-    async call(token, method, path, { json, headers = {}, raw = false } = {}) {
+    async call(token, method, path, { json, bytes, headers = {}, raw = false } = {}) {
       return body(await send(path, { method, headers: { authorization: `Bearer ${token}`, ...(json === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
-        body: json === undefined ? undefined : JSON.stringify(json) }, 30_000), raw)
+        body: bytes ?? (json === undefined ? undefined : JSON.stringify(json)) }, bytes ? 120_000 : 30_000), raw)
     },
     async startPairing() {
       const response = await body(await send('/connector/v1/pairing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device_name: 'BellTeam', client: 'bellteam' }) }, 20_000))

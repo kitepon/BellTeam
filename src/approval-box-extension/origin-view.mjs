@@ -16,7 +16,8 @@ export function classifyOrigin(source = {}, roster = []) {
   return { origin: { kind: 'unknown', basis: 'none', tool: '出どころ不明', ...base, client: 'other' }, requester: null }
 }
 
-const view = list => list.map(item => ({ id: item.id, name: item.name, contentType: item.content_type, size: item.size, sha256: item.sha256 }))
+export const attachmentView = item => ({ id: item.id, name: item.name, contentType: item.content_type, size: item.size, sha256: item.sha256 })
+const view = list => list.map(attachmentView)
 // link: the ViewDecision.link object (read by the caller from the facade and the link record) or null.
 // relayed: the answer relay (F8) handed the answer to BellTeam's delivery; it then stands in for a delivery word Approval Box has not confirmed.
 export function toViewDecision(decision, { roster = [], link = null, relayed = false } = {}) {

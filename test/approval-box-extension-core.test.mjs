@@ -101,6 +101,9 @@ test('L2 hold: on an attached task a not-yet option (id hold|wait|later|not-yet)
     assert.deepEqual(kinds(plan), ['todo note']); assert.equal(plan.row.state, 'answered'); assert.match(plan.actions[0].args.at(-1), /開いたまま/u)
   }
   assert.deepEqual(kinds(planLink({ d: answer({ option_id: 'go' }), row: attached, chart: card('p', 't0') })), ['todo done'])
+  const withComment = planLink({ d: answer({ option_id: 'go', text: '来週から' }), row: attached, chart: card('p', 't0') }) // option + comment follows the option
+  assert.deepEqual(kinds(withComment), ['todo done']); assert.match(withComment.actions[0].args.at(-1), /再開する \/ 来週から/u)
+  assert.deepEqual(kinds(planLink({ d: answer({ option_id: 'hold', text: 'まだ' }), row: attached, chart: card('p', 't0') })), ['todo note'])
   assert.deepEqual(kinds(planLink({ d: answer({ option_id: 'hold' }), row: own, chart: card('approval-k-1', 'decide') })), ['todo done'])
 })
 
