@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 import { bellTeamTools, callBellTeamTool, forkWritesProject } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
+import { hostRefusal } from './server-address.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
 // 席の名札。各CLIの設定が、席のCLIの環境変数 AITERM_SESSION_ID をこのヘッダへ写す（harness-config.mjs）。
@@ -113,6 +114,9 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
 export function createRemoteSeatServer(ingress) {
   return createServer(async (request, response) => {
     try {
+      // SEC-177: loopback Host only (any port: it is the terminal-side forward port, RS05/RS14) and never an Origin; 421, not 403.
+      const refusal = hostRefusal(request, { kind: 'loopback' })
+      if (refusal) return reply(response, 421, { error: refusal })
       const url = new URL(request.url, 'http://bellteam.local')
       if (url.pathname !== REMOTE_SEAT_MCP_PATH && url.pathname !== `${REMOTE_SEAT_MCP_PATH}/call-bridge` && !USER_TOOL_PATH.test(url.pathname)) return reply(response, 404, { error: 'NOT_FOUND' })
       return await ingress(request, response, url)

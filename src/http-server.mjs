@@ -22,6 +22,7 @@ import { createRatchetRulesPort } from './ratchet-rules-port.mjs'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
+import { hostRefusal } from './server-address.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { crossSiteWrite, json } from './http-response.mjs'
 import { logWriteRequest, logReadRequest, recordSlowOrAborted } from './http-request-log.mjs'
@@ -84,7 +85,12 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createRatchetRulesApi({ ratchetRules, internal }),
   ]
 
+  const publicHost = () => { try { return new URL(settings?.configuration('cloudflare')?.publicUrl).hostname.toLowerCase() } catch { return null } }
   const server = createServer(async (request, response) => {
+    // SEC-177: refused before any route (and before any log of the request body).
+    const refusal = hostRefusal(request, internal ? { kind: 'loopback', port: request.socket.localPort }
+      : { kind: 'owner', local: (() => { try { return authMode(request) === 'local' } catch { return false } })(), publicHost: publicHost() })
+    if (refusal) return json(response, 421, { error: refusal })
     const startedAt = Date.now()
     let stage = 'url'
     logWriteRequest(request, response, writeLog)
