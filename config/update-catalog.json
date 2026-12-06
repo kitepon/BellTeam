@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T03:01:17Z",
-  "expiresAt": "2026-12-13T03:01:17Z",
+  "publishedAt": "2026-12-06T03:28:21Z",
+  "expiresAt": "2026-12-13T03:28:21Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8ff2b7643b09830c92fba67625a923e23d956194",
-      "versionId": "sha256:fde916c0ae107bf8fc8081599e87d28f3b4e1f386d961dda5df6281c6d93219d",
+      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
+      "versionId": "sha256:1d8c215dde96a79d1d53c8b5c6c9160b45b04840407d8bc2d45fb08adc514999",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fde916c0ae107bf8fc8081599e87d28f3b4e1f386d961dda5df6281c6d93219d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1d8c215dde96a79d1d53c8b5c6c9160b45b04840407d8bc2d45fb08adc514999"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "部屋一覧を高速化し、決裁箱の回答に選択肢・コメント・添付を付けられるようにします。Claude以外のAIの認証も削除できます。同梱のLatticeを0.122.2にします。"
+        "同梱のLatticeを0.122.3にします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8ff2b7643b09830c92fba67625a923e23d956194",
-      "versionId": "sha256:fde916c0ae107bf8fc8081599e87d28f3b4e1f386d961dda5df6281c6d93219d",
+      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
+      "versionId": "sha256:1d8c215dde96a79d1d53c8b5c6c9160b45b04840407d8bc2d45fb08adc514999",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fde916c0ae107bf8fc8081599e87d28f3b4e1f386d961dda5df6281c6d93219d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1d8c215dde96a79d1d53c8b5c6c9160b45b04840407d8bc2d45fb08adc514999"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,13 +742,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "部屋一覧を高速化し、決裁箱の回答に選択肢・コメント・添付を付けられるようにします。Claude以外のAIの認証も削除できます。同梱のLatticeを0.122.2にします。"
+        "同梱のLatticeを0.122.3にします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "446ea11349c180599ea2be0f7a8884b186702801",
-      "versionId": "967facee7f4891c51496a7572d8fb1c0554cccb0668be9a8b7afb29fdbbe0752",
+      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
+      "versionId": "107dbdd56c908b1aca353f9b8cd6a00bea98673417a42f55762cd0d437d564bf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T025035Z/lattice-446ea11349c180599ea2be0f7a8884b186702801-linux-amd64.tar.gz",
-          "bytes": 15439920,
-          "sha256": "967facee7f4891c51496a7572d8fb1c0554cccb0668be9a8b7afb29fdbbe0752"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-amd64.tar.gz",
+          "bytes": 15440240,
+          "sha256": "107dbdd56c908b1aca353f9b8cd6a00bea98673417a42f55762cd0d437d564bf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T025035Z/lattice-446ea11349c180599ea2be0f7a8884b186702801-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10906,
-          "sha256": "e844b679394432599ce5b9ce096011e67e145cef4f646975aa391b4cc834665d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11090,
+          "sha256": "ee1b22bcc0ee4fbc44df328823b5ff12cd592c01def038c53c5b37fbb8ba89b0"
         },
-        "signerCommit": "446ea11349c180599ea2be0f7a8884b186702801"
+        "signerCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "Lattice 0.122.2を取り込みます。"
+        "Lattice 0.122.3を取り込みます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "446ea11349c180599ea2be0f7a8884b186702801",
-      "versionId": "cbc4059ac3d5447895faf5e411902bc36ed02dc048b07da86b4441f6ac75d80f",
+      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
+      "versionId": "37ecdf69b9df233de097c94b635a8d92dcc8acc874d3c2c7a3acabce90f06493",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T025035Z/lattice-446ea11349c180599ea2be0f7a8884b186702801-linux-arm64.tar.gz",
-          "bytes": 15439929,
-          "sha256": "cbc4059ac3d5447895faf5e411902bc36ed02dc048b07da86b4441f6ac75d80f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-arm64.tar.gz",
+          "bytes": 15440243,
+          "sha256": "37ecdf69b9df233de097c94b635a8d92dcc8acc874d3c2c7a3acabce90f06493"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T025035Z/lattice-446ea11349c180599ea2be0f7a8884b186702801-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10902,
-          "sha256": "b46f2788f80d0227d7b7593da06489e24e4b432aba13485cd7e70419c9aa7c51"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10953,
+          "sha256": "00d66f29ec32818b6c61a60da5609bfa2c4e6bdbf3cf62598e86226717c7dc75"
         },
-        "signerCommit": "446ea11349c180599ea2be0f7a8884b186702801"
+        "signerCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "Lattice 0.122.2を取り込みます。"
+        "Lattice 0.122.3を取り込みます。"
       ]
     },
     {
