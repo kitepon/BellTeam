@@ -9,13 +9,22 @@ services:
     read_only: true
     mem_limit: 4g
     shm_size: 1gb
+    # Root only inside entrypoint.sh to install egress rules, then uid 1002 with an empty capability set.
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID]
     security_opt:
       - no-new-privileges:true
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    networks: [browser-egress]
+    environment:
+      # Docker's default seccomp blocks Chromium's user-namespace sandbox; the container (non-root, no caps, egress-guarded) is the boundary.
+      BELLTEAM_BROWSER_NO_SANDBOX: "1"
     tmpfs:
       - /tmp:exec,size=1g
       - /home/browser:uid=1002,gid=1002,mode=0700,size=256m
     volumes:
-      - ./runtime/server-only/state-data/state/browser-profiles:/srv/bellteam/state/browser-profiles
+      - browser-profiles:/srv/bellteam/state/browser-profiles
       - browser-sidecar-run:/run/bellteam-browser
     healthcheck:
       test: ["CMD", "node", "-e", "const http=require('node:http');const r=http.request({socketPath:'/run/bellteam-browser/sidecar.sock',path:'/healthz'},s=>{process.exit(s.statusCode===200?0:1)});r.on('error',()=>process.exit(1));r.end()"]
@@ -29,5 +38,9 @@ services:
     volumes:
       - browser-sidecar-run:/run/bellteam-browser
 
+networks:
+  browser-egress: {}
+
 volumes:
   browser-sidecar-run:
+  browser-profiles:

@@ -155,7 +155,7 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) 
   })
 }
 
-export function connectWebSocketClient(wsUrl, { headers = {} } = {}) {
+export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null } = {}) {
   return new Promise((resolve, reject) => {
     const parsed = new URL(wsUrl)
     const isSecure = parsed.protocol === 'wss:'
@@ -163,8 +163,7 @@ export function connectWebSocketClient(wsUrl, { headers = {} } = {}) {
     const key = randomBytes(16).toString('base64')
     const req = reqFn({
       protocol: isSecure ? 'https:' : 'http:',
-      hostname: parsed.hostname,
-      port: parsed.port || (isSecure ? 443 : 80),
+      ...(socketPath ? { socketPath } : { hostname: parsed.hostname, port: parsed.port || (isSecure ? 443 : 80) }),
       path: parsed.pathname + parsed.search,
       headers: {
         Connection: 'Upgrade',

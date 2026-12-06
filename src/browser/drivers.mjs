@@ -33,7 +33,9 @@ function sidecarJsonRequest(endpoint, method, path, body = null) {
 export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   const launched = await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/ensure', { profileSlot })
   if (!launched?.wsEndpoint) throw browserError('BROWSER_SIDECAR_INVALID', 502, 'Sidecar did not return a CDP WebSocket endpoint')
-  const ws = await connectWebSocketClient(launched.wsEndpoint)
+  const viaSocket = !/^https?:\/\//u.test(sidecarEndpoint)
+  // The sidecar's Chromium listens on its own loopback only; the parent reaches CDP through the sidecar's unix socket.
+  const ws = await connectWebSocketClient(launched.wsEndpoint, viaSocket ? { socketPath: sidecarEndpoint } : {})
 
   let nextId = 1
   const pending = new Map()

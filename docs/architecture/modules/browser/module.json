@@ -52,6 +52,7 @@
     "src/browser/http-api.mjs",
     "distribution/browser-sidecar/Dockerfile",
     "distribution/browser-sidecar/launcher.mjs",
+    "distribution/browser-sidecar/entrypoint.sh",
     "compose.browser-sidecar.yaml"
   ]
 }

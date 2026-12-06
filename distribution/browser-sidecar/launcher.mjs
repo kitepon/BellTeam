@@ -2,6 +2,7 @@
 // On-demand isolated GUI Chromium launcher over Xvfb (never --headless, avoiding Google login blocks).
 import { spawn } from 'node:child_process'
 import { createServer, request as httpRequest } from 'node:http'
+import { connect as netConnect } from 'node:net'
 import { chmod, mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
@@ -12,6 +13,9 @@ const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 4)
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
 let nextDisplay = 20
+
+// Chromium's CDP port is loopback-only inside this container; callers get this socket-relative URL instead.
+const cdpPath = slot => `ws://sidecar/v1/cdp/${slot}`
 
 function sanitizeSlot(slot) {
   const s = String(slot ?? 'shared').trim()
@@ -43,7 +47,7 @@ async function fetchDebuggerUrl(port) {
 async function ensureProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
   const existing = instances.get(slot)
-  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: existing.wsEndpoint }
+  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
 
   if (instances.size >= MAX_INSTANCES) {
     const oldestKey = instances.keys().next().value
@@ -67,9 +71,9 @@ async function ensureProfileInstance(rawSlot) {
     `--user-data-dir=${profileDir}`,
     '--password-store=basic',
     '--disable-blink-features=AutomationControlled',
+    ...(process.env.BELLTEAM_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
     '--no-first-run',
     '--no-default-browser-check',
-    '--disable-dev-shm-usage=false',
     '--window-size=1280,800',
     '--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0',
@@ -99,7 +103,7 @@ async function ensureProfileInstance(rawSlot) {
   const entry = { proc, xvfb, port, wsEndpoint }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
-  return { profileSlot: slot, wsEndpoint }
+  return { profileSlot: slot, wsEndpoint: cdpPath(slot) }
 }
 
 await mkdir(dirname(SOCKET_PATH), { recursive: true })
@@ -128,6 +132,25 @@ const server = createServer(async (req, res) => {
   }
 })
 
+// Relay a CDP WebSocket upgrade to the slot's Chromium (Host rewritten to loopback; Origin dropped so Chromium accepts it).
+server.on('upgrade', (req, socket, head) => {
+  const m = /^\/v1\/cdp\/([a-z0-9][a-z0-9_-]{0,63})$/u.exec(req.url ?? '')
+  const entry = m && instances.get(m[1])
+  if (!entry || entry.proc.exitCode !== null) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return }
+  const upstream = netConnect(entry.port, '127.0.0.1', () => {
+    const headers = Object.entries(req.headers).filter(([k]) => k !== 'origin' && k !== 'host')
+    const lines = [`GET ${new URL(entry.wsEndpoint).pathname} HTTP/1.1`, `Host: 127.0.0.1:${entry.port}`, ...headers.map(([k, v]) => `${k}: ${v}`), '', '']
+    upstream.write(lines.join('\r\n'))
+    if (head?.length) upstream.write(head)
+    upstream.pipe(socket)
+    socket.pipe(upstream)
+  })
+  upstream.once('error', () => socket.destroy())
+  socket.once('error', () => upstream.destroy())
+  socket.once('close', () => upstream.destroy())
+})
+
+// The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.
 server.listen(SOCKET_PATH, async () => {
-  await chmod(SOCKET_PATH, 0o660).catch(() => {})
+  await chmod(SOCKET_PATH, 0o666).catch(() => {})
 })
