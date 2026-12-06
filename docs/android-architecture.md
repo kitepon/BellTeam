@@ -97,6 +97,7 @@ flowchart TD
 
 - 予定・ゴール・会話の書き出し（UX監査第1段 F13）：会話一覧の入口に「予定」「ゴール」を足し、Linuxの`SchedulesPage`・`GoalsPage`をそのまま1ページとして開く（編集は既存のシート）。会話の上部に「会話を書き出す」を足す：保存先はAndroidの保存選択（パスでなく内容アドレス）で選び、ワークスペースの`ExportAsync`が一時ファイルへ書いたものを選んだ先へ写して一時ファイルを消す。状態の持ち主と接続は変わらない。
 - メンバー・ルームの作成と編集、プロフィールと操作、共有先（UX監査第1段 F13 続き）：入口に「+ メンバー」「+ ルーム」を足し、Linuxの`MemberEditorView`・`RoomEditorView`をシートで開く。ヘッダーの編集はルームなら`RoomEditorView`、メンバーなら既存のメンバー編集ページ。ヘッダーの情報ボタンはLinuxの`ProfileView`（再起動・チャートの各ボタン・Botの画面を見る）を1ページで開き、PhoneShellが`IInspectorHost`を担う（アバター切り抜きはスマホ未対応で取り消し扱い）。「Botの画面を見る」は`ScreenView`を1ページで開き、閉じるとプロフィールへ戻す。他アプリからの共有（ACTION_SEND text/plain）は`ShareIntake`が2分預かり、接続後にLinuxと同じ共有先シートを開く。サーバー案内ボタンも案内ページを開く。
+- ブロック一覧・稼働中に数えない処理・予定コマンドの折りたたみ（UX監査第1段 F13）は、LinuxのLatticeWindow・SettingsWindow・ScheduleEditorsと同じコードで、Androidの工程表ページと詳細設定からそのまま開く（図は[linux-architecture](linux-architecture.md)）。
 Androidの画面はLinuxと同じ画面部品なので、文言の置き場もLinuxの資源を取り込む（`LinuxStrings`＋`linux/BellTeam.Linux/Resources/Strings.resx`を`BellTeam.Android.csproj`でリンク）。Android固有の文言（通知の名前など）は`android/BellTeam.Android/Text/Strings.resx`（`AndroidStrings`）。マニフェストとアプリ名に日本語は無いので、`strings.xml`は今は置かない。触るのは画面の文言の置き場だけで、機能・入出力・状態・接続・失敗の扱いは変わらない。詳しい規則は[linux-architecture.md](linux-architecture.md)の「画面の文言」。
 
 ## 現在の範囲と順序

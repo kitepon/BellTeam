@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory }
+public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory, Exclusions }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -39,6 +39,7 @@ public static class SettingsPageInfo
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Title,
         SettingsPage.Memory => LinuxStrings.Memory_Title,
+        SettingsPage.Exclusions => LinuxStrings.Exclusions_Title,
         SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16,
         SettingsPage.Rules => LinuxStrings.SettingsEditors_RefreshRows_2,
         SettingsPage.RatchetRules => LinuxStrings.SettingsRatchetRules_Title,
@@ -60,6 +61,7 @@ public static class SettingsPageInfo
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Detail,
         SettingsPage.Memory => LinuxStrings.Memory_Detail,
+        SettingsPage.Exclusions => BellTeam.Core.RunningExclusions.Explain,
         SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1,
         SettingsPage.Rules => LinuxStrings.Settings_Detail_Rules,
         SettingsPage.RatchetRules => LinuxStrings.Settings_Detail_RatchetRules,
