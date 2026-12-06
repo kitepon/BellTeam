@@ -66,4 +66,7 @@
   <data name="AccountCard_Manage" xml:space="preserve"><value>定期購入を管理・解約</value><comment> | sites: AccountCard.cs RenderBody | ja chars: 10</comment></data>
   <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>確認しました。購読は有効です。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 15</comment></data>
   <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>確認しました。有効な購読は見つかりませんでした。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 24</comment></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>予定</value><comment> | sites: PhoneShell.cs entries | ja chars: 2</comment></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>ゴール</value><comment> | sites: PhoneShell.cs entries | ja chars: 3</comment></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>会話を書き出す</value><comment> | sites: PhoneShell.cs header | ja chars: 7</comment></data>
 </root>
