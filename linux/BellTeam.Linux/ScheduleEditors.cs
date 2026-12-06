@@ -154,7 +154,7 @@ public sealed class SchedulesPage : ListPage
     private void AskDelete(ScheduledEntry entry)
     {
         alertLayer.Children.Clear();
-        alertLayer.Children.Add(AlertFrame(LinuxStrings.ScheduleEditors_AskDelete_1, "", () => alertLayer.IsVisible = false,
+        alertLayer.Children.Add(AlertFrame(LinuxStrings.Confirm_ScheduleDelete(entry.Schedule.Title), "", () => alertLayer.IsVisible = false,
             new AlertChoice(LinuxStrings.MemberEditors_AskDelete_1, () => _ = ActAsync(() => workspace.Planning.DeleteScheduleAsync(entry, Token)), Destructive: true), new AlertChoice(LinuxStrings.EditorForm_CloseLabel_2, Bold: true)));
         alertLayer.IsVisible = true;
     }

@@ -576,7 +576,15 @@ public sealed partial class SettingsWindow
             var host = new Uri(workspace.Server).Host; var cloudflare = workspace.AuthMode == "cloudflare";
             page.Children.Add(FormSection(LinuxStrings.SettingsPages_ConnectionPage_1, new GroupCard(Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_2, host.Length == 0 ? LinuxStrings.FeatureEditor_InitializeAsync_7 : host)), Row(LabeledRow(LinuxStrings.SettingsPages_ConnectionPage_4, cloudflare ? "Cloudflare Access" : LinuxStrings.SettingsPages_ConnectionPage_5)))));
             page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.Refresh, LinuxStrings.SettingsPages_ConnectionPage_6, Violet, changeServer))), LinuxStrings.SettingsPages_ConnectionPage_7));
-            if (cloudflare) page.Children.Add(FormSection(null, new GroupCard(Row(IconButtonRow(SettingsIcons.SignOut, LinuxStrings.SettingsPages_ConnectionPage_8, Red, signOut)))));
+            if (cloudflare)
+            {
+                // F20: the first press asks (what stays), the second signs out; the question goes back when the pointer or focus leaves the row.
+                var asking = false; Grid? leave = null;
+                void Say(string words) => leave!.Children.OfType<TextBlock>().Last().Text = words;
+                leave = IconButtonRow(SettingsIcons.SignOut, LinuxStrings.SettingsPages_ConnectionPage_8, Red, () => { if (asking) { asking = false; Say(LinuxStrings.SettingsPages_ConnectionPage_8); signOut?.Invoke(); } else { asking = true; Say(LinuxStrings.Confirm_SignOutBody); } });
+                leave.PointerExited += (_, _) => { if (asking) { asking = false; Say(LinuxStrings.SettingsPages_ConnectionPage_8); } };
+                page.Children.Add(FormSection(null, new GroupCard(Row(leave))));
+            }
         }
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_Cloudflare, token, "cloudflare");
     }

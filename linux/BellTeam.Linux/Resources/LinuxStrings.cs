@@ -1068,4 +1068,8 @@ internal static class LinuxStrings
     public static string ReturnLinkBox_Label => Get("ReturnLinkBox_Label");
     public static string ReturnLinkBox_Take => Get("ReturnLinkBox_Take");
     public static string ReturnLinkBox_Hint => Get("ReturnLinkBox_Hint");
+    public static string Confirm_GoalClear => Get("Confirm_GoalClear");
+    public static string Confirm_Restart => Get("Confirm_Restart");
+    public static string Confirm_SignOutBody => Get("Confirm_SignOutBody");
+    public static string Confirm_ScheduleDelete(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Confirm_ScheduleDelete"), a0);
 }

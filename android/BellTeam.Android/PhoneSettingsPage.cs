@@ -30,7 +30,9 @@ public sealed class PhoneSettingsPage : ScrollViewer
         // Cloudflare Access servers: the login lives in the WebView and the container, so leaving it is an explicit step (Windows has the same button).
         if (workspace.AuthMode == "cloudflare")
         {
-            var leave = Capsule(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_5, Fill, Ink, 8, 13, new Thickness(14, 8)); leave.FontWeight = FontWeight.Normal; leave.HorizontalAlignment = HorizontalAlignment.Left; leave.Margin = new Thickness(0, 8, 0, 0); leave.Click += (_, _) => signOut();
+            var leave = Capsule(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_5, Fill, Ink, 8, 13, new Thickness(14, 8)); leave.FontWeight = FontWeight.Normal; leave.HorizontalAlignment = HorizontalAlignment.Left; leave.Margin = new Thickness(0, 8, 0, 0); var leaveLabel = leave.Content; var leaving = false;   // F20: the first press asks, the second signs out; leaving the button takes the question back
+            leave.Click += (_, _) => { if (leaving) { leaving = false; leave.Content = leaveLabel; signOut(); } else { leaving = true; leave.Content = AndroidStrings.PhoneSettingsPage_Confirm_SignOut; } };
+            leave.LostFocus += (_, _) => { if (leaving) { leaving = false; leave.Content = leaveLabel; } };
             connection.Children.Add(leave);
         }
         column.Children.Add(Card(connection));

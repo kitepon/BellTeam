@@ -97,7 +97,14 @@ internal static class GoalCard
             if (snapshot.CanEdit) Button(LinuxStrings.GoalViews_Build_2, () => onEdit("edit"));
             if (snapshot.CanPause) Button(LinuxStrings.GoalViews_Build_3, () => onAction("pause"));
             if (snapshot.CanResume) Button(LinuxStrings.GoalViews_Build_4, () => onAction("resume"));
-            if (snapshot.CanClear) Button(LinuxStrings.GoalViews_Build_5, () => onAction("clear"), destructive: true);
+            if (snapshot.CanClear)
+            {
+                // F20: the first press asks (what is lost), the second cancels the goal; leaving the button takes the question back.
+                var clear = LinuxStrings.GoalViews_Build_5; var asking = false; Button? cancel = null;
+                cancel = GoalUi.ActionButton(clear, () => { if (asking) { asking = false; cancel!.Content = clear; onAction("clear"); } else { asking = true; cancel!.Content = LinuxStrings.Confirm_GoalClear; } }, true, !busy);
+                cancel.LostFocus += (_, _) => { if (asking) { asking = false; cancel.Content = clear; } };
+                actions.Children.Add(cancel);
+            }
             Add(actions);
             if (snapshot.Goal is null && !snapshot.HasAction) Add(GoalUi.Text(LinuxStrings.GoalViews_Build_6, 13, muted));
             if (snapshot.UnavailableActions is { Length: > 0 } unavailable) Add(GoalUi.Text(LinuxStrings.GoalViews_Build_8(string.Join(LinuxStrings.GoalViews_Build_7, unavailable)), 13, muted));
