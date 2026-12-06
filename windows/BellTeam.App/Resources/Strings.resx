@@ -1057,4 +1057,41 @@
   <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバーへ届きます。</value></data>
   <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>送信先を選ばずに送ったメッセージは、このメンバー（{0}）へ届きます。</value></data>
   <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>最初のメンバー</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>メモリ制御</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>席のメモリ</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>使用量が割合を超えると、動いていない席を早めに休ませ、催促で寝ている席を起こすのを保留します。</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>席に使うメモリの上限（GB。空欄ならコンテナの上限に従う）</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>早期休止を始める割合（%）</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>催促での起動を保留する割合（%）</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>動いていない席が休むまでの時間（分）</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>保存しています…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>保存しました。</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>数字で入れてください。</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>読み込んでいます…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>つながるまで、間隔をあけて読み直します。</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>メモリ制御は、オーナーの設定画面からだけ使えます。</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>このサーバーでは、メモリ制御を使えません。</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>メモリ制御の設定を読み込めませんでした。</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>読み直す</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>メモリ設定が別の場所で変更されました。最新の値を読み込みます。</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>保存できたか確認できません。最新の値を読み込みます。</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>保存できませんでした。</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>コンテナのメモリ上限</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>コンテナ全体で使えるメモリです。反映するとBellTeamが再起動します。</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>現在の上限</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>サーバーのメモリ</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>上限なし</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>新しい上限（GB。空欄なら上限なし）</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>このサーバーでは、設定画面からコンテナのメモリ上限を変えられません。</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>BellTeamを再起動して反映</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeamが再起動します。動いている席は止まり、終わるまでつながりません。続けますか？</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>再起動して反映</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>やめる</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>反映を始められませんでした。</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>メモリ上限の変更は始まっていません。</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>つながりません。再起動が終わるのを待っています。</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>原因: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>席に使うメモリと、コンテナのメモリ上限を決めます。</value></data>
 </root>

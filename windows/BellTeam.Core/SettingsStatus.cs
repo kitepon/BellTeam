@@ -7,7 +7,7 @@ namespace BellTeam.Core;
 
 public enum SettingsTone { Gray, Green, Violet, Orange }
 
-public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, Features, Integrations, Advanced, Connection, Display, Billing, Update, About, Stop }
+public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, Features, Integrations, Advanced, Memory, Connection, Display, Billing, Update, About, Stop }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -40,7 +40,7 @@ public static class SettingsPages
     {
         SettingsPage.Profile => CoreStrings.SettingsStatus_Title_1, SettingsPage.Ai => CoreStrings.SettingsStatus_Title_2, SettingsPage.Summary => CoreStrings.SettingsStatus_Title_3, SettingsPage.Terminals => CoreStrings.SettingsStatus_Title_4, SettingsPage.Exclusions => CoreStrings.SettingsStatus_Title_5,
         SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Title_15, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
-        SettingsPage.Integrations => CoreStrings.SettingsStatus_Title_16, SettingsPage.Advanced => CoreStrings.SettingsStatus_Title_17,
+        SettingsPage.Integrations => CoreStrings.SettingsStatus_Title_16, SettingsPage.Advanced => CoreStrings.SettingsStatus_Title_17, SettingsPage.Memory => CoreStrings.SettingsStatus_Title_Memory,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Title_9, SettingsPage.Display => CoreStrings.SettingsStatus_Title_10, SettingsPage.Billing => CoreStrings.SettingsStatus_Title_11, SettingsPage.Update => CoreStrings.SettingsStatus_Title_12,
         SettingsPage.About => CoreStrings.SettingsStatus_Title_13, _ => CoreStrings.SettingsStatus_Title_14
     };
@@ -59,6 +59,7 @@ public static class SettingsPages
         SettingsPage.Features => CoreStrings.SettingsStatus_Detail_9,
         SettingsPage.Integrations => CoreStrings.SettingsStatus_Detail_Integrations,
         SettingsPage.Advanced => CoreStrings.SettingsStatus_Detail_Advanced,
+        SettingsPage.Memory => CoreStrings.SettingsStatus_Detail_Memory,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Detail_10,
         SettingsPage.Display => CoreStrings.SettingsStatus_Detail_11,
         SettingsPage.Billing => CoreStrings.SettingsStatus_Detail_12,

@@ -581,6 +581,12 @@ public sealed partial class SettingsWindow
         var exChevron = Glyph("\uE76C", 12, Secondary); exChevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(exChevron, 1); exGrid.Children.Add(exChevron);
         exclusionsCard.Children.Add(FillRow(exGrid, () => _ = SelectAsync(SettingsPage.Exclusions)));
         var exHolder = Card(exclusionsCard); exHolder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(exHolder);
+        var memGrid = new Grid(); memGrid.ColumnDefinitions.Add(new ColumnDefinition()); memGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var memTitles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        memTitles.Children.Add(Text(SettingsPageInfo.Title(SettingsPage.Memory), 14, Ink)); memTitles.Children.Add(Text(SettingsPageInfo.Detail(SettingsPage.Memory), 12, Secondary, null, new Thickness(0, 2, 0, 0)));
+        memGrid.Children.Add(memTitles);
+        var memChevron = Glyph("\uE76C", 12, Secondary); memChevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(memChevron, 1); memGrid.Children.Add(memChevron);
+        var memHolder = Card(FillRow(memGrid, () => _ = SelectAsync(SettingsPage.Memory))); memHolder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(memHolder);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_Diagnostics, token, "diagnostics");
     }
 
