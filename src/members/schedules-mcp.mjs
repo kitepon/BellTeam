@@ -47,8 +47,18 @@ export const botScheduleTools = [
   },
 ]
 
+// SEC-173(a): a remote seat or a fork acts on its own Bot only, and a fork never stores a command (it runs sh -c in a Bot project).
+function assertScheduleCaller({ registry, from, args, fork }) {
+  const limited = fork || Boolean(registry.get?.(from)?.terminalId)
+  if (limited && args.botId !== undefined && args.botId !== from)
+    throw Object.assign(new Error('SCHEDULE_FOREIGN_BOT_FORBIDDEN'), { code: 'SCHEDULE_FOREIGN_BOT_FORBIDDEN', status: 403 })
+  if (fork && (args.command !== undefined || args.template !== undefined))
+    throw Object.assign(new Error('SCHEDULE_COMMAND_FORK_FORBIDDEN'), { code: 'SCHEDULE_COMMAND_FORK_FORBIDDEN', status: 403 })
+}
+
 export const scheduleToolHandlers = {
-  async set_schedule({ registry, from, args }) {
+  async set_schedule({ registry, from, args, fork }) {
+    assertScheduleCaller({ registry, from, args, fork })
     const { botId = from, ...schedule } = args
     if (schedule.template) {
       if (schedule.command !== undefined) throw new Error('SCHEDULE_ACTION_INVALID')
@@ -59,7 +69,8 @@ export const scheduleToolHandlers = {
   async list_schedules({ registry, from, args }) {
     return { schedules: await registry.listSchedules(args.botId ?? from) }
   },
-  async remove_schedule({ registry, from, args }) {
+  async remove_schedule({ registry, from, args, fork }) {
+    assertScheduleCaller({ registry, from, args, fork })
     await registry.removeSchedule(args.botId ?? from, args.id)
     return { removed: args.id }
   },

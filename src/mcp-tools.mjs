@@ -188,7 +188,7 @@ async function runBellTeamTool(context) {
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
     return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store,
       deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)) })
-  if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args })
+  if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args, fork: context.fork })
   if (Object.hasOwn(usageToolHandlers, name)) return usageToolHandlers[name]({ ...context, args })
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })

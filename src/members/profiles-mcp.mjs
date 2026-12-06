@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { readFile, realpath } from 'node:fs/promises'
+import { extname, sep } from 'node:path'
 import { objectSchema } from '../mcp-schema.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
@@ -156,7 +156,13 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   }
   if (name === 'set_avatar') {
     const botId = args.botId ?? from
-    const source = await resolveBotImagePath(registry.get(from), args.path)
+    const caller = registry.get(from)
+    const source = await resolveBotImagePath(caller, args.path)
+    // SEC-173(c): a remote seat's own files are on its terminal; on the body it may read only inside its own project folder.
+    if (caller?.terminalId) {
+      const [real, root] = await Promise.all([realpath(source), realpath(caller.project)])
+      if (real !== root && !real.startsWith(root + sep)) throw new Error('IMAGE_PATH_INVALID')
+    }
     const mime = avatarMime(source)
     const image = `data:${mime};base64,${(await readFile(source)).toString('base64')}`
     // The registry clears the stale crop/source of the field it changes; the other slot is never in the changes.

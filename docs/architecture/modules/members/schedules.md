@@ -199,6 +199,8 @@ Bot command schedules accept an optional `notify`: `failure` (default, existing 
 | other non-zero, signal, runner exception | failure to Bot + Owner (SC4) | same failure to Bot + Owner (SC4) |
 | aborted by AI stop | no message | no message |
 
+Caller limits (SEC-173(a)): `set_schedule` / `remove_schedule` from a remote seat (the caller Bot has `terminalId`) or a fork act only on the caller's own Bot (`botId` omitted or equal to `from`; else `SCHEDULE_FOREIGN_BOT_FORBIDDEN` 403), and a fork never stores a `command` or `template` (`SCHEDULE_COMMAND_FORK_FORBIDDEN` 403). Read-time checks, no stored state. A container seat is unchanged.
+
 Usage: a one-shot job is `kind=once` with `at` now and the job itself as the command. A repeating check is cron/interval whose command exits 75 while pending and 0 with the result text when the awaited thing has ended. The awaited thing's own failure (CI red) is a finished check: exit 0 and say it in the output. Non-zero means the check itself broke, which keeps the existing Owner-visible failure contract. The woken Bot removes its repeating check with remove_schedule.
 
 shortcut: the scheduler does not disable a repeating check after its result; a check still enabled at its next time runs again. Upgrade to a revision-CAS disable on the existing owner writer if Bots miss removals.
