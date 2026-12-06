@@ -56,7 +56,7 @@ flowchart TD
 | 窓口 | 入力・既caller | 出力・失敗の意味 |
 | --- | --- | --- |
 | auth | Web/Appleのsetup/harness-auth HTTP、席MCP complete_setup → 内部HTTP。Onboarding/HarnessAuthへ委譲 | 公開段階・auth_ui・typed失敗。内部のsetup/harness・setup/auth/inputとharness-auth変更は拒否し、setup/start・completeは維持。Aitermの本人性やvendor認証内部を所有しない |
-| settings | GET/PATCH settings、get_settings/update_settings → FeatureSettings | 公開値は秘密を伏せる。各fieldは`required`（有効化に必須か）を持つ。詳細は[flows](flows.md#任意機能設定を保存したことと適用できたことを分ける)。内部は本人の提出済みsecretRequestIdだけ。保存後の適用失敗はFEATURE_APPLY_FAILEDで保存値と公開エラーが残る |
+| settings | GET/PATCH settings、get_settings/update_settings → FeatureSettings。席（`update_settings`と内部PATCH）は`cloudflare`を変えられない（403 `SETTINGS_FEATURE_OWNER_ONLY`、SEC-173 b）。Cloudflare AccessはOwnerの公開HTTPだけが保存する | 公開値は秘密を伏せる。各fieldは`required`（有効化に必須か）を持つ。詳細は[flows](flows.md#任意機能設定を保存したことと適用できたことを分ける)。内部は本人の提出済みsecretRequestIdだけ。保存後の適用失敗はFEATURE_APPLY_FAILEDで保存値と公開エラーが残る |
 | notify | Messenger/RoomMessengerのdirect/roomとカード作成のsecret/question callback、notifications端末HTTP | 本文/秘密値なしの通知。通知失敗を会話保存失敗へ変換しない。端末表示完了は保証しない |
 | 質問/秘密 | ask_owner/request_secret/get_secret_request/cancel_secret_request/use_secretとowner-questions/secret-requests HTTP | 作成は内部、提出/回答は公開。Bot取下げは本人のpending/submitted依頼（submittedは値を消す）。秘密はsubmitted + notification failedを返し、質問はanswered保存後の会話受付例外をそのまま共通HTTPエラー変換へ渡す |
 | home login | Apple/Windows/Linux/Androidの`/api/home/*`（nonce・prove・console・session・sessions・addresses）。bodyがpeerとbearerだけを`home.handle`へ渡す。hostの`bellteam-console` → body所有のunix socket → `home.console` | ライブラリのhome wire v1そのまま（`{error: CODE}`、判定不能は503でtokenを消さない）。Enforcedではbodyのguardが`Authorization: Bearer`を判定し、Cloudflare JWTはもう持ち主の証明にならない。別の端末の持ち主・パスは持たない |

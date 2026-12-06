@@ -175,6 +175,8 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     if (settingsMatch && request.method === 'PATCH') {
       if (!settings) return json(response, 404, { error: 'NOT_FOUND' })
       const body = await readJson(request, 32768)
+      // SEC-173 (b): the internal (seat) listener never changes the Cloudflare Access authorizer; only the Owner's public route does.
+      if (internal && settingsMatch[1] === 'cloudflare') return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY' })
       const botId = internal ? body.botId : undefined
       if (internal) delete body.botId
       const setting = await settings.update(settingsMatch[1], body, { secretRequests, botId, allowSecretValues: !internal, usageContext: await context('settings.update') })
