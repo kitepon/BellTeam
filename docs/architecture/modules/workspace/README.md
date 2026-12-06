@@ -2,7 +2,7 @@
 
 担当：ミルク（`bot-52cb0967`）。Bot ワークスペースのファイル一覧・閲覧・直接編集（ETag 楽観ロック）、`ripgrep` 全文検索・ファジーファイル検索、Git status / Diff / Discard、選択行・Diff ハンクからの Bot 直接指示送信、隔離 HTML / Markdown / Mermaid プレビュー、および全クライアント（Apple / Windows / Android / Linux）共通のワークスペース Web パネルを所有する。
 
-全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
+パネルの状態遷移（タブ・空状態・右端レール）は [src/workspace/README.md](../../../../src/workspace/README.md) が正本。全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
 
 ## 公開窓口（`provides`）
 
