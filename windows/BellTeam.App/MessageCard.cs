@@ -20,7 +20,7 @@ public sealed class MessageCard : ContentControl
     private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
     private string? messageId;
     private Grid? layout;
-    private AvatarTile? avatar; private StackPanel? headRow;
+    private AvatarTile? avatar; private FrameworkElement? headRow; private MarkdownView? leadBody;
     private TextBlock? stackName;
     private RemoteImages? stackImages;
     private StackPanel? stack;
@@ -202,8 +202,18 @@ public sealed class MessageCard : ContentControl
         originMark = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)) };
         contentBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), ContextMenu = menu };
         contentBorder = new Border { BorderBrush = Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 2, 0, 2), Child = contentBody };
-        if (Workspace.IsRoom && !outgoing) avatar = new AvatarTile { Width = 22, Height = 22, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Workspace = Workspace }; else avatar = null;
-        headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; if (avatar is not null) headRow.Children.Insert(0, avatar);
+        if (Workspace.IsRoom && !outgoing)
+        {
+            // Owner 2026-12-07 (card A'): a 44 avatar at the left; beside it the name on top and the first paragraph on the avatar's bottom edge; the rest of the text runs the full card width under this row.
+            avatar = new AvatarTile { Width = 44, Height = 44, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = Workspace };
+            heading.FontSize = 16.5;
+            leadBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), VerticalAlignment = VerticalAlignment.Bottom, ContextMenu = new ContextMenu { Items = { new MenuItem { Header = AppStrings.MessageCard_copyButton_1, Command = System.Windows.Input.ApplicationCommands.Copy } } } };
+            var side = new Grid { MinHeight = 44 }; side.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); side.RowDefinitions.Add(new RowDefinition());
+            Grid.SetRow(leadBody, 1); side.Children.Add(heading); side.Children.Add(leadBody);
+            var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition());
+            Grid.SetColumn(side, 1); grid.Children.Add(avatar); grid.Children.Add(side); headRow = grid;
+        }
+        else { avatar = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
         stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
         accentName = null;
@@ -214,7 +224,7 @@ public sealed class MessageCard : ContentControl
         footer = new Grid(); footer.ColumnDefinitions.Add(new ColumnDefinition()); footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(timeLine, 0); Grid.SetColumn(actions, 1); footer.Children.Add(timeLine); footer.Children.Add(actions);
         var column = new StackPanel { Children = { stackName, stackImages, bubble, footer } };
-        // Owner 2026-12-04: the bubble uses the full width; a room's sender avatar (22) sits in the name row inside the bubble, and only a 22 offset marks the opposite side.
+        // Owner 2026-12-04: the bubble uses the full width; a room's sender avatar sits in the head row inside the bubble, and only a 22 offset marks the opposite side.
         layout = new Grid { Margin = outgoing ? new Thickness(22, 0, 0, 0) : new Thickness(0, 0, 22, 0) };
         layout.Children.Add(column);
         Content = new CappedRow { Child = layout, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left }; // fills the width like a Mac bubble, up to a cap, at the sender's side
@@ -270,10 +280,12 @@ public sealed class MessageCard : ContentControl
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
         var (comment, content) = origin is null ? (text, "") : Timeline.OriginParts(message);
-        try { body!.Source = comment; contentBody!.Source = content; }
+        var (lead, rest) = leadBody is not null && !hasStack && !string.IsNullOrEmpty(senderName) ? Timeline.SplitLead(comment) : ("", comment);
+        try { if (leadBody is not null) leadBody.Source = lead; body!.Source = rest; contentBody!.Source = content; }
         catch (NotSupportedException error) { body!.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(UserError.Text(error)))); }
-        if (Timeline.IsThinkingBubble(Message)) { body!.Document.FontStyle = FontStyles.Italic; body.Document.Foreground = Muted; } // every Source change builds a new document, so the style is set after it
-        body!.Visibility = comment.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (Timeline.IsThinkingBubble(Message)) { foreach (var part in new[] { body, leadBody }) if (part is not null) { part.Document.FontStyle = FontStyles.Italic; part.Document.Foreground = Muted; } } // every Source change builds a new document, so the style is set after it
+        if (leadBody is not null) leadBody.Visibility = lead.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
+        body!.Visibility = rest.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         contentBorder!.Visibility = content.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.Visibility = originMark.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
