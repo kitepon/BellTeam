@@ -48,6 +48,10 @@
       "port": "history"
     },
     {
+      "module": "conversation",
+      "port": "room-access"
+    },
+    {
       "module": "execution",
       "port": "turn"
     },

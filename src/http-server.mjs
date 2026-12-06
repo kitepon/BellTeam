@@ -106,7 +106,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       // a485: the login-billing home part. /api/home/* judges itself; once the server is Enforced a session is the only owner proof
       // (a stateless guard on the published set), and "cannot judge" is 503, never 401. Seats on the internal listener are unchanged.
       if (homeFront && !internal && await homeFront.route(request, response, url)) return
-      if (await workspacePublicRoutes(request, response, url)) return
+      if (await workspacePublicRoutes(request, response, url) !== false) return
       stage = 'authorize'
       let authenticated
       if (homeFront && !internal) {
