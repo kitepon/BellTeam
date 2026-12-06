@@ -65,6 +65,16 @@ public sealed class HarnessAccountsApi(BellApi api)
     }
 }
 
+public static class AccountLogin
+{
+    // Owner-only DELETE (harness-accounts.md "Public HTTP"); false means an older body without the route (HTTP 404 NOT_FOUND), any other failure throws.
+    public static async Task<bool> RemoveAsync(BellApi api, string slot, CancellationToken token = default, string harness = "claude")
+    {
+        try { await api.DeleteAsync($"/api/accounts/{harness}/{Uri.EscapeDataString(slot)}/login", token); return true; }
+        catch (BellApiException error) when (error is { Status: HttpStatusCode.NotFound, Code: "NOT_FOUND" }) { return false; }
+    }
+}
+
 public static class AccountText
 {
     private static readonly TimeSpan Jst = TimeSpan.FromHours(9);

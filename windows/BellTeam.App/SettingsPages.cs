@@ -284,6 +284,19 @@ public sealed partial class SettingsWindow
             if (!token.IsCancellationRequested) await Reload();
         }
 
+        async Task RemoveLoginAsync(string slot)
+        {
+            var confirmation = new ConfirmationWindow(AppStrings.ClaudeLogin_Remove, AppStrings.ClaudeLogin_RemoveConfirm(AccountText.SlotName(slot)), AppStrings.ClaudeLogin_Remove) { Owner = DialogOwner };
+            if (confirmation.ShowDialog() != true || token.IsCancellationRequested) return;
+
+            host.IsEnabled = false;
+            try { resetNotice = await AccountLogin.RemoveAsync(workspace.Management.Api, slot, token) ? AppStrings.ClaudeLogin_Removed(AccountText.SlotName(slot)) : AppStrings.ClaudeLogin_RemoveUnavailable; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error) { resetNotice = AppStrings.ClaudeLogin_RemoveFailed(error.Message); }
+            finally { host.IsEnabled = true; }
+            if (!token.IsCancellationRequested) await Reload();
+        }
+
         Button Retry()
         {
             var retry = Capsule(AppStrings.SettingsPages_LoadHarnessesAsync_3, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); retry.HorizontalAlignment = HorizontalAlignment.Left; retry.Margin = new Thickness(0, 10, 0, 0); retry.FontWeight = FontWeights.Normal;
@@ -322,6 +335,14 @@ public sealed partial class SettingsWindow
             if (slot.History == "separate") lines.Add((AppStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             var (row, state) = AuthRow(AccountText.SlotName(slot.Slot), lines, harness, auth, slot.Slot == "1st" ? null : slot.Slot, slot.SignedOutAt is not null, AccountText.Login(slot), limit, token, showInstall: false);
             host.Children.Add(row); ready.Add(state);
+            if (slot.LoggedIn == true)
+            {
+                var remove = Capsule(AppStrings.ClaudeLogin_Remove, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));
+                remove.HorizontalAlignment = HorizontalAlignment.Left;
+                System.Windows.Automation.AutomationProperties.SetAutomationId(remove, $"claude-login-remove-{slot.Slot}");
+                remove.Click += async (_, _) => await RemoveLoginAsync(slot.Slot);
+                host.Children.Add(remove);
+            }
             var observed = slot.ObserveLimits();
             if (resetUnavailable || observed.Length == 0) continue;
             var reset = Capsule(AppStrings.ClaudeReset_Action, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));

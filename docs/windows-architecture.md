@@ -142,7 +142,7 @@ flowchart LR
     C4[GoalsApi]
     C5[PlanningApi]
     C6[SettingsApi<br/>所有者・規範・追加機能（guide・connectionは寛容に読む）・AIの認証・仕事の要約・全体停止]
-    C9[HarnessAccountsApi<br/>Claudeの1st・2ndアカウントの一覧と、確認した利用枠の解除の反映]
+    C9[HarnessAccountsApi<br/>Claudeの1st・2ndアカウントの一覧と、確認した利用枠の解除の反映、ログイン済みスロットの認証削除（`AccountLogin.RemoveAsync`＝Owner専用`DELETE /api/accounts/claude/:slot/login`、確認ののち一覧を読み直す。404は旧本体として「削除できません」と出す。契約は[harness-accounts.md](architecture/modules/execution/harness-accounts.md)）]
     C10[WorkGraphModel・WorkGraphSimulation<br/>相関図の図の状態・シミュレーション・札の置き場所・入れ替え・clearance・当たり判定<br/>永続状態なし。文字の測り方は画面から受け取る]
     C14[LatticeChart・LatticeChartFeed・LatticeApi<br/>工程表の計算（web/lattice-chart-model.jsの移植：一覧に出す工程表（LatticeChart.Shown＝shownCharts。分母0は一覧・切り替え・一枚だけ開く判定から外す、a107。メンバーの工程表ボタンは全件）・名前・レーン・ツリー（LatticeChart.Tree＝layoutTree）・過去ログ（LatticeChart.History・HistoryCount・WithHistory、閉じたツリーのページはLatticeHistoryFeedが過去ログを開いている間だけ持つ、a457）・待ちの文・詳細・帯・粒・差分）<br/>開いている工程表1枚の最後のsnapshotと接続の状態。永続状態なし<br/>LatticeStops（web/lattice-stops.jsの純粋部分の移植：止めの行・新しい順・顔の規則・時刻・読み上げ・外すの答えの仕分け）]
     C7[UpdateCenter]
