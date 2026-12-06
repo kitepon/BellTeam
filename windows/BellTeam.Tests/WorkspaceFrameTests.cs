@@ -14,7 +14,9 @@ public sealed class WorkspaceFrameTests
         using var api = new BellApi(new("http://localhost:18891/"), new StubHandler(async (request, _) => { seen.Add((request.Method.Method, request.RequestUri!.AbsolutePath, await request.Content!.ReadAsStringAsync())); return StubHandler.Json("""{"ticket":"t","expiresInSeconds":30,"openPath":"/api/workspace/panel/open?ticket=t"}"""); }));
         var address = await api.WorkspacePanelAsync("bot-1", "/srv/a/b.txt");
         Assert.Equal("http://localhost:18891/api/workspace/panel/open?ticket=t", address.AbsoluteUri);
-        Assert.Equal(("POST", "/api/workspace/panel-ticket", """{"botId":"bot-1","path":"/srv/a/b.txt"}"""), seen.Single());
+        Assert.Equal(("POST", "/api/workspace/panel-ticket", """{"botId":"bot-1","roomId":null,"path":"/srv/a/b.txt"}"""), seen.Single());
+        await api.WorkspacePanelAsync(null, null, roomId: "room-1");
+        Assert.Equal("""{"botId":null,"roomId":"room-1","path":null}""", seen.Last().Body);
     }
 
     [Fact]
