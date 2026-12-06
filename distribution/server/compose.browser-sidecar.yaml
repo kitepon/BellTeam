@@ -5,7 +5,6 @@
 services:
   bellteam-browser:
     image: ${BELLTEAM_BROWSER_IMAGE:-ghcr.io/kitepon/bellteam-browser:latest}
-    container_name: bellteam-browser
     init: true
     restart: unless-stopped
     read_only: true
@@ -13,7 +12,8 @@ services:
     shm_size: 1gb
     # Root only inside entrypoint.sh to install the egress rules, then uid 1002 with an empty capability set.
     cap_drop: [ALL]
-    cap_add: [NET_ADMIN, SETUID, SETGID]
+    # SETPCAP: entrypoint.sh drops the bounding set (setpriv --bounding-set=-all) before Chromium exists.
+    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP]
     security_opt:
       - no-new-privileges:true
     sysctls:

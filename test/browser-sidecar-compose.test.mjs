@@ -15,7 +15,8 @@ test('the body service gets one environment value and no mount, network or port'
 test('the sidecar is pinned down: image by env, NET_ADMIN only to install the guard, nothing published, no host mount', () => {
   assert.match(sidecar, /image: \$\{BELLTEAM_BROWSER_IMAGE:-ghcr\.io\/kitepon\/bellteam-browser:latest\}/u)
   assert.match(sidecar, /cap_drop: \[ALL\]/u)
-  assert.match(sidecar, /cap_add: \[NET_ADMIN, SETUID, SETGID\]/u)
+  assert.match(sidecar, /cap_add: \[NET_ADMIN, SETUID, SETGID, SETPCAP\]/u) // setpriv --bounding-set=-all needs CAP_SETPCAP (Centi lab: restart loop without it)
+  assert.ok(!/container_name:/u.test(sidecar), 'a fixed name collides when two installs share a Docker host')
   assert.match(sidecar, /no-new-privileges:true/u)
   assert.match(sidecar, /read_only: true/u)
   assert.match(sidecar, /BELLTEAM_BROWSER_LISTEN: 0\.0\.0\.0:7788/u)
