@@ -6,7 +6,7 @@ import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createLatticeCli } from '../src/lattice/cli.mjs'
+import { checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
@@ -813,7 +813,16 @@ test('cli: allowlist and input conflict', async t => {
     await assert.rejects(cli.run({ id: 'alpha', args }), error => error.code === 'LATTICE_COMMAND_NOT_SEAT_SURFACE' && error.status === 400 && /plan, todo, status/u.test(error.detail))
   }
   await assert.rejects(cli.run({ id: 'alpha', args: ['plan', 'create', '--input', 'x'], input: {} }), { code: 'LATTICE_INPUT_CONFLICT' })
-  assert.equal((await cli.run({ id: 'alpha', args: ['plan', 'create', '--input', 'x'] })).exitCode, 1)
+  // SEC-173 (d): a seat never names a file of the server; inline input and plain flags still pass.
+  const ok = (args, input = null) => assert.doesNotThrow(() => checkSeatArgs(args, input))
+  const refusedFile = (args, input = null) => assert.throws(() => checkSeatArgs(args, input), error => error.code === 'LATTICE_COMMAND_NOT_SEAT_SURFACE' && error.status === 400 && /file flag/u.test(error.detail))
+  ok(['session-context']); ok(['todo', 'note', '--plan', 'p', '--task', 't', '--message', 'text']); ok(['plan', 'backchain', '--json'], { steps: [] })
+  ok(['todo', 'structure', 'realize', '--plan', 'p', '--task', 't', '--realized', '@input'], { a: 1 })
+  refusedFile(['todo', 'done', '--plan', 'p', '--task', 't', '--evidence', '/etc/passwd']); refusedFile(['todo', 'done', '--plan', 'p', '--task', 't', '--test-result', '/x'])
+  refusedFile(['todo', 'structure', 'realize', '--realized', '/etc/passwd']); refusedFile(['todo', 'structure', 'realize', '--realized=/etc/passwd'])
+  refusedFile(['plan', 'create', '--input=/etc/passwd']); refusedFile(['plan', 'create', '--input', '/etc/passwd']); refusedFile(['plan', 'compile', '--request', '/etc/passwd'])
+  refusedFile(['todo', 'structure', 'realize', '--realized', '@input', '--evidence', '/etc/passwd'], { a: 1 })
+  await assert.rejects(cli.run({ id: 'alpha', args: ['plan', 'create', '--input', 'x'] }), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' }) // was passed through to Lattice before SEC-173 (d)
 })
 
 function fakeSpawn(behave) {
