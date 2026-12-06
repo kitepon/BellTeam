@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="BellTeam App Icon (Monochrome Template)">
+  <!-- Bold single-color template glyph for macOS menu bar, Windows tray, Android status bar, and 16px favicon -->
+  <g fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 512 128 C 312 144, 214 260, 208 452 C 204 568, 176 638, 120 700" />
+    <path d="M 512 128 C 712 144, 810 260, 816 452 C 820 568, 848 638, 904 700" />
+    <path d="M 512 128 Q 416 226, 368 332 Q 322 436, 296 548 L 288 648 L 120 700" />
+    <path d="M 512 128 Q 608 226, 656 332 Q 702 436, 728 548 L 736 648 L 904 700" />
+    <path d="M 262 282 L 368 332" />
+    <path d="M 762 282 L 656 332" />
+    <path d="M 368 332 L 456 462" />
+    <path d="M 656 332 L 568 462" />
+    <path d="M 512 424 L 296 548" />
+    <path d="M 512 424 L 728 548" />
+    <path d="M 512 424 L 512 492" />
+    <path d="M 512 724 L 512 896" />
+    <path d="M 426 664 L 316 772" />
+    <path d="M 598 664 L 708 772" />
+    <path d="M 120 700 L 316 772 L 432 812 L 432 862 L 512 896" />
+    <path d="M 904 700 L 708 772 L 592 812 L 592 862 L 512 896" />
+    <!-- Outer hexagonal ring with clean negative-space gap around core -->
+    <polygon points="512,492 612,550 612,666 512,724 412,666 412,550" stroke-width="26" />
+  </g>
+
+  <g fill="currentColor">
+    <circle cx="512" cy="128" r="54" />
+    <circle cx="368" cy="332" r="48" />
+    <circle cx="656" cy="332" r="48" />
+    <circle cx="512" cy="424" r="40" />
+    <circle cx="296" cy="548" r="42" />
+    <circle cx="728" cy="548" r="42" />
+    <circle cx="120" cy="700" r="50" />
+    <circle cx="904" cy="700" r="50" />
+    <circle cx="316" cy="772" r="42" />
+    <circle cx="708" cy="772" r="42" />
+    <circle cx="512" cy="896" r="48" />
+    <!-- Inner solid hexagonal commander core -->
+    <polygon points="512,534 576,571 576,645 512,682 448,645 448,571" />
+  </g>
+</svg>
