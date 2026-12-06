@@ -28,7 +28,7 @@ public class MainActivity : AvaloniaMainActivity
         if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu && CheckSelfPermission(global::Android.Manifest.Permission.PostNotifications) != Permission.Granted) RequestPermissions([global::Android.Manifest.Permission.PostNotifications], 1);
     }
     protected override void OnNewIntent(Intent? intent) { base.OnNewIntent(intent); PushRouter.Accept(intent); JoinLink.Accept(intent); ShareIntake.Accept(intent); }
-    protected override void OnResume() { base.OnResume(); PushRouter.Foreground = true; AccountStore.NoteForeground();
-    }
-    protected override void OnPause() { PushRouter.Foreground = false; base.OnPause(); }
+    protected override void OnResume() { base.OnResume(); PushRouter.Foreground = true; AccountStore.NoteForeground(); Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = PushRegistration.Workspace?.Invoke()?.ResumeListeningAsync()); }
+    // F16: no event stream while the app is in the background; push delivers messages, resume reads the list again.
+    protected override void OnPause() { PushRouter.Foreground = false; PushRegistration.Workspace?.Invoke()?.PauseListening(); base.OnPause(); }
 }

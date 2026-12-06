@@ -9,6 +9,8 @@ public sealed class AvaloniaImageCodec : IImageCodec<Bitmap>
 {
     public static readonly AvaloniaImageCodec Instance = new();
     public Task<Bitmap> DecodeAsync(byte[] bytes) => Task.Run(() => { using var stream = new MemoryStream(bytes); return new Bitmap(stream); });
+    // F14: a chat card shows a 230-wide picture, so it is decoded at twice that width instead of full size (the viewer keeps the full decode).
+    public Task<Bitmap> DecodeToWidthAsync(byte[] bytes, int width) => Task.Run(() => { using var stream = new MemoryStream(bytes); return Bitmap.DecodeToWidth(stream, width); });
     // The avatar flows need an image; the draft takes any file (below).
     public async Task<(ImageAttachment Data, Bitmap Preview)> ReadImageAsync(string path)
     {
