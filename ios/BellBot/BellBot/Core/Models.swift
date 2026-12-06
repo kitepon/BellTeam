@@ -1028,7 +1028,73 @@ struct FeatureSettingsResponse: Decodable {
     let backgroundAgent: BackgroundAgentRecord?
     /// a365: the saved background-agent selection is a retired AI. nil = no notice.
     var backgroundAgentNotice: String? = nil
+    /// 欠けている時は、この版のサーバーがメモリ制御の設定を持たない。
+    var memoryBudget: MemoryBudgetRecord? = nil
 }
+struct MemoryBudgetValues: Codable, Equatable {
+    var limitGb: Double?
+    var softPercent: Int
+    var holdPercent: Int
+    var idleMinutes: Int
+
+    static let defaults = MemoryBudgetValues(limitGb: nil, softPercent: 55, holdPercent: 70, idleMinutes: 10)
+}
+struct MemoryBudgetRecord: Decodable, Equatable {
+    let revision: String?
+    let settings: MemoryBudgetValues
+}
+struct MemoryBudgetUpdate: Encodable {
+    let expectedRevision: String?
+    let settings: MemoryBudgetValues
+
+    // 初回のexpectedRevisionと未指定のlimitGbはnullを明示する（キーの省略は入力不正）。
+    func encode(to encoder: Encoder) throws {
+        enum Key: String, CodingKey { case expectedRevision, limitGb, softPercent, holdPercent, idleMinutes }
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encode(expectedRevision, forKey: .expectedRevision)
+        try container.encode(settings.limitGb, forKey: .limitGb)
+        try container.encode(settings.softPercent, forKey: .softPercent)
+        try container.encode(settings.holdPercent, forKey: .holdPercent)
+        try container.encode(settings.idleMinutes, forKey: .idleMinutes)
+    }
+}
+struct MemoryBudgetResponse: Decodable { let memoryBudget: MemoryBudgetRecord }
+struct ContainerMemoryOperation: Decodable, Equatable {
+    let requestId: String
+    let phase: String
+    let execution: String
+    let verification: String
+    let rollback: String
+    let error: String?
+    let limitGb: Double?
+    let limitBytes: Int64?
+    let updatedAt: String?
+
+    var isTerminal: Bool { phase == "completed" || phase == "failed" }
+}
+struct ContainerMemoryInfo: Decodable, Equatable {
+    let supported: Bool
+    let reason: String?
+    let hostTotalBytes: Int64?
+    let containerLimitBytes: Int64?
+    let configuredMemLimit: String?
+    let minGb: Int
+    let maxGb: Int?
+    let operation: ContainerMemoryOperation?
+}
+struct ContainerMemoryInfoResponse: Decodable { let container: ContainerMemoryInfo }
+struct ContainerMemoryApplyRequest: Encodable {
+    let limitGb: Double?
+    let confirmContainerRestart: Bool
+
+    func encode(to encoder: Encoder) throws {
+        enum Key: String, CodingKey { case limitGb, confirmContainerRestart }
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encode(limitGb, forKey: .limitGb)
+        try container.encode(confirmContainerRestart, forKey: .confirmContainerRestart)
+    }
+}
+struct ContainerMemoryOperationResponse: Decodable { let operation: ContainerMemoryOperation }
 /// チーム全体で一人だけ、メンバーの仕事の要約を書くAIの設定。
 struct BackgroundAgentRecord: Decodable, Equatable {
     let revision: String?

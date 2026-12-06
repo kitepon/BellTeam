@@ -108,6 +108,8 @@ final class AppStore: ObservableObject {
     /// nilは未取得か、サーバーが要約のAIの設定を持たない版。
     @Published var backgroundAgent: BackgroundAgentRecord?
     @Published var backgroundAgentNotice: String?
+    /// nilは未取得か、サーバーがメモリ制御の設定を持たない版。
+    @Published var memoryBudget: MemoryBudgetRecord?
     @Published var terminals = TerminalDirectory()
     @Published var authMode = "local"
     var openLoginAutomatically = false
@@ -294,6 +296,7 @@ final class AppStore: ObservableObject {
         featureSettings = []
         backgroundAgent = nil
         backgroundAgentNotice = nil
+        memoryBudget = nil
         terminals = TerminalDirectory()
         authMode = "local"
         phase = .setup
@@ -369,6 +372,7 @@ final class AppStore: ObservableObject {
         if featureSettings != response.settings { featureSettings = response.settings }
         if backgroundAgent != response.backgroundAgent { backgroundAgent = response.backgroundAgent }
         if backgroundAgentNotice != response.backgroundAgentNotice { backgroundAgentNotice = response.backgroundAgentNotice }
+        if memoryBudget != response.memoryBudget { memoryBudget = response.memoryBudget }
     }
 
     func refreshAIControl() async {

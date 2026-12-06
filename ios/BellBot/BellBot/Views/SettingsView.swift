@@ -643,6 +643,7 @@ private struct AdvancedSettingsPage: View {
                 SettingsMainButton(title: "読み直す", identifier: "exclusions-reload") { Task { await home.loadExclusions() } }
             }
         } content: {
+            MemoryBudgetSettingsCard()
             RunningExclusionsPage()
             RelocatedFeatureCard(advancedOnly: true)
         }

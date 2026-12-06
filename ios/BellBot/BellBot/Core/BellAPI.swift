@@ -170,6 +170,27 @@ final class BellAPI {
         try await protectedJSON(path: "/api/settings/backgroundAgent", method: "PATCH", body: body)
     }
 
+    func updateMemoryBudget(_ body: MemoryBudgetUpdate) async throws -> MemoryBudgetResponse {
+        try await protectedJSON(path: "/api/settings/memoryBudget", method: "PATCH", body: body)
+    }
+
+    func containerMemoryInfo() async throws -> ContainerMemoryInfo {
+        let response: ContainerMemoryInfoResponse = try await get("/api/settings/memoryBudget/container")
+        return response.container
+    }
+
+    func applyContainerMemoryLimit(_ body: ContainerMemoryApplyRequest) async throws -> ContainerMemoryOperation {
+        let response: ContainerMemoryOperationResponse = try await protectedJSON(
+            path: "/api/settings/memoryBudget/apply-container", method: "POST", body: body
+        )
+        return response.operation
+    }
+
+    func containerMemoryOperation(requestId: String) async throws -> ContainerMemoryOperation {
+        let response: ContainerMemoryOperationResponse = try await get("/api/settings/memoryBudget/apply-container/\(requestId)")
+        return response.operation
+    }
+
     func rateLimitFallback() async throws -> RateLimitFallbackRecord {
         let response: RateLimitFallbackResponse = try await get(RateLimitFallbackRecord.path)
         return response.rateLimitFallback
