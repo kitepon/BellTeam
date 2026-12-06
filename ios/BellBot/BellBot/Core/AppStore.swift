@@ -533,8 +533,10 @@ final class AppStore: ObservableObject {
     }
 
     private func enterConversations(openGuide: Bool, origin: MemberListReadOrigin) async throws {
-        try await refresh(origin: origin)
+        // /api/rooms reads every room's history and took 34-50 s on production (2026-12-06), so the first screen does not wait for it.
+        try await refresh(origin: origin, includeRooms: false)
         phase = .ready
+        Task { await loadRoomsAfterStart() }
         if openGuide, let guide = setup?.guideBotId { selectedTab = 0; chatPath = [.bot(guide)] }
         startEvents()
         await billing.connect()
@@ -565,10 +567,10 @@ final class AppStore: ObservableObject {
         await BellNotifications.shared.activate(api: api)
     }
 
-    func refresh(origin: MemberListReadOrigin = .unspecified) async throws {
+    func refresh(origin: MemberListReadOrigin = .unspecified, includeRooms: Bool = true) async throws {
         let call = MemberListReadCallContext.capture(origin, diagnostics: api.diagnostics)
         async let botResult: BotsResponse = api.get("/api/bots?avatar=omit", callerContext: call.log)
-        async let roomResult: RoomsResponse = api.get("/api/rooms?avatar=omit")
+        async let roomResult: RoomsResponse = includeRooms ? api.get("/api/rooms?avatar=omit") : RoomsResponse(rooms: [])
         async let ownerResult: OwnerResponse = api.get("/api/owner?avatar=omit")
         let (bots, rooms, owner) = try await (botResult, roomResult, ownerResult)
         async let resolvedBots = withResolvedBotAvatars(bots.bots)
@@ -577,9 +579,29 @@ final class AppStore: ObservableObject {
         let (botList, roomList, ownerValue) = try await (resolvedBots, resolvedRooms, resolvedOwner)
         try Task.checkCancellation()
         applyFetchedBots(botList)
-        if self.rooms != roomList { self.rooms = roomList }
+        if includeRooms, self.rooms != roomList { self.rooms = roomList }
         if self.owner != ownerValue { self.owner = ownerValue }
         await storeBotAvatarsIfChanged(botList)
+    }
+
+    /// The room list after the first screen is up. A failed read is reported and retried with a capped wait until it works or the app leaves the ready state.
+    private func loadRoomsAfterStart() async {
+        var wait = 2.0
+        while case .ready = phase {
+            do {
+                let fetched: RoomsResponse = try await api.get("/api/rooms?avatar=omit")
+                let list = try await withResolvedRoomAvatars(fetched.rooms)
+                try Task.checkCancellation()
+                if rooms != list { rooms = list }
+                return
+            } catch is CancellationError {
+                return
+            } catch {
+                api.diagnostics.report(error, path: "/api/rooms", method: "GET", observation: .read(error, retainedData: !bots.isEmpty))
+                try? await Task.sleep(for: .seconds(wait))
+                wait = min(wait * 2, 60)
+            }
+        }
     }
 
     private func withResolvedBotAvatars(_ fetched: [Bot]) async throws -> [Bot] {
