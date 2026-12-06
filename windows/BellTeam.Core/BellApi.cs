@@ -92,6 +92,8 @@ public sealed class BellApi : IDisposable
         var (result, status) = await JsonWithStatusAsync<BotStopResponse>(request, token);
         return result.Outcome(status, botId) ?? throw new BellApiException(CoreStrings.BellApi_StopBotAsync_1);
     }
+    public async Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default)
+        => new Uri(Origin, (await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, path }, token)).OpenPath);
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken token = default, TimeSpan? limit = null)
         => await WriteAsync<T>(HttpMethod.Post, path, body, token, limit);
     public async Task<T> WriteAsync<T>(HttpMethod method, string path, object body, CancellationToken token = default, TimeSpan? limit = null)

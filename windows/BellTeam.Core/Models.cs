@@ -311,6 +311,8 @@ public sealed record MachineOption { public required int Index { get; init; } pu
 public sealed record MachineAnswer { public int[] Indexes { get; init; } = []; public string? Other { get; init; } }
 // GET /api/bots/:id/machine-events/:seq: the stored raw line, for an entry whose text was cut.
 public sealed record MachineLine { public int Seq { get; init; } public string Line { get; init; } = ""; }
+// POST /api/workspace/panel-ticket (workspace README, workspace-panel): a 30 s single-use ticket; OpenPath is the server path that exchanges it for the panel session.
+public sealed record PanelTicket { public string OpenPath { get; init; } = ""; }
 public sealed record SeatRequestResponse { public required MachineRequest Request { get; init; } }
 public sealed record SecretResponse { public required SecretRequest Request { get; init; } }
 public sealed record QuestionResponse { public required OwnerQuestion Question { get; init; } }
