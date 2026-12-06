@@ -6,12 +6,12 @@ import { APPROVALS_DECISION_ID } from '../approval-box-extension-protocol.mjs'
 const MESSAGES = {
   not_entitled: '決裁箱の拡張は、まだ使えません。', not_connected: '決裁箱につながっていません。', subscription_expired: '決裁箱の契約が切れています。',
   not_found: '見つかりません。', rate_limited: 'しばらく待って、もう一度お試しください。', validation_failed: '内容を確かめてください。', unavailable: 'いまは決裁箱を読めません。',
-  too_large: 'ファイルが大きすぎます（1つ20MBまで）。', unsupported_type: 'この形式のファイルは添付できません。', conflict: '答える前に、内容が直されました。', answer_on_device: 'この決裁は、決裁箱のアプリで答えてください。',
+  too_large: 'ファイルが大きすぎます（1つ11MBまで）。', unsupported_type: 'この形式のファイルは添付できません。', conflict: '答える前に、内容が直されました。', answer_on_device: 'この決裁は、決裁箱のアプリで答えてください。',
 }
 const FAILS = { APPROVALS_NOT_ENTITLED: [403, 'not_entitled'], APPROVALS_NOT_CONNECTED: [409, 'not_connected'], APPROVALS_SUBSCRIPTION_EXPIRED: [402, 'subscription_expired'],
   APPROVALS_NOT_FOUND: [404, 'not_found'], APPROVALS_RATE_LIMITED: [429, 'rate_limited'], APPROVALS_VALIDATION_FAILED: [400, 'validation_failed'], APPROVALS_ANSWER_ON_DEVICE: [409, 'answer_on_device'], APPROVALS_TOO_LARGE: [413, 'too_large'], APPROVALS_UNSUPPORTED_TYPE: [415, 'unsupported_type'] }
 const IDEMPOTENCY = /^[A-Za-z0-9-]{8,64}$/u
-const MAX_UPLOAD = 20 * 1024 * 1024 // Approval Box's per-file limit (api.md); it checks type and the 10-file / 50 MB totals
+const MAX_UPLOAD = 11 * 1024 * 1024 // the child IPC frame is 16 MiB (MODULE_PAYLOAD_LIMIT) and the file rides in it as base64 (x4/3); Approval Box allows 20 MB, so 11 MiB is the BellTeam limit. shortcut: no chunking, upgrade if the Owner needs 11-20 MB files
 
 export function createApprovalsApi({ facade, internal, heartbeatMs = 15000 }) {
   const error = (response, status, code, extra = {}) => json(response, status, { error: { code, message: MESSAGES[code] ?? code, ...extra } })
