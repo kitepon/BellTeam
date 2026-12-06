@@ -199,7 +199,7 @@ struct MemberMemoryScreen: View {
             PanelButton(title: "記憶する", symbol: "checkmark.circle.fill", busy: model.sending.contains(.remember),
                         enabled: model.canRemember, id: "remember-submit") { Task { await model.remember() } }
             if let note = model.rememberNote {
-                Label(note, systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.mint)
+                Label(note, systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.mintText)
                     .accessibilityIdentifier("remember-note")
             }
             failureLine(.remember)
@@ -241,7 +241,7 @@ struct MemberMemoryScreen: View {
             PanelButton(title: "知識を保存", symbol: "tray.and.arrow.down.fill", busy: model.sending.contains(.knowledge),
                         enabled: model.canSaveKnowledge, id: "knowledge-submit") { Task { await model.saveKnowledge() } }
             if let note = model.knowledgeNote {
-                Label(note, systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.mint)
+                Label(note, systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.mintText)
                     .accessibilityIdentifier("knowledge-note")
             }
             failureLine(.knowledge)

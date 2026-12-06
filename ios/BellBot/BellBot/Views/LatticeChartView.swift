@@ -1661,7 +1661,7 @@ struct LatticeDetailPanel: View {
                 if let condition = detail.card.doneCondition, !condition.isEmpty {
                     section(String(localized: "終了条件")) {
                         Label { Text(verbatim: condition).fixedSize(horizontal: false, vertical: true) } icon: {
-                            Image(systemName: "checkmark").foregroundStyle(BellTheme.mint)
+                            Image(systemName: "checkmark").foregroundStyle(BellTheme.mintText)
                         }
                         .font(.system(size: 13.5, weight: .medium)).foregroundStyle(LatticePalette.ink)
                     }

@@ -343,7 +343,7 @@ struct ChatSeatControlBar: View {
                         HStack(spacing: 4) {
                             Image(systemName: "cpu")
                             Text(bot.modelPillText).lineLimit(1)
-                            if bot.fastMode && bot.activeFallback == nil { Image(systemName: "bolt.fill").foregroundStyle(.orange) }
+                            if bot.fastMode && bot.activeFallback == nil { Image(systemName: "bolt.fill").foregroundStyle(BellTheme.warning) }
                         }
                         .font(.caption.weight(.medium))
                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -501,7 +501,7 @@ private struct InlineModelPickerSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("モデルと推論エフォート") {
+                Section("モデルと思考の深さ") {
                     if loading {
                         ProgressView()
                     } else {
@@ -520,7 +520,7 @@ private struct InlineModelPickerSheet: View {
                         .disabled(catalog?.error != nil || catalog == nil)
                         .accessibilityIdentifier("seat-inline-model-picker")
                         if !availableEfforts.isEmpty || !effort.isEmpty {
-                            Picker("エフォート", selection: $effort) {
+                            Picker("思考の深さ", selection: $effort) {
                                 Text(EffortText.label("")).tag("")
                                 ForEach(availableEfforts, id: \.self) { level in
                                     Text(EffortText.label(level)).tag(level)
@@ -531,7 +531,7 @@ private struct InlineModelPickerSheet: View {
                             }
                             .accessibilityIdentifier("seat-inline-effort-picker")
                             if !effort.isEmpty, !availableEfforts.contains(effort) {
-                                Text("このモデルで使えるエフォートを選んでください。")
+                                Text("このモデルで使える思考の深さを選んでください。")
                             }
                         }
                         Toggle("ファストモード", isOn: $fastMode)
@@ -614,16 +614,16 @@ private struct SeatInspectionSheet: View {
                     LabeledContent("対話モード", value: bot.interactionMode == "plan" ? "Plan" : "標準")
                     LabeledContent("権限モード", value: bot.runtimeMode == "supervised" ? "確認あり" : "Turbo")
                     LabeledContent("モデル", value: bot.model.isEmpty ? String(localized: "CLIの既定") : bot.model)
-                    LabeledContent("エフォート", value: EffortText.label(bot.reasoningEffort))
+                    LabeledContent("思考の深さ", value: EffortText.label(bot.reasoningEffort))
                 }
                 if let inspection {
                     Section("稼働中の席で確認した値") {
-                        LabeledContent("ハーネス", value: inspection.harness ?? bot.harness)
+                        LabeledContent("AIツール", value: inspection.harness ?? bot.harness)
                         LabeledContent("稼働状態", value: inspection.state ?? "unknown")
                         let unverified = String(localized: "未確認")
                         LabeledContent("実効モデル", value: inspection.effective?.model ?? unverified)
                             .accessibilityIdentifier("seat-effective-model")
-                        LabeledContent("実効エフォート", value: inspection.effective?.effort.map(EffortText.label) ?? unverified)
+                        LabeledContent("実際の思考の深さ", value: inspection.effective?.effort.map(EffortText.label) ?? unverified)
                             .accessibilityIdentifier("seat-effective-effort")
                         LabeledContent("実効モード", value: inspection.effective?.mode ?? unverified)
                         LabeledContent("実効の承認方法", value: inspection.effective?.approvalLabel ?? unverified)
@@ -657,7 +657,7 @@ private struct SeatInspectionSheet: View {
                     MachineSeatStatusSection(bot: bot)
                 }
                 if let actionNotice {
-                    Section { Text(actionNotice).font(.footnote).foregroundStyle(BellTheme.mint) }
+                    Section { Text(actionNotice).font(.footnote).foregroundStyle(BellTheme.mintText) }
                 }
                 if let errorText {
                     Section { Text(errorText).font(.footnote).foregroundStyle(.red) }

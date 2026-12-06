@@ -403,6 +403,8 @@ private struct GoalCard: View {
                 radius: presentation == .chat ? 14 : 0, y: presentation == .chat ? 7 : 0)
     }
 
+    @State private var confirmingClear = false
+
     private var actions: some View {
         HStack(spacing: 12) {
             if snapshot.goal == nil && snapshot.capabilities.create && snapshot.fieldCapabilities.create.objective {
@@ -423,12 +425,16 @@ private struct GoalCard: View {
                     .accessibilityIdentifier("goal-resume-\(snapshot.botId)")
             }
             if snapshot.goal != nil && snapshot.capabilities.clear {
-                Button("取り消す", role: .destructive) { onAction("clear") }
+                Button("取り消す", role: .destructive) { confirmingClear = true }
                     .accessibilityIdentifier("goal-clear-\(snapshot.botId)")
             }
         }
         .buttonStyle(.bordered)
         .disabled(busy)
+        .confirmationDialog("このゴールを取り消しますか？", isPresented: $confirmingClear, titleVisibility: .visible) {
+            Button("取り消す", role: .destructive) { onAction("clear") }
+            Button("やめる", role: .cancel) { }
+        } message: { Text("取り消すとゴールは消えます。一時停止なら、あとで再開できます。") }
     }
 }
 
@@ -534,7 +540,7 @@ private struct GoalEditor: View {
                 }
                 if selection.action == "edit" && selection.harness == "codex" && editsObjective {
                     Label("目的を変えると、使用量の数え直しが始まります。", systemImage: "exclamationmark.circle.fill")
-                        .font(.footnote).foregroundStyle(.orange)
+                        .font(.footnote).foregroundStyle(BellTheme.warning)
                 }
                 if bindingChanged {
                     Text("会話が変わりました。この編集を閉じて、現在のゴールから編集し直してください。")

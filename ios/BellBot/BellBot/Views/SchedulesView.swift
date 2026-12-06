@@ -342,9 +342,9 @@ private struct ScheduleCard: View {
         }
         .padding(18)
         .bellCard()
-        .confirmationDialog("この予定を削除しますか？", isPresented: $confirmDelete) {
+        .confirmationDialog("予定「\(entry.schedule.title)」を削除しますか？", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("削除", role: .destructive, action: remove)
-        }
+        } message: { Text("削除した予定は元に戻せません。") }
     }
 }
 
@@ -398,7 +398,7 @@ private struct ScheduleEditor: View {
         NavigationStack {
             Form {
                 Section(header: BellSectionHeader(String(localized: "担当"))) {
-                    Picker("メンバー・ルーム", selection: $target) {
+                    Picker("メンバー", selection: $target) {
                         ForEach(targets, id: \.0) { item in Text(item.1).tag(Optional(item.0)) }
                     }
                     .disabled(initial != nil)

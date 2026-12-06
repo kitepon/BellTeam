@@ -50,11 +50,11 @@ struct SecretInputSheet: View {
     let onComplete: (SecretRequest) -> Void
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
     @State private var value = ""
     @State private var reference = ""
     @State private var useOnePassword: Bool
     @State private var sending = false
+    @State private var confirmingDecline = false
     @State private var errorText: String?
     @State private var keyList = OnePasswordKeyList.loading
     @State private var search = ""
@@ -134,8 +134,12 @@ struct SecretInputSheet: View {
                 Section {
                     Button(login ? "パスワードを渡す" : request.isOneTime ? "渡して続ける" : "登録して続ける") { Task { await finish(submit: true) } }
                         .disabled(sending || !ready)
-                    Button("入力を断る", role: .destructive) { Task { await finish(submit: false) } }
+                    Button("入力を断る", role: .destructive) { confirmingDecline = true }
                         .disabled(sending)
+                        .confirmationDialog("入力を断りますか？", isPresented: $confirmingDecline, titleVisibility: .visible) {
+                            Button("断る", role: .destructive) { Task { await finish(submit: false) } }
+                            Button("やめる", role: .cancel) { }
+                        } message: { Text("入力した内容は送られません。依頼したメンバーには、断ったことが伝わります。") }
                     if sending { ProgressView("送信中") }
                     if let errorText { Text(errorText).foregroundStyle(.red).font(.footnote) }
                 }
@@ -154,7 +158,6 @@ struct SecretInputSheet: View {
             .onChange(of: search) { _, _ in
                 if case .loaded(let keys) = keyList, !OnePasswordKey.choices(keys, sudo: sudo, search: search).contains(where: { $0.reference == reference }) { reference = "" }
             }
-            .onChange(of: scenePhase) { _, phase in if phase != .active { clear() } }
             .onDisappear { clear() }
         }
     }

@@ -130,7 +130,7 @@ final class ProfileTerminalUITests: XCTestCase {
         let edit = app.buttons["メンバーを編集"]
         let harness = app.buttons["member-harness-picker"]
         let model = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "モデル、")).firstMatch
-        let effort = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "エフォート、")).firstMatch
+        let effort = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "思考の深さ、")).firstMatch
         let save = app.buttons["save-member"]
 
         func openEditor(modelLabel: String) {
@@ -167,28 +167,28 @@ final class ProfileTerminalUITests: XCTestCase {
 
         openEditor(modelLabel: "GPT-6.2 Sol")
         XCTAssertEqual(harness.label, "CLI、Codex")
-        XCTAssertEqual(effort.label, "エフォート、中")
+        XCTAssertEqual(effort.label, "思考の深さ、中")
         select(harness, "Claude")
         XCTAssertEqual(model.label, "モデル、CLIの既定")
-        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        XCTAssertEqual(effort.label, "思考の深さ、CLIの既定")
         select(model, "Sonnet")
-        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        XCTAssertEqual(effort.label, "思考の深さ、CLIの既定")
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
         try await verifySaved("", count: 1)
-        XCTAssertTrue(profileLabel(containing: "エフォートはCLIの既定で動きます").waitForExistence(timeout: 5))
+        XCTAssertTrue(profileLabel(containing: "思考の深さはCLIの既定で動きます").waitForExistence(timeout: 5))
 
         openEditor(modelLabel: "Sonnet")
-        XCTAssertEqual(effort.label, "エフォート、CLIの既定")
+        XCTAssertEqual(effort.label, "思考の深さ、CLIの既定")
         select(effort, "中")
-        XCTAssertEqual(effort.label, "エフォート、中")
+        XCTAssertEqual(effort.label, "思考の深さ、中")
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
         try await verifySaved("medium", count: 2)
-        XCTAssertTrue(profileLabel(containing: "エフォート 中").waitForExistence(timeout: 5))
+        XCTAssertTrue(profileLabel(containing: "思考の深さ 中").waitForExistence(timeout: 5))
 
         openEditor(modelLabel: "Sonnet")
-        XCTAssertEqual(effort.label, "エフォート、中")
+        XCTAssertEqual(effort.label, "思考の深さ、中")
     }
 
     /// 画面の取得が失敗しても毎秒の更新は止まらず、次の200で表示が戻る。

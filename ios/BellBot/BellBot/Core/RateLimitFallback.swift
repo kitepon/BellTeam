@@ -35,7 +35,7 @@ struct RateLimitFallbackPattern: Codable, Equatable {
             guard let other = pattern.steps.first, home.harness == other.harness, home.model == other.model else { return false }
             return home.reasoningEffort == nil || other.reasoningEffort == nil || home.reasoningEffort == other.reasoningEffort
         }
-        return overlaps ? String(localized: "普段使うAIの条件が別のパターンと重なっています。モデルかエフォートを変更してください。") : nil
+        return overlaps ? String(localized: "普段使うAIの条件が別のパターンと重なっています。モデルか思考の深さを変更してください。") : nil
     }
 }
 
