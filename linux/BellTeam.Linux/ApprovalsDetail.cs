@@ -16,6 +16,64 @@ namespace BellTeam.Linux;
 internal sealed partial class ApprovalsWindow
 {
     private readonly Dictionary<string, Bitmap?> pictures = [];
+    private readonly Dictionary<string, List<DraftFile>> draftFiles = [];   // answer-draft files held by the Approval Box, per decision
+    private string? attachNote;
+    private List<DraftFile> FilesOf(string id) => draftFiles.TryGetValue(id, out var list) ? list : draftFiles[id] = [];
+
+    // The files of the answer being written: a row each with 外す, 「ファイルを添付」, and why the last attempt failed.
+    private Control FilesBlock(ViewDecision decision)
+    {
+        var block = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var files = FilesOf(decision.Id!);
+        foreach (var file in files.ToArray())
+        {
+            var attached = file; var remove = Action(LinuxStrings.ApprovalsDetail_Attach_Remove, null); remove.Margin = new Thickness(10, 0, 0, 0);
+            AutomationProperties.SetName(remove, LinuxStrings.ApprovalsDetail_Attach_Remove + " " + file.Name);
+            remove.Click += async (_, _) =>
+            {
+                if (Device is { } device && await device.DeleteDraftAsync(decision.Id!, attached.Id) is "ok" or "gone") { files.Remove(attached); attachNote = null; }
+                else attachNote = LinuxStrings.ApprovalsDetail_Attach_Failed(Approvals.Retry);
+                Render();
+            };
+            block.Children.Add(Gap(Row(Text(file.Name, 13, Ink, wrap: true), remove), 0, 6));
+        }
+        var attach = Action(LinuxStrings.ApprovalsDetail_Attach_Add, null); attach.Click += async (_, _) => await AttachAsync(decision); block.Children.Add(Gap(attach, 0, 6));
+        if (attachNote is { } why) block.Children.Add(Gap(Text(why, 13, Amber, wrap: true), 0, 6));
+        return block;
+    }
+    private async Task AttachAsync(ViewDecision decision)
+    {
+        if (Device is not { } device || TopLevel.GetTopLevel(this) is not { } top) return;
+        attachNote = null;
+        var picked = await top.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = LinuxStrings.ApprovalsDetail_Attach_Add, AllowMultiple = true });
+        foreach (var item in picked)
+        {
+            try
+            {
+                await using var stream = await item.OpenReadAsync();
+                if (stream.CanSeek && stream.Length > 20 * 1024 * 1024) { attachNote = LinuxStrings.ApprovalsDetail_Attach_Failed(LinuxStrings.ApprovalsDetail_Attach_TooLarge); break; }
+                using var bytes = new MemoryStream(); await stream.CopyToAsync(bytes);
+                var (file, ack) = await device.UploadDraftAsync(decision.Id!, item.Name, ContentTypeOf(item.Name), bytes.ToArray());
+                if (file is null) { attachNote = LinuxStrings.ApprovalsDetail_Attach_Failed(AttachWhy(ack)); break; }
+                FilesOf(decision.Id!).Add(file);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { attachNote = LinuxStrings.ApprovalsDetail_Attach_Failed(error.Message); break; }
+        }
+        Render();
+    }
+    private static string AttachWhy(string ack) => ack switch
+    {
+        "refused:too_large" => LinuxStrings.ApprovalsDetail_Attach_TooLarge,
+        "refused:unsupported_type" => LinuxStrings.ApprovalsDetail_Attach_Unsupported,
+        _ => Approvals.Retry
+    };
+    // The Approval Box decides by the type the sender names (images and documents only), so the usual ones are named; anything else goes as binary and is refused there.
+    private static string ContentTypeOf(string name) => Path.GetExtension(name).ToLowerInvariant() switch
+    {
+        ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".webp" => "image/webp",
+        ".pdf" => "application/pdf", ".txt" or ".md" or ".log" => "text/plain", ".csv" => "text/csv", ".json" => "application/json",
+        _ => "application/octet-stream"
+    };
 
     private static Border Sheet(Control child) => Glass(child, 22, new Thickness(20, 18, 20, 16), 0xD9);
     private Control Heading(string text) { var label = Text(text, 12, Muted, FontWeight.SemiBold); label.Margin = new Thickness(0, 18, 0, 6); return label; }
@@ -108,6 +166,13 @@ internal sealed partial class ApprovalsWindow
             case Step.Choose or Step.Confirm:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_3));
                 stack.Children.Add(Text(step == Step.Confirm ? Approvals.ConfirmText(decision, text: writeText ?? "") : Approvals.ConfirmText(decision, chosenLabel ?? ""), 14, Ink, wrap: true));
+                if (step == Step.Choose)
+                {
+                    // An option can carry a comment (api.md: option_id and text in one answer); the comment is optional and survives a failed send.
+                    var comment = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64, Text = writeText, PlaceholderText = LinuxStrings.ApprovalsDetail_Answering_16, Margin = new Thickness(0, 8, 0, 0) };
+                    comment.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) writeText = comment.Text ?? ""; };
+                    AutomationProperties.SetName(comment, LinuxStrings.ApprovalsDetail_Answering_16); stack.Children.Add(comment); stack.Children.Add(FilesBlock(decision));
+                }
                 var go = Action(LinuxStrings.ApprovalsDetail_Answering_4, null, primary: true); go.Margin = new Thickness(0, 10, 8, 0); go.Click += (_, _) => _ = SendAsync(decision);
                 var cancel = Action(LinuxStrings.ApprovalsDetail_Answering_5, null); cancel.Margin = new Thickness(0, 10, 0, 0); cancel.Click += (_, _) => { ResetStep(); Render(); };
                 stack.Children.Add(Row(go, cancel));
@@ -116,12 +181,12 @@ internal sealed partial class ApprovalsWindow
             case Step.Writing:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_6));
                 var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, Text = writeText, PlaceholderText = LinuxStrings.ApprovalsDetail_Answering_7 };
-                var send = Action(LinuxStrings.ApprovalsDetail_Answering_8, null, primary: true); send.Margin = new Thickness(0, 10, 8, 0); send.IsEnabled = !string.IsNullOrWhiteSpace(writeText);
-                box.TextChanged += (_, _) => { writeText = box.Text ?? ""; send.IsEnabled = !string.IsNullOrWhiteSpace(writeText); };
+                var send = Action(LinuxStrings.ApprovalsDetail_Answering_8, null, primary: true); send.Margin = new Thickness(0, 10, 8, 0); send.IsEnabled = !string.IsNullOrWhiteSpace(writeText) || FilesOf(decision.Id!).Count != 0;
+                box.TextChanged += (_, _) => { writeText = box.Text ?? ""; send.IsEnabled = !string.IsNullOrWhiteSpace(writeText) || FilesOf(decision.Id!).Count != 0; };
                 send.Click += (_, _) => ConfirmWriting();
                 var stop = Action(LinuxStrings.ApprovalsDetail_Answering_5, null); stop.Margin = new Thickness(0, 10, 0, 0); stop.Click += (_, _) => { ResetStep(); Render(); };
                 AutomationProperties.SetName(box, LinuxStrings.ApprovalsDetail_Answering_10);
-                stack.Children.Add(box); stack.Children.Add(Row(send, stop)); break;
+                stack.Children.Add(box); stack.Children.Add(FilesBlock(decision)); stack.Children.Add(Row(send, stop)); break;
             default:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_3));
                 foreach (var option in decision.Options ?? []) stack.Children.Add(OptionButton(decision, option));

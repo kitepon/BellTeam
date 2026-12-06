@@ -25,6 +25,13 @@ internal static class LinuxStrings
     public static string ApprovalsDetail_Answering_13 => Get("ApprovalsDetail_Answering_13");
     public static string ApprovalsDetail_Answering_14 => Get("ApprovalsDetail_Answering_14");
     public static string ApprovalsDetail_Answering_15 => Get("ApprovalsDetail_Answering_15");
+    public static string ApprovalsDetail_Answering_16 => Get("ApprovalsDetail_Answering_16");
+    public static string ApprovalsDetail_Attach_Add => Get("ApprovalsDetail_Attach_Add");
+    public static string ApprovalsDetail_Attach_Remove => Get("ApprovalsDetail_Attach_Remove");
+    public static string ApprovalsDetail_Attach_Failed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ApprovalsDetail_Attach_Failed"), a0);
+    public static string ApprovalsDetail_Attach_TooLarge => Get("ApprovalsDetail_Attach_TooLarge");
+    public static string ApprovalsDetail_Attach_Unsupported => Get("ApprovalsDetail_Attach_Unsupported");
+    public static string ApprovalsDetail_Attach_Hint => Get("ApprovalsDetail_Attach_Hint");
     public static string ApprovalsDetail_Answering_2 => Get("ApprovalsDetail_Answering_2");
     public static string ApprovalsDetail_Answering_3 => Get("ApprovalsDetail_Answering_3");
     public static string ApprovalsDetail_Answering_4 => Get("ApprovalsDetail_Answering_4");
