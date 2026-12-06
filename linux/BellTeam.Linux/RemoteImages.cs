@@ -25,13 +25,13 @@ public sealed class RemoteImages(LinuxWorkspace workspace) : StackPanel
         var button = new Button { Classes = { "plain" }, Background = Brushes.Transparent, Padding = default, Margin = default, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         AutomationProperties.SetName(button, urls.Length > 1 ? LinuxStrings.RemoteImages_Update_1(urls.Length) : LinuxStrings.RemoteImages_Update_2);
         button.Click += (_, _) => this.FindAncestorOfType<IMessageHost>()?.ShowGallery(paths, 0);
-        if (urls.Length == 1) { button.Content = Round.Clip(new RemoteImage(workspace, urls[0]) { Width = CardWidth }, 13); Children.Add(button); return; }
+        if (urls.Length == 1) { button.Content = Round.Clip(new RemoteImage(workspace, urls[0], decodeWidth: (int)CardWidth * 2) { Width = CardWidth }, 13); Children.Add(button); return; }
         // Mac: padding on the side the fan leans away from, 8 above and 22% of the card width below, so the fan stays inside its frame.
         var canvas = new Canvas { Width = CardWidth * 1.2, Height = 8 + CardHeight + CardWidth * .22 };
         var sign = outgoing ? -1 : 1; var origin = outgoing ? CardWidth * .2 : 0;
         for (var depth = Math.Min(urls.Length, 3) - 1; depth >= 0; depth--)
         {
-            var inner = new Grid { Children = { new RemoteImage(workspace, urls[depth], cover: true) } };
+            var inner = new Grid { Children = { new RemoteImage(workspace, urls[depth], cover: true, decodeWidth: (int)CardWidth * 2) } };
             if (depth > 0) inner.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(71, 255, 255, 255)) });
             var card = new Border
             {
@@ -54,6 +54,7 @@ public sealed class RemoteImage : Grid
     private CancellationTokenSource? lifetime;
     private readonly LinuxWorkspace workspace;
     private readonly string path;
+    private readonly int decodeWidth;
     private readonly Image image;
     private readonly TextBlock status = new() { Text = LinuxStrings.RemoteImages_status_1, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     public Task LoadTask { get; private set; } = Task.CompletedTask;
@@ -61,9 +62,9 @@ public sealed class RemoteImage : Grid
     public byte[]? Bytes { get; private set; }
     public Bitmap? Bitmap { get; private set; }
     public string Path => path;
-    public RemoteImage(LinuxWorkspace workspace, string path, bool cover = false)
+    public RemoteImage(LinuxWorkspace workspace, string path, bool cover = false, int decodeWidth = 0)
     {
-        this.workspace = workspace; this.path = path;
+        this.workspace = workspace; this.path = path; this.decodeWidth = decodeWidth;
         image = new Image { Stretch = cover ? Stretch.UniformToFill : Stretch.Uniform };
         if (cover) { ClipToBounds = true; status.Text = LinuxStrings.RemoteImages_RemoteImage_1; status.FontSize = 12; }
         else MinHeight = 90; // Mac AuthenticatedImage placeholder (120x90) while loading
@@ -82,8 +83,8 @@ public sealed class RemoteImage : Grid
         try
         {
             var bytes = await workspace.ImageAsync(path, token);
-            var bitmap = await AvaloniaImageCodec.Instance.DecodeAsync(bytes);
-            token.ThrowIfCancellationRequested(); Bytes = bytes; Bitmap = bitmap; image.Source = bitmap; status.IsVisible = false; MinHeight = 0;
+            var bitmap = decodeWidth > 0 ? await AvaloniaImageCodec.Instance.DecodeToWidthAsync(bytes, decodeWidth) : await AvaloniaImageCodec.Instance.DecodeAsync(bytes);
+            token.ThrowIfCancellationRequested(); if (decodeWidth == 0) Bytes = bytes; Bitmap = bitmap; image.Source = bitmap; status.IsVisible = false; MinHeight = 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { if (!token.IsCancellationRequested) { status.Text = LinuxStrings.RemoteImages_LoadAsync_1; status.Foreground = Brushes.Firebrick; ToolTip.SetTip(this, error.Message); } }

@@ -91,6 +91,8 @@ flowchart TD
 - サーバーのコードログイン（a485・C-04。[linux-architecture.md](linux-architecture.md)のコードログインの項と同じ`ConnectView`・`HomeSessionEnd`）：サーバーが`GET /api/home/session`でホームの答えを返す（`SessionLoginRequired`）なら起動画面は`ConnectView`になり、鍵は`KeystoreSessionTokenStore`が持つ。コードを送る`BellApi`はAccessのクッキーを持たせて作る。設定の2か所のサインアウトは、プッシュの登録解除のあと、Accessを消す前に`HomeSessionEnd.EndAsync`で自分の行を終わらせる。ホームの答えが無いサーバーは下のAccessの流れのまま。
 - Cloudflare Access（HTTPSの外部接続）のログイン（Windowsの`DesktopAccess`・`AccessLoginView`と同じ流れ）：`Workspace`が「ログインが要る」（`NeedsLogin`）と判定すると、起動画面がAndroidの`WebView`のログイン頁（`AccessLoginPage`）に替わる。WebViewの`CookieManager`が`CF_Authorization`を次の起動まで保つ。頁を読み終えるたびにそのクッキーをCoreの`AccessCookies.Replace`で`AccessSession.Cookies`（`BellApi`が送る`CookieContainer`）へ写し、`GET /api/session`が`authenticated`を返したら接続し直す。接続の前（`prepareConnection`）にも前回のログインを写す。設定の「サインアウト」（Accessの接続先だけ）は`CookieManager`とコンテナを空にして`Workspace.SignOut`を呼ぶ。HTTPSでない接続先にはログインを出さない。
 - LAN上のサーバーは平文のhttpなので、Androidの`UsesCleartextTraffic`を有効にする（接続先の検査は`ServerOrigin`が行い、httpsかlocalhost・LANのhttpだけを通す）。
+- アプリが背景にある間はSSEを閉じる（`MainActivity.OnPause` → `Workspace.PauseListening`）。通知はFCMが届ける。前面へ戻ると（`OnResume` → `ResumeListeningAsync`）一覧を1回読み直してSSEを開き直す。接続・開いている会話・一覧は保つ。
+- 会話のカード画像は幅の2倍（460px）で復号し、全画面ビューアだけが原寸で復号する（Linux/Android共通の`RemoteImage`）。会話一覧の行はメンバーとルームの数だけで、行を作り直さず更新する。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Coreの上限付きバックオフ（`ReconnectBackoff`）で再試行を続ける。起動の失敗画面は同じ間隔で自動再試行し、回数の上限で打ち切らない。
 
 ## 画面の文言（多言語対応 第1段）

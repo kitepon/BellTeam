@@ -321,7 +321,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             await RefreshAsync(current, token);
             ready = true; Changed(nameof(Connected));
             ConnectionStatus = CoreStrings.Workspace_ConnectAsync_6;
-            if (listen) _ = ListenAsync(current, token);
+            if (listen) StartListening(current, token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         // a485 (app-sessions.md 7a): the server cannot judge a session right now (restart, rollback). The stored token stays; the page retries on the backoff.
@@ -340,6 +340,17 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         _ => CoreStrings.Workspace_ReconnectText_1(BellApiException.ConnectFailedMessage, error.Message)
     };
 
+    private CancellationTokenSource? listening;
+    private void StartListening(BellApi current, CancellationToken token) { listening?.Cancel(); listening = CancellationTokenSource.CreateLinkedTokenSource(token); _ = ListenAsync(current, listening.Token); }
+    // F16: a backgrounded phone drops the event stream (push covers messages); the connection, the open conversation and the list stay.
+    public void PauseListening() { listening?.Cancel(); listening = null; }
+    // Foreground again: read the list once (events were missed), then reopen the stream. A no-op while the stream runs or the connection is not ready.
+    public async Task ResumeListeningAsync()
+    {
+        if (listening is not null || !ready || api is not { } current || connection is not { IsCancellationRequested: false } source) return;
+        StartListening(current, source.Token);
+        try { await RefreshAsync(current, source.Token); ServerChanged?.Invoke(); } catch (Exception) when (!source.IsCancellationRequested) { }
+    }
     // One stream at a time: after it ends or fails to open, wait the backoff (0/1/2/4/8/15 s) and open the next. Only cancel, sign-out, a new connection or a non-retryable error leaves the loop.
     private async Task ListenAsync(BellApi current, CancellationToken token)
     {
