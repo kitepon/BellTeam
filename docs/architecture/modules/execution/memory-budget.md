@@ -153,4 +153,7 @@ Changing the container's actual cgroup ceiling (`mem_limit`) from Settings goes 
 
 - **Mutual exclusion**: Uses `memory-limit-current.json` in `POINTERS` so a container memory change never overlaps with a container/module/runtime update (`409 HOST_UPDATE_IN_PROGRESS`).
 - **Automatic rollback**: Reuses `install.sh --no-pull` with `previous-normal.json`. After restart, verifies `health == healthy` and `HostConfig.Memory` matches the requested ceiling. On startup failure, OOM, or mismatch, runs `install.sh --recover` to restore the previous `mem_limit`.
-- **Persistence across updates**: On verified success, atomically updates `installation/normal.json` so subsequent container updates keep the chosen `mem_limit`.
+- **Persistence across updates**: On verified success, atomically updates `installation/normal.json` so subsequent container updates keep the chosen `mem_limit` and `memswap_limit`.
+- **`memswap_limit` synchronization**: When `installation/normal.json` sets `memswap_limit` alongside `mem_limit` (e.g. production `20g` / `22g`), `execute_memory_limit` updates both together:
+  - Unlimited (`limitGb: null`): removes both `mem_limit` and `memswap_limit` (Docker refuses `memswap_limit` without `mem_limit`).
+  - Finite `limitGb`: if a finite `memswap_limit` was configured, preserves its swap headroom (`new_memswap = limitBytes + max(0, old_memswap - old_mem)`) so raising `mem_limit` above the old `memswap_limit` never fails Docker validation and lowering does not silently inflate swap. `memswap_limit: -1` stays `-1` for finite limits; an absent `memswap_limit` stays absent.

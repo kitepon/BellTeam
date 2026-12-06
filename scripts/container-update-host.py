@@ -1244,6 +1244,41 @@ def execute_installer(updater, plan, directory):
     return {'execution': 'succeeded', 'verification': 'succeeded', 'observed': actual, 'cleanup': cleanup,
             'rollback': 'not_needed', 'error': None if cleanup == 'succeeded' else 'HOST_UPDATE_CLEANUP_FAILED'}
 
+_COMPOSE_MEM_UNITS = {'': 1, 'b': 1, 'k': 1024, 'kb': 1024, 'kib': 1024,
+                       'm': 1024 ** 2, 'mb': 1024 ** 2, 'mib': 1024 ** 2,
+                       'g': 1024 ** 3, 'gb': 1024 ** 3, 'gib': 1024 ** 3,
+                       't': 1024 ** 4, 'tb': 1024 ** 4, 'tib': 1024 ** 4}
+
+def parse_compose_memory_bytes(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return int(value) if value >= 0 else None
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r'\s*([0-9]+(?:\.[0-9]+)?)\s*([a-zA-Z]*)\s*', value)
+    if not match:
+        return None
+    unit = _COMPOSE_MEM_UNITS.get(match.group(2).lower())
+    return int(round(float(match.group(1)) * unit)) if unit is not None else None
+
+def apply_compose_memory_limits(service, limit_gb, expected_bytes):
+    if limit_gb is None:
+        service.pop('mem_limit', None)
+        service.pop('memswap_limit', None)
+        return
+    old_mem = parse_compose_memory_bytes(service.get('mem_limit'))
+    had_swap = 'memswap_limit' in service
+    old_swap_raw = service.get('memswap_limit')
+    service['mem_limit'] = f'{int(limit_gb)}g' if float(limit_gb).is_integer() else str(expected_bytes)
+    if not had_swap or old_swap_raw is None or str(old_swap_raw).strip() == '-1':
+        return
+    old_swap = parse_compose_memory_bytes(old_swap_raw)
+    swap_delta = max(0, old_swap - old_mem) if (old_mem is not None and old_swap is not None) else 0
+    new_swap = expected_bytes + swap_delta
+    gib = 1024 ** 3
+    service['memswap_limit'] = f'{new_swap // gib}g' if new_swap % gib == 0 else str(new_swap)
+
 def execute_memory_limit(updater, plan, directory):
     """Apply a new mem_limit to the running bellteam container via install.sh --no-pull, rolling back on health/limit failure."""
     config = updater.config
@@ -1268,10 +1303,7 @@ def execute_memory_limit(updater, plan, directory):
     atomic(inputs / 'previous-normal.json', previous_normal, CATALOG_LIMIT)
     atomic(inputs / 'previous-runtime.json', {'Id': plan['expected']['containerId'], 'Image': image_id})
     normal['services']['bellteam']['image'] = image_id
-    if limit_gb is None:
-        normal['services']['bellteam'].pop('mem_limit', None)
-    else:
-        normal['services']['bellteam']['mem_limit'] = f'{int(limit_gb)}g' if float(limit_gb).is_integer() else str(expected_bytes)
+    apply_compose_memory_limits(normal['services']['bellteam'], limit_gb, expected_bytes)
     normal_file = inputs / 'input-normal.json'
     atomic(normal_file, normal, CATALOG_LIMIT)
     env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'],
