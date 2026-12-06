@@ -4,6 +4,7 @@ import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
 import { retiredHarness, retiredHarnessKind } from '../retired-harness.mjs'
 import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid } from './background-agent-settings.mjs'
+import { memoryBudgetRecordValid } from './memory-budget-settings.mjs'
 import { CLI_IDS } from './harness-cli-notice.mjs'
 
 export const object = value => value && typeof value === 'object' && !Array.isArray(value)
@@ -34,6 +35,7 @@ const authActions = {
 }
 const allowed = {
   'backgroundAgent.models': ['settings.updateBackgroundAgent'], 'backgroundAgent.changed': ['settings.updateBackgroundAgent'],
+  'memoryBudget.changed': ['settings.updateMemoryBudget'],
   'settings.changed': ['settings.update'], 'onboarding.ensureGuide': ['onboarding.select'],
   'onboarding.prepareStartup': ['onboarding.prepareStartup'], 'onboarding.startConversation': ['onboarding.start'],
   'secret.created': ['secrets.create'], 'question.created': ['questions.create'],
@@ -78,6 +80,8 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'backgroundAgent.models') return exact(params, 'harness') && backgroundHarnesses.includes(params.harness) && params.harness === rootParams.harness
   if (method === 'backgroundAgent.changed') return exact(params, 'configuration') && backgroundRecordValid(params.configuration)
     && params.configuration.selection !== null && ['harness', 'model', 'reasoningEffort'].every(key => params.configuration.selection[key] === rootParams[key])
+  if (method === 'memoryBudget.changed') return exact(params, 'configuration') && memoryBudgetRecordValid(params.configuration)
+    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => params.configuration.budget[key] === rootParams[key])
   if (method === 'settings.changed') return exact(params, 'id,configuration,epoch') && params.id === rootParams.id && object(params.configuration) && Number.isSafeInteger(params.epoch) && params.epoch >= 0
   if (method === 'onboarding.ensureGuide') return exact(params, 'harness') && Object.hasOwn(HARNESS, params.harness) && params.harness === rootParams.harness
   if (method === 'onboarding.prepareStartup') return exact(params, 'botId,text') && params.botId === rootParams.botId && text(params.text)

@@ -3,6 +3,7 @@ import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, HarnessAuthError } from '../harness-auth.mjs'
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
+import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE, harnessNoticeFor } from '../retired-harness.mjs'
@@ -98,10 +99,12 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     }
     if (url.pathname === '/api/settings' && request.method === 'GET') {
       const backgroundAgent = settings?.hasBackgroundAgent?.() ? await settings.backgroundAgentConfiguration() : null
+      const memoryBudget = settings?.hasMemoryBudget?.() ? await settings.memoryBudgetConfiguration() : null
       return json(response, 200, {
         settings: settings?.list() ?? [],
         ...(backgroundAgent ? { backgroundAgent } : {}),
         ...(retiredHarness(backgroundAgent?.selection?.harness) ? { backgroundAgentNotice: RETIRED_HARNESS_NOTICE } : {}),
+        ...(memoryBudget ? { memoryBudget } : {}),
       })
     }
     if (url.pathname === '/api/settings/rateLimitFallback') {
@@ -145,6 +148,26 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         throw error
       }
       return json(response, 200, { backgroundAgent: configuration })
+    }
+    if (url.pathname === '/api/settings/memoryBudget') {
+      if (request.method !== 'PATCH') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) return json(response, 403, { error: 'MEMORY_BUDGET_OWNER_REQUIRED' })
+      if (!settings?.updateMemoryBudget || !settings.hasMemoryBudget?.()) throw memoryBudgetError('MEMORY_BUDGET_UNAVAILABLE', 503)
+      if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? '')) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
+      let input
+      try { input = await readJson(request, 4096) }
+      catch (error) {
+        if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message)) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
+        throw error
+      }
+      if (!memoryBudgetInputValid(input)) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
+      let configuration
+      try { configuration = await settings.updateMemoryBudget(input, { usageContext: await context('settings.updateMemoryBudget') }) }
+      catch (error) {
+        if (error.code?.startsWith('MEMORY_BUDGET_')) throw memoryBudgetError(error.code, error.status)
+        throw error
+      }
+      return json(response, 200, { memoryBudget: configuration })
     }
     const settingsMatch = url.pathname.match(/^\/api\/settings\/([A-Za-z]+)$/u)
     if (settingsMatch && request.method === 'PATCH') {
