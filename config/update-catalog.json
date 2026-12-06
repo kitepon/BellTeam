@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T06:27:39Z",
-  "expiresAt": "2026-12-13T06:27:39Z",
+  "publishedAt": "2026-12-06T06:57:14Z",
+  "expiresAt": "2026-12-13T06:57:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
-      "versionId": "sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1",
+      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
+      "versionId": "sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定画面から、コンテナのメモリ上限を変えて再起動で反映できるようにします（オーナーだけ）。失敗したときは元に戻します。"
+        "同梱のLatticeを0.122.4にします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
-      "versionId": "sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1",
+      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
+      "versionId": "sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4d25a57988f74a0f8ba40c1e0603111d2049c3cc77e55fbfb47603a64a55e4b1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,13 +742,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定画面から、コンテナのメモリ上限を変えて再起動で反映できるようにします（オーナーだけ）。失敗したときは元に戻します。"
+        "同梱のLatticeを0.122.4にします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e",
-      "versionId": "45a0b682bf18a719842bb2b1991ecc3c81e48854cd3dd88e6ef2fc5de41f6137",
+      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
+      "versionId": "fde8e2117d5b85c144b1290b06d56dc727cd1c8038800c1477735bfe1544ecff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-amd64.tar.gz",
-          "bytes": 15440281,
-          "sha256": "45a0b682bf18a719842bb2b1991ecc3c81e48854cd3dd88e6ef2fc5de41f6137"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T065121Z/lattice-d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7-linux-amd64.tar.gz",
+          "bytes": 15440610,
+          "sha256": "fde8e2117d5b85c144b1290b06d56dc727cd1c8038800c1477735bfe1544ecff"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10761,
-          "sha256": "ba6d6542ca4af66b296d5483f7bc7dfd37581874cfe85acb865d37d5441a4de3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T065121Z/lattice-d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10855,
+          "sha256": "35d2be3424a6aca69e95b6863ca8f136608c1440ea99153b35c87f6ad5d5ef65"
         },
-        "signerCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e"
+        "signerCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "工程表の「審査待ち」の通知が、その計画を作った人に届くように直します。"
+        "Lattice 0.122.4を取り込みます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e",
-      "versionId": "1a8645dab8c9a575a365004551dd4f48aed722bd0255fab910cc3475b845f7c8",
+      "sourceCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7",
+      "versionId": "aa1b6117d8452fab8da3e2f72c3a10d4c2eb6f6fb0570e68224fa33ebe8dcd75",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-arm64.tar.gz",
-          "bytes": 15440291,
-          "sha256": "1a8645dab8c9a575a365004551dd4f48aed722bd0255fab910cc3475b845f7c8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T065121Z/lattice-d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7-linux-arm64.tar.gz",
+          "bytes": 15440626,
+          "sha256": "aa1b6117d8452fab8da3e2f72c3a10d4c2eb6f6fb0570e68224fa33ebe8dcd75"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "27de477d219ef2bab9736e97db95455e7d3304ebdb809c1424a2edd94e3391e8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T065121Z/lattice-d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "990f7659390019a194f2f6c230627d8ac235893ab3436c8d7c5022cde37e67bd"
         },
-        "signerCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e"
+        "signerCommit": "d8efd638b8e0c5e1c85ec8b5222796c133ff2aa7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "工程表の「審査待ち」の通知が、その計画を作った人に届くように直します。"
+        "Lattice 0.122.4を取り込みます。"
       ]
     },
     {
