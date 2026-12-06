@@ -28,7 +28,7 @@ const samples = {
   'room.schedules.list': { schedules: [schedule] }, 'room.schedules.set': { schedule },
   'room.schedules.remove': { removed: schedule.id }, 'room.schedules.claimDue': schedule, 'room.schedules.skipDue': null,
   'member.removeFromRooms': { removed: 'bot-a' }, 'history.listMessages': stream(), 'history.listRoomMessages': stream(),
-  'history.page': stream(), 'history.recentBatch': stream(),
+  'history.page': stream(), 'history.recentBatch': stream(), 'history.recentRooms': stream(),
   'history.deliveryAnchor': { deliveryId: 'delivery-a', target: 'bot-a', context: 'direct', contextId: 'bot-a' },
   'direct.post': post, 'fork.ask': { delivery: 'running', delivery_id: 'delivery-a', fork_id: 'fork-a', from: 'bot-a', target: 'bot-b', seat: 'fork' },
   'history.workInput': null, 'user.post': { ...post, from: 'user', target: 'bot-a' }, 'delivery.resume': post,
@@ -43,7 +43,7 @@ test('every child wire root has a finite result shape while disk optional data r
   assert.deepEqual(Object.keys(samples).sort(), [...CONVERSATION_ROOT_METHODS].sort())
   for (const [method, result] of Object.entries(samples)) {
     assert.equal(validateConversationResult(method, result), true, method)
-    if (!['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'room.schedules.claimDue', 'room.schedules.skipDue', 'assets.saveAll'].includes(method))
+    if (!['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'history.recentRooms', 'room.schedules.claimDue', 'room.schedules.skipDue', 'assets.saveAll'].includes(method))
       assert.throws(() => validateConversationResult(method, { ...result, authority: {} }))
   }
   assert.deepEqual(samples['room.schedules.list'].schedules[0].future, { preserved: true })

@@ -14,7 +14,7 @@ import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
 import { ConversationRouting } from './routing.mjs'
-import { conversationHistoryPage } from '../timeline-index.mjs'
+import { conversationHistoryPage, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
 import { readSelfTurnsState } from './restore.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { validateConversationRequest, validateConversationControl } from './requests.mjs'
@@ -252,6 +252,15 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
         for (const botId of params.botIds) if (!bots.has(botId)) throw new Error(`BOT_NOT_FOUND: ${botId}`)
         return store.timelineViews(params.botIds).then(views => history(params.botIds.map(botId => ({ botId, message: views.get(botId).at(-1) ?? null }))))
       }
+      // GET /api/rooms: only each room's newest chat row crosses to the parent, never the whole log (a room list read 34-50 s of history).
+      case 'history.recentRooms': {
+        for (const roomId of params.roomIds) authorizeRoom(roomId)
+        return (async () => {
+          const rows = []
+          for (const roomId of params.roomIds) rows.push({ roomId, message: recentTimeline([await rooms.messageView(roomId)], roomPreviewRow) })
+          return history(rows)
+        })()
+      }
       // 一覧の直近表示は最後の1件だけを使う。全履歴を親へ送ると、メンバー数に比例して一覧が遅くなる。
       case 'history.recent': {
         if (!bots.has(params.botId)) throw new Error(`BOT_NOT_FOUND: ${params.botId}`)
@@ -282,6 +291,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     const perform = async () => {
       await bots.refresh()
       if (method.startsWith('room') || ['history.listRoomMessages', 'member.removeFromRooms'].includes(method)
+        || method === 'history.recentRooms'
         || method === 'history.page' && params.kind === 'rooms'
         || ['history.deliveryAnchor', 'history.workInput'].includes(method) && params.context === 'room') await rooms.refresh()
       const result = execute(method, params)

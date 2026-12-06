@@ -20,7 +20,7 @@ const examples = {
   'room.schedules.remove': { roomId: 'room-a', scheduleId: 'schedule-a' },
   'room.schedules.claimDue': due, 'room.schedules.skipDue': due,
   'member.removeFromRooms': { botId: 'bot-a' }, 'history.listMessages': { botId: 'bot-a' }, 'history.recent': { botId: 'bot-a' },
-  'history.recentBatch': { botIds: ['bot-a'] },
+  'history.recentBatch': { botIds: ['bot-a'] }, 'history.recentRooms': { roomIds: ['room-a'] },
   'history.deliveryAnchor': { deliveryId: 'delivery-a', target: 'bot-a', context: 'direct', contextId: 'bot-a' },
   'history.page': { kind: 'bots', id: 'bot-a', query: { limit: null, before: null, after: null }, cards: [[], []] },
   'direct.post': { from: 'bot-a', target: 'user', ...post }, 'fork.ask': { from: 'bot-a', target: 'bot-b', message: 'Q' },

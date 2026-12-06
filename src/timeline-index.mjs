@@ -144,6 +144,8 @@ export function timelinePage(sources, url, skipped = 0) {
 }
 
 // keep: only rows it accepts count (a room preview skips the folded machine rows).
+// The room list preview is a chat row, never a folded tool line (the room log carries every machine row).
+export const roomPreviewRow = item => item.kind !== 'machine_event' || item.machine_event?.display === 'show'
 export function recentTimeline(sources, keep = () => true) {
   let last = null
   sources.forEach(source => {

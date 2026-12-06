@@ -35,7 +35,7 @@ const safeError = (error, side) => {
 const CALL_ID_WINDOW = 2048
 const exitFailureCodes = new Set(['IPC_INVALID', 'IPC_DISCONNECTED', 'IPC_TIMEOUT', 'IPC_ACK_TIMEOUT', 'IPC_SEND_FAILED',
   'CHILD_EXITED', 'BACKGROUND_UNCONFIRMED', 'DELIVERY_RELEASE_UNCONFIRMED', 'PROTOCOL_UNCONFIRMED'].map(code => `CONVERSATION_${code}`))
-const historyMethods = ['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch']
+const historyMethods = ['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'history.recentRooms']
 const streamLane = kind => ['control', 'effect', 'event', 'diagnostic'].includes(kind) ? 'continuation' : kind
 async function encodedLength(value) {
   let size = 0
