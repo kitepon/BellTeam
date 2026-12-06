@@ -135,7 +135,7 @@ services:
 COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
 ```
 
-サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリは最大4GB、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`を持ちますが、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は`ghcr.io/kitepon/bellteam-browser:latest`）。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行します。
+サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリは最大4GB、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`などの権限を一時的に持ちますが（起動時に権限を捨ててから）、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は`ghcr.io/kitepon/bellteam-browser:latest`）。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf bellteam-browser`でサイドカーを止めて消してください（外しただけでは、古いサイドカーが動いたまま残り、最大4GBのメモリを使い続けます）。
 
 ## 購読とデータ
 
