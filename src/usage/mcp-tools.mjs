@@ -1,3 +1,6 @@
+// Seats never change cloudflare: it is the live Cloudflare Access authorizer, saved only by the Owner's HTTP setup route (SEC-173 b).
+const SEAT_FEATURES = ['routing', 'callBridge', 'diagnostics', 'notifications']
+
 export function usageTools(objectSchema) {
   return [
     {
@@ -9,7 +12,7 @@ export function usageTools(objectSchema) {
       name: 'update_settings',
       description: 'BellTeamの追加機能を設定する。秘密の値は引数へ書かずrequest_secretのtoolId=bellteam-settingsで提出されたsecretRequestIdを渡す。未設定の機能は無効のままにできる。',
       inputSchema: objectSchema({
-        featureId: { type: 'string', enum: ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications'] },
+        featureId: { type: 'string', enum: SEAT_FEATURES },
         enabled: { type: 'boolean' },
         values: objectSchema({
           url: { type: 'string' }, teamDomain: { type: 'string' }, audience: { type: 'string' },
@@ -69,6 +72,8 @@ export const usageToolHandlers = Object.freeze({
   get_settings: ({ getSettings }) => getSettings(),
   update_settings: ({ args, from, updateSettings }) => {
     const { featureId, ...input } = args
+    // The schema enum is advisory to a seat client; refuse here so a forged featureId cannot reach the Owner-only settings.
+    if (!SEAT_FEATURES.includes(featureId)) throw Object.assign(new Error('SETTINGS_FEATURE_OWNER_ONLY'), { code: 'SETTINGS_FEATURE_OWNER_ONLY', status: 403 })
     return updateSettings(featureId, { ...input, botId: from })
   },
   complete_setup: ({ from, completeSetup }) => completeSetup({ botId: from }),
