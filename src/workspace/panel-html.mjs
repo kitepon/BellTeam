@@ -201,6 +201,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <button id="browserGoBtn">移動</button>
             <button id="handoffDoneBtn" title="Botへ操作完了を通知">引き継ぎ完了</button>
           </div>
+          <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
           <div class="browser-tabs" id="browserTabStrip"></div>
           <div class="browser-stage">
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
