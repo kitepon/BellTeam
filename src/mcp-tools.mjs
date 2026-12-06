@@ -12,6 +12,7 @@ import { terminalTools, callTerminalTool } from './terminals-mcp.mjs'
 import { latticeTools, latticeToolHandlers } from './lattice/mcp.mjs'
 import { runningExclusionTools, callRunningExclusionTool } from './running-exclusions-mcp.mjs'
 import { authMediationTools, authMediationToolHandlers } from './auth-mediation/mcp.mjs'
+import { browserTools, callBrowserTool } from './browser/mcp.mjs'
 
 export const bellTeamTools = Object.freeze([
   {
@@ -114,6 +115,7 @@ export const bellTeamTools = Object.freeze([
   ...latticeTools,
   ...runningExclusionTools,
   ...authMediationTools(objectSchema),
+  ...browserTools,
 ])
 
 // Owner 2026-11-10: a fork seat never writes inside any Bot project folder (/srv/bellteam/bots/*/), SQL stores included.
@@ -184,6 +186,7 @@ async function runBellTeamTool(context) {
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input) })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
+  if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
     return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store,

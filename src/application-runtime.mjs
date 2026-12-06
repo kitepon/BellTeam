@@ -87,6 +87,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     runningExclusions: () => services.runningExclusions,
     seatApprovals: services.seatApprovals,
     workspace: services.workspace,
+    browser: services.browser,
   }
   const internalPort = Number(environment.BELLTEAM_INTERNAL_PORT ?? 4181)
   const callBridgeHeaders = bootstrap.callBridgeHeaders ?? join(root, 'state/call-bridge/headers') // only to remove a leftover file: the bearer is the auth module's
@@ -122,7 +123,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     // SK01: engines without the registry have no fork seats.
     forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null,
     assertWorkAllowed: () => aiControl.assertEnabled(),
-    tools: { registry: bots, botView: bot => administration.view(bot), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
+    tools: { registry: bots, botView: bot => administration.view(bot), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
     callBridge: () => {
       const config = settings.configuration('callBridge')
       return config.enabled ? { url: config.url, open: callBridgeOpen } : null
@@ -232,6 +233,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => scheduler.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
+        () => services.browser?.close(),
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
         () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.controller.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),

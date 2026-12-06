@@ -31,6 +31,8 @@ function endedNotice(request, response, assetVersion) {
   response.end(request.method === 'HEAD' ? undefined : ENDED_NOTICE)
 }
 
+const WS_UPGRADE_PATH = /^\/api\/browser\/sessions\/[^/]+\/ws$/u
+
 // Only the business process authenticates requests and owns accepted work.
 export function createHttpGateway({ socketPath, assetVersion = Date.now().toString(36) }) {
   const streams = new Set(), peers = new WeakMap()
@@ -71,6 +73,68 @@ export function createHttpGateway({ socketPath, assetVersion = Date.now().toStri
     response.once('close', () => upstream.destroy())
     request.once('aborted', () => upstream.destroy())
     request.pipe(upstream)
+  })
+  server.on('upgrade', async (request, socket, head) => {
+    let url
+    try { url = new URL(request.url, 'http://bellteam.local') }
+    catch { socket.destroy(); return }
+    if (stopping || !WS_UPGRADE_PATH.test(url.pathname)) {
+      socket.write('HTTP/1.1 410 Gone\r\nConnection: close\r\n\r\n')
+      socket.destroy()
+      return
+    }
+    socket.once('error', () => socket.destroy()) // a reset while the peer lookup awaits would otherwise be an unhandled 'error'
+    const peerHeaders = await socketPeer(socket)
+    if (socket.destroyed || stopping) return socket.destroy()
+    const cleanHeaders = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !PEER_HEADERS.includes(name.toLowerCase())))
+    const upstream = httpRequest({
+      socketPath,
+      method: 'GET',
+      path: request.url,
+      headers: { ...cleanHeaders, ...peerHeaders, connection: 'Upgrade', upgrade: 'websocket' },
+    })
+    upstream.once('error', () => {
+      if (!socket.destroyed) socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n')
+      socket.destroy()
+    })
+    upstream.once('response', res => {
+      if (!socket.destroyed) {
+        socket.write(`HTTP/1.1 ${res.statusCode || 401} ${res.statusMessage || 'Rejected'}\r\nConnection: close\r\n\r\n`)
+      }
+      res.resume()
+      socket.destroy()
+    })
+    upstream.once('upgrade', (res, upstreamSocket, upstreamHead) => {
+      if (stopping || socket.destroyed) {
+        upstreamSocket.destroy()
+        socket.destroy()
+        return
+      }
+      const rawLines = ['HTTP/1.1 101 Switching Protocols']
+      for (const [k, v] of Object.entries(res.headers)) {
+        if (Array.isArray(v)) for (const item of v) rawLines.push(`${k}: ${item}`)
+        else if (v !== undefined) rawLines.push(`${k}: ${v}`)
+      }
+      rawLines.push('\r\n')
+      socket.write(rawLines.join('\r\n'))
+      if (head?.length) upstreamSocket.write(head)
+      if (upstreamHead?.length) socket.write(upstreamHead)
+      streams.add(socket)
+      streams.add(upstreamSocket)
+      const cleanup = () => {
+        streams.delete(socket)
+        streams.delete(upstreamSocket)
+        socket.destroy()
+        upstreamSocket.destroy()
+      }
+      socket.once('close', cleanup)
+      socket.once('error', cleanup)
+      upstreamSocket.once('close', cleanup)
+      upstreamSocket.once('error', cleanup)
+      upstreamSocket.pipe(socket)
+      socket.pipe(upstreamSocket)
+    })
+    upstream.end()
   })
   server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT_MS
   const close = () => {

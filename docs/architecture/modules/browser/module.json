@@ -43,5 +43,16 @@
       "port": "chrome-ops.mcp (page/snapshot/interact/devtools/extensions)"
     }
   ],
-  "source": []
+  "source": [
+    "src/browser/ws-protocol.mjs",
+    "src/browser/settings.mjs",
+    "src/browser/drivers.mjs",
+    "src/browser/engine.mjs",
+    "src/browser/mcp.mjs",
+    "src/browser/http-api.mjs",
+    "distribution/browser-sidecar/Dockerfile",
+    "distribution/browser-sidecar/launcher.mjs",
+    "distribution/browser-sidecar/entrypoint.sh",
+    "compose.browser-sidecar.yaml"
+  ]
 }
