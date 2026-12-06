@@ -155,6 +155,9 @@ final class AppStore: ObservableObject {
     // 編集値は再認証をまたいで保持する。文字入力でアプリ全体へ更新通知を出さない。
     var botEditorDrafts: [String: BotEditorDraft] = [:]
     var conversationPages: [ChatTarget: ConversationPage] = [:]
+    /// Least recently remembered first; a page is up to 1000 rows, so only the last few conversations keep one.
+    private var conversationPageOrder: [ChatTarget] = []
+    static let conversationPageLimit = 8
     private(set) var conversationGeneration = 0
     var profileImageDrafts: [String: AvatarSelectionDrafts] = [:]
     @Published var notificationSecret: SecretRequest?
@@ -245,11 +248,15 @@ final class AppStore: ObservableObject {
     func remember(_ page: ConversationPage, for target: ChatTarget, generation: Int) {
         guard generation == conversationGeneration else { return }
         conversationPages[target] = page
+        conversationPageOrder.removeAll { $0 == target }
+        conversationPageOrder.append(target)
+        while conversationPageOrder.count > Self.conversationPageLimit { conversationPages[conversationPageOrder.removeFirst()] = nil }
     }
 
     func clearConversationPages() {
         conversationGeneration += 1
         conversationPages.removeAll()
+        conversationPageOrder.removeAll()
     }
 
     func setServerAddress(_ address: String) async throws {
@@ -694,6 +701,8 @@ final class AppStore: ObservableObject {
         requestRefreshFromEvent(resources: [.all])
     }
 
+    static let eventRefreshInterval = Duration.seconds(1)
+
     private func requestRefreshFromEvent(resources: Set<EventResource>) {
         // 裏に回った後に届いた知らせでは読まない（OSに止められて時間切れになる）。前面へ戻った時の再取得が全部読み直す。
         guard scenePhase != .background else { return }
@@ -707,6 +716,8 @@ final class AppStore: ObservableObject {
                 eventRefreshResources.removeAll()
                 if resources.contains(.all) { await refreshFromView(origin: .sseAll, refreshSubscription: false) }
                 else { await refreshResourcesFromEvent(resources) }
+                // Events that arrived during the read are folded into one next read, at most once per interval.
+                if !eventRefreshResources.isEmpty { try? await Task.sleep(for: Self.eventRefreshInterval) }
             }
         }
     }

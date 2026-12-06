@@ -320,5 +320,8 @@ final class ConversationAppearanceTests: XCTestCase {
         XCTAssertNil(store.conversationPages[.bot("bot-a")])
         store.remember(page, for: .bot("bot-a"), generation: store.conversationGeneration)
         XCTAssertNotNil(store.conversationPages[.bot("bot-a")])
+        for index in 0..<AppStore.conversationPageLimit { store.remember(page, for: .bot("fill-\(index)"), generation: store.conversationGeneration) }
+        XCTAssertNil(store.conversationPages[.bot("bot-a")])
+        XCTAssertEqual(store.conversationPages.count, AppStore.conversationPageLimit)
     }
 }
