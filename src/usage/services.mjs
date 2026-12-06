@@ -153,6 +153,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot }) => harnessAuth.status(harness, { slot }),
     'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot }) => harnessAuth.input(harness, input, { slot }),
     'auth.cancel': ({ harness, slot }) => harnessAuth.cancel(harness, { slot }),
+    'auth.remove': ({ harness, slot }) => harnessAuth.remove(harness, { slot }),
     'secrets.create': (params, actor) => secretRequests.create({ ...params, botId: actor.botId }),
     'secrets.requestTerminalKey': params => secretRequests.requestTerminalKey(params),
     'secrets.current': ({ scope }) => secretRequests.currentCredential(scope),

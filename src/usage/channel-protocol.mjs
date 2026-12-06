@@ -29,7 +29,7 @@ const metadata = value => object(value) && Object.hasOwn(value, 'harness') && ty
 const text = value => typeof value === 'string'
 const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const authActions = {
-  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'cancel'], 'auth.cancel': ['cancel'],
+  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'cancel'], 'auth.cancel': ['cancel'], 'auth.remove': ['cancel', 'logout'],
   'onboarding.status': ['status'], 'onboarding.select': ['start', 'cancel'], 'onboarding.input': ['respond'], 'onboarding.start': ['status', 'cancel'],
 }
 const allowed = {

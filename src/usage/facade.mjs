@@ -67,6 +67,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       }, context),
       input: (harness, input, context, options = {}) => call('auth.input', { ...authTarget(harness, options), input }, context),
       cancel: (harness, context, options = {}) => call('auth.cancel', authTarget(harness, options), context),
+      remove: (harness, context, options = {}) => call('auth.remove', authTarget(harness, options), context),
       install: (harness, context) => call('harnessCli.install', { harness }, context),
     },
     // a451 (usage/harness-cli.md): the parent window on the AI CLI facts, answered from the copy the child pushes (the `install` of the auth row).

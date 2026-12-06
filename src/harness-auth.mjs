@@ -121,6 +121,33 @@ export class HarnessAuth {
     })
   }
 
+  // Owner 2026-12-06: sign out an authenticated AI through the official CLI (Aiterm agent_auth logout, aiterm-mcp >= 0.70.153).
+  // Claude is not here: its login is a token file execution deletes (DELETE /api/accounts/claude/:slot/login).
+  remove(harness, options = {}, selected = options) {
+    return this.change(async () => {
+      this.require(harness)
+      if (harness === 'claude')
+        throw new HarnessAuthError('HARNESS_AUTH_REMOVE_CLAUDE', 400, 'Claudeの認証は、アカウントの画面から削除してください。')
+      this.requireInstalled(harness)
+      const slot = harnessAuthSlot(harness, selected?.slot)
+      if (this.sessions.has(harnessAuthKey(harness, slot))) await this.end(harness, slot)
+      let receipt
+      try { receipt = await this.call(harness, 'logout', {}, slot) }
+      catch (cause) {
+        // shortcut: an older Aiterm's refusal of an unknown action is recognised by its message, not a code; tighten when Aiterm names one.
+        if (/action/iu.test(String(cause?.message)) && !/LOGOUT_REJECTED/u.test(String(cause?.code))) {
+          const error = new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, 'このサーバーのAitermは、認証の削除に対応していません。BellTeamを更新してください。')
+          error.cause = cause
+          throw error
+        }
+        throw cause
+      }
+      if (receipt.status === 'failed')
+        throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_FAILED', 502, receipt.message ?? '認証を削除できませんでした。')
+      return this.snapshot(harness, receipt, slot)
+    })
+  }
+
   // a451: an AI that is not on this server cannot log in; say so in the one plain sentence instead of an Aiterm failure.
   requireInstalled(harness) {
     if (this.cli?.absent(harness)) throw new HarnessAuthError('HARNESS_NOT_INSTALLED', 409, this.cli.notice(harness))

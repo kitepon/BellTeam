@@ -43,7 +43,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, withNotice(setup))
     }
     // 初期設定の後に、AIの公式認証をやり直す入口。認証が切れて全員が止まった時も、利用者がここから戻せる。
-    const harnessAuthMatch = url.pathname.match(/^\/api\/harness-auth(?:\/([a-z]+)(?:\/(start|input|cancel|install))?)?$/u)
+    const harnessAuthMatch = url.pathname.match(/^\/api\/harness-auth(?:\/([a-z]+)(?:\/(start|input|cancel|remove|install))?)?$/u)
     if (harnessAuthMatch) {
       if (!harnessAuth) return json(response, 404, { error: 'NOT_FOUND' })
       const [, harness, action] = harnessAuthMatch
