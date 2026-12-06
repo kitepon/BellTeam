@@ -114,7 +114,7 @@ public static class LocalFormText
     {
         "unreachable_same_wifi" => Of(LocalFormOutcome.SameWifi),
         "local_network_denied" => PermissionDenied,
-        "qr_invalid" => Of(LocalFormOutcome.Refused),
+        "qr_invalid" or "sealed_invalid" => Of(LocalFormOutcome.Refused),
         // 0.21.1 changed the QR hash and the add's nonce: a 0.21.0 (or older) device against a 0.21.1 one ends here, so the person is told to update both.
         "request_invalid" or "other_request" => OutdatedPeer,
         "other_account" => Of(LocalFormOutcome.AnotherAccount),

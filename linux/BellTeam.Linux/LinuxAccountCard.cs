@@ -90,6 +90,9 @@ public sealed class LinuxAccountCard : StackPanel
         if (busy && request is null && attempt is { } signing) { inner.Children.Add(Waiting(SignInText.Waiting)); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
+        // F9: a signed-in PC that is not paid (or whose period ended) can still sign out and delete the account from the first screen.
+        if (Local?.KeptSignIn() is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
+        RenderDelete();
     }
 
     // The waiting screen: the title, the QR, how long it holds, the Owner's sentence, the way out (Approval Box 0.2.2's qr-screen; BellTeam has no 「この端末を親にする」).
@@ -102,6 +105,7 @@ public sealed class LinuxAccountCard : StackPanel
         column.Children.Add(Waiting(LocalFormText.ValidUntil(request is null ? DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes) : expiry)));
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
+        if (Local is { } taking) column.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
         return column;
@@ -147,6 +151,7 @@ public sealed class LinuxAccountCard : StackPanel
         var guidance = Text(LocalFormText.Qr, 14, Ink); guidance.TextAlignment = TextAlignment.Center; block.Children.Add(guidance);
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) block.Children.Add(join);
         block.Children.Add(Waiting(LocalFormText.WaitingUntil(expiry)));
+        if (Local is { } taking) block.Children.Add(ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10));
         stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         block.Children.Add(stop);

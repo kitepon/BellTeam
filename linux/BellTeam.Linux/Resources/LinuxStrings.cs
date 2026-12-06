@@ -1065,4 +1065,7 @@ internal static class LinuxStrings
     public static string SettingsPages_About_Contact => Get("SettingsPages_About_Contact");
     public static string SettingsPages_About_Operator => Get("SettingsPages_About_Operator");
     public static string MainWindow_Composer_To_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_Composer_To_1"), a0);
+    public static string ReturnLinkBox_Label => Get("ReturnLinkBox_Label");
+    public static string ReturnLinkBox_Take => Get("ReturnLinkBox_Take");
+    public static string ReturnLinkBox_Hint => Get("ReturnLinkBox_Hint");
 }
