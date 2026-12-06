@@ -93,7 +93,7 @@ public partial class MainWindow : Window, IInspectorHost
         model.SendAccepted += () => { if (touchDriven && Composer.IsKeyboardFocused) Keyboard.ClearFocus(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
         Activated += (_, _) => { GoalBar.Reload(); (page as GoalsWindow)?.Reload(); };
-        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) model.ReturnToProfile(); };
+        StateChanged += (_, _) => { model.ScreenReading = WindowState != WindowState.Minimized; if (WindowState == WindowState.Minimized) model.ReturnToProfile(); };
         if (persistPlacement)
         {
             var saved = settingsStore.Load(); DisplayPreference.Current = saved.ConversationOpening;

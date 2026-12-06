@@ -40,11 +40,14 @@ public static class Timeline
     // share one line (Folded of the first); only neighbours join. Expand is the inverse, so a list that came from a screen can be folded again.
     public static TimelineMessage[] VisibleMachine(IEnumerable<TimelineMessage> messages)
     {
-        var result = new List<TimelineMessage>();
+        // F6: members of the open run collect in one list and are written into the line once (copying the array per member was O(n^2)).
+        var result = new List<TimelineMessage>(); List<TimelineMessage>? run = null; var joined = false;
+        void Close() { if (joined) result[^1] = result[^1] with { MachineEvent = result[^1].MachineEvent! with { Folded = [.. run!] } }; joined = false; }
         foreach (var message in Expand(messages))
             if (message.MachineEvent is { IsFolded: true, FoldGroup.Length: > 0 } entry && result.Count > 0 && result[^1].MachineEvent is { IsFolded: true } last && last.FoldGroup == entry.FoldGroup)
-                result[^1] = result[^1] with { MachineEvent = last with { Folded = [.. last.Folded, message] } };
-            else result.Add(message);
+            { run ??= [.. last.Folded]; run.Add(message); joined = true; }
+            else { Close(); result.Add(message); run = message.MachineEvent is { IsFolded: true } own ? [.. own.Folded] : null; }
+        Close();
         return [.. result];
     }
     // The label of a line of one fold_group (machine-stream.md): n is the sum of fold_count (1 when absent). n > 1: "<group> ×<n>"; n = 1: the entry's own message when the line is one entry, else the message

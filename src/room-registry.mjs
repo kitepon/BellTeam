@@ -59,7 +59,7 @@ export class RoomRegistry extends Map {
       catch (error) { if (error.code === 'ENOENT') continue; throw error }
       const signature = `${info.dev}:${info.ino}:${info.size}:${info.mtimeNs}:${info.ctimeNs}`
       const cached = this.definitions.get(entry.name)
-      const room = cached?.signature === signature ? normalizeRoom(cached.room, this.bots) : await this.read(entry.name)
+      const room = cached?.signature === signature ? normalizeRoom(cached.room, this.bots, true) : await this.read(entry.name)
       definitions.set(entry.name, { signature, room })
       rooms.push(room)
     }
@@ -327,7 +327,8 @@ export class RoomRegistry extends Map {
   }
 }
 
-function normalizeRoom(value, bots) {
+// avatarChecked: the room.json is the one validated when it was read (same signature), so the 3 MB data URL is not matched again.
+function normalizeRoom(value, bots, avatarChecked = false) {
   validateId(value.id)
   if (typeof value.name !== 'string' || !value.name.trim() || value.name.length > 100) throw new Error('ROOM_NAME_INVALID')
   if (typeof (value.purpose ?? '') !== 'string' || (value.purpose ?? '').length > 8000) throw new Error('ROOM_PURPOSE_INVALID')
@@ -335,7 +336,7 @@ function normalizeRoom(value, bots) {
   // room-v2: the default recipient is chosen by hand; unset falls back to the first member (never stalls a send).
   if (value.defaultBotId && !memberIds.includes(value.defaultBotId)) throw new Error('ROOM_DEFAULT_BOT_INVALID')
   const defaultBotId = value.defaultBotId || memberIds[0] || null
-  validateAvatar(value.avatar ?? '', 'ROOM_AVATAR_INVALID')
+  if (!avatarChecked) validateAvatar(value.avatar ?? '', 'ROOM_AVATAR_INVALID')
   return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', defaultBotId, memberIds, avatar: value.avatar ?? '' }
 }
 

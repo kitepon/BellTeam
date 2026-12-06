@@ -26,7 +26,7 @@ public sealed class RemoteImages(Workspace workspace) : StackPanel
         button.Click += (_, _) => ((MainWindow)Window.GetWindow(this)).ShowGallery(paths, 0);
         if (urls.Length == 1)
         {
-            var image = new RemoteImage(workspace, urls[0]) { Width = CardWidth }; RoundClip.Apply(image, 13);
+            var image = new RemoteImage(workspace, urls[0], decodeLimit: 2 * (int)CardWidth) { Width = CardWidth }; RoundClip.Apply(image, 13);
             button.Content = image; Children.Add(button); return;
         }
         // Mac: padding on the side the fan leans away from, 8 above and 22% of the card width below, so the fan stays inside its frame.
@@ -58,22 +58,22 @@ public sealed class RemoteImage : Grid
     private readonly TextBlock status = new() { Text = AppStrings.RemoteImages_status_1, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     public Task LoadTask { get; }
     public ImageSource? Source => image.Source;
-    public RemoteImage(Workspace workspace, string path, int? maximumDimension = null)
+    public RemoteImage(Workspace workspace, string path, int? maximumDimension = null, int? decodeLimit = null)
     {
         lifetime = CancellationTokenSource.CreateLinkedTokenSource(workspace.ViewToken);
         if (maximumDimension is not null) { image.Stretch = Stretch.UniformToFill; ClipToBounds = true; status.Text = AppStrings.RemoteImages_RemoteImage_1; status.FontSize = 12; }
         if (maximumDimension is null) MinHeight = 90; // Mac AuthenticatedImage placeholder (120x90) while loading
         Children.Add(image); Children.Add(status);
-        LoadTask = LoadAsync(workspace, path, lifetime.Token, maximumDimension);
+        LoadTask = LoadAsync(workspace, path, lifetime.Token, maximumDimension ?? decodeLimit, maximumDimension is null && decodeLimit is null);
         Unloaded += Release;
     }
     private void Release(object sender, RoutedEventArgs args) { Unloaded -= Release; lifetime.Cancel(); lifetime.Dispose(); }
-    private async Task LoadAsync(Workspace workspace, string path, CancellationToken token, int? maximumDimension)
+    private async Task LoadAsync(Workspace workspace, string path, CancellationToken token, int? maximumDimension, bool full)
     {
         try
         {
-            var bytes = await workspace.ImageAsync(path, token);
-            var bitmap = await ImageCodec.DecodeAsync(bytes, maximumDimension);
+            // F14: a card shows at most 230 wide, so it decodes at twice that and shares the result; the full-size view (gallery) keeps the original.
+            var bitmap = full ? await ImageCodec.DecodeAsync(await workspace.ImageAsync(path, token), null) : await workspace.ThumbnailAsync(path, maximumDimension!.Value, bytes => ImageCodec.DecodeAsync(bytes, maximumDimension), token);
             token.ThrowIfCancellationRequested(); image.Source = bitmap; status.Visibility = Visibility.Collapsed; MinHeight = 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }

@@ -93,8 +93,10 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const reportFailure = () => diagnostic({ code: 'CONVERSATION_BACKGROUND_FAILED' })
   const emit = async record => {
     const context = current().context
-    await publish({ type: 'changed', topics: ['timeline'], all: ['bellteam.delivery-status.v1', 'bellteam.delivery-summary.v1'].includes(record.schema),
-      botIds: [...new Set([record.bot, record.from, record.target].filter(id => bots.has(id)))], roomIds: [] }, context)
+    // F11: a status/summary record only carries a delivery_id; the Bots are those of the delivery's saved rows (as the parent's watcher finds them), and only an unknown delivery means "read everything".
+    const byDelivery = ['bellteam.delivery-status.v1', 'bellteam.delivery-summary.v1'].includes(record.schema) ? await store.rowsOf(record) : null
+    await publish({ type: 'changed', topics: ['timeline'], all: byDelivery !== null && !byDelivery.length,
+      botIds: [...new Set(byDelivery ? byDelivery.map(row => row.botId) : [record.bot, record.from, record.target]).values()].filter(id => bots.has(id)), roomIds: [] }, context)
     // The saved record is already visible to the Bot; a room log that fails to take it is reported, never a failed save.
     await fanIn.record(record, value => publish(value, context)).catch(() => diagnostic({ code: 'CONVERSATION_ROOM_FANIN_FAILED' }))
     if (record.schema === 'bellteam.direct-message.v1') {

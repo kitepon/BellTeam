@@ -575,3 +575,5 @@ owns validation, revisions and persistence.
 - 手で貼る戻りリンク（F11、Mintの裁定）：参加待ちのQR（`LocalRequestView.ShowRequest`）に貼り付け欄を置く。貼った文字は解釈せず `DesktopLocal.TakeAsync(text)` へそのまま渡し、`LocalOutcome.Paid` なら待ち（`AwaitPaidAsync`）を終えて支払い済みにする。拒否は `LocalFormText.Failure`（qr_invalid・request_gone・other_account など）の文で出す。
 - 画面に出す例外の文（F22）：`UserError.Text(exception)` だけを通す。日本語の文はそのまま、.NETやネットワークの英語の文は一つの平易な文（`Audit_GenericError`）にする。
 - 共有先への登録（F13）：`register-windows-share-target.ps1` はWindows SDKの makeappx で署名付きの疎パッケージを作り、証明書を信頼するUACが一度要る。公開版の導入（`-FromRelease`）はどちらも持たないので登録せず、導入の終わりにその旨を出す。登録はソースの取得先からの導入だけ。
+
+- 性能（Jizの第2段監査 F4/F6/F13/F14/F15）：`Workspace.ListenAsync` は事件ごとに一覧を読み直さず、実行中の更新があれば次の一回にまとめる（`RequestRefresh`、同時に走るのは一つ。失敗は流れを閉じて再接続の道へ）。`RefreshAsync` の六つの読み取りは並べて走らせる。`Timeline.VisibleMachine` は折りたたみ行を一度だけ組む。メッセージの画像は表示幅の二倍で復号して `Workspace.ThumbnailAsync` に64件まで共有し、サインアウトと新しい接続で空にする（ギャラリーは原寸のまま）。席の画面（`OpenScreenAsync`）は機械席なら一度だけ読み、窓を最小化している間は読まない（`ScreenReading`）。F5（会話一覧の仮想化）は別の変更とする。
