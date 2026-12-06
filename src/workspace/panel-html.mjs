@@ -1,24 +1,24 @@
 export const WORKSPACE_PANEL_CSS = `
 :root {
   color-scheme: light dark;
-  --bg: #12131C; --panel: #1A1C28; --panel-alt: #232636; --border: #2E3147;
-  --text: #EAE8F5; --muted: #9895B0; --accent: #8B7CF6; --accent-bg: rgba(139, 124, 246, 0.18);
-  --on-accent: #fff; --inset: #0E0F17; --stage: #0A0B11; --caret: #fff; --scrim: rgba(0,0,0,0.65); --shadow: rgba(0,0,0,0.5);
-  --green: #4ADE80; --red: #F87171; --yellow: #FBBF24;
+  --bg: #14161F; --panel: #1C1F2B; --panel-alt: #242838; --border: #2B2F42;
+  --text: #ECEEF5; --muted: #9EA3B8; --accent: #8A76F2; --accent-bg: rgba(138, 118, 242, 0.18);
+  --on-accent: #fff; --inset: #101219; --stage: #0B0C12; --caret: #fff; --scrim: rgba(0,0,0,0.65); --shadow: rgba(0,0,0,0.5);
+  --green: #3CCBB4; --red: #F87171; --yellow: #FBBF24;
   --danger-border: rgba(248,113,113,0.4); --warn-bg: rgba(251,191,36,0.16);
-  --diff-add: rgba(74,222,128,0.16); --diff-del: rgba(248,113,113,0.16);
-  --tok-kw: #F47A9C; --tok-str: #9AD7FF; --tok-com: #8A87A6; --tok-num: #B7A9FF;
+  --diff-add: rgba(60,203,180,0.16); --diff-del: rgba(248,113,113,0.16);
+  --tok-kw: #F47A9C; --tok-str: #9AD7FF; --tok-com: #8A8FA8; --tok-num: #B7A9FF;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #F4F3FA; --panel: #FFFFFF; --panel-alt: #F4F3FA; --border: #E3E1F0;
-    --text: #1E1B2E; --muted: #6B6880; --accent: #6355E0; --accent-bg: rgba(99, 85, 224, 0.12);
-    --on-accent: #fff; --inset: #FFFFFF; --stage: #E9E7F4; --caret: #1E1B2E; --scrim: rgba(30,27,46,0.35); --shadow: rgba(30,27,46,0.18);
-    --green: #15803D; --red: #C62F3A; --yellow: #A16207;
+    --bg: #F8F8FB; --panel: #FFFFFF; --panel-alt: #F1F0F8; --border: #E6E3F0;
+    --text: #21293D; --muted: #5C6175; --accent: #6147D4; --accent-bg: #E8E0FF;
+    --on-accent: #fff; --inset: #FFFFFF; --stage: #ECEAF5; --caret: #21293D; --scrim: rgba(33,41,61,0.35); --shadow: rgba(33,41,61,0.18);
+    --green: #2EB39E; --red: #C62F3A; --yellow: #A16207;
     --danger-border: rgba(198,47,58,0.4); --warn-bg: rgba(161,98,7,0.12);
-    --diff-add: rgba(21,128,61,0.12); --diff-del: rgba(198,47,58,0.12);
-    --tok-kw: #B4235F; --tok-str: #0B6BB5; --tok-com: #7A7790; --tok-num: #5B3FD0;
+    --diff-add: rgba(46,179,158,0.16); --diff-del: rgba(198,47,58,0.12);
+    --tok-kw: #B4235F; --tok-str: #0B6BB5; --tok-com: #7A7E92; --tok-num: #5B3FD0;
   }
 }
 * { box-sizing: border-box; }
@@ -30,10 +30,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.danger { color: var(--red); border-color: var(--danger-border); }
 input, select, textarea { background: var(--inset); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
 .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-.topbar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.mode-tabs { display: flex; gap: 4px; background: var(--inset); padding: 2px; max-width: 100%; overflow-x: auto; flex-shrink: 0; border-radius: 7px; border: 1px solid var(--border); }
-.mode-tabs button { white-space: nowrap; border: none; background: transparent; padding: 4px 10px; border-radius: 5px; color: var(--muted); }
-.mode-tabs button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
 .spacer { flex: 1; }
 .roots { display: flex; gap: 4px; align-items: center; overflow-x: auto; padding: 4px 8px; border-bottom: 1px solid var(--border); }
 .roots button { padding: 2px 7px; font-size: 11px; color: var(--muted); }
@@ -47,11 +43,30 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .tree-row:hover { background: var(--panel-alt); }
 .tree-row.active { background: var(--accent-bg); color: var(--accent); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.room-members { display: flex; gap: 4px; overflow-x: auto; }
+.topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 40px; padding: 4px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.topbar > button { flex-shrink: 0; min-width: 30px; height: 30px; padding: 0 8px; }
+.tab-strip { flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+.tab-strip::-webkit-scrollbar { display: none; }
+.tab-chip { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; max-width: 180px; }
+.tab-chip span.t { overflow: hidden; text-overflow: ellipsis; }
+.tab-chip:hover { background: var(--panel-alt); }
+.tab-chip.active { background: var(--panel); border-color: var(--border); color: var(--text); font-weight: 600; }
+.tab-chip .x { padding: 0 4px; border-radius: 4px; }
+.tab-chip .x:hover { background: var(--accent-bg); color: var(--accent); }
+.popover { position: absolute; right: 8px; top: 38px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
+.popover.open { display: flex; }
+.popover button { text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 6px; }
+.popover button:hover { background: var(--accent-bg); }
+.pill { display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+.pill button { border: none; background: transparent; border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+.pill button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.room-members { display: flex; gap: 4px; overflow-x: auto; padding: 3px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.room-members button { padding: 1px 8px; font-size: 11px; border-radius: 999px; }
 .room-members button.active { border-color: var(--accent); color: var(--accent); }
-.open-tabs { display: flex; gap: 2px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; padding: 4px 6px 0; }
-.tab-chip { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--inset); border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-.tab-chip.active { background: var(--bg); color: var(--text); border-color: var(--accent); }
+.more { position: relative; }
+.more summary { cursor: pointer; list-style: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.more > div { position: absolute; right: 0; top: 28px; z-index: 40; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); }
+.empty { margin: auto; padding: 24px; text-align: center; color: var(--muted); line-height: 1.8; }
 .banner { padding: 8px 12px; background: var(--warn-bg); border-bottom: 1px solid var(--yellow); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .banner.hidden { display: none; }
 .pane { flex: 1; display: none; flex-direction: column; min-height: 0; min-width: 0; }
@@ -116,18 +131,17 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 <body data-boot='${boot}'>
   <div class="app">
     <header class="topbar">
-      <button id="toggleSidebarBtn" title="ファイルツリー表示切替">☰</button>
+      <button id="toggleSidebarBtn" title="ファイルツリー">≡</button>
       <select id="botSelect" title="対象Bot" style="display:none"></select>
-      <div id="roomMembers" class="room-members" style="display:none"></div>
-      <div class="mode-tabs">
-        <button data-mode="editor" class="active">Editor</button>
-        <button data-mode="diff">Git Diff</button>
-        <button data-mode="preview">Preview</button>
-        <button data-mode="browser">Live Browser</button>
+      <div class="tab-strip" id="openTabs"></div>
+      <button id="addTabBtn" title="タブを追加">+</button>
+      <div class="popover" id="addMenu">
+        <button data-add="pick">📁 ファイルを選ぶ</button>
+        <button data-add="browser">🌐 内蔵ブラウザを開く</button>
+        <button data-add="diff">± 変更差分 (Git Diff) を見る</button>
       </div>
-      <button id="quickOpenBtn" title="Cmd/Ctrl+P ファイルジャンプ">🔎 Jump (⌘P)</button>
-      <button id="globalSearchBtn" title="ripgrep 全文検索">全文検索</button>
     </header>
+    <div id="roomMembers" class="room-members" style="display:none"></div>
 
     <div class="main">
       <aside class="sidebar" id="sidebar">
@@ -140,27 +154,27 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <button id="newFileBtn">+ File</button>
           <button id="newFolderBtn">+ Dir</button>
           <button id="refreshTreeBtn">↻</button>
+          <button id="quickOpenBtn" title="Cmd/Ctrl+P ファイルジャンプ">🔎</button>
+          <button id="globalSearchBtn" title="ripgrep 全文検索">全文検索</button>
         </div>
         <div class="roots" id="quickRoots"></div>
         <div class="tree" id="fileTree"></div>
       </aside>
 
       <section class="workspace-body">
-        <div class="open-tabs" id="openTabs"></div>
         <div class="banner hidden" id="conflictBanner">
           <span>⚠️ 他のプロセス（またはBot）がこのファイルを更新しました（409 FILE_MODIFIED）。</span>
           <button id="conflictReloadBtn">ディスク版を読み直す</button>
           <button id="conflictForceBtn" class="danger">自分の編集で強制上書き</button>
         </div>
 
-        <div class="pane active" id="pane-editor">
+        <div class="pane" id="pane-editor">
           <div class="editor-toolbar">
             <span id="activeFilePath" style="font-family:var(--font-mono);color:var(--muted);">ファイルを選択してください</span>
             <div class="spacer"></div>
-            <button id="openPreviewBtn">HTML/MD プレビュー</button>
-            <button id="renameFileBtn">名前変更</button>
-            <button id="deleteFileBtn" class="danger">削除</button>
-            <button id="saveFileBtn" class="primary">保存 (⌘S)</button>
+            <div class="pill" data-htmlpill style="display:none"><button data-view="preview">プレビュー</button><button data-view="code">コード</button></div>
+            <button id="saveFileBtn" class="primary">保存</button>
+            <details class="more"><summary>⋯</summary><div><button id="renameFileBtn">名前変更</button><button id="deleteFileBtn" class="danger">削除</button></div></details>
           </div>
           <div class="editor-wrap" id="editorWrap">
             <div class="gutter" id="lineGutter">1</div>
@@ -170,12 +184,14 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             </div>
           </div>
           <div id="imagePreviewBox" style="display:none;flex:1;align-items:center;justify-content:center;overflow:auto;padding:16px;"></div>
-          <div class="instruct-bar">
+          <div class="instruct-bar" id="instructBar" style="display:none">
             <span id="selectionBadge" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">行未選択（選択範囲をBotへ送信可）</span>
             <input id="instructInput" placeholder="選択行について対象Botへ直接修正・確認指示を送る..." />
             <button id="sendInstructBtn" class="primary">Botへ指示送信</button>
           </div>
         </div>
+
+        <div class="pane active" id="pane-empty"><div class="empty">≡ からファイルを選ぶか、+ から内蔵ブラウザ・変更差分を開けます。<br>⌘P でファイル検索。</div></div>
 
         <div class="pane" id="pane-diff">
           <div class="editor-toolbar">
@@ -193,7 +209,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <div class="editor-toolbar">
             <span id="previewTargetLabel" style="font-family:var(--font-mono);color:var(--muted);">プレビュー対象未選択</span>
             <div class="spacer"></div>
-            <button id="reloadPreviewBtn">↻ 再読込</button>
+            <div class="pill" data-htmlpill><button data-view="preview">プレビュー</button><button data-view="code">コード</button></div>
+            <button id="reloadPreviewBtn">↻</button>
           </div>
           <iframe id="htmlSandboxFrame" class="preview-frame" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
           <div id="markdownPreviewBox" class="md-preview" style="display:none;"></div>
@@ -201,7 +218,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
         <div class="pane" id="pane-browser">
           <div class="browser-bar">
-            <button id="openOwnerBrowserBtn" class="primary" title="プロファイル1(owner)を起動してGoogle等に直接ログイン">👤 オーナー用ブラウザ起動 (Login)</button>
+            <button id="openOwnerBrowserBtn" class="primary" title="プロファイル1(owner)を起動してGoogle等に直接ログイン">👤 ログイン用</button>
             <select id="browserSessionSelect" title="稼働中ブラウザセッション"></select>
             <button id="navBackBtn">←</button>
             <button id="navForwardBtn">→</button>

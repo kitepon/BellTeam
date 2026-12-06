@@ -223,18 +223,31 @@ test('roomId付きチケットはルームのメンバーBotへ限定され、ro
   assert.equal((await fetch(ownerBase + '/api/workspace/room-members?roomId=nope', { headers: { cookie } })).status, 404)
 })
 
-test('パネルCSSはlight/darkのBellTeam配色を変数で持ち、GitHub配色の直書きを残さない', () => {
+test('パネルCSSはBellTeamのlight/dark配色を変数で持ち、GitHub配色の直書きを残さない', () => {
   assert.match(WORKSPACE_PANEL_CSS, /color-scheme: light dark/)
-  assert.match(WORKSPACE_PANEL_CSS, /@media \(prefers-color-scheme: light\)[\s\S]*--bg: #F4F3FA[\s\S]*--accent: #6355E0/)
-  assert.match(WORKSPACE_PANEL_CSS, /--bg: #12131C[\s\S]*--accent: #8B7CF6/)
-  const rules = WORKSPACE_PANEL_CSS.split('@media (prefers-color-scheme: light)')[1].split('\n}\n').slice(1).join('\n') // after the variable blocks
-  assert.doesNotMatch(rules.replace(/background: #fff; \}/, ''), /#[0-9a-fA-F]{3,8}\b/) // preview-frame keeps white for rendered pages
-  assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb/i)
+  assert.match(WORKSPACE_PANEL_CSS, /@media \(prefers-color-scheme: light\)[\s\S]*--bg: #F8F8FB[\s\S]*--accent: #6147D4[\s\S]*--accent-bg: #E8E0FF/)
+  assert.match(WORKSPACE_PANEL_CSS, /--bg: #14161F[\s\S]*--accent: #8A76F2/)
+  assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb|#12131C|#6355E0/i)
 })
 
-test('パネルの上部にブランド名が無く、Bot選択は初期Bot/ルーム無しの時だけ出す', async () => {
+test('パネル上部はブラウザ型タブ1本: 固定モード・Jump・全文検索・ブランド名が無く、+メニューは3項目', async () => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
-  assert.doesNotMatch(renderWorkspacePanelHtml().split('<body')[1], /BellTeam Workspace|class="brand"/) // <title> may keep the name
+  const html = renderWorkspacePanelHtml()
+  const body = html.split('<body')[1]
+  const header = /<header[\s\S]*?<\/header>/.exec(body)[0]
+  assert.doesNotMatch(body, /BellTeam Workspace|class="brand"|data-mode=|class="mode-tabs"/) // <title> may keep the name
+  assert.doesNotMatch(header, /Jump|全文検索|quickOpenBtn|globalSearchBtn/)
+  assert.deepEqual([...header.matchAll(/data-add="(\w+)"/g)].map(m => m[1]), ['pick', 'browser', 'diff'])
+  assert.match(body, /id="pane-empty"/)
   assert.match(WORKSPACE_PANEL_JS, /sel\.style\.display = state\.roomId \|\| boot\.initialBotId \? 'none' : ''/)
+})
+
+test('プレビュー可否: html/htm/md だけがプレビュー切替の対象で、バイナリは除く', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = /function isHtmlTab[^\n]*\n[^\n]*function isPreviewable[^\n]*\n/.exec(js)[0]
+  const { isHtmlTab, isPreviewable } = new Function(src + '; return { isHtmlTab, isPreviewable }')()
+  assert.ok(isHtmlTab({ path: '/a/index.HTML' }) && isHtmlTab({ path: 'x.htm' }) && !isHtmlTab({ path: 'a.md' }))
+  assert.ok(isPreviewable({ path: 'r.md' }) && isPreviewable({ path: 'r.html' }))
+  assert.ok(!isPreviewable({ path: 'app.mjs' }) && !isPreviewable({ path: 'r.html', isBinary: true }))
 })
