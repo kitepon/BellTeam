@@ -1073,4 +1073,6 @@ internal static class LinuxStrings
     public static string Confirm_SignOutBody => Get("Confirm_SignOutBody");
     public static string Confirm_ScheduleDelete(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Confirm_ScheduleDelete"), a0);
     public static string AccountGate_SelfHost => Get("AccountGate_SelfHost");
+    public static string StartupViews_ServerSetupView_Android => Get("StartupViews_ServerSetupView_Android");
+    public static string Audit_GenericError => Get("Audit_GenericError");
 }

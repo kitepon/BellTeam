@@ -46,8 +46,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         var billing = new StackPanel();
         billing.Children.Add(CardTitle(SettingsIcons.Card, AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_6, 17));
         billing.Children.Add(Text(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_7, 14, Muted, null, new Thickness(0, 14, 0, 6)));
-        var purchase = new BellTeam.Linux.PurchaseEntry(new SubscriptionApi(workspace.Management.Api), token);
-        billing.Children.Add(purchase);
+        // F14: no PurchaseEntry here: its sentence sends the person to buy on an Apple device, and this phone buys through the Google Play card above.
         var notice = new StackPanel();
         billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, SettingsWindow.SupportUrl, notice)); billing.Children.Add(notice);
         column.Children.Add(Card(billing));
@@ -63,7 +62,6 @@ public sealed class PhoneSettingsPage : ScrollViewer
         column.Children.Add(Card(about));
 
         Content = column;
-        _ = purchase.LoadAsync();
     }
 
     private static StackPanel CardTitle(string glyph, string title, double size)
@@ -83,7 +81,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         {
             notice.Children.Clear();
             try { ExternalLink.Launch(new Uri(url)); }
-            catch (Exception error) { notice.Children.Add(Banner(AndroidStrings.PhoneSettingsPage_Link_1(error.Message))); }
+            catch (Exception error) { notice.Children.Add(Banner(AndroidStrings.PhoneSettingsPage_Link_1(UserError.Text(error)))); }
         };
         return button;
     }

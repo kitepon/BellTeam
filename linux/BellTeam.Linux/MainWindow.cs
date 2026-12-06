@@ -933,6 +933,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             switch (e.Key)
             {
+                case Key.D1: ShowConversation(); e.Handled = true; break;   // F21: the way back to the conversation
                 case Key.D2: ShowSchedules(); e.Handled = true; break;
                 case Key.D3: ShowGoals(); e.Handled = true; break;
                 case Key.D4: ShowWorkGraph(); e.Handled = true; break;

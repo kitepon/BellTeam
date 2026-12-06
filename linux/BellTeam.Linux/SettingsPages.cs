@@ -30,7 +30,7 @@ public sealed partial class SettingsWindow
     private static Border FillRow(Control content, Action? click)
     {
         var row = new Border { Child = content, Background = Fill, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10), Margin = new Thickness(0, 8, 0, 0), Cursor = click is null ? null : Hand };
-        if (click is not null) row.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) click(); };
+        if (click is not null) { row.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) click(); }; KeyActivate(row, click); }
         return row;
     }
     private static Button OpenLink(string label, string url, Action<string> failed)
@@ -99,7 +99,7 @@ public sealed partial class SettingsWindow
             };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(error.Message)); }
+        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(UserError.Text(error))); }
     }
 
     // ---- チームの決まり ----
@@ -127,12 +127,12 @@ public sealed partial class SettingsWindow
                     var saved = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 10, 0, 0), Children = { Glyph(Icons.Check, 16, Green), Text(LinuxStrings.SettingsPages_ProfilePageAsync_17, 14, Green) } }; notice.Children.Add(saved);
                 }
                 catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
-                catch (Exception error) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_ProfilePageAsync_16(error.Message))); }
+                catch (Exception error) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_ProfilePageAsync_16(UserError.Text(error)))); }
                 finally { Busy = false; save.IsEnabled = true; save.Content = LinuxStrings.EditorForm_SaveLabel_1; }
             };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(error.Message)); }
+        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(UserError.Text(error))); }
     }
 
     // ---- AIの認証と切替 ----
@@ -185,7 +185,7 @@ public sealed partial class SettingsWindow
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
         {
-            list.Children.Clear(); list.Children.Add(Text(LinuxStrings.SettingsPages_LoadHarnessesAsync_2(error.Message), 13, Red, null, new Thickness(0, 10, 0, 0)));
+            list.Children.Clear(); list.Children.Add(Text(LinuxStrings.SettingsPages_LoadHarnessesAsync_2(UserError.Text(error)), 13, Red, null, new Thickness(0, 10, 0, 0)));
             list.Children.Add(QuietButton(LinuxStrings.SettingsPages_LoadHarnessesAsync_3, () => _ = LoadHarnessesAsync(list, token), new Thickness(0, 10, 0, 0)));
         }
     }
@@ -282,7 +282,7 @@ public sealed partial class SettingsWindow
             host.IsEnabled = false;
             try { loginNotice = await AccountLogin.RemoveAsync(workspace.Management.Api, slot, token) ? LinuxStrings.ClaudeLogin_Removed(AccountText.SlotName(slot)) : LinuxStrings.ClaudeLogin_RemoveUnavailable; }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { loginNotice = LinuxStrings.ClaudeLogin_RemoveFailed(error.Message); }
+            catch (Exception error) { loginNotice = LinuxStrings.ClaudeLogin_RemoveFailed(UserError.Text(error)); }
             finally { host.IsEnabled = true; }
             if (!token.IsCancellationRequested) { await Reload(); _ = ReloadHomeAsync(); }
         }
@@ -290,7 +290,7 @@ public sealed partial class SettingsWindow
         AccountsResponse? list;
         try { list = await accounts.ReadAsync(token); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { Failed(error.Message); return; }
+        catch (Exception error) { Failed(UserError.Text(error)); return; }
         if (list is null)
         {
             var oldNames = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; oldNames.Children.Add(Text(harness.Name, 14, Ink)); oldNames.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
@@ -366,7 +366,7 @@ public sealed partial class SettingsWindow
             card.Children.Add(row);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
+        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(UserError.Text(error), 13, Red, null, new Thickness(0, 10, 0, 0))); }
     }
 
     // The summary-AI editor (Mac BackgroundAgentEditor): CLI, model and effort pickers drawn only from the model catalog.
@@ -419,7 +419,7 @@ public sealed partial class SettingsWindow
                 errorText = null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { errorText = error.Message; }
+            catch (Exception error) { errorText = UserError.Text(error); }
             loading = false; Render();
         }
         async Task SaveAsync(BackgroundAgentSelection draft)
@@ -477,7 +477,7 @@ public sealed partial class SettingsWindow
             var holder = Card(card); holder.Margin = new Thickness(0, 14, 0, 0); page.Children.Add(holder);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { page.Children.Add(Banner(error.Message)); }
+        catch (Exception error) { page.Children.Add(Banner(UserError.Text(error))); }
     }
 
     // ---- 外部連携 (1Password + 通話連携) ----
@@ -496,7 +496,7 @@ public sealed partial class SettingsWindow
                 card.Children.Add(FeatureRowItem(feature));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
+        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(UserError.Text(error), 13, Red, null, new Thickness(0, 10, 0, 0))); }
     }
 
     // ---- 詳細設定 (診断連携など) ----
@@ -596,7 +596,7 @@ public sealed partial class SettingsWindow
         var store = new SettingsStore(SettingsStore.UserDirectory); var notice = new StackPanel();
         ConversationOpening current;
         try { current = store.Load().ConversationOpening; }
-        catch (Exception error) { current = ConversationOpening.Rise; notice.Children.Add(Banner(LinuxStrings.SettingsPages_DisplayPage_1(error.Message))); }
+        catch (Exception error) { current = ConversationOpening.Rise; notice.Children.Add(Banner(LinuxStrings.SettingsPages_DisplayPage_1(UserError.Text(error)))); }
         var group = new GroupCard(Row(Text(LinuxStrings.SettingsPages_DisplayPage_2, 13)));
         var checks = new Dictionary<ConversationOpening, Control>();
         foreach (var (option, label) in new[] { (ConversationOpening.Rise, LinuxStrings.SettingsEditors_DisplayChoiceText_2), (ConversationOpening.Fade, LinuxStrings.SettingsEditors_DisplayChoiceText_1) })
@@ -604,13 +604,14 @@ public sealed partial class SettingsWindow
             var line = new Grid { Background = Brushes.Transparent, Cursor = Hand, ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             line.Children.Add(Text(label, 13)); var check = Glyph(Icons.Check, 16, Violet); check.Opacity = option == current ? 1 : 0; Grid.SetColumn(check, 1); line.Children.Add(check); checks[option] = check;
             AutomationProperties.SetName(line, label);
-            line.PointerReleased += (_, args) =>
+            void Choose()
             {
-                if (args.InitialPressMouseButton != MouseButton.Left) return;
                 notice.Children.Clear();
                 try { store.Save(store.Load() with { ConversationOpening = option }); DisplayPreference.Current = option; foreach (var (key, mark) in checks) mark.Opacity = key == option ? 1 : 0; }
-                catch (Exception error) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_DisplayPage_5(error.Message))); }
-            };
+                catch (Exception error) { notice.Children.Add(Banner(LinuxStrings.SettingsPages_DisplayPage_5(UserError.Text(error)))); }
+            }
+            line.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) Choose(); };
+            KeyActivate(line, Choose);   // F21
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(LinuxStrings.SettingsPages_DisplayPage_2, group, LinuxStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
@@ -696,7 +697,7 @@ public sealed partial class SettingsWindow
             loading = true; readError = null; Render();
             try { current = (await api.AiControlAsync(token)).Control; token.ThrowIfCancellationRequested(); ShowControl(current); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { readError = error.Message; }
+            catch (Exception error) { readError = UserError.Text(error); }
             loading = false; Render();
         }
         async Task SetAsync(bool paused)

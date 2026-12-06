@@ -73,7 +73,7 @@ internal sealed class RatchetRulesEditor : StackPanel
         catch (BellApiException error) when (error.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) { readError = LinuxStrings.SettingsRatchetRules_Denied; }
         catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { readError = LinuxStrings.SettingsRatchetRules_NotFound; }
         catch (BellApiException error) when (error.Code == "RATCHET_RULES_UNAVAILABLE") { readError = LinuxStrings.SettingsRatchetRules_Unavailable; retrying = true; }
-        catch (Exception error) { readError = LinuxStrings.SettingsRatchetRules_ReadFailed(error.Message); retrying = true; }
+        catch (Exception error) { readError = LinuxStrings.SettingsRatchetRules_ReadFailed(UserError.Text(error)); retrying = true; }
         finally { reading = false; }
         if (token.IsCancellationRequested) return;
         Render();

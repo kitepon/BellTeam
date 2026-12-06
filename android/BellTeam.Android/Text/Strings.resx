@@ -11,7 +11,7 @@
   <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>ログイン後の接続を確認できませんでした。接続先を確認してください。</value><comment> | sites: AccessLogin.cs:95 CheckAsync: status.Text = ...;  | ja chars: 33</comment></data>
   <data name="AccessLogin_status_1" xml:space="preserve"><value>ログイン画面を開いています…</value><comment> | sites: AccessLogin.cs:57 status: Text = ...; {TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(12, 8)} | ja chars: 14</comment></data>
   <data name="AccountCard_Cancel_1" xml:space="preserve"><value>購読を止めるには、Google Playの定期購入の管理から解約してください。</value><comment> | sites: AccountCard.cs:212 Cancel: - | ja chars: 39</comment></data>
-  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>最初の1か月は無料です（Google Playの初回無料特典）。無料期間のあとは月980円（税込）で、いつでも解約できます。</value><comment> | sites: AccountCard.cs Ways FreePeriod (B4: same sentence as iOS freePeriodNotice, Google Play for App Store) | ja chars: 62</comment></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>最初の1か月は無料です（Google Playの初回無料特典）。無料期間のあとは、ボタンに出るGoogle Playの料金で毎月自動更新されます。更新日の24時間前までにGoogle Playの「定期購入」で解約しない限り続きます。</value><comment> | sites: AccountCard.cs Ways FreePeriod (B4: same sentence as iOS freePeriodNotice, Google Play for App Store) | ja chars: 62</comment></data>
   <data name="AccountCard_Subscription_1" xml:space="preserve"><value>購読はGoogle Playのものなので、この操作では解約されません。解約はGoogle Playの「定期購入」から行ってください。</value><comment> | sites: AccountCard.cs:211 Subscription: - | ja chars: 66</comment></data>
   <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>ページを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: PhoneSettingsPage.cs:76 Link: Banner() | ja chars: 16</comment></data>
   <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>チーム・AI・端末・表示などの設定</value><comment> | sites: PhoneSettingsPage.cs:20 PhoneSettingsPage: Content = ...; {Padding = new Thickness(16, 12), HorizontalAlignment = HorizontalAlignment.Stretch} | ja chars: 16</comment></data>
@@ -62,4 +62,8 @@
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 6</comment></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 2</comment></data>
   <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>もう一度押すとサインアウトします（サーバーの会話や設定は消えません）</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 34</comment></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>毎月自動で更新されます。更新日の24時間前までにGoogle Playの「定期購入」で解約しない限り続きます。</value><comment> | sites: AccountCard.cs Ways, WarningPanel | ja chars: 55</comment></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>定期購入を管理・解約</value><comment> | sites: AccountCard.cs RenderBody | ja chars: 10</comment></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>確認しました。購読は有効です。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 15</comment></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>確認しました。有効な購読は見つかりませんでした。</value><comment> | sites: AccountCard.cs Refresh | ja chars: 24</comment></data>
 </root>

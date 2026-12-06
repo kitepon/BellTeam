@@ -29,7 +29,7 @@ public sealed class SettingsTests
             return (window,
                 pickers.Single(combo => AutomationProperties.GetName(combo) == "CLI"),
                 pickers.Single(combo => AutomationProperties.GetName(combo) == "モデル"),
-                pickers.Single(combo => AutomationProperties.GetName(combo) == "エフォート"));
+                pickers.Single(combo => AutomationProperties.GetName(combo) == "思考の深さ"));
         }
 
         var editor = await OpenAsync();

@@ -232,12 +232,14 @@ internal static class SettingsUi
         var text = Text(value, 13, valueColor ?? Secondary); text.HorizontalAlignment = HorizontalAlignment.Right; text.TextAlignment = TextAlignment.Right; text.Margin = new Thickness(16, 0, 0, 0); Grid.SetColumn(text, 1); grid.Children.Add(text);
         return grid;
     }
+    // F21: a row that answers the pointer also answers Enter and Space once it has focus.
+    public static void KeyActivate(Control row, Action click) { row.Focusable = true; row.KeyDown += (_, args) => { if (args.Key is Key.Enter or Key.Space) { click(); args.Handled = true; } }; }
     public static Grid IconButtonRow(string glyph, string label, IBrush color, Action? click)
     {
         var grid = new Grid { Background = Brushes.Transparent, Cursor = click is null ? null : Hand, VerticalAlignment = VerticalAlignment.Center, Opacity = click is null ? .45 : 1, ColumnDefinitions = new ColumnDefinitions("30,*") };
         var icon = Glyph(glyph, 16, color); icon.HorizontalAlignment = HorizontalAlignment.Left; grid.Children.Add(icon);
         var text = Text(label, 13, color); text.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(text, 1); grid.Children.Add(text);
-        if (click is not null) grid.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) click(); };
+        if (click is not null) { grid.PointerReleased += (_, args) => { if (args.InitialPressMouseButton == MouseButton.Left) click(); }; KeyActivate(grid, click); }
         AutomationProperties.SetName(grid, label);
         return grid;
     }

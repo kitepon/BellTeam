@@ -109,7 +109,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
         approvalsEntry.Click += (_, _) => ShowApprovals();
         var chart = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_1, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); chart.Click += (_, _) => ShowLattice();
         var graph = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_2, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); graph.Click += (_, _) => ShowWorkGraph();
-        var entries = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(12, 0, 12, 8), Children = { approvalsEntry, chart, graph } };
+        chart.Margin = graph.Margin = approvalsEntry.Margin = new Thickness(0, 0, 8, 8);
+        var entries = new WrapPanel { Margin = new Thickness(12, 0, 12, 0), Children = { approvalsEntry, chart, graph } };   // F21: wraps at large text sizes instead of clipping
         var barAndEntries = new StackPanel { Children = { searchBar, entries } };
         listPage.Children.Add(barAndEntries);
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
@@ -358,7 +359,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
             }
             if (paths.Count != 0) await model.AttachFilesAsync(paths.ToArray());
         }
-        catch (Exception error) { model.ReportDraftError(AndroidStrings.PhoneShell_AttachAsync_2(error.Message)); }
+        catch (Exception error) { model.ReportDraftError(AndroidStrings.PhoneShell_AttachAsync_2(UserError.Text(error))); }
     }
 
     private void UpdateAttachments()
@@ -598,7 +599,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         if (setup is null && model.Connected && !model.NeedsLogin)
             try { setup = await new SetupApi(model.Management.Api).StatusAsync(model.ConnectionToken); }
             catch (OperationCanceledException) when (model.ConnectionToken.IsCancellationRequested) { return; }
-            catch (Exception error) { failure = error.Message; }
+            catch (Exception error) { failure = UserError.Text(error); }
         // a485 7e: the paywall is the server's entitlement answer, read once per entry (a failed read shows the app).
         var paywalled = setup is not null && await new SubscriptionApi(model.Management.Api).PaywalledAsync(model.ConnectionToken);
         if (mine != generation) return;
