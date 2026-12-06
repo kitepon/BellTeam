@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+// Opt-in sidecar packaging: no new mount in the body (updater verify_model_mounts reads only the bellteam service), image by env, TCP on the project network.
+const compose = readFileSync(new URL('../distribution/server/compose.browser-sidecar.yaml', import.meta.url), 'utf8')
+const bellteam = /^  bellteam:\n([\s\S]*?)(?=^\S|^  \S|(?![\s\S]))/mu.exec(compose)?.[1] ?? ''
+const sidecar = /^  bellteam-browser:\n([\s\S]*?)^  bellteam:/mu.exec(compose)?.[1] ?? ''
+
+test('the body service gets one environment value and no mount, network or port', () => {
+  assert.match(bellteam, /BELLTEAM_BROWSER_SIDECAR: http:\/\/bellteam-browser:7788/u)
+  for (const key of ['volumes:', 'networks:', 'ports:', 'cap_add:', 'privileged:']) assert.ok(!bellteam.includes(key), key)
+})
+
+test('the sidecar is pinned down: image by env, NET_ADMIN only to install the guard, nothing published, no host mount', () => {
+  assert.match(sidecar, /image: \$\{BELLTEAM_BROWSER_IMAGE:-ghcr\.io\/kitepon\/bellteam-browser:latest\}/u)
+  assert.match(sidecar, /cap_drop: \[ALL\]/u)
+  assert.match(sidecar, /cap_add: \[NET_ADMIN, SETUID, SETGID\]/u)
+  assert.match(sidecar, /no-new-privileges:true/u)
+  assert.match(sidecar, /read_only: true/u)
+  assert.match(sidecar, /BELLTEAM_BROWSER_LISTEN: 0\.0\.0\.0:7788/u)
+  assert.ok(!/^\s+ports:/mu.test(sidecar), 'the control port is never published to the host')
+  assert.ok(!/type: bind|- \.\/|- \//u.test(sidecar.replace(/- \/(?:tmp|run|home)\b/gu, '')), 'no host path is mounted')
+})

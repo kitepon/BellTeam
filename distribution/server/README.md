@@ -125,6 +125,18 @@ services:
 
 特定のIPアドレスへ接続を限定するときだけ、`.env.example`を`.env`へコピーし、`BELLTEAM_BIND_IP`を指定します。既存の環境変数による追加機能の設定は初回に保存済み設定へ移行し、以後は画面の設定を使います。
 
+## 内蔵ブラウザのサイドカー（任意）
+
+内蔵ブラウザ（Botがページを開き、オーナーが画面を引き継ぐ機能）は、専用のChromiumコンテナ（サイドカー）で動きます。既定では入りません。入れない場合、内蔵ブラウザは「サイドカーに繋がらない」（`BROWSER_SIDECAR_UNAVAILABLE`）と答えるだけで、他の機能は変わりません。
+
+使うときは、`.env`のCOMPOSE_FILEへ`compose.browser-sidecar.yaml`を足して、`sh install.sh`を実行します。
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
+```
+
+サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリは最大4GB、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`を持ちますが、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は`ghcr.io/kitepon/bellteam-browser:latest`）。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行します。
+
 ## 購読とデータ
 
 iPhone・Macアプリからの通常の会話と予定操作は共通の月額購読を使います。台数制限はありません。初期設定の案内役との会話、閲覧・書き出し・管理は無料です。購読の確認先と商品は配布物内の`services/subscriptions/`に含まれています。Appleの秘密鍵は運営の通知送信サービスが持ち、利用者のコンテナへ配布しません。

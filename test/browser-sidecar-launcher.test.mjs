@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer, request } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { pathToFileURL } from 'node:url'
+import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
+import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
+
+// The real launcher with a fake Chromium and Xvfb: ensure over TCP, then CDP relayed through the launcher to the "browser" on its own loopback.
+const root = new URL('..', import.meta.url).pathname
+const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
+
+test('the sidecar answers ensure over TCP and relays a CDP WebSocket to its Chromium (Host rewritten, Origin dropped)', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-'))
+  const bin = join(dir, 'bin'); mkdirSync(bin)
+  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  // Fake Chromium: --user-data-dir=<dir>; writes DevToolsActivePort, serves /json/version and a CDP echo that reports the Host/Origin it saw.
+  writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
+import { createServer } from 'node:http'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const { acceptWebSocketUpgrade } = await import(pathToFileURL(process.env.WS_PROTOCOL).href)
+const dataDir = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
+const server = createServer((req, res) => {
+  if (req.url === '/json/version') { res.end(JSON.stringify({ webSocketDebuggerUrl: 'ws://127.0.0.1:' + server.address().port + '/devtools/browser/fake' })); return }
+  res.writeHead(404); res.end()
+})
+server.on('upgrade', (req, socket, head) => {
+  const ws = acceptWebSocketUpgrade(req, socket, head)
+  ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { host: req.headers.host, origin: req.headers.origin ?? null, path: req.url } })))
+})
+server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
+setInterval(() => {}, 1000)
+`); chmodSync(join(bin, 'chromium'), 0o755)
+  const port = await freePort()
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: bin + ':' + process.env.PATH, CHROMIUM_BIN: join(bin, 'chromium'), WS_PROTOCOL: join(root, 'src/browser/ws-protocol.mjs'),
+    BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'), BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port } })
+  t.after(() => { launcher.kill('SIGKILL') })
+  const endpoint = 'http://127.0.0.1:' + port
+  for (let i = 0; i < 50; i++) {
+    const ok = await new Promise(resolve => { const r = request(endpoint + '/healthz', res => { res.resume(); resolve(res.statusCode === 200) }); r.on('error', () => resolve(false)); r.end() })
+    if (ok) break
+    await new Promise(r => setTimeout(r, 100))
+  }
+  const driver = await createCdpSidecarDriver({ sidecarEndpoint: endpoint, profileSlot: 'shared' })
+  t.after(() => driver.close?.())
+  assert.ok(driver, 'driver connected through the launcher to the fake Chromium')
+  // Raw relay: a browser-style Origin never reaches Chromium and Host is the loopback one.
+  const raw = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared', { headers: { Origin: 'https://evil.example' } })
+  const seen = await new Promise(resolve => { raw.once('message', text => resolve(JSON.parse(text).result)); raw.send({ id: 7 }) })
+  raw.close()
+  assert.equal(seen.origin, null)
+  assert.match(seen.host, /^127\.0\.0\.1:\d+$/u)
+  assert.equal(seen.path, '/devtools/browser/fake')
+  await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/unknown-slot')) // no instance: refused
+})

@@ -47,6 +47,7 @@ try {
     ['bots.json', 'config/bots.json'],
     ['compose.yaml', 'compose.yaml'],
     ['compose.aiterm-checkpoint.yaml', 'compose.aiterm-checkpoint.yaml'],
+    ['compose.browser-sidecar.yaml', 'compose.browser-sidecar.yaml'],
     ['install-resume-state.sh', 'install-resume-state.sh'],
     ['.env.example', '.env.example'],
     ['README.md', 'README.md'],
