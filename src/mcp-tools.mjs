@@ -161,7 +161,8 @@ async function runBellTeamTool(context) {
   const tool = bellTeamTools.find(item => item.name === name)
   if (!tool) throw new Error(`TOOL_NOT_FOUND: ${name}`)
   assertKeys(args, Object.keys(tool.inputSchema.properties))
-  await registry.refresh()
+  // The members port's cached view already holds every committed roster change; only a stale view re-reads (audit P2 F7: a full rebuild per tool call).
+  await (registry.readCached ?? registry.refresh).call(registry)
   if (!registry.get(from)) throw new Error(`BOT_NOT_FOUND: ${from}`)
   if (name !== 'sendmessage') await rooms?.refresh?.()
 
