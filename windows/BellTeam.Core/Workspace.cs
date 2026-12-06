@@ -5,7 +5,7 @@ using System.IO;
 
 namespace BellTeam.Core;
 
-public sealed record ConversationEntry(ChatTarget Target, string Name, string Subtitle, DateTimeOffset RecentAt, Bot? Bot, Room? Room, string? Origin = null, bool Working = false, SeatApproval? SeatApproval = null)
+public sealed record ConversationEntry(ChatTarget Target, string Name, string Subtitle, DateTimeOffset RecentAt, Bot? Bot, Room? Room, string? Origin = null, bool Working = false, SeatApproval? SeatApproval = null, Bot? FallbackBot = null)
 {
     // The amber badge on a member's row while one of its seats waits on a tool approval (seat-approval-clients); null for a room and for a member with none.
     public string? SeatApprovalBadge => SeatApproval is null ? null : SeatApprovalText.Badge;
@@ -26,7 +26,17 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public string FastModeBadge => FastMode ? CoreStrings.Workspace_FastModeBadge_1 : "";
     // The independent large image (Mac avatar-large); null while the large slot shows the small image.
     public string? LargeAvatarUrl => Origin is not null && Bot is { UsesSmallImage: false } bot ? Origin + $"api/bots/{Uri.EscapeDataString(Target.Id)}/avatar-large?v={bot.AvatarLargeVersion}" : null;
-    public string? AvatarUrl => Origin is not null && (Bot?.AvatarVersion ?? Room?.AvatarVersion ?? "").Length != 0 ? Origin + $"api/{(Target.IsRoom ? "rooms" : "bots")}/{Uri.EscapeDataString(Target.Id)}/avatar?v={Bot?.AvatarVersion ?? Room!.AvatarVersion}" : null;
+    // A room with no avatar of its own shows its default member's (display only; FallbackBot is set by Workspace for such rooms).
+    public string? AvatarUrl
+    {
+        get
+        {
+            var (kind, id, version) = Bot?.AvatarVersion is { } own ? ("bots", Target.Id, own)
+                : Room?.AvatarVersion is { Length: > 0 } roomVersion ? ("rooms", Target.Id, roomVersion)
+                : FallbackBot is { } fallback ? ("bots", fallback.Id, fallback.AvatarVersion) : ("", "", "");
+            return Origin is null || version.Length == 0 ? null : Origin + $"api/{kind}/{Uri.EscapeDataString(id)}/avatar?v={version}";
+        }
+    }
 }
 
 public enum PresenceTone { Working, Online, Offline }
@@ -455,7 +465,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var previous = all.ToDictionary(entry => entry.Target);
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
-                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server))).ToList();
+                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null))).ToList();
             if (notify)
                 foreach (var entry in all)
                     if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent) is { } notification) MessageArrived?.Invoke(notification);
