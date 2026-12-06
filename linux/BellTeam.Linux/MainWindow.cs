@@ -48,7 +48,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly LinuxApprovalBoxDevice? approvalBox;
     private readonly Button approvalsEntry;
     private readonly Border accountsBanner = new() { Background = new SolidColorBrush(Color.Parse("#1FFF9500")), CornerRadius = new CornerRadius(10), Padding = new Thickness(11, 7), Margin = new Thickness(0, 8, 0, 0), IsVisible = false };
-    private readonly TextBlock accountsText = new() { Foreground = new SolidColorBrush(Color.Parse("#C77700")), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock accountsText = new() { Foreground = new SolidColorBrush(Color.Parse("#8F5400")), FontSize = 13, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock notFound = BellTheme.Text(LinuxStrings.MainWindow_notFound_1, 13, BellTheme.Muted, margin: new Thickness(24, 16));
     private readonly TextBlock onlineSummary = new() { FontSize = 14, Foreground = BellTheme.Muted };
     private readonly TextBlock ownerName = new() { FontSize = 14, Foreground = BellTheme.Muted, MaxWidth = 140, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
@@ -83,6 +83,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly TextBlock quoteBarText = new() { FontSize = 14, Foreground = BellTheme.Muted, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Border quoteBar = new() { Background = new SolidColorBrush(Color.FromArgb(166, 0xE8, 0xE0, 0xFF)), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 6, 6, 6), Margin = new Thickness(0, 0, 0, 8), IsVisible = false };
     private string? shownQuoteId;
+    private readonly TextBlock conversationTitle = new() { FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, Margin = new Thickness(20, 0, 160, 0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = false };
     private readonly TextBox composer = new() { Classes = { "bare" }, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 24, MaxHeight = 124, FontSize = 18, Margin = new Thickness(0, 8), PlaceholderText = LinuxStrings.MainWindow_composer_1 };
     private readonly Button attach, stopCurrent, send;
 
@@ -109,7 +110,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     {
         this.tokens = tokens ?? new MemorySessionTokenStore(); this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory); this.notifications = notifications;
         model.ThisPc = new NoThisPc(); // 16c reads the Windows OpenSSH host-key path
-        Title = "BellTeam"; Width = 1280; Height = 820; MinWidth = 1100; MinHeight = 640;
+        Title = "BellTeam"; Width = 1280; Height = 820; MinWidth = 900; MinHeight = 640;
         Icon = new WindowIcon(EmbeddedAsset.Open("BellTeam.png"));
         addMenu = BuildAddMenu();
         updateBadge = BuildUpdateBadge();
@@ -322,6 +323,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var pill = new Border { Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24), Padding = new Thickness(8, 5), Child = input };
         var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(15, 11, 15, 8), Children = { stopNoticeBox, sendError, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
+        Grid.SetRow(conversationTitle, 0); conversationArea.Children.Add(conversationTitle);
         conversationArea.Children.Add(messageScroll); conversationArea.Children.Add(welcome); conversationArea.Children.Add(loadingSpinner); conversationArea.Children.Add(emptyConversation); conversationArea.Children.Add(failedConversation); conversationArea.Children.Add(latest); conversationArea.Children.Add(band); conversationArea.Children.Add(topNotices);
     }
 
@@ -422,6 +424,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // Mac toolbar: the export belongs to the conversation, so a page or an empty window shows none.
     // The inspector follows the same rule: it belongs to the conversation and to a selection.
     private void UpdateCorner() { cornerButtons.IsVisible = conversationArea.IsVisible && model.HasSelection; ProfileLayout(); }
+    // F17: with the inspector closed nothing else says who the conversation is with, so the top band names it.
+    private void UpdateConversationTitle() { conversationTitle.Text = model.Selected?.Name ?? ""; conversationTitle.IsVisible = !inspectorVisible && conversationArea.IsVisible && model.HasSelection; }
 
     // Mac ConversationContent: spinner while the first read runs, then the empty or failed state when there is nothing (not even a queue line) to show.
     private void UpdateWelcome()
@@ -487,6 +491,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     private void UpdateComposerBand()
     {
+        // F17: a 1-on-1 conversation names its recipient in the composer.
+        composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : LinuxStrings.MainWindow_composer_1;
         if ((composer.Text ?? "") != model.DraftText && !syncingComposer)
         {
             syncingComposer = true;

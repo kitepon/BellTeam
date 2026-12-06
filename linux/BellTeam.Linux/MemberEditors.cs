@@ -582,6 +582,8 @@ public sealed class MemberEditorWindow : Window
     {
         Background = BellTheme.ConversationBackground;
         Title = LinuxStrings.MemberEditors_MemberEditorWindow_1; Width = 1120; Height = 900; MinWidth = 600; MinHeight = 500; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        // F15: the 1120x900 window is cut down to the working area of the screen it opens on.
+        Opened += (_, _) => { if (Screens.ScreenFromWindow(this)?.WorkingArea is { } area) { var scale = Screens.ScreenFromWindow(this)!.Scaling; Width = Math.Min(Width, area.Width / scale); Height = Math.Min(Height, area.Height / scale); } };
         view = new MemberEditorView(workspace, id, manageTerminals) { Closer = Close };
         var white = Brushes.White;
         cancel = Capsule(LinuxStrings.EditorForm_CloseLabel_2, white, Ink, 16, 13, new Thickness(14, 6)); save = Capsule(LinuxStrings.EditorForm_SaveLabel_1, white, Ink, 16, 13, new Thickness(14, 6)); save.Margin = new Thickness(8, 0, 0, 0);

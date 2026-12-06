@@ -1066,4 +1066,5 @@
   <data name="SettingsPages_About_Terms" xml:space="preserve"><value>利用規約</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 4</comment></data>
   <data name="SettingsPages_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 6</comment></data>
   <data name="SettingsPages_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: SettingsPages.cs AboutPage | ja chars: 2</comment></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>{0}へメッセージを入力…</value><comment> | sites: MainWindow.cs UpdateComposerBand: PlaceholderText; {0} = member name | ja chars: 13</comment></data>
 </root>

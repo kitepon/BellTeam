@@ -48,6 +48,7 @@ public sealed partial class MainWindow
         var column = mainGrid.ColumnDefinitions[3]; column.MinWidth = show ? 280 : 0;
         column.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
         mainGrid.ColumnDefinitions[2].MinWidth = 370;
+        UpdateConversationTitle();
     }
     private void ToggleInspector()
     {
