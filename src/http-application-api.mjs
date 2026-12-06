@@ -143,8 +143,11 @@ export function createControlApi(options) {
       await diagnostics.record(report)
       return json(response, 202, { accepted: true })
     }
-    if (request.method === 'GET' && url.pathname === '/api/models')
-      return json(response, 200, { models: await models.list(url.searchParams.get('harness') || undefined) })
+    // Audit F47: seats (internal callers) ask again and again, so they may read the one-minute cache; the Owner's settings screen stays live.
+    if (request.method === 'GET' && url.pathname === '/api/models') {
+      const harness = url.searchParams.get('harness') || undefined
+      return json(response, 200, { models: await (internal && typeof models.listCached === 'function' ? models.listCached(harness) : models.list(harness)) })
+    }
     return false
   }
 }
