@@ -28,6 +28,15 @@ public sealed class PlanningApi(BellApi api)
     public async Task<BackgroundAgentRecord?> BackgroundAgentAsync(CancellationToken token = default) => BackgroundAgentRecord.Read(await api.GetAsync<JsonElement>("/api/settings", token));
     public async Task<BackgroundAgentRecord> SaveBackgroundAgentAsync(BackgroundAgentRecord current, BackgroundAgentSelection draft, CancellationToken token = default)
         => (await api.WriteAsync<BackgroundAgentResponse>(HttpMethod.Patch, "/api/settings/backgroundAgent", current.UpdateBody(draft), token)).BackgroundAgent;
+    public async Task<MemoryBudgetRecord?> MemoryBudgetAsync(CancellationToken token = default) => MemoryBudgetRecord.Read(await api.GetAsync<JsonElement>("/api/settings", token));
+    public async Task<MemoryBudgetRecord> SaveMemoryBudgetAsync(MemoryBudgetRecord current, MemoryBudgetValues draft, CancellationToken token = default)
+        => (await api.WriteAsync<MemoryBudgetResponse>(HttpMethod.Patch, "/api/settings/memoryBudget", current.UpdateBody(draft), token)).MemoryBudget;
+    public async Task<ContainerMemoryInfo> ContainerMemoryInfoAsync(CancellationToken token = default)
+        => (await api.GetAsync<ContainerMemoryInfoResponse>("/api/settings/memoryBudget/container", token)).Container;
+    public async Task<ContainerMemoryOperation> ApplyContainerMemoryLimitAsync(double? limitGb, bool confirmContainerRestart, CancellationToken token = default)
+        => (await api.PostAsync<ContainerMemoryOperationResponse>("/api/settings/memoryBudget/apply-container", new Dictionary<string, object?> { ["limitGb"] = limitGb, ["confirmContainerRestart"] = confirmContainerRestart }, token)).Operation;
+    public async Task<ContainerMemoryOperation> ContainerMemoryOperationAsync(string requestId, CancellationToken token = default)
+        => (await api.GetAsync<ContainerMemoryOperationResponse>("/api/settings/memoryBudget/apply-container/" + Uri.EscapeDataString(requestId), token)).Operation;
     // Owner only; an older server answers 503/404, which the caller shows as the reason.
     public async Task<MemoryBudgetRecord> MemoryBudgetAsync(CancellationToken token = default) => (await api.GetAsync<MemoryBudgetResponse>("/api/settings/memoryBudget", token)).MemoryBudget;
     public async Task<MemoryBudgetRecord> SaveMemoryBudgetAsync(MemoryBudgetRecord current, MemoryBudgetValues draft, CancellationToken token = default)

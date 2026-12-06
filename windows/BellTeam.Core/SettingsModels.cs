@@ -52,6 +52,35 @@ public sealed record BackgroundAgentRecord(string? Revision, BackgroundAgentSele
 }
 public sealed record BackgroundAgentResponse { public required BackgroundAgentRecord BackgroundAgent { get; init; } }
 
+public sealed record MemoryBudgetValues(double? LimitGb, int SoftPercent, int HoldPercent, int IdleMinutes)
+{
+    public static readonly MemoryBudgetValues Defaults = new(null, 55, 70, 10);
+}
+public sealed record MemoryBudgetRecord(string? Revision, MemoryBudgetValues Settings)
+{
+    public Dictionary<string, object?> UpdateBody(MemoryBudgetValues draft) => new()
+    {
+        ["expectedRevision"] = Revision,
+        ["limitGb"] = draft.LimitGb,
+        ["softPercent"] = draft.SoftPercent,
+        ["holdPercent"] = draft.HoldPercent,
+        ["idleMinutes"] = draft.IdleMinutes,
+    };
+    public static MemoryBudgetRecord? Read(JsonElement settings)
+    {
+        if (!settings.TryGetProperty("memoryBudget", out var value)) return null;
+        return value.Deserialize<MemoryBudgetRecord>(BellApi.Json) ?? throw new BellApiException("メモリ設定を読み取れませんでした。");
+    }
+}
+public sealed record MemoryBudgetResponse { public required MemoryBudgetRecord MemoryBudget { get; init; } }
+public sealed record ContainerMemoryOperation(string RequestId, string Phase, string Execution, string Verification, string Rollback, string? Error, double? LimitGb, long? LimitBytes, string? UpdatedAt)
+{
+    public bool IsTerminal => Phase is "completed" or "failed";
+}
+public sealed record ContainerMemoryInfo(bool Supported, string? Reason, long? HostTotalBytes, long? ContainerLimitBytes, string? ConfiguredMemLimit, int MinGb, int? MaxGb, ContainerMemoryOperation? Operation);
+public sealed record ContainerMemoryInfoResponse { public required ContainerMemoryInfo Container { get; init; } }
+public sealed record ContainerMemoryOperationResponse { public required ContainerMemoryOperation Operation { get; init; } }
+
 public static class BackgroundAgentChoices
 {
     public static readonly (string Id, string Label)[] Harnesses = [("codex", "Codex"), ("claude", "Claude"), ("grok", "Grok"), ("cursor", "Cursor")];

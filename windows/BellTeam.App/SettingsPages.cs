@@ -581,7 +581,124 @@ public sealed partial class SettingsWindow
         var exChevron = Glyph("\uE76C", 12, Secondary); exChevron.Margin = new Thickness(10, 0, 0, 0); Grid.SetColumn(exChevron, 1); exGrid.Children.Add(exChevron);
         exclusionsCard.Children.Add(FillRow(exGrid, () => _ = SelectAsync(SettingsPage.Exclusions)));
         var exHolder = Card(exclusionsCard); exHolder.Margin = new Thickness(0, 6, 0, 0); page.Children.Add(exHolder);
+        await AppendMemoryBudgetSectionAsync(page, token);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_Diagnostics, token, "diagnostics");
+    }
+
+    private async Task AppendMemoryBudgetSectionAsync(StackPanel page, CancellationToken token)
+    {
+        var area = new StackPanel();
+        page.Children.Add(area);
+        MemoryBudgetRecord? record = null;
+        ContainerMemoryInfo? containerInfo = null;
+        try { record = await workspace.Planning.MemoryBudgetAsync(token); token.ThrowIfCancellationRequested(); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { area.Children.Add(Banner(error.Message)); return; }
+        if (record is null) return;
+        try { containerInfo = await workspace.Planning.ContainerMemoryInfoAsync(token); } catch { /* older server */ }
+
+        static string FormatBytes(long? bytes) => bytes is > 0 ? $"{bytes.Value / (1024.0 * 1024 * 1024):0.#} GB" : "無制限";
+        static TextBox FieldBox(string text, double width = 100) => new() { Text = text, Width = width, Padding = new Thickness(6, 3, 6, 3), HorizontalContentAlignment = HorizontalAlignment.Right };
+        static Grid FieldRow(string label, TextBox box)
+        {
+            var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.Children.Add(Text(label, 13, Ink)); Grid.SetColumn(box, 1); g.Children.Add(box); return g;
+        }
+
+        var limitBox = FieldBox(record.Settings.LimitGb is { } gb ? $"{gb:0.#}" : "", 120);
+        var softBox = FieldBox(record.Settings.SoftPercent.ToString());
+        var holdBox = FieldBox(record.Settings.HoldPercent.ToString());
+        var idleBox = FieldBox(record.Settings.IdleMinutes.ToString());
+        var status = Text("", 12, Secondary, null, new Thickness(0, 6, 0, 0));
+        var errorArea = new StackPanel();
+
+        var group = new GroupCard();
+        if (containerInfo is not null)
+        {
+            var infoLine = $"現在のコンテナ上限: {FormatBytes(containerInfo.ContainerLimitBytes)}"
+                + (containerInfo.HostTotalBytes is { } host ? $" / ホスト総メモリ: {FormatBytes(host)}（{containerInfo.MinGb}〜{containerInfo.MaxGb ?? 1024} GB）" : "");
+            group.Add(Row(Text(infoLine, 12, Secondary)));
+        }
+        group.Add(Row(FieldRow("BellTeamに許すメモリ量 (GB・空欄で上限追従)", limitBox)));
+        group.Add(Row(FieldRow("早期休止しきい値 SOFT (%)", softBox)));
+        group.Add(Row(FieldRow("催促保留しきい値 HOLD (%)", holdBox)));
+        group.Add(Row(FieldRow("通常時のアイドル休止 (分)", idleBox)));
+
+        bool TryParseInputs(out double? limitGb, out int soft, out int hold, out int idle, out string? problem)
+        {
+            limitGb = null; soft = 55; hold = 70; idle = 10; problem = null;
+            var rawLimit = limitBox.Text.Trim();
+            if (rawLimit.Length > 0)
+            {
+                if (!double.TryParse(rawLimit, System.Globalization.CultureInfo.InvariantCulture, out var parsed) || parsed < 1 || parsed > 1024)
+                { problem = "メモリ量 (GB) は 1〜1024 の数値または空欄にしてください。"; return false; }
+                limitGb = parsed;
+            }
+            if (!int.TryParse(softBox.Text.Trim(), out soft) || soft < 10 || soft > 95) { problem = "SOFT は 10〜95 の整数で入力してください。"; return false; }
+            if (!int.TryParse(holdBox.Text.Trim(), out hold) || hold < 15 || hold > 99) { problem = "HOLD は 15〜99 の整数で入力してください。"; return false; }
+            if (soft >= hold) { problem = "SOFT は HOLD より小さくしてください。"; return false; }
+            if (!int.TryParse(idleBox.Text.Trim(), out idle) || idle < 1 || idle > 1440) { problem = "アイドル休止時間は 1〜1440 分で入力してください。"; return false; }
+            return true;
+        }
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal };
+        var saveBtn = Capsule("設定を保存（即反映）", Violet, Brushes.White, 8, 13, new Thickness(12, 6, 12, 6));
+        saveBtn.Click += async (_, _) =>
+        {
+            errorArea.Children.Clear(); status.Text = "";
+            if (!TryParseInputs(out var limitGb, out var soft, out var hold, out var idle, out var problem)) { errorArea.Children.Add(Banner(problem!)); return; }
+            saveBtn.IsEnabled = false;
+            try
+            {
+                record = await workspace.Planning.SaveMemoryBudgetAsync(record, new MemoryBudgetValues(limitGb, soft, hold, idle), token);
+                status.Text = "メモリ設定を保存しました（再起動なしで反映済み）。";
+            }
+            catch (Exception error) { errorArea.Children.Add(Banner(error.Message)); }
+            finally { saveBtn.IsEnabled = true; }
+        };
+        actions.Children.Add(saveBtn);
+
+        if (containerInfo?.Supported == true)
+        {
+            var applyBtn = Capsule("コンテナ上限を反映してBellTeamを再起動", Brushes.Transparent, Violet, 8, 13, new Thickness(12, 6, 12, 6));
+            applyBtn.Margin = new Thickness(8, 0, 0, 0);
+            applyBtn.Click += async (_, _) =>
+            {
+                errorArea.Children.Clear(); status.Text = "";
+                if (!TryParseInputs(out var limitGb, out _, out _, out _, out var problem)) { errorArea.Children.Add(Banner(problem!)); return; }
+                var label = limitGb is { } v ? $"{v:0.#} GB" : "無制限";
+                if (new ConfirmationWindow("BellTeamを再起動しますか？", $"コンテナのメモリ上限を「{label}」へ変更してBellTeamを再起動します。起動に失敗した場合は自動的に元の設定へ戻ります。", "反映して再起動", "キャンセル") { Owner = DialogOwner }.ShowDialog() != true) return;
+                applyBtn.IsEnabled = false;
+                try
+                {
+                    var op = await workspace.Planning.ApplyContainerMemoryLimitAsync(limitGb, confirmContainerRestart: true, token);
+                    status.Text = "コンテナの再起動を開始しました。反映を確認しています…";
+                    for (var i = 0; i < 60 && !token.IsCancellationRequested; i++)
+                    {
+                        await Task.Delay(2000, token);
+                        try
+                        {
+                            op = await workspace.Planning.ContainerMemoryOperationAsync(op.RequestId, token);
+                            if (op.IsTerminal)
+                            {
+                                status.Text = op.Phase == "completed" ? "コンテナのメモリ上限を反映しました。" : $"反映に失敗しました（ロールバック: {op.Rollback}）。";
+                                break;
+                            }
+                        }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
+                        catch { /* restarting */ }
+                    }
+                }
+                catch (Exception error) { errorArea.Children.Add(Banner(error.Message)); }
+                finally { applyBtn.IsEnabled = true; }
+            };
+            actions.Children.Add(applyBtn);
+        }
+
+        group.Add(Row(actions));
+        area.Children.Add(FormSection("メモリ管理", group, "保存のみの場合はソフト予算としきい値が即反映されます。コンテナ実上限の変更にはBellTeamの再起動が必要です。"));
+        area.Children.Add(status);
+        area.Children.Add(errorArea);
     }
 
     // 工程表の催促（既定）: the global default of the reminder switch (lattice screen-spec 工程表の設定, last paragraph). The server owns the value; a chart's own switch wins over it.
