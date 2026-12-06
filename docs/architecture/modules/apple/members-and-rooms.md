@@ -23,7 +23,7 @@ flowchart TD
 | 表示 | タイトル・副題と補助表示の出どころ |
 | --- | --- |
 | iPhoneのBotRow | 名前は`displayName`。副題は`CurrentWork.label(currentWork)`（下の現在の仕事）を最大2行（幅80まで全文）で表示。カード外寸は不変（高さ87、アバター57固定）で、文字11.5pt・内側余白11・chevronを名前行へ移す文字配置だけで収める |
-| iPhoneのRoomRow | BotRowと同じ行（`HomeView`の`HomeRow`、アバター57）を縦に並べる。名前はname、日時は`BellDate.short(recent.at)`、副題は`Room.listSubtitle`を1行 |
+| iPhoneのRoomRow | BotRowと同じ行（`HomeView`の`HomeRow`、アバター57）を縦に並べる。名前はname、日時は`BellDate.short(recent.at)`、副題は`Room.listSubtitle`を1行。アバターは`Room.displayAvatar(bots:)`：ルーム自身の画像（または読込中の`avatarVersion`）が無ければ`defaultBotId`のBotの画像、それも無ければ従来の代替アイコン。表示だけで、ルーム設定（RoomEditor）は自前の画像を未設定のまま扱う（一覧・ルーム見出し・詳細・デスクトップ側の行も同じ） |
 | Room.listSubtitle | `summary.text`（`GET /api/rooms`の`summary: {text, botId, at} \| null`。参加メンバーの仕事の要約のうち最新。省略可で、変化はSSE topic `rooms`の読み直しで反映。保存直後は前の値を保持）があればそれ。無ければ`recent.preview`。recent無し、または`recent.kind == "machine_event"`（機械席の行は一覧に出さない）ならpurpose、purpose空なら「チームで話す」 |
 | iPad/MacのBot行 | `SidebarRowLabel`へ`displayName`と`CurrentWork.label(currentWork)`を渡し、副題を最大2行で表示（Roomは1行のまま）。アバターは従来の1.2倍（iPad 40→48、Mac 48→57.6）。副題11pt。一覧の列幅はiPadもMacと同じ320〜420（既定340）で、幅80の全文が2行に収まる |
 | 現在の仕事 | `GET /api/bots`の`currentWork`。working+currentは本人の要約、working+staleは「作業中・要約期限切れ」、他のworkingは「作業中・要約未設定」、idleは「待機中」、unknown・欠落は「仕事状況を未取得」。文言はWebの`workLabel`と同じ。直近発言や予定promptは副題に使わない |
@@ -113,6 +113,8 @@ flowchart TD
 デフォルト送信先（ルームv2、`defaultBotId`）はPickerで参加メンバーから選び、編集時は`Room.defaultMemberId`（未設定・外れは最初のメンバー）を初期値にする。保存は空なら送らず、参加者を外すとそれがデフォルトなら空に戻す。説明文は選んでいるメンバー（「最初のメンバー」はsortした参加IDの先頭）の役職を括弧で示し、役職が空なら括弧を出さない。ルームの代表Botという項目は無く、`representativeId`は読まず送らない。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
 
 ルーム保存は一覧GETを待たずRoomResponseからapplySavedRoomしてdismissする。recentは既存roomの値を保持し、応答のavatarVersionを新しいRoomへ渡す処理はapplySavedRoom内に無い。その後のSSE/共通一覧GETは別経路。保存失敗時は入力と画面を残し、invalidResponseやURLErrorでは結果未確認の案内を出す。再送・照合GETを自動では行わない。認証失敗はrequireLoginへ渡す。RoomEditorのdraftをAppStoreへ退避する処理は無い。
+
+画像を消す操作：RoomEditorの「写真を削除」は`avatar`を空にし、保存の`PATCH /api/rooms/:id`が`avatar: ""`を送ってルームを`defaultBotId`のBotの画像へ戻す（編集中のプレビューも同じ）。BotEditor（編集時）の「小画像を削除」は`avatar`・`avatarSource`を空・`avatarCrop`をnilにして`smallAvatarChanged`を立て、「大画像を削除（小画像と同じに戻す）」は`avatarLarge`系を同様に空にして`largeAvatarChanged`を立てる。保存は既存の`PATCH /api/bots/:id`で、変えた側の画像だけを送る（小・大は独立）。
 
 キャンセルはdismissのみ。未保存変更の確認、AppStoreへの保存前適用は無い。画像の切り抜き結果もRoomEditor.avatarに留まり、保存ボタンでRoomRequestへ含める。
 

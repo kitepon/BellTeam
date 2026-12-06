@@ -219,6 +219,11 @@ struct Room: Decodable, Identifiable, Equatable {
     var defaultBotId: String? = nil
     /// The newest work summary among the members. Optional: older servers send none.
     var summary: RoomSummary? = nil
+    /// Display only: a room with no avatar of its own shows the default Bot's; settings still see `avatar` as unset.
+    func displayAvatar(bots: [Bot]) -> String {
+        if !avatar.isEmpty || !(avatarVersion ?? "").isEmpty { return avatar } // a custom image still loading is not "unset"
+        return defaultBotId.flatMap { id in bots.first { $0.id == id }?.avatar } ?? ""
+    }
     var defaultMemberId: String? { defaultBotId.flatMap { memberIds.contains($0) ? $0 : nil } ?? memberIds.first }
     /// The default recipient picker's caption, naming the chosen member's position.
     static func defaultRecipientNote(position: String?) -> String {

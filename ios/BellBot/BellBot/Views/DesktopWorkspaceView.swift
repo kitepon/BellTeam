@@ -195,7 +195,7 @@ struct DesktopWorkspaceView: View {
                     sectionTitle("ルーム", count: visibleRooms.count)
                     ForEach(visibleRooms) { room in
                         row(target: .room(room.id), name: room.name, subtitle: room.listSubtitle,
-                            avatar: room.avatar, color: BellTheme.violet, online: false)
+                            avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, online: false)
                     }
                     sectionTitle("メンバー", count: visibleBots.count).padding(.top, 16)
                     ForEach(visibleBots) { bot in
@@ -346,7 +346,7 @@ private struct DesktopInspector: View {
                     BotProfileHero(bot: bot, smallSize: profileSmallImageSize, images: images)
                 } else if let room {
                     VStack(spacing: 13) {
-                        AvatarView(name: room.name, avatar: room.avatar, color: BellTheme.violet,
+                        AvatarView(name: room.name, avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet,
                                    size: 76, isRoom: true)
                         Text(room.name).font(BellTheme.profileTitleFont.bold())
                     }
