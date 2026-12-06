@@ -81,9 +81,9 @@ COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.site.yaml
 
 本体のdata/homeは同じ親フォルダの`data`と`home`に保ち、private state/controlのvolume・subpath・読み取り専用設定とCursor専用volume、AI状態の所有設定は配布構成の契約を維持してください。必須保存先が既設置と一致しなければ、旧本体を停止する前に拒否します。`docker compose config --quiet`は設定の構文確認で、installerの保存先検査は実行時に行います。解決済み設定や保存された`normal.json`には秘密値が含まれ得るため、ログや公開の問い合わせへ貼り付けないでください。
 
-### Using one isolated terminal key holder
+### 専用の端末で鍵を1つだけ使う
 
-On a dedicated installation, specify the registered caller and the single terminal and broker key it is already authorized to use. Add this to the usual Compose override before running `sh install.sh`.
+専用の設置では、登録済みの呼び出し元と、その呼び出し元がすでに使う許可を持つ端末・鍵を1つずつ指定します。`sh install.sh`の前に、いつものComposeのoverrideへ次を加えます。
 
 ```yaml
 services:
@@ -92,7 +92,7 @@ services:
       BELLTEAM_TERMINAL_KEY_HOLDER: '{"callerBotId":"bot-0123abcd","terminalId":"rabbit-acp-lab","keyName":"rabbit-acp-lab"}'
 ```
 
-Use the approved registered caller and alias from the broker owner. This setting replaces the default holder in this installation and gives the selected terminal a separate agent socket. The usual terminal registration and trust operations still apply. Remove the override and run the installer to restore the default holder. [Startup and key reader contract](../../docs/architecture/modules/integration/remote-seat-ingress.md#single-terminal-key-reader-at-startup)
+呼び出し元と別名は、鍵の管理者が承認したものを使います。この設定はこの設置の既定の鍵保持者を置き換え、選んだ端末に専用のagent socketを与えます。端末の登録と信頼の通常の操作は、そのまま必要です。既定へ戻すには、overrideを消して`sh install.sh`を実行します。[起動時の鍵の読み取りの契約](../../docs/architecture/modules/integration/remote-seat-ingress.md#single-terminal-key-reader-at-startup)
 
 ### 管理済みprofileを使う場合
 
@@ -127,17 +127,17 @@ Use the approved registered caller and alias from the broker owner. This setting
 
 ## 購読とデータ
 
-iPhone・Macアプリからの通常の会話と予定操作は共通の月額購読を使います。台数制限はありません。初期設定の案内役との会話、閲覧・書き出し・管理は無料です。Webで使ってからAppleアプリの購入を選べます。購読の確認先と商品は配布物内の`services/subscriptions/`に含まれています。Appleの秘密鍵は運営の通知送信サービスが持ち、利用者のコンテナへ配布しません。
+iPhone・Macアプリからの通常の会話と予定操作は共通の月額購読を使います。台数制限はありません。初期設定の案内役との会話、閲覧・書き出し・管理は無料です。購読の確認先と商品は配布物内の`services/subscriptions/`に含まれています。Appleの秘密鍵は運営の通知送信サービスが持ち、利用者のコンテナへ配布しません。
 
 a540以降、サーバーは契約を確かめず何も止めません。`BELLTEAM_SUBSCRIPTION_ACCESS_MODE`は読まれても、動作を変えません。
 
-購読が終了しても、Webからの会話と設定済みの予定は動き続けます。Appleアプリでも保存済みの会話の閲覧とJSON書き出しは利用できます。会話・設定は本体専用の`server-state` volume、メンバーの作業とAIの認証情報は自分の`runtime/`へ保存されます。更新時にも両方を保持します。
+購読が終了しても、設定済みの予定は動き続けます。Appleアプリでも保存済みの会話の閲覧とJSON書き出しは利用できます。会話・設定は本体専用の`server-state` volume、メンバーの作業とAIの認証情報は自分の`runtime/`へ保存されます。更新時にも両方を保持します。
 
 ## 版の確認と更新
 
 ### 機能を個別に更新する
 
-更新画面では、BellTeam本体と各機能を選んで更新できます。Webでは画面上部の`Update`から開きます。機能だけの更新では、その機能の版と影響を確認します。
+更新画面では、BellTeam本体と各機能を選んで更新できます。アプリの更新（Update）画面から開きます。機能だけの更新では、その機能の版と影響を確認します。
 
 1. 更新したい機能を選びます。たとえば設定・認証・質問と秘密入力の機能は「利用設定」です。
 2. 現在稼働している版、正式公開版、公開情報の取得状態を確認し、「更新計画を確認」を押します。
@@ -160,7 +160,7 @@ a540以降、サーバーは契約を確かめず何も止めません。`BELLTE
 
 ### 本体イメージを更新する
 
-For an existing installation adopting the fixed Q-1 repair image, use the scoped [matched body and module-installer repair procedure](existing-install-repair.md). It preserves the captured storage/options and leaves `container-updater` unchanged; it costs one body restart and one installer replacement. This is separate from fresh installation and the full `install.sh`/Switch workflow.
+修正済みのQ-1修復イメージへ切り替える既存の設置は、範囲を絞った[本体と機能導入プログラムの組み合わせ修復手順](existing-install-repair.md)に従ってください。保存先と設定は引き継がれ、`container-updater`は変わりません。本体の再起動と導入プログラムの入れ替えが1回ずつ必要です。新規の設置や、通常の`sh install.sh`による更新とは別の手順です。
 
 同梱版では、アプリのUpdateでBellTeam本体を選び、公開版と再起動の影響を確認して計画を作成します。実行中の作業を終え、表示された本体再起動を明示的に確認して実行してください。更新中は接続が切れます。再接続後は同じ操作の結果と実際に起動した版を確認します。結果不明の場合は同じ要求を再送せず、その操作結果を確認してください。
 
@@ -186,7 +186,7 @@ installerは設置フォルダに新しい`.bellteam-compose.XXXXXX/normal.json`
 
 2026年10月17日以前の設置ファイルでは、更新用スクリプトが無いというエラーで止まることがあります。その場合は[導入ガイド](https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.md)の取得コマンドを同じ設置フォルダで実行し、`compose.yaml`と`install.sh`を取り直してください。`runtime`内の会話・設定は消さずに更新できます。
 
-Claude・Codex・Grokなどのコマンドは、イメージに入っている物を全メンバーが使います。版が変わるのはイメージを更新した時です。Claude Codeはメンバーのフォルダの中で自分を更新しません（メンバーごとに版がずれるのを防ぐため）。メンバーのフォルダ（`.local`）に残っているClaude Codeの写しは、サーバーの起動時に片付けます。消すのはその写しと入口だけで、ほかのデータには触りません。詳しくは`docs/bot-environment.md`にあります。
+Claude・Codex・Grok・CursorのCLIはイメージに含まれません。アプリの「AIの認証」から入れた版を、全メンバーが共有して使います。版が変わるのは、「AIの認証」で更新した時です。Claude Codeはメンバーのフォルダの中で自分を更新しません（メンバーごとに版がずれるのを防ぐため）。メンバーのフォルダ（`.local`）に残っているClaude Codeの写しは、サーバーの起動時に片付けます。消すのはその写しと入口だけで、ほかのデータには触りません。詳しくは`docs/bot-environment.md`にあります。
 
 AppleアプリはApp Storeで公開されています。Appleの実購入・復元とWSLでの動作の検証状況は、アプリとサーバーの対応する配布記録を参照してください。
 
