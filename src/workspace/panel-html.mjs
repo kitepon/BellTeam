@@ -40,6 +40,8 @@ input, select, textarea { background: #090d13; border: 1px solid var(--border); 
 .tree-row:hover { background: var(--panel-alt); }
 .tree-row.active { background: var(--accent-bg); color: var(--accent); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.room-members { display: flex; gap: 4px; overflow-x: auto; }
+.room-members button.active { border-color: var(--accent); color: var(--accent); }
 .open-tabs { display: flex; gap: 2px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; padding: 4px 6px 0; }
 .tab-chip { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: #090d13; border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tab-chip.active { background: var(--bg); color: var(--text); border-color: var(--accent); }
@@ -90,8 +92,8 @@ input, select, textarea { background: #090d13; border: 1px solid var(--border); 
 }
 `
 
-export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '' } = {}) {
-  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '' }).replaceAll('<', '\\u003c')
+export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialRoomId = '' } = {}) {
+  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialRoomId: initialRoomId || '' }).replaceAll('<', '\\u003c')
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -106,6 +108,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '' }
       <button id="toggleSidebarBtn" title="ファイルツリー表示切替">☰</button>
       <span class="brand">BellTeam Workspace</span>
       <select id="botSelect" title="対象Bot"></select>
+      <div id="roomMembers" class="room-members" style="display:none"></div>
       <div class="mode-tabs">
         <button data-mode="editor" class="active">Editor</button>
         <button data-mode="diff">Git Diff</button>

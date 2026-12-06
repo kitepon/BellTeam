@@ -32,7 +32,8 @@ async function setupServer(t) {
       return { delivery: 'queued' }
     },
   }
-  const workspace = createWorkspaceService({ bots, messenger })
+  const rooms = new Map([['room-1', { id: 'room-1', memberIds: ['bot-cinderella', 'bot-gone'] }]])
+  const workspace = createWorkspaceService({ bots, rooms: () => rooms, messenger })
   const ownerServer = createBellTeamServer({
     bots,
     rooms: new Map(),
@@ -201,4 +202,22 @@ test('ファイル閲覧・ETag楽観ロック保存・新規作成・検索・G
   // Dotfile inside preview directory MUST be blocked with 403
   const dotRes = await fetch(`${ownerBase}/api/workspace/preview/${token}/.env.secret`)
   assert.equal(dotRes.status, 403)
+})
+
+test('roomId付きチケットはルームのメンバーBotへ限定され、room-membersが登録済みメンバーだけを返す', async t => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const ticket = body => fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: JSON.stringify(body) })
+
+  assert.equal((await ticket({ roomId: 'room-nope' })).status, 404)
+  const issued = await (await ticket({ roomId: 'room-1', botId: 'bot-outsider' })).json()
+  const open = await fetch(ownerBase + issued.openPath, { redirect: 'manual' })
+  assert.equal(open.status, 303)
+  const location = new URL(open.headers.get('location'), ownerBase)
+  assert.equal(location.searchParams.get('roomId'), 'room-1')
+  assert.equal(location.searchParams.get('botId'), 'bot-cinderella') // an outsider falls back to the first member
+  const cookie = open.headers.get('set-cookie').split(';')[0]
+
+  const members = await (await fetch(ownerBase + '/api/workspace/room-members?roomId=room-1', { headers: { cookie } })).json()
+  assert.deepEqual(members.members.map(m => m.id), ['bot-cinderella'])
+  assert.equal((await fetch(ownerBase + '/api/workspace/room-members?roomId=nope', { headers: { cookie } })).status, 404)
 })
