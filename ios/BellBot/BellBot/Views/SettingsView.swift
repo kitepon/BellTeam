@@ -472,6 +472,7 @@ struct SettingsPageView: View {
                 SettingsCardPage(page: page) {
                     HarnessAuthenticationList()
                     RateLimitFallbackView().id(store.serverURL)
+                    MemoryBudgetView().id(store.serverURL)
                 }
             case .summary: BackgroundAgentEditor()
             case .terminals: TerminalListPage()

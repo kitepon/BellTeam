@@ -15,6 +15,7 @@ flowchart TD
   Page --> Profile["プロフィール: ProfileEditor<br/>Ownerだけのdraft"]
   Page --> AI["AIの認証: HarnessAuthenticationList"]
   Page --> Fallback["Fallback: RateLimitFallbackView"]
+  Page --> Memory["メモリ制御: MemoryBudgetView"]
   Page --> Summary["仕事の要約を書くAI: BackgroundAgentEditor"]
   Page --> Terminals["端末: TerminalListPage<br/>terminals.md"]
   Page --> OnePw["1Password: OnePasswordPage / OnePasswordSettingEditor"]
@@ -52,6 +53,22 @@ flowchart LR
 ```
 
 A missing route or older Usage component gets an unavailable message. Read failures show the reason and retry. The page does not retry writes automatically. An empty list is a valid draft and clears the shared setting when saved. The [Usage HTTP contract](../usage/rate-limit-fallback.md) defines revision and matching behavior.
+
+## メモリ制御（memory-budget PR 3）
+
+`Views/MemoryBudgetView.swift`（`Core/MemoryBudget.swift`）。AIページ（`SettingsPage.ai`）のカード。契約は[execution/memory-budget.md](../execution/memory-budget.md)。オーナーだけが使え、403・404・503は「この版では設定できない」と表示する。
+
+```mermaid
+flowchart LR
+  V[MemoryBudgetView] -->|GET/PATCH expectedRevision| S["/api/settings/memoryBudget"]
+  V -->|GET| C["/api/settings/memoryBudget/container"]
+  V -->|"POST limitGb + confirmContainerRestart (自動再送しない)"| A["/apply-container"]
+  A -->|operation.requestId| P["GET /apply-container/:id (2秒、失敗時は倍々で30秒まで、無期限)"]
+  P -->|phase completed or failed| V
+```
+
+- 設定値（limitGb・早期休止・催促保留・休止までの分）は画面内draftで、保存は`expectedRevision`付き。409と500は保存済みの値を読み直して見せる。早期休止＜催促保留を画面側でも確かめる。
+- コンテナ上限の反映は確認ダイアログ（BellTeamの再起動）の後だけ。POSTの結果が分からない時は再送せず、サーバーが持つ操作を読み直す。再起動中の接続断は照会を続け、`completed`か`failed`で止まる。`failed`はサーバーが元の上限へ戻したか（rollback）を添えて表示する。
 
 ## Ownerと規範のdraft
 
