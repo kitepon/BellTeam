@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermTransport } from '../src/aiterm-transport.mjs'
+import { HarnessAccounts } from '../src/harness-accounts.mjs'
 
 // harness-accounts.md "Selection, failover and return": a model change in place re-selects the seat's account.
 test('a Claude model change in place moves the seat to the slot of the new model at the next boundary', async () => {
@@ -132,4 +136,56 @@ test('reviewAccounts asks the effective slot once per model', async () => {
   transport.moveAtBoundary = () => assert.fail('no seat moves')
   await transport.reviewAccounts()
   assert.deepEqual(asked, ['fable', 'opus'])
+})
+
+test('re-login of a non-signed-out Claude slot triggers reviewAccounts once and dispatch switches stale seats at an idle boundary', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'accounts-relogin-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const token = join(home, '.bellteam-accounts/claude/1st/oauth-token')
+  await mkdir(join(home, '.bellteam-accounts/claude/1st'), { recursive: true })
+  await writeFile(token, 'old-token')
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'state.json'), log: () => {} })
+  t.after(() => accounts.close())
+  const oldStamp = await accounts.stamp('claude', '1st')
+  const bots = new Map([
+    ['bot-a', { id: 'bot-a', session: 'bot-a-1st-old', harness: 'claude', model: 'sonnet', project: home }],
+    ['bot-b', { id: 'bot-b', session: 'bot-b-1st-old', harness: 'claude', model: 'sonnet', project: home }],
+  ])
+  await accounts.setSeat('bot-a', '1st', oldStamp)
+  await accounts.setSeat('bot-b', '1st', oldStamp)
+  await accounts.list()
+  const sentTo = []
+  const live = new Set(['bot-a-1st-old', 'bot-b-1st-old'])
+  const client = {
+    launchOptions: async () => ({}),
+    async call(name, args) {
+      const session = args?.session_id ?? args?.session_name
+      if (name === 'pty_list') return { structuredContent: { sessions: [] } }
+      if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: session, exists: live.has(session), launch_id: live.has(session) ? '1'.repeat(32) : null, state: 'idle' } }
+      if (name === 'agent_launch') { live.add(session); return { structuredContent: { session_id: session } } }
+      if (name === 'pty_send') {
+        if (!live.has(session)) throw Object.assign(new Error('no seat'), { code: 'AGENT_SESSION_REQUIRED' })
+        sentTo.push(session)
+        return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } }
+      }
+      return {}
+    },
+  }
+  const transport = new AitermTransport({ client, accounts, resolveBot: id => bots.get(id), handoffContext: async () => '', captureRuntime: async () => ({}) })
+  t.after(() => transport.close())
+  // Update the 1st token without any signedOut mark: dispatch immediately switches bot-b to a fresh session.
+  await new Promise(resolve => setTimeout(resolve, 20))
+  await writeFile(token, 'new-token')
+  const freshStamp = await accounts.stamp('claude', '1st')
+  assert.notEqual(freshStamp, oldStamp)
+  const dispatched = await transport.dispatch(bots.get('bot-b'), 'hello', [])
+  assert.notEqual(dispatched.session, 'bot-b-1st-old')
+  assert.deepEqual(sentTo, [dispatched.session])
+  assert.equal(accounts.state.logins['bot-b'], freshStamp)
+  // accounts.list() triggers reviewAccounts once for remaining stale seat bot-a.
+  await accounts.list()
+  await transport.accountReview
+  while (transport.accountMoves.size) await Promise.all(transport.accountMoves.values())
+  assert.notEqual(transport.session(bots.get('bot-a')), 'bot-a-1st-old')
+  assert.equal(accounts.state.logins['bot-a'], freshStamp)
 })

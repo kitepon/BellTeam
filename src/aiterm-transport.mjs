@@ -382,9 +382,11 @@ export class AitermTransport {
     this.moveFailures = new Map()
     this.accountsUnsubscribe = accounts?.watch(() => {
       this.activity.emitChange({ all: false, topics: ['accounts'], botIds: [], roomIds: [] })
-      // harness-accounts.md "Triggers": only limits or signedOut review every member; inputs, intents, claims and seat records
-      // write the registry too, and a review on each of them reran every member's recovery many times a minute (11-26 OOM).
-      const reviewed = accounts.state ? JSON.stringify([accounts.state.limits, accounts.state.signedOut]) : Symbol('unknown')
+      // harness-accounts.md "Triggers": only limits, signedOut, or a slot's observed token stamp review every member;
+      // inputs, intents, claims and seat records write the registry too, and a review on each of them reran every member's recovery many times a minute (11-26 OOM).
+      const reviewed = accounts.state
+        ? JSON.stringify([accounts.state.limits, accounts.state.signedOut, [...(accounts.tokenStamps ?? [])]])
+        : Symbol('unknown')
       if (reviewed === this.reviewedRegistry) return
       this.reviewedRegistry = reviewed
       void this.reviewAccounts()
@@ -2619,7 +2621,8 @@ export class AitermTransport {
         const refreshOrder = !setupTest && !accountContinuation
         const fallback = await this.accountFallback(bot, { refreshOrder })
         const current = await this.currentFallback(bot, session)
-        if (fallback !== current || !fallback && fallbackSession(bot.id, session)) {
+        const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
+        if (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew) {
           const observed = await this.observeForDispatch(bot, check)
           // A limit-ended seat (Claude keeps the cut turn on hold) can read busy or unobservable; Aiterm's limit_end proves its boundary.
           const held = await this.limitHeldBoundary(bot)
@@ -3141,18 +3144,26 @@ export class AitermTransport {
     })
     // The 1st slot's token is read through a seat process, so the effective slot is asked once per model in a review, not once per seat
     // (a review of ~90 seats started ~90 processes in 7 s, 2026-11-26; Molly #2596, folded here).
-    const effective = new Map()
+    const effective = new Map(), stamps = new Map()
     const effectiveSlot = model => effective.get(model) ?? effective.set(model, this.accounts.effectiveSlot('claude', model)).get(model)
+    const slotStamp = typeof this.accounts.stamp === 'function'
+      ? slot => stamps.get(slot) ?? stamps.set(slot, this.accounts.stamp('claude', slot)).get(slot)
+      : null
     for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys()])) {
       const bot = this.resolveBot?.(botId)
       // Every recorded seat, also one launched by an earlier engine (the session map starts empty after an exchange).
       if (!this.claudeAccountBot(bot) || this.accountMoves.has(botId)) continue
       const seats = ends.get(botId) ?? []
       const fallback = await this.accountFallback(bot), current = await this.currentFallback(bot)
+      const needsSlotMove = async () => {
+        const slot = await effectiveSlot(bot.model)
+        if ((this.accounts.seatSlot(botId) ?? '1st') !== slot) return true
+        const resolved = slotStamp ? { slot, stamp: await slotStamp(slot) } : { slot }
+        return this.accounts.renewDue(botId, 'claude', bot.model, resolved)
+      }
       if (this.recoveryDue(botId, seats)
         || fallback !== current || !fallback && fallbackSession(botId, this.session(bot))
-        || (this.accounts.seatSlot(botId) ?? '1st') !== await effectiveSlot(bot.model)
-        || await this.accounts.renewDue(botId, 'claude', bot.model)) this.moveAtBoundary(botId, seats)
+        || await needsSlotMove()) this.moveAtBoundary(botId, seats)
       else this.moveFailures.delete(botId)
     }
   }

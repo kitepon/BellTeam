@@ -138,6 +138,7 @@ export class HarnessAccounts {
     timers = { set: setTimeout, clear: clearTimeout }, timeZone = process.env.TZ || 'UTC', log = line => process.stderr.write(`${line}\n`) }) {
     Object.assign(this, { home, statePath, seat, readUsage, now, timers, timeZone, log })
     this.labels = new Map()
+    this.tokenStamps = new Map()
     this.state = { schema: SCHEMA, limits: [], seats: {}, logins: {}, signedOut: [], renew: [], stops: {}, resumed: {}, inputs: {} }
     this.listeners = new Set()
     this.resetTimers = new Map()
@@ -346,10 +347,35 @@ export class HarnessAccounts {
     }).then(() => this.syncReread(), () => {})
   }
 
+  // Detect a slot's new login (token mtime change) even when the slot was never marked signedOut,
+  // so running seats on older tokens are reviewed and moved at their next idle boundary.
+  async refreshTokenStamps() {
+    let changed = false
+    // Claude only: stamp() spawns a seat subprocess on EACCES and state.seats tracks Claude seats alone.
+    for (const harness of ['claude']) {
+      for (const slot of ACCOUNT_SLOTS) {
+        const stamp = await this.stamp(harness, slot)
+        if (stamp === null || this.signedOutEntry(harness, slot, stamp)) continue
+        const key = `${harness}:${slot}`
+        if (this.tokenStamps.get(key) === stamp) continue
+        const hasStaleSeat = Object.entries(this.state.seats).some(([botId, recordedSlot]) =>
+          recordedSlot === slot && Number.isFinite(this.state.logins[botId]) && this.state.logins[botId] !== stamp)
+        this.tokenStamps.set(key, stamp)
+        if (hasStaleSeat) changed = true
+      }
+    }
+    if (changed) this.emit()
+  }
+
   // Seats that must start again on their effective slot even when it is the same one (a running CLI keeps its env token).
   // Only onto a logged-in slot: a seat whose every slot is signed out waits for a new login instead of relaunching in a loop.
-  async renewDue(botId, harness, model) {
-    return this.state.renew.includes(botId) && this.loggedIn(harness, await this.effectiveSlot(harness, model))
+  // Includes any seat still recorded on an older token stamp of that slot (e.g. a manual re-login before or without E6).
+  async renewDue(botId, harness, model, resolved = null) {
+    const slot = resolved?.slot ?? await this.effectiveSlot(harness, model)
+    const stamp = resolved && 'stamp' in resolved ? resolved.stamp : await this.stamp(harness, slot)
+    if (stamp === null || this.signedOutEntry(harness, slot, stamp)) return false
+    if (this.state.renew.includes(botId)) return true
+    return this.state.seats[botId] === slot && Number.isFinite(this.state.logins[botId]) && this.state.logins[botId] !== stamp
   }
 
   limitFor(harness, slot, model) {
@@ -525,6 +551,7 @@ export class HarnessAccounts {
 
   async list() {
     await this.refreshSignedOut()
+    await this.refreshTokenStamps()
     const seats = Object.entries(this.state.seats).map(([botId, slot]) => ({ botId, harness: 'claude', slot }))
     const harnesses = []
     for (const harness of ACCOUNT_HARNESSES) {
