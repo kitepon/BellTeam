@@ -104,3 +104,23 @@ test('seat fallback follows the same rule: a copy, null when none, absent on a b
   assert.equal(readSeatFallback({ seatFallback: () => { throw Object.assign(new Error('x'), { code: 'EXECUTION_REQUEST_INVALID' }) } }, 'a'), undefined)
   assert.equal(readSeatFallback({ seatFallback: () => { throw new Error('other') } }, 'a'), null)
 })
+
+test('Owner login deletion maps DELETE .../login to accounts.removeLogin and its errors', async () => {
+  const calls = []
+  const removeLogin = async (harness, slot) => { calls.push([harness, slot]); return { harness, slot, loggedIn: false } }
+  const owner = createAccountsApi({ accounts: { removeLogin } })
+  const path = '/api/accounts/claude/2nd/login'
+  const ok = await call(owner, 'DELETE', path)
+  assert.equal(ok.status, 200); assert.deepEqual(ok.body, { harness: 'claude', slot: '2nd', loggedIn: false }); assert.deepEqual(calls, [['claude', '2nd']])
+  assert.equal((await call(owner, 'POST', path)).status, 405)
+  assert.equal((await call(createAccountsApi({ accounts: { removeLogin }, internal: true }), 'DELETE', path)).status, 403)
+  assert.equal((await call(createAccountsApi({ accounts: { list: async () => ({}) } }), 'DELETE', path)).status, 404)
+  assert.equal(await call(owner, 'DELETE', '/api/accounts/codex/1st/login'), false)
+  for (const code of ['ACCOUNT_SLOT_INVALID', 'ACCOUNT_HARNESS_INVALID']) {
+    const bad = createAccountsApi({ accounts: { removeLogin: async () => { throw Object.assign(new Error(code), { code }) } } })
+    const response = await call(bad, 'DELETE', path)
+    assert.equal(response.status, 400); assert.deepEqual(response.body, { error: code })
+  }
+  const old = createAccountsApi({ accounts: { removeLogin: async () => { throw Object.assign(new Error('x'), { code: 'EXECUTION_REQUEST_INVALID' }) } } })
+  assert.equal((await call(old, 'DELETE', path)).status, 404)
+})

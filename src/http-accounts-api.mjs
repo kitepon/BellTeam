@@ -4,6 +4,8 @@ import { json, readJson } from './http-response.mjs'
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
 const unsupported = error => error?.code === 'EXECUTION_REQUEST_INVALID'
 const resetRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/limits\/reset$/u
+// Owner-only login deletion: DELETE /api/accounts/:harness/:slot/login -> accounts.removeLogin(harness, slot) (the engine refuses non-Claude with ACCOUNT_HARNESS_INVALID).
+const loginRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/login$/u
 
 // Bot item fields read synchronously from the engine: undefined (field absent) when this body/engine lacks the method,
 // null when unset or on another failure, otherwise a copy of the object.
@@ -24,11 +26,13 @@ export const readSeatFallback = (transport, botId) => readSeatProjection(transpo
 export function createAccountsApi({ accounts, internal }) {
   return async (request, response, url) => {
     const reset = resetRoute.exec(url.pathname)
-    if (url.pathname !== '/api/accounts' && !reset) return false
-    if (reset && internal) return json(response, 403, { error: 'ACCOUNT_OWNER_REQUIRED' })
-    if (typeof accounts?.[reset ? 'resetLimits' : 'list'] !== 'function') return json(response, 404, { error: 'NOT_FOUND' })
-    if (request.method !== (reset ? 'POST' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+    const login = loginRoute.exec(url.pathname)
+    if (url.pathname !== '/api/accounts' && !reset && !login) return false
+    if ((reset || login) && internal) return json(response, 403, { error: 'ACCOUNT_OWNER_REQUIRED' })
+    if (typeof accounts?.[reset ? 'resetLimits' : login ? 'removeLogin' : 'list'] !== 'function') return json(response, 404, { error: 'NOT_FOUND' })
+    if (request.method !== (reset ? 'POST' : login ? 'DELETE' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
     try {
+      if (login) return json(response, 200, await accounts.removeLogin(login[1], login[2]))
       if (!reset) return json(response, 200, await accounts.list())
       const body = await readJson(request, 4096)
       if (!Array.isArray(body?.observedLimits) || Object.keys(body).length !== 1)
@@ -39,10 +43,10 @@ export function createAccountsApi({ accounts, internal }) {
       return json(response, 200, await accounts.resetLimits(reset[2], body.observedLimits, reset[1]))
     } catch (error) {
       if (unsupported(error)) return json(response, 404, { error: 'NOT_FOUND' })
-      if (reset) {
+      if (reset || login) {
         if (['ACCOUNT_SLOT_INVALID', 'ACCOUNT_LIMIT_RESET_INVALID', 'ACCOUNT_HARNESS_INVALID'].includes(error?.code))
           return json(response, 400, { error: error.code })
-        if (error?.message === 'INVALID_JSON' || error?.message === 'REQUEST_TOO_LARGE')
+        if (reset && (error?.message === 'INVALID_JSON' || error?.message === 'REQUEST_TOO_LARGE'))
           return json(response, 400, { error: 'ACCOUNT_LIMIT_RESET_INVALID' })
       }
       throw error

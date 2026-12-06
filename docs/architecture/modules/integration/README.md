@@ -49,8 +49,8 @@ flowchart TD
   WorkGraph --> WGFacade["work-graph-facade / 子moduleへのrefresh・snapshot"]
   HTTP --> Lattice["lattice.createLatticeApi / Owner GET charts・chart・SSE / GET・PUT chart reminders"]
   Lattice --> LFacade["lattice-facade / 子moduleへのcharts・chart・refresh・run（書き込みはプロジェクトごとのlane＋共有lane、各laneは直列）"]
-  HTTP --> Accounts["http-accounts-api / account list and Owner-only limit reset (claude, antigravity)"]
-  Accounts --> ExecAccounts["execution.accounts list / resetLimits(slot, observedLimits, harness)"]
+  HTTP --> Accounts["http-accounts-api / account list, Owner-only limit reset (claude, antigravity) and login deletion"]
+  Accounts --> ExecAccounts["execution.accounts list / resetLimits(slot, observedLimits, harness) / removeLogin(harness, slot)"]
   HTTP --> BotItems["members profiles-http / Bot items"]
   BotItems --> SeatProjection["transport.seatAccount / seatLaunch / seatFallback (sync)"]
   HTTP --> Assets["http-assets"]
@@ -76,6 +76,8 @@ flowchart TD
 ## Account limit reset
 
 `POST /api/accounts/:harness/:slot/limits/reset` accepts `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. `:harness` is `claude` (slots `1st`, `2nd`) or `antigravity` (slot `1st`, scope `all`; the one Google account whose individual quota is recorded, Owner 2026-12-04: the vendor sometimes lifts a limit early). `GET /api/accounts` carries an `antigravity` harness row with the same `limits` shape, `limitId` included (`loggedIn` and `label` are `null`, `seats` is `[]`). Clients send the observations they displayed at the time of confirmation. The route file `src/http-accounts-api.mjs` is Integration's (Molly); the clear itself is execution's `accounts.resetLimits(slot, observedLimits, harness)`. The route reads `:harness` from the path (`claude|antigravity`; other values are not this route and fall to 404). `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. For `antigravity` the route first checks that `accounts.list()` has an `antigravity` row and answers 404 `NOT_FOUND` otherwise, so an older execution that ignores the third argument never clears a Claude slot by a stale id; the `claude` path never rereads the list.
+
+`DELETE /api/accounts/:harness/:slot/login` (Owner 2026-12-06) deletes the login of an authenticated slot through execution's `accounts.removeLogin(harness, slot)` and answers `{harness, slot, loggedIn:false}`. It is Owner-only (403 `ACCOUNT_OWNER_REQUIRED` for internal callers); `ACCOUNT_SLOT_INVALID` and `ACCOUNT_HARNESS_INVALID` answer 400 (the engine accepts Claude only; other harnesses' credentials are removed through Aiterm by HarnessAuth); an engine without `removeLogin` answers 404. Seats already running keep their token until they restart.
 
 ```mermaid
 sequenceDiagram
