@@ -70,8 +70,8 @@ struct MemoryBudgetView: View {
             SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"),
                                busy: saving, identifier: "memory-budget-save") { Task { await save() } }
                 .disabled(!edited || values.problem != nil || loading)
-            if let problem = values.problem { Text(problem).foregroundStyle(.orange).font(.footnote) }
-            if savedNotice && !edited { Label("保存しました。", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.footnote) }
+            if let problem = values.problem { Text(problem).foregroundStyle(BellTheme.warning).font(.footnote) }
+            if savedNotice && !edited { Label("保存しました。", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success).font(.footnote) }
         }
         .disabled(saving)
     }
@@ -104,7 +104,7 @@ struct MemoryBudgetView: View {
 
     @ViewBuilder private func operationStatus(_ op: ContainerMemoryOperation) -> some View {
         if op.succeeded {
-            Label("メモリ上限を反映しました。", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.footnote)
+            Label("メモリ上限を反映しました。", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success).font(.footnote)
         } else if op.phase == .failed {
             Label(String(localized: "反映できませんでした。\(op.error?.text ?? "")") + (op.rollback == "succeeded" ? String(localized: " 元の上限へ戻しました。") : ""),
                   systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)

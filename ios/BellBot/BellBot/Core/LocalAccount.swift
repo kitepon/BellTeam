@@ -169,6 +169,7 @@ final class LocalAccount: ObservableObject {
         static let privacy = String(localized: "これは、運営サーバーに個人を特定できる情報を、暗号化の有無にかかわらず一切持たないという個人情報保護の方針のためです。")
         static let child = String(localized: "親の端末が壊れたり失くなったりしても子の端末から親に昇格できるよう、スマホ・タブレット・Macの子の端末を少なくとも1台登録しておくことを強くお勧めします。WindowsとLinuxのPCは子として登録できますが、親には昇格できません。")
         static let replace = String(localized: "機種変更では、今の親の端末が動くうちに、新しい端末へQRで親を引き継いでください。")
+        static let renewal = String(localized: "購読は、期間が終わる24時間前までに解約しない限り、自動で更新されます。解約は、iPhoneとiPadでは「設定」→ 自分の名前 →「サブスクリプション」→ BellTeam →「サブスクリプションをキャンセルする」、Macでは App Store →「アカウント」→「サブスクリプション」から行います。")
     }
 
     var offersGoogle: Bool { rules.googleClientId != nil }
@@ -301,6 +302,14 @@ final class LocalAccount: ObservableObject {
 
     func cancelRequest() { open?.close() }
 
+    /// A return link (lbr1) the parent copied, pasted on the waiting screen: the open request takes it, as when the link is opened.
+    func takePasted(_ text: String) async {
+        guard isLibraryQR(text) else { errorText = ApproveCodeWords.notACode; return }
+        errorText = nil
+        do { _ = try await form.take(text); await start() }
+        catch { errorText = Self.words(error) }
+    }
+
     /// 払っている端末: 相手のQRを読んで、確認のあと、このStoreの購入の証明を返す。
     /// 端末のカメラやほかのアプリがリンク（https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#…）でこのアプリを開いた時。開かれた文字列はまずライブラリのisLibraryQRに渡し、trueの時だけ振り分ける：待っている要求の戻りのリンクは take、ほかは answer。アプリ側でQRやリンクの形を見分けない（契約1.53 11.12・1.60）。
     func open(link url: URL, child: @escaping (String) async throws -> Void) async {
@@ -404,7 +413,7 @@ final class LocalAccount: ObservableObject {
         // 1.61: the local-network causes carry the library's own sentence.
         if let text = LocalWords.ja(code) { return text }
         switch code {
-        case "qr_invalid": return String(localized: "QRが正しくありません。相手の画面で新しいQRを出してください。")
+        case "qr_invalid", "sealed_invalid": return String(localized: "QRが正しくありません。相手の画面で新しいQRを出してください。")
         // 0.21.1: two devices on different versions end here, so the text sends the person to update both devices (Mint; the sentence is Neon's shared Core text, Tronie 2026-11-24).
         case "request_invalid", "other_request": return String(localized: "QRが正しくないか、相手の端末のBellTeamが古い可能性があります。2台とも最新版に更新してから、相手の画面で新しいQRを出してください。")
         case "other_account": return String(localized: "別のアカウントです。相手の端末と同じアカウントでサインインしてください。")

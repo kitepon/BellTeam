@@ -101,7 +101,7 @@ final class TerminalsTests: XCTestCase {
         }
         XCTAssertTrue(TerminalErrorText.message(for: failure(400, "KEY_IN_REQUEST_REFUSED")).contains("入力欄だけ"))
         XCTAssertTrue(TerminalErrorText.message(for: failure(503, "CREDENTIAL_UNAVAILABLE")).contains("少し待って"))
-        XCTAssertTrue(TerminalErrorText.message(for: failure(503, "TERMINAL_UNAVAILABLE")).contains("Aiterm"))
+        XCTAssertTrue(TerminalErrorText.message(for: failure(503, "TERMINAL_UNAVAILABLE")).contains("BellTeam本体"))
         XCTAssertTrue(TerminalErrorText.message(for: failure(409, "TERMINAL_CHANGED")).contains("接続先が変わりました"))
         XCTAssertTrue(TerminalErrorText.isKeysUnsupported(failure(404, "NOT_FOUND")), "鍵の入口が無い旧本体")
         XCTAssertFalse(TerminalErrorText.isKeysUnsupported(failure(404, "TERMINAL_NOT_FOUND")))

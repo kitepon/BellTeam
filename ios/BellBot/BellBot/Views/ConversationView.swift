@@ -538,7 +538,9 @@ private struct ConversationContent: View {
         VStack(spacing: 8) {
             if let room { targetPicker(room) }
             if let replyingTo { replyBar(replyingTo) }
-            ConversationInput(draft: store.draft(for: target), sending: sending, hasAttachments: hasAttachments,
+            ConversationInput(draft: store.draft(for: target),
+                              placeholder: bot.map { String(localized: "\($0.displayName)にメッセージを入力…") } ?? String(localized: "メッセージを入力…"),
+                              sending: sending, hasAttachments: hasAttachments,
                               onSend: { Task { await send() } },
                               canStop: currentBotCanStop, stopping: stoppingBotID != nil,
                               onStop: { if case .bot(let id) = target { Task { await stopBot(id, name: title) } } },
@@ -676,7 +678,7 @@ private struct ConversationContent: View {
     private func targetPicker(_ room: Room) -> some View {
         Menu {
             Button(defaultLabel(room), systemImage: roomMode == .standard ? "checkmark" : "circle") { select(.standard) }
-            Button("自動判定（Jev）", systemImage: roomMode == .auto ? "checkmark" : "circle") { select(.auto) }
+            Button("自動判定", systemImage: roomMode == .auto ? "checkmark" : "circle") { select(.auto) }
             Button("全員", systemImage: roomMode == .all ? "checkmark" : "circle") { select(.all) }
             Divider()
             ForEach(room.memberIds, id: \.self) { id in
@@ -723,7 +725,7 @@ private struct ConversationContent: View {
     private func targetLabel(_ room: Room) -> String {
         switch roomMode {
         case .standard: return defaultLabel(room)
-        case .auto: return String(localized: "自動判定（Jev）")
+        case .auto: return String(localized: "自動判定")
         case .all: return String(localized: "全員")
         case .member:
             if selectedTargets.count == 1, let id = selectedTargets.first { return String(localized: "宛先: \(memberName(id))") }

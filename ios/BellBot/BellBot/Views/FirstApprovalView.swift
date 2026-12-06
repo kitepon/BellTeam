@@ -3,6 +3,7 @@ import SwiftUI
 /// What the first screen says while this device is not yet approved or paid (Owner 2026-11-24, row first-screen-parent-approval; 決裁箱 is the model). Same entry and layout on every client.
 enum FirstScreenWords {
     static let purpose = String(localized: "AIのチームに、スマホやPCから指示できます。")
+    static let requirement = String(localized: "BellTeamは、ご自身のサーバー（Docker）で動かし、ご自身のAI（Claude CodeやCodexなど）のアカウントをつないで使うアプリです。購読料はこのアプリの利用料で、サーバーとAIの費用は別にかかります。")
     static let waitingTitle = String(localized: "使っている端末の承認を待っています")
 }
 
@@ -38,6 +39,7 @@ struct FirstApprovalView: View {
                         if let message = account.message { Text(message).font(BellTheme.secondaryFont) }
                         if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red) }
                         purchase
+                        AccountExitButtons(account: account)
                         if store.serverURL != nil {
                             Button("接続先を変更") { confirmingChange = true }
                                 .buttonStyle(.bordered).accessibilityIdentifier("first-screen-change-server")
@@ -65,6 +67,8 @@ struct FirstApprovalView: View {
                 Text("BellTeam").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(BellTheme.ink)
                     .accessibilityIdentifier("first-screen-title")
                 Text(FirstScreenWords.purpose).font(.subheadline).foregroundStyle(BellTheme.muted)
+                Text(FirstScreenWords.requirement).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.ink)
+                    .multilineTextAlignment(.center).accessibilityIdentifier("first-screen-requirement")
             }
             .frame(maxWidth: .infinity)
             if joining { joinChoice } else {
@@ -121,6 +125,7 @@ struct FirstApprovalView: View {
                 }
                 Text(LocalAccount.qrGuidance).font(.subheadline.weight(.semibold)).accessibilityIdentifier("first-screen-qr-guidance")
                 if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
+                ReturnLinkPasteBox(account: account)
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("first-screen-cancel")
             }
             .frame(maxWidth: .infinity)
@@ -130,13 +135,14 @@ struct FirstApprovalView: View {
         @ViewBuilder private var purchase: some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("この端末で購読する").font(.subheadline.weight(.semibold))
+                Text(FirstScreenWords.requirement).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 PurchaseWarningView()
                 Button { Task { await account.purchase() } } label: { Text("購読する（月980円・最初の1か月無料）").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).controlSize(.large).disabled(account.busy)
                     .accessibilityIdentifier("first-screen-purchase")
                 Button("購入を復元") { Task { await account.restore() } }.buttonStyle(.bordered).disabled(account.busy)
                 HStack(spacing: 16) {
-                    Link("利用規約", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                    Link("利用規約", destination: BillingStore.configuration.termsUrl)
                     Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
                     Link("サポート", destination: BillingStore.configuration.supportUrl)
                 }.font(.footnote)

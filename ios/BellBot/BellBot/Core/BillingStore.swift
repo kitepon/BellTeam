@@ -20,6 +20,8 @@ struct SubscriptionProductConfiguration: Decodable {
     let serverGuideUrl: URL
     let repositoryUrl: URL
     let privacyPolicyUrl: URL
+    let termsUrl: URL
+    let supportEmail: String
 }
 
 enum SubscriptionPresentation { case checking, active, inactive }

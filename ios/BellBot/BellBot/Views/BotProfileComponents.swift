@@ -245,7 +245,7 @@ struct BotProfileHero: View {
                     .font(.footnote).foregroundStyle(.red)
             }
             if images.savingImage { ProgressView("画像を保存しています…") }
-            if let imageSaveMessage = images.imageSaveMessage { Text(imageSaveMessage).font(.footnote).foregroundStyle(BellTheme.mint) }
+            if let imageSaveMessage = images.imageSaveMessage { Text(imageSaveMessage).font(.footnote).foregroundStyle(BellTheme.mintText) }
             ForEach([AvatarCropVariant.small, .large], id: \.self) { variant in
                 if let error = images.imageSaveErrors[variant] {
                     Text("\(variant == .small ? String(localized: "小画像") : String(localized: "大画像"))：\(error)")
@@ -518,10 +518,10 @@ struct BotProfileAISection: View {
     }
     private var summary: String {
         switch (bot.model.isEmpty, bot.reasoningEffort.isEmpty) {
-        case (true, true): String(localized: "モデルとエフォートはCLIの既定で動きます")
+        case (true, true): String(localized: "モデルと思考の深さはCLIの既定で動きます")
         case (true, false): String(localized: "モデルはCLIの既定で動きます")
-        case (false, true): String(localized: "エフォートはCLIの既定で動きます")
-        case (false, false): String(localized: "選んだモデルとエフォートで動きます")
+        case (false, true): String(localized: "思考の深さはCLIの既定で動きます")
+        case (false, false): String(localized: "選んだモデルと思考の深さで動きます")
         }
     }
     let errorText: String?
@@ -532,6 +532,7 @@ struct BotProfileAISection: View {
     var charts: [(id: String, name: String)] = []
     var openChart: (String) -> Void = { _ in }
     @State private var restarting = false
+    @State private var confirmingRestart = false
     @State private var note: String?
 
     var body: some View {
@@ -544,7 +545,7 @@ struct BotProfileAISection: View {
                     Text(look.name).font(.headline).foregroundStyle(BellTheme.ink)
                     Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     if let notice = bot.harnessNotice {
-                        Text(notice).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                        Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                     }
                 }
             }
@@ -552,7 +553,7 @@ struct BotProfileAISection: View {
             // The saved preferences as badges; the CLI's own default is said once in the summary, not as a badge.
             FlowBadges {
                 if !bot.model.isEmpty { BellBadge(text: bot.model, tone: .violet, symbol: "cpu") }
-                if !bot.reasoningEffort.isEmpty { BellBadge(text: String(localized: "エフォート \(EffortText.label(bot.reasoningEffort))"), tone: .gray, symbol: "gauge.with.dots.needle.67percent") }
+                if !bot.reasoningEffort.isEmpty { BellBadge(text: String(localized: "思考の深さ \(EffortText.label(bot.reasoningEffort))"), tone: .gray, symbol: "gauge.with.dots.needle.67percent") }
                 // 旧本体はaccountを返さない。その時は出さない。
                 if let account = bot.account {
                     BellBadge(text: AccountText.slotName(account.slot), tone: .green, symbol: "person.crop.circle")
@@ -572,17 +573,21 @@ struct BotProfileAISection: View {
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("bot-lattice-chart-\(chart.id)")
             }
-            Button(restarting ? "再起動しています…" : "会話セッションを再起動", systemImage: "arrow.counterclockwise") {
-                Task {
-                    restarting = true
-                    note = nil
-                    if await onRestart() { note = String(localized: "会話を再起動しました。") }
-                    restarting = false
-                }
-            }
+            Button(restarting ? "再起動しています…" : "会話セッションを再起動", systemImage: "arrow.counterclockwise") { confirmingRestart = true }
             .buttonStyle(.borderless)
             .disabled(restarting)
-            if let note { Label(note, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green) }
+            .confirmationDialog("会話セッションを再起動しますか？", isPresented: $confirmingRestart, titleVisibility: .visible) {
+                Button("再起動する", role: .destructive) {
+                    Task {
+                        restarting = true
+                        note = nil
+                        if await onRestart() { note = String(localized: "会話を再起動しました。") }
+                        restarting = false
+                    }
+                }
+                Button("やめる", role: .cancel) { }
+            } message: { Text("実行中の作業は中断されることがあります。会話の記録は残ります。") }
+            if let note { Label(note, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(BellTheme.success) }
             if let errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red) }
         }
         .font(BellTheme.secondaryFont)

@@ -784,7 +784,7 @@ enum TerminalErrorText {
         case "KEY_IN_REQUEST_REFUSED": return String(localized: "鍵の中身はこの画面から送りません。開いた入力欄だけに入れてください。")
         case "INVALID_KEY_KIND": return String(localized: "鍵の種類を読み取れませんでした。画面を開き直してください。")
         case "CREDENTIAL_UNAVAILABLE": return String(localized: "いまは鍵の入力欄を開けません。少し待ってから、もう一度試してください。")
-        case "TERMINAL_UNAVAILABLE": return String(localized: "BellTeamが端末への接続を準備できませんでした。BellTeamのAitermを更新してから、もう一度試してください。")
+        case "TERMINAL_UNAVAILABLE": return String(localized: "BellTeamが端末への接続を準備できませんでした。BellTeam本体を更新してから、もう一度試してください。")
         case "TERMINAL_CHANGED": return String(localized: "設定の途中で端末の接続先が変わりました。もう一度「設定する」を押してください。")
         case let code?: if let text = member(code) { return text }
         default: break

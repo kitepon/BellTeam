@@ -24,7 +24,7 @@ struct HarnessAuthenticationList: View {
                 if harness.id == "antigravity", let antigravity, let slot = antigravity.slots.first(where: { $0.slot == "1st" }) {
                     VStack(alignment: .leading, spacing: 4) {
                         if let line = antigravity.limitLine(for: slot) {
-                            Text(line).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                            Text(line).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("antigravity-limit")
                         }
@@ -33,7 +33,7 @@ struct HarnessAuthenticationList: View {
                     .id(store.serverURL)
                 }
                 if harness.id == "claude", let accountsError {
-                    Text(accountsError).font(.footnote).foregroundStyle(.orange)
+                    Text(accountsError).font(.footnote).foregroundStyle(BellTheme.warning)
                         .accessibilityIdentifier("accounts-error")
                 }
             }
@@ -265,7 +265,7 @@ struct HarnessAuthenticationView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     if let limitLine {
-                        Label(limitLine, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(.orange)
+                        Label(limitLine, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text(progress.detail).foregroundStyle(progress.tone == .green ? BellTheme.ink : progress.tint)
@@ -313,7 +313,6 @@ struct HarnessAuthenticationView: View {
                 if polling && !Task.isCancelled { await perform(method: "GET") { try await flow.poll() } }
             }
         }
-        .onChange(of: scenePhase) { _, next in if next != .active { input = "" } }
         .onChange(of: flow.auth) { _, _ in input = "" }
         .onDisappear { input = "" }
     }
@@ -549,7 +548,7 @@ private struct ClaudeAccountsCard: View {
             CLIInstallSection(flow: install)
             ForEach(accounts.allLimited ?? [], id: \.scope) { scope in
                 Label(AccountText.bothLimited(scope), systemImage: "exclamationmark.triangle.fill")
-                    .font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                    .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                     .accessibilityIdentifier("accounts-both-limited")
             }
             ForEach(accounts.slots) { slot in
@@ -583,7 +582,7 @@ private struct ClaudeAccountsCard: View {
                 }
                 // ログインの札とは別の1行。1stが上限で2ndが使える時は、いま2ndで動いていると添える。
                 if let line = accounts.limitLine(for: slot) {
-                    Text(line).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                    Text(line).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                 }
                 // 数はBot項目のaccountから（見出しの人数と1つ目・2つ目の和が一致する）。旧本体は従来のseats。
                 if let users = AccountText.slotUsers(store.bots.map(\.account), harness: harness.id, slot: slot.slot) {

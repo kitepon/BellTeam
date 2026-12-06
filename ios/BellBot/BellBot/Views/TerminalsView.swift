@@ -864,7 +864,7 @@ struct MemberTerminalSection: View {
                     .accessibilityIdentifier("member-terminal-picker")
                     if savedMissing {
                         Text("保存されている端末「\(terminalId)」は登録にありません。別の端末を選ぶか、端末を登録し直してください。")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.caption).foregroundStyle(BellTheme.warning)
                     }
                     if !terminalId.isEmpty {
                         if store.terminals.foldersUnsupported {

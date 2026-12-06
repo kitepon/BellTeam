@@ -119,7 +119,7 @@ private struct FeatureRow: View {
                 Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(1)
                 if let failure = setting.error {
                     // The code stays out of sight; the server's plain sentence is enough to act on.
-                    Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(.orange).lineLimit(2)
+                    Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
                 } else if let summary = setting.look.summary {
                     Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(2)
                 }
@@ -151,7 +151,7 @@ extension FeatureSetting {
         case "routing": ("arrow.triangle.branch", .indigo, String(localized: "ルームで誰が答えるかをAIが選びます"))
         case "callBridge": ("phone.fill", .green, String(localized: "メンバーや他のチームのAIと通話でつなぎます"))
         case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
-        case "diagnostics": ("stethoscope", .teal, String(localized: "アプリの不具合の記録をBugHubへ送ります"))
+        case "diagnostics": ("stethoscope", .teal, String(localized: "アプリの不具合の記録を開発元へ送ります"))
         case "notifications": ("bell.badge.fill", .red, String(localized: "メンバーからの連絡をiPhoneとMacへ通知します"))
         case "onePassword": ("key.fill", .blue, String(localized: "1Passwordの保管庫の鍵をメンバーが使えるようにします"))
         case "thinkingDisplay": ("brain", .purple, String(localized: "AIが考えている内容を、会話に表示します。"))
@@ -204,7 +204,6 @@ struct OnePasswordSettingEditor: View {
     let setting: FeatureSetting
     @EnvironmentObject private var store: AppStore
     @Environment(\.openURL) private var openURL
-    @Environment(\.scenePhase) private var scenePhase
     @State private var enabled = true
     @State private var token = ""
     @State private var guideOpen = true
@@ -297,7 +296,6 @@ struct OnePasswordSettingEditor: View {
         // The guide opens while not connected and folds once connected; a reader's own toggle is kept between changes.
         .onChange(of: state == .connected) { _, connected in guideOpen = !connected }
         .onChange(of: store.featureSettings) { _, _ in result = result.refreshed(by: current) }
-        .onChange(of: scenePhase) { _, next in if next != .active { token = "" } }
         .onDisappear { token = "" }
     }
 
@@ -353,7 +351,6 @@ struct FeatureSettingEditor: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.settingsNavigator) private var navigator
-    @Environment(\.scenePhase) private var scenePhase
     @State private var enabled = false
     @State private var values: [String: String] = [:]
     @State private var fields: [FeatureField] = []
@@ -387,7 +384,7 @@ struct FeatureSettingEditor: View {
                 .disabled(saving)
                 if let failure = currentSetting.error {
                     // The code stays out of sight (closed 詳細 and diagnostics); the plain sentence is the action.
-                    Section { Label(failure.message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                    Section { Label(failure.message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(BellTheme.warning) }
                 }
                 if !fields.isEmpty {
                 Section(header: BellSectionHeader(String(localized: "設定"))) {
@@ -446,7 +443,6 @@ struct FeatureSettingEditor: View {
         .navigationTitle(setting.title)
         .settingsSubPage()
         .task { await loadSettings() }
-        .onChange(of: scenePhase) { _, next in if next != .active { clearSecrets() } }
         .onDisappear { clearSecrets() }
     }
 

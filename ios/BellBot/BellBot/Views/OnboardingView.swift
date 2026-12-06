@@ -19,7 +19,7 @@ struct OnboardingView: View {
                         .foregroundStyle(BellTheme.muted)
                     if let setup = store.setup {
                         if let notice = setup.harnessNotice {
-                            Text(notice).font(.footnote).foregroundStyle(.orange)
+                            Text(notice).font(.footnote).foregroundStyle(BellTheme.warning)
                         }
                         if setup.phase == "select_harness" {
                             ForEach(setup.harnesses) { harness in
@@ -101,7 +101,6 @@ struct OnboardingView: View {
                 }
             }
         }
-        .onChange(of: scenePhase) { _, next in if next != .active { input = "" } }
         .onChange(of: store.setup?.auth) { _, _ in input = "" }
     }
 

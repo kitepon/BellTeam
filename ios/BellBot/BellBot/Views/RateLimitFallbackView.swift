@@ -118,8 +118,8 @@ struct RateLimitFallbackView: View {
                 Task { await save() }
             }
             .disabled(draft.update == nil || problem != nil || loading)
-            if let problem { Text(problem).foregroundStyle(.orange).font(.footnote) }
-            if finished { Label("保存しました。", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.footnote) }
+            if let problem { Text(problem).foregroundStyle(BellTheme.warning).font(.footnote) }
+            if finished { Label("保存しました。", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success).font(.footnote) }
         }
         .disabled(saving || loading)
     }
@@ -232,9 +232,9 @@ struct RateLimitFallbackView: View {
                 draft.requireReview()
                 message = String(localized: "別の画面で設定が保存されました。入力は残っています。サーバーの設定を読み直してください。")
             case .httpStatus(400, _, let trace) where trace?.serverErrorCode == "RATE_LIMIT_FALLBACK_DUPLICATE_HOME":
-                message = String(localized: "普段使うAIの条件が重なっています。モデルかエフォートを変更してください。")
+                message = String(localized: "普段使うAIの条件が重なっています。モデルか思考の深さを変更してください。")
             case .httpStatus(400, _, _):
-                message = String(localized: "保存できないパターンがあります。各パターンのモデルとエフォートを確認してください。")
+                message = String(localized: "保存できないパターンがあります。各パターンのモデルと思考の深さを確認してください。")
             default:
                 if BellAPIError.operationResultUnconfirmed(error) { draft.requireReview() }
                 message = BellAPIError.operationFailureMessage(error)
@@ -282,7 +282,7 @@ private struct RateLimitFallbackCard<Actions: View>: View {
     private func summary(_ step: RateLimitFallbackStep, home: Bool) -> String {
         let model = catalog[step.harness.rawValue]?.models.first { $0.id == step.model }?.label ?? step.model
         let effort = step.reasoningEffort.map(EffortText.label)
-            ?? (home ? String(localized: "すべてのエフォート") : nil)
+            ?? (home ? String(localized: "すべての思考の深さ") : nil)
         return [step.harness.label, model, effort].compactMap { $0 }.joined(separator: " · ")
     }
 }
@@ -324,7 +324,7 @@ private struct RateLimitFallbackEditor: View {
                 Section {
                     Button("切り替え先を追加", systemImage: "plus") { pattern.steps.append(.init()) }
                         .disabled(pattern.steps.count >= RateLimitFallbackPattern.stepLimit)
-                    if let problem { Text(problem).foregroundStyle(.orange).font(.footnote) }
+                    if let problem { Text(problem).foregroundStyle(BellTheme.warning).font(.footnote) }
                 }
             }
             .navigationTitle("パターンを編集")
@@ -369,8 +369,8 @@ private struct RateLimitFallbackPickers: View {
         if models.isEmpty {
             Text("このCLIのモデル候補がありません。").font(.footnote).foregroundStyle(.secondary)
         }
-        Picker("エフォート", selection: $step.reasoningEffort) {
-            Text(home ? String(localized: "すべてのエフォート") : String(localized: "指定なし")).tag(nil as String?)
+        Picker("思考の深さ", selection: $step.reasoningEffort) {
+            Text(home ? String(localized: "すべての思考の深さ") : String(localized: "指定なし")).tag(nil as String?)
             ForEach(efforts, id: \.self) { Text(EffortText.label($0)).tag(Optional($0)) }
             if let effort = step.reasoningEffort, !efforts.contains(effort) {
                 Text("\(EffortText.label(effort))（保存済み）").tag(Optional(effort))

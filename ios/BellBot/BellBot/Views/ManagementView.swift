@@ -239,7 +239,7 @@ struct BotEditor: View {
                         }
                     } else {
                         if let notice = liveBot?.harnessNotice, harness == initial?.harness {
-                            Text(notice).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                            Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                                 .accessibilityIdentifier("harness-notice")
                         }
                         Picker("CLI", selection: Binding(get: { harness }, set: { next in
@@ -257,7 +257,7 @@ struct BotEditor: View {
                         }
                         .accessibilityIdentifier("member-harness-picker")
                         if let install = installs[harness], install.isMissing {
-                            Text(install.message).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                            Text(install.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("harness-install-notice")
                             Text("設定の「AIの認証」で入れられます。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
@@ -274,7 +274,7 @@ struct BotEditor: View {
                         if model == "__custom__" {
                             TextField("モデルID", text: $customModel).textInputAutocapitalization(.never)
                         }
-                        Picker("エフォート", selection: $effort) {
+                        Picker("思考の深さ", selection: $effort) {
                             Text(EffortText.label("")).tag("")
                             ForEach(effortChoices, id: \.self) { Text(EffortText.label($0)).tag($0) }
                             if !effort.isEmpty && !effortChoices.contains(effort) {
@@ -295,7 +295,7 @@ struct BotEditor: View {
                     if initial?.configurationLocked != nil {
                         Toggle("固定", isOn: $configurationLocked)
                             .accessibilityIdentifier("ai-configuration-lock-toggle")
-                        Text("オンにすると、AIからのCLI・モデル・エフォートの変更を断ります。ここでの変更はそのまま使えます。")
+                        Text("オンにすると、AIからのCLI・モデル・思考の深さの変更を断ります。ここでの変更はそのまま使えます。")
                             .font(.footnote).foregroundStyle(BellTheme.muted)
                     }
                     if let line = ConfigurationApplication.line(for: liveBot) {
@@ -348,10 +348,10 @@ struct BotEditor: View {
                     switch saveResult {
                     case .saved:
                         Text("メンバーの内容は保存しました。")
-                            .font(.footnote).foregroundStyle(BellTheme.mint)
+                            .font(.footnote).foregroundStyle(BellTheme.mintText)
                     case .confirmed:
                         Text("保存した内容をサーバーで確認しました。")
-                            .font(.footnote).foregroundStyle(BellTheme.mint)
+                            .font(.footnote).foregroundStyle(BellTheme.mintText)
                     case .different:
                         Text("サーバーの保存内容は入力と一致していません。入力は残しています。")
                             .font(.footnote).foregroundStyle(.red)

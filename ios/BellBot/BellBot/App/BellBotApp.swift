@@ -12,7 +12,7 @@ struct BellBotApp: App {
         #if targetEnvironment(macCatalyst)
         WindowGroup(id: MainWindow.id) {
             mainContent
-                .frame(minWidth: 1100, idealWidth: 1280, minHeight: 640, idealHeight: 820)
+                .frame(minWidth: 860, idealWidth: 1280, minHeight: 640, idealHeight: 820)
                 .background(SceneReader { MainWindow.sessionIDs[MainWindow.id] = $0.session.persistentIdentifier })
         }
         .windowResizability(.contentMinSize)

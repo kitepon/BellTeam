@@ -15,6 +15,7 @@ enum BellKeyboard {
 
 struct ConversationInput<AttachmentButton: View>: View {
     @ObservedObject var draft: ConversationDraft
+    let placeholder: String
     let sending: Bool
     let hasAttachments: Bool
     let onSend: () -> Void
@@ -36,7 +37,7 @@ struct ConversationInput<AttachmentButton: View>: View {
                 MessageInput(text: Binding(get: { draft.text }, set: { draft.setTextFromInput($0) }), onSend: onSend,
                              onPasteImages: onPasteImages, onPasteFailure: onPasteFailure)
                 if draft.isEmpty {
-                    Text("メッセージを入力…")
+                    Text(placeholder)
                         .font(.system(size: BellTheme.inputFontSize))
                         .foregroundStyle(BellTheme.muted)
                         .allowsHitTesting(false)

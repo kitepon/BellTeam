@@ -238,6 +238,11 @@ struct DesktopWorkspaceView: View {
                 Button { store.selectedTab = 2; compactColumn = .detail } label: { Label("設定", systemImage: "gearshape") }
                     .keyboardShortcut(",", modifiers: .command)
             }
+            .background {
+                // ⌘1 returns to the chat, next to ⌘2–⌘5 on the tiles.
+                Button("") { store.selectedTab = 0; compactColumn = .detail }
+                    .keyboardShortcut("1", modifiers: .command).opacity(0).accessibilityHidden(true)
+            }
             .labelStyle(SidebarTileLabelStyle()).buttonStyle(.borderless)
             .padding(.horizontal, 8).padding(.vertical, 12)
             HStack(spacing: 7) {

@@ -655,6 +655,13 @@ private struct AboutSettingsPage: View {
         Form {
             Section { SettingsPageHeader(page: .about) }.listRowBackground(Color.clear)
             Section { LabeledContent("アプリの版", value: SettingsPage.versionText) }
+            Section {
+                LabeledContent("運営", value: "kitepon.dev")
+                LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail)
+                Link("利用規約", destination: BillingStore.configuration.termsUrl)
+                Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
+                Link("特定商取引法に基づく表記", destination: URL(string: "https://kitepon.dev/specified-commercial-transactions/#bellteam")!)
+            }
         }
         .settingsSubPage()
     }
@@ -777,7 +784,7 @@ private struct ProfileEditor: View {
                 SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: saving, identifier: "profile-save") { Task { await save() } }
                     .settingsButtonRow()
                 if let errorText { SettingsBanner(message: errorText) }
-                if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+                if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }
             }
         }
         .settingsSubPage()

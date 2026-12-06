@@ -2,7 +2,14 @@ import SwiftUI
 
 enum BellTheme {
     static let ink = Color(red: 0.13, green: 0.16, blue: 0.24)
-    static let muted = Color(red: 0.47, green: 0.49, blue: 0.57)
+    /// Light-mode text colours are >= 4.5:1 on canvas, violetLight and white; dark mode keeps the system look.
+    private static func text(_ light: (Double, Double, Double), dark: UIColor) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? dark : UIColor(red: light.0, green: light.1, blue: light.2, alpha: 1) })
+    }
+    static let muted = text((0.36, 0.38, 0.46), dark: UIColor(red: 0.62, green: 0.64, blue: 0.72, alpha: 1))
+    static let warning = text((0.70, 0.32, 0.0), dark: .systemOrange)
+    static let success = text((0.0, 0.45, 0.18), dark: .systemGreen)
+    static let mintText = text((0.04, 0.45, 0.38), dark: UIColor(red: 0.18, green: 0.70, blue: 0.62, alpha: 1))
     static let violet = Color(red: 0.38, green: 0.28, blue: 0.83)
     static let violetLight = Color(red: 0.91, green: 0.88, blue: 1.0)
     static let mint = Color(red: 0.18, green: 0.70, blue: 0.62)

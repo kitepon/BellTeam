@@ -33,8 +33,8 @@ struct BackgroundAgentChoices {
         guard let choice = listed.models.first(where: { $0.id == selection.model }) else {
             return String(localized: "保存されているモデルは現在の候補にありません。選び直してください。")
         }
-        if choice.efforts.isEmpty { return selection.reasoningEffort.isEmpty ? nil : String(localized: "このモデルはエフォートを指定できません。") }
-        return choice.efforts.contains(selection.reasoningEffort) ? nil : String(localized: "このモデルで使えるエフォートを選んでください。")
+        if choice.efforts.isEmpty { return selection.reasoningEffort.isEmpty ? nil : String(localized: "このモデルは思考の深さを指定できません。") }
+        return choice.efforts.contains(selection.reasoningEffort) ? nil : String(localized: "このモデルで使える思考の深さを選んでください。")
     }
 }
 
@@ -72,7 +72,7 @@ struct BackgroundAgentEditor: View {
             } else {
                 Section {
                     if let notice = store.backgroundAgentNotice {
-                        Text(notice).font(BellTheme.secondaryFont).foregroundStyle(.orange)
+                        Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning)
                             .accessibilityIdentifier("background-agent-notice")
                     }
                     Picker("CLI", selection: Binding(get: { harness }, set: { harness = $0; model = ""; effort = "" })) {
@@ -89,8 +89,8 @@ struct BackgroundAgentEditor: View {
                             Text("\(model)（現在の候補にありません）").tag(model)
                         }
                     }
-                    Picker("エフォート", selection: $effort) {
-                        if modelEfforts.isEmpty { Text("CLIの既定（エフォート指定なし）").tag("") }
+                    Picker("思考の深さ", selection: $effort) {
+                        if modelEfforts.isEmpty { Text("CLIの既定（思考の深さ指定なし）").tag("") }
                         else { Text("選んでください").tag("") }
                         ForEach(modelEfforts, id: \.self) { Text(EffortText.label($0)).tag($0) }
                         if !effort.isEmpty && !modelEfforts.contains(effort) {
@@ -106,12 +106,12 @@ struct BackgroundAgentEditor: View {
                         .disabled(choices.problem(for: draft) != nil)
                         .settingsButtonRow()
                     if let problem = choices.problem(for: draft) {
-                        Label(problem, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.orange)
+                        Label(problem, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.warning)
                     }
                     if let saved = store.backgroundAgent?.selection, saved != draft {
                         Text("保存されている設定：\(summary(saved))").font(.footnote).foregroundStyle(BellTheme.muted)
                     }
-                    if let savedText { Label(savedText, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green) }
+                    if let savedText { Label(savedText, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(BellTheme.success) }
                     if let errorText {
                         Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
                         Button("再読み込み") { Task { await load() } }.disabled(loading)

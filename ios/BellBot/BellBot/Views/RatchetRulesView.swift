@@ -20,7 +20,7 @@ struct RatchetRulesPage: View {
             if let loadError { SettingsBanner(message: String(localized: "禁止ルールを読み込めませんでした。"), detail: loadError) }
             if savedNotice {
                 Label("保存しました。次のツール呼び出しから効きます。", systemImage: "checkmark.circle.fill")
-                    .font(BellTheme.detailFont).foregroundStyle(.green)
+                    .font(BellTheme.detailFont).foregroundStyle(BellTheme.success)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("ratchet-saved")
             }
@@ -129,7 +129,7 @@ private struct RatchetRulesEditor: View {
                     SettingsMainButton(title: "保存", busyTitle: "保存しています…", busy: busy, identifier: "ratchet-save") { Task { await save() } }
                         .settingsButtonRow()
                     if let checked {
-                        Label("問題ありません（\(checked)件のルール）", systemImage: "checkmark.circle.fill").font(BellTheme.detailFont).foregroundStyle(.green)
+                        Label("問題ありません（\(checked)件のルール）", systemImage: "checkmark.circle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.success)
                             .accessibilityIdentifier("ratchet-check-ok")
                     }
                     ForEach(errors) { error in

@@ -8,6 +8,9 @@ enum AccountDeletionWords {
     static let button = String(localized: "アカウントを削除")
     static let title = String(localized: "アカウントを削除しますか？")
     static let confirm = String(localized: "削除する")
+    static let signOutTitle = String(localized: "サインアウトしますか？")
+    static let signOutConfirm = String(localized: "サインアウト")
+    static let signOutMessage = String(localized: "この端末のサインインを終えます。Appleの購読と、サーバーの会話・設定は消えません。もう一度サインインすると、続きから使えます。")
     static let cancel = String(localized: "やめる")
     static let message = String(localized: "この端末のBellTeamのサインインと、受け取った購読の確認を消します。決裁箱のサインインと鍵、サーバーのトークン、保存した会話の写しも消して、最初の画面に戻ります。BellTeamは、名前・メールアドレス・購入の記録を、サーバーにも運営にも持っていません。決裁箱は、サインインを終えるだけです。決裁箱のアカウントと申請は消えません。消すには、決裁箱のアプリでアカウントを削除してください。決裁箱の運営には、止めたサインインのランダムな番号も最長14日残ります。ほかの端末のサインインは、その端末で終えてください。購読はAppleのものなので、この操作では解約されません。解約は「設定」のApple Accountの購読から行ってください。サーバーの会話や設定は消えません。")
     static let doneTitle = String(localized: "アカウントを削除しました")
@@ -54,6 +57,57 @@ enum ApproveCodeWords {
     static let notACode = String(localized: "QRが正しくありません。相手の画面で新しいQRを出してください。")
 }
 
+/// 「サインアウト」と「アカウントを削除」: the way out of the account, on the subscription card and on the first screen, each behind a confirmation.
+struct AccountExitButtons: View {
+    @ObservedObject var account: LocalAccount
+    @EnvironmentObject private var appStore: AppStore
+    @State private var signingOut = false
+    @State private var deleting = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(AccountDeletionWords.signOut) { signingOut = true }
+                .buttonStyle(.bordered).disabled(account.busy)
+                .accessibilityIdentifier("store-sign-out")
+            Button(AccountDeletionWords.button, role: .destructive) { deleting = true }
+                .buttonStyle(.bordered).disabled(account.busy)
+                .accessibilityIdentifier("store-delete-account")
+        }
+        .confirmationDialog(AccountDeletionWords.signOutTitle, isPresented: $signingOut, titleVisibility: .visible) {
+            Button(AccountDeletionWords.signOutConfirm) { Task { await account.signOut() } }
+            Button(AccountDeletionWords.cancel, role: .cancel) { }
+        } message: { Text(AccountDeletionWords.signOutMessage) }
+        .confirmationDialog(AccountDeletionWords.title, isPresented: $deleting, titleVisibility: .visible) {
+            Button(AccountDeletionWords.confirm, role: .destructive) { Task { await appStore.deleteAccount() } }
+            Button(AccountDeletionWords.cancel, role: .cancel) { }
+        } message: { Text(AccountDeletionWords.message) }
+        .alert(AccountDeletionWords.failedTitle, isPresented: Binding(get: { appStore.accountDeletionFailure != nil }, set: { if !$0 { appStore.accountDeletionFailure = nil } })) {
+            Button("閉じる", role: .cancel) { }
+        } message: { Text(appStore.accountDeletionFailure ?? "") }
+    }
+}
+
+/// The parent's return link (lbr1) pasted on the waiting QR screen, for when the answer did not reach this device over the LAN.
+struct ReturnLinkPasteBox: View {
+    @ObservedObject var account: LocalAccount
+    @State private var pasted = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(ChildJoinWords.pasteReturn, text: $pasted)
+                .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityIdentifier("return-link-field")
+            Button(ChildJoinWords.useReturn) {
+                let text = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
+                pasted = ""
+                Task { await account.takePasted(text) }
+            }
+            .buttonStyle(.bordered).disabled(account.busy || pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityIdentifier("return-link-use")
+        }
+    }
+}
+
 struct StoreAccountCard: View {
     @EnvironmentObject private var appStore: AppStore
     @State private var recovery: RegisteredDeviceRecovery?
@@ -86,7 +140,6 @@ struct StoreAccountCard: View {
         @ObservedObject var account: LocalAccount
         @State private var scanning = false
         @State private var pendingPayload: String?
-        @State private var deleting = false
         @State private var pasted = ""
         @EnvironmentObject private var appStore: AppStore
 
@@ -98,20 +151,8 @@ struct StoreAccountCard: View {
                 if let message = account.message { Text(message).font(BellTheme.secondaryFont) }
                 if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red) }
                 Divider()
-                Button(AccountDeletionWords.signOut) { Task { await account.signOut() } }
-                    .buttonStyle(.bordered).disabled(account.busy)
-                    .accessibilityIdentifier("store-sign-out")
-                Button(AccountDeletionWords.button, role: .destructive) { deleting = true }
-                    .buttonStyle(.bordered).disabled(account.busy)
-                    .accessibilityIdentifier("store-delete-account")
+                AccountExitButtons(account: account)
             }
-            .confirmationDialog(AccountDeletionWords.title, isPresented: $deleting, titleVisibility: .visible) {
-                Button(AccountDeletionWords.confirm, role: .destructive) { Task { await appStore.deleteAccount() } }
-                Button(AccountDeletionWords.cancel, role: .cancel) { }
-            } message: { Text(AccountDeletionWords.message) }
-            .alert(AccountDeletionWords.failedTitle, isPresented: Binding(get: { appStore.accountDeletionFailure != nil }, set: { if !$0 { appStore.accountDeletionFailure = nil } })) {
-                Button("閉じる", role: .cancel) { }
-            } message: { Text(appStore.accountDeletionFailure ?? "") }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20).bellCard()
             .task { await account.start() }
@@ -154,6 +195,7 @@ struct StoreAccountCard: View {
                 }
                 Text(LocalAccount.qrGuidance).font(BellTheme.secondaryFont).accessibilityIdentifier("store-qr-guidance")
                 if let code = request.code { JoinCodeBlock(code: code, hint: JoinCodeWords.ownHint) }
+                ReturnLinkPasteBox(account: account)
                 ProgressView("スマホの返事を待っています（\(request.expiresAt.formatted(date: .omitted, time: .shortened))まで）")
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("store-request-cancel")
             } else {
