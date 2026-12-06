@@ -157,6 +157,16 @@ public sealed class ApprovalsWindowTests
     });
 
     [Fact]
+    public void ABellTeamMemberCardHasAChatButtonThatOpensThatMembersChatAndAnOutsideCardHasNone() => RunSta(() =>
+    {
+        using var rig = Open(); Until(() => rig.Page.Settled);
+        var opened = new List<string>(); rig.Hub.OpenChat = opened.Add;
+        var chats = LogicalTree.Find<Button>(rig.Window.Content).Where(button => (System.Windows.Automation.AutomationProperties.GetAutomationId(button) ?? "").StartsWith("ab:chat:", StringComparison.Ordinal)).ToList();
+        Assert.Equal(rig.Page.Pending.Count(item => item.Requester?.BotId is not null && item.Origin?.Kind == "bellteam"), chats.Count); Assert.NotEmpty(chats);
+        Press(chats[0]); Assert.Single(opened); Assert.StartsWith("bot-", opened[0]);
+    });
+
+    [Fact]
     public void TheChartLinkOfADecisionComesFromTheIdLevelLookupAndNeverFromTheListRead() => RunSta(() =>
     {
         using var rig = Open(); Until(() => rig.Page.Settled && rig.Page.Pending.First(item => item.Id == "K-1").Link is not null);

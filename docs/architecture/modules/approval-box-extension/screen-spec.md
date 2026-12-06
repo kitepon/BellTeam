@@ -131,6 +131,7 @@ Every button leads to exactly one next view. Re-reads: on open, 読み直す, on
 | confirm | やめる / Esc / tap elsewhere | back to the options |
 | 詳細 | 選ばずに、指示を書いて返す + 指示を送る | the same two steps with the text in the confirm; sends `text` |
 | 詳細 | 保留にする | the card moves to 保留 (dashed), the task stays; 保留を戻す undoes |
+| 一覧カード | チャットを開く | that member's chat (BellTeam members on the roster only; external decisions show no button) |
 | 詳細 / つながり | 工程表で見る / 工程表の工程を開く | the 工程表 screen at that card's 詳細 (the chart owns the way back; the 決裁を開く block in Lattice 詳細 returns here) |
 | 回答済み (unknown) | 再開の文をコピー | copies the decision's `resume_phrase`; the button reads 「コピーしました」 for 2 s |
 

@@ -89,6 +89,7 @@ internal static class AppStrings
     public static string ApprovalsWindow_DetailColumn_1 => Get("ApprovalsWindow_DetailColumn_1");
     public static string ApprovalsWindow_DetailColumn_10 => Get("ApprovalsWindow_DetailColumn_10");
     public static string ApprovalsWindow_DetailColumn_11 => Get("ApprovalsWindow_DetailColumn_11");
+    public static string ApprovalsWindow_Card_1 => Get("ApprovalsWindow_Card_1");
     public static string ApprovalsWindow_DetailColumn_12 => Get("ApprovalsWindow_DetailColumn_12");
     public static string ApprovalsWindow_DetailColumn_13 => Get("ApprovalsWindow_DetailColumn_13");
     public static string ApprovalsWindow_DetailColumn_14 => Get("ApprovalsWindow_DetailColumn_14");

@@ -41,7 +41,7 @@ public partial class MainWindow : Window, IInspectorHost
         InitializeComponent(); ProfilePanel.Host = this;
         DataContext = model;
         this.approvalBox = approvalBox;
-        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card) };
+        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = botId => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromLatticeAsync(botId); } };
         ApprovalsHub.Current = approvals; ApprovalsEntry.Attach(approvals); approvalBox?.Attach(approvals);
         if (notifications is not null) notifications.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.Invoke(() => model.ReportActionError(error)); };
         model.MessageArrived += async message =>

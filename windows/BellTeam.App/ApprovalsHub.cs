@@ -48,6 +48,8 @@ internal sealed class ApprovalsHub : IDisposable
     internal Action<string?>? Show { get; set; }
     /// <summary>Opens a chart at a card's 詳細 (工程表で見る, 工程表の工程を開く, a neighbour card): project id, card id.</summary>
     internal Action<string, string>? OpenChart { get; set; }
+    /// <summary>Opens the chat with a BellTeam member (the card's チャットを開く): bot id.</summary>
+    internal Action<string>? OpenChat { get; set; }
     /// <summary>The summary or the device's state changed (the entry row repaints).</summary>
     internal event Action? Changed;
 
