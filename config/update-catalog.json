@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T05:48:43Z",
-  "expiresAt": "2026-12-13T05:48:43Z",
+  "publishedAt": "2026-12-06T06:27:39Z",
+  "expiresAt": "2026-12-13T06:27:39Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4a7df3102bdcc9ea331ca147961581482c3838ea",
-      "versionId": "92e968219448c5057c5959de79d906da20009370ad92446677a0f3b57e31114c",
+      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
+      "versionId": "b3b7e25ed38b9d97c445741af0eab033920c2b034b8887f50024479e0065f164",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045113Z/web-gateway-4a7df3102bdcc9ea331ca147961581482c3838ea-linux-amd64.tar.gz",
-          "bytes": 4706042,
-          "sha256": "92e968219448c5057c5959de79d906da20009370ad92446677a0f3b57e31114c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-amd64.tar.gz",
+          "bytes": 4708046,
+          "sha256": "b3b7e25ed38b9d97c445741af0eab033920c2b034b8887f50024479e0065f164"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045113Z/web-gateway-4a7df3102bdcc9ea331ca147961581482c3838ea-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11193,
-          "sha256": "4832e20d44761ebbde019f6e52c73aebc0500f059b7c17612eeda3fa00e3df51"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11115,
+          "sha256": "95c41dcf627717645cd7733232ec6f123aa037475119a56c503399c9d2de6db8"
         },
-        "signerCommit": "4a7df3102bdcc9ea331ca147961581482c3838ea"
+        "signerCommit": "b1d214e4965ac000670e7254ad74b311b71f5788"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "メモリ制御の設定のAPIを公開します（オーナーだけが書き換えられます）。"
+        "コンテナのメモリ上限を読み、反映する経路を公開します（オーナーだけ）。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4a7df3102bdcc9ea331ca147961581482c3838ea",
-      "versionId": "e26e694bc58aaf8c3ebac1265a91daa3f937780bc33b9c89a58f13605aceed02",
+      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
+      "versionId": "f6c642dee089699756a0e5b4489c2f2ce52ef5d8b9b796111fe0523dd78d6a59",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045113Z/web-gateway-4a7df3102bdcc9ea331ca147961581482c3838ea-linux-arm64.tar.gz",
-          "bytes": 4706042,
-          "sha256": "e26e694bc58aaf8c3ebac1265a91daa3f937780bc33b9c89a58f13605aceed02"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-arm64.tar.gz",
+          "bytes": 4708046,
+          "sha256": "f6c642dee089699756a0e5b4489c2f2ce52ef5d8b9b796111fe0523dd78d6a59"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T045113Z/web-gateway-4a7df3102bdcc9ea331ca147961581482c3838ea-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11064,
-          "sha256": "096559cc60ecfec41b108b127285d0777e328fd6fac120ba684b547fd16d3d83"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T062126Z/web-gateway-b1d214e4965ac000670e7254ad74b311b71f5788-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "dd6a563d8481ebd59c7b4239a0fc037762352841f032051f459d02f5eb551afe"
         },
-        "signerCommit": "4a7df3102bdcc9ea331ca147961581482c3838ea"
+        "signerCommit": "b1d214e4965ac000670e7254ad74b311b71f5788"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "メモリ制御の設定のAPIを公開します（オーナーだけが書き換えられます）。"
+        "コンテナのメモリ上限を読み、反映する経路を公開します（オーナーだけ）。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1b6f8d451b92bea8bb2291acc58efcd000ed3a00",
-      "versionId": "sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3",
+      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
+      "versionId": "sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の中継に、RepoPatch用の呼び出し口（repopatch-mcp）を追加します。"
+        "設定画面から、コンテナのメモリ上限を変えて再起動で反映できるようにします（オーナーだけ）。失敗したときは元に戻します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1b6f8d451b92bea8bb2291acc58efcd000ed3a00",
-      "versionId": "sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3",
+      "sourceCommit": "b1d214e4965ac000670e7254ad74b311b71f5788",
+      "versionId": "sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:53f2d914cd5bcc69395be4c57bdf89c58caf19d91f394ba9c631a5c300458ee1"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証仲介の中継に、RepoPatch用の呼び出し口（repopatch-mcp）を追加します。"
+        "設定画面から、コンテナのメモリ上限を変えて再起動で反映できるようにします（オーナーだけ）。失敗したときは元に戻します。"
       ]
     },
     {
