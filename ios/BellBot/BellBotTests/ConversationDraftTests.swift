@@ -114,3 +114,28 @@ final class ConversationDraftTests: XCTestCase {
     }
 
 }
+
+extension ConversationDraftTests {
+    func testPendingFileKeepsAnyFileAsItIsAndSendBodyCarriesIt() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pending-file-\(UUID().uuidString).zip")
+        try Data([0x50, 0x4b, 0x03, 0x04]).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let file = try PendingFile(fileURL: url)
+        XCTAssertEqual(file.name, url.lastPathComponent)
+        XCTAssertEqual(file.mime, "application/zip")
+        XCTAssertEqual(file.data, Data([0x50, 0x4b, 0x03, 0x04]))
+
+        let draft = ConversationDraft()
+        draft.files = [file]
+        draft.clear()
+        XCTAssertTrue(draft.files.isEmpty)
+
+        let json = { (body: SendMessageBody) throws -> [String: Any] in
+            try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as? [String: Any])
+        }
+        XCTAssertNil(try json(SendMessageBody(message: "x", images: [], targets: nil))["files"])
+        let sent = try json(SendMessageBody(message: "x", images: [], files: [FilePayload(name: file.name, mime: file.mime, data: file.data.base64EncodedString())], targets: nil))
+        XCTAssertEqual((sent["files"] as? [[String: String]])?.first?["name"], file.name)
+    }
+}

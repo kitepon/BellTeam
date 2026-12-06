@@ -626,7 +626,7 @@ goalの直接4件は、`Core/GoalViewModel.swift:4`のGoalLoadCallContext（`tes
 | testOwnerQuestionAnswerFromTheAppShowsTheFixtureReplyInTheSameConversation（ConversationAppearanceUITests） | Apple結合試験サーバー（`BELLTEAM_APPLE_FIXTURE`）で、アプリの選択肢タップが`POST /api/owner-questions/<id>/answer`で200となり、カードが「回答: はい」に変わり、同じ会話に「[fixture reply]」付きの返事が出る。Apple fixtureの証明であり、提供元の実行ではない。Debug専用`-bellbot-preview-paid`で購読ゲートを通す（Releaseには入らない） |
 | [testMessageLinkOpensInBrowser](../../../../ios/BellBot/BellBotUITests/ConversationAppearanceUITests.swift#L451) | メッセージのLinkからSafariを前面へ |
 | [testMacImageGetFailureAppearsInMessageAndGallery](../../../../ios/BellBot/BellBotUITests/ConversationAppearanceUITests.swift#L118) | Mac専用。画像GETを503にし、単画像カードとgalleryの「画像を読み込めません」、1 / 1、画像未表示、閉じた後のカードとURL無し枚数ラベルを確認。proofで対象JPEGのGET失敗と送信ゼロを照合 |
-| [testMacImageFilePickerAddsAttachmentAndRemovalClearsDraft](../../../../ios/BellBot/BellBotUITests/ConversationAppearanceUITests.swift#L153) | Mac専用。「画像を添付」→ファイル選択シート→⌘⇧Gで一時PNGを指定→開く。1枚の添付と本文無しの送信可能状態、除去後の送信無効と会話切替後のdraft除去、POSTゼロを確認 |
+| [testMacImageFilePickerAddsAttachmentAndRemovalClearsDraft](../../../../ios/BellBot/BellBotUITests/ConversationAppearanceUITests.swift#L153) | Mac専用。「ファイルを添付」→ファイル選択シート→⌘⇧Gで一時PNGを指定→開く。1枚の添付と本文無しの送信可能状態、除去後の送信無効と会話切替後のdraft除去、POSTゼロを確認 |
 | [testMacPastedImagesRestoreAfterPostFailureAndCanBeRemoved](../../../../ios/BellBot/BellBotUITests/ConversationAppearanceUITests.swift#L201) | Mac専用。画像を⌘Vで2回貼り付け、本文と送信。人工購読でPOSTまで進め、保留中の本文・添付clear、503後の本文・2枚復元と除去を確認。proofでPOST一回・本文・復号可能なJPEG2枚を照合 |
 
 ### ConversationFreezeUITests.swift
@@ -753,14 +753,14 @@ xcodebuild -project ios/BellBot/BellBot.xcodeproj -scheme BellTeam \
 ```
 
 3. 全5件が最初にresetするため、同じhelperを直列で使う。Macは実際のサイドバーから会話を開く。ファイル選択のボタンは`app.sheets`の中から探す。galleryは全画面表示でsheetとして公開されないため`app`から探す。MacではSwiftUIのボタンへ`tap()`が届かないため`click()`で押す。Macのgalleryはthumbnailと「前の画像」で切替を確認し、iOSの既存swipeのassertは保持する。画像POST失敗試験だけ`-bellbot-preview-reporting`を足し、`billing.connect()`で人工developer応答を読み込む。指定URL以外の本番サーバー・Botへ接続しない。
-4. ファイル選択試験はhelperのPNGをrunnerの一時ディレクトリへ保存し、「画像を添付」→⌘⇧G→絶対path→「開く」で製品のfileImporterを通す。OSのパネルの公開位置・日本語「開く」・パス欄の検出と、runnerからの画像貼付けがMac上で使えるかは、親の初回実行でUI階層とxcresultを確認する。検出に失敗した時にskipやassert緩和で合格させない。試験中は共有clipboardの画像を差し替えるため、他のコピー操作をしない。
+4. ファイル選択試験はhelperのPNGをrunnerの一時ディレクトリへ保存し、「ファイルを添付」→⌘⇧G→絶対path→「開く」で製品のfileImporterを通す。OSのパネルの公開位置・日本語「開く」・パス欄の検出と、runnerからの画像貼付けがMac上で使えるかは、親の初回実行でUI階層とxcresultを確認する。検出に失敗した時にskipやassert緩和で合格させない。試験中は共有clipboardの画像を差し替えるため、他のコピー操作をしない。
 5. 画像束・gallery、GET失敗、ファイル添付、POST失敗の復元のスクリーンショットをxcresultへ保持する。試験はアプリを終了し、clipboardを元へ戻し、一時画像を削除する。完了後はhelperをCtrl-Cで止める。
 
 自動試験へ追加していないのはFinderでコピーした画像ファイルURLの貼付け。runnerが合成したfile URLでは、Finderがclipboardへ渡すファイルの読取許可まで再現できると確かめられていないため、同等の確認とは扱わない。ファイル選択試験はfileImporter経由の添付を扱い、画像clipboard試験は画像内容の貼付けを扱う。
 
 OSのファイル選択やclipboardがrunnerから操作できない場合は、そのUI階層・止まった操作を親が記録し、製品コードを変えずに同じhelperへDebugアプリを接続して次を手で確かめる。
 
-- `/test/reset?mode=attachments`の後、`curl "$URL/api/images/pr3-one.png" -o /tmp/bellteam-pr3-attach.png`でPNGを用意する。Debugアプリを`-bellbot-preview -bellbot-preview-reporting -bellbot-preview-server "$URL"`で起動し、ユキの会話で「画像を添付」からPNGを選ぶ。1枚表示、本文無しで送信可能、×で除去後に送信無効、会話を切り替えても除去済みを確認する。
+- `/test/reset?mode=attachments`の後、`curl "$URL/api/images/pr3-one.png" -o /tmp/bellteam-pr3-attach.png`でPNGを用意する。Debugアプリを`-bellbot-preview -bellbot-preview-reporting -bellbot-preview-server "$URL"`で起動し、ユキの会話で「ファイルを添付」からPNGを選ぶ。1枚表示、本文無しで送信可能、×で除去後に送信無効、会話を切り替えても除去済みを確認する。
 - FinderでそのPNGをコピーして入力欄に⌘V、続けてプレビュー.appで画像内容をコピーして⌘Vし、ファイルと画像の両経路で計2枚になることを確認する。本文を入力し送信するとhelperは503を返す。失敗文言・本文・2枚の復元、除去を画面で確認し、`/test/proof.sends`の一回のPOSTとJPEG2枚を照合する。送信中clearも見る時は最初のresetに`&holdSend=1`を足し、clear後に`/test/release-send`を呼ぶ。
 - 画面とproofを組み合わせて確認し、ファイルURLの貼付け・drop・iPhone/iPadの写真pickerは、このMacの画像clipboard試験の合格だけでは確認済みにしない。
 
