@@ -61,6 +61,8 @@ function setMode(mode) {
   if (mode === 'browser') void refreshBrowserSessions()
 }
 
+setInterval(() => { if (state.mode === 'browser' && state.roomId) void refreshBrowserSessions() }, 5000)
+
 function activeTab() {
   return state.tabs.find(t => t.path === state.activeTabPath) || null
 }
@@ -375,19 +377,41 @@ async function refreshBrowserSessions() {
     const data = await api('/api/browser/sessions')
     const sel = $('browserSessionSelect')
     sel.innerHTML = '<option value="">-- セッション選択 --</option>'
-    for (const s of (data.sessions || [])) {
+    const sessions = roomBrowserSessions(data.sessions || [], state.roomId ? state.bots.map(b => b.id) : null)
+    renderBrowserSessionStrip(sessions)
+    for (const s of sessions) {
       const opt = document.createElement('option')
       opt.value = s.sessionId
       opt.textContent = '[' + s.profileMode + '] ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)) + (s.handoffReason ? ' ⚠️要操作' : '')
       sel.appendChild(opt)
     }
-    if (state.browserSessionId && data.sessions?.some(s => s.sessionId === state.browserSessionId)) {
+    if (state.browserSessionId && sessions.some(s => s.sessionId === state.browserSessionId)) {
       sel.value = state.browserSessionId
-    } else if (data.sessions?.[0]) {
-      connectBrowserSession(data.sessions[0].sessionId)
+    } else {
+      connectBrowserSession(sessions[0]?.sessionId ?? '')
     }
   } catch {
     // browser module may not be mounted yet on standalone workspace test
+  }
+}
+
+// Room panel: members' sessions plus owner/shared ones (no ownerBotId). Outside a room: everything.
+function roomBrowserSessions(sessions, memberIds) {
+  return memberIds ? sessions.filter(s => !s.ownerBotId || memberIds.includes(s.ownerBotId)) : sessions
+}
+
+// Only the selected tab holds a live WS, so only it streams screencast frames.
+function renderBrowserSessionStrip(sessions) {
+  const strip = $('browserSessionStrip')
+  strip.style.display = state.roomId ? 'flex' : 'none'
+  strip.innerHTML = ''
+  for (const s of sessions) {
+    const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? 'オーナー'
+    const chip = document.createElement('button')
+    chip.textContent = owner + ' · ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)).slice(0, 24) + (s.handoffReason ? ' ⚠️' : '')
+    if (s.sessionId === state.browserSessionId) chip.className = 'primary'
+    chip.onclick = () => { connectBrowserSession(s.sessionId); renderBrowserSessionStrip(sessions) }
+    strip.appendChild(chip)
   }
 }
 
