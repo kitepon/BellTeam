@@ -324,4 +324,12 @@ final class ConversationAppearanceTests: XCTestCase {
         XCTAssertNil(store.conversationPages[.bot("bot-a")])
         XCTAssertEqual(store.conversationPages.count, AppStore.conversationPageLimit)
     }
+
+    func testRoomLeadSplit() {
+        XCTAssertEqual(RoomLead("了解です"), RoomLead(first: "了解です", rest: ""))
+        XCTAssertEqual(RoomLead("結論\n\n- a\n- b"), RoomLead(first: "結論", rest: "- a\n- b"))
+        XCTAssertEqual(RoomLead("- a\n- b"), RoomLead(first: "", rest: "- a\n- b"))
+        XCTAssertEqual(RoomLead("```\ncode\n```"), RoomLead(first: "", rest: "```\ncode\n```"))
+        XCTAssertEqual(RoomLead("1. x").first, "")
+    }
 }

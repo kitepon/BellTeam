@@ -1310,6 +1310,26 @@ private extension View {
     }
 }
 
+/// ルームのメンバー発言を、アバター横に置く1行目と、カード全幅で出す残りへ分ける。
+/// 1行目が箇条書き・コード・見出し・引用・表などのブロックなら横には置かない（first は空）。
+struct RoomLead: Equatable {
+    let first: String
+    let rest: String
+
+    init(first: String, rest: String) { self.first = first; self.rest = rest }
+
+    init(_ text: String) {
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let line = body.prefix { !$0.isNewline }
+        if line.range(of: #"^(\s{4,}|\s*([-*+>#|]|```|~~~|\d+[.)]\s))"#, options: .regularExpression) != nil {
+            first = ""; rest = body
+        } else {
+            first = String(line)
+            rest = String(body.dropFirst(line.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+}
+
 private struct MessageRow: View, Equatable {
     let message: TimelineMessage
     let isRoom: Bool
@@ -1330,12 +1350,35 @@ private struct MessageRow: View, Equatable {
     /// 反対側の余白は左右の向きが分かる分だけ。
     private var oppositeGap: CGFloat { sizeClass == .compact ? 14 : 22 }
 
-    @ViewBuilder private func senderHeader(_ name: String, color: Color) -> some View {
-        HStack(spacing: 6) {
-            if isRoom && !message.isOutgoing {
+    private var isRoomMemberCard: Bool { isRoom && !message.isOutgoing && !message.isPeer }
+
+    /// ルームのメンバー発言: 左上に44ptのアバター、横に名前（上）と本文の1行目（下端そろえ）。
+    /// 1行目を横に置けるのは、引用・画像・ファイル・転送・思考が無い通常の本文だけ（置けなければ名前だけ）。
+    private var roomLead: RoomLead? {
+        guard isRoomMemberCard, !thinking, !hasImageStack, message.displayedImageURLs.isEmpty,
+              message.replyTo == nil, (message.files ?? []).isEmpty, message.image != true,
+              message.origin.map({ !($0.isForward || $0.isShare) }) ?? true,
+              let text = message.message else { return nil }
+        return RoomLead(text)
+    }
+
+    @ViewBuilder private func senderHeader(_ name: String, color: Color, lead: RoomLead? = nil) -> some View {
+        if isRoomMemberCard {
+            HStack(alignment: .top, spacing: 8) {
                 AvatarView(name: name, avatar: senderBot?.avatar ?? "",
-                           color: BellTheme.accent(senderBot?.color ?? "violet"), size: 21)
+                           color: BellTheme.accent(senderBot?.color ?? "violet"), size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(color)
+                    if let lead, !lead.first.isEmpty {
+                        Spacer(minLength: 0)
+                        MessageText(source: lead.first, accessibilityIdentifier: "message-text-\(message.id)",
+                                    onReply: onReply, onForward: onForward, onQuote: onQuote, highlight: highlight)
+                            .equatable()
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+        } else {
             Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(color)
         }
     }
@@ -1405,7 +1448,7 @@ private struct MessageRow: View, Equatable {
                     if hasBubbleContent {
                         VStack(alignment: .leading, spacing: 8) {
                             if !hasImageStack, let senderName, !senderName.isEmpty {
-                                senderHeader(senderName, color: message.isOutgoing ? BellTheme.muted : bubbleAccent)
+                                senderHeader(senderName, color: message.isOutgoing ? BellTheme.muted : bubbleAccent, lead: roomLead)
                             }
                             if let reply = message.replyTo { ReplyQuote(reply: reply, accent: bubbleAccent, onJump: onJump) }
                             if !hasImageStack && !message.displayedImageURLs.isEmpty {
@@ -1418,7 +1461,7 @@ private struct MessageRow: View, Equatable {
                             ForEach(message.files ?? [], id: \.name) { file in
                                 Label(file.name, systemImage: "doc").font(.subheadline)
                             }
-                            if let text = message.message, !text.isEmpty {
+                            if let text = message.message, !text.isEmpty, roomLead.map({ $0.rest.isEmpty }) != true {
                                 if let origin = message.origin, origin.isForward || origin.isShare {
                                     originBody(origin, text: text)
                                 } else if thinking {
@@ -1426,7 +1469,8 @@ private struct MessageRow: View, Equatable {
                                                    color: BellTheme.ink.opacity(0.55))
                                         .accessibilityIdentifier("message-text-\(message.id)")
                                 } else {
-                                    MessageText(source: text, accessibilityIdentifier: "message-text-\(message.id)",
+                                    MessageText(source: roomLead?.rest ?? text,
+                                                accessibilityIdentifier: roomLead == nil ? "message-text-\(message.id)" : "message-rest-\(message.id)",
                                                 onReply: onReply, onForward: onForward, onQuote: onQuote, highlight: highlight)
                                         .equatable()
                                 }
