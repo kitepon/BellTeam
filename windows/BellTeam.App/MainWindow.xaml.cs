@@ -216,7 +216,7 @@ public partial class MainWindow : Window, IInspectorHost
     private void Schedules_Click(object sender, RoutedEventArgs e) => ShowSchedules();
     private void Workspace_Click(object sender, RoutedEventArgs e) => ShowWorkspace(null);
     // A member conversation opens the panel on that member's workspace; a room, or a path clicked in a message, lets the server pick the Bot.
-    public void ShowWorkspace(string? path) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, path); ShowPage(editor); }
+    public void ShowWorkspace(string? path) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, model.Selected is { Target: { IsRoom: true } room } ? room.Id : null, path); ShowPage(editor); }
     private void Goals_Click(object sender, RoutedEventArgs e) => ShowGoals();
     private void WorkGraph_Click(object sender, RoutedEventArgs e) => ShowWorkGraph();
     private void Lattice_Click(object sender, RoutedEventArgs e) => ShowLattice();
