@@ -83,6 +83,7 @@ export function createHttpGateway({ socketPath, assetVersion = Date.now().toStri
       socket.destroy()
       return
     }
+    socket.once('error', () => socket.destroy()) // a reset while the peer lookup awaits would otherwise be an unhandled 'error'
     const peerHeaders = await socketPeer(socket)
     if (socket.destroyed || stopping) return socket.destroy()
     const cleanHeaders = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !PEER_HEADERS.includes(name.toLowerCase())))

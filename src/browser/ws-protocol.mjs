@@ -202,7 +202,8 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
       })
       socket.once('close', finishClose)
       socket.once('error', err => { emitter.emit('error', err); finishClose() })
-      if (head?.length) socket.emit('data', head)
+      // frames that arrive in the same chunk as the 101 must not be parsed before the caller has attached its 'message' listener
+      if (head?.length) setImmediate(() => socket.emit('data', head))
       resolve(Object.assign(emitter, {
         send(data) {
           if (closed || socket.destroyed) return false
