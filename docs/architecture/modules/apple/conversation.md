@@ -358,7 +358,7 @@ flowchart LR
   Folder["ConversationView 右上のフォルダ（メンバー=その Bot、部屋=botId なし）"] --> Req["WorkspaceRequest(path nil)"]
   Link["MessageText の絶対パス（2区間以上、本文・`コード`、fenced 除く）→ bellworkspace://open?path="] --> Req
   Req --> Sheet["WorkspacePanelView（compact=sheet / regular=右ペイン）"]
-  Sheet -->|"POST /api/workspace/panel-ticket {botId?, path?}（BellAPI.workspacePanelURL）"| Srv["サーバー（30秒・単発の ticket → openPath）"]
+  Sheet -->|"POST /api/workspace/panel-ticket {botId?, roomId?, path?}（BellAPI.workspacePanelURL。部屋は roomId＝部屋の ID、botId なしで、サーバーが部屋の全メンバーのタブをまとめて出す。旧サーバーは roomId を無視する）"| Srv["サーバー（30秒・単発の ticket → openPath）"]
   Sheet -->|"serverURL + openPath"| Web["WKWebView（store.webDataStore。パネルの HttpOnly cookie は /api/ 限定）"]
   Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
 ```

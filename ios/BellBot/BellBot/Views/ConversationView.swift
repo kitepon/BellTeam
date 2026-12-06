@@ -133,7 +133,7 @@ private struct ConversationContent: View {
             chat.frame(minWidth: 360)
             if paneOpen, let request = workspacePath {
                 Divider()
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, path: request.path, onClose: { workspacePath = nil })
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, onClose: { workspacePath = nil })
                     .id(request.id)
                     .environmentObject(store)
                     .frame(minWidth: 360)
@@ -214,7 +214,7 @@ private struct ConversationContent: View {
         }
         .environment(\.openWorkspacePath, { workspacePath = WorkspaceRequest(path: $0) })
         .sheet(item: Binding(get: { sizeClass == .regular ? nil : workspacePath }, set: { workspacePath = $0 })) { request in
-            WorkspacePanelView(botId: target.isRoom ? nil : target.id, path: request.path)
+            WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path)
                 .environmentObject(store)
         }
         .sheet(item: $presentedSheet) { sheet in
