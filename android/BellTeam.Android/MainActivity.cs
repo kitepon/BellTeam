@@ -20,7 +20,10 @@ public class MainActivity : AvaloniaMainActivity
         PushChannel.Ensure(this); PushRouter.Accept(Intent); JoinLink.Accept(Intent);
         // login-billing duties: before the activity starts. The local form asks for local network access where Android requires it (contract 1.36); Approval Box's own child-join form asks the same.
         AccountStore.Local?.RegisterLocalNetwork(this); AndroidApprovalBoxDevice.RegisterLocalNetwork(this);
-        // Android 13+ asks before showing any notification.
+    }
+    // Android 13+ asks before showing any notification; the shell asks once the account gate is passed (F18), not when the app opens.
+    public void AskNotificationPermission()
+    {
         if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu && CheckSelfPermission(global::Android.Manifest.Permission.PostNotifications) != Permission.Granted) RequestPermissions([global::Android.Manifest.Permission.PostNotifications], 1);
     }
     protected override void OnNewIntent(Intent? intent) { base.OnNewIntent(intent); PushRouter.Accept(intent); JoinLink.Accept(intent); }

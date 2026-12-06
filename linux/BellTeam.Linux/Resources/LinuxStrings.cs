@@ -1061,4 +1061,7 @@ internal static class LinuxStrings
     public static string Memory_NotStarted => Get("Memory_NotStarted");
     public static string Memory_Waiting => Get("Memory_Waiting");
     public static string Memory_Cause(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Memory_Cause"), a0);
+    public static string SettingsPages_About_Terms => Get("SettingsPages_About_Terms");
+    public static string SettingsPages_About_Contact => Get("SettingsPages_About_Contact");
+    public static string SettingsPages_About_Operator => Get("SettingsPages_About_Operator");
 }

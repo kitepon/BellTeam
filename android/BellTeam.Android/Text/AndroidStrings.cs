@@ -55,4 +55,14 @@ internal static class AndroidStrings
     public static string PhoneShell_search_1 => Get("PhoneShell_search_1");
     public static string PhoneShell_send_1 => Get("PhoneShell_send_1");
     public static string PushNotifications_Ensure_2 => Get("PushNotifications_Ensure_2");
+    public static string PhoneShell_A11y_Back => Get("PhoneShell_A11y_Back");
+    public static string PhoneShell_A11y_Settings => Get("PhoneShell_A11y_Settings");
+    public static string PhoneShell_A11y_MemberEdit => Get("PhoneShell_A11y_MemberEdit");
+    public static string PhoneShell_A11y_Attach => Get("PhoneShell_A11y_Attach");
+    public static string PhoneShell_A11y_CancelQuote => Get("PhoneShell_A11y_CancelQuote");
+    public static string PhoneShell_A11y_Close => Get("PhoneShell_A11y_Close");
+    public static string PhoneShell_A11y_RemoveAttachment => Get("PhoneShell_A11y_RemoveAttachment");
+    public static string PhoneSettingsPage_About_Terms => Get("PhoneSettingsPage_About_Terms");
+    public static string PhoneSettingsPage_About_Contact => Get("PhoneSettingsPage_About_Contact");
+    public static string PhoneSettingsPage_About_Operator => Get("PhoneSettingsPage_About_Operator");
 }

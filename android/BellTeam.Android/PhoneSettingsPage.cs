@@ -47,13 +47,17 @@ public sealed class PhoneSettingsPage : ScrollViewer
         var purchase = new BellTeam.Linux.PurchaseEntry(new SubscriptionApi(workspace.Management.Api), token);
         billing.Children.Add(purchase);
         var notice = new StackPanel();
-        billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, "privacyPolicyUrl", notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, "supportUrl", notice)); billing.Children.Add(notice);
+        billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, SettingsWindow.SupportUrl, notice)); billing.Children.Add(notice);
         column.Children.Add(Card(billing));
 
         var about = new StackPanel();
         about.Children.Add(CardTitle(SettingsIcons.Info, AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_10, 17));
         about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_11, 13, Muted, null, new Thickness(0, 12, 0, 2)));
         about.Children.Add(Text(Version(), 15, Ink));
+        about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_About_Operator, 13, Muted, null, new Thickness(0, 12, 0, 2))); about.Children.Add(Text(SettingsWindow.OperatorName, 15, Ink));
+        about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_About_Contact, 13, Muted, null, new Thickness(0, 12, 0, 2))); about.Children.Add(Text(SettingsWindow.ContactAddress, 15, Ink));
+        var aboutNotice = new StackPanel();
+        about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl, aboutNotice)); about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, aboutNotice)); about.Children.Add(aboutNotice);
         column.Children.Add(Card(about));
 
         Content = column;
@@ -70,13 +74,13 @@ public sealed class PhoneSettingsPage : ScrollViewer
     private static string Version() => MainActivity.Current.PackageManager?.GetPackageInfo(MainActivity.Current.PackageName!, 0)?.VersionName ?? AndroidStrings.PhoneSettingsPage_Version_1;
 
     // The system browser (ExternalLink.Opener); a failure is shown on the page, never swallowed.
-    private Button Link(string label, string key, Panel notice)
+    private Button Link(string label, string url, Panel notice)
     {
         var button = Capsule(label, Fill, Ink, 8, 13, new Thickness(14, 8)); button.FontWeight = FontWeight.Normal; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 8, 0, 0);
         button.Click += (_, _) =>
         {
             notice.Children.Clear();
-            try { ExternalLink.Launch(EmbeddedAsset.ProductUrl(key)); }
+            try { ExternalLink.Launch(new Uri(url)); }
             catch (Exception error) { notice.Children.Add(Banner(AndroidStrings.PhoneSettingsPage_Link_1(error.Message))); }
         };
         return button;
