@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T23:29:38Z",
-  "expiresAt": "2026-12-13T23:29:38Z",
+  "publishedAt": "2026-12-06T23:56:49Z",
+  "expiresAt": "2026-12-13T23:56:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
-      "versionId": "ab17d424e7434215be232845cd184b0c72a037d18ab4339e57aa391949a51839",
+      "sourceCommit": "79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b",
+      "versionId": "4b25c0c1ef8753a2615560d500ef66adc8dcdc82674fc44c84f7a58cd4932921",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-amd64.tar.gz",
-          "bytes": 4762479,
-          "sha256": "ab17d424e7434215be232845cd184b0c72a037d18ab4339e57aa391949a51839"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T235610Z/web-gateway-79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b-linux-amd64.tar.gz",
+          "bytes": 4763995,
+          "sha256": "4b25c0c1ef8753a2615560d500ef66adc8dcdc82674fc44c84f7a58cd4932921"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T235610Z/web-gateway-79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b-linux-amd64.tar.gz.sigstore.json",
           "bytes": 11005,
-          "sha256": "e123b3b68f08a8f9557f00686279b1ca311a26ad4211090e4e5abb66a811ed76"
+          "sha256": "cbedbd3fb1db41138bfbc3c974b77823b45217bd9a58ed1c35927b36b0cfad86"
         },
-        "signerCommit": "ad610eb8a777761d22ff4a441f26280513ba0677"
+        "signerCommit": "79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの右端の縦タブの列を配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
-      "versionId": "acc9e48cdec6feca9e00f063adb8223fa7d6bc9d93e37e61b09dd80dbd13a798",
+      "sourceCommit": "79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b",
+      "versionId": "5b1faf1b236ca5a110067616e2229551ddee00940acee4d37f18504720fb63b2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-arm64.tar.gz",
-          "bytes": 4762479,
-          "sha256": "acc9e48cdec6feca9e00f063adb8223fa7d6bc9d93e37e61b09dd80dbd13a798"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T235610Z/web-gateway-79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b-linux-arm64.tar.gz",
+          "bytes": 4763995,
+          "sha256": "5b1faf1b236ca5a110067616e2229551ddee00940acee4d37f18504720fb63b2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T235610Z/web-gateway-79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10876,
-          "sha256": "ba623e19f24f2e8c5eb5bbd817fc245f8959109d2d883b50284c50b90c5df491"
+          "sha256": "b0cf5f25b6cc0c3d099c53c7016f82b1b69cc99d55061e12caff9128d45f9e0d"
         },
-        "signerCommit": "ad610eb8a777761d22ff4a441f26280513ba0677"
+        "signerCommit": "79ef3364a5f403efdbd7c9882d05fa4d1b7faa6b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの右端の縦タブの列を配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
-      "versionId": "sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c",
+      "sourceCommit": "9cd9bc3d9904cbfa47f8d0fb535a39e43bfd97de",
+      "versionId": "sha256:ca0269e14b92a9643b7e844e5f05260a61e134437e1a633c92820d57d0e3e4bc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ca0269e14b92a9643b7e844e5f05260a61e134437e1a633c92820d57d0e3e4bc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルを、ライトとダークの配色に合わせ、見出しを整理し、ブラウザ風のタブ画面に作り直します。"
+        "ワークスペースのパネルに、iPad用の右端の縦タブの列を追加します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
-      "versionId": "sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c",
+      "sourceCommit": "9cd9bc3d9904cbfa47f8d0fb535a39e43bfd97de",
+      "versionId": "sha256:ca0269e14b92a9643b7e844e5f05260a61e134437e1a633c92820d57d0e3e4bc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ca0269e14b92a9643b7e844e5f05260a61e134437e1a633c92820d57d0e3e4bc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルを、ライトとダークの配色に合わせ、見出しを整理し、ブラウザ風のタブ画面に作り直します。"
+        "ワークスペースのパネルに、iPad用の右端の縦タブの列を追加します。"
       ]
     },
     {
