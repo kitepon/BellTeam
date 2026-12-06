@@ -131,3 +131,16 @@ test('ルームはBotと同じ形式のアバターを持ち、不正な値は�
   await assert.rejects(rooms.update('room-a', { avatar: 'https://example.com/a.png' }), /ROOM_AVATAR_INVALID/u)
   await assert.rejects(rooms.update('room-a', { color: 'red' }), /ROOM_UPDATE_FIELD_INVALID/u)
 })
+
+test('clearing the avatar with "" is saved, listed as unset and read back from room.json', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-rooms-avatar-'))
+  const bots = new Map([['bot-a', { id: 'bot-a' }]])
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, roomId: () => 'room-work' })
+  await rooms.initialize()
+  const png = 'data:image/png;base64,iVBORw0KGgo='
+  assert.equal((await rooms.create({ name: '部屋', memberIds: ['bot-a'], avatar: png })).avatar, png)
+  assert.equal((await rooms.update('room-work', { avatar: '' })).avatar, '')
+  assert.equal(JSON.parse(await readFile(join(root, 'rooms/room-work/room.json'), 'utf8')).avatar, '')
+  assert.equal((await new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots }).refresh()).get('room-work').avatar, '')
+  assert.equal((await rooms.update('room-work', { name: '改名' })).avatar, '', 'a later update keeps it unset')
+})
