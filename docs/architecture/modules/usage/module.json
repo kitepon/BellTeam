@@ -108,6 +108,7 @@
     "src/usage/process-schema.mjs",
     "src/usage/authority.mjs",
     "src/usage/projection.mjs",
+    "src/usage/memory-budget-settings.mjs",
     "src/usage/facade.mjs",
     "src/usage/registry-ports.mjs",
     "src/usage/process-results.mjs",

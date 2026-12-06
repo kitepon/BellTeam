@@ -12,6 +12,7 @@ import { Subscriptions } from '../subscriptions.mjs'
 import { authReceipt, authUi } from '../auth-ui.mjs'
 import { usageError, validateUsageRequest } from './process-schema.mjs'
 import { BackgroundAgentSettings } from './background-agent-settings.mjs'
+import { MemoryBudgetSettings } from './memory-budget-settings.mjs'
 import { createHomeLogin, migrateLegacyHome } from './home-login.mjs'
 
 const clone = value => structuredClone(value)
@@ -96,6 +97,11 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       publish(settingsProjection())
       return callEffect('backgroundAgent.changed', { configuration })
     } })
+  const memoryBudget = new MemoryBudgetSettings({ root,
+    onChange: configuration => {
+      publish(settingsProjection())
+      return callEffect('memoryBudget.changed', { configuration })
+    } })
   const subscriptions = new Subscriptions({ path: join(root, seatRuntime ? 'state/subscription.json' : 'shared/subscription.json'), environment: subscription.environment ?? 'Production' })
   const client = { authOptions: () => ({}), call: (method, params) => {
     if (method !== 'agent_auth') throw usageError('USAGE_EFFECT_INVALID')
@@ -119,7 +125,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item) }) })
   const assertOpen = (method, actor) => {
     if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
-    if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent'].includes(method)) return
+    if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget'].includes(method)) return
     if (stopped || !initialized || !accepting) throw usageError('USAGE_UNAVAILABLE')
   }
   const getOwned = (service, id, actor, code) => {
@@ -135,6 +141,8 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'settings.updateRateLimitFallback': input => rateLimitFallback.update(input),
     'settings.backgroundAgent': () => backgroundAgent.configuration(),
     'settings.updateBackgroundAgent': input => backgroundAgent.update(input),
+    'settings.memoryBudget': () => memoryBudget.configuration(),
+    'settings.updateMemoryBudget': input => memoryBudget.update(input),
     'settings.setError': ({ id, error, epoch }) => {
       if (epoch !== epochs.get(id)) throw usageError('USAGE_SETTINGS_STALE', 409)
       return settings.setError(id, error)
@@ -206,7 +214,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (projectionFailures === failures) projectionFailed = false
     } catch {} finally { resyncing = null }
   })()
-  const settingsProjection = () => ({ type: 'settings', epochs: Object.fromEntries(epochs), list: settings.list(), configurations: Object.fromEntries(settings.list().map(({ id }) => [id, settings.configuration(id)])), ...backgroundAgent.projection() })
+  const settingsProjection = () => ({ type: 'settings', epochs: Object.fromEntries(epochs), list: settings.list(), configurations: Object.fromEntries(settings.list().map(({ id }) => [id, settings.configuration(id)])), ...backgroundAgent.projection(), ...memoryBudget.projection() })
   const fullProjection = () => [...baseProjection(), ...[...secretRequests.items.keys()].map(id => ({ type: 'secret', value: secretRequests.get(id) })),
     ...[...ownerQuestions.items.values()].map(item => ({ type: 'question', value: item }))]
   const baseProjection = () => [{ ...settingsProjection() }, { type: 'onboarding', value: onboarding.snapshot() }, { type: 'auth', value: harnessAuth.list() }, { type: 'subscription', value: subscriptions.status() }]
@@ -237,7 +245,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (settingsReady || settingsInitializing || stopped) throw usageError('USAGE_ALREADY_INITIALIZED', 409)
       settingsInitializing = true
       await settings.initialize({ readOnly: restore })
-      await Promise.all([backgroundAgent.initialize(), rateLimitFallback.initialize()])
+      await Promise.all([backgroundAgent.initialize(), rateLimitFallback.initialize(), memoryBudget.initialize()])
       settingsReady = true
       return clone({ ...settingsProjection(), revision })
     },

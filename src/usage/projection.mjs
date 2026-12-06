@@ -1,6 +1,7 @@
 import { CardTimelines } from '../card-timelines.mjs'
 import { usageError } from './process-schema.mjs'
 import { backgroundRecordValid, backgroundAgentError } from './background-agent-settings.mjs'
+import { memoryBudgetRecordValid, memoryBudgetError } from './memory-budget-settings.mjs'
 import { credentialDtoValid, credentialScopeValid } from './secret-credentials.mjs'
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
@@ -36,9 +37,11 @@ export function usageConfigurationValid(id, configuration) {
 export function usageProjectionRecordValid(row) {
   if (!object(row) || !Number.isSafeInteger(row.revision) || row.revision < 0) return false
   if (row.type === 'settings') {
-    if (!keys(row, ['type', 'revision', 'list', 'configurations', 'epochs'], ['backgroundAgent', 'backgroundAgentError'])
+    if (!keys(row, ['type', 'revision', 'list', 'configurations', 'epochs'], ['backgroundAgent', 'backgroundAgentError', 'memoryBudget', 'memoryBudgetError'])
       || Object.hasOwn(row, 'backgroundAgent') && (!backgroundRecordValid(row.backgroundAgent) || Object.hasOwn(row, 'backgroundAgentError'))
       || Object.hasOwn(row, 'backgroundAgentError') && !['BACKGROUND_AGENT_STATE_INVALID', 'BACKGROUND_AGENT_STATE_FAILED'].includes(row.backgroundAgentError)
+      || Object.hasOwn(row, 'memoryBudget') && (!memoryBudgetRecordValid(row.memoryBudget) || Object.hasOwn(row, 'memoryBudgetError'))
+      || Object.hasOwn(row, 'memoryBudgetError') && !['MEMORY_BUDGET_STATE_INVALID', 'MEMORY_BUDGET_STATE_FAILED'].includes(row.memoryBudgetError)
       || !object(row.configurations) || !object(row.epochs) || !usageFeatureIdsValid(Object.keys(row.configurations)) || !keys(row.epochs, Object.keys(row.configurations))
       || Object.values(row.epochs).some(epoch => !Number.isSafeInteger(epoch) || epoch < 0) || !Array.isArray(row.list) || row.list.length !== Object.keys(row.configurations).length) return false
     const seen = new Set()
@@ -119,6 +122,13 @@ export function createUsageProjection({ bots }) {
       return copy(row.backgroundAgent)
     },
     hasBackgroundAgent() { const row = state().settings; return Object.hasOwn(row ?? {}, 'backgroundAgent') || Boolean(row?.backgroundAgentError) },
+    memoryBudget() {
+      const row = state().settings
+      if (row?.memoryBudgetError) throw memoryBudgetError(row.memoryBudgetError, 500)
+      if (!Object.hasOwn(row ?? {}, 'memoryBudget')) throw memoryBudgetError('MEMORY_BUDGET_UNAVAILABLE', 503)
+      return copy(row.memoryBudget)
+    },
+    hasMemoryBudget() { const row = state().settings; return Object.hasOwn(row ?? {}, 'memoryBudget') || Boolean(row?.memoryBudgetError) },
     seed(row, next) {
       if (!validGeneration(next) || generation === next || seenGenerations.has(next)
         || !['settings', 'subscription'].includes(row?.type) || !usageProjectionRecordValid(row)) throw usageError('USAGE_PROJECTION_INVALID')

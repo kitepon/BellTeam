@@ -215,3 +215,16 @@ test('a525: an early sleep and the peak are recorded; a sleep after the Owner\'s
   await pressured(0.4, [quiet()], { record }).idle.check()
   assert.deepEqual(calls, ['peak 0.4'], 'below SOFT nothing sleeps')
 })
+
+test('memory budget: soft and idleMs may be functions read at each check (settings change applies at once)', async () => {
+  let soft = 0.6, idleMs = 10 * MINUTE
+  const closed = []
+  const transport = { isIdle: () => true, async observeChain() { return { observation: quiet(), generation: null } }, async closeIdle(bot) { closed.push(bot.id); return true } }
+  const idle = new IdleSessions({ bots: new Map([['bot-a', { id: 'bot-a' }]]), transport, pendingDecisions: async () => 0, now: () => 0, report: () => {},
+    pressure: async () => ({ anon: 0.5, max: 1, ratio: 0.5 }), soft: () => soft, idleMs: () => idleMs })
+  await idle.check()
+  assert.deepEqual(closed, [], 'below the configured soft and inside the idle time')
+  soft = 0.4
+  await idle.check()
+  assert.deepEqual(closed, ['bot-a'], 'a lowered soft reads as pressure: closed at once')
+})

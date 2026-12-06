@@ -1,6 +1,7 @@
 import { rateLimitFallbackInputValid } from '../feature-settings.mjs'
 import { HARNESS } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
+import { memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { credentialContextValid, credentialScopeValid } from './secret-credentials.mjs'
 import { CLI_IDS } from './harness-cli-notice.mjs'
 
@@ -31,6 +32,8 @@ export const usageMethods = {
   'settings.updateRateLimitFallback': spec(rateLimitFallbackInputValid, kinds.owner),
   'settings.backgroundAgent': spec(none),
   'settings.updateBackgroundAgent': spec(backgroundInputValid, kinds.owner),
+  'settings.memoryBudget': spec(none),
+  'settings.updateMemoryBudget': spec(memoryBudgetInputValid, kinds.owner),
   'settings.configuration': spec(shape({ id: feature }), kinds.system),
   'settings.update': spec(shape({ id: feature, input: object }), ['owner', 'bot']),
   'settings.setError': spec(shape({ id: feature, epoch: value => Number.isSafeInteger(value) && value >= 0, error: shape({ code: text }, { recovered: value => value === true }) }), kinds.system),

@@ -8,20 +8,33 @@ There is no queue (a505b's FIFO launch line is removed). The Lattice sweep (the 
 
 | Rule | Protects | Self-exit |
 | --- | --- | --- |
-| **Early sleep** (`IdleSessions`): while anon memory is at or above `SOFT` (55 % of the cgroup limit) a seat whose turn has ended sleeps at the next check (idle time 0, check every 15 s instead of 2 min). Only the existing quiet rule decides (`quietSession` + `transport.isIdle` + no pending Approval Box decision) and the existing `closeIdle` (hibernate; Aiterm refuses a busy seat). Below `SOFT` the Owner's 10 minutes (2026-11-21) apply unchanged. | The container's memory; seats that OOM kills | Memory falls below `SOFT`: the 10 minutes apply again. Nothing is held: a hibernated seat wakes on its next delivery. |
-| **Sweep refusal** (`AitermTransport.refuseSweepUnderPressure`, called at the top of `wakeNow`, the one place every cold launch and resume passes; the delivery job reaches it through `wake(bot, { job })` from both delivery paths): a Lattice sweep prompt (`from: 'scheduler'` and text beginning `Lattice: you are not running` or `Lattice: on charts you created`, the two heads of `src/lattice/nudge.mjs`) that would start or resume a COLD seat is refused while `anon + recent admissions x 0.75 GB >= HOLD` (70 %). The refusal is a designed one like a463's image refusal: error code `BOT_MEMORY_PRESSURE`, `effect: not_started`, typed `EXECUTION_BUSY/not_started`; the receipt is saved `failed` (not queued, not retried), no BugHub report, no seat touched. A warm seat (already running) is not affected. | The cold start that would add a seat to a full container | The next sweep (1 minute) asks again; it goes through once memory is below `HOLD` (early sleep frees it). No reading (`memory.max` is `max`, file unreadable) = no pressure, nothing is refused. |
+| **Early sleep** (`IdleSessions`): while anon memory is at or above `SOFT` (default 55 % of the effective ceiling) a seat whose turn has ended sleeps at the next check (idle time 0, check every 15 s instead of 2 min). Only the existing quiet rule decides (`quietSession` + `transport.isIdle` + no pending Approval Box decision) and the existing `closeIdle` (hibernate; Aiterm refuses a busy seat). Below `SOFT` the configured idle time (default 10 minutes, Owner 2026-11-21) applies unchanged. | The container's memory; seats that OOM kills | Memory falls below `SOFT`: the configured idle time applies again. Nothing is held: a hibernated seat wakes on its next delivery. |
+| **Sweep refusal** (`AitermTransport.refuseSweepUnderPressure`, called at the top of `wakeNow`, the one place every cold launch and resume passes; the delivery job reaches it through `wake(bot, { job })` from both delivery paths): a Lattice sweep prompt (`from: 'scheduler'` and text beginning `Lattice: you are not running` or `Lattice: on charts you created`, the two heads of `src/lattice/nudge.mjs`) that would start or resume a COLD seat is refused while `anon + recent admissions x 0.75 GB >= HOLD` (default 70 %). The refusal is a designed one like a463's image refusal: error code `BOT_MEMORY_PRESSURE`, `effect: not_started`, typed `EXECUTION_BUSY/not_started`; the receipt is saved `failed` (not queued, not retried), no BugHub report, no seat touched. A warm seat (already running) is not affected. | The cold start that would add a seat to a full container | The next sweep (1 minute) asks again; it goes through once memory is below `HOLD` (early sleep frees it). No reading (`memory.max` is `max` with no configured `limitGb`, or file unreadable) = no pressure, nothing is refused. |
 | **Never refused** (11-07 ruling: a dead seat is woken by its delivery): messages from the Owner, members/Bots, rooms, calls and every other schedule wake the seat at once, whatever the memory. Every cold launch counts as an admission for the next 30 s (`launched()`), refused or not, so the refusal sees what is about to be used. | Deliveries a person or a Bot waits on | n/a |
 
 **What counts as a launch (11/27 fix).** Only a cold launch of a *container* seat counts toward the 30 s window: a terminal seat (a member with `terminalId`) runs on its terminal, not in this container, and a launch that fails is taken back (`LaunchGate.abandon`) because it used no memory. Production 11/27 20:3x-21:xx JST: 18 terminal seats failed to launch every minute (CREDENTIAL_UNAVAILABLE), each counted 0.75 GB, the gate read effective 0.89 at a real 0.26 and refused every Lattice nudge with `BOT_MEMORY_PRESSURE` (record peak 2.12).
+
+## Runtime settings (`memoryBudget`)
+
+The thresholds and soft ceiling are configurable by the Owner without restarting the container (PR 1; container-level `mem_limit` changes via `container-updater` are tracked separately):
+
+* **Store (`usage`):** `shared/tools/bellteam-settings/memory-budget.json` (`bellteam.memory-budget-settings.v1`), owned by `MemoryBudgetSettings` (`src/usage/memory-budget-settings.mjs`).
+* **Defaults (identical to prior hardcoded behavior):** `limitGb: null` (follow cgroup `memory.max`), `softPercent: 55`, `holdPercent: 70`, `idleMinutes: 10`.
+* **HTTP API (Owner only for writes):** included in `GET /api/settings` as `memoryBudget`, and read/updated via `GET` / `PATCH /api/settings/memoryBudget` with optimistic revision (`expectedRevision`) and `softPercent < holdPercent` validation.
+* **Effective ceiling (`memoryPressure`):** when `limitGb` is set, the denominator is `min(limitGb * 1 GiB, cgroup memory.max)` so a configured budget cannot exceed the container's hard limit, while still activating pressure control when `memory.max` is `max` (unlimited).
+* **Execution wiring:** `execution` declares `EXECUTION_MEMORY_BUDGET = true` and reads the parent's `ports.memoryBudget()` projection synchronously on each check, so updates take effect immediately and older `usage` or `execution` modules keep their existing defaults.
 
 ## Function map
 
 ```mermaid
 flowchart LR
   CG["/sys/fs/cgroup memory.max, memory.stat anon"] --> MP["memoryPressure() (2 s cache): {anon, max, ratio} | null"]
-  MP --> IS["IdleSessions.check: hot = ratio >= SOFT"]
+  MB["usage settings: memoryBudget {limitGb, softPercent, holdPercent, idleMinutes}"] --> MP
+  MB --> IS
+  MB --> LG
+  MP --> IS["IdleSessions.check: hot = ratio >= soft"]
   IS -->|"idle time 0, 15 s tick"| CI["transport.closeIdle (hibernate; busy refused by Aiterm)"]
-  MP --> LG["LaunchGate.tight(): (anon + recent x 0.75 GB) / max >= HOLD"]
+  MP --> LG["LaunchGate.tight(): (anon + recent x 0.75 GB) / max >= hold"]
   DL["AitermTransport.dispatch (legacy path = production: send first, wake when there is no seat)"] -->|"wake(bot, {job})"| WK["wakeNow"]
   WK --> RS["refuseSweepUnderPressure(job)"]
   RS -->|"sweep prompt AND tight"| RF["throw BOT_MEMORY_PRESSURE (not_started; receipt failed)"]
@@ -31,7 +44,7 @@ flowchart LR
 
 ## Data flow
 
-`memory.max` + `memory.stat` (read-only, kernel) -> `memoryPressure` -> `IdleSessions` (sleep sooner) and `LaunchGate` (refuse a sweep prompt). `LaunchGate` keeps only the times of the last launches in memory (a body restart empties it). Nothing is written to Aiterm beyond the existing launch and hibernate calls; the refused delivery is recorded as `failed` with code `BOT_MEMORY_PRESSURE` in the existing receipt history.
+`memory.max` + `memory.stat` (read-only, kernel) + `memoryBudget` projection (`usage` -> parent -> `ports.memoryBudget()`) -> `memoryPressure` -> `IdleSessions` (sleep sooner) and `LaunchGate` (refuse a sweep prompt). `LaunchGate` keeps only the times of the last launches in memory (a body restart empties it). Nothing is written to Aiterm beyond the existing launch and hibernate calls; the refused delivery is recorded as `failed` with code `BOT_MEMORY_PRESSURE` in the existing receipt history.
 
 ## State transitions (a507a)
 
@@ -39,25 +52,25 @@ Two state machines meet at every delivery: the container's memory (what `memoryP
 
 ### Memory state
 
-`ratio` = cgroup anon / `memory.max` (read every check, 2 s cache). `effective` = (anon + seats launched in the last 30 s x 0.75 GB) / max (what `LaunchGate.tight()` uses: a launch shows in the reading only after it ran). Thresholds: `SOFT` 0.55, `HOLD` 0.70. No reading (`memory.max` is `max`, or the files cannot be read) = `NORMAL`.
+`ratio` = cgroup anon / effective `max` (read every check, 2 s cache). `effective` = (anon + seats launched in the last 30 s x 0.75 GB) / effective `max` (what `LaunchGate.tight()` uses: a launch shows in the reading only after it ran). Default thresholds: `SOFT` 0.55, `HOLD` 0.70. No reading (`memory.max` is `max` with `limitGb: null`, or the files cannot be read) = `NORMAL`.
 
 ```mermaid
 stateDiagram-v2
   [*] --> NORMAL
-  NORMAL --> SOFT: ratio >= 0.55 (seats launched, turns grow)
-  SOFT --> NORMAL: ratio < 0.55 (early sleep and finished turns freed memory)
-  SOFT --> TIGHT: effective >= 0.70 (more cold launches, or recent launches not yet in the reading)
-  TIGHT --> SOFT: effective < 0.70 (the 30 s window passes, seats sleep, turns end)
-  NORMAL --> TIGHT: effective >= 0.70 (a burst of launches: the recent-launch term alone can do it)
+  NORMAL --> SOFT: ratio >= SOFT (seats launched, turns grow)
+  SOFT --> NORMAL: ratio < SOFT (early sleep and finished turns freed memory)
+  SOFT --> TIGHT: effective >= HOLD (more cold launches, or recent launches not yet in the reading)
+  TIGHT --> SOFT: effective < HOLD (the 30 s window passes, seats sleep, turns end)
+  NORMAL --> TIGHT: effective >= HOLD (a burst of launches: the recent-launch term alone can do it)
   TIGHT --> NORMAL: effective and ratio fall below the thresholds
   NORMAL --> NORMAL: no reading (unknown is not danger)
 ```
 
 | State | What `IdleSessions` does | What a Lattice sweep prompt to a cold seat meets |
 | --- | --- | --- |
-| NORMAL (ratio < 55 %, effective < 70 %) | The Owner's rule: a quiet seat sleeps after 10 minutes, checks every 2 minutes | Wakes the seat |
-| SOFT (ratio >= 55 %) | A quiet seat sleeps at the next check (idle time 0), checks every 15 s | Wakes the seat while effective < 70 % |
-| TIGHT (effective >= 70 %) | Same as SOFT (TIGHT implies the early sleep is already running unless the recent-launch term alone made it tight) | Refused: `BOT_MEMORY_PRESSURE`, receipt `failed`, the seat stays as it was |
+| NORMAL (ratio < SOFT, effective < HOLD) | The Owner's rule: a quiet seat sleeps after `idleMinutes` (default 10), checks every 2 minutes | Wakes the seat |
+| SOFT (ratio >= SOFT) | A quiet seat sleeps at the next check (idle time 0), checks every 15 s | Wakes the seat while effective < HOLD |
+| TIGHT (effective >= HOLD) | Same as SOFT (TIGHT implies the early sleep is already running unless the recent-launch term alone made it tight) | Refused: `BOT_MEMORY_PRESSURE`, receipt `failed`, the seat stays as it was |
 
 ### Seat state x delivery
 
@@ -74,7 +87,7 @@ stateDiagram-v2
   COLD --> COLD: Lattice sweep prompt while TIGHT (refused in wakeNow, nothing launched, nothing recorded as a launch)
   RUN --> QUIET: the turn ends
   QUIET --> RUN: any delivery (no launch: the seat is warm)
-  QUIET --> COLD: closeIdle (hibernate): SOFT or TIGHT at the next 15 s check; NORMAL after 10 quiet minutes
+  QUIET --> COLD: closeIdle (hibernate): SOFT or TIGHT at the next 15 s check; NORMAL after idleMinutes
   RUN --> COLD: only by OOM kill or a stop (never by this budget: Aiterm refuses to hibernate a running turn)
 ```
 
@@ -89,7 +102,7 @@ The refusal is a give-up, so its exit is stated as a transition, not as a hope:
 
 1. Each refusal costs the seat nothing: it stays COLD, no record is kept, nothing is queued. The Lattice sweep (unchanged, every minute) asks again; the first ask after the state left TIGHT goes through.
 2. TIGHT is left by one of: (a) the 30 s window of recent launches expiring (`launched()` times are dropped), (b) a warm seat's turn ending and the seat sleeping at the next 15 s check (SOFT/TIGHT early sleep), (c) memory becoming unreadable (no reading = NORMAL).
-3. The exit needs seat memory to be the part that is high. If the base (body, modules) alone stood at or above 70 % of the limit, no seat sleeping could bring the ratio down and sweep prompts to cold seats would stay refused; cold launches are not safe in that state either, and every other sender still wakes its seat. The base is about 6 of 20 GiB today (30 %); this is the named limit of the exit, not a case seen.
+3. The exit needs seat memory to be the part that is high. If the base (body, modules) alone stood at or above HOLD of the limit, no seat sleeping could bring the ratio down and sweep prompts to cold seats would stay refused; cold launches are not safe in that state either, and every other sender still wakes its seat. The base is about 6 of 20 GiB today (30 %); this is the named limit of the exit, not a case seen.
 4. A refused sweep prompt is recorded once per attempt as a failed delivery with `BOT_MEMORY_PRESSURE` and produces no BugHub report, so a long TIGHT period leaves history lines, not a pile of reports or a queue.
 
 ## Why a505c did not fire in lab Z172 (a505d, 2026-11-22)
@@ -115,7 +128,7 @@ State: one record per process, no transitions other than the counters going up a
 
 ## The body's own heap (body-heap-oom-20261124, 2026-11-24)
 
-The control above reads the container's cgroup (`memory.stat` anon / `memory.max`, the 20 GiB box) and acts only on seats (sleep a quiet seat above SOFT 0.55, hold cold launches above HOLD 0.70). It never reads the body process's own V8 heap, which has a separate ceiling: node's default, 4192 MiB in this image. On 2026-11-24 04:11:40 JST the body (`supervisor.mjs`, node pid 7) died of "JavaScript heap out of memory" at ~4.07 GB while the container sat at ~10 of 20 GiB (ratio ~0.5, below SOFT), so the control had nothing to act on; after the restart the heap was back at 3.99-4.16 GB within ~30 min.
+The control above reads the container's cgroup (`memory.stat` anon / `memory.max`, the 20 GiB box) and acts only on seats (sleep a quiet seat above SOFT, hold cold launches above HOLD). It never reads the body process's own V8 heap, which has a separate ceiling: node's default, 4192 MiB in this image. On 2026-11-24 04:11:40 JST the body (`supervisor.mjs`, node pid 7) died of "JavaScript heap out of memory" at ~4.07 GB while the container sat at ~10 of 20 GiB (ratio ~0.5, below SOFT), so the control had nothing to act on; after the restart the heap was back at 3.99-4.16 GB within ~30 min.
 
 What fills it: the conversation module's `MachineStream` (src/machine-stream.mjs, contract [conversation machine-stream.md](../conversation/machine-stream.md), N102) reads every `state/machine-stream/<bot>.jsonl` at start and keeps every line plus four projections in memory. Measured on a copy of production (image 8618f834, `initialize({ readOnly: true })`): 2040 MB of files -> 3272 MB of heap after GC. The files grew 1169 MB (11-21), 596 MB (11-22), 274 MB (11-23 to 04:4x). The direct-message log (306 MB) with every Bot view adds ~460 MB. The ceiling was crossed on 11-23/24.
 

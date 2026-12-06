@@ -20,6 +20,8 @@ export class LaunchGate {
     this.recent = this.recent.filter(item => now - item.at < this.settleMs)
     const effective = (sample.anon + this.recent.length * this.seatBytes) / sample.max
     this.record?.peak(effective)
-    return effective >= this.hold
+    const configured = typeof this.hold === 'function' ? this.hold() : this.hold
+    const threshold = typeof configured === 'number' && Number.isFinite(configured) && configured > 0 ? configured : HOLD
+    return effective >= threshold
   }
 }

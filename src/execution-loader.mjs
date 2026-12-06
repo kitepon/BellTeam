@@ -76,6 +76,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsRemoteUserTools: namespace.EXECUTION_REMOTE_USER_TOOLS === true,
       supportsHarnessCli: namespace.EXECUTION_HARNESS_CLI === true,
       supportsRateLimitFallback: namespace.EXECUTION_RATE_LIMIT_FALLBACK === true,
+      supportsMemoryBudget: namespace.EXECUTION_MEMORY_BUDGET === true,
       supportsSeatStream: namespace.EXECUTION_SEAT_STREAM === true,
       supportsSeatStreamHarnessIdentity: namespace.EXECUTION_SEAT_STREAM_HARNESS_IDENTITY === true,
       supportsSeatStreamFencedSend: namespace.EXECUTION_SEAT_STREAM_FENCED_SEND === true,

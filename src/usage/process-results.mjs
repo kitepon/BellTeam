@@ -3,6 +3,7 @@ import { rateLimitFallbackRecordValid } from '../feature-settings.mjs'
 import { usageMethods } from './process-schema.mjs'
 import { usageProjectionRecordValid, usageSettingValid, usageConfigurationValid, usageFeatureIdsValid } from './projection.mjs'
 import { backgroundRecordValid } from './background-agent-settings.mjs'
+import { memoryBudgetRecordValid } from './memory-budget-settings.mjs'
 import { credentialDtoValid } from './secret-credentials.mjs'
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
@@ -34,6 +35,9 @@ export function usageResultValid(method, value, params = {}) {
   if (method === 'settings.backgroundAgent') return backgroundRecordValid(value)
   if (method === 'settings.updateBackgroundAgent') return backgroundRecordValid(value) && value.selection !== null
     && ['harness', 'model', 'reasoningEffort'].every(key => value.selection[key] === params[key])
+  if (method === 'settings.memoryBudget') return memoryBudgetRecordValid(value)
+  if (method === 'settings.updateMemoryBudget') return memoryBudgetRecordValid(value)
+    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => value.settings[key] === params[key])
   if (method === 'settings.list') return Array.isArray(value) && usageFeatureIdsValid(value.map(item => item?.id)) && value.every(usageSettingValid)
   if (method === 'settings.configuration') return usageConfigurationValid(params.id, value)
   if (method === 'settings.update') return usageSettingValid(value) && value.id === params.id

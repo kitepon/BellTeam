@@ -16,6 +16,16 @@ test('no limit or an unreadable file is no reading (unknown is not pressure)', a
   assert.equal(await memoryPressure({ read: file => Promise.resolve(file.endsWith('memory.max') ? '20' : 'file 5\n') })(), null)
 })
 
+test('configured limitBytes caps the effective limit and works even when cgroup memory.max is max', async () => {
+  let limit = 10
+  const capped = memoryPressure({ read: files(20, 5), limitBytes: () => limit })
+  assert.deepEqual(await capped(), { anon: 5, max: 10, ratio: 0.5 })
+  limit = 40
+  assert.deepEqual(await capped(), { anon: 5, max: 20, ratio: 0.25 })
+  const unlimitedCgroup = memoryPressure({ read: files('max', 5), limitBytes: () => 10 })
+  assert.deepEqual(await unlimitedCgroup(), { anon: 5, max: 10, ratio: 0.5 })
+})
+
 test('a reading is cached for ttlMs', async () => {
   let reads = 0, time = 0
   const read = file => { reads++; return files(20, 10)(file) }

@@ -13,10 +13,11 @@ const INTERVAL_MS = 2 * 60_000
 const PRESSURE_INTERVAL_MS = 15_000
 
 export class IdleSessions {
-  constructor({ bots, transport, pressure = null, record = null, pendingDecisions = approvalBoxWakeDecisions(), allowClose = () => true, idleMs = IDLE_CLOSE_MS, intervalMs = INTERVAL_MS, now = () => Date.now(), report = message => process.stderr.write(`${message}\n`) }) {
+  constructor({ bots, transport, pressure = null, soft = SOFT, record = null, pendingDecisions = approvalBoxWakeDecisions(), allowClose = () => true, idleMs = IDLE_CLOSE_MS, intervalMs = INTERVAL_MS, now = () => Date.now(), report = message => process.stderr.write(`${message}\n`) }) {
     this.bots = bots
     this.transport = transport
     this.pressure = pressure
+    this.soft = soft
     this.record = record
     this.hot = false
     // その席が出したApproval Boxの未決・保留の申請のうち、Aitermの観測では分からないものの数。分からない時はnull。
@@ -50,7 +51,9 @@ export class IdleSessions {
   async check() {
     // Unknown is not pressure: no reading leaves the Owner's 10 minutes in force.
     const reading = await this.pressure?.().catch(() => null)
-    this.hot = reading?.ratio >= SOFT
+    const configuredSoft = typeof this.soft === 'function' ? this.soft() : this.soft
+    const soft = typeof configuredSoft === 'number' && Number.isFinite(configuredSoft) && configuredSoft > 0 ? configuredSoft : SOFT
+    this.hot = reading?.ratio >= soft
     if (reading) this.record?.peak(reading.ratio)
     // bd03: the Approval Box capability is read once per check and shared by every Bot in it; the next check reads it again.
     this.pendingDecisions.begin?.()
@@ -85,7 +88,9 @@ export class IdleSessions {
     const since = !quiet ? null
       : previous?.since != null && observation.activity.output_changed === false ? previous.since : now
     this.seen.set(bot.id, { cursor: observation.activity?.cursor, generation, since })
-    if (since === null || now - since < (this.hot ? 0 : this.idleMs)) return
+    const configuredIdle = typeof this.idleMs === 'function' ? this.idleMs() : this.idleMs
+    const idleMs = typeof configuredIdle === 'number' && Number.isFinite(configuredIdle) && configuredIdle >= 0 ? configuredIdle : IDLE_CLOSE_MS
+    if (since === null || now - since < (this.hot ? 0 : idleMs)) return
     // 答えを待っている席を閉じると、答えが出ても席が起きない（Approval Boxは閉じた席を起こさない）。
     if (await this.pendingDecisions(bot) !== 0) return
     if (!this.allowClose() || !await this.transport.closeIdle(bot)) return
