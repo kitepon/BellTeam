@@ -36,6 +36,12 @@ public static class ImageCodec
         var data = await ImageFile.ReadAsync(path);
         return (data, await DecodeAsync(data.Bytes));
     }
+    // A draft attachment: an image gets its preview, any other file none.
+    public static async Task<(ImageAttachment Data, BitmapSource? Preview)> ReadAttachmentAsync(string path)
+    {
+        var data = await ImageFile.ReadAsync(path);
+        return (data, data.Mime.StartsWith("image/", StringComparison.Ordinal) ? await DecodeAsync(data.Bytes) : null);
+    }
     public static byte[] Png(BitmapSource image)
     {
         var encoder = new PngBitmapEncoder(); encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
@@ -48,6 +54,6 @@ public sealed class WpfImageCodec : IImageCodec<BitmapSource>
 {
     public static readonly WpfImageCodec Instance = new();
     public Task<BitmapSource> DecodeAsync(byte[] bytes) => ImageCodec.DecodeAsync(bytes);
-    public Task<(ImageAttachment Data, BitmapSource Preview)> ReadAsync(string path) => ImageCodec.ReadAsync(path);
+    public Task<(ImageAttachment Data, BitmapSource? Preview)> ReadAsync(string path) => ImageCodec.ReadAttachmentAsync(path);
     public (byte[] Png, BitmapSource Preview) Pasted(BitmapSource image) { var preview = image.Clone(); preview.Freeze(); return (ImageCodec.Png(image), preview); }
 }

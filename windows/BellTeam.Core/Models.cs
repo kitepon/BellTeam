@@ -318,6 +318,7 @@ public sealed record QuestionResponse { public required OwnerQuestion Question {
 public sealed record ScreenResponse { public required bool Online { get; init; } public required string Screen { get; init; } public bool Machine { get; init; } }
 public sealed record ImageAttachment(string Name, string Mime, byte[] Bytes);
 public sealed record ImagePayload(string Mime, string Data);
+public sealed record FilePayload(string Name, string Mime, string Data);
 public sealed record DraftContent(string Text, ImageAttachment[] Images, string[] Targets, ReplyReference? Quote = null, QuoteSelection? Selection = null, string Mode = RoomSendMode.Default);
 // room-v2 send modes (rooms.md "部屋からの送信"): who a room post goes to. Choosing members is mode "member".
 public static class RoomSendMode { public const string Default = "default", Auto = "auto", All = "all", Member = "member"; }
