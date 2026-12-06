@@ -676,7 +676,7 @@ test('core: charts lists every chart, coordinator first then newest update', asy
   Object.assign(x.cli.tokens, { beta: 1, gamma: 1, empty: 1 })
   const list = await x.core.charts({}, x.effect)
   assert.deepEqual([list.schema, list.charts.map(chart => chart.projectId)], ['bellteam.lattice-charts.v1', ['alpha', 'beta', 'gamma', 'empty']])
-  assert.deepEqual(list.charts[0], { projectId: 'alpha', name: null, coordinator: true, createdBy: 'bot-7b140b27', counts: { total: 2, done: 0, working: 1, waiting: 1, blocked: 0, connections: 0 },
+  assert.deepEqual(list.charts[0], { projectId: 'alpha', name: null, coordinator: true, createdBy: 'bot-7b140b27', epoch: x.core.epoch, version: 1, counts: { total: 2, done: 0, working: 1, waiting: 1, blocked: 0, connections: 0 },
     activeMembers: ['bot-a'], updatedAt: at(2), state: 'verified' })
   assert.equal(x.world.effects, 1)
   x.cli.charts = ['alpha']; await x.core.charts({}, x.effect)

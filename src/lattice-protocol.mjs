@@ -173,7 +173,8 @@ const historyPage = value => latticeObject(value, ['schema', 'projectId', 'at', 
 const stop = value => latticeObject(value, ['stopId', 'projectId', 'chartName', 'chartCreatedBy', 'plan', 'taskId', 'cardId', 'title', 'lane', 'reason', 'blockedAt', 'blockedBy'])
   && str(value.stopId) && LATTICE_STOP_ID.test(value.stopId) && validId(value.projectId) && ['plan', 'taskId', 'cardId'].every(key => str(value[key]))
   && ['chartName', 'chartCreatedBy', 'title', 'lane', 'reason', 'blockedAt', 'blockedBy'].every(key => strOrNull(value[key]))
-const summary = value => latticeObject(value, ['projectId', 'name', 'coordinator', 'createdBy', 'counts', 'activeMembers', 'updatedAt', 'state'])
+const summary = value => latticeObject(value, ['projectId', 'name', 'coordinator', 'createdBy', 'counts', 'activeMembers', 'updatedAt', 'state'], ['epoch', 'version'])
+  && (value.epoch === undefined || str(value.epoch) && Number.isInteger(value.version))
   && validId(value.projectId) && strOrNull(value.name) && typeof value.coordinator === 'boolean' && strOrNull(value.createdBy) && counts(value.counts)
   && list(value.activeMembers, str) && strOrNull(value.updatedAt) && DISPLAY_STATES.includes(value.state)
 
