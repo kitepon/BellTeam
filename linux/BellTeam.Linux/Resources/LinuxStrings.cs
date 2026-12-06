@@ -129,6 +129,12 @@ internal static class LinuxStrings
     public static string AvatarEditor_TryUse_2 => Get("AvatarEditor_TryUse_2");
     public static string AntigravityLimitReset_Confirm => Get("AntigravityLimitReset_Confirm");
     public static string AntigravityLimitReset_Title => Get("AntigravityLimitReset_Title");
+    public static string ClaudeLogin_Remove => Get("ClaudeLogin_Remove");
+    public static string ClaudeLogin_RemoveConfirm(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_RemoveConfirm"), a0);
+    public static string ClaudeLogin_Removed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_Removed"), a0);
+    public static string ClaudeLogin_RemoveUnavailable => Get("ClaudeLogin_RemoveUnavailable");
+    public static string ClaudeLogin_RemoveFailed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_RemoveFailed"), a0);
+    public static string ClaudeLogin_Keep => Get("ClaudeLogin_Keep");
     public static string ClaudeLimitReset_Action => Get("ClaudeLimitReset_Action");
     public static string ClaudeLimitReset_Cleared(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLimitReset_Cleared"), a0);
     public static string ClaudeLimitReset_Confirm => Get("ClaudeLimitReset_Confirm");

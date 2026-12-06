@@ -265,11 +265,24 @@ public sealed partial class SettingsWindow
 
     // Claude: the two account slots when the server lists accounts, the old single row when GET /api/accounts answers 404 (older server),
     // and for any other read failure the reason with 一覧を更新 (never the old row, which would hide that the slots exist).
+    private string? loginNotice;   // the result of the last 認証を削除, shown once under the heading of the re-read list
     private async Task LoadClaudeAsync(StackPanel host, HarnessAuthenticationOption harness, HarnessAuthenticationApi auth, CancellationToken token, HarnessInstallPanel? panel = null)
     {
         host.Children.Clear();
         var accounts = new HarnessAccountsApi(workspace.Management.Api);
         Task Reload() => LoadClaudeAsync(host, harness, auth, token, panel);
+        async Task RemoveLoginAsync(string slot)
+        {
+            var dialog = new AuthenticationConfirmationWindow(LinuxStrings.ClaudeLogin_RemoveConfirm(AccountText.SlotName(slot)), LinuxStrings.ClaudeLogin_Remove, LinuxStrings.ClaudeLogin_Keep, LinuxStrings.ClaudeLogin_Remove);
+            var sure = DialogOwner is { } owner ? await dialog.ShowDialog<bool?>(owner) : null;
+            if (sure != true || token.IsCancellationRequested) return;
+            host.IsEnabled = false;
+            try { loginNotice = await AccountLogin.RemoveAsync(workspace.Management.Api, slot, token) ? LinuxStrings.ClaudeLogin_Removed(AccountText.SlotName(slot)) : LinuxStrings.ClaudeLogin_RemoveUnavailable; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error) { loginNotice = LinuxStrings.ClaudeLogin_RemoveFailed(error.Message); }
+            finally { host.IsEnabled = true; }
+            if (!token.IsCancellationRequested) { await Reload(); _ = ReloadHomeAsync(); }
+        }
         void Failed(string message) { host.Children.Clear(); host.Children.Add(Text(LinuxStrings.SettingsPages_LoadClaudeAsync_1(message), 13, Red, null, new Thickness(0, 10, 0, 0))); host.Children.Add(QuietButton(LinuxStrings.SettingsPages_LoadHarnessesAsync_3, () => _ = Reload(), new Thickness(0, 10, 0, 0))); }
         AccountsResponse? list;
         try { list = await accounts.ReadAsync(token); token.ThrowIfCancellationRequested(); }
@@ -287,6 +300,7 @@ public sealed partial class SettingsWindow
         var usage = Text(harness.UsageText, 12, Muted); usage.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(usage, 1);
         heading.Children.Add(Text(harness.Name, 14, Ink)); heading.Children.Add(usage); host.Children.Add(heading);
         if (panel is not null) { panel.Margin = new Thickness(0, 4, 0, 0); panel.MoveTo(host); }
+        if (loginNotice is { } notice) { host.Children.Add(Text(notice, 12, Muted, null, new Thickness(0, 6, 0, 0))); loginNotice = null; }
         foreach (var text in AccountText.CardBannerTexts(list, now))
         {
             var bar = Text("⚠ " + text, 12, Orange, null, new Thickness(0, 6, 0, 0)); AutomationProperties.SetName(bar, text); host.Children.Add(bar);
@@ -325,6 +339,11 @@ public sealed partial class SettingsWindow
                 }, new Thickness(0, 6, 0, 0));
                 AutomationProperties.SetName(reset, LinuxStrings.ClaudeLimitReset_Title(slotTitle));
                 row.Children.Add(reset);
+            }
+            if (slot.LoggedIn == true)
+            {
+                var slotName = slot.Slot; var remove = QuietButton(LinuxStrings.ClaudeLogin_Remove, () => _ = RemoveLoginAsync(slotName), new Thickness(0, 6, 0, 0));
+                AutomationProperties.SetAutomationId(remove, "claude-login-remove-" + slotName); AutomationProperties.SetName(remove, LinuxStrings.ClaudeLogin_Remove + " " + slotTitle); row.Children.Add(remove);
             }
             AutomationProperties.SetName(row, slotTitle); host.Children.Add(row); ready.Add(state);
         }
