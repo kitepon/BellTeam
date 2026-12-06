@@ -494,3 +494,13 @@ Deltaの図の改め（seat-link-qr-in-chat）で廃止した区画（QR・コ�
 - 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.14+79a8e10ad27967611e4020a4c82cfadcba46cf14`、`--smoke-test`は成功。
 - 確認（試験）: `FallbackBadgeTests`（`activeFallback`の読み取り・表示文字・effort無し）を含む関連27件が通った。
 - 確認できていない: 黄色い欄の実画面。本番の`/api/bots`が`activeFallback`を返すのはBelortaのPRの後で、それまで欄は変わらない。arm64の導入と起動。
+
+## Windows 0.9.15 の公開（最新へボタンを小さな円に、2026-12-04 15:0x JST、アニス）
+
+トロニーの依頼で、最新へボタンを小さな円の下矢印にした変更（#3294）を載せた0.9.15（main `eae40d86`、#3304）を、エピネルがfoxで作った配布物から`publish-windows-app.ps1 -Commit eae40d86`で公開版`windows-app`へ置き換えた。
+
+- 公開: https://github.com/kitepon/BellTeam/releases/tag/windows-app （0.9.15）。
+- 確認: zipのSHA-256が`SHA256SUMS`と合う。x64の`BellTeam.exe`は`0.9.15+eae40d86`、`GoogleDesktopSecret`は35文字（値は表示していない）。
+- 確認: 公開のinstallerを取って実行し（-NoLaunch）、終了コード0。導入したexeの版は`0.9.15+eae40d86a0167f019ffceb77839a0ae7e599a886`、`--smoke-test`は成功。
+- 確認（画面）: `--render-conversation scrolled`で、会話の右下・入力欄のすぐ上に、文字の無い小さな円の下矢印が出る。
+- 確認できていない: 「新着メッセージ」の読み上げ名の実機確認、arm64の導入と起動。
