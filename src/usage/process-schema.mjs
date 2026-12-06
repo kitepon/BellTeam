@@ -45,6 +45,7 @@ export const usageMethods = {
     && (!value.antigravityRelogin || value.harness === 'antigravity'), kinds.owner),
   'auth.input': spec(shape({ harness: settingsHarness, input: object }, { slot: accountSlot }), kinds.owner),
   'auth.cancel': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'auth.remove': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
   'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
   'onboarding.install': spec(none, kinds.owner),

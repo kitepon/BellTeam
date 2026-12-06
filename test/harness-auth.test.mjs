@@ -17,6 +17,11 @@ function aiterm({ relogin = true, official = 'authenticated' } = {}) {
     if (name === 'pty_send' || name === 'pty_key') return { structuredContent: {} }
     if (name !== 'agent_auth') throw new Error(`unexpected ${name}`)
     if (args.action === 'cancel') { state.session = null; return receipt({ status: state.official }) }
+    if (args.action === 'logout') {
+      if (state.logout === 'old') throw new Error('invalid action: logout')
+      state.official = state.logout === 'fail' ? 'authenticated' : 'blocked'
+      return receipt({ status: state.logout === 'fail' ? 'failed' : 'blocked', message: state.logout === 'fail' ? 'logout failed' : null })
+    }
     if (args.action === 'start') {
       if (state.official === 'authenticated' && !(relogin && args.relogin)) return receipt({ status: 'authenticated' })
       state.session = 'auth-1'
@@ -181,4 +186,17 @@ test('選べなくなったAntigravityは認証も状態の取得も受け付け
   await assert.rejects(auth.status('antigravity'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
   assert.deepEqual(client.calls, [])
   assert.ok(auth.list().harnesses.every(x => x.reloginSupported === true))
+})
+
+test('認証の削除：Claude以外は公式のログアウトを呼び、Claudeと古いAitermと失敗は平易に断る', async () => {
+  const client = aiterm(), auth = new HarnessAuth({ bots, client })
+  const removed = await auth.remove('codex')
+  assert.deepEqual(client.calls.at(-1)[1].action, 'logout')
+  assert.equal(removed.harness, 'codex')
+  assert.equal(removed.auth.status, 'blocked')
+  await assert.rejects(auth.remove('claude'), { code: 'HARNESS_AUTH_REMOVE_CLAUDE', status: 400 })
+  client.state.logout = 'old'
+  await assert.rejects(auth.remove('codex'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED', status: 409 })
+  client.state.logout = 'fail'
+  await assert.rejects(auth.remove('codex'), { code: 'HARNESS_AUTH_LOGOUT_FAILED', status: 502 })
 })
