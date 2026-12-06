@@ -1,4 +1,5 @@
 import { json, readJson } from '../http-response.mjs'
+import { requireRoom } from '../room-access.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
@@ -31,7 +32,7 @@ function sendPreviewCorsHeaders(extra = {}) {
   }
 }
 
-export function createWorkspaceService({ bots, seatRun = null, terminals = () => null, messenger = null, conversationAssembly = null, now } = {}) {
+export function createWorkspaceService({ bots, rooms = () => null, seatRun = null, terminals = () => null, messenger = null, conversationAssembly = null, now } = {}) {
   const sessions = createPanelSessionStore({ now })
   const previews = createPreviewTokenStore({ now })
   const backend = createWorkspaceBackend({ bots, seatRun, terminals })
@@ -56,6 +57,7 @@ export function createWorkspaceService({ bots, seatRun = null, terminals = () =>
     previews,
     backend,
     sendInstructionToBot,
+    roomMemberIds(roomId) { return requireRoom(rooms(), roomId).memberIds.filter(id => bots.get?.(id)) },
     isPanelCookieAllowedPath,
     verifyPanelRequest: request => sessions.verifyRequest(request),
   }
@@ -75,6 +77,7 @@ export function createWorkspacePublicRoutes({ workspace, internal = false }) {
       const params = new URLSearchParams()
       if (exchanged.botId) params.set('botId', exchanged.botId)
       if (exchanged.path) params.set('path', exchanged.path)
+      if (exchanged.roomId) params.set('roomId', exchanged.roomId)
       const location = '/api/workspace/panel/' + (params.toString() ? `?${params.toString()}` : '')
       response.writeHead(303, { 'set-cookie': exchanged.cookie, location, 'cache-control': 'no-store' })
       response.end()
@@ -123,10 +126,14 @@ export function createWorkspaceApi({ workspace, internal = false }) {
       if (url.pathname === '/api/workspace/panel-ticket') {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         const body = Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
-        const issued = workspace.sessions.issueTicket({
-          botId: typeof body?.botId === 'string' ? body.botId : null,
-          path: typeof body?.path === 'string' ? body.path : null,
-        })
+        const roomId = typeof body?.roomId === 'string' && body.roomId ? body.roomId : null
+        let botId = typeof body?.botId === 'string' ? body.botId : null
+        if (roomId) {
+          let members
+          try { members = workspace.roomMemberIds(roomId) } catch { return json(response, 404, { error: 'ROOM_NOT_FOUND' }) }
+          if (!botId || !members.includes(botId)) botId = members[0] ?? null
+        }
+        const issued = workspace.sessions.issueTicket({ botId, path: typeof body?.path === 'string' ? body.path : null, roomId })
         return json(response, 200, { ...issued, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
       }
 
@@ -135,6 +142,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         const html = renderWorkspacePanelHtml({
           initialBotId: url.searchParams.get('botId') ?? '',
           initialPath: url.searchParams.get('path') ?? '',
+          initialRoomId: url.searchParams.get('roomId') ?? '',
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
       }
@@ -145,6 +153,14 @@ export function createWorkspaceApi({ workspace, internal = false }) {
       if (url.pathname === '/api/workspace/panel/app.js') {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         return sendStatic(response, 200, 'text/javascript; charset=utf-8', WORKSPACE_PANEL_JS, { 'content-security-policy': PANEL_CSP })
+      }
+
+      if (url.pathname === '/api/workspace/room-members') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        let ids
+        try { ids = workspace.roomMemberIds(url.searchParams.get('roomId') ?? '') } catch { return json(response, 404, { error: 'ROOM_NOT_FOUND' }) }
+        const members = ids.map(id => workspace.bots.get(id)).map(b => ({ id: b.id, name: b.name, position: b.position ?? '', projectRoot: workspace.backend.botDefaultRoot(b) }))
+        return json(response, 200, { roomId: url.searchParams.get('roomId'), members })
       }
 
       if (url.pathname === '/api/workspace/bots') {

@@ -3,6 +3,8 @@ const boot = JSON.parse(document.body.dataset.boot || '{}')
 const state = {
   bots: [],
   botId: boot.initialBotId || '',
+  roomId: boot.initialRoomId || '',
+  stash: {}, // botId -> { tabs, activeTabPath, currentDir } so a room member's open files survive switching
   currentDir: boot.initialPath || '',
   mode: 'editor',
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
@@ -64,6 +66,7 @@ function activeTab() {
 }
 
 function renderTabs() {
+  if (state.roomId) renderRoomMembers()
   const box = $('openTabs')
   box.innerHTML = ''
   for (const tab of state.tabs) {
@@ -434,7 +437,7 @@ function connectBrowserSession(sessionId) {
 function wireEvents() {
   document.querySelectorAll('.mode-tabs button').forEach(btn => { btn.onclick = () => setMode(btn.dataset.mode) })
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
-  $('botSelect').onchange = async e => { state.botId = e.target.value; await loadTree('') }
+  $('botSelect').onchange = e => void switchBot(e.target.value)
   $('goDirBtn').onclick = () => void loadTree($('dirInput').value.trim())
   $('upDirBtn').onclick = () => {
     const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
@@ -618,9 +621,40 @@ function wireEvents() {
   })
 }
 
+async function switchBot(id) {
+  if (id === state.botId) return
+  state.stash[state.botId] = { tabs: state.tabs, activeTabPath: state.activeTabPath, currentDir: state.currentDir }
+  const saved = state.stash[id]
+  state.botId = id
+  state.tabs = saved?.tabs || []
+  state.activeTabPath = saved?.activeTabPath || ''
+  $('botSelect').value = id
+  renderRoomMembers()
+  renderTabs()
+  renderEditor()
+  await loadTree(saved?.currentDir || '')
+}
+
+function renderRoomMembers() {
+  const box = $('roomMembers')
+  if (!state.roomId) return
+  box.style.display = 'flex'
+  box.innerHTML = ''
+  for (const b of state.bots) {
+    const open = b.id === state.botId ? state.tabs.length : (state.stash[b.id]?.tabs.length || 0)
+    const btn = document.createElement('button')
+    btn.className = b.id === state.botId ? 'active' : ''
+    btn.textContent = b.name + (open ? ' · ' + open : '')
+    btn.onclick = () => void switchBot(b.id)
+    box.appendChild(btn)
+  }
+}
+
 async function init() {
   wireEvents()
-  const { bots } = await api('/api/workspace/bots')
+  const { bots } = state.roomId
+    ? { bots: (await api('/api/workspace/room-members?roomId=' + encodeURIComponent(state.roomId))).members }
+    : await api('/api/workspace/bots')
   state.bots = bots
   const sel = $('botSelect')
   sel.innerHTML = ''
@@ -632,6 +666,7 @@ async function init() {
   }
   if (!state.botId && bots[0]) state.botId = bots[0].id
   sel.value = state.botId
+  renderRoomMembers()
   await loadTree(state.currentDir)
 }
 

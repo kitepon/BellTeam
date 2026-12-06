@@ -683,7 +683,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     push: { seatApproval: item => notifications.question({ id: item.id, botId: item.botId }) },
     // Until the Owner has linked the one connection (or after he removes it) P1 answers UNAVAILABLE: nothing is filed and the entry stays in-app only.
     decisions: approvalBoxPort })
-  const workspace = createWorkspaceService({ bots, seatRun, terminals: () => terminals, messenger, conversationAssembly })
+  const workspace = createWorkspaceService({ bots, rooms: () => rooms, seatRun, terminals: () => terminals, messenger, conversationAssembly })
   const browser = createBrowserService({
     root,
     bots,

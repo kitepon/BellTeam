@@ -140,6 +140,7 @@ flowchart LR
   m_workspace -->|"seat-process"| m_runtime
   m_workspace -->|"connection"| m_terminals
   m_workspace -->|"messages"| m_conversation
+  m_workspace -->|"room-access"| m_conversation
   m_workspace -->|"auth"| m_usage
   m_workspace -->|"browser-live-ws"| m_browser
   m_workspace -->|"browser-settings"| m_browser
