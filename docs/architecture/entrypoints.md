@@ -83,7 +83,7 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | `remember/recall_memory/revise_memory/pin_memory/consolidate_growth/record_knowledge/search_knowledge` | memory serviceまたは席proxy | 最終argsのscope/botIdを子へ渡す。検証は記憶側 |
 | `set_schedule/list_schedules/remove_schedule` | `members/schedules-mcp` → BotRegistry | 省略botIdはfrom |
 | `create_room/list_rooms/get_room/update_room/delete_room/invite_to_room/leave_room` | RoomRegistry + MCP権限関数 | 作成者を参加者へ。一覧は参加部屋。更新/削除は部屋の参加者。invite/leaveをその判定と一括化しない |
-| `list_messages/list_room_messages/list_queued_messages` | store / rooms / internalApi.queue | MCP直接履歴はHTTPのカード合成と同じではない |
+| `list_messages/list_room_messages/list_queued_messages` | store / rooms / internalApi.queue | MCP直接履歴はHTTPのカード合成と同じではない。`list_messages`・`list_room_messages`は新しい方から1ページ（`limit`既定100・最大500、`before`=行ID、`has_more`）だけを返し、全件は返さない（Jiz F3 2026-12-06）。書き出し`/api/*/export`は全件のまま |
 | `bughub_*` | `createBugHubSecurity` | 既存BugHub APIへactor/credentialを付けて中継。SEC所見の正本は外部 |
 | 別MCP `update_user_rules` | `callOwnerTool` → `UserRules` → 全体指示更新 | このowner MCPを登録した席だけの窓口。通常toolへ統合しない |
 

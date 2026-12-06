@@ -221,8 +221,14 @@ async function updateUserRules({ args, from, registry, userRules, store, deliver
   const after = normalizeUserRules(args.text)
   if (after === before) return { text: before, changed: false }
   // outgoing = a from=user row, written only by user.post, which Bots lack (conversation authority); a recorded non-user author never counts.
-  const request = (await store.timeline(from)).findLast(item => item?.kind === 'message' && item.direction === 'outgoing'
-    && (item.messageAuthor?.kind ?? 'user') === 'user' && String(item.message ?? '').trim())
+  // Newest first: only the latest Owner message is cited, so a long log is not read whole when the store has an index.
+  const mine = item => item?.kind === 'message' && item.direction === 'outgoing'
+    && (item.messageAuthor?.kind ?? 'user') === 'user' && String(item.message ?? '').trim()
+  let request
+  if (store.timelineView) {
+    const index = await store.timelineView(from)
+    for (let i = index.length - 1; i >= 0 && !request; i--) if (mine(index.at(i))) request = index.at(i)
+  } else request = (await store.timeline(from)).findLast(mine)
   const bot = registry.get(from)
   const diff = userRulesDiff(before, after)
   const { text } = await userRules.botUpdate(after, { before, botId: from,

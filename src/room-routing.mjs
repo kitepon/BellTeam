@@ -1,6 +1,8 @@
 // room-v2 (rooms.md "Auto recipient"): Jev picks the one member whose role owns the Owner's message, assign-owner style.
 // Anything unclear (cross-cutting, general or planning talk, low confidence, no key, a Jev error) goes to the room's default recipient: a message is never held or dropped.
 const CLEAR = 0.6
+// F24: the send waits for Jev before it saves or delivers anything; a hung call must not hold the Owner's message (rooms.md: a message is never held).
+export const ROUTING_TIMEOUT_MS = 1500
 
 export async function chooseRoomMember({ room, message, members, defaultBotId, fetcher = fetch, apiKey = process.env.TYPESAFE_API_KEY }) {
   const fallback = { botId: defaultBotId, routedBy: 'jev-fallback' }
@@ -10,6 +12,7 @@ export async function chooseRoomMember({ room, message, members, defaultBotId, f
       `名前: ${member.name}\n役職: ${member.position || '未設定'}\n役割: ${member.role || '未設定'}${member.id === defaultBotId ? '\n（この部屋の窓口・統括）' : ''}`]))
     const response = await fetcher('https://api.typesafe.ai/v1/systemone', {
       method: 'POST',
+      signal: AbortSignal.timeout(ROUTING_TIMEOUT_MS),
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         model: 'jev-latest',
