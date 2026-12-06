@@ -293,6 +293,7 @@ internal static class CoreStrings
     public static string HomeSessions_Title_1 => Get("HomeSessions_Title_1");
     public static string ImageFile_Mime_1 => Get("ImageFile_Mime_1");
     public static string ImageFile_ReadAsync_1 => Get("ImageFile_ReadAsync_1");
+    public static string ImageFile_ReadAsync_2 => Get("ImageFile_ReadAsync_2");
     public static string LatticeChart_Banner_1 => Get("LatticeChart_Banner_1");
     public static string LatticeChart_Banner_2 => Get("LatticeChart_Banner_2");
     public static string LatticeChart_Banner_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeChart_Banner_3"), a0);

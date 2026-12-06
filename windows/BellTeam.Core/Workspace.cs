@@ -35,7 +35,8 @@ public enum PresenceTone { Working, Online, Offline }
 public interface IImageCodec<TImage>
 {
     Task<TImage> DecodeAsync(byte[] bytes);
-    Task<(ImageAttachment Data, TImage Preview)> ReadAsync(string path);
+    // Preview is null for a file that is not an image.
+    Task<(ImageAttachment Data, TImage? Preview)> ReadAsync(string path);
     // A pasted image: its PNG bytes and a preview the draft may keep after the clipboard changes.
     (byte[] Png, TImage Preview) Pasted(TImage image);
 }
@@ -690,10 +691,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         draft.Attaching = true; ActionError = null; DraftChanged();
         try
         {
-            var loaded = new List<(ImageAttachment Data, TImage Preview)>();
+            var loaded = new List<(ImageAttachment Data, TImage? Preview)>();
             foreach (var path in paths) loaded.Add(await codec.ReadAsync(path));
             if (!drafts.TryGetValue(key, out var current) || current != draft) return;
-            foreach (var image in loaded) { attachmentPreviews[image.Data] = image.Preview; draft.Attachments.Add(image.Data); }
+            foreach (var image in loaded) { attachmentPreviews[image.Data] = image.Preview!; draft.Attachments.Add(image.Data); }
         }
         catch (Exception error) { ActionError = CoreStrings.Workspace_AttachFilesAsync_2(error.Message); }
         finally { draft.Attaching = false; DraftChanged(); }

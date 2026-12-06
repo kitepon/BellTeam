@@ -289,6 +289,7 @@
   <data name="HomeSessions_Title_1" xml:space="preserve"><value>このサーバーに入っている端末</value><comment> | sites: HomeSessions.cs:20 Title: - | ja chars: 14</comment></data>
   <data name="ImageFile_Mime_1" xml:space="preserve"><value>PNG・JPEG・WebP・GIFの画像を選んでください。</value><comment> | sites: ImageFile.cs:12 Mime: new InvalidDataException() | ja chars: 29</comment></data>
   <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>画像1枚は25MBまでです。</value><comment> | sites: ImageFile.cs:17 ReadAsync: new InvalidDataException() | ja chars: 14</comment></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>ファイル1つは20MBまでです。</value><comment> | sites: ImageFile.cs ReadAsync: new InvalidDataException() | ja chars: 13</comment></data>
   <data name="LatticeChart_Banner_1" xml:space="preserve"><value>工程表の記録に食い違いがあります。読める分だけ表示しています。</value><comment> | sites: LatticeChart.cs:443 Banner: - | ja chars: 31</comment></data>
   <data name="LatticeChart_Banner_2" xml:space="preserve"><value>直り次第、自動で最新に戻ります。</value><comment> | sites: LatticeChart.cs:443 Banner: - | ja chars: 16</comment></data>
   <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value><comment>{0} = FormatJst(at);  | sites: LatticeChart.cs:444 Banner: LatticeChart_Banner_4() | ja chars: 9</comment></data>
@@ -1012,8 +1013,8 @@
   <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>分身：</value><comment> | sites: WorkGraphModel.cs:38 ChipText: - | ja chars: 3</comment></data>
   <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ログインが必要です。</value><comment> | sites: WorkGraphModel.cs:307 RunAsync: FailedMessage = ...;  | ja chars: 10</comment></data>
   <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>貼り付けた画像.png</value><comment> | sites: Workspace.cs:710 AttachClipboardImage: new ImageAttachment() | ja chars: 11</comment></data>
-  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>画像の読み込みが終わってから追加してください。</value><comment> | sites: Workspace.cs:692 AttachFilesAsync: ActionError = ...;  ; Workspace.cs:708 AttachClipboardImage: ActionError = ...;  | ja chars: 23</comment></data>
-  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>画像を読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: Workspace.cs:702 AttachFilesAsync: ActionError = ...;  | ja chars: 17</comment></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>ファイルの読み込みが終わってから追加してください。</value><comment> | sites: Workspace.cs:692 AttachFilesAsync: ActionError = ...;  ; Workspace.cs:708 AttachClipboardImage: ActionError = ...;  | ja chars: 23</comment></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>ファイルを読み込めませんでした。{0}</value><comment>{0} = error.Message;  | sites: Workspace.cs:702 AttachFilesAsync: ActionError = ...;  | ja chars: 17</comment></data>
   <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>接続を確認しています…</value><comment> | sites: Workspace.cs:284 ConnectAsync: ConnectionStatus = ...;  | ja chars: 11</comment></data>
   <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>このサーバーにログインしてください。</value><comment> | sites: Workspace.cs:294 ConnectAsync: new BellApiException() | ja chars: 18</comment></data>
   <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>接続先が認証を拒否しました。サーバーの設定を確認してください。</value><comment> | sites: Workspace.cs:294 ConnectAsync: new BellApiException() | ja chars: 31</comment></data>

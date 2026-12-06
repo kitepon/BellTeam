@@ -186,7 +186,7 @@ public partial class MainWindow : Window, IInspectorHost
     }
     private async void Attach_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = AppStrings.AvatarActions_ChangeAsync_1, Multiselect = true, Title = AppStrings.MainWindow_xaml_Attach_Click_2 };
+        var dialog = new OpenFileDialog { Filter = AppStrings.MainWindow_xaml_Attach_Click_3, Multiselect = true, Title = AppStrings.MainWindow_xaml_Attach_Click_2 };
         if (dialog.ShowDialog(this) == true) await model.AttachFilesAsync(dialog.FileNames);
     }
     private void RemoveImage_Click(object sender, RoutedEventArgs e) { if (sender is Button { Tag: ImageAttachment image }) model.RemoveAttachment(image); }

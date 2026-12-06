@@ -39,6 +39,27 @@ public sealed class PhaseTwoTests
         Assert.Equal("d1", await api.SendAsync(new("bot-bell", false), "", [image], null));
     }
 
+    [Fact]
+    public async Task AFileThatIsNotAnImageTravelsAsFilesAndAnImageStaysAnImage()
+    {
+        var path = Path.GetTempFileName(); await File.WriteAllBytesAsync(path, [1, 2, 3]);
+        try
+        {
+            var file = await ImageFile.ReadAsync(path);
+            Assert.Equal("application/octet-stream", file.Mime);
+            using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
+            {
+                using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+                Assert.Equal(0, body.RootElement.GetProperty("images").GetArrayLength());
+                var sent = body.RootElement.GetProperty("files")[0];
+                Assert.Equal(file.Name, sent.GetProperty("name").GetString()); Assert.Equal("AQID", sent.GetProperty("data").GetString());
+                return StubHandler.Json("""{"delivery_id":"d1"}""");
+            }));
+            Assert.Equal("d1", await api.SendAsync(new("bot-bell", false), "", [file], null));
+        }
+        finally { File.Delete(path); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

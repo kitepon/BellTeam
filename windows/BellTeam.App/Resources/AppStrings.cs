@@ -403,6 +403,7 @@ internal static class AppStrings
     public static string MainWindow_xaml_AskServerChange_1 => Get("MainWindow_xaml_AskServerChange_1");
     public static string MainWindow_xaml_AskServerChange_2 => Get("MainWindow_xaml_AskServerChange_2");
     public static string MainWindow_xaml_Attach_Click_2 => Get("MainWindow_xaml_Attach_Click_2");
+    public static string MainWindow_xaml_Attach_Click_3 => Get("MainWindow_xaml_Attach_Click_3");
     public static string MainWindow_xaml_Composer_Pasting_1 => Get("MainWindow_xaml_Composer_Pasting_1");
     public static string MainWindow_xaml_DeleteAccountAsync_1 => Get("MainWindow_xaml_DeleteAccountAsync_1");
     public static string MainWindow_xaml_DeleteAccountAsync_2 => Get("MainWindow_xaml_DeleteAccountAsync_2");
