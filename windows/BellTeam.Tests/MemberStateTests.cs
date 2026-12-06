@@ -17,6 +17,15 @@ public sealed class MemberStateTests
     private static Bot ReadBot(string fields, bool online = false) => JsonSerializer.Deserialize<BotsResponse>(J($"{{'bots':[{{'id':'b','name':'ユキ','displayName':'ユキ','online':{(online ? "true" : "false")}{fields}}}]}}"), BellApi.Json)!.Bots.Single();
     private static TimelineMessage ReadMessage(string fields) => JsonSerializer.Deserialize<MessagePage>(J($"{{'items':[{{'id':'m','at':'2026-11-11T00:00:00Z','message':'本文'{fields}}}],'has_more':false}}"), BellApi.Json)!.Items.Single();
 
+    // Owner 2026-12-06: the profile's chart buttons skip a chart with no tasks (counts.total 0); no counts = shown.
+    [Fact]
+    public void TheProfileChartButtonsSkipChartsWithNoTasks()
+    {
+        static LatticeChartSummary Chart(string id, string by, LatticeCounts? counts) => new() { ProjectId = id, CreatedBy = by, Counts = counts };
+        var kept = ProfileView.OwnedWithTasks([Chart("full", "b", new(3, 1, 1, 0, 0)), Chart("empty", "b", new(0, 0, 0, 0, 0)), Chart("none", "b", null), Chart("other", "x", new(5, 0, 0, 0, 0))], "b");
+        Assert.Equal(["full", "none"], kept.Select(chart => chart.ProjectId));
+    }
+
     // ---- seatLaunch ----
     [Theory]
     [InlineData(",'seatLaunch':{'code':'TARGET_MISMATCH','action':'端末のホスト鍵を確認してください','terminalId':'mac','at':'2026-11-10T02:00:00Z'}", "端末で起動できません：端末のホスト鍵を確認してください")]

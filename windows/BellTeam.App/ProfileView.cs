@@ -270,7 +270,7 @@ public sealed class ProfileView : StackPanel
         var frame = SettingsUi.Card(card); frame.Padding = new Thickness(16); return frame;
     }
 
-    // Apple DesktopInspector ownedCharts (a91/a92, Owner 2026-11-14): one button per chart this member made (createdBy), read once per member shown.
+    // Apple DesktopInspector ownedCharts (a91/a92, Owner 2026-11-14): one button per chart this member made (createdBy) that still has tasks (counts.total > 0; Owner 2026-12-06; no counts = shown), read once per member shown.
     // A list that cannot be read (an older server answers 404) shows no buttons; the failure goes to the trace like Apple's diagnostics.
     private (string Id, LatticeChartSummary[] Charts)? ownedCharts;
     private StackPanel? chartButtons;
@@ -283,12 +283,13 @@ public sealed class ProfileView : StackPanel
             var list = await workspace.Management.Api.ChartsAsync(token);
             // A slower read for a member no longer shown must not replace the shown member's.
             if (ownedCharts?.Id != botId) return;
-            ownedCharts = (botId, list.Charts.Where(chart => chart.CreatedBy == botId).ToArray());
+            ownedCharts = (botId, OwnedWithTasks(list.Charts, botId));
             RenderCharts(workspace, botId);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception failure) { System.Diagnostics.Trace.TraceWarning($"GET /api/lattice/charts for the member's chart buttons: {failure.Message}"); }
     }
+    internal static LatticeChartSummary[] OwnedWithTasks(IEnumerable<LatticeChartSummary> charts, string botId) => [.. charts.Where(chart => chart.CreatedBy == botId && chart.Counts is not { Total: 0 })];
     private void RenderCharts(Workspace workspace, string botId)
     {
         if (chartButtons is null || workspace.Selected?.Bot?.Id != botId) return;
