@@ -153,7 +153,7 @@ export class Diagnostics {
     this.investigationsFile = investigationsFile
     this.investigations = {}
     this.rows = new Map()
-    this.pending = Promise.resolve()
+    this.chain = Promise.resolve()
     this.nextSave = null
     this.lastSave = null
   }
@@ -181,9 +181,14 @@ export class Diagnostics {
   }
 
   // 更新は順に行を書き換え、保存は待っている分を1回にまとめる。返事は保存のあと。
+  // 受け付けた更新が全部保存されるまで待つ（停止・引き継ぎの排出が使う）。
+  get pending() {
+    return Promise.allSettled([this.chain, this.lastSave]).then(() => {})
+  }
+
   mutate(change) {
-    const run = this.pending.then(change)
-    this.pending = run.catch(() => {})
+    const run = this.chain.then(change)
+    this.chain = run.catch(() => {})
     return run.then(async ({ result, unchanged, rollback }) => {
       if (!unchanged) {
         try { await this.save() } catch (error) { rollback?.(); throw error }

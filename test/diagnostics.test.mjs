@@ -289,3 +289,12 @@ test('同時に来た記録の保存は1回にまとめ、返事は保存のあ�
   assert.ok(writes.size < 10, `writes=${writes.size}`)
   assert.equal(JSON.parse(await readFile(path, 'utf8'))[0].occurrence_count, 50)
 })
+
+test('pendingは受け付けた記録の保存が済むまで解決しない', async () => {
+  const path = join(root, 'pending-covers-save.json')
+  const diagnostics = new Diagnostics(path)
+  await diagnostics.initialize()
+  void diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server' })
+  await diagnostics.pending
+  assert.equal(JSON.parse(await readFile(path, 'utf8')).length, 1)
+})
