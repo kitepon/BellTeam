@@ -140,6 +140,27 @@ The request and response follow the [Usage settings contract](architecture/modul
 
 Screenshots with fixture data: [Linux list](assets/screenshots/linux/linux-rate-limit-fallback.png), [Android list](assets/screenshots/android/android-rate-limit-fallback.png), and [Android editor](assets/screenshots/android/android-rate-limit-fallback-edit.png).
 
+## Memory control settings
+
+Linux and Android open the same Avalonia page (`SettingsPage.Memory`, `SettingsMemory.cs`) from a button on the Advanced page. It is Owner only: the server answers 403 to an internal caller, and an older server answers 404 or 503, which the page shows as unavailable. The shared Core part (`windows/BellTeam.Core/MemoryBudget.cs`, `PlanningApi`) holds the models, the range checks and the five calls; the Windows and Apple screens use the same contract. The server contract is [memory-budget.md](architecture/modules/execution/memory-budget.md) (live-seat budget and "Applying container `mem_limit`").
+
+```mermaid
+flowchart LR
+  advanced[Advanced page button] --> page[SettingsMemory page]
+  page -->|read with capped back-off until it answers| api[BellApi: Owner connection]
+  api -->|GET memoryBudget and GET memoryBudget/container| server[Public HTTP API]
+  page -->|Validate ranges, then one PATCH with expectedRevision| api
+  api -->|409 or unknown outcome| reread[Read the latest record again, keep nothing sent twice]
+  reread --> page
+  page -->|Restart confirmation shown first| confirm[Confirm 'restart BellTeam']
+  confirm -->|One POST apply-container with a new requestId and confirmContainerRestart true| api
+  api -->|Operation| watch[Read apply-container/requestId every 2 s]
+  watch -->|Connection lost during the restart: wait with back-off, never stop| watch
+  watch -->|completed or failed, 404 means it never started| page
+```
+
+The budget saves only on the Save button. The container limit is applied only after the restart confirmation, with one POST; a lost answer is settled by reading the change by its `requestId` (a 404 means it never started), never by sending it again. While the server restarts the page keeps reading the operation with the shared back-off and shows that it is waiting; it ends only when the updater reports `completed` or `failed`, and a failure shows the code and what happened to the old limit (rollback). A change already running when the page opens is watched the same way, and a second one cannot be started until it ends.
+
 
 ## Prohibition Rules settings
 

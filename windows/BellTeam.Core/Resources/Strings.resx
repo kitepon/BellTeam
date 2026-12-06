@@ -1114,4 +1114,18 @@ AI
   <data name="ConversationDraft_Label_5" xml:space="preserve"><value>デフォルト（統括）</value></data>
   <data name="ConversationDraft_Label_6" xml:space="preserve"><value>デフォルト: {0}</value></data>
   <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>{0}宛て</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>メモリ上限は1〜1024GBで入れてください。空欄なら、コンテナの上限に従います。</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>早期休止の割合は10〜95%で入れてください。</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>催促保留の割合は15〜99%で入れてください。</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>早期休止の割合は、催促保留の割合より小さくしてください。</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>席が休むまでの時間は1〜1440分で入れてください。</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>準備しています。</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>反映しています。BellTeamが再起動するため、つながらない間があります。</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>反映が完了しました。</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>反映に失敗しました。</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>状態を読み取れません（{0}）。</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>元のメモリ上限へ戻しました。</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>元のメモリ上限へ戻す処理も失敗しました。サーバーの状態を確認してください。</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>元のメモリ上限へ戻す処理を実行できませんでした。サーバーの状態を確認してください。</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>コンテナのメモリ上限は{0}〜{1}GBで入れてください。空欄なら上限なしです。</value></data>
 </root>
