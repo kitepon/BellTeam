@@ -34,7 +34,7 @@ async function present(path) {
 // Runs as the seat user (harness-accounts.md "Identity"): the engine is another user and cannot open the seat's files.
 // Self-contained on purpose: it is stringified into `node -e` for the parent's seat runner. No module-scope names.
 export async function seatFiles(op, ...args) {
-  const { chmod, copyFile, lstat, mkdir, readdir, readFile, rename, symlink } = await import('node:fs/promises')
+  const { chmod, copyFile, lstat, mkdir, readdir, readFile, rename, symlink, unlink } = await import('node:fs/promises')
   const { join } = await import('node:path')
   const error = code => Object.assign(new Error(code), { code })
   const present = async path => { try { return await lstat(path) } catch (cause) { if (cause.code === 'ENOENT') return null; throw cause } }
@@ -75,6 +75,11 @@ export async function seatFiles(op, ...args) {
       const value = (await response.json())?.account?.email
       return typeof value === 'string' && value ? value : null
     } catch { return null }
+  }
+  // Sign-out of a slot: its token file and its root's .credentials.json (the login). Missing files are already out.
+  if (op === 'remove') {
+    for (const path of args) { try { await unlink(path) } catch (cause) { if (cause.code !== 'ENOENT') throw cause } }
+    return null
   }
   // The token file's mtime only (one login per slot); never its content.
   if (op === 'stamp') { const entry = await present(args[0]); return entry?.isFile() ? entry.mtimeMs : null }
@@ -476,6 +481,20 @@ export class HarnessAccounts {
       return limits.length === state.limits.length ? state : { ...state, limits }
     })
     this.syncReread()
+  }
+
+  // Owner 2026-12-06: delete the login of an authenticated slot. Claude only: the other harnesses' credentials belong to their CLIs (Aiterm).
+  // Seats already running keep the token in their env until they restart; the slot is not logged in from now, so no seat is placed on it.
+  async removeLogin(harness, slot) {
+    if (harness !== 'claude') throw fail('ACCOUNT_HARNESS_INVALID')
+    if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
+    await this.seat('remove', this.tokenFile(harness, slot), join(this.root(harness, slot), '.credentials.json'))
+    await this.update(state => ({ ...state, signedOut: state.signedOut.filter(entry => entry.harness !== harness || entry.slot !== slot) }))
+    this.labels.delete(`${harness}:${slot}`)
+    this.tokenStamps.delete(`${harness}:${slot}`)
+    this.syncReread()
+    this.emit()
+    return { harness, slot, loggedIn: false }
   }
 
   async resetLimits(slot, observedLimits, harness = 'claude') {
