@@ -36,7 +36,7 @@ public static class SettingsPageInfo
 internal static class SettingsUi
 {
     private static SolidColorBrush Solid(string hex) { var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); brush.Freeze(); return brush; }
-    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#787D91"), Secondary = Solid("#8A8A8E"), Violet = Solid("#6147D4"), Red = Solid("#FF3B30"), Green = Solid("#34C759"), Orange = Solid("#FF9500");
+    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), Red = Solid("#FF3B30"), Green = Solid("#34C759"), Orange = Solid("#FF9500");
     public static readonly Brush Canvas = Solid("#F2F2F7"), Hairline = Solid("#E6E6EB"), Fill = Solid("#F0F0F4"), Selection = Solid("#E3E3E8");
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
@@ -80,7 +80,7 @@ internal static class SettingsUi
         return stack;
     }
 
-    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Green, SettingsTone.Violet => Violet, SettingsTone.Orange => Orange, _ => Muted };
+    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Solid("#1E7A3A"), SettingsTone.Violet => Violet, SettingsTone.Orange => Solid("#9A5B00"), _ => Muted };
     // BellBadge: the one state badge of the settings, a tinted capsule; a state word is never a bare coloured word.
     public static Border Badge(string text, SettingsTone tone, string? glyph = null)
     {

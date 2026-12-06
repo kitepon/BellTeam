@@ -10,7 +10,7 @@ namespace BellTeam.App;
 // Page bodies of the Mac settings. Each loader catches its own failures and shows them with the reason; nothing is retried.
 public sealed partial class SettingsWindow
 {
-    private const string PrivacyPolicyUrl = "https://kitepon.dev/privacy/";
+    private const string PrivacyPolicyUrl = "https://kitepon.dev/apps/bellteam/privacy/", TermsUrl = "https://kitepon.dev/apps/bellteam/terms/";
     private const string SupportUrl = "https://kitepon.dev/support/";
 
     private static StackPanel CardTitle(string glyph, string title, double size = 13)
@@ -22,7 +22,7 @@ public sealed partial class SettingsWindow
     private static Border FillRow(UIElement content, Action? click)
     {
         var row = new Border { Child = content, Background = Fill, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 8, 0, 0), Cursor = click is null ? null : System.Windows.Input.Cursors.Hand };
-        if (click is not null) row.MouseLeftButtonUp += (_, _) => click();
+        if (click is not null) { row.MouseLeftButtonUp += (_, _) => click(); row.Focusable = true; row.KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { click(); e.Handled = true; } }; }
         return row;
     }
     private static Button OpenLink(string label, string url, Action<string> failed)
@@ -704,15 +704,16 @@ public sealed partial class SettingsWindow
         var checks = new Dictionary<ConversationOpening, TextBlock>();
         foreach (var (option, label) in new[] { (ConversationOpening.Rise, AppStrings.SettingsEditors_DisplayChoiceText_2), (ConversationOpening.Fade, AppStrings.SettingsEditors_DisplayChoiceText_1) })
         {
-            var line = new Grid { Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand }; line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var line = new Grid { Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand, Focusable = true }; line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             line.Children.Add(Text(label, 13)); var check = Glyph("", 14, Violet); check.Visibility = option == current ? Visibility.Visible : Visibility.Hidden; Grid.SetColumn(check, 1); line.Children.Add(check); checks[option] = check;
             System.Windows.Automation.AutomationProperties.SetName(line, label);
-            line.MouseLeftButtonUp += (_, _) =>
+            Action choose = () =>
             {
                 notice.Children.Clear();
                 try { store.Save(store.Load() with { ConversationOpening = option }); DisplayPreference.Current = option; foreach (var (key, mark) in checks) mark.Visibility = key == option ? Visibility.Visible : Visibility.Hidden; }
                 catch (Exception error) { notice.Children.Add(Banner(AppStrings.SettingsPages_DisplayPage_5(error.Message))); }
             };
+            line.MouseLeftButtonUp += (_, _) => choose(); line.KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { choose(); e.Handled = true; } };
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
@@ -727,6 +728,9 @@ public sealed partial class SettingsWindow
         var account = new AccountView(AccountStore.Local, deleteAccount is null ? null : AskDeleteAccount); lifetime!.Token.Register(account.Dispose);
         var notice = new StackPanel(); var card = new StackPanel(); card.Children.Add(account);
         card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_1, PrivacyPolicyUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(AppStrings.Audit_Terms, TermsUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(Text(AppStrings.Audit_RenewalNote, 13, Secondary, null, new Thickness(0, 10, 0, 0)));
+        card.Children.Add(Text(AppStrings.Audit_Operator, 13, Secondary, null, new Thickness(0, 10, 0, 0)));
         card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_2, SupportUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
         card.Children.Add(notice);
         var holder = Card(card); holder.Margin = new Thickness(0, 16, 0, 0); page.Children.Add(holder);

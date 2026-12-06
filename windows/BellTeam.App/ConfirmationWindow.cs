@@ -5,6 +5,7 @@ namespace BellTeam.App;
 
 public sealed class ConfirmationWindow : Window
 {
+    public static bool Ask(string title, string message) => new ConfirmationWindow(title, message, AppStrings.Audit_Yes) { Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? Application.Current.MainWindow }.ShowDialog() == true;
     public ConfirmationWindow(string title, string message, string accept, string? cancelLabel = null)
     {
         Title = title; Width = 520; SizeToContent = SizeToContent.Height; MaxHeight = SystemParameters.WorkArea.Height; WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize;

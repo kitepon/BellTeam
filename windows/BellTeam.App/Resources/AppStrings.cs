@@ -1089,4 +1089,16 @@ internal static class AppStrings
     public static string SettingsMemory_Waiting => Get("SettingsMemory_Waiting");
     public static string SettingsMemory_Cause(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsMemory_Cause"), a0);
     public static string SettingsMemory_Detail => Get("SettingsMemory_Detail");
+    public static string Audit_Yes => Get("Audit_Yes");
+    public static string Audit_SignOutTitle => Get("Audit_SignOutTitle");
+    public static string Audit_SignOutMessage => Get("Audit_SignOutMessage");
+    public static string Audit_GoalClearTitle => Get("Audit_GoalClearTitle");
+    public static string Audit_GoalClearMessage => Get("Audit_GoalClearMessage");
+    public static string Audit_RestartTitle => Get("Audit_RestartTitle");
+    public static string Audit_RestartMessage => Get("Audit_RestartMessage");
+    public static string Audit_ScheduleDeleteMessage(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Audit_ScheduleDeleteMessage"), a0);
+    public static string Audit_Terms => Get("Audit_Terms");
+    public static string Audit_Operator => Get("Audit_Operator");
+    public static string Audit_FirstScreenNeeds => Get("Audit_FirstScreenNeeds");
+    public static string Audit_RenewalNote => Get("Audit_RenewalNote");
 }

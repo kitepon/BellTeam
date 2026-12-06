@@ -114,7 +114,8 @@ internal sealed class AccountView : StackPanel, IDisposable
         {
             if (Failure is not null) Children.Add(Banner(Failure));
             Children.Add(Button(StoreAccountText.Refresh, () => { _ = ReloadAsync(); return Task.CompletedTask; }, Look.Secondary));
-            Changed?.Invoke(); return;
+            Children.Add(Button(StoreAccountText.SignOut, () => { if (ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) SignOut(); return Task.CompletedTask; }, Look.Secondary));
+            RenderDelete(); Changed?.Invoke(); return;
         }
         Children.Add(Text(Paid is { } p ? LocalFormText.Status(p.Until) : LocalFormText.StatusUnpaid, 14, Secondary, null, new Thickness(0, 10, 0, 0)));
         if (Paid is not null)
@@ -129,7 +130,7 @@ internal sealed class AccountView : StackPanel, IDisposable
             Children.Add(Button(SignInText.Cancel, () => { CancelBrowser(); return Task.CompletedTask; }, Look.Secondary));
         }
         else Children.Add(requestBlock);
-        if (!signingIn || request is not null || Paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { SignOut(); return Task.CompletedTask; }, Look.Secondary));
+        if (!signingIn || request is not null || Paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { if (ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) SignOut(); return Task.CompletedTask; }, Look.Secondary));
         RenderDelete();
         if (Failure is not null) Children.Add(Banner(Failure));
         Changed?.Invoke();

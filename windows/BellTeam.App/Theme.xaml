@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BellTeam.App">
     <local:ButtonGlyphConverter x:Key="ButtonGlyph"/>
     <SolidColorBrush x:Key="Ink" Color="#21293D"/>
-    <SolidColorBrush x:Key="Muted" Color="#787D91"/>
+    <SolidColorBrush x:Key="Muted" Color="#5F6479"/>
     <SolidColorBrush x:Key="Violet" Color="#6147D4"/>
     <SolidColorBrush x:Key="Mint" Color="#2EB39E"/>
     <SolidColorBrush x:Key="Line" Color="#E5E3F0"/>

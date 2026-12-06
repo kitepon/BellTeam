@@ -167,7 +167,7 @@
   <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>BellTeamからの応答がJSONではありません。接続先を確認してください。</value><comment> | sites: BellApi.cs:182 JsonWithStatusAsync: new BellApiException() | ja chars: 39</comment></data>
   <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>BellTeamからの応答が空です。</value><comment> | sites: BellApi.cs:186 JsonWithStatusAsync: new BellApiException() | ja chars: 18</comment></data>
   <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>BellTeamからの応答を読み取れませんでした。{0}</value><comment>{0} = error.Message;  | sites: BellApi.cs:188 JsonWithStatusAsync: new BellApiException() ; GoalModels.cs:132 Bad: - | ja chars: 28</comment></data>
-  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>新着の応答がSSEではありません。</value><comment> | sites: BellApi.cs:273 OpenEventStreamAsync: new BellApiException() | ja chars: 17</comment></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>新着の応答の形式が想定と違います。</value><comment> | sites: BellApi.cs:273 OpenEventStreamAsync: new BellApiException() | ja chars: 17</comment></data>
   <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Cloudflare Accessへログインしてください。</value><comment> | sites: BellApi.cs:166 RawAsync: new BellApiException() ; BellApi.cs:205 ValidateAsync: new BellApiException() ; Workspace.cs:294 ConnectAsync: new BellApiException() | ja chars: 29</comment></data>
   <data name="BellApi_SendAsync_1" xml:space="preserve"><value>BellTeamからの送信応答を読み取れませんでした。</value><comment> | sites: BellApi.cs:81 SendAsync: new BellApiException() | ja chars: 27</comment></data>
   <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>BellTeamからの応答を読み取れませんでした。</value><comment> | sites: BellApi.cs:89 StopBotAsync: new BellApiException() | ja chars: 25</comment></data>
@@ -528,7 +528,7 @@
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>追加機能の設定を読み取れませんでした。接続と認証を確認してください。</value><comment> | sites: PlanningApi.cs:42 FeaturesAsync: new BellApiException() | ja chars: 34</comment></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>設定の保存・反映結果を確認できませんでした。閉じて最新の状態を確認してください。</value><comment> | sites: PlanningApi.cs:53 SaveFeatureAsync: new BellApiException() | ja chars: 40</comment></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}月{1}日({2}) {3}:{4:00}</value><comment>{0} = local.Month; {1} = local.Day; {2} = Weekdays[(int)local.DayOfWeek]; {3} = local.Hour; {4} = local.Minute;  | sites: PlanningModels.cs:125 Format: - | ja chars: 24</comment></data>
-  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>このPCのタイムゾーンをIANA名へ変換できません。</value><comment> | sites: PlanningModels.cs:68 LocalTimezone: new ArgumentException() | ja chars: 26</comment></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>このPCのタイムゾーンを地域名（例: Asia/Tokyo）へ変換できません。</value><comment> | sites: PlanningModels.cs:68 LocalTimezone: new ArgumentException() | ja chars: 26</comment></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>次回未定</value><comment> | sites: PlanningModels.cs:126 Next: - | ja chars: 4</comment></data>
   <data name="PlanningModels_Next_2" xml:space="preserve"><value>未定</value><comment> | sites: PlanningModels.cs:126 Next: PlanningModels_Next_3() | ja chars: 2</comment></data>
   <data name="PlanningModels_Next_3" xml:space="preserve"><value>次回 {0}</value><comment>{0} = (DateTimeOffset.TryParse(nextRunAt, CultureInfo.In...;  | sites: PlanningModels.cs:126 Next: - | ja chars: 6</comment></data>
@@ -854,7 +854,7 @@
   <data name="Terminals_Message_12" xml:space="preserve"><value>鍵の中身はこの画面から送りません。開いた入力欄だけに入れてください。</value><comment> | sites: Terminals.cs:372 Message: statement | ja chars: 34</comment></data>
   <data name="Terminals_Message_13" xml:space="preserve"><value>鍵の種類を読み取れませんでした。画面を開き直してください。</value><comment> | sites: Terminals.cs:373 Message: statement | ja chars: 29</comment></data>
   <data name="Terminals_Message_14" xml:space="preserve"><value>いまは鍵の入力欄を開けません。少し待ってから、もう一度試してください。</value><comment> | sites: Terminals.cs:374 Message: statement | ja chars: 35</comment></data>
-  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeamが端末への接続を準備できませんでした。BellTeamのAitermを更新してから、もう一度試してください。</value><comment> | sites: Terminals.cs:375 Message: statement | ja chars: 62</comment></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeamが端末への接続を準備できませんでした。BellTeamサーバーを更新してから、もう一度試してください。</value><comment> | sites: Terminals.cs:375 Message: statement | ja chars: 62</comment></data>
   <data name="Terminals_Message_16" xml:space="preserve"><value>設定の途中で端末の接続先が変わりました。もう一度「設定する」を押してください。</value><comment> | sites: Terminals.cs:376 Message: statement | ja chars: 39</comment></data>
   <data name="Terminals_Message_2" xml:space="preserve"><value>ユーザーの形が違います。端末にログインする名前を入れてください。</value><comment> | sites: Terminals.cs:361 Message: statement | ja chars: 32</comment></data>
   <data name="Terminals_Message_3" xml:space="preserve"><value>ポートは1から65535の数字にしてください。</value><comment> | sites: Terminals.cs:362 Message: statement | ja chars: 23</comment></data>
@@ -1074,7 +1074,7 @@
 {6}
 
 AI
-ハーネス: {7}
+AIの種類: {7}
 モデル: {8}</value><comment>{0} = bot.DisplayName; {1} = (bot.Online ? "オンライン" : "オフライン"); {2} = Empty(bot.Position); {3} = Empty(bot.ProfileText); {4} = Empty(bot.Personality); {5} = Empty(bot.SpeechStyle); {6} = Empty(bot.Role); {7} = bot.Harness; {8} = Empty(bot.Model, "既定");  | sites: Workspace.cs:241 Profile: - | ja chars: 94</comment></data>
   <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
 

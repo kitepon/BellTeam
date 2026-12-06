@@ -404,7 +404,7 @@ public partial class MainWindow : Window, IInspectorHost
     {
         var show = inspectorVisible && model.HasSelection;
         Inspector.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        InspectorColumn.MinWidth = show ? 280 : 0; InspectorColumn.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        InspectorColumn.MinWidth = show ? 260 : 0; InspectorColumn.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
         UpdateCornerButtons();
     }
     // Mac toolbar: the inspector toggle and the export belong to the conversation, so a page (settings, schedules, goals) or an empty window shows neither.
@@ -523,6 +523,7 @@ public partial class MainWindow : Window, IInspectorHost
     public void ShowOpeningForRender() => ShowStartup(StartupPhase.Checking);
     private async Task SignOutAsync()
     {
+        if (!ConfirmationWindow.Ask(AppStrings.Audit_SignOutTitle, AppStrings.Audit_SignOutMessage)) return;
         ShowConversation(); signingOut = true;
         try { await EndHomeSessionAsync(); model.SignOut(); } finally { signingOut = false; }
         try { if (notifications is not null) await notifications.SetEnabledAsync(false, persist: false); if (access is not null) await access.SignOutAsync(); }
@@ -768,6 +769,7 @@ public partial class MainWindow : Window, IInspectorHost
             CloseUpdateSheet(); return;
         }
         if (StartupHost.Visibility == Visibility.Visible) return;
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D1) { ShowConversation(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D2) { ShowSchedules(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D3) { ShowGoals(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D4) { ShowWorkGraph(); e.Handled = true; }

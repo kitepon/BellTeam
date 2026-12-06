@@ -176,7 +176,7 @@ public sealed class SchedulesWindow : EditorWindow
     private void AskDelete(ScheduledEntry entry)
     {
         alertLayer.Children.Clear();
-        alertLayer.Children.Add(EditorFormView.AlertFrame(AppStrings.ScheduleEditors_AskDelete_1, "", () => alertLayer.Visibility = Visibility.Collapsed,
+        alertLayer.Children.Add(EditorFormView.AlertFrame(AppStrings.ScheduleEditors_AskDelete_1, AppStrings.Audit_ScheduleDeleteMessage(entry.Schedule.Name), () => alertLayer.Visibility = Visibility.Collapsed,
             new AlertChoice(AppStrings.MemberEditors_AskDelete_1, () => _ = ActAsync(() => workspace.Planning.DeleteScheduleAsync(entry, Token)), Destructive: true), new AlertChoice(AppStrings.EditorForm_CloseLabel_1, Bold: true)));
         alertLayer.Visibility = Visibility.Visible;
     }

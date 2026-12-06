@@ -987,7 +987,7 @@
   <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>席の状態</value></data>
   <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>席操作の対応状況を確認中…</value></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>席の状態を取得中…</value></data>
-  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>ハーネス: {0} / 状態: {1}</value><comment>{0} = info.Harness ?? bot.Harness; {1} = info.State ?? "未確認"; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>AIの種類: {0} / 状態: {1}</value><comment>{0} = info.Harness ?? bot.Harness; {1} = info.State ?? "未確認"; </comment></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>既定</value></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast 有効</value></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast 無効</value></data>
@@ -1094,4 +1094,16 @@
   <data name="SettingsMemory_Waiting" xml:space="preserve"><value>つながりません。再起動が終わるのを待っています。</value></data>
   <data name="SettingsMemory_Cause" xml:space="preserve"><value>原因: {0}</value></data>
   <data name="SettingsMemory_Detail" xml:space="preserve"><value>席に使うメモリと、コンテナのメモリ上限を決めます。</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>実行する</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>サインアウトしますか？</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>このPCのBellTeamからサインアウトします。サーバーと会話の記録はそのまま残り、もう一度サインインすれば続きから使えます。</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>ゴールを取り消しますか？</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>このゴールを取り消します。これまでの会話は残りますが、ゴールの進み具合の追跡は止まります。</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>会話セッションを再起動しますか？</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>この担当の会話セッションを再起動します。会話の記録は残りますが、実行中の作業は中断されます。</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>予定「{0}」を削除します。実行済みの結果は残りますが、この予定は元に戻せません。</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>利用規約</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>運営：kitepon.dev　お問い合わせ：contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeamを使うには、ご自身で用意したDockerサーバーと、お持ちのAIのアカウント（Claude・Codexなど）が必要です。登録の前にご確認ください。</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>購入はApp StoreまたはGoogle Playで行います。自動更新の確認と解約は、購入したストアの購読の管理から行えます。</value></data>
 </root>

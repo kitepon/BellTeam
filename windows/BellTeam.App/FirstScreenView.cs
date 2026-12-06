@@ -26,6 +26,7 @@ internal sealed class FirstScreenView : StackPanel
         RoundClip.Apply(icon, 20); System.Windows.Automation.AutomationProperties.SetAutomationId(icon, "first-screen-icon"); hero.Children.Add(icon);
         var name = Text(LocalFormText.AppName, 34, Ink, FontWeights.Bold, new Thickness(0, 14, 0, 0)); name.HorizontalAlignment = HorizontalAlignment.Center; hero.Children.Add(name);
         var purpose = Text(LocalFormText.Purpose, 16, Muted, null, new Thickness(0, 6, 0, 0)); purpose.HorizontalAlignment = HorizontalAlignment.Center; purpose.TextAlignment = TextAlignment.Center; hero.Children.Add(purpose);
+        var needs = Text(AppStrings.Audit_FirstScreenNeeds, 13, Ink, null, new Thickness(0, 12, 0, 0)); needs.TextAlignment = TextAlignment.Center; needs.HorizontalAlignment = HorizontalAlignment.Center; System.Windows.Automation.AutomationProperties.SetAutomationId(needs, "first-screen-needs"); hero.Children.Add(needs);
         Children.Add(hero);
         var card = new StackPanel();
         if (account.SigningInWithBrowser)
