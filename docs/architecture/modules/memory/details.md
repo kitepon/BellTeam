@@ -53,7 +53,7 @@ flowchart TD
 | 成長へまとめる | `consolidateGrowth` | まずrememberでgrowthを保存。その後、同じDBの元IDを順にconsolidatedへ。無いIDとpinnedは飛ばす |
 | 記憶を探す | `recallMemory` → `searchMemories` | activeだけを返し、本文・kind・importance・metadataを公開。superseded/consolidatedは検索候補から外す |
 | DB接続 | `openMemory/closeDatabases` | SQLite WALとschema/索引を準備。初期化・実処理・rollback・closeの失敗を保持しAggregateErrorへ結合 |
-| 分身の読み取り | `recallMemory/searchKnowledge`（`readOnly: true`）→ `withStoreSnapshot` | 分身の席（seat MCP SK04）だけが渡す。プロジェクトフォルダ内は書かない（オーナー契約 2026-11-10、-wal/-shm も含む。mode=roで開いても-shmが書き換わると実測）。`memory.db`/`index.db` と `-wal` を同じ瞬間の写しとしてOSの一時フォルダへ複写し（複写の前後で ino・size・mtimeNs が変われば複写し直す）、写しを開いて検索し、写しを消す。無い置き場は作らず、空のメモリDBとして空の結果を返す。`ensureRag/ensureMemory` は呼ばない |
+| 分身の読み取り | `recallMemory/searchKnowledge`（`readOnly: true`）→ `withStoreSnapshot` | 分身の席（seat MCP SK04）だけが渡す。プロジェクトフォルダ内は書かない（オーナー契約 2026-11-10、-wal/-shm も含む。mode=roで開いても-shmが書き換わると実測）。`memory.db`/`index.db` と `-wal` を同じ瞬間の写しとしてOSの一時フォルダへ複写し（複写の前後で ino・size・mtimeNs が変われば複写し直す）、写しは源の置き場ごとに1つ残して使い回し（源の ino・size・mtimeNs が変わった時だけ複写し直す。同じ源の読みは1本ずつ、残すのは最大4置き場）、写しを開いて検索する。無い置き場は作らず、空のメモリDBとして空の結果を返す。`ensureRag/ensureMemory` は呼ばない |
 
 `consolidateGrowth`全体は一つのtransactionではない。growth保存後に元記憶の整理で失敗しても、growthが未保存とは言えない。`remember/reviseMemory`のtransaction境界と同じ図へ潰さない。将来ここを変更するなら、重複記憶と原文/根拠の保持を記憶担当と合わせる。
 

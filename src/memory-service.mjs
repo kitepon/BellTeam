@@ -20,25 +20,53 @@ function closeDatabases(databases, errors = []) {
 
 // Even a mode=ro SQLite open rewrites -shm (measured 2026-11-10), so a fork reads private copies outside the project.
 // A missing store reads as an empty in-memory one and is never created.
-async function withStoreSnapshot(sources, read) {
-  const directory = await mkdtemp(join(tmpdir(), 'bellteam-fork-read-'))
-  try {
-    const copies = []
-    for (const source of sources) copies.push(await copyStable(source, join(directory, `${copies.length}.db`)))
-    return await read(copies)
-  } finally { await rm(directory, { recursive: true, force: true }) }
+// The copy is kept per source and reused while the source stamp is unchanged (F27, measured 4-5x on a 20-63MB store); reads of one source run one at a time.
+// shortcut: at most SNAPSHOT_KEEP stores stay copied (oldest dropped), one per source path; raise it if fork reads span more stores.
+const SNAPSHOT_KEEP = 4
+const snapshots = new Map()
+let snapshotDirectory
+
+async function withStoreSnapshot(sources, read, copies = []) {
+  if (copies.length === sources.length) return read(copies)
+  const source = sources[copies.length]
+  let entry = snapshots.get(source)
+  if (entry) snapshots.delete(source)
+  else entry = { tail: Promise.resolve(), stamp: null, path: null }
+  snapshots.set(source, entry)
+  for (const [key, old] of snapshots) {
+    if (snapshots.size <= SNAPSHOT_KEEP) break
+    snapshots.delete(key)
+    old.tail = old.tail.then(() => Promise.all(['', '-wal', '-shm'].map(suffix => old.path && rm(`${old.path}${suffix}`, { force: true })))).catch(() => {})
+  }
+  const run = entry.tail.then(async () => {
+    snapshotDirectory ??= await mkdtemp(join(tmpdir(), 'bellteam-fork-read-'))
+    entry.path ??= join(snapshotDirectory, `${randomUUID()}.db`)
+    const stamp = await storeStamp(source)
+    if (!stamp) copies.push(':memory:')
+    else {
+      if (JSON.stringify(stamp) !== entry.stamp) {
+        entry.stamp = null
+        entry.stamp = JSON.stringify(await copyStable(source, entry.path))
+      }
+      copies.push(entry.stamp ? entry.path : ':memory:')
+    }
+    return withStoreSnapshot(sources, read, copies)
+  })
+  entry.tail = run.catch(() => {})
+  return run
 }
 
 // db and -wal must come from one moment: copy again while a writer changes either between the two stamps.
 async function copyStable(source, target) {
   for (;;) {
     const before = await storeStamp(source)
-    if (!before) return ':memory:'
+    if (!before) return null
     try {
       await rm(`${target}-wal`, { force: true })
+      await rm(`${target}-shm`, { force: true })
       for (const suffix of ['', '-wal']) if (before[suffix]) await copyFile(`${source}${suffix}`, `${target}${suffix}`)
     } catch (error) { if (error.code === 'ENOENT') continue; throw error }
-    if (JSON.stringify(before) === JSON.stringify(await storeStamp(source))) return target
+    if (JSON.stringify(before) === JSON.stringify(await storeStamp(source))) return before
   }
 }
 
