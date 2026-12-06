@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises'
+import {mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import test from 'node:test'
@@ -58,4 +58,33 @@ test('wipe removes reviewer content, keeps the demo setup and login, and is idem
   assert.deepEqual(JSON.parse(await readFile(join(root, 'data/shared/subscription.json'), 'utf8')),
     {schema: 'v1', setupComplete: true, signedTransaction: null, verification: null, error: null, setup: {botId: 'bot-guide'}})
   assert.deepEqual((await wipe(root)).after.categories, {})
+})
+
+// SEC-176: a link planted in the container-writable tree must never make the wipe change anything outside the runtime root.
+test('wipe skips and reports symlinked paths, changes nothing outside the root, and still wipes the rest', async t => {
+  const root = await tree(files), outside = await tree({
+    'memory/keep.db': 'OUTSIDE-MEMORY', 'docs/keep.md': 'OUTSIDE-DOCS', 'history.jsonl': 'OUTSIDE-CLAUDE', 'subscription.json': JSON.stringify({signedTransaction: 'OUTSIDE-JWS'}),
+  })
+  t.after(() => Promise.all([rm(root, {recursive: true, force: true}), rm(outside, {recursive: true, force: true})]))
+  await rm(join(root, 'data/bots/bot-guide/memory'), {recursive: true}) // keep bot-guide plain, plant the links on other names
+  await mkdir(join(root, 'data/bots'), {recursive: true})
+  await symlink(outside, join(root, 'data/bots/bot-linked'), 'dir') // data/bots/<x> -> outside (holds memory/ and docs/)
+  await symlink(outside, join(root, 'home/.claude'), 'dir') // home/.claude -> outside
+  await rm(join(root, 'data/shared/subscription.json'))
+  await symlink(join(outside, 'subscription.json'), join(root, 'data/shared/subscription.json')) // reset target is a link
+  const result = await wipe(root)
+  assert.deepEqual(result.after.skipped, ['data/bots/bot-linked', 'home/.claude', 'data/shared/subscription.json'].sort())
+  for (const kept of ['memory/keep.db', 'docs/keep.md', 'history.jsonl']) assert.equal(await exists(outside, kept), true, kept)
+  assert.equal(await readFile(join(outside, 'subscription.json'), 'utf8'), JSON.stringify({signedTransaction: 'OUTSIDE-JWS'}))
+  assert.equal(await exists(root, 'data/logs'), false) // the rest of the wipe ran
+  assert.equal(await exists(root, 'home/.throughline'), false)
+})
+
+test('check also reports symlinked paths and counts nothing through them', async t => {
+  const root = await tree(files), outside = await tree({'docs/a.md': 'OUTSIDE'})
+  t.after(() => Promise.all([rm(root, {recursive: true, force: true}), rm(outside, {recursive: true, force: true})]))
+  await symlink(outside, join(root, 'data/bots/bot-linked'), 'dir')
+  const result = await check(root)
+  assert.deepEqual(result.skipped, ['data/bots/bot-linked'])
+  assert.equal(result.categories['typed-content'].files, (await check(await tree(files))).categories['typed-content'].files) // the link adds nothing to the counts
 })

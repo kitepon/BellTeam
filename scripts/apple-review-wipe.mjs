@@ -55,6 +55,21 @@ const covers = (rule, path) => { // rule is path or an ancestor of it
 const ancestorOf = (path, rule) => segs(path).length < segs(rule).length && covers(segs(rule).slice(0, segs(path).length).join('/'), path)
 
 const kind = async p => (await lstat(p).catch(() => null)) // null when absent
+
+// SEC-176: a seat in the review container can plant a symlink anywhere it writes (data/bots/<x>, home/.claude, ...). Every path the wipe
+// touches is checked component by component with lstat: a link anywhere in the chain (the last component included) means "skip and report".
+// An absent component ends the walk (nothing to follow). The link itself is what gets reported. Re-checked right before each change, so a link planted after the scan is also refused.
+async function link(root, path) { // the first symlink component (relative), or null when the chain is clean
+  let at = root, rel = ''
+  for (const s of segs(path)) {
+    at = join(at, s); rel = rel ? rel + '/' + s : s
+    const st = await kind(at)
+    if (!st) return null
+    if (st.isSymbolicLink()) return rel
+  }
+  return null
+}
+
 async function countFiles(p) {
   const st = await kind(p)
   if (!st) return {files: 0, bytes: 0, oldest: null}
@@ -69,14 +84,16 @@ async function countFiles(p) {
 }
 
 // Expand a rule's * segments into real paths under root.
-async function expand(root, rule) {
+async function expand(root, rule, skipped) {
   let paths = ['']
   for (const s of segs(rule)) {
     const next = []
     for (const base of paths) {
       if (s !== '*') { next.push(base ? base + '/' + s : s); continue }
       const st = await kind(join(root, base))
-      if (st?.isDirectory()) for (const n of await readdir(join(root, base))) next.push(base + '/' + n)
+      const planted = st ? await link(root, base) : null
+      if (planted) skipped.push(planted)
+      else if (st?.isDirectory()) for (const n of await readdir(join(root, base))) next.push(base + '/' + n)
     }
     paths = next
   }
@@ -84,10 +101,12 @@ async function expand(root, rule) {
 }
 
 // Each target is what a rule removes: [category, path, rule options]. A directory with keep removes its other entries only.
-async function targets(root) {
+async function targets(root, skipped = []) {
   const out = []
   for (const [category, rule, opt = {}] of WIPE)
-    for (const path of await expand(root, rule)) {
+    for (const path of await expand(root, rule, skipped)) {
+      const planted = await link(root, path)
+      if (planted) { skipped.push(planted); continue }
       const st = await kind(join(root, path))
       if (!st) continue
       if (opt.reset) { // JSON file: the listed keys go back to null, which is the server's own empty state
@@ -118,19 +137,20 @@ async function unclassified(root) {
 }
 
 export async function check(root) {
-  const t = await targets(root), categories = {}
+  const skipped = [], t = await targets(root, skipped), categories = {}
   for (const x of t) {
     const c = categories[x.category] ??= {entries: 0, files: 0, bytes: 0, oldest: null} // oldest: oldest file mtime, to show nothing predates a wipe
     c.entries++; c.files += x.files; c.bytes += x.bytes
     if (x.oldest !== null) c.oldest = c.oldest === null ? x.oldest : Math.min(c.oldest, x.oldest)
   }
   for (const c of Object.values(categories)) if (c.oldest !== null) c.oldest = new Date(c.oldest).toISOString()
-  return {categories, unclassified: await unclassified(root)}
+  return {categories, unclassified: await unclassified(root), skipped: [...new Set(skipped)].sort()}
 }
 
 export async function wipe(root) {
   const before = await check(root)
   for (const x of await targets(root)) {
+    if (await link(root, x.path)) continue // planted after the scan: the next check reports it
     if (x.reset) {
       const file = join(root, x.path), doc = JSON.parse(await readFile(file, 'utf8'))
       for (const k of x.reset) doc[k] = null
