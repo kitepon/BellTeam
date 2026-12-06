@@ -41,9 +41,10 @@ struct SendFailureReconcileObservation {
 
 struct ConversationView: View {
     let target: ChatTarget
+    var onOpenWorkspace: ((String?) -> Void)? = nil
 
     var body: some View {
-        ConversationContent(target: target).id(target)
+        ConversationContent(target: target, onOpenWorkspace: onOpenWorkspace).id(target)
     }
 }
 
@@ -113,6 +114,8 @@ private struct ConversationContent: View {
     @State private var presentedSheet: ConversationSheet?
     @State private var workspacePath: WorkspaceRequest?
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// Set by the iPad/Mac host: the workspace opens in its right pane (DesktopInspector) instead of a sheet.
+    var onOpenWorkspace: ((String?) -> Void)? = nil
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
@@ -125,22 +128,10 @@ private struct ConversationContent: View {
     private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 
-    // Regular width (Mac Catalyst, iPad): the workspace sits beside the chat; compact width keeps the sheet.
-    private var paneOpen: Bool { sizeClass == .regular && workspacePath != nil }
+    // Regular width under the desktop host: the host's right pane shows the workspace; elsewhere (iPhone) a sheet does.
+    private var hosted: Bool { sizeClass == .regular && onOpenWorkspace != nil }
 
-    var body: some View {
-        HStack(spacing: 0) {
-            chat.frame(minWidth: 360)
-            if paneOpen, let request = workspacePath {
-                Divider()
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, onClose: { workspacePath = nil })
-                    .id(request.id)
-                    .environmentObject(store)
-                    .frame(minWidth: 360)
-                    .accessibilityIdentifier("conversation-workspace-pane")
-            }
-        }
-    }
+    var body: some View { chat }
 
     private var chat: some View {
         let botsByID: [String: Bot] = target.isRoom
@@ -212,8 +203,8 @@ private struct ConversationContent: View {
         .onReceive(store.conversationChanges) { changedTarget in
             if changedTarget == target && appIsActive { Task { await load() } }
         }
-        .environment(\.openWorkspacePath, { workspacePath = WorkspaceRequest(path: $0) })
-        .sheet(item: Binding(get: { sizeClass == .regular ? nil : workspacePath }, set: { workspacePath = $0 })) { request in
+        .environment(\.openWorkspacePath, { if hosted { onOpenWorkspace?($0) } else { workspacePath = WorkspaceRequest(path: $0) } })
+        .sheet(item: $workspacePath) { request in
             WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path)
                 .environmentObject(store)
         }
@@ -269,10 +260,12 @@ private struct ConversationContent: View {
                     }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { workspacePath = paneOpen ? nil : WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
-                    .accessibilityLabel("ワークスペース")
-                    .accessibilityIdentifier("conversation-workspace")
+            if !hosted {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { workspacePath = WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
+                        .accessibilityLabel("ワークスペース")
+                        .accessibilityIdentifier("conversation-workspace")
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
