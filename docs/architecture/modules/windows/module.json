@@ -19,6 +19,10 @@
     {
       "module": "auth-mediation",
       "port": "auth-exec (MCP auth_exec; container socket; main-server host socket)"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-panel"
     }
   ],
   "source": [

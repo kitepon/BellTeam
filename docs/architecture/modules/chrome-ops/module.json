@@ -1,0 +1,12 @@
+{
+  "title": "Chrome Ops MCP",
+  "owner": "イサベル",
+  "botId": "bot-2e8ca15c",
+  "scope": "開発者・エージェント向け外部実Chrome操作・DevTools観測・拡張機能開発MCP（kitepon/chrome-ops-mcp）。単独動作する標準外部製品として公開契約のみで接続",
+  "external": true,
+  "provides": [
+    "chrome-ops.mcp (page/snapshot/interact/devtools/extensions)"
+  ],
+  "uses": [],
+  "source": []
+}

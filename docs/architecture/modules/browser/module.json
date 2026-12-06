@@ -1,0 +1,47 @@
+{
+  "title": "内蔵ブラウザ",
+  "owner": "インク",
+  "botId": "bot-16925e6c",
+  "scope": "オンデマンド隔離Chromiumサイドカー制御・外部ブラウザ切替・プロファイル分離(owner/shared/per_bot)・Bot向けブラウザ操作MCP・指揮官向けライブ映像配信と操作引き継ぎ(案A)",
+  "external": false,
+  "provides": [
+    "browser-mcp",
+    "browser-live-ws",
+    "browser-settings"
+  ],
+  "uses": [
+    {
+      "module": "members",
+      "port": "registry"
+    },
+    {
+      "module": "usage",
+      "port": "settings"
+    },
+    {
+      "module": "usage",
+      "port": "notify"
+    },
+    {
+      "module": "runtime",
+      "port": "seat-process"
+    },
+    {
+      "module": "terminals",
+      "port": "connection"
+    },
+    {
+      "module": "integration",
+      "port": "HTTP/MCP"
+    },
+    {
+      "module": "web",
+      "port": "ws-upgrade"
+    },
+    {
+      "module": "chrome-ops",
+      "port": "chrome-ops.mcp (page/snapshot/interact/devtools/extensions)"
+    }
+  ],
+  "source": []
+}

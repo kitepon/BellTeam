@@ -15,6 +15,10 @@
     {
       "module": "web",
       "port": "ratchet-rules-api"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-panel"
     }
   ],
   "source": [

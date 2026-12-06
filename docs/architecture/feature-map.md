@@ -12,6 +12,7 @@
 flowchart LR
   m_approval_box_extension["決裁箱拡張 / デルタ"]
   m_auth_mediation["認証仲介 / ライ"]
+  m_browser["内蔵ブラウザ / インク"]
   m_conversation["会話・履歴 / N102"]
   m_diagnostics["診断 / シグナル"]
   m_distribution["商用配布 / モリー"]
@@ -26,6 +27,7 @@ flowchart LR
   m_usage["利用設定・通知 / ミカ"]
   m_web["Web受付（アプリ用の公開入口） / アドミ"]
   m_work_graph["相関図 / アークレンジャー・ブラック"]
+  m_workspace["ワークスペース / ミルク"]
   m_approval_box_extension -->|"lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta)"| m_lattice
   m_approval_box_extension -->|"secrets"| m_usage
   m_approval_box_extension -->|"registry"| m_members
@@ -37,6 +39,13 @@ flowchart LR
   m_auth_mediation -->|"secrets"| m_usage
   m_auth_mediation -->|"HTTP/MCP"| m_integration
   m_auth_mediation -->|"diagnostics"| m_integration
+  m_browser -->|"registry"| m_members
+  m_browser -->|"settings"| m_usage
+  m_browser -->|"notify"| m_usage
+  m_browser -->|"seat-process"| m_runtime
+  m_browser -->|"connection"| m_terminals
+  m_browser -->|"HTTP/MCP"| m_integration
+  m_browser -->|"ws-upgrade"| m_web
   m_conversation -->|"turn"| m_execution
   m_conversation -->|"registry"| m_members
   m_conversation -->|"notify"| m_usage
@@ -81,6 +90,12 @@ flowchart LR
   m_integration -->|"lattice-seat"| m_lattice
   m_integration -->|"lattice-chart"| m_lattice
   m_integration -->|"http (the module makes the request with the credential added; only the response leaves)"| m_auth_mediation
+  m_integration -->|"workspace-http"| m_workspace
+  m_integration -->|"workspace-panel"| m_workspace
+  m_integration -->|"workspace-html-preview"| m_workspace
+  m_integration -->|"browser-mcp"| m_browser
+  m_integration -->|"browser-live-ws"| m_browser
+  m_integration -->|"browser-settings"| m_browser
   m_lattice -->|"registry"| m_members
   m_lattice -->|"messages"| m_conversation
   m_lattice -->|"approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"| m_approval_box_extension
@@ -121,6 +136,13 @@ flowchart LR
   m_work_graph -->|"observation"| m_execution
   m_work_graph -->|"registry"| m_members
   m_work_graph -->|"history"| m_conversation
+  m_workspace -->|"registry"| m_members
+  m_workspace -->|"seat-process"| m_runtime
+  m_workspace -->|"connection"| m_terminals
+  m_workspace -->|"messages"| m_conversation
+  m_workspace -->|"auth"| m_usage
+  m_workspace -->|"browser-live-ws"| m_browser
+  m_workspace -->|"browser-settings"| m_browser
 ```
 
 ## アプリ・独立製品との接続
@@ -134,7 +156,9 @@ flowchart LR
   m_approval_box_extension["決裁箱拡張 / デルタ"]
   m_auth_mediation["認証仲介 / ライ"]
   m_bridge["call-bridge/grokbot-bridge / リター"]
+  m_browser["内蔵ブラウザ / インク"]
   m_bughub["BugHub / フラジャイル"]
+  m_chrome_ops["Chrome Ops MCP / イサベル"]
   m_conversation["会話・履歴 / N102"]
   m_execution["AI実行制御 / キロ"]
   m_integration["共通入口・結合実装 / モリー"]
@@ -151,13 +175,17 @@ flowchart LR
   m_usage["利用設定・通知 / ミカ"]
   m_web["Web受付（アプリ用の公開入口） / アドミ"]
   m_windows["Windowsアプリ / アニス"]
+  m_workspace["ワークスペース / ミルク"]
   m_android -->|"HTTP/SSE"| m_integration
   m_android -->|"ratchet-rules-api"| m_web
+  m_android -->|"workspace-panel"| m_workspace
   m_apple -->|"HTTP/SSE"| m_integration
+  m_apple -->|"workspace-panel"| m_workspace
   m_approval_box -->|"Steer delivery (aiterm-steer-delivery)"| m_aiterm
   m_approval_box -->|"HTTP/MCP"| m_integration
   m_approval_box_extension -->|"bellteam client (client session on /v1: decisions, attachments GET, events, /me; connector /v1 pairing)"| m_approval_box
   m_bridge -->|"call-bridge delivery (/v0/directory, /v0/deliver)"| m_conversation
+  m_browser -->|"chrome-ops.mcp (page/snapshot/interact/devtools/extensions)"| m_chrome_ops
   m_bughub -->|"diagnostics"| m_integration
   m_conversation -->|"context CLI"| m_throughline
   m_conversation -->|"exports: child-result"| m_aiterm
@@ -171,6 +199,7 @@ flowchart LR
   m_lattice -->|"contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo"| m_lattice_product
   m_linux -->|"HTTP/SSE"| m_integration
   m_linux -->|"ratchet-rules-api"| m_web
+  m_linux -->|"workspace-panel"| m_workspace
   m_memory -->|"context CLI"| m_throughline
   m_runtime -->|"relay"| m_mcp_lazy
   m_runtime -->|"exports: setup-node, setup-integrations, execution-parent-worker, execution-native-setup/server"| m_aiterm
@@ -187,6 +216,7 @@ flowchart LR
   m_windows -->|"HTTP/SSE"| m_integration
   m_windows -->|"ratchet-rules-api"| m_web
   m_windows -->|"auth-exec (MCP auth_exec; container socket; main-server host socket)"| m_auth_mediation
+  m_windows -->|"workspace-panel"| m_workspace
 ```
 
 ## 担当図と公開窓口
@@ -200,8 +230,10 @@ flowchart LR
 | [決裁箱拡張](modules/approval-box-extension/README.md) | デルタ | approvals-app-contract (/api/approvals/*) / decision-task-link / approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md) |
 | [認証仲介](modules/auth-mediation/README.md) | ライ | auth-exec (MCP auth_exec; container socket; main-server host socket) / auth-admin (stop, resume, show, flush, audit, token, entry-set) / grant entry (grant, revoke only from the registered entry program, with the decision record) / key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned) / http (the module makes the request with the credential added; only the response leaves) / sign (a signature or MAC made inside the module; the key never leaves) / ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves) / mail send (the module logs in to the SMTP server and sends; only the result leaves) / gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves) / OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves) |
 | [call-bridge/grokbot-bridge](modules/bridge/README.md) | リター | connection export (call-bridge.connection.v1) / MCP /mcp |
+| [内蔵ブラウザ](modules/browser/README.md) | インク | browser-mcp / browser-live-ws / browser-settings |
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
+| [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
 | [会話・履歴](modules/conversation/README.md) | N102 | messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact |
@@ -220,9 +252,10 @@ flowchart LR
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
 | [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
-| [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway / ratchet-rules-api |
+| [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway / ratchet-rules-api / ws-upgrade |
 | [Windowsアプリ](modules/windows/README.md) | アニス | public |
 | [相関図](modules/work-graph/README.md) | アークレンジャー・ブラック | work-graph |
+| [ワークスペース](modules/workspace/README.md) | ミルク | workspace-http / workspace-panel / workspace-html-preview |
 
 変更前に担当図と接続先の図を読み、図の変更要否と作業範囲を確認する。個別図・接続の変更後は `node scripts/render-feature-map.mjs` で再生成する。
 

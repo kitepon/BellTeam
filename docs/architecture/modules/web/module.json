@@ -6,7 +6,8 @@
   "external": false,
   "provides": [
     "gateway",
-    "ratchet-rules-api"
+    "ratchet-rules-api",
+    "ws-upgrade"
   ],
   "uses": [
     {

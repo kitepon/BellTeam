@@ -106,6 +106,30 @@
     {
       "module": "auth-mediation",
       "port": "http (the module makes the request with the credential added; only the response leaves)"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-http"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-panel"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-html-preview"
+    },
+    {
+      "module": "browser",
+      "port": "browser-mcp"
+    },
+    {
+      "module": "browser",
+      "port": "browser-live-ws"
+    },
+    {
+      "module": "browser",
+      "port": "browser-settings"
     }
   ],
   "source": [
