@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T04:55:50Z",
-  "expiresAt": "2026-12-13T04:55:50Z",
+  "publishedAt": "2026-12-06T05:11:33Z",
+  "expiresAt": "2026-12-13T05:11:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298",
-      "versionId": "sha256:dabd414fc272d03d7ebf5fd6f27e09c9a9d2c8ae8d40e80664281bc5de8b394f",
+      "sourceCommit": "1b6f8d451b92bea8bb2291acc58efcd000ed3a00",
+      "versionId": "sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dabd414fc272d03d7ebf5fd6f27e09c9a9d2c8ae8d40e80664281bc5de8b394f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "メモリ制御の上限・割合・休止時間を、設定で変えられるようにします。初期値は今までと同じです。"
+        "認証仲介の中継に、RepoPatch用の呼び出し口（repopatch-mcp）を追加します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "727c4f1dbbf04b967536ca9bd9809fccf4dd0298",
-      "versionId": "sha256:dabd414fc272d03d7ebf5fd6f27e09c9a9d2c8ae8d40e80664281bc5de8b394f",
+      "sourceCommit": "1b6f8d451b92bea8bb2291acc58efcd000ed3a00",
+      "versionId": "sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:dabd414fc272d03d7ebf5fd6f27e09c9a9d2c8ae8d40e80664281bc5de8b394f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:45a6621dbb9a406c7377a184a3a61b78f831bf16add2772ed91b430d426f1ed3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "メモリ制御の上限・割合・休止時間を、設定で変えられるようにします。初期値は今までと同じです。"
+        "認証仲介の中継に、RepoPatch用の呼び出し口（repopatch-mcp）を追加します。"
       ]
     },
     {
