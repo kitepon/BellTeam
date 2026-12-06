@@ -89,6 +89,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         PushRegistration.Workspace = () => model; AccountDeletion.Run = DeleteAccountAsync; PushRouter.Changed += () => Dispatcher.UIThread.Post(RoutePush); JoinLink.Changed += () => Dispatcher.UIThread.Post(RouteJoin); ShareIntake.Changed += () => Dispatcher.UIThread.Post(RouteShare);
         Window.Pusher = PushPage; Window.Popper = PopPage;
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
+        MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
+        WorkspacePanel.Show = address => new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }.Show();
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         var back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
@@ -104,8 +106,11 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         exportButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Download, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(exportButton, AndroidStrings.PhoneShell_Export);
         exportButton.Click += async (_, _) => await ExportAsync();
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, screenButton, exportButton, edit } };
-        Grid.SetColumn(title, 1); Grid.SetColumn(screenButton, 2); Grid.SetColumn(exportButton, 3); Grid.SetColumn(edit, 4);
+        workspaceButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Folder, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(workspaceButton, LinuxStrings.Workspace_Title);
+        workspaceButton.Click += async (_, _) => await WorkspacePanel.OpenAsync(model, null);
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, screenButton, workspaceButton, exportButton, edit } };
+        Grid.SetColumn(title, 1); Grid.SetColumn(screenButton, 2); Grid.SetColumn(workspaceButton, 3); Grid.SetColumn(exportButton, 4); Grid.SetColumn(edit, 5);
         Grid.SetRow(header, 0);
         var settingsButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 48, Height = 48 };
         Avalonia.Automation.AutomationProperties.SetName(settingsButton, AndroidStrings.PhoneShell_A11y_Settings);
@@ -325,7 +330,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var window = LatticeWindow.Open(model, botId => OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowLattice_1), id => ShowApprovals(id));
         LatticeWindow.Compact = true; window.Show(); return window;
     }
-    private Button exportButton = null!, screenButton = null!;
+    private Button exportButton = null!, screenButton = null!, workspaceButton = null!;
 
     // F13: the schedules and the goals are pages of the same stack as the chart (the Linux pages, linked).
     private void ShowSchedules() { if (!model.Connected) return; var page = new SchedulesPage(model, this); new Window { Title = AndroidStrings.PhoneShell_Entry_Schedules, Content = page }.Show(); _ = page.InitializeAsync(); }
@@ -569,7 +574,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         {
             case nameof(LinuxWorkspace.ScreenVisible): ScreenVisibleChanged(); break;
             case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); RouteShare(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; workspaceButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;

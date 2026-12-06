@@ -71,7 +71,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         private readonly Button latest = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.ArrowDown, 20, Brushes.White, thickness: 2.2), Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 12, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
     private readonly SeatLaunchBar seatLaunchBar = new();
     private readonly SeatApprovalBar seatApprovalBar = new();
-    private readonly Button exportButton;
+    private readonly Button exportButton, workspaceButton;
     private readonly Border stopNoticeBox = new() { CornerRadius = new CornerRadius(16), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 8), Background = BellTheme.QueueFill, IsVisible = false };
     private readonly TextBlock stopNoticeText = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock sendError = new() { Foreground = BellTheme.Red, FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), IsVisible = false };
@@ -118,7 +118,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         approvalBox = new LinuxApprovalBoxDevice(SettingsStore.UserDirectory, () => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
         approvals = new ApprovalsHub(model, approvalBox.Source); approvalBox.Attach(approvals); approvalsEntry = BuildApprovalsEntry(); approvals.Changed += UpdateApprovalsEntry;
         clearSearch = Flat(Icons.Close, 12, LinuxStrings.MainWindow_MainWindow_1, () => { model.Search = ""; search.Text = ""; search.Focus(); }); clearSearch.IsVisible = false;
-        exportButton = BuildExport();
+        exportButton = BuildExport(); workspaceButton = BuildWorkspace();
         attach = CircleOrFlat(Icons.Paperclip, 22, BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_2, AttachAsync, LinuxStrings.MainWindow_MainWindow_3);
         stopCurrent = Circle(BellTheme.Red, LinuxStrings.MainWindow_MainWindow_4, () => _ = model.StopCurrentAsync(), LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White };
@@ -252,6 +252,11 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var button = new Button { Classes = { "plain" }, Background = Brushes.Transparent, Foreground = BellTheme.Ink, FontSize = 14, FontWeight = FontWeight.Normal, Padding = new Thickness(2, 9), Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Children = { icon, new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center } } } };
         AutomationProperties.SetName(button, text); ToolTip.SetTip(button, tip); button.Click += (_, _) => click(); return button;
     }
+    private Button BuildWorkspace()
+    {
+        var button = new Button { Classes = { "plain" }, Width = 38, Height = 38, Padding = default, CornerRadius = new CornerRadius(19), Background = BellTheme.Violet, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(Icons.Folder, 20, Brushes.White) };
+        AutomationProperties.SetName(button, LinuxStrings.Workspace_Title); ToolTip.SetTip(button, LinuxStrings.Workspace_Title); button.Click += async (_, _) => await WorkspacePanel.OpenAsync(model, null); return button;
+    }
     private Button BuildExport()
     {
         // Mac window toolbar button: a violet filled circle with a white glyph.
@@ -334,6 +339,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         model.Entries.CollectionChanged += (_, _) => QueueListRebuild();
         model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
+        MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
         // These events come from the connection's thread.
         model.UpdatesChanged += () => Dispatcher.UIThread.Post(() => _ = RefreshUpdateNoticeAsync());
         if (notifications is not null) notifications.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.UIThread.Post(() => model.ReportActionError(error)); };

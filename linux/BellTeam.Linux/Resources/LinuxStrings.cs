@@ -1096,4 +1096,6 @@ internal static class LinuxStrings
     public static string Exclusions_Pending => Get("Exclusions_Pending");
     public static string Exclusions_PendingNote => Get("Exclusions_PendingNote");
     public static string ScheduleEditors_ShowCommand => Get("ScheduleEditors_ShowCommand");
+    public static string Workspace_Title => Get("Workspace_Title");
+    public static string Workspace_Failed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Workspace_Failed"), a0);
 }
