@@ -428,8 +428,8 @@
   <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>ルームを編集</value><comment> | sites: MainWindow.Inspector.cs:110 ShowRoomSheet: OpenEditorSheet() ; ProfileView.cs:320 EditButton: Prominent() | ja chars: 6</comment></data>
   <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>操作が終わってから画面を切り替えてください。</value><comment> | sites: MainWindow.cs:708 LeavePage: ReportActionError() ; SettingsEditors.cs:108 SelectAsync: ReportActionError() | ja chars: 22</comment></data>
   <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>検索を消去</value><comment> | sites: MainWindow.cs:118 MainWindow: Flat(12) | ja chars: 5</comment></data>
-  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>画像を添付</value><comment> | sites: MainWindow.cs:120 MainWindow: CircleOrFlat(22) ; MainWindow.cs:572 AttachAsync: Title = ...; {} | ja chars: 5</comment></data>
-  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>画像ファイルを添付。ここへドロップ、入力欄へ貼り付けもできます</value><comment> | sites: MainWindow.cs:120 MainWindow: CircleOrFlat(22) | ja chars: 31</comment></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>ファイルを添付</value><comment> | sites: MainWindow.cs:120 MainWindow: CircleOrFlat(22) ; MainWindow.cs:572 AttachAsync: Title = ...; {} | ja chars: 5</comment></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>ファイルを添付。ここへドロップ、画像は入力欄へ貼り付けもできます</value><comment> | sites: MainWindow.cs:120 MainWindow: CircleOrFlat(22) | ja chars: 31</comment></data>
   <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>今の動作を止める</value><comment> | sites: MainWindow.cs:121 MainWindow: Circle() | ja chars: 8</comment></data>
   <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>送信</value><comment> | sites: MainWindow.cs:123 MainWindow: Circle() | ja chars: 2</comment></data>
   <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>送信（Enter）</value><comment> | sites: MainWindow.cs:123 MainWindow: Circle() | ja chars: 9</comment></data>

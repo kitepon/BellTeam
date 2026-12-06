@@ -303,7 +303,7 @@ public sealed class MemberEditorView : EditorFormView
         if (path is null) return;
         try
         {
-            var loaded = await AvaloniaImageCodec.Instance.ReadAsync(path);
+            var loaded = await AvaloniaImageCodec.Instance.ReadImageAsync(path);
             var chosen = await (host ?? throw new InvalidOperationException(LinuxStrings.AvatarEditor_ChooseAsync_2)).CropAsync(loaded.Preview, AvatarVariant.Large, null, true);
             if (chosen?.Selection is not { } selection) return;
             large = BotImageFields.From(AvatarVariant.Large, selection); Edited(); RenderImages();

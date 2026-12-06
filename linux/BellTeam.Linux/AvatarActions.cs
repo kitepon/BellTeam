@@ -139,7 +139,7 @@ public sealed class AvatarActionsView : Grid, IDisposable
         if (!await LoadSettingsAsync()) return;
         var path = await AvatarHost.PickImageAsync(host.OwnerWindow, LinuxStrings.AvatarActions_ChangeAsync_1(variant.Label()));
         if (path is null) return;
-        try { await CropAsync((await AvaloniaImageCodec.Instance.ReadAsync(path)).Preview, null); }
+        try { await CropAsync((await AvaloniaImageCodec.Instance.ReadImageAsync(path)).Preview, null); }
         catch (Exception) { errorText = LinuxStrings.AvatarActions_ChangeAsync_2; Rebuild(); }
     }
 

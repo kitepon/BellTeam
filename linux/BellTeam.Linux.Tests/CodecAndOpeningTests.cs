@@ -30,7 +30,16 @@ public sealed class CodecAndOpeningTests
         var file = Path.Combine(Directory.CreateTempSubdirectory("bt").FullName, "a.png"); await File.WriteAllBytesAsync(file, Png);
         var (data, preview) = await AvaloniaImageCodec.Instance.ReadAsync(file);
         Assert.Equal(("a.png", "image/png"), (data.Name, data.Mime));
-        Assert.Equal(2, preview.PixelSize.Width);
+        Assert.Equal(2, preview!.PixelSize.Width);
+    });
+
+    [Fact]
+    public Task ReadAsyncTakesAnyFileAsAFileWithNoPreview() => Ui.Run(async () =>
+    {
+        var file = Path.Combine(Directory.CreateTempSubdirectory("bt").FullName, "memo.pdf"); await File.WriteAllBytesAsync(file, "%PDF-1.4"u8.ToArray());
+        var (data, preview) = await AvaloniaImageCodec.Instance.ReadAsync(file);
+        Assert.Equal(("memo.pdf", "application/octet-stream"), (data.Name, data.Mime));
+        Assert.Null(preview);
     });
 
     // MessageCard reads Opening when it loads: the flag may only fall after the layout and Loaded jobs of the first page's cards.

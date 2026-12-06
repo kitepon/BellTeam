@@ -505,7 +505,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             var remove = new Button { Classes = { "plain" }, Width = 18, Height = 18, Padding = default, CornerRadius = new CornerRadius(9), Background = new SolidColorBrush(Color.Parse("#BF21293D")), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -6, -6, 0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(Icons.Close, 8, Brushes.White, thickness: 3) };
             AutomationProperties.SetName(remove, item.RemoveLabel); ToolTip.SetTip(remove, item.RemoveLabel); var data = item.Data; remove.Click += (_, _) => model.RemoveAttachment(data);
-            var tile = Round.Clip(new Image { Source = item.Preview, Stretch = Stretch.UniformToFill, Width = 60, Height = 60 }, 12);
+            var tile = Round.Clip(AttachmentTile.Content(item, 60), 12);
             attachments.Children.Add(new Grid { Margin = new Thickness(0, 8, 10, 8), Width = 60, Height = 60, Children = { tile, remove } });
         }
     }
@@ -570,7 +570,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     private async Task AttachAsync()
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = LinuxStrings.MainWindow_MainWindow_2, AllowMultiple = true, FileTypeFilter = [new FilePickerFileType(LinuxStrings.AvatarEditor_Images_1) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"] }] });
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = LinuxStrings.MainWindow_MainWindow_2, AllowMultiple = true });
         var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToArray();
         if (paths.Length != 0) await model.AttachFilesAsync(paths);
     }
