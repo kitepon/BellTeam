@@ -5,11 +5,19 @@ import { LaunchGate } from '../src/launch-gate.mjs'
 
 const GiB = 2 ** 30
 const reading = anon => async () => ({ anon: anon * GiB, max: 20 * GiB, ratio: anon / 20 })
-const gate = (pressure, time = { at: 0 }) => ({ time, g: new LaunchGate({ pressure, hold: 0.7, seatBytes: GiB, settleMs: 30_000, now: () => time.at }) })
+const gate = (pressure, time = { at: 0 }, hold = 0.7) => ({ time, g: new LaunchGate({ pressure, hold, seatBytes: GiB, settleMs: 30_000, now: () => time.at }) })
 
 test('below HOLD it is not tight; at or above it is', async () => {
   assert.equal(await gate(reading(13)).g.tight(), false)
   assert.equal(await gate(reading(14)).g.tight(), true)
+})
+
+test('dynamic hold function updates threshold immediately', async () => {
+  let hold = 0.7
+  const { g } = gate(reading(14), { at: 0 }, () => hold)
+  assert.equal(await g.tight(), true)
+  hold = 0.8
+  assert.equal(await g.tight(), false)
 })
 
 test('no reading is no pressure', async () => {
