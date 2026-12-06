@@ -761,9 +761,10 @@ export class BotRegistry extends Map {
   }
 
   async readScheduleDocument(id) {
-    const path = join(this.statePath(id), 'schedule.json')
-    if (!await exists(path)) return scheduleDocument([])
-    const value = JSON.parse(await readFile(path, 'utf8'))
+    let text
+    try { text = await readFile(join(this.statePath(id), 'schedule.json'), 'utf8') }
+    catch (error) { if (error.code === 'ENOENT') return scheduleDocument([]); throw error }
+    const value = JSON.parse(text)
     if (value?.schema !== 'bellteam.schedule.v1' || !Array.isArray(value.schedules))
       throw new Error(`SCHEDULE_FILE_INVALID: ${id}`)
     return value

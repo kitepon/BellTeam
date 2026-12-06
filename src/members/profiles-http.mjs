@@ -1,5 +1,7 @@
 import { readCurrentWork } from '../current-work-contract.mjs'
 import { readSeatAccount, readSeatLaunch, readSeatFallback } from '../http-accounts-api.mjs'
+import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 import { json, readJson } from '../http-response.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
 import { avatarVersion, sendAvatar } from '../http-assets.mjs'
@@ -8,6 +10,18 @@ import { avatarVersion, sendAvatar } from '../http-assets.mjs'
 export const listRecent = last => last.kind === 'machine_event'
   ? { id: last.id, kind: 'message', direction: 'incoming', message: last.message, image: false, at: last.at }
   : { id: last.id, kind: last.kind, direction: last.direction, message: last.message, image: last.image, at: last.at }
+
+// The list repeats every Bot's profile text on each read: gzip it when the client accepts, and answer 304 for an unchanged body (F10).
+export function sendList(request, response, value) {
+  const body = Buffer.from(JSON.stringify(value))
+  const etag = `W/"${createHash('sha1').update(body).digest('base64url')}"`
+  const headers = { etag, 'cache-control': 'no-store', vary: 'accept-encoding' }
+  if (request.headers['if-none-match'] === etag) { response.writeHead(304, headers); return response.end() }
+  const gzip = /\bgzip\b/u.test(request.headers['accept-encoding'] ?? '')
+  const out = gzip ? gzipSync(body) : body
+  response.writeHead(200, { ...headers, 'content-type': 'application/json; charset=utf-8', 'content-length': out.length, ...(gzip ? { 'content-encoding': 'gzip' } : {}) })
+  response.end(out)
+}
 
 export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store }) {
   const readMember = id => bots.readMember ? bots.readMember(id) : bots.get(id)
@@ -81,7 +95,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       // a480: pinned Bots first by the time they were pinned, then the rest in the order above (Array sort is stable).
       current.sort((a, b) => Boolean(b.pinnedAt) - Boolean(a.pinnedAt)
         || (a.pinnedAt && b.pinnedAt ? Date.parse(a.pinnedAt) - Date.parse(b.pinnedAt) || a.id.localeCompare(b.id) : 0))
-      return json(response, 200, { bots: current })
+      return sendList(request, response, { bots: current })
     }
     if (request.method === 'POST' && url.pathname === '/api/bots') {
       const bot = await bots.create(await readJson(request))
