@@ -98,6 +98,7 @@ public sealed class AccountCard : StackPanel
     {
         var inner = new StackPanel { Spacing = 8 };
         inner.Children.Add(Text(LocalFormText.WarnTitle, 18, Ink, FontWeight.Bold));
+        inner.Children.Add(Text(AndroidStrings.AccountCard_Renewal, 14, Ink));   // F14: the renewal and where to cancel, before the store purchase starts
         inner.Children.Add(Text(LocalFormText.WarnLoss, 14, Ink));
         inner.Children.Add(Text(LocalFormText.WarnChild, 14, Ink, FontWeight.SemiBold));
         var go = Button(LocalFormText.WarnContinue, () => { warning = false; return RunAsync(async local => await local.PurchaseAsync(MainActivity.Current, offered.ProductId, offered.Offers.FirstOrDefault()?.OfferToken)); }, Look.Primary);
@@ -161,6 +162,7 @@ public sealed class AccountCard : StackPanel
         {
             if (product?.Offers.FirstOrDefault()?.Phases.FirstOrDefault(phase => phase.PriceMicros == 0) is { } free && StoreAccountText.FreeFirst(free.BillingPeriod) is { } freeLine)
                 yield return Text(free.BillingPeriod == "P1M" ? FreePeriod : freeLine, 15, Ink, FontWeight.Bold, new Thickness(0, 6, 0, 0));   // the Play offer's own free phase, as read from Play
+            else if (product is not null) yield return Text(AndroidStrings.AccountCard_Renewal, 13, Ink, null, new Thickness(0, 6, 0, 0));   // F14: no free phase from Play, the renewal sentence still shows
             yield return Text(LocalFormText.JoinLead, 13, Secondary, null, new Thickness(0, 6, 0, 8));
             yield return Way(LocalFormText.Google, ParentAsync, Look.Google, stretch);
             yield return Way(LocalFormText.JoinFromOther, () => { joining = true; Render(); return Task.CompletedTask; }, Look.Secondary, stretch);
@@ -219,7 +221,7 @@ public sealed class AccountCard : StackPanel
         Children.Add(Text(owned ? LocalFormText.Status(null) : paid is { } now ? LocalFormText.Status(now.Until) : LocalFormText.StatusUnpaid, 14, Secondary, null, new Thickness(0, 10, 0, 0)));   // an own Play purchase: its end is Play's, not read here
         if (notice is not null && request is null) Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0)));
 
-        if (owned) { Children.Add(approve ??= new ApprovePanel(token)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
+        if (owned) { Children.Add(approve ??= new ApprovePanel(token)); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
         else if (request is { } open) Children.Add(QrBlock(open.Qr, open.Code));
         else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
@@ -236,7 +238,7 @@ public sealed class AccountCard : StackPanel
         }
         // Apple's sign-in runs in a browser tab that gives no signal when the person closes it: the library waits for the return, so this is the way out.
         if (busy && request is null && attempt is { } signing) { Children.Add(Text(StoreAccountText.SigningInWeb, 13, Muted, null, new Thickness(0, 12, 0, 0))); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
-        if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, () => ReloadAsync(), Look.Secondary));
+        if (!owned && request is null) Children.Add(Button(StoreAccountText.Refresh, async () => { await ReloadAsync(); if (failure is null) { notice = Entitled ? AndroidStrings.AccountCard_RecheckedYes : AndroidStrings.AccountCard_RecheckedNo; Render(); } }, Look.Secondary));
         RenderDelete();
         if (failure is not null) Children.Add(Banner(failure));
     }
