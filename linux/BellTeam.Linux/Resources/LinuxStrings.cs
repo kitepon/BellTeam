@@ -1075,4 +1075,25 @@ internal static class LinuxStrings
     public static string AccountGate_SelfHost => Get("AccountGate_SelfHost");
     public static string StartupViews_ServerSetupView_Android => Get("StartupViews_ServerSetupView_Android");
     public static string Audit_GenericError => Get("Audit_GenericError");
+    public static string Stops_Title => Get("Stops_Title");
+    public static string Stops_Back => Get("Stops_Back");
+    public static string Stops_BackName => Get("Stops_BackName");
+    public static string Stops_Lane => Get("Stops_Lane");
+    public static string Stops_Reason => Get("Stops_Reason");
+    public static string Stops_By => Get("Stops_By");
+    public static string Stops_Open(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Stops_Open"), a0);
+    public static string Stops_Remove => Get("Stops_Remove");
+    public static string Stops_Removing => Get("Stops_Removing");
+    public static string Stops_Cancel => Get("Stops_Cancel");
+    public static string Stops_RemoveName(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Stops_RemoveName"), a0);
+    public static string Exclusions_Title => Get("Exclusions_Title");
+    public static string Exclusions_Row(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Exclusions_Row"), a0);
+    public static string Exclusions_Removing => Get("Exclusions_Removing");
+    public static string Exclusions_Confirm(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Exclusions_Confirm"), a0);
+    public static string Exclusions_Unreadable => Get("Exclusions_Unreadable");
+    public static string Exclusions_Stale => Get("Exclusions_Stale");
+    public static string Exclusions_Entries => Get("Exclusions_Entries");
+    public static string Exclusions_Pending => Get("Exclusions_Pending");
+    public static string Exclusions_PendingNote => Get("Exclusions_PendingNote");
+    public static string ScheduleEditors_ShowCommand => Get("ScheduleEditors_ShowCommand");
 }

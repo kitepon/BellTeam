@@ -44,6 +44,7 @@ public sealed class LatticeWindow : Window
     private bool autoOpened;
     private CancellationTokenSource? listLoop;
     internal LatticeChartPage? Chart { get; private set; }
+    internal LatticeStopsPage? Stops { get; private set; }
     // The chart 一覧 was opened from (switcher): back returns to that same page, scroll position included (screen-spec state diagram List --> Chart: back).
     private LatticeChartPage? back;
     internal Task ListRead { get; private set; } = Task.CompletedTask;
@@ -84,9 +85,10 @@ public sealed class LatticeWindow : Window
         if (origin != workspace.Server) { origin = workspace.Server; list = null; listProblem = null; autoOpened = false; back = null; ShowList(); }
         if (!Wanted) { StopAll(); return; }
         if (Chart is { } chart) { listLoop?.Cancel(); listLoop = null; if (!chart.Running) chart.Run(workspace.Management.Api, workspace.ConnectionToken); }
+        else if (Stops is { } stops) { if (!stops.Running) stops.Run(workspace.Management.Api, workspace.ConnectionToken); }
         else if (listLoop is null) { listLoop = CancellationTokenSource.CreateLinkedTokenSource(workspace.ConnectionToken); ListRead = ReadListAsync(listLoop); }
     }
-    private void StopAll() { listLoop?.Cancel(); listLoop = null; Chart?.Stop(); }
+    private void StopAll() { listLoop?.Cancel(); listLoop = null; Chart?.Stop(); Stops?.Stop(); }
 
     // The reader owns its source: released once it has finished, so hide/show and chart switches leave no registration on the connection token.
     private async Task ReadListAsync(CancellationTokenSource source)
@@ -110,7 +112,7 @@ public sealed class LatticeWindow : Window
             catch (BellApiException error) when (error.RequiresLogin) { listProblem = LatticeChart.LoginRequired; }
             catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound) { listProblem = LatticeChart.OldServer; list = null; }
             catch (Exception) { listProblem = LatticeChart.Reconnecting; }
-            if (Chart is null) RenderList();
+            if (Chart is null && Stops is null) RenderList();
             try { await Task.Delay(TimeSpan.FromSeconds(10), token); } catch (OperationCanceledException) { return; }
         }
     }
@@ -120,7 +122,7 @@ public sealed class LatticeWindow : Window
     internal void ShowList(bool fromChart = false)
     {
         back = fromChart ? Chart : null;
-        Chart?.Stop(); Chart = null;
+        Chart?.Stop(); Chart = null; Stops?.Stop(); Stops = null;
         RenderList(); Sync();
     }
     /// <summary>Back from 一覧 to the chart it was opened from (chevron + chart name, or Esc).</summary>
@@ -143,7 +145,12 @@ public sealed class LatticeWindow : Window
             backButton.Margin = new Thickness(0, 0, 18, 0); backButton.Click += (_, _) => ReturnToChart(); DockPanel.SetDock(backButton, Dock.Left);
             AutomationProperties.SetAutomationId(backButton, "lattice-back"); header.Children.Add(backButton);
         }
-        header.Children.Add(Text(LinuxStrings.LatticeWindow_LatticeWindow_1, 28, Ink, FontWeight.Bold));
+        var title = Text(LinuxStrings.LatticeWindow_LatticeWindow_1, 28, Ink, FontWeight.Bold); DockPanel.SetDock(title, Dock.Left); header.Children.Add(title);
+        if (list is not null && LatticeChart.Shown(list).Length > 0)
+        {
+            var stops = Action(LinuxStrings.Stops_Title); stops.Margin = new Thickness(18, 0, 0, 0); stops.VerticalAlignment = VerticalAlignment.Center; stops.HorizontalAlignment = HorizontalAlignment.Left; stops.Click += (_, _) => ShowStops();
+            AutomationProperties.SetAutomationId(stops, "lattice-stops"); header.Children.Add(stops);
+        }
         body.Children.Add(header);
         if (list is null && listProblem is { } problem && problem != LatticeChart.Reconnecting)
         {
@@ -219,12 +226,20 @@ public sealed class LatticeWindow : Window
         return stack;
     }
 
+    internal void ShowStops()
+    {
+        listLoop?.Cancel(); listLoop = null; pill.IsVisible = false;
+        Chart?.Stop(); Chart = null; back = null;
+        Stops = new LatticeStopsPage(this); page.Content = Stops;
+        Sync();
+    }
+
     // MARK: 工程表
 
     internal void OpenChart(string projectId)
     {
         listLoop?.Cancel(); listLoop = null; pill.IsVisible = false;
-        Chart?.Stop(); back = null;
+        Chart?.Stop(); back = null; Stops?.Stop(); Stops = null;
         Chart = new LatticeChartPage(this, projectId, list?.Charts.FirstOrDefault(chart => chart.ProjectId == projectId));
         page.Content = Chart;
         Sync();

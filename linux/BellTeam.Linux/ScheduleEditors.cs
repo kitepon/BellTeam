@@ -123,7 +123,8 @@ public sealed class SchedulesPage : ListPage
         head.Children.Add(labels);
         var kind = Icons.Draw(KindIcon(schedule.Kind), 17, violet, thickness: 1.8); kind.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(kind, 2); head.Children.Add(kind);
         stack.Children.Add(head);
-        if ((schedule.Command ?? schedule.Prompt) is { } action) stack.Children.Add(Clamp(GoalUi.Text(action, 14, BellTheme.Muted, margin: new Thickness(0, 14, 0, 0)), 3, 20));
+        // K2: a raw shell command never sits on the card (paths and IDs); only the prompt does, as on Windows and the Mac.
+        if (schedule.Command is null && schedule.Prompt is { } action) stack.Children.Add(Clamp(GoalUi.Text(action, 14, BellTheme.Muted, margin: new Thickness(0, 14, 0, 0)), 3, 20));
         var next = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0), Spacing = 6 };
         next.Children.Add(Icons.Draw(RequestIcons.Clock, 14, violet, thickness: 2)); var nextText = GoalUi.Text(ScheduleText.Next(schedule.NextRunAt), 12, violet, FontWeight.Medium); nextText.TextWrapping = TextWrapping.NoWrap; nextText.VerticalAlignment = VerticalAlignment.Center; next.Children.Add(nextText);
         stack.Children.Add(next);
@@ -208,7 +209,7 @@ public sealed class ScheduleEditorView : SheetFormView
         action = Popup(LinuxStrings.ScheduleEditors_ScheduleEditorView_4, [new("prompt", LinuxStrings.ApprovalsDetail_Answering_10), new("command", LinuxStrings.ScheduleEditors_ScheduleEditorView_6)], draft.Action);
         prompt = Field(LinuxStrings.ScheduleEditors_ScheduleEditorView_7, initial?.Schedule.Prompt ?? "", multiline: true, minHeight: 54); prompt.MaxHeight = 136;
         command = Field(LinuxStrings.ScheduleEditors_ScheduleEditorView_8, initial?.Schedule.Command ?? "", multiline: true, minHeight: 36); command.MaxHeight = 85;
-        contentCard.Add(Row(name)); contentCard.Add(kindRow = Labeled(LinuxStrings.ScheduleEditors_ScheduleEditorView_4, action)); contentCard.Add(promptRow = Row(prompt)); contentCard.Add(commandRow = Row(command));
+        contentCard.Add(Row(name)); contentCard.Add(kindRow = Labeled(LinuxStrings.ScheduleEditors_ScheduleEditorView_4, action)); contentCard.Add(promptRow = Row(prompt)); contentCard.Add(commandRow = Row(new Disclosure(LinuxStrings.ScheduleEditors_ShowCommand, command, string.IsNullOrEmpty(command.Text))));
 
         // タイミング
         frequency = Popup(LinuxStrings.ScheduleEditors_ScheduleEditorView_10, Frequencies, draft.Frequency); timingCard.Add(Labeled(LinuxStrings.ScheduleEditors_ScheduleEditorView_10, frequency));

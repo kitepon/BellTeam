@@ -1077,4 +1077,25 @@
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeamは、ご自身のDockerサーバーを用意し、ご自身のAI（Claude・Codexなどのアカウント）をつないで使うアプリです。サーバーとAIの料金は、それぞれの契約でかかります。</value><comment> | sites: AccountGate.cs, LinuxAccountGate.cs | ja chars: 96</comment></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN上のBellTeamのURLを入力してください。外部接続はHTTPSを使います。</value><comment> | sites: StartupViews.cs ServerSetupView: Text(13) (Android) | ja chars: 43</comment></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>うまくいきませんでした。接続を確かめて、少し待ってからもう一度試してください。</value><comment> | sites: UserError.cs | ja chars: 39</comment></data>
+  <data name="Stops_Title" xml:space="preserve"><value>ブロック一覧</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 6</comment></data>
+  <data name="Stops_Back" xml:space="preserve"><value>すべての工程表</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 7</comment></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>すべての工程表へ戻る</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 10</comment></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>担当</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 2</comment></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>理由</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 2</comment></data>
+  <data name="Stops_By" xml:space="preserve"><value>ブロックした人</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 7</comment></data>
+  <data name="Stops_Open" xml:space="preserve"><value>{0}を開く</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 6</comment></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>外す</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 2</comment></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>外しています…</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 7</comment></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>やめる</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 3</comment></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>外す、{0}</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 6</comment></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>稼働中に数えない処理</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 10</comment></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>対象 {0}</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 6</comment></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>外しています…</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 7</comment></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>「{0}」を一覧から外しますか？ 外すと、この処理が動いている席は仕事中に数えます。</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 42</comment></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>一覧を読み込めませんでした。</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 14</comment></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>最新の一覧を読み込めませんでした。前に読んだ一覧を表示しています。</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 33</comment></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>数えない処理</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 6</comment></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>承認を待っている提案</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 10</comment></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>承認箱で答えると一覧に反映します。</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 17</comment></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>コマンドを表示して編集</value><comment> | sites: Stops / Exclusions / ScheduleEditors (F13) | ja chars: 11</comment></data>
 </root>

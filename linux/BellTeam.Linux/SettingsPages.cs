@@ -508,6 +508,11 @@ public sealed partial class SettingsWindow
         memory.HorizontalAlignment = HorizontalAlignment.Left;
         memory.Click += (_, _) => _ = SelectAsync(SettingsPage.Memory);
         page.Children.Add(memory);
+        var exclusions = Capsule(LinuxStrings.Exclusions_Title, Fill, Violet, 10, 14, new Thickness(14, 9));
+        exclusions.Margin = new Thickness(0, 12, 0, 0);
+        exclusions.HorizontalAlignment = HorizontalAlignment.Left;
+        exclusions.Click += (_, _) => _ = SelectAsync(SettingsPage.Exclusions);
+        page.Children.Add(exclusions);
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_Diagnostics, token, "diagnostics");
     }
 
