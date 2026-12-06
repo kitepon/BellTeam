@@ -23,9 +23,10 @@ public sealed class AvatarTile : Border
         ClipToBounds = true;
         Child = new Grid { Children = { label, roomSymbol, image } };
     }
+    public double CornerFactor { get; init; } = .31;
     protected override Size ArrangeOverride(Size finalSize)
     {
-        CornerRadius = new CornerRadius(finalSize.Width * .31); label.FontSize = finalSize.Width * .42; roomSymbol.Width = finalSize.Width * .62; roomSymbol.Height = finalSize.Height * .62;
+        CornerRadius = new CornerRadius(finalSize.Width * CornerFactor); label.FontSize = finalSize.Width * .42; roomSymbol.Width = finalSize.Width * .62; roomSymbol.Height = finalSize.Height * .62;
         return base.ArrangeOverride(finalSize);
     }
     private async Task LoadAsync()
