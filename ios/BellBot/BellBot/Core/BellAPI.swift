@@ -170,6 +170,34 @@ final class BellAPI {
         try await protectedJSON(path: "/api/settings/backgroundAgent", method: "PATCH", body: body)
     }
 
+    func memoryBudget() async throws -> MemoryBudgetRecord {
+        let response: MemoryBudgetResponse = try await get(MemoryBudgetRecord.path)
+        return response.memoryBudget
+    }
+
+    func updateMemoryBudget(_ body: MemoryBudgetUpdate) async throws -> MemoryBudgetRecord {
+        let response: MemoryBudgetResponse = try await protectedJSON(path: MemoryBudgetRecord.path, method: "PATCH", body: body)
+        return response.memoryBudget
+    }
+
+    func containerMemory() async throws -> ContainerMemoryInfo {
+        let response: ContainerMemoryInfoResponse = try await get(ContainerMemoryInfo.path)
+        return response.container
+    }
+
+    /// 非冪等。自動で再送しない（失敗したら呼び出し側が現在の状態を読み直す）。
+    func applyContainerMemory(_ body: ContainerMemoryApply) async throws -> ContainerMemoryOperation {
+        let response: ContainerMemoryOperationResponse = try await protectedJSON(
+            path: MemoryBudgetRecord.path + "/apply-container", method: "POST", body: body)
+        return response.operation
+    }
+
+    func containerMemoryOperation(_ requestId: String) async throws -> ContainerMemoryOperation {
+        let response: ContainerMemoryOperationResponse = try await get(
+            MemoryBudgetRecord.path + "/apply-container/\(requestId)")
+        return response.operation
+    }
+
     func rateLimitFallback() async throws -> RateLimitFallbackRecord {
         let response: RateLimitFallbackResponse = try await get(RateLimitFallbackRecord.path)
         return response.rateLimitFallback
