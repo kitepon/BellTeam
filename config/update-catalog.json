@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T05:11:33Z",
-  "expiresAt": "2026-12-13T05:11:33Z",
+  "publishedAt": "2026-12-06T05:48:43Z",
+  "expiresAt": "2026-12-13T05:48:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -747,8 +747,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
-      "versionId": "107dbdd56c908b1aca353f9b8cd6a00bea98673417a42f55762cd0d437d564bf",
+      "sourceCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e",
+      "versionId": "45a0b682bf18a719842bb2b1991ecc3c81e48854cd3dd88e6ef2fc5de41f6137",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -756,16 +756,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-amd64.tar.gz",
-          "bytes": 15440240,
-          "sha256": "107dbdd56c908b1aca353f9b8cd6a00bea98673417a42f55762cd0d437d564bf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-amd64.tar.gz",
+          "bytes": 15440281,
+          "sha256": "45a0b682bf18a719842bb2b1991ecc3c81e48854cd3dd88e6ef2fc5de41f6137"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "ee1b22bcc0ee4fbc44df328823b5ff12cd592c01def038c53c5b37fbb8ba89b0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10761,
+          "sha256": "ba6d6542ca4af66b296d5483f7bc7dfd37581874cfe85acb865d37d5441a4de3"
         },
-        "signerCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13"
+        "signerCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -777,13 +777,13 @@
         }
       },
       "changes": [
-        "Lattice 0.122.3を取り込みます。"
+        "工程表の「審査待ち」の通知が、その計画を作った人に届くように直します。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13",
-      "versionId": "37ecdf69b9df233de097c94b635a8d92dcc8acc874d3c2c7a3acabce90f06493",
+      "sourceCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e",
+      "versionId": "1a8645dab8c9a575a365004551dd4f48aed722bd0255fab910cc3475b845f7c8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -791,16 +791,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-arm64.tar.gz",
-          "bytes": 15440243,
-          "sha256": "37ecdf69b9df233de097c94b635a8d92dcc8acc874d3c2c7a3acabce90f06493"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-arm64.tar.gz",
+          "bytes": 15440291,
+          "sha256": "1a8645dab8c9a575a365004551dd4f48aed722bd0255fab910cc3475b845f7c8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T032235Z/lattice-a4a185e4f46884ee58086cb96c43c640f52a8e13-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10953,
-          "sha256": "00d66f29ec32818b6c61a60da5609bfa2c4e6bdbf3cf62598e86226717c7dc75"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T054823Z/lattice-2f5e67432108d43b33e5b83b04b778ee3d57ca9e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10808,
+          "sha256": "27de477d219ef2bab9736e97db95455e7d3304ebdb809c1424a2edd94e3391e8"
         },
-        "signerCommit": "a4a185e4f46884ee58086cb96c43c640f52a8e13"
+        "signerCommit": "2f5e67432108d43b33e5b83b04b778ee3d57ca9e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -812,7 +812,7 @@
         }
       },
       "changes": [
-        "Lattice 0.122.3を取り込みます。"
+        "工程表の「審査待ち」の通知が、その計画を作った人に届くように直します。"
       ]
     },
     {
