@@ -13,6 +13,7 @@ public sealed class WorkspacePanelTests
         private readonly HttpMessageInvoker inner = new(new FakeServer());
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
+            if (request.RequestUri!.PathAndQuery == "/api/rooms?avatar=omit") return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"rooms":[{"id":"r1","name":"部屋","memberIds":["b1"]}]}""", Encoding.UTF8, "application/json") };
             if (request.RequestUri!.AbsolutePath != "/api/workspace/panel-ticket") return await inner.SendAsync(request, token);
             Body = await request.Content!.ReadAsStringAsync(token);
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"ticket":"t1","openPath":"/api/workspace/panel/open?ticket=t1"}""", Encoding.UTF8, "application/json") };
@@ -29,6 +30,17 @@ public sealed class WorkspacePanelTests
         await WorkspacePanel.OpenAsync(workspace, "/srv/bellteam/shared/a.md");
         Assert.Equal("http://localhost:8788/api/workspace/panel/open?ticket=t1", shown!.AbsoluteUri);
         Assert.Contains("\"botId\":\"b1\"", server.Body); Assert.Contains("\"path\":\"/srv/bellteam/shared/a.md\"", server.Body);
+    }
+
+    [Fact]
+    public async Task ARoomConversationSendsItsRoomIdAndNoBotId()
+    {
+        var server = new Tickets(); WorkspacePanel.Show = _ => { };
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:8788/", listen: false);
+        await workspace.SelectAsync(workspace.Entries.Single(item => item.Target.IsRoom));
+        await WorkspacePanel.OpenAsync(workspace, null);
+        Assert.Contains("\"roomId\":\"r1\"", server.Body); Assert.Contains("\"botId\":null", server.Body);
     }
 
     [Theory]
