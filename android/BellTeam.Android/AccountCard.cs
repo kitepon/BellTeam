@@ -141,6 +141,9 @@ public sealed class AccountCard : StackPanel
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
         if (PurchaseButton() is { } buy) Children.Add(buy);
+        // F9: a signed-in phone that is not paid (or whose period ended) can still sign out and delete the account from the first screen.
+        if (Local?.KeptSignIn() is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; Render(); return Task.CompletedTask; }, Look.Secondary));
+        RenderDelete();
     }
 
     // Contract 1.68 11.12 (the Owner 2026-12-03): layer 1 = this store's own vendor (Google) beside 「別の端末から参加する」, no sign-in needed to join; layer 2 = Apple and Google, each one makeRequest.
@@ -189,6 +192,7 @@ public sealed class AccountCard : StackPanel
         column.Children.Add(waiting);
         column.Children.Add(Text(LocalFormText.Qr, 14, Ink, null, new Thickness(0, 6, 0, 0)));
         if (JoinCodeView.Create(joinCode ?? qr, LocalFormText.CodeHint) is { } join) column.Children.Add(join);
+        if (Local is { } taking) column.Children.Add(BellTeam.Linux.ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
         if (PurchaseButton() is { } buy) column.Children.Add(buy);
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         column.Children.Add(stop);
@@ -243,6 +247,7 @@ public sealed class AccountCard : StackPanel
         var waiting = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 4, 0, 0) };
         waiting.Children.Add(Glyph(SettingsIcons.Waiting, 16, Muted)); var wt = Text(LocalFormText.WaitingUntil(expiry), 13, Muted); wt.VerticalAlignment = VerticalAlignment.Center; waiting.Children.Add(wt);
         block.Children.Add(waiting);
+        if (Local is { } taking) block.Children.Add(BellTeam.Linux.ReturnLinkBox.Create(async text => { try { return (await taking.TakeAsync(text)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
         var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10));
         stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => attempt?.Cancel();
         block.Children.Add(stop);

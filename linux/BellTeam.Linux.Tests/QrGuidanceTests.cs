@@ -40,13 +40,13 @@ public sealed class QrGuidanceTests
         var first = new LinuxAccountCard(CancellationToken.None, firstScreen: true);
         var texts = first.Children.OfType<TextBlock>().Select(text => text.Text).ToList();
         Assert.Equal([BellTeam.Core.LocalFormText.AppName, BellTeam.Core.LocalFormText.Purpose], texts);
-        var inner = (StackPanel)((Border)first.Children.Last()).Child!;
+        var inner = (StackPanel)first.Children.OfType<Border>().First(border => border.Child is StackPanel).Child!;   // the card; the delete entry (F9) follows it
         Assert.Equal(BellTeam.Core.LocalFormText.FirstSignInChildOnly, ((TextBlock)inner.Children[0]).Text);
         Assert.Equal([BellTeam.Core.SignInText.Apple, BellTeam.Core.SignInText.Google], inner.Children.OfType<Button>().Select(button => (string)button.Content!).ToList());
 
         var screen = (StackPanel)new LinuxAccountCard(CancellationToken.None, firstScreen: true, "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:test").Children.Single();
         var parts = screen.Children.Select(child => child switch { TextBlock text => text.Text, QrView => "qr", Button => "button", _ => "row" }).ToList();
-        Assert.Equal([BellTeam.Core.LocalFormText.WaitingTitle, "qr", "row", BellTeam.Core.LocalFormText.Qr, "row", "button"], parts);   // the second "row": the render scene's sample join code
+        Assert.Equal([BellTeam.Core.LocalFormText.WaitingTitle, "qr", "row", BellTeam.Core.LocalFormText.Qr, "row", "row", "button"], parts);   // the rows: the render scene's sample join code, then the paste box (F11)
         return Task.CompletedTask;
     });
 
