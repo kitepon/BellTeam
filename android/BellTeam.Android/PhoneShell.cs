@@ -337,11 +337,12 @@ public sealed class PhoneShell : UserControl, IMessageHost
         if (TopLevel.GetTopLevel(this) is not { } top) return;
         try
         {
-            var files = await top.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = AndroidStrings.PhoneShell_AttachAsync_1, AllowMultiple = true, FileTypeFilter = [Avalonia.Platform.Storage.FilePickerFileTypes.ImageAll] });
+            var files = await top.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = AndroidStrings.PhoneShell_AttachAsync_1, AllowMultiple = true });
             var paths = new List<string>();
             foreach (var file in files)
             {
-                var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}-{file.Name}");
+                // The file keeps its own name (it is sent under it); the folder keeps copies apart.
+                var path = Path.Combine(Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName, file.Name);
                 await using (var source = await file.OpenReadAsync()) await using (var target = File.Create(path)) await source.CopyToAsync(target);
                 paths.Add(path);
             }
@@ -361,7 +362,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         {
             var remove = new Button { Classes = { "plain" }, Width = 24, Height = 24, Padding = default, CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.Parse("#BF21293D")), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Content = Icons.Draw(Icons.Close, 10, Brushes.White) };
             var data = item.Data; remove.Click += (_, _) => model.RemoveAttachment(data);
-            var tile = new Border { CornerRadius = new CornerRadius(12), ClipToBounds = true, Width = 64, Height = 64, Child = new Image { Source = item.Preview, Stretch = Stretch.UniformToFill } };
+            var tile = new Border { CornerRadius = new CornerRadius(12), ClipToBounds = true, Width = 64, Height = 64, Child = AttachmentTile.Content(item, 64) };
             attachments.Children.Add(new Grid { Margin = new Thickness(0, 4, 10, 8), Width = 64, Height = 64, Children = { tile, remove } });
         }
     }

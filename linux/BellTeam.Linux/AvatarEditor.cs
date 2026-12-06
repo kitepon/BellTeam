@@ -84,7 +84,7 @@ public sealed class AvatarPicker : StackPanel
         if (path is null) return;
         try
         {
-            var loaded = await AvaloniaImageCodec.Instance.ReadAsync(path);
+            var loaded = await AvaloniaImageCodec.Instance.ReadImageAsync(path);
             var outcome = await (host ?? throw new InvalidOperationException(LinuxStrings.AvatarEditor_ChooseAsync_2)).CropAsync(loaded.Preview, variant, null, keepSelection);
             if (outcome is null) return;
             Value = outcome.DataUrl; Selection = outcome.Selection; await LoadAsync(); Chosen?.Invoke(outcome);
