@@ -312,7 +312,7 @@ public sealed class HarnessAccountsTests
                 reset.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 Pump();
                 Assert.Contains(AppStrings.ClaudeReset_Updated(1, 0), Texts(window));
-                Assert.Contains(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
+                Assert.Contains(Texts(window), text => text.Contains(AppStrings.Audit_GenericError, StringComparison.Ordinal)); Assert.DoesNotContain(Texts(window), text => text.Contains("TEMPORARY_FAILURE", StringComparison.Ordinal));
                 Assert.Single(posts);
 
                 failRefresh = false;

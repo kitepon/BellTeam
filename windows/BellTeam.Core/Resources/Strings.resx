@@ -138,10 +138,10 @@
   <data name="Approvals_Reconnect_1" xml:space="preserve"><value>決裁箱に再接続しています…</value><comment> | sites: Approvals.cs:75 Reconnect: - | ja chars: 13</comment></data>
   <data name="Approvals_Retry_1" xml:space="preserve"><value>いまは送れませんでした。答えは残っています。少し待って、もう一度押してください。</value><comment> | sites: Approvals.cs:79 Retry: - | ja chars: 40</comment></data>
   <data name="Approvals_Waiting_1" xml:space="preserve"><value>決裁箱の画面で、許可してください。終わると、ここが自動で読み込みます。</value><comment> | sites: Approvals.cs:81 Waiting: - | ja chars: 35</comment></data>
-  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>モデルとエフォートはCLIの既定で動きます</value><comment> | sites: AvatarImages.cs:63 AiSummary: - | ja chars: 21</comment></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>モデルと思考の深さはCLIの既定で動きます</value><comment> | sites: AvatarImages.cs:63 AiSummary: - | ja chars: 21</comment></data>
   <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>モデルはCLIの既定で動きます</value><comment> | sites: AvatarImages.cs:63 AiSummary: - | ja chars: 15</comment></data>
-  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>エフォートはCLIの既定で動きます</value><comment> | sites: AvatarImages.cs:64 AiSummary: - | ja chars: 17</comment></data>
-  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>選んだモデルとエフォートで動きます</value><comment> | sites: AvatarImages.cs:64 AiSummary: - | ja chars: 17</comment></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>思考の深さはCLIの既定で動きます</value><comment> | sites: AvatarImages.cs:64 AiSummary: - | ja chars: 17</comment></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>選んだモデルと思考の深さで動きます</value><comment> | sites: AvatarImages.cs:64 AiSummary: - | ja chars: 17</comment></data>
   <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>別の画像に変更するには、保持中の選択を破棄してください。</value><comment> | sites: AvatarImages.cs:68 ChangeBlocked: - | ja chars: 28</comment></data>
   <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>画像の保存を確認しました。</value><comment> | sites: AvatarImages.cs:141 ConfirmAsync: ApplyAsync() | ja chars: 13</comment></data>
   <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLIの既定</value><comment> | sites: AvatarImages.cs:57 DefaultValue: - ; SettingsModels.cs:42 Describe: Join() ; SettingsStatus.cs:59 Label: - | ja chars: 6</comment></data>
@@ -446,7 +446,7 @@
   <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>画像を読み込めませんでした。</value><comment> | sites: ManagementModels.cs:102 ImageUnreadable: - | ja chars: 14</comment></data>
   <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>大画像の元画像が残っていないため、現在の切り抜きの外側は再調整できません。</value><comment> | sites: ManagementModels.cs:105 LargeNoSource: - | ja chars: 37</comment></data>
   <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>使えるモデルを確かめています…</value><comment> | sites: ManagementModels.cs:95 LoadingModels: - | ja chars: 15</comment></data>
-  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>オンにすると、AIからのCLI・モデル・エフォートの変更を断ります。ここでの変更はそのまま使えます。</value><comment> | sites: ManagementModels.cs:97 LockNote: - | ja chars: 50</comment></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>オンにすると、AIからのCLI・モデル・思考の深さの変更を断ります。ここでの変更はそのまま使えます。</value><comment> | sites: ManagementModels.cs:97 LockNote: - | ja chars: 50</comment></data>
   <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>このメンバーの会話・予定・記憶を含むプロジェクトを削除し、ルームから外します。元に戻せません。</value><comment> | sites: ManagementModels.cs:115 MemberDeleteFooter: - | ja chars: 47</comment></data>
   <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>AIセッションを停止し、このメンバーの設定・会話・予定・記憶を含むプロジェクトを削除します。ルームからも外れ、元に戻せません。</value><comment> | sites: ManagementModels.cs:117 MemberDeleteMessage: - | ja chars: 63</comment></data>
   <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>「{0}」を削除しますか？</value><comment>{0} = name;  | sites: ManagementModels.cs:116 MemberDeleteTitle: - ; ManagementModels.cs:119 RoomDeleteTitle: - | ja chars: 13</comment></data>
@@ -624,8 +624,8 @@
   <data name="SettingsModels_Problem_1" xml:space="preserve"><value>CLIを選んでください。</value><comment> | sites: SettingsModels.cs:63 Problem: statement | ja chars: 12</comment></data>
   <data name="SettingsModels_Problem_3" xml:space="preserve"><value>モデルを選んでください。</value><comment> | sites: SettingsModels.cs:66 Problem: statement | ja chars: 12</comment></data>
   <data name="SettingsModels_Problem_4" xml:space="preserve"><value>保存されているモデルは現在の候補にありません。選び直してください。</value><comment> | sites: SettingsModels.cs:68 Problem: statement | ja chars: 33</comment></data>
-  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>このモデルはエフォートを指定できません。</value><comment> | sites: SettingsModels.cs:69 Problem: statement | ja chars: 20</comment></data>
-  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>このモデルで使えるエフォートを選んでください。</value><comment> | sites: SettingsModels.cs:70 Problem: statement | ja chars: 23</comment></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>このモデルは思考の深さを指定できません。</value><comment> | sites: SettingsModels.cs:69 Problem: statement | ja chars: 20</comment></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>このモデルで使える思考の深さを選んでください。</value><comment> | sites: SettingsModels.cs:70 Problem: statement | ja chars: 23</comment></data>
   <data name="SettingsModels_Read_1" xml:space="preserve"><value>要約のAIの設定を読み取れませんでした。</value><comment> | sites: SettingsModels.cs:49 Read: new BellApiException() | ja chars: 20</comment></data>
   <data name="SettingsModels_RowText_1" xml:space="preserve"><value>停止中</value><comment> | sites: SettingsModels.cs:22 RowText: - ; SettingsStatus.cs:293 Stop: Attention() ; Workspace.cs:146 ScreenStatus: - | ja chars: 3</comment></data>
   <data name="SettingsModels_RowText_2" xml:space="preserve"><value>確認できません</value><comment> | sites: SettingsModels.cs:22 RowText: - ; SettingsModels.cs:83 Unavailable: - ; SettingsStatus.cs:98 Badge: - ; SettingsStatus.cs:176 Ai: Attention() (+8 more) | ja chars: 7</comment></data>

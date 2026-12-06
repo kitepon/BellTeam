@@ -112,7 +112,7 @@ public partial class MainWindow : Window, IInspectorHost
                 var store = settingsStore;
                 var bounds = RestoreBounds;
                 try { store.Save(store.Load() with { Window = new(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == WindowState.Maximized) }); }
-                catch (Exception error) { MessageBox.Show(this, AppStrings.MainWindow_xaml_MainWindow_1(error.Message), "BellTeam"); }
+                catch (Exception error) { MessageBox.Show(this, AppStrings.MainWindow_xaml_MainWindow_1(UserError.Text(error)), "BellTeam"); }
             };
         }
     }
@@ -130,7 +130,7 @@ public partial class MainWindow : Window, IInspectorHost
     {
         if (sender is not FrameworkElement { DataContext: ConversationEntry entry }) return;
         try { await model.SetPinnedAsync(entry.Target.Id, !entry.Pinned); }
-        catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(AppStrings.MainWindow_xaml_Pin_Click_1(error.Message)); }
+        catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(AppStrings.MainWindow_xaml_Pin_Click_1(UserError.Text(error))); }
     }
     private bool touchDriven;
     private async void Send_Click(object sender, RoutedEventArgs e) => await model.SendAsync();
@@ -527,7 +527,7 @@ public partial class MainWindow : Window, IInspectorHost
         ShowConversation(); signingOut = true;
         try { await EndHomeSessionAsync(); model.SignOut(); } finally { signingOut = false; }
         try { if (notifications is not null) await notifications.SetEnabledAsync(false, persist: false); if (access is not null) await access.SignOutAsync(); }
-        catch (Exception error) { model.ReportActionError(error.Message); }
+        catch (Exception error) { model.ReportActionError(UserError.Text(error)); }
     }
     // Test and render seam: the result alert.
     internal Action<string, string> ShowResult { get; set; } = (title, body) => MessageBox.Show(Application.Current?.MainWindow, body, title, MessageBoxButton.OK);
@@ -573,7 +573,7 @@ public partial class MainWindow : Window, IInspectorHost
             var own = (await model.Planning.HomeSessionsAsync(model.ConnectionToken)).FirstOrDefault(session => session.Current);
             if (own is not null) await model.Planning.EndHomeSessionAsync(own.Id, model.ConnectionToken);
         }
-        catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(error.Message); }
+        catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(UserError.Text(error)); }
         finally { ForgetToken(); }
     }
     private void ForgetToken() { if (tokens is not null && Uri.TryCreate(model.Server, UriKind.Absolute, out var origin)) tokens.Clear(ServerOrigin.Parse(origin.AbsoluteUri)); }
@@ -596,7 +596,7 @@ public partial class MainWindow : Window, IInspectorHost
         if (address == model.Server) { await ConnectAsync(address); return; }
         connecting = true;
         try { model.SignOut(); if (notifications is not null) await notifications.SetEnabledAsync(false, persist: false); if (access is not null) await access.SignOutAsync(); }
-        catch (Exception error) { connecting = false; ShowStartup(StartupPhase.Failure, error.Message); return; }
+        catch (Exception error) { connecting = false; ShowStartup(StartupPhase.Failure, UserError.Text(error)); return; }
         await ConnectAsync(address);
     }
     // The Setup screen's 続ける: a bad address throws back to the field; the connection itself reports through the phases.
@@ -661,7 +661,7 @@ public partial class MainWindow : Window, IInspectorHost
             await model.ConnectAsync(address);
             await EnterAsync(generation, openLogin, null);
         }
-        catch (ArgumentException error) { if (generation == connectGeneration) ShowStartup(StartupPhase.Failure, error.Message); }
+        catch (ArgumentException error) { if (generation == connectGeneration) ShowStartup(StartupPhase.Failure, UserError.Text(error)); }
         finally { if (generation == connectGeneration) connecting = false; }
     }
     private async Task EnterAsync(int generation, bool openLogin, SetupState? known)
@@ -670,7 +670,7 @@ public partial class MainWindow : Window, IInspectorHost
         if (setup is null && model.Connected && !model.NeedsLogin)
             try { setup = await new SetupApi(model.Management.Api).StatusAsync(model.ConnectionToken); }
             catch (OperationCanceledException) when (model.ConnectionToken.IsCancellationRequested) { return; }
-            catch (Exception error) { failure = error.Message; }
+            catch (Exception error) { failure = UserError.Text(error); }
         if (generation != connectGeneration) return;
         var route = StartupRoute.AfterConnect(model.NeedsLogin, model.Connected, setup);
         if (route != StartupPhase.Failure) startupAttempt = 0;
@@ -714,7 +714,7 @@ public partial class MainWindow : Window, IInspectorHost
             if (notifications is not null) await RefreshUpdateNoticeAsync();
         }
         catch (OperationCanceledException) when (model.ConnectionToken.IsCancellationRequested) { }
-        catch (Exception error) { model.ReportActionError(error.Message); }
+        catch (Exception error) { model.ReportActionError(UserError.Text(error)); }
     }
     public async Task OpenNotificationAsync(string server, ChatTarget? target)
     {

@@ -63,7 +63,7 @@ public sealed partial class SettingsWindow
                 catch (Exception error)
                 {
                     failure = RunningExclusions.Failure(error);
-                    readError = failure == RunningExclusionsRead.OldServer ? null : error.Message; exclusionsUnreadable = readError is not null;
+                    readError = failure == RunningExclusionsRead.OldServer ? null : UserError.Text(error); exclusionsUnreadable = readError is not null;
                 }
                 reading = false; RefreshRows(); Render();
             } while (again);

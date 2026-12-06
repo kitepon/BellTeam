@@ -50,10 +50,10 @@ public sealed class SettingsTests
             ["grok"] = new() { Efforts = [], Models = [], Error = new() { Code = "X", Message = "取得できません" } }
         };
         Assert.Null(BackgroundAgentChoices.Problem(catalog, new("codex", "gpt-5", "low")));
-        Assert.Equal("このモデルで使えるエフォートを選んでください。", BackgroundAgentChoices.Problem(catalog, new("codex", "gpt-5", "")));
+        Assert.Equal("このモデルで使える思考の深さを選んでください。", BackgroundAgentChoices.Problem(catalog, new("codex", "gpt-5", "")));
         Assert.Equal("モデルを選んでください。", BackgroundAgentChoices.Problem(catalog, new("codex", "", "")));
         Assert.Equal("保存されているモデルは現在の候補にありません。選び直してください。", BackgroundAgentChoices.Problem(catalog, new("codex", "old", "")));
-        Assert.Equal("このモデルはエフォートを指定できません。", BackgroundAgentChoices.Problem(catalog, new("codex", "plain", "low")));
+        Assert.Equal("このモデルは思考の深さを指定できません。", BackgroundAgentChoices.Problem(catalog, new("codex", "plain", "low")));
         Assert.Null(BackgroundAgentChoices.Problem(catalog, new("codex", "plain", "")));
         Assert.Equal("取得できません", BackgroundAgentChoices.Problem(catalog, new("grok", "x", "")));
         Assert.Equal("モデル候補を読み込めませんでした。", BackgroundAgentChoices.Problem(catalog, new("cursor", "x", "")));

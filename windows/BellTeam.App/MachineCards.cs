@@ -146,7 +146,7 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
             {
                 more.IsEnabled = false; failure.Visibility = Visibility.Collapsed;
                 try { raw[id] = box.Text = await workspace.MachineLineAsync(botId, entry.Seq); more.Visibility = Visibility.Collapsed; }
-                catch (Exception error) { failure.Text = AppStrings.MachineCards_Opened_2(error.Message); failure.Visibility = Visibility.Visible; more.IsEnabled = true; }
+                catch (Exception error) { failure.Text = AppStrings.MachineCards_Opened_2(UserError.Text(error)); failure.Visibility = Visibility.Visible; more.IsEnabled = true; }
             };
             panel.Children.Add(more); panel.Children.Add(failure);
         }
@@ -294,7 +294,7 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
         }
         catch (Exception failure)
         {
-            error.Text = AppStrings.MachineCards_SendAsync_1(failure.Message); error.Visibility = Visibility.Visible;
+            error.Text = AppStrings.MachineCards_SendAsync_1(UserError.Text(failure)); error.Visibility = Visibility.Visible;
             foreach (var control in inputs) control.IsEnabled = true;
         }
         finally { sending = false; if (current?.Request is { Status: "pending" } pending) Changed(pending); }

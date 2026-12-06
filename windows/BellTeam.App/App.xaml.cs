@@ -503,7 +503,7 @@ public partial class App : Application
             var notifications = new DesktopNotifications(new WindowsNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.BeginInvoke(() => _ = main!.OpenNotificationAsync(server, target)));
             main = new MainWindow(workspace, access: access, notifications: notifications, approvalBox: new ApprovalBoxDevice(SettingsStore.UserDirectory), tokens: tokens);
             MainWindow = main;
-            main.Closed += async (_, _) => { workspace.Dispose(); try { await notifications.DisposeAsync(); } catch (Exception error) { MessageBox.Show(AppStrings.App_xaml_OnStartup_57(error.Message), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error); } finally { Shutdown(); } };
+            main.Closed += async (_, _) => { workspace.Dispose(); try { await notifications.DisposeAsync(); } catch (Exception error) { MessageBox.Show(AppStrings.App_xaml_OnStartup_57(UserError.Text(error)), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error); } finally { Shutdown(); } };
             main.Show();
             var settings = new SettingsStore(SettingsStore.UserDirectory).Load();
             if (StartupRoute.Initial(settings.ServerUrl, AccountStore.Paid is not null) == StartupPhase.Account) main.ShowAccount(); else await main.ConnectAsync(settings.ServerUrl!);
@@ -516,7 +516,7 @@ public partial class App : Application
                 // 自動検証で対話ダイアログを出さない。終了コードと標準エラーで失敗を返す。
                 Console.Error.WriteLine(error.ToString());
             }
-            else MessageBox.Show(error.Message, "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error);
+            else MessageBox.Show(UserError.Text(error), "BellTeam", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }

@@ -90,7 +90,7 @@ internal sealed class OnePasswordView
             result = result.Refreshed(item); loaded = true; errorText = null; changed?.Invoke(item);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { errorText = error.Message; }
+        catch (Exception error) { errorText = UserError.Text(error); }
         loading = false; Refresh();
     }
 
@@ -107,7 +107,7 @@ internal sealed class OnePasswordView
             var saved = await workspace.Planning.SaveFeatureAsync(OnePasswordItem.Id, enabled, values); // not tied to the page's token: leaving the page must not abort a PATCH that may already be applied
             result = OnePasswordResult.Saved(saved);
         }
-        catch (Exception error) { result = OnePasswordResult.None; errorText = error.Message; saving = false; setBusy(false); Refresh(); return; }
+        catch (Exception error) { result = OnePasswordResult.None; errorText = UserError.Text(error); saving = false; setBusy(false); Refresh(); return; }
         finally { values.Clear(); }
         try
         {
@@ -116,7 +116,7 @@ internal sealed class OnePasswordView
             if ((OnePasswordItem.State(item) == OnePasswordState.Connected) != (OnePasswordItem.State(current) == OnePasswordState.Connected)) guideOpen = OnePasswordItem.State(item) != OnePasswordState.Connected;
             current = item; result = result.Refreshed(item); changed?.Invoke(item);
         }
-        catch (Exception error) { errorText = AppStrings.OnePasswordView_SaveAsync_2(error.Message); }
+        catch (Exception error) { errorText = AppStrings.OnePasswordView_SaveAsync_2(UserError.Text(error)); }
         saving = false; setBusy(false); Refresh();
     }
 
@@ -152,7 +152,7 @@ internal sealed class OnePasswordView
         button.Click += (_, _) =>
         {
             try { Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception error) { errorText = AppStrings.OnePasswordView_LinkButton_1(error.Message); Refresh(); }
+            catch (Exception error) { errorText = AppStrings.OnePasswordView_LinkButton_1(UserError.Text(error)); Refresh(); }
         };
         return button;
     }

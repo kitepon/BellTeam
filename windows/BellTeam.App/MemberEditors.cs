@@ -212,7 +212,7 @@ public sealed class MemberEditorView : EditorFormView
             Form.Children.Remove(loading); Build(api); Ready = true; Notify();
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
-        catch (Exception error) { loading.Text = error.Message; loading.Foreground = Red; }
+        catch (Exception error) { loading.Text = UserError.Text(error); loading.Foreground = Red; }
     }
 
     private void Build(ManagementApi api)
@@ -418,7 +418,7 @@ public sealed class MemberEditorView : EditorFormView
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
             // No answer, or a server error: it may have saved. Read it back (never send again); the read decides what the owner is told.
             catch (Exception error) when (BellApiException.IsResultUnconfirmed(error)) { await ReadBackAsync(api, edited); RenderNotices(); Notify(); return; }
-            catch (Exception error) { errorText = SaveRefusal(error) ?? error.Message; RenderNotices(); return; }
+            catch (Exception error) { errorText = SaveRefusal(error) ?? UserError.Text(error); RenderNotices(); return; }
             models.SetSavedFastMode(saved.Bot.FastMode); models.SetSavedLocked(saved.Bot.ConfigurationLocked); original = edited with { FastMode = saved.Bot.FastMode, ConfigurationLocked = saved.Bot.ConfigurationLocked ?? edited.ConfigurationLocked };
             await workspace.RefreshManagementAsync();
             if (saved.Applying) { outcome = Outcome.Saved; RenderNotices(); Notify(); return; }
@@ -530,7 +530,7 @@ public sealed class RoomEditorView : EditorFormView
             Form.Children.Remove(loading); Build(); Ready = true; Notify();
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
-        catch (Exception error) { loading.Text = error.Message; loading.Foreground = Red; }
+        catch (Exception error) { loading.Text = UserError.Text(error); loading.Foreground = Red; }
     }
     private void Build()
     {

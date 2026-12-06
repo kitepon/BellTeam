@@ -63,7 +63,7 @@ public sealed class SettingsFallbackTests
                 Assert.Equal(2, server.Reads);
                 Assert.Equal(Next, server.Record.Revision);
                 Assert.Equal(
-                    ["Grok · Grok Fast · すべてのエフォート", "Claude · Claude Opus · すべてのエフォート", "Codex · Codex Sol · 高"],
+                    ["Grok · Grok Fast · すべての思考の深さ", "Claude · Claude Opus · すべての思考の深さ", "Codex · Codex Sol · 高"],
                     Texts(settings).Where(text => text.Contains(" · ")).ToArray());
                 Assert.False(FindButton(settings, "保存").IsEnabled);
             }
@@ -88,7 +88,7 @@ public sealed class SettingsFallbackTests
                 Assert.Equal(2, server.Reads);
                 Assert.Contains("現在サーバーに保存されているパターン", Texts(settings));
                 var draft = Assert.Single(Controls<Expander>(settings));
-                Assert.Contains("Grok · Grok Fast · すべてのエフォート", Texts(draft));
+                Assert.Contains("Grok · Grok Fast · すべての思考の深さ", Texts(draft));
                 Click(settings, "編集中の設定で上書きする");
                 Assert.Equal(2, server.Writes.Count);
                 Assert.Equal(Next, server.Writes[1].GetProperty("expectedRevision").GetString());
@@ -171,7 +171,7 @@ public sealed class SettingsFallbackTests
                 Controls<ComboBox>(settings).ElementAt(1).SelectedValue = "opus";
                 Click(settings, "適用");
                 Assert.False(FindButton(settings, "パターンを追加").IsEnabled);
-                Assert.Contains("Claude · Claude Opus · すべてのエフォート", Texts(settings));
+                Assert.Contains("Claude · Claude Opus · すべての思考の深さ", Texts(settings));
                 Assert.Empty(server.Writes);
             }
             finally { settings.Close(); }

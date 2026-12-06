@@ -1101,4 +1101,7 @@ internal static class AppStrings
     public static string Audit_Operator => Get("Audit_Operator");
     public static string Audit_FirstScreenNeeds => Get("Audit_FirstScreenNeeds");
     public static string Audit_RenewalNote => Get("Audit_RenewalNote");
+    public static string Audit_PasteHint => Get("Audit_PasteHint");
+    public static string Audit_PasteGo => Get("Audit_PasteGo");
+    public static string Audit_GenericError => Get("Audit_GenericError");
 }

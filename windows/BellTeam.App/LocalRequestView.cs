@@ -28,7 +28,8 @@ internal sealed class LocalRequestView : StackPanel
     }
 
     // The request is on screen and the listener waits until expiry.
-    public void ShowRequest(string qrPayload, DateTimeOffset expiry, string? code = null)
+    private TextBlock? takeNote;
+    public void ShowRequest(string qrPayload, DateTimeOffset expiry, string? code = null, Func<string, Task<string?>>? take = null)
     {
         Head();
         // 1.49/1.50 (the Owner's sentence, BellTeam's own text in Core): word for word beside the QR. The QR is the library's join link (longer than the bare text), so it is drawn larger.
@@ -37,6 +38,14 @@ internal sealed class LocalRequestView : StackPanel
         System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "local-request-guidance");
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 10), Children = { qr, guidance } });
         ChildJoinView.AddCodeBlock(this, code, "local-request");
+        if (take is not null)
+        {
+            Children.Add(Text(AppStrings.Audit_PasteHint, 13, Ink, null, new Thickness(0, 4, 0, 0)));
+            var (field, box) = SettingsUi.Field(AppStrings.Audit_PasteHint, ""); Children.Add(field);
+            takeNote = Text("", 13, Red, null, new Thickness(0, 4, 0, 0)); takeNote.Visibility = Visibility.Collapsed;
+            var go = Button(AppStrings.Audit_PasteGo, async () => { var text = box.Text.Trim(); if (text.Length == 0) return; var sentence = await take(text); takeNote.Text = sentence ?? ""; takeNote.Visibility = sentence is null ? Visibility.Collapsed : Visibility.Visible; });
+            Children.Add(go); Children.Add(takeNote);
+        }
         foreach (var note in NetworkNotes.Lines()) Children.Add(Text(note, 12, Muted, null, new Thickness(0, 0, 0, 4)));
         Children.Add(Text(LocalFormText.WaitingUntil(expiry), 13, Muted, null, new Thickness(0, 8, 0, 0)));
         Children.Add(Button(LocalFormText.Cancel, cancel));
@@ -49,6 +58,7 @@ internal sealed class LocalRequestView : StackPanel
         Children.Add(Text(LocalFormText.Lead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
     }
 
+    private static Button Button(string label, Func<Task> click) => Button(label, () => _ = click());
     private static Button Button(string label, Action click)
     {
         var button = Capsule(label, Violet, System.Windows.Media.Brushes.White, 12, 14, new Thickness(16, 10, 16, 10));

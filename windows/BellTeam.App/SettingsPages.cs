@@ -28,7 +28,7 @@ public sealed partial class SettingsWindow
     private static Button OpenLink(string label, string url, Action<string> failed)
     {
         var button = Capsule(label, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 8, 0, 0); button.FontWeight = FontWeights.Normal;
-        button.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception error) { failed(AppStrings.OnePasswordView_LinkButton_1(error.Message)); } };
+        button.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception error) { failed(AppStrings.OnePasswordView_LinkButton_1(UserError.Text(error))); } };
         return button;
     }
     private static TextBlock Loading(string text) => Text(text, 13, Secondary, null, new Thickness(0, 10, 0, 0));
@@ -85,7 +85,7 @@ public sealed partial class SettingsWindow
             };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(error.Message)); }
+        catch (Exception error) { content.Children.Clear(); content.Children.Add(Banner(UserError.Text(error))); }
     }
 
     // ---- チームの決まり ----
@@ -128,7 +128,7 @@ public sealed partial class SettingsWindow
         catch (Exception error)
         {
             if (rulesText is null) { rulesUnreadable = true; RefreshRows(); }
-            content.Children.Clear(); content.Children.Add(Banner(AppStrings.SettingsPages_RulesPageAsync_4(error.Message)));
+            content.Children.Clear(); content.Children.Add(Banner(AppStrings.SettingsPages_RulesPageAsync_4(UserError.Text(error))));
             var again = Capsule(AppStrings.ApprovalsWindow_Toolbar_15, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); again.HorizontalAlignment = HorizontalAlignment.Left; again.Margin = new Thickness(0, 10, 0, 0); again.FontWeight = FontWeights.Normal;
             again.Click += (_, _) => Reopen(); content.Children.Add(again);
         }
@@ -192,7 +192,7 @@ public sealed partial class SettingsWindow
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
         {
-            list.Children.Clear(); list.Children.Add(Text(AppStrings.SettingsPages_LoadHarnessesAsync_2(error.Message), 13, Red, null, new Thickness(0, 10, 0, 0)));
+            list.Children.Clear(); list.Children.Add(Text(AppStrings.SettingsPages_LoadHarnessesAsync_2(UserError.Text(error)), 13, Red, null, new Thickness(0, 10, 0, 0)));
             var retry = Capsule(AppStrings.SettingsPages_LoadHarnessesAsync_3, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); retry.HorizontalAlignment = HorizontalAlignment.Left; retry.Margin = new Thickness(0, 10, 0, 0); retry.FontWeight = FontWeights.Normal;
             retry.Click += (_, _) => _ = LoadHarnessesAsync(list, token); list.Children.Add(retry);
         }
@@ -279,7 +279,7 @@ public sealed partial class SettingsWindow
                 };
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { resetNotice = AppStrings.ClaudeReset_Failed(error.Message); }
+            catch (Exception error) { resetNotice = AppStrings.ClaudeReset_Failed(UserError.Text(error)); }
             finally { host.IsEnabled = true; }
             if (!token.IsCancellationRequested) await Reload();
         }
@@ -292,7 +292,7 @@ public sealed partial class SettingsWindow
             host.IsEnabled = false;
             try { resetNotice = await AccountLogin.RemoveAsync(workspace.Management.Api, slot, token) ? AppStrings.ClaudeLogin_Removed(AccountText.SlotName(slot)) : AppStrings.ClaudeLogin_RemoveUnavailable; }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { resetNotice = AppStrings.ClaudeLogin_RemoveFailed(error.Message); }
+            catch (Exception error) { resetNotice = AppStrings.ClaudeLogin_RemoveFailed(UserError.Text(error)); }
             finally { host.IsEnabled = true; }
             if (!token.IsCancellationRequested) await Reload();
         }
@@ -306,7 +306,7 @@ public sealed partial class SettingsWindow
         AccountsResponse? list;
         try { list = await accounts.ReadAsync(token); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { Failed(error.Message); return; }
+        catch (Exception error) { Failed(UserError.Text(error)); return; }
         if (list is null)
         {
             var (single, oldReady) = AuthRow(harness.Name, [(harness.UsageText, Muted)], harness, auth, null, false, null, null, token); host.Children.Add(single); await oldReady; return;
@@ -363,7 +363,7 @@ public sealed partial class SettingsWindow
         AccountSlot? slot = null; string? readFailure = null;
         try { slot = (await accounts.ReadAsync(token))?.Antigravity?.Slots.FirstOrDefault(item => item.Slot == "1st"); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { readFailure = error.Message; }
+        catch (Exception error) { readFailure = UserError.Text(error); }
         var limit = slot is null ? null : AccountText.AntigravityLimitLine(slot, DateTimeOffset.Now);
         var lines = new List<(string Text, Brush Color)> { (harness.UsageText, Muted) };
         if (limit is not null) lines.Add((limit, Orange));
@@ -389,7 +389,7 @@ public sealed partial class SettingsWindow
                     message = result switch { null => AppStrings.ClaudeReset_Unavailable, { ClearedScopes.Length: 0 } => AppStrings.ClaudeReset_Unchanged, _ => AppStrings.ClaudeReset_Updated(result.ClearedScopes.Length, result.Limits.Length) };
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (Exception error) { message = AppStrings.ClaudeReset_Failed(error.Message); }
+                catch (Exception error) { message = AppStrings.ClaudeReset_Failed(UserError.Text(error)); }
                 finally { host.IsEnabled = true; }
                 if (!token.IsCancellationRequested) await LoadAntigravityAsync(host, harness, auth, token, message);
             };
@@ -468,7 +468,7 @@ public sealed partial class SettingsWindow
                 errorText = null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { errorText = error.Message; }
+            catch (Exception error) { errorText = UserError.Text(error); }
             loading = false; Render();
         }
         async Task SaveAsync(BackgroundAgentSelection draft)
@@ -531,7 +531,7 @@ public sealed partial class SettingsWindow
             var holder = Card(card); holder.Margin = new Thickness(0, 14, 0, 0); page.Children.Add(holder);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { page.Children.Add(Banner(error.Message)); }
+        catch (Exception error) { page.Children.Add(Banner(UserError.Text(error))); }
     }
 
     private async Task OpenOnePasswordSubPageAsync(CancellationToken token)
@@ -541,7 +541,7 @@ public sealed partial class SettingsWindow
         FeatureSetting? feature;
         try { features = await workspace.Planning.FeaturesAsync(token); feature = features.FirstOrDefault(item => item.Id == OnePasswordItem.Id); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { form.Children.Add(Banner(AppStrings.SettingsPages_OnePasswordPageAsync_1(error.Message))); return; }
+        catch (Exception error) { form.Children.Add(Banner(AppStrings.SettingsPages_OnePasswordPageAsync_1(UserError.Text(error)))); return; }
         RefreshRows();
         if (feature is null) { form.Children.Add(Text(AppStrings.SettingsPages_OnePasswordPageAsync_2, 14, Secondary, null, new Thickness(0, 10, 0, 0))); return; }
         var view = onePassword = new OnePasswordView(workspace, feature, form, token, busy => Busy = busy, item => { features = [.. (features ?? []).Where(other => other.Id != item.Id), item]; RefreshRows(); });
@@ -564,7 +564,7 @@ public sealed partial class SettingsWindow
                 card.Children.Add(FeatureRowItem(feature, feature.Id == OnePasswordItem.Id ? () => _ = OpenOnePasswordSubPageAsync(token) : null));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(error.Message, 13, Red, null, new Thickness(0, 10, 0, 0))); }
+        catch (Exception error) { card.Children.Remove(line); card.Children.Add(Text(UserError.Text(error), 13, Red, null, new Thickness(0, 10, 0, 0))); }
     }
 
     // ---- 詳細設定 (稼働中に数えない処理 + 診断連携) ----
@@ -635,7 +635,7 @@ public sealed partial class SettingsWindow
         FeatureSetting? feature;
         try { features = await workspace.Planning.FeaturesAsync(token); feature = features.FirstOrDefault(item => item.Id == OnePasswordItem.Id); token.ThrowIfCancellationRequested(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { form.Children.Add(Banner(AppStrings.SettingsPages_OnePasswordPageAsync_1(error.Message))); return; }
+        catch (Exception error) { form.Children.Add(Banner(AppStrings.SettingsPages_OnePasswordPageAsync_1(UserError.Text(error)))); return; }
         RefreshRows();
         if (feature is null) { form.Children.Add(Text(AppStrings.SettingsPages_OnePasswordPageAsync_2, 14, Secondary, null, new Thickness(0, 10, 0, 0))); return; }
         var view = onePassword = new OnePasswordView(workspace, feature, form, token, busy => Busy = busy, item => { features = [.. (features ?? []).Where(other => other.Id != item.Id), item]; RefreshRows(); });
@@ -699,7 +699,7 @@ public sealed partial class SettingsWindow
         var store = new SettingsStore(SettingsStore.UserDirectory); var notice = new StackPanel();
         ConversationOpening current;
         try { current = store.Load().ConversationOpening; }
-        catch (Exception error) { current = ConversationOpening.Rise; notice.Children.Add(Banner(AppStrings.SettingsPages_DisplayPage_1(error.Message))); }
+        catch (Exception error) { current = ConversationOpening.Rise; notice.Children.Add(Banner(AppStrings.SettingsPages_DisplayPage_1(UserError.Text(error)))); }
         var group = new GroupCard(Row(Text(AppStrings.SettingsPages_DisplayPage_2, 13)));
         var checks = new Dictionary<ConversationOpening, TextBlock>();
         foreach (var (option, label) in new[] { (ConversationOpening.Rise, AppStrings.SettingsEditors_DisplayChoiceText_2), (ConversationOpening.Fade, AppStrings.SettingsEditors_DisplayChoiceText_1) })
@@ -711,7 +711,7 @@ public sealed partial class SettingsWindow
             {
                 notice.Children.Clear();
                 try { store.Save(store.Load() with { ConversationOpening = option }); DisplayPreference.Current = option; foreach (var (key, mark) in checks) mark.Visibility = key == option ? Visibility.Visible : Visibility.Hidden; }
-                catch (Exception error) { notice.Children.Add(Banner(AppStrings.SettingsPages_DisplayPage_5(error.Message))); }
+                catch (Exception error) { notice.Children.Add(Banner(AppStrings.SettingsPages_DisplayPage_5(UserError.Text(error)))); }
             };
             line.MouseLeftButtonUp += (_, _) => choose(); line.KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { choose(); e.Handled = true; } };
             group.Add(Row(line));
@@ -796,7 +796,7 @@ public sealed partial class SettingsWindow
             loading = true; readError = null; Render();
             try { current = (await api.AiControlAsync(token)).Control; token.ThrowIfCancellationRequested(); ShowControl(current); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error) { readError = error.Message; }
+            catch (Exception error) { readError = UserError.Text(error); }
             loading = false; Render();
         }
         async Task SetAsync(bool paused)
@@ -810,7 +810,7 @@ public sealed partial class SettingsWindow
                 // The PATCH is not resent; only the current value is read again.
                 try { current = (await api.AiControlAsync(token)).Control; ShowControl(current); actionNote = AiControl.FailureNote((int?)(error as BellApiException)?.Status, current.State); }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (Exception) { actionNote = error.Message; }
+                catch (Exception) { actionNote = UserError.Text(error); }
             }
             updating = false; Render();
         }

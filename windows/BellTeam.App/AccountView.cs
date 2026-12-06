@@ -80,13 +80,25 @@ internal sealed class AccountView : StackPanel, IDisposable
         {
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
-            request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code); Render();
+            request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, text => TakeAsync(text, mine)); Render();
             Paid = await made.AwaitPaidAsync(mine.Token); justPaid = true;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }
         catch (LoginBillingException error) { Sentence = SentenceOf(error); requestView.ShowIdle(Sentence); }
         finally { if (ReferenceEquals(attempt, mine)) { signingIn = false; request?.Dispose(); request = null; } }
         if (!life.IsCancellationRequested && ReferenceEquals(attempt, mine)) Render();
+    }
+
+    // F11: a return link pasted by hand goes to the library untouched (never parsed here); the pass it brings ends the wait the same way the phone's reply over Wi-Fi does. Returns the sentence of a refusal, null on success.
+    private async Task<string?> TakeAsync(string text, CancellationTokenSource mine)
+    {
+        try
+        {
+            var outcome = await local.TakeAsync(text);
+            if (outcome.Paid is { } paid) { Paid = paid; justPaid = true; mine.Cancel(); return null; }
+            return LocalFormText.Failure(outcome.Refused ?? "qr_invalid", 0, null);
+        }
+        catch (LoginBillingException error) { return SentenceOf(error); }
     }
 
     public void CancelBrowser() => attempt?.Cancel();

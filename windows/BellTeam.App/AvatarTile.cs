@@ -38,14 +38,14 @@ public sealed class AvatarTile : Border
             if (entry?.Bot?.Avatar is { Length: > 0 } inline)
             {
                 try { var bitmap = await ImageCodec.DecodeAsync(Convert.FromBase64String(inline[(inline.IndexOf(',') + 1)..])); if (Entry?.Bot?.Avatar == inline) { image.Source = bitmap; shown = (entry.Target, key, workspace); label.Text = ""; } }
-                catch (Exception error) { ToolTip = AppStrings.AvatarEditor_LoadAsync_2(error.Message); label.Text = "!"; }
+                catch (Exception error) { ToolTip = AppStrings.AvatarEditor_LoadAsync_2(UserError.Text(error)); label.Text = "!"; }
             }
             return;
         }
         try { var bitmap = await workspace.AvatarAsync(url); if (Entry?.AvatarUrl == url && Workspace == workspace) { image.Source = bitmap; shown = (entry!.Target, key, workspace); label.Text = ""; roomSymbol.Visibility = Visibility.Collapsed; } }
         catch (Exception error)
         {
-            if (Entry?.AvatarUrl == url && Workspace == workspace) { label.Text = "!"; ToolTip = AppStrings.AvatarEditor_LoadAsync_2(error.Message); System.Windows.Automation.AutomationProperties.SetName(this, AppStrings.AvatarTile_LoadAsync_4(entry.Name)); }
+            if (Entry?.AvatarUrl == url && Workspace == workspace) { label.Text = "!"; ToolTip = AppStrings.AvatarEditor_LoadAsync_2(UserError.Text(error)); System.Windows.Automation.AutomationProperties.SetName(this, AppStrings.AvatarTile_LoadAsync_4(entry.Name)); }
         }
     }
     internal static Geometry CreateRoomSymbol()

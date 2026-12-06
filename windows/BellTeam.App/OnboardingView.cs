@@ -155,7 +155,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
 
     // A message of the app itself (not a server answer): shown as is.
     private sealed class Notice(string message) : Exception(message);
-    private static string WriteFailure(Exception error) => error is BellApiException { Status: not null } ? error.Message : AppStrings.EditorWindow_RunAsync_1(error.Message);
+    private static string WriteFailure(Exception error) => error is BellApiException { Status: not null } ? UserError.Text(error) : AppStrings.EditorWindow_RunAsync_1(UserError.Text(error));
     // Mac perform(): one operation at a time; a failure is shown, never resent.
     private async Task PerformAsync(Func<Task> action, bool read = false, bool authReply = false)
     {
@@ -164,7 +164,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         try { await action(); if (read) needsRefresh = false; }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Notice notice) { writeError = notice.Message; }
-        catch (Exception error) { writeError = read ? error.Message : WriteFailure(error); if (authReply) needsRefresh = true; }
+        catch (Exception error) { writeError = read ? UserError.Text(error) : WriteFailure(error); if (authReply) needsRefresh = true; }
         finally { busy = false; revision++; }
         Render(); UpdatePolling();
     }
@@ -210,7 +210,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             readError = null; Accept(next); if (changed) Render();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception error) { if (seen == revision) { readError = error.Message; Render(); } }
+        catch (Exception error) { if (seen == revision) { readError = UserError.Text(error); Render(); } }
         finally { reading = false; UpdatePolling(); }
     }
 }

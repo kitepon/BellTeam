@@ -571,3 +571,7 @@ labels and edit/apply flow follow the Mac reference. The draft belongs to the
 open settings page. An ambiguous write is checked by reading; no write is
 automatically repeated. The [Usage contract](architecture/modules/usage/rate-limit-fallback.md)
 owns validation, revisions and persistence.
+
+- 手で貼る戻りリンク（F11、Mintの裁定）：参加待ちのQR（`LocalRequestView.ShowRequest`）に貼り付け欄を置く。貼った文字は解釈せず `DesktopLocal.TakeAsync(text)` へそのまま渡し、`LocalOutcome.Paid` なら待ち（`AwaitPaidAsync`）を終えて支払い済みにする。拒否は `LocalFormText.Failure`（qr_invalid・request_gone・other_account など）の文で出す。
+- 画面に出す例外の文（F22）：`UserError.Text(exception)` だけを通す。日本語の文はそのまま、.NETやネットワークの英語の文は一つの平易な文（`Audit_GenericError`）にする。
+- 共有先への登録（F13）：`register-windows-share-target.ps1` はWindows SDKの makeappx で署名付きの疎パッケージを作り、証明書を信頼するUACが一度要る。公開版の導入（`-FromRelease`）はどちらも持たないので登録せず、導入の終わりにその旨を出す。登録はソースの取得先からの導入だけ。

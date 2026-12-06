@@ -474,7 +474,7 @@
   <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>{0}を加える</value><comment>{0} = bot.DisplayName;  | sites: MemberEditors.cs:589 MemberRow: Plain() | ja chars: 7</comment></data>
   <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0}（現在の設定）</value><comment>{0} = initial.Harness;  | sites: MemberEditors.cs:42 ModelPicker: Add() ; MemberEditors.cs:110 RenderEffort: Add() | ja chars: 10</comment></data>
   <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>モデル</value><comment> | sites: MemberEditors.cs:43 ModelPicker: Combo() ; MemberEditors.cs:46 ModelPicker: Labeled() ; SettingsPages.cs:331 SummaryPageAsync: Picker() | ja chars: 3</comment></data>
-  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>エフォート</value><comment> | sites: MemberEditors.cs:43 ModelPicker: Combo() ; MemberEditors.cs:46 ModelPicker: Labeled() ; SettingsPages.cs:334 SummaryPageAsync: Picker() | ja chars: 5</comment></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>思考の深さ</value><comment> | sites: MemberEditors.cs:43 ModelPicker: Combo() ; MemberEditors.cs:46 ModelPicker: Labeled() ; SettingsPages.cs:334 SummaryPageAsync: Picker() | ja chars: 5</comment></data>
   <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>モデルID</value><comment> | sites: MemberEditors.cs:44 ModelPicker: Field() | ja chars: 5</comment></data>
   <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>AI設定の固定</value><comment> | sites: MemberEditors.cs:54 ModelPicker: SetName() | ja chars: 7</comment></data>
   <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>すべてのメンバーから選ぶ（{0}人）</value><comment>{0} = found.Length;  | sites: MemberEditors.cs:575 RenderCandidates: LinkButton() | ja chars: 18</comment></data>
@@ -552,7 +552,7 @@
   <data name="OnePasswordView_save_1" xml:space="preserve"><value>保存して連携を確かめる</value><comment> | sites: OnePasswordView.cs:36 save: Capsule(8,13) ; OnePasswordView.cs:144 Refresh: save.Content = ...;  | ja chars: 11</comment></data>
   <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>1Passwordと連携する</value><comment> | sites: OnePasswordView.cs:32 toggleParts: SwitchRow() | ja chars: 14</comment></data>
   <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AIと操作</value><comment> | sites: ProfileView.cs:245 AiCard: Text = ...; {FontSize = 14} | ja chars: 5</comment></data>
-  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>エフォート {0}</value><comment>{0} = EffortText.Label(bot.ReasoningEffort);  | sites: ProfileView.cs:257 AiCard: AddBadge() | ja chars: 9</comment></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>思考の深さ {0}</value><comment>{0} = EffortText.Label(bot.ReasoningEffort);  | sites: ProfileView.cs:257 AiCard: AddBadge() | ja chars: 9</comment></data>
   <data name="ProfileView_AiCard_3" xml:space="preserve"><value>ファスト</value><comment> | sites: ProfileView.cs:260 AiCard: AddBadge() | ja chars: 4</comment></data>
   <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Botの画面を見る</value><comment> | sites: ProfileView.cs:262 AiCard: Prominent() | ja chars: 9</comment></data>
   <data name="ProfileView_AiCard_5" xml:space="preserve"><value>会話セッションを再起動</value><comment> | sites: ProfileView.cs:265 AiCard: Bordered() ; ProfileView.cs:333 RenderRestart: Relabel() | ja chars: 11</comment></data>
@@ -688,7 +688,7 @@
   <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0}（保存済み）</value><comment>{0} = step.Model; </comment></data>
   <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>指定なし</value></data>
   <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>利用制限時のフォールバック</value></data>
-  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>すべてのエフォート</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>すべての思考の深さ</value></data>
   <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>切り替え先なし</value></data>
   <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>パターンがありません。</value></data>
   <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>上へ移動</value></data>
@@ -711,8 +711,8 @@
   <data name="SettingsFallback_Render_6" xml:space="preserve"><value>パターン  {0} / {1}</value><comment>{0} = patterns.Count; {1} = RateLimitFallback.MaxPatterns; </comment></data>
   <data name="SettingsFallback_Render_7" xml:space="preserve"><value>パターンを追加</value></data>
   <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>別の画面で設定が保存されました。入力は残っています。</value></data>
-  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>普段使うAIの条件が重なっています。モデルかエフォートを変更してください。</value></data>
-  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>保存できないパターンがあります。各パターンのモデルとエフォートを確認してください。</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>普段使うAIの条件が重なっています。モデルか思考の深さを変更してください。</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>保存できないパターンがあります。各パターンのモデルと思考の深さを確認してください。</value></data>
   <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>モデル候補を読み込めませんでした。
 {0}</value><comment>{0} = catalogError; </comment></data>
   <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>候補を読み直す</value></data>
@@ -783,7 +783,7 @@
   <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>保存しました。</value><comment> | sites: SettingsPages.cs:369 SummaryPageAsync: savedText = ...;  | ja chars: 7</comment></data>
   <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>選んでください</value><comment> | sites: SettingsPages.cs:327 SummaryPageAsync: Insert(0) ; SettingsPages.cs:329 SummaryPageAsync: new List&lt;FormOption&gt; {} ; SettingsPages.cs:332 SummaryPageAsync: new List&lt;FormOption&gt; {} | ja chars: 7</comment></data>
   <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0}（現在の候補にありません）</value><comment>{0} = model;  | sites: SettingsPages.cs:330 SummaryPageAsync: Add() ; SettingsPages.cs:333 SummaryPageAsync: Add() | ja chars: 16</comment></data>
-  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>CLIの既定（エフォート指定なし）</value><comment> | sites: SettingsPages.cs:332 SummaryPageAsync: new List&lt;FormOption&gt; {} | ja chars: 17</comment></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>CLIの既定（思考の深さ指定なし）</value><comment> | sites: SettingsPages.cs:332 SummaryPageAsync: new List&lt;FormOption&gt; {} | ja chars: 17</comment></data>
   <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>禁止ルール</value><comment>title of the sub page and of the Rules-page button</comment></data>
   <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AIが道具を使う前に確かめる決まりです。標準のルールは読むだけで、追加のルールはここで書き換えられます。保存すると次の道具の呼び出しから効きます。</value><comment>intro under the title</comment></data>
   <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>禁止ルールを読み込んでいます…</value><comment>loading line</comment></data>
@@ -993,7 +993,7 @@
   <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast 無効</value></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>保存設定: {0} / {1} / {2}</value><comment>{0} = (bot.Model.Length == 0 ? "既定" : bot.Model); {1} = EffortText.Label(bot.ReasoningEffort); {2} = (bot.FastMode ? "Fast 有効" : "Fast 無効"); </comment></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>保存モード: {0} · {1}</value><comment>{0} = (info.InteractionMode == "plan" ? "Plan" : "標準"); {1} = (info.RuntimeMode == "supervised" ? "確認あり" : "Turb...; </comment></data>
-  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>実効モデル: {0} / エフォート: {1} / モード: {2} / 承認: {3}</value><comment>{0} = effectiveModel; {1} = effectiveEffort; {2} = effectiveMode; {3} = effectiveApproval; </comment></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>実効モデル: {0} / 思考の深さ: {1} / モード: {2} / 承認: {3}</value><comment>{0} = effectiveModel; {1} = effectiveEffort; {2} = effectiveMode; {3} = effectiveApproval; </comment></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>席ローカル MCP</value></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>{0} の席の状態</value><comment>{0} = bot.DisplayName; </comment></data>
   <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>MCP 再接続</value></data>
@@ -1106,4 +1106,7 @@
   <data name="Audit_Operator" xml:space="preserve"><value>運営：kitepon.dev　お問い合わせ：contact@kitepon.dev</value></data>
   <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeamを使うには、ご自身で用意したDockerサーバーと、お持ちのAIのアカウント（Claude・Codexなど）が必要です。登録の前にご確認ください。</value></data>
   <data name="Audit_RenewalNote" xml:space="preserve"><value>購入はApp StoreまたはGoogle Playで行います。自動更新の確認と解約は、購入したストアの購読の管理から行えます。</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>親の端末で受け取ったリンクを、ここに貼り付けてください</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>貼り付けて進む</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>うまくいきませんでした。接続を確かめて、少し待ってからもう一度試してください。</value></data>
 </root>

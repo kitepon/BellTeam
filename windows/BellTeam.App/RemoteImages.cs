@@ -77,7 +77,7 @@ public sealed class RemoteImage : Grid
             token.ThrowIfCancellationRequested(); image.Source = bitmap; status.Visibility = Visibility.Collapsed; MinHeight = 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { if (!token.IsCancellationRequested) { status.Text = AppStrings.RemoteImages_LoadAsync_1; status.Foreground = Brushes.Firebrick; ToolTip = error.Message; } }
+        catch (Exception error) { if (!token.IsCancellationRequested) { status.Text = AppStrings.RemoteImages_LoadAsync_1; status.Foreground = Brushes.Firebrick; ToolTip = UserError.Text(error); } }
     }
 }
 
@@ -163,7 +163,7 @@ public sealed class ImageGallery : Grid
         var dialog = new Microsoft.Win32.SaveFileDialog { FileName = name, DefaultExt = extension, Filter = AppStrings.RemoteImages_SaveAsync_1(extension, extension) };
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         try { await System.IO.File.WriteAllBytesAsync(dialog.FileName, await workspace.ImageAsync(paths[Selected], workspace.ViewToken)); Notify(AppStrings.App_xaml_OnStartup_2(System.IO.Path.GetFileName(dialog.FileName))); }
-        catch (Exception error) { Notify(AppStrings.RemoteImages_SaveAsync_3(error.Message), error: true); }
+        catch (Exception error) { Notify(AppStrings.RemoteImages_SaveAsync_3(UserError.Text(error)), error: true); }
     }
     private async Task ShareAsync()
     {
@@ -174,7 +174,7 @@ public sealed class ImageGallery : Grid
             await System.IO.File.WriteAllBytesAsync(file, await workspace.ImageAsync(paths[Selected], workspace.ViewToken));
             await WindowsShare.ShowFileAsync(new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(this)).Handle, name, file);
         }
-        catch (Exception error) { Notify(AppStrings.RemoteImages_ShareAsync_1(error.Message), error: true); }
+        catch (Exception error) { Notify(AppStrings.RemoteImages_ShareAsync_1(UserError.Text(error)), error: true); }
     }
     private void Show(int index)
     {

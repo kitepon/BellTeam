@@ -93,7 +93,7 @@ public sealed class WorkGraphWindow : Window
     {
         openError = null; Refresh();
         try { await open(botId); }
-        catch (Exception error) { openError = AppStrings.WorkGraphWindow_OpenAsync_1(error.Message); Refresh(); }
+        catch (Exception error) { openError = AppStrings.WorkGraphWindow_OpenAsync_1(UserError.Text(error)); Refresh(); }
     }
 
     private void Refresh()
