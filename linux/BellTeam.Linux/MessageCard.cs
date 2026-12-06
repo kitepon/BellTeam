@@ -24,6 +24,8 @@ public sealed class MessageCard : ContentControl
     private Grid? layout;
     private AvatarTile? avatar;
     private StackPanel? headRow;
+    private Grid? avatarHead;
+    private MarkdownView? lead;
     private TextBlock? stackName;
     private RemoteImages? stackImages;
     private StackPanel? stack;
@@ -216,10 +218,19 @@ public sealed class MessageCard : ContentControl
         actionRow?.Children.Clear();
         // The time stays at the sender's side; the icons sit at the right end, under the bubble's bottom right.
         actionRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { timeLine, actions } }; Grid.SetColumn(actions, 1);
-        // A room's incoming row carries its small sender avatar inline with the name above the bubble, so the bubble keeps the full width; the free opposite side is kept short.
-        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 20, Height = 20, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, Workspace = workspace } : null;
-        headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left, Children = { stackName } };
-        if (avatar is not null) headRow.Children.Insert(0, avatar);
+        // A room's incoming row carries its sender avatar at the top left of the bubble (below); the free opposite side is kept short.
+        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = workspace } : null;
+        headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        if (avatar is null) headRow.Children.Add(stackName);
+        else
+        {
+            // Room member card (Owner GO, option A'): the avatar at the top left of the bubble, the name at the top of a 44-high column and the first paragraph flush to its bottom edge; the rest runs under it at full width.
+            stackName.FontSize = 16.5; stackName.VerticalAlignment = VerticalAlignment.Top;
+            lead = new MarkdownView { FontSize = 18, VerticalAlignment = VerticalAlignment.Bottom, Menu = ReplyMenu };
+            var words = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), MinHeight = 44, Children = { stackName, lead } }; Grid.SetRow(lead, 1);
+            avatarHead = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { avatar, words } }; Grid.SetColumn(words, 1);
+            stack.Children.Insert(0, avatarHead);
+        }
         var column = new StackPanel { Children = { headRow, stackImages, bubble, actionRow } };
         var spacer = OperatingSystem.IsAndroid() ? 14 : 24;
         layout = new Grid { Margin = outgoing ? new Thickness(spacer, 0, 0, 0) : new Thickness(0, 0, spacer, 0) };
@@ -227,26 +238,37 @@ public sealed class MessageCard : ContentControl
         Content = new CappedRow { Child = layout, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left }; // fills the width like a Mac bubble, up to a cap, at the sender's side
     }
 
+    private string? Selected => body?.SelectedText is { Length: > 0 } picked ? picked : lead?.SelectedText;
+
+    // The first paragraph of a plain-text start sits beside the avatar; a message that starts with a list, code, heading, quote or table keeps its whole text below (the name then stands alone beside the avatar).
+    public static (string Lead, string Remainder) SplitLead(string text)
+    {
+        var all = text.Replace("\r\n", "\n").TrimStart('\n'); var cut = all.IndexOf("\n\n", StringComparison.Ordinal);
+        var first = cut < 0 ? all : all[..cut];
+        return first.Length == 0 || first.Split('\n').Any(line => BlockLine.IsMatch(line)) ? ("", text) : (first, cut < 0 ? "" : all[(cut + 2)..].TrimStart('\n'));
+    }
+    private static readonly System.Text.RegularExpressions.Regex BlockLine = new(@"^( {0,3}(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|~~~|\|)|\t| {4})", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     private MenuFlyout ReplyMenu()
     {
         var part = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_1 }; var whole = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_2 }; var copy = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_3 };
-        part.Click += (_, _) => { if (body!.SelectedText is { Length: > 0 } text) workspace.StartQuote(Message, new QuoteSelection(text)); };
+        part.Click += (_, _) => { if (Selected is { Length: > 0 } text) workspace.StartQuote(Message, new QuoteSelection(text)); };
         whole.Click += (_, _) => workspace.StartQuote(Message);
-        copy.Click += async (_, _) => { if (body!.SelectedText is { Length: > 0 } text && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(text); };
+        copy.Click += async (_, _) => { if (Selected is { Length: > 0 } text && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(text); };
         var forward = new MenuItem { Header = LinuxStrings.ForwardViews_Forward_4 }; forward.Click += (_, _) => this.FindAncestorOfType<IMessageHost>()?.ShowForwardSheet(Message);
         var flyout = new MenuFlyout { Items = { part, whole, forward, copy } };
-        flyout.Opening += (_, _) => { forward.IsEnabled = Timeline.IsForwardable(Message); whole.IsEnabled = Timeline.IsQuotable(Message); var selected = !string.IsNullOrWhiteSpace(body!.SelectedText); part.IsEnabled = whole.IsEnabled && selected; copy.IsEnabled = selected; };
+        flyout.Opening += (_, _) => { forward.IsEnabled = Timeline.IsForwardable(Message); whole.IsEnabled = Timeline.IsQuotable(Message); var selected = !string.IsNullOrWhiteSpace(Selected); part.IsEnabled = whole.IsEnabled && selected; copy.IsEnabled = selected; };
         return flyout;
     }
 
     // The jump target is pulsed so the eye finds it, and the quoted part is painted for a moment when it can be found in the shown text.
     public void Flash(ReplyReference? quote = null)
     {
-        flash?.Cancel(); body?.ClearHighlight(); flash = new CancellationTokenSource(); var token = flash.Token;
+        flash?.Cancel(); body?.ClearHighlight(); lead?.ClearHighlight(); flash = new CancellationTokenSource(); var token = flash.Token;
         var pulse = new Animation { Duration = TimeSpan.FromMilliseconds(900), Children = { new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, .6) } }, new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 1.0) } } } };
         _ = pulse.RunAsync(this, token);
-        if (quote is not { Available: true, Part: true } || body is null || !body.Highlight(quote.Text)) return;
-        _ = Task.Delay(TimeSpan.FromSeconds(3), token).ContinueWith(task => { if (!task.IsCanceled) Dispatcher.UIThread.Post(body.ClearHighlight); });
+        if (quote is not { Available: true, Part: true } || body is null || !(body.Highlight(quote.Text) || lead?.Highlight(quote.Text) == true)) return;
+        _ = Task.Delay(TimeSpan.FromSeconds(3), token).ContinueWith(task => { if (!task.IsCanceled) Dispatcher.UIThread.Post(() => { body.ClearHighlight(); lead?.ClearHighlight(); }); });
     }
 
     private void UpdateRow(TimelineMessage message)
@@ -265,9 +287,9 @@ public sealed class MessageCard : ContentControl
             if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
         }
         var inlineName = avatar is not null; // the avatar row shows the name for every incoming room row
-        stackName!.Text = senderName ?? ""; stackName.IsVisible = (hasStack || inlineName) && !string.IsNullOrEmpty(senderName); headRow!.IsVisible = stackName.IsVisible || inlineName;
+        stackName!.Text = senderName ?? ""; stackName.IsVisible = (hasStack || inlineName) && !string.IsNullOrEmpty(senderName); headRow!.IsVisible = avatar is null && stackName.IsVisible;
         stackImages!.Update(hasStack ? urls : [], outgoing); stackImages.IsVisible = hasStack;
-        bubble!.IsVisible = hasBubble;
+        bubble!.IsVisible = hasBubble || avatar is not null;
         heading!.Text = senderName ?? ""; heading.IsVisible = !hasStack && !inlineName && !string.IsNullOrEmpty(senderName);
         UpdateAccent();
         images!.Update(hasStack ? [] : urls, outgoing); images.IsVisible = urls.Length == 1;
@@ -277,9 +299,11 @@ public sealed class MessageCard : ContentControl
         // a471-thinking-bubble: a shown thinking row is this bubble with its whole text lighter and slanted (Mac is the reference); copy only, so reply and forward stay on the answer bubbles.
         var thinking = Timeline.IsThinkingBubble(message);
         body!.FontStyle = thinking ? FontStyle.Italic : FontStyle.Normal; body.Foreground = thinking ? BellTheme.Muted : BellTheme.Ink;
-        try { body!.Source = text; contentBody!.Source = content; }
+        var (leadText, bodyText) = avatar is null ? ("", text) : SplitLead(text);
+        if (lead is not null) { lead.FontStyle = body.FontStyle; lead.Foreground = body.Foreground; lead.Source = leadText; lead.IsVisible = leadText.Length != 0; }
+        try { body!.Source = bodyText; contentBody!.Source = content; }
         catch (NotSupportedException error) { body!.ShowText(error.Message); }
-        body!.IsVisible = text.Length != 0;
+        body!.IsVisible = bodyText.Length != 0;
         contentBorder!.IsVisible = content.Length != 0;
         originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.IsVisible = originMark.Text.Length != 0;
