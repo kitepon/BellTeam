@@ -66,6 +66,19 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .more { position: relative; }
 .more summary { cursor: pointer; list-style: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
 .more > div { position: absolute; right: 0; top: 28px; z-index: 40; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); }
+/* rail=right: the tab strip becomes a 52px column on the right edge; the toggle and + stay pinned, only the tabs scroll */
+.app.rail-right { display: grid; grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: auto minmax(0, 1fr); }
+.rail-right .topbar { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; width: 52px; height: auto; padding: 6px 4px; border-bottom: none; border-left: 1px solid var(--border); }
+.rail-right .topbar > button { width: 40px; }
+.rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }
+.rail-right .tab-chip { position: relative; flex-direction: column; justify-content: center; gap: 0; width: 44px; height: 44px; max-width: none; padding: 2px; border-radius: 10px; }
+.rail-right .tab-chip .ic { display: block; font-size: 16px; line-height: 1; }
+.rail-right .tab-chip span.t { display: block; max-width: 40px; font-size: 9px; line-height: 1.2; }
+.rail-right .tab-chip .x { position: absolute; top: 0; right: 0; padding: 0 4px; font-size: 11px; line-height: 14px; }
+.rail-right .popover { right: 56px; top: auto; bottom: 8px; }
+.rail-right .room-members { grid-column: 1; grid-row: 1; }
+.rail-right .main { grid-column: 1; grid-row: 2; }
+.tab-chip .ic { font-size: 13px; line-height: 1; }
 .empty { margin: auto; padding: 24px; text-align: center; color: var(--muted); line-height: 1.8; }
 .banner { padding: 8px 12px; background: var(--warn-bg); border-bottom: 1px solid var(--yellow); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .banner.hidden { display: none; }
@@ -118,8 +131,8 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 }
 `
 
-export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialRoomId = '' } = {}) {
-  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialRoomId: initialRoomId || '' }).replaceAll('<', '\\u003c')
+export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialRoomId = '', rail = '' } = {}) {
+  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialRoomId: initialRoomId || '', rail: rail === 'right' ? 'right' : '' }).replaceAll('<', '\\u003c')
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -129,7 +142,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
   <link rel="stylesheet" href="/api/workspace/panel/styles.css" />
 </head>
 <body data-boot='${boot}'>
-  <div class="app">
+  <div class="app${rail === 'right' ? ' rail-right' : ''}">
     <header class="topbar">
       <button id="toggleSidebarBtn" title="ファイルツリー">≡</button>
       <select id="botSelect" title="対象Bot" style="display:none"></select>

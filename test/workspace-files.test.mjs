@@ -251,3 +251,17 @@ test('プレビュー可否: html/htm/md だけがプレビュー切替の対象
   assert.ok(isPreviewable({ path: 'r.md' }) && isPreviewable({ path: 'r.html' }))
   assert.ok(!isPreviewable({ path: 'app.mjs' }) && !isPreviewable({ path: 'r.html', isBinary: true }))
 })
+
+test('rail=rightは右端の縦レール配置にし、既定は横バーのまま。チケット交換でもrailを引き継ぐ', async t => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  assert.match(renderWorkspacePanelHtml({ rail: 'right' }), /<div class="app rail-right">/)
+  assert.match(renderWorkspacePanelHtml(), /<div class="app">/)
+  assert.match(renderWorkspacePanelHtml({ rail: 'bogus' }), /<div class="app">/)
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const { openPath } = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  const open = await fetch(ownerBase + openPath + '&rail=right', { redirect: 'manual' })
+  assert.equal(new URL(open.headers.get('location'), ownerBase).searchParams.get('rail'), 'right')
+  const cookie = open.headers.get('set-cookie').split(';')[0]
+  const page = await (await fetch(ownerBase + '/api/workspace/panel/?rail=right', { headers: { cookie } })).text()
+  assert.match(page, /class="app rail-right"/)
+})

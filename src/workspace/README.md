@@ -1,0 +1,33 @@
+# workspace panel: state transitions
+
+Canonical contract and ports: [docs/architecture/modules/workspace/README.md](../../docs/architecture/modules/workspace/README.md). This file owns the panel's client state machine.
+
+State: `tabs[]` (files), `special[]` (`browser`, `diff`), `activeSpecial`, `activeTabPath`, `sidebar` (shown/hidden), `rail` (`''` = horizontal top bar, `right` = vertical rail; set once from `?rail=right`, also kept through the ticket exchange redirect).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Empty: panel opens, no tab
+  Empty --> FileTab: pick a file in the tree
+  Empty --> Browser: + / 内蔵ブラウザを開く
+  Empty --> Diff: + / 変更差分を見る
+  FileTab --> FileTab: pick/open another file, click a tab
+  FileTab --> Browser: + / 内蔵ブラウザを開く
+  FileTab --> Diff: + / 変更差分を見る
+  Browser --> FileTab: click a file tab or pick a file
+  Diff --> FileTab: click a file tab or pick a file
+  FileTab --> Empty: x on the last tab
+  Browser --> Empty: x on the last tab
+  Diff --> Empty: x on the last tab
+  FileTab --> FileTab: x on one of several tabs (activates the last remaining tab)
+  Empty --> Empty: + / ファイルを選ぶ (shows the tree)
+```
+
+Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
+
+| Invariant | How it holds |
+| --- | --- |
+| No dead screen | Every close goes through `showActive()`; with no tab it shows `pane-empty` and un-hides the tree. |
+| `≡` and `+` always reachable | They are `flex-shrink: 0` siblings of the tab strip; only the strip scrolls (`overflow-x` on top, `overflow-y` in the right rail). |
+| Narrow width | Picking a file hides the tree drawer (`openFile`, width ≤ 820px), so the content gets the full width. |
+| One live browser socket | Unchanged: only the selected browser session holds the WebSocket (`connectBrowserSession`). |
+| Rail is presentation only | `rail=right` changes CSS layout (`.rail-right`), not state or API; the horizontal bar stays the default. |

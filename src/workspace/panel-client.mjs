@@ -125,29 +125,33 @@ function renderTabs() {
   if (state.roomId) renderRoomMembers()
   const box = $('openTabs')
   box.innerHTML = ''
-  const chip = (label, active, onPick, onClose) => {
+  const chip = (icon, label, active, onPick, onClose) => {
     const el = document.createElement('div')
     el.className = 'tab-chip' + (active ? ' active' : '')
+    const ic = document.createElement('span')
+    ic.className = 'ic'
+    ic.textContent = icon
     const t = document.createElement('span')
     t.className = 't'
     t.textContent = label
+    el.title = label
     const x = document.createElement('span')
     x.className = 'x'
     x.textContent = '×'
     x.onclick = e => { e.stopPropagation(); onClose() }
-    el.append(t, x)
+    el.append(ic, t, x)
     el.onclick = onPick
     box.appendChild(el)
   }
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
     const name = tab.path.split('/').pop() || tab.path
-    chip((dirty ? '● ' : '') + name, !state.activeSpecial && tab.path === state.activeTabPath,
+    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !state.activeSpecial && tab.path === state.activeTabPath,
       () => { state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
-  const SPECIAL = { browser: '🌐 ブラウザ', diff: '± 変更差分' }
+  const SPECIAL = { browser: 'ブラウザ', diff: '変更差分' }
   for (const kind of state.special)
-    chip(SPECIAL[kind], state.activeSpecial === kind, () => { state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
+    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], state.activeSpecial === kind, () => { state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
 }
 
 function updateEditorHighlight() {
