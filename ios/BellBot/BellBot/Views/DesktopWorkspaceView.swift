@@ -8,6 +8,8 @@ struct DesktopWorkspaceView: View {
     @State private var search = ""
     @State private var inspectorVisible = true
     @State private var inspectorScreenVisible = false
+    /// Non-nil: the right pane shows the workspace (bot or room) instead of the profile.
+    @State private var workspaceRequest: WorkspaceRequest?
     #if DEBUG
     @State private var creatingBot = ProcessInfo.processInfo.arguments.contains("-bellbot-preview-new-member")
     #else
@@ -68,6 +70,7 @@ struct DesktopWorkspaceView: View {
         .onChange(of: selection, initial: true) { _, target in
             compactColumn = target == nil ? .sidebar : .detail
             inspectorScreenVisible = false
+            workspaceRequest = nil
         }
         .onChange(of: store.approvalsRequest) { _, _ in openApprovals() }
         .onChange(of: store.selectedTab) { _, tab in
@@ -98,43 +101,50 @@ struct DesktopWorkspaceView: View {
             } else {
                 if let selection {
                     #if targetEnvironment(macCatalyst)
-                    if inspectorVisible && !selection.isRoom {
+                    if inspectorVisible && (!selection.isRoom || workspaceRequest != nil) {
                         GeometryReader { area in
                             HStack(spacing: 0) {
-                                ConversationView(target: selection)
+                                ConversationView(target: selection, onOpenWorkspace: openWorkspace)
                                     .frame(width: (area.size.width - 1) / 2)
                                 Divider()
-                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible)
+                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
                                     .id(selection)
                                     .frame(width: (area.size.width - 1) / 2)
                             }
                         }
                     } else {
                         HStack(spacing: 0) {
-                            ConversationView(target: selection)
+                            ConversationView(target: selection, onOpenWorkspace: openWorkspace)
                                 .frame(minWidth: 410, maxWidth: .infinity)
                             if inspectorVisible {
                                 Divider()
-                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible)
+                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
                                     .id(selection)
                                     .frame(width: 280)
                             }
                         }
                     }
                     #else
-                    ConversationView(target: selection)
+                    ConversationView(target: selection, onOpenWorkspace: openWorkspace)
                         .inspector(isPresented: $inspectorVisible) {
-                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible)
+                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
                                 .id(selection)
-                                .inspectorColumnWidth(min: 260, ideal: 300, max: 360)
+                                .inspectorColumnWidth(min: workspaceRequest == nil ? 260 : 380, ideal: workspaceRequest == nil ? 300 : 480,
+                                                      max: workspaceRequest == nil ? 360 : 600)
                         }
                     #endif
                 } else { welcome }
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
+                    if selection != nil {
+                        Button { if inspectorVisible && workspaceRequest != nil { workspaceRequest = nil } else { openWorkspace(nil) } } label: { Image(systemName: "folder") }
+                            .accessibilityLabel("ワークスペース")
+                            .accessibilityIdentifier("conversation-workspace")
+                            .help("ワークスペースを右ペインで開く・閉じる")
+                    }
                     Button { inspectorVisible.toggle() } label: { Image(systemName: "sidebar.right") }
                         .accessibilityLabel("詳細パネル")
                         .help("詳細パネルを表示・非表示（⌘⇧I）")
@@ -142,6 +152,12 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
+    }
+
+    private func openWorkspace(_ path: String?) {
+        workspaceRequest = WorkspaceRequest(path: path)
+        inspectorScreenVisible = false
+        inspectorVisible = true
     }
 
     /// 決裁箱: Mac opens its own window (one only, like 工程表); iPad takes the detail column.
@@ -299,6 +315,7 @@ struct DesktopWorkspaceView: View {
 private struct DesktopInspector: View {
     let target: ChatTarget
     @Binding var showingScreen: Bool
+    @Binding var workspace: WorkspaceRequest?
     @EnvironmentObject private var store: AppStore
     #if targetEnvironment(macCatalyst)
     @Environment(\.openWindow) private var openWindow
@@ -311,9 +328,37 @@ private struct DesktopInspector: View {
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
 
+    private enum Panel: Hashable { case profile, workspace, screen }
+    private var panel: Binding<Panel> {
+        Binding(get: { workspace != nil ? .workspace : showingScreen ? .screen : .profile },
+                set: { new in
+                    workspace = new == .workspace ? (workspace ?? WorkspaceRequest(path: nil)) : nil
+                    showingScreen = new == .screen
+                })
+    }
+
     var body: some View {
+        VStack(spacing: 0) {
+            Picker("表示", selection: panel) {
+                Text("プロフィール").tag(Panel.profile)
+                Text("ワークスペース").tag(Panel.workspace)
+                if bot != nil { Text("画面").tag(Panel.screen) }
+            }
+            .pickerStyle(.segmented).labelsHidden()
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .accessibilityIdentifier("inspector-panel-picker")
+            content
+        }
+        .botProfileImageActions(bot: bot, images: images)
+    }
+
+    private var content: some View {
         Group {
-            if showingScreen, let bot {
+            if let request = workspace {
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, onClose: { workspace = nil })
+                    .id(request.id)
+                    .accessibilityIdentifier("conversation-workspace-pane")
+            } else if showingScreen, let bot {
                 VStack(spacing: 0) {
                     HStack {
                         Button("プロフィールに戻る", systemImage: "chevron.left") { showingScreen = false }
@@ -328,7 +373,6 @@ private struct DesktopInspector: View {
                 profile
             }
         }
-        .botProfileImageActions(bot: bot, images: images)
     }
 
     private var profileSmallImageSize: CGFloat {
