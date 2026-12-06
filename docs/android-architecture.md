@@ -95,6 +95,7 @@ flowchart TD
 
 ## 画面の文言（多言語対応 第1段）
 
+- 予定・ゴール・会話の書き出し（UX監査第1段 F13）：会話一覧の入口に「予定」「ゴール」を足し、Linuxの`SchedulesPage`・`GoalsPage`をそのまま1ページとして開く（編集は既存のシート）。会話の上部に「会話を書き出す」を足す：保存先はAndroidの保存選択（パスでなく内容アドレス）で選び、ワークスペースの`ExportAsync`が一時ファイルへ書いたものを選んだ先へ写して一時ファイルを消す。状態の持ち主と接続は変わらない。
 Androidの画面はLinuxと同じ画面部品なので、文言の置き場もLinuxの資源を取り込む（`LinuxStrings`＋`linux/BellTeam.Linux/Resources/Strings.resx`を`BellTeam.Android.csproj`でリンク）。Android固有の文言（通知の名前など）は`android/BellTeam.Android/Text/Strings.resx`（`AndroidStrings`）。マニフェストとアプリ名に日本語は無いので、`strings.xml`は今は置かない。触るのは画面の文言の置き場だけで、機能・入出力・状態・接続・失敗の扱いは変わらない。詳しい規則は[linux-architecture.md](linux-architecture.md)の「画面の文言」。
 
 ## 現在の範囲と順序

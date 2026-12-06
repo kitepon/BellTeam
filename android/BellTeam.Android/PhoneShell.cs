@@ -98,8 +98,11 @@ public sealed class PhoneShell : UserControl, IMessageHost
         edit = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(edit, AndroidStrings.PhoneShell_A11y_MemberEdit);
         edit.Click += (_, _) => ShowMemberEditor();
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Background = BellTheme.BandFill, Children = { back, title, edit } };
-        Grid.SetColumn(title, 1); Grid.SetColumn(edit, 2);
+        exportButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Download, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(exportButton, AndroidStrings.PhoneShell_Export);
+        exportButton.Click += async (_, _) => await ExportAsync();
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, exportButton, edit } };
+        Grid.SetColumn(title, 1); Grid.SetColumn(exportButton, 2); Grid.SetColumn(edit, 3);
         Grid.SetRow(header, 0);
         var settingsButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 48, Height = 48 };
         Avalonia.Automation.AutomationProperties.SetName(settingsButton, AndroidStrings.PhoneShell_A11y_Settings);
@@ -110,7 +113,10 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var chart = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_1, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); chart.Click += (_, _) => ShowLattice();
         var graph = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_2, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); graph.Click += (_, _) => ShowWorkGraph();
         chart.Margin = graph.Margin = approvalsEntry.Margin = new Thickness(0, 0, 8, 8);
-        var entries = new WrapPanel { Margin = new Thickness(12, 0, 12, 0), Children = { approvalsEntry, chart, graph } };   // F21: wraps at large text sizes instead of clipping
+        var schedules = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Schedules, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); schedules.Click += (_, _) => ShowSchedules();
+        var goals = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Goals, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); goals.Click += (_, _) => ShowGoals();
+        schedules.Margin = goals.Margin = new Thickness(0, 0, 8, 8);
+        var entries = new WrapPanel { Margin = new Thickness(12, 0, 12, 0), Children = { approvalsEntry, schedules, goals, chart, graph } };   // F21: wraps at large text sizes instead of clipping
         var barAndEntries = new StackPanel { Children = { searchBar, entries } };
         listPage.Children.Add(barAndEntries);
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
@@ -314,6 +320,26 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var window = LatticeWindow.Open(model, botId => OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowLattice_1), id => ShowApprovals(id));
         LatticeWindow.Compact = true; window.Show(); return window;
     }
+    private Button exportButton = null!;
+    // F13: the schedules and the goals are pages of the same stack as the chart (the Linux pages, linked).
+    private void ShowSchedules() { if (!model.Connected) return; var page = new SchedulesPage(model, this); new Window { Title = AndroidStrings.PhoneShell_Entry_Schedules, Content = page }.Show(); _ = page.InitializeAsync(); }
+    private void ShowGoals() { if (!model.Connected) return; var page = new GoalsPage(model, this); new Window { Title = AndroidStrings.PhoneShell_Entry_Goals, Content = page }.Show(); _ = page.InitializeAsync(); }
+    // F13: 会話を書き出す. The picker hands back a content address, not a path, so the export is written to a temporary file by the workspace and copied into what the person chose.
+    private async Task ExportAsync()
+    {
+        if (model.Selected is not { } entry || TopLevel.GetTopLevel(this) is not { } top) return;
+        var file = await top.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions { SuggestedFileName = $"BellTeam-{entry.Target.Id}.json", DefaultExtension = "json", FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType(LinuxStrings.MainWindow_ExportAsync_1) { Patterns = ["*.json"] }] });
+        if (file is null) return;
+        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bellteam-export-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            await model.ExportAsync(temp);   // a failure is reported by the workspace and leaves no file
+            if (!System.IO.File.Exists(temp)) return;
+            await using var target = await file.OpenWriteAsync(); await using var source = System.IO.File.OpenRead(temp); await source.CopyToAsync(target);
+        }
+        catch (Exception error) { model.ReportActionError(UserError.Text(error)); }
+        finally { try { System.IO.File.Delete(temp); } catch (IOException) { } }
+    }
     private void ShowWorkGraph()
     {
         if (!model.Connected) return;
@@ -494,7 +520,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         switch (name)
         {
             case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is { IsMember: true }; UpdateSeatControls(); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is { IsMember: true }; exportButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;

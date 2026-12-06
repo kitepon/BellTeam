@@ -70,4 +70,7 @@ internal static class AndroidStrings
     public static string AccountCard_Manage => Get("AccountCard_Manage");
     public static string AccountCard_RecheckedYes => Get("AccountCard_RecheckedYes");
     public static string AccountCard_RecheckedNo => Get("AccountCard_RecheckedNo");
+    public static string PhoneShell_Entry_Schedules => Get("PhoneShell_Entry_Schedules");
+    public static string PhoneShell_Entry_Goals => Get("PhoneShell_Entry_Goals");
+    public static string PhoneShell_Export => Get("PhoneShell_Export");
 }
