@@ -124,7 +124,6 @@ public sealed class SecretInputWindow : Window
         var header = new Grid { Height = 52, Children = { heading, close } }; DockPanel.SetDock(header, Dock.Top);
         Content = new DockPanel { Children = { header, new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } } };
 
-        Deactivated += (_, _) => ClearFields();
         Closed += (_, _) => ClearFields();
         Closing += (_, args) => { if (sending) args.Cancel = true; };
         Refresh();

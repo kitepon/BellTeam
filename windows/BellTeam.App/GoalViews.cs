@@ -124,7 +124,7 @@ internal static class GoalCard
             if (snapshot.CanEdit) Button(AppStrings.GoalViews_Build_2, () => onEdit("edit"));
             if (snapshot.CanPause) Button(AppStrings.GoalViews_Build_3, () => onAction("pause"));
             if (snapshot.CanResume) Button(AppStrings.GoalViews_Build_4, () => onAction("resume"));
-            if (snapshot.CanClear) Button(AppStrings.GoalViews_Build_5, () => onAction("clear"), destructive: true);
+            if (snapshot.CanClear) Button(AppStrings.GoalViews_Build_5, () => { if (ConfirmationWindow.Ask(AppStrings.Audit_GoalClearTitle, AppStrings.Audit_GoalClearMessage)) onAction("clear"); }, destructive: true);
             Add(actions);
             if (snapshot.Goal is null && !snapshot.HasAction) Add(GoalUi.Text(AppStrings.GoalViews_Build_6, 13, muted));
             if (snapshot.UnavailableActions is { Length: > 0 } unavailable) Add(GoalUi.Text(AppStrings.GoalViews_Build_8(string.Join(AppStrings.GoalViews_Build_7, unavailable)), 13, muted));

@@ -274,7 +274,7 @@ public sealed class TerminalsTests
         Assert.Equal("入れた指紋が端末の今のホスト鍵と一致しませんでした。信用し直していません。端末で指紋をもう一度確かめてください。", TerminalErrorText.Message(Fail(HttpStatusCode.Conflict, "HOST_KEY_FINGERPRINT_MISMATCH")));
         Assert.Equal("鍵の中身はこの画面から送りません。開いた入力欄だけに入れてください。", TerminalErrorText.Message(Fail(HttpStatusCode.BadRequest, "KEY_IN_REQUEST_REFUSED")));
         Assert.Equal("設定の途中で端末の接続先が変わりました。もう一度「設定する」を押してください。", TerminalErrorText.Message(Fail(HttpStatusCode.Conflict, "TERMINAL_CHANGED")));
-        Assert.Equal("BellTeamが端末への接続を準備できませんでした。BellTeamのAitermを更新してから、もう一度試してください。", TerminalErrorText.Message(Fail(HttpStatusCode.ServiceUnavailable, "TERMINAL_UNAVAILABLE")));
+        Assert.Equal("BellTeamが端末への接続を準備できませんでした。BellTeamサーバーを更新してから、もう一度試してください。", TerminalErrorText.Message(Fail(HttpStatusCode.ServiceUnavailable, "TERMINAL_UNAVAILABLE")));
         // An unknown code is the server's own message; a request whose result is not known says so.
         Assert.Equal("BellTeam: english", TerminalErrorText.Message(Fail(HttpStatusCode.BadRequest, "NEW_CODE")));
         Assert.StartsWith("操作の結果を確認できませんでした。", TerminalErrorText.Message(new HttpRequestException("down")));

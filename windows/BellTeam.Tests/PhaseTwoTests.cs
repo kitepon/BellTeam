@@ -245,7 +245,7 @@ public sealed class PhaseTwoTests
     }
 
     [Fact]
-    public void SecretDialogClearsInputOnFailureDeactivationAndCloseWithoutShowingAWindow()
+    public void SecretDialogClearsInputOnFailureAndCloseButKeepsItOnDeactivation()
     {
         RunSta(() =>
         {
@@ -256,7 +256,7 @@ public sealed class PhaseTwoTests
             Assert.Equal("", window.Input.Password); Assert.DoesNotContain(FakeSecret, window.ErrorText.Text);
             window.Input.Password = FakeSecret;
             typeof(Window).GetMethod("OnDeactivated", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window, [EventArgs.Empty]);
-            Assert.Equal("", window.Input.Password);
+            Assert.Equal(FakeSecret, window.Input.Password);
             window.Input.Password = FakeSecret; window.Close(); Assert.Equal("", window.Input.Password);
         });
     }

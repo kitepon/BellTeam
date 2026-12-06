@@ -265,7 +265,7 @@ public sealed class ProfileView : StackPanel
         restartButton = InspectorUi.Bordered(AppStrings.ProfileView_AiCard_5, "\uE72C"); restartButton.Background = Brushes.Transparent; restartButton.HorizontalAlignment = HorizontalAlignment.Left; restartButton.Margin = new Thickness(0, 8, 0, 0); card.Children.Add(restartButton);
         restartNote = InspectorUi.Note("", SettingsUi.Green); restartNote.Margin = new Thickness(0, 8, 0, 0); card.Children.Add(restartNote);
         restartError = InspectorUi.Note("", InspectorUi.Red); restartError.Margin = new Thickness(0, 8, 0, 0); card.Children.Add(restartError);
-        var id = entry.Target.Id; restartButton.Click += async (_, _) => await RestartAsync(workspace, id);
+        var id = entry.Target.Id; restartButton.Click += async (_, _) => { if (ConfirmationWindow.Ask(AppStrings.Audit_RestartTitle, AppStrings.Audit_RestartMessage)) await RestartAsync(workspace, id); };
         RenderRestart(id);
         var frame = SettingsUi.Card(card); frame.Padding = new Thickness(16); return frame;
     }

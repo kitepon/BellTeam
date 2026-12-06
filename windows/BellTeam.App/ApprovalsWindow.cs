@@ -28,7 +28,7 @@ internal sealed class ApprovalsWindow : Window
 
     internal ApprovalsWindow(ApprovalsHub hub)
     {
-        Title = AppStrings.ApprovalsHub_Paint_1; Width = 1360; Height = 860; MinWidth = 1000; MinHeight = 600; UseLayoutRounding = true;
+        Title = AppStrings.ApprovalsHub_Paint_1; Width = 1360; Height = 860; MinWidth = 880; MinHeight = 600; UseLayoutRounding = true;
         SetResourceReference(StyleProperty, typeof(Window)); SetResourceReference(BackgroundProperty, "ConversationBackground");
         Page = new ApprovalsPage(hub, this); Content = Page;
         Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), (Style)System.Windows.Markup.XamlReader.Parse("""
