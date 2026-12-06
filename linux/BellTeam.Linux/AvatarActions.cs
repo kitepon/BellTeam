@@ -67,6 +67,10 @@ public sealed class AvatarActionsView : Grid, IDisposable
         AutomationProperties.SetAutomationId(change, "profile-image-change"); Add(change);
         var adjust = InspectorUi.Bordered(LinuxStrings.AvatarActions_Rebuild_2, wide: true); adjust.IsEnabled = !(loading || unsupported); adjust.Click += async (_, _) => await AdjustAsync();
         AutomationProperties.SetAutomationId(adjust, "profile-image-adjust"); Add(adjust);
+        var hasImage = variant == AvatarVariant.Small ? bot.AvatarVersion.Length != 0 : !bot.UsesSmallImage;
+        var clear = InspectorUi.Bordered(variant == AvatarVariant.Small ? LinuxStrings.AvatarActions_Rebuild_7 : LinuxStrings.AvatarActions_Rebuild_8, wide: true, destructive: true); clear.IsEnabled = pending is null && hasImage;
+        clear.Click += (_, _) => { host.CloseSheet(); _ = session.ClearAsync(workspace.Management, bot.Id, variant, version => workspace.AvatarVersion(bot.Id, version), workspace.RefreshForImageAsync, workspace.ConnectionToken); };
+        AutomationProperties.SetAutomationId(clear, "profile-image-clear"); Add(clear);
         if (loading) Add(InspectorUi.Progress(LinuxStrings.AvatarActions_Rebuild_3));
         if (session.Error(variant) is { } status) Add(InspectorUi.Note(status, BellTheme.Red));
         if (pending is not null)

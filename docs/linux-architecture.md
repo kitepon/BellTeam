@@ -240,6 +240,7 @@ flowchart TD
 ```
 
 - 接続先・窓の大きさ・通知の設定・ログイン情報はCoreの`LocalSettings`（`SpecialFolder.LocalApplicationData`＝`$XDG_DATA_HOME`、既定`~/.local/share`）の`BellTeam/`に置く。アプリ本体とは別の場所で、削除しても残す。
+- ルームに自分のアバターが無い時は、一覧の行で既定の宛先Bot（`defaultBotId`）のアバターを表示だけする（Core`ConversationEntry.FallbackBot`、`AvatarUrl`が選ぶ。無い時は従来の部屋アイコン）。ルームの設定は自前のアバターを未設定のまま扱い、「写真を取り外す」の保存で`avatar: ""`を送って既定Botのアバターへ戻す。メンバーの小画像・大画像のシート（`AvatarActionsView`。Androidも同じ部品）には「小画像を削除」「大画像を削除」が付き、`AvatarImageSession.ClearAsync`が`PATCH /api/bots/{id}`へ該当画像の3項目を空・crop nullで送る（冪等で読み戻しなし）。
 - ワークスペース枠（契約は[workspace](architecture/modules/workspace/README.md)の`workspace-panel`）：会話の右上のフォルダのボタン（メンバーの会話ではそのメンバーの、ルームでは`roomId`を送り、サーバーが部屋の全メンバーのタブをまとめて出す）と、メッセージ本文の絶対パス（`/srv/…/…`のように2区間以上。本文の中でも`コード`でも）の押下が、`WorkspacePanel.OpenAsync`で`POST /api/workspace/panel-ticket`（`{botId, roomId, path}`。部屋は`botId`なしで`roomId`。旧サーバーは`roomId`を無視する。Core`Workspace.WorkspacePanelAsync`）の30秒・単発のチケットを取り、返った`openPath`をサーバーのオリジンへ付けて既定のブラウザで開く。ファイルの読み書き・編集・Diffはパネル（サーバー配信）が行う。失敗は理由付きで会話の操作行に出す。
 - アプリのアイコンはブランド正本`docs/assets/brand/bellteam-icon-dark.svg`をChromeで512pxにしたPNG（`linux/BellTeam.Linux/Assets/bellteam-icon.png`）。ウィンドウのアイコン（埋め込み`BellTeam.png`）・配布物・`.desktop`が使う。AppleのPNGには依存しない。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Windowsと同じ上限付きバックオフで再試行を続ける（Coreの`ReconnectBackoff`）。
