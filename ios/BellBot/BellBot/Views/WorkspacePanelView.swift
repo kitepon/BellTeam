@@ -5,6 +5,8 @@ import WebKit
 struct WorkspacePanelView: View {
     let botId: String?
     let path: String?
+    /// Set when shown in the side pane (no sheet to dismiss).
+    var onClose: (() -> Void)? = nil
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var phase: Phase = .loading
@@ -30,7 +32,7 @@ struct WorkspacePanelView: View {
             }
             .navigationTitle("ワークスペース")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { onClose?() ?? dismiss() } } }
         }
         .task { await open() }
     }
