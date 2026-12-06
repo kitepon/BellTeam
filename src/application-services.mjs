@@ -70,6 +70,7 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { createNotifications } from './usage/notifications.mjs'
 import { createNotificationsProcess } from './notifications-process.mjs'
 import { createUpdateClients } from './container-update-client.mjs'
+import { createContainerMemoryControl } from './container-memory-control.mjs'
 import { createHostUpdateAdapter } from './update-host-adapter.mjs'
 import { createModuleUpdateCatalog } from './update-module-catalog.mjs'
 import { createModuleUpdateExecutor } from './update-module-executor.mjs'
@@ -680,6 +681,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // Until the Owner has linked the one connection (or after he removes it) P1 answers UNAVAILABLE: nothing is filed and the entry stays in-app only.
     decisions: approvalBoxPort })
   const updateClients = hostClient ? { container: hostClient, module: hostClient } : await createUpdateClients()
+  const containerMemoryControl = createContainerMemoryControl({ client: updateClients.container })
   const hostUpdate = createHostUpdateAdapter({ root, client: updateClients.container })
   const moduleCatalog = createModuleUpdateCatalog({ client: updateClients.module })
   const moduleExecutor = await createModuleUpdateExecutor({ root, catalog: moduleCatalog, host: hostUpdate, moduleHost: updateClients.module,
@@ -717,7 +719,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     try { await diagnostics.record({ code: 'OLRW_MANAGEMENT_UNAVAILABLE', module: 'integration' }) } catch {}
   }
   return {
-    homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, execution, modelHandoffGeneration, backgroundSummary, directMessages,
+    homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, containerMemoryControl, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, execution, modelHandoffGeneration, backgroundSummary, directMessages,
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,

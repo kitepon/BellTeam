@@ -32,10 +32,12 @@ JOB_RETAIN = 256
 MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
 RUNTIMES = {'runtime-aiterm-mcp', 'runtime-codex', 'runtime-claude-code', 'runtime-throughline'}
-POINTERS = ['current.json', 'module-current.json', 'runtime-current.json']
+POINTERS = ['current.json', 'module-current.json', 'runtime-current.json', 'memory-limit-current.json']
+MEMORY_LIMIT_MIN_GB = 4
+MEMORY_LIMIT_HOST_SHARE = 0.95
 
 def job_kind(component):
-    return 'container' if component == 'container' else 'runtime' if component in RUNTIMES else 'module'
+    return 'container' if component in {'container', 'container-memory'} else 'runtime' if component in RUNTIMES else 'module'
 
 class Failure(Exception):
     def __init__(self, code, status=503, outcome='not_accepted', *, path=None, reason=None):
@@ -467,6 +469,8 @@ class HostUpdater:
 
     def planned_target(self, plan):
         target = plan['target']
+        if target['componentId'] == 'container-memory':
+            return target
         return (self.target(plan['catalogSha256'], target['versionId']) if target['componentId'] == 'container'
                 else self.module_target(plan['catalogSha256'], target['componentId'], target['versionId']))
 
@@ -697,11 +701,133 @@ class HostUpdater:
             pass
         return result
 
+    def host_total_memory_bytes(self):
+        raw = self.command([self.config['docker'], 'info', '--format', '{{.MemTotal}}']).decode().strip()
+        check(re.fullmatch(r'[1-9][0-9]*', raw), 'HOST_MEMORY_INFO_UNAVAILABLE')
+        return int(raw)
+
+    def container_memory_bytes(self, container_id):
+        raw = self.command([self.config['docker'], 'container', 'inspect', '--format', '{{.HostConfig.Memory}}', container_id]).decode().strip()
+        check(re.fullmatch(r'[0-9]+', raw), 'HOST_MEMORY_INFO_UNAVAILABLE')
+        value = int(raw)
+        return value if value > 0 else None
+
+    def memory_info(self):
+        current = self.inspect()
+        host_total = self.host_total_memory_bytes()
+        container_limit = self.container_memory_bytes(current['containerId'])
+        normal = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)
+        configured = normal.get('services', {}).get('bellteam', {}).get('mem_limit')
+        max_gb = max(MEMORY_LIMIT_MIN_GB, int((host_total * MEMORY_LIMIT_HOST_SHARE) // (1024 ** 3)))
+        pointer_path = self.state / 'memory-limit-current.json'
+        references = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
+        return {
+            'schema': 'bellteam.container-memory-info.v1',
+            'supported': True,
+            'hostTotalBytes': host_total,
+            'containerLimitBytes': container_limit,
+            'configuredMemLimit': configured,
+            'minGb': MEMORY_LIMIT_MIN_GB,
+            'maxGb': max_gb,
+            'currentRequestId': references['current'],
+            'previousRequestId': references['previous'],
+        }
+
+    def apply_memory_limit(self, params):
+        check(exact(params, 'requestId,limitGb,confirmContainerRestart') or exact(params, 'requestId,limitGb,confirmContainerRestart,idempotencyKey'))
+        identifier = request_id(params['requestId'])
+        key = params.get('idempotencyKey', identifier)
+        check(type(key) is str and re.fullmatch(r'[\x20-\x7e]{1,128}', key) and type(params['confirmContainerRestart']) is bool)
+        check(params['confirmContainerRestart'] is True, 'HOST_UPDATE_RESTART_CONFIRMATION_REQUIRED', 409)
+        limit_gb = params['limitGb']
+        if limit_gb is not None:
+            check(type(limit_gb) in (int, float) and not isinstance(limit_gb, bool) and limit_gb == limit_gb, 'HOST_MEMORY_LIMIT_INVALID', 400)
+        host_total = self.host_total_memory_bytes()
+        max_gb = max(MEMORY_LIMIT_MIN_GB, int((host_total * MEMORY_LIMIT_HOST_SHARE) // (1024 ** 3)))
+        if limit_gb is not None:
+            check(MEMORY_LIMIT_MIN_GB <= limit_gb <= max_gb, 'HOST_MEMORY_LIMIT_INVALID', 400)
+            limit_bytes = int(round(limit_gb * (1024 ** 3)))
+            check(limit_bytes > 0 and limit_bytes <= host_total, 'HOST_MEMORY_LIMIT_INVALID', 400)
+        else:
+            limit_bytes = None
+        with locked(self.state / 'ledger.lock', wait=True):
+            for path in (self.state / 'jobs').glob('*.json'):
+                job = self.read_job(path.stem)
+                if job['idempotencyKey'] == key or job['jobId'] == identifier:
+                    check(job['idempotencyKey'] == key, 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+                    existing = self.read_operation(job['jobId'])
+                    check(existing['target'].get('componentId') == 'container-memory' and existing['target'].get('limitGb') == limit_gb, 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+                    return self.view(existing)
+            directory = self.state / 'operations' / identifier
+            check(not directory.exists(), 'HOST_UPDATE_REQUEST_CONFLICT', 409)
+            for name in POINTERS:
+                path = self.state / name
+                active = read_json(path, self.uid) if path.exists() else {'current': None}
+                if active['current']:
+                    check(not self.operation_pending(active['current']), 'HOST_UPDATE_IN_PROGRESS', 409)
+            current = self.inspect()
+            target = {
+                'componentId': 'container-memory',
+                'versionId': current['imageId'],
+                'sourceCommit': current['sourceCommit'],
+                'limitGb': limit_gb,
+                'limitBytes': limit_bytes,
+            }
+            plan_id = identifier
+            plan = {
+                'schema': 'bellteam.host-update.plan.v1',
+                'planId': plan_id,
+                'catalogSha256': '0' * 64,
+                'target': target,
+                'expected': current,
+                'expiresAt': dt.datetime.fromtimestamp(time.time() + 300, dt.timezone.utc).isoformat(),
+                'impact': {'containerRestart': True},
+            }
+            atomic(self.state / 'plans' / (plan_id + '.json'), plan)
+            directory.mkdir(mode=0o700)
+            value = {
+                'schema': 'bellteam.host-update.operation.v1', 'requestId': identifier, 'planId': plan_id,
+                'target': target, 'admission': 'accepted', 'phase': 'preparing', 'execution': 'pending',
+                'verification': 'pending', 'cleanup': 'not_needed', 'rollback': 'not_needed', 'observed': None,
+                'error': None, 'worker': None, 'updatedAt': stamp(),
+            }
+            atomic(directory / 'operation.json', value)
+            descriptor = os.open(directory.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try: os.fsync(descriptor)
+            finally: os.close(descriptor)
+            at = str(time.time_ns())
+            job = {
+                'schema': 'bellteam.update-job.v1', 'jobId': identifier, 'idempotencyKey': key,
+                'kind': 'container',
+                'target': {'catalogSha256': '0' * 64, 'moduleId': 'container-memory', 'versionId': current['imageId']},
+                'state': 'queued', 'reason': None, 'transitions': [{'state': 'queued', 'atNs': at}], 'updatedAtNs': at,
+            }
+            atomic(self.state / 'jobs' / (identifier + '.json'), job)
+            pointer_path = self.state / 'memory-limit-current.json'
+            pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
+            atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
+            self.prune_jobs()
+        try:
+            self.launcher(identifier)
+        except Exception:
+            with locked(self.state / 'ledger.lock', wait=True):
+                value = self.read_operation(identifier)
+                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
+                    code = 'HOST_UPDATE_HANDOFF_FAILED'
+                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
+                    atomic(directory / 'operation.json', value)
+                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+        return self.get(identifier)
+
     def dispatch(self, frame):
         check(exact(frame, 'operation,params') and type(frame['params']) is dict)
         action, params = frame['operation'], frame['params']
         if action == 'capabilities':
             check(params == {}); return self.capabilities()
+        if action == 'memoryInfo':
+            check(params == {}); return self.memory_info()
+        if action == 'applyMemoryLimit':
+            return self.apply_memory_limit(params)
         if action == 'catalog':
             check(exact(params, 'componentId') and type(params['componentId']) is str
                   and params['componentId'] in MODULES | RUNTIMES | {'container'})
@@ -733,6 +859,8 @@ class HostUpdater:
     def install(self, plan, directory):
         # Runtime updates exist only in the bundled module-installer (module-update-service.py).
         check(plan['target']['componentId'] not in RUNTIMES, 'HOST_RUNTIME_UPDATE_UNSUPPORTED')
+        if plan['target']['componentId'] == 'container-memory':
+            return execute_memory_limit(self, plan, directory)
         return (execute_installer(self, plan, directory) if plan['target']['componentId'] == 'container'
                 else execute_module_installer(self, plan, directory))
 
@@ -1115,6 +1243,122 @@ def execute_installer(updater, plan, directory):
                 'rollback': 'not_needed', 'error': 'HOST_UPDATE_AITERM_STATE_FAILED'}
     return {'execution': 'succeeded', 'verification': 'succeeded', 'observed': actual, 'cleanup': cleanup,
             'rollback': 'not_needed', 'error': None if cleanup == 'succeeded' else 'HOST_UPDATE_CLEANUP_FAILED'}
+
+def execute_memory_limit(updater, plan, directory):
+    """Apply a new mem_limit to the running bellteam container via install.sh --no-pull, rolling back on health/limit failure."""
+    config = updater.config
+    release = updater.code_root
+    install_root = Path(config['installRoot'])
+    trusted(install_root, updater.uid, directory=True)
+    script = release / 'install.sh'
+    trusted(script, updater.uid)
+    normal = read_json(updater.prefix / 'installation/normal.json', updater.uid, CATALOG_LIMIT)
+    check(normal.get('name') == config['projectName'] and type(normal.get('services')) is dict
+          and 'bellteam' in normal['services'], 'HOST_UPDATE_MODEL_INVALID')
+    updater.progress(directory, 'verifying')
+    check(updater.inspect_current() == plan['expected'], 'HOST_UPDATE_CURRENT_CHANGED')
+    target = plan['target']
+    limit_gb = target['limitGb']
+    expected_bytes = target['limitBytes']
+    image_id = plan['expected']['imageId']
+    inputs = updater.prefix / 'installation/operations' / plan['planId']
+    inputs.mkdir(mode=0o700, parents=True, exist_ok=True)
+    previous_normal = json.loads(json.dumps(normal))
+    previous_normal['services']['bellteam']['image'] = image_id
+    atomic(inputs / 'previous-normal.json', previous_normal, CATALOG_LIMIT)
+    atomic(inputs / 'previous-runtime.json', {'Id': plan['expected']['containerId'], 'Image': image_id})
+    normal['services']['bellteam']['image'] = image_id
+    if limit_gb is None:
+        normal['services']['bellteam'].pop('mem_limit', None)
+    else:
+        normal['services']['bellteam']['mem_limit'] = f'{int(limit_gb)}g' if float(limit_gb).is_integer() else str(expected_bytes)
+    normal_file = inputs / 'input-normal.json'
+    atomic(normal_file, normal, CATALOG_LIMIT)
+    env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'],
+           'COMPOSE_DISABLE_ENV_FILE': 'true', 'BELLTEAM_INSTALL_DIR': str(install_root), 'BELLTEAM_SERVER_IMAGE': image_id,
+           'BELLTEAM_PREVIOUS_COMPOSE': str(inputs / 'previous-normal.json')}
+    for path in [install_root / '.env']:
+        if path.exists(): trusted(path, updater.uid)
+    saved = None
+    def run(recover=False):
+        nonlocal saved
+        args = [config['shell'], str(script)] + (['--recover', str(saved)] if recover else ['--no-pull'])
+        with (directory / ('recover.log' if recover else 'installer.log')).open('wb') as log:
+            child = subprocess.Popen(args, cwd=install_root, env=env, stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, close_fds=True, start_new_session=True)
+            deadline, recorded = time.monotonic() + 1800, 0
+            try:
+                selector = selectors.DefaultSelector(); selector.register(child.stdout, selectors.EVENT_READ)
+                partial = b''
+                while True:
+                    check(time.monotonic() < deadline, 'HOST_UPDATE_INSTALL_TIMEOUT')
+                    if selector.select(1):
+                        block = os.read(child.stdout.fileno(), 65536)
+                        if not block: break
+                        if recorded < 8 * 1024 * 1024:
+                            log.write(block[:8 * 1024 * 1024 - recorded]); recorded += len(block)
+                        partial += block
+                        check(len(partial) <= 2 * LIMIT, 'HOST_UPDATE_INSTALL_OUTPUT_LIMIT')
+                        while b'\n' in partial:
+                            line, partial = partial.split(b'\n', 1)
+                            if line.startswith(b'saved-compose='):
+                                candidate = Path(os.fsdecode(line[len(b'saved-compose='):]))
+                                check(candidate.parent == install_root and re.fullmatch(r'\.bellteam-compose\.[A-Za-z0-9]{6}', candidate.name), 'HOST_UPDATE_GENERATION_INVALID')
+                                trusted(candidate, updater.uid, directory=True)
+                                saved = candidate
+                    elif child.poll() is not None:
+                        continue
+                log.flush(); os.fchmod(log.fileno(), 0o600); os.fsync(log.fileno())
+                return child.wait(timeout=5)
+            finally:
+                selector.close()
+                child.stdout.close()
+                if child.poll() is None:
+                    import signal
+                    os.killpg(child.pid, signal.SIGKILL); child.wait()
+    def inspect_retrying():
+        for attempt in range(1, VERIFY_ATTEMPTS + 1):
+            try:
+                return updater.inspect_current()
+            except (Failure, subprocess.SubprocessError):
+                if attempt == VERIFY_ATTEMPTS: raise
+                time.sleep(VERIFY_RETRY_SECONDS)
+    def verify():
+        actual = inspect_retrying()
+        actual_mem = updater.container_memory_bytes(actual['containerId'])
+        mem_ok = actual_mem is None if expected_bytes is None else (actual_mem is not None and abs(actual_mem - expected_bytes) <= 4 * 1024 * 1024)
+        confirmed = actual['imageId'] == image_id and actual['health'] == 'healthy' and mem_ok
+        if confirmed:
+            check(saved is not None, 'HOST_UPDATE_GENERATION_FAILED')
+            updater.assert_model_binding(actual, read_json(saved / 'normal.json', updater.uid, CATALOG_LIMIT))
+            actual['containerLimitBytes'] = actual_mem
+        return actual, confirmed
+    updater.progress(directory, 'swapping')
+    code = run()
+    actual, confirmed = (None, False)
+    if code == 0:
+        try:
+            actual, confirmed = verify()
+        except (Failure, subprocess.SubprocessError):
+            pass
+    if code or not confirmed:
+        rollback = 'unavailable'
+        if saved and (saved / 'previous-normal.json').exists():
+            try:
+                recovered = run(True) == 0
+                restored = inspect_retrying()
+                rollback = 'succeeded' if recovered and restored['imageId'] == image_id and restored['health'] == 'healthy' else 'failed'
+                atomic(updater.state / 'current-runtime.json', restored)
+                if rollback == 'succeeded':
+                    atomic(updater.prefix / 'installation/normal.json', read_json(saved / 'previous-normal.json', updater.uid, CATALOG_LIMIT), CATALOG_LIMIT)
+            except Exception:
+                rollback = 'failed'
+        return {'execution': 'failed' if code else 'succeeded', 'verification': 'failed', 'observed': actual,
+                'cleanup': 'not_needed', 'rollback': rollback, 'error': 'HOST_UPDATE_INSTALL_FAILED' if code else 'HOST_MEMORY_LIMIT_VERIFICATION_FAILED'}
+    check(saved is not None, 'HOST_UPDATE_GENERATION_FAILED')
+    atomic(updater.prefix / 'installation/normal.json', read_json(saved / 'normal.json', updater.uid, CATALOG_LIMIT), CATALOG_LIMIT)
+    atomic(updater.state / 'current-runtime.json', actual)
+    return {'execution': 'succeeded', 'verification': 'succeeded', 'observed': actual, 'cleanup': 'not_needed', 'rollback': 'not_needed', 'error': None}
 
 def verify_root_release(release, source, uid=0):
     manifest_path = release / 'code-manifest.json'

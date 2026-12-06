@@ -2,6 +2,7 @@ import { createConversationAssetsApi } from './http-conversation-api.mjs'
 import { json, readJson } from './http-response.mjs'
 import { createOwnerApi } from './members/owner-http.mjs'
 import { createUsageApi } from './usage/http-api.mjs'
+import { containerMemoryError } from './container-memory-control.mjs'
 
 function reserveRelease(updateCenter, controller, versionId) {
   const release = updateCenter?.reserveExchange?.()
@@ -16,9 +17,37 @@ function reserveRelease(updateCenter, controller, versionId) {
 }
 
 export function createControlApi(options) {
-  const { aiControl, diagnostics, models, internal, webGatewayControl, notificationsReleaseControl, updateCenter, captureInstallInspectionOwner } = options
+  const { aiControl, diagnostics, models, internal, webGatewayControl, notificationsReleaseControl, updateCenter, containerMemoryControl, captureInstallInspectionOwner } = options
   const usageApi = createUsageApi(options)
   return async (request, response, url) => {
+    if (url.pathname === '/api/settings/memoryBudget/container') {
+      if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) return json(response, 403, { error: 'MEMORY_BUDGET_OWNER_REQUIRED' })
+      if (!containerMemoryControl) throw containerMemoryError('CONTAINER_MEMORY_UNAVAILABLE', 503)
+      return json(response, 200, { container: await containerMemoryControl.info() })
+    }
+    if (url.pathname === '/api/settings/memoryBudget/apply-container') {
+      if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) return json(response, 403, { error: 'MEMORY_BUDGET_OWNER_REQUIRED' })
+      if (!containerMemoryControl) throw containerMemoryError('CONTAINER_MEMORY_UNAVAILABLE', 503)
+      if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? '')) {
+        throw containerMemoryError('CONTAINER_MEMORY_INPUT_INVALID', 400)
+      }
+      let input
+      try { input = await readJson(request, 4096) }
+      catch (error) {
+        if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message)) throw containerMemoryError('CONTAINER_MEMORY_INPUT_INVALID', 400)
+        throw error
+      }
+      return json(response, 202, { operation: await containerMemoryControl.apply(input) })
+    }
+    const containerMemoryOpMatch = url.pathname.match(/^\/api\/settings\/memoryBudget\/apply-container\/([^/]+)$/u)
+    if (containerMemoryOpMatch) {
+      if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) return json(response, 403, { error: 'MEMORY_BUDGET_OWNER_REQUIRED' })
+      if (!containerMemoryControl) throw containerMemoryError('CONTAINER_MEMORY_UNAVAILABLE', 503)
+      return json(response, 200, { operation: await containerMemoryControl.operation(containerMemoryOpMatch[1]) })
+    }
     if (url.pathname === '/api/updates' || url.pathname.startsWith('/api/updates/')) {
       // Only a reader that opts in sees runtime rows/jobs; released apps reject unknown job kinds.
       const runtime = url.searchParams.get('runtime') === '1'

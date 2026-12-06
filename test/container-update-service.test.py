@@ -165,6 +165,65 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertEqual(saved['services']['dependency'], normal['services']['dependency'])
         self.assertEqual(saved['services']['bellteam']['image'], plan['target']['artifact']['reference'])
 
+    def test_memory_info_and_execute_memory_limit_persist_and_rollback(self):
+        release = self.prefix / 'image'; (release / 'scripts').mkdir(parents=True)
+        install = self.prefix / 'work'; install.mkdir()
+        (self.prefix / 'installation').mkdir()
+        normal = dict(name='fixed-project', services=dict(bellteam=dict(image=self.current['imageId'], mem_limit='20g')))
+        host.atomic(self.prefix / 'installation/normal.json', normal)
+        self.config['installRoot'] = str(install)
+        (release / 'install.sh').write_text('''#!/bin/sh
+set -eu
+if [ "${1:-}" = "--recover" ]; then
+  rm -f "$BELLTEAM_INSTALL_DIR/applied"
+  exit 0
+fi
+saved="$BELLTEAM_INSTALL_DIR/.bellteam-compose.MEM123"
+mkdir -p "$saved"
+cp "$COMPOSE_FILE" "$saved/normal.json"
+cp "$BELLTEAM_PREVIOUS_COMPOSE" "$saved/previous-normal.json"
+printf 'saved-compose=%s\\n' "$saved"
+touch "$BELLTEAM_INSTALL_DIR/applied"
+''')
+        gib = 1024 ** 3
+        def command(args, **options):
+            if args[1:3] == ['info', '--format']: return str(64 * gib).encode()
+            if args[1:3] == ['container', 'inspect']:
+                return str(48 * gib if (install / 'applied').exists() else 20 * gib).encode()
+            return b''
+        self.updater.command = command
+        self.updater.inspect_current = lambda: self.current
+        self.updater.assert_model_binding = lambda *_args, **_: None
+        self.updater.progress = lambda *_: None
+
+        info = self.updater.memory_info()
+        self.assertEqual(info['hostTotalBytes'], 64 * gib)
+        self.assertEqual(info['containerLimitBytes'], 20 * gib)
+        self.assertEqual(info['configuredMemLimit'], '20g')
+        self.assertEqual(info['maxGb'], 60)
+
+        plan = dict(target=dict(componentId='container-memory', versionId=self.current['imageId'],
+                                sourceCommit=self.current['sourceCommit'], limitGb=48, limitBytes=48 * gib),
+                    expected=self.current, planId='cccccccc-cccc-4ccc-8ccc-cccccccccccc')
+        directory = self.updater.state / 'mem-ok'; directory.mkdir()
+        with patch.object(service.ContainerUpdater, 'code_root', new_callable=PropertyMock, return_value=release):
+            result = host.execute_memory_limit(self.updater, plan, directory)
+        self.assertEqual(result['verification'], 'succeeded')
+        saved = host.read_json(self.prefix / 'installation/normal.json', os.getuid())
+        self.assertEqual(saved['services']['bellteam']['mem_limit'], '48g')
+
+        # Verification mismatch triggers automatic rollback to previous mem_limit.
+        bad_plan = dict(target=dict(componentId='container-memory', versionId=self.current['imageId'],
+                                    sourceCommit=self.current['sourceCommit'], limitGb=32, limitBytes=32 * gib),
+                        expected=self.current, planId='dddddddd-dddd-4ddd-8ddd-dddddddddddd')
+        bad_dir = self.updater.state / 'mem-fail'; bad_dir.mkdir()
+        with patch.object(service.ContainerUpdater, 'code_root', new_callable=PropertyMock, return_value=release):
+            failed = host.execute_memory_limit(self.updater, bad_plan, bad_dir)
+        self.assertEqual(failed['verification'], 'failed')
+        self.assertEqual(failed['rollback'], 'succeeded')
+        restored = host.read_json(self.prefix / 'installation/normal.json', os.getuid())
+        self.assertEqual(restored['services']['bellteam']['mem_limit'], '48g')
+
 
 if __name__ == '__main__':
     unittest.main()
