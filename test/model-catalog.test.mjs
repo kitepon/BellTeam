@@ -122,3 +122,20 @@ test('agent_models retries once without claude_login only on CLAUDE_LOGIN_UNAVAI
     if (ok) assert.equal(Object.hasOwn(sent[1], 'claude_login'), false)
   }
 })
+
+test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per call); list stays live', async () => {
+  let opened = 0, clock = 0
+  const catalog = new LiveModelCatalog({ client: () => ({
+    call: async (name, args) => { opened++; return response(args.harness, 'm') }, close: async () => {},
+  }) })
+  const options = { now: () => clock }
+  await Promise.all([catalog.listCached(undefined, options), catalog.listCached(undefined, options)])
+  await catalog.listCached(undefined, options)
+  assert.equal(opened, 5, 'five harnesses, once')
+  clock = 61_000
+  await catalog.listCached(undefined, options)
+  assert.equal(opened, 10, 'after the ttl')
+  await catalog.list()
+  assert.equal(opened, 15, 'list is never cached')
+  await assert.rejects(catalog.listCached('nope', options), { code: 'MODEL_HARNESS_INVALID' })
+})

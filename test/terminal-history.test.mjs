@@ -8,7 +8,7 @@ test('screen reads only its target and logs a failed tick as offline', async t =
   const rows = Array.from({ length: 10030 }, (_, i) => `ROW_${i}`)
   const calls = []
   let result = { content: [{ type: 'text', text: rows.join('\n') }] }
-  const transport = new AitermTransport({ client: { async call(name, args) {
+  const transport = new AitermTransport({ screenShareMs: 0, client: { async call(name, args) {
     calls.push({ name, args })
     assert.equal(name, 'pty_read')
     if (result instanceof Error) throw result

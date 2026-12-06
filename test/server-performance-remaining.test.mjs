@@ -253,3 +253,38 @@ test('unknown after preserves negative-slice truncation for fractional limits', 
   }
  }
 })
+
+test('F41: terminals watching one seat share one pty_read for 500 ms; a screen key drops it', async () => {
+  let reads = 0
+  const transport = new AitermTransport({ client: { async call(name) {
+    if (name === 'pty_read') { reads++; return { content: [{ type: 'text', text: 'screen' }] } }
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tx' }] }
+    throw Error(name)
+  } } })
+  const bot = { id: 'bot-a', harness: 'claude' }
+  await Promise.all([transport.screen(bot), transport.screen(bot), transport.screen(bot)])
+  assert.equal(reads, 1, 'three terminals, one read')
+  await transport.screen(bot, { history: true })
+  assert.equal(reads, 2, 'history is another read')
+  transport.screenReads.clear()
+  await transport.screen(bot)
+  assert.equal(reads, 3)
+})
+
+test('F21: a registry write that changes nothing the settings screens show announces nothing; a forced one does', async () => {
+  let listener
+  const accounts = { state: { limits: [], signedOut: [], seats: {}, inputs: {} }, tokenStamps: new Map(), watch: fn => { listener = fn; return () => {} }, list: async () => ({}) }
+  const transport = new AitermTransport({ client: { async call() { throw Error('unused') } }, accounts })
+  let announced = 0
+  transport.activity.emitChange = () => { announced++ }
+  listener(false)
+  assert.equal(announced, 1, 'the first one is announced')
+  accounts.state = { ...accounts.state, inputs: { a: 'x' } }
+  listener(false); listener(false)
+  assert.equal(announced, 1, 'inputs are not shown: not announced')
+  accounts.state = { ...accounts.state, seats: { a: '2nd' } }
+  listener(false)
+  assert.equal(announced, 2, 'a seat move is shown')
+  listener(true)
+  assert.equal(announced, 3, 'forced')
+})

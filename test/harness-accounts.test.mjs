@@ -442,3 +442,20 @@ test('removeLogin: deletes the slot token and its .credentials.json, the slot is
   await assert.rejects(accounts.removeLogin('claude', '3rd'), { code: 'ACCOUNT_SLOT_INVALID' })
   await assert.rejects(accounts.removeLogin('antigravity', '1st'), { code: 'ACCOUNT_HARNESS_INVALID' })
 })
+
+test('F19: slot choice, renewDue and selection read the slot stamps in ONE seat process when the home cannot be traversed', async t => {
+  const { home, accounts } = await setup(t)
+  for (const slot of ['1st', '2nd']) { await mkdir(join(home, '.bellteam-accounts/claude', slot), { recursive: true }); await writeFile(join(home, '.bellteam-accounts/claude', slot, 'oauth-token'), slot) }
+  const parent = join(home, '.bellteam-accounts'), calls = []
+  const real = accounts.seat
+  // The seat user can traverse; the engine (this process, with the parent closed) cannot.
+  accounts.seat = async (op, ...args) => { calls.push(op); await chmod(parent, 0o711); try { return await real(op, ...args) } finally { await chmod(parent, 0o000) } }
+  await chmod(parent, 0o000)
+  try {
+    assert.equal((await accounts.selection('claude', 'sonnet')).slot, '1st')
+    assert.deepEqual(calls, ['stamps'], 'selection: one seat process')
+    calls.length = 0
+    assert.equal(await accounts.renewDue('b1', 'claude', 'sonnet'), false)
+    assert.deepEqual(calls, ['stamps'], 'renewDue: one seat process (it was three)')
+  } finally { await chmod(parent, 0o711) }
+})
