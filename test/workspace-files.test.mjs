@@ -100,7 +100,7 @@ test('Bot内部リスナーからのワークスペースAPIアクセスは全�
   // Panel Cookie grants access to /api/workspace/*
   const panelHtml = await fetch(`${ownerBase}/api/workspace/panel/`, { headers: { cookie: cookiePair } })
   assert.equal(panelHtml.status, 200)
-  assert.match(await panelHtml.text(), /BellTeam Workspace/)
+  assert.match(await panelHtml.text(), /id="toggleSidebarBtn"/)
 
   const treeRes = await fetch(`${ownerBase}/api/workspace/tree?botId=bot-cinderella`, { headers: { cookie: cookiePair } })
   assert.equal(treeRes.status, 200)
@@ -230,4 +230,11 @@ test('パネルCSSはlight/darkのBellTeam配色を変数で持ち、GitHub配�
   const rules = WORKSPACE_PANEL_CSS.split('@media (prefers-color-scheme: light)')[1].split('\n}\n').slice(1).join('\n') // after the variable blocks
   assert.doesNotMatch(rules.replace(/background: #fff; \}/, ''), /#[0-9a-fA-F]{3,8}\b/) // preview-frame keeps white for rendered pages
   assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb/i)
+})
+
+test('パネルの上部にブランド名が無く、Bot選択は初期Bot/ルーム無しの時だけ出す', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
+  assert.doesNotMatch(renderWorkspacePanelHtml().split('<body')[1], /BellTeam Workspace|class="brand"/) // <title> may keep the name
+  assert.match(WORKSPACE_PANEL_JS, /sel\.style\.display = state\.roomId \|\| boot\.initialBotId \? 'none' : ''/)
 })

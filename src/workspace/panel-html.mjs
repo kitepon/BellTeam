@@ -30,13 +30,12 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.danger { color: var(--red); border-color: var(--danger-border); }
 input, select, textarea { background: var(--inset); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
 .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-.topbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.brand { font-weight: 700; color: var(--accent); letter-spacing: 0.02em; margin-right: 4px; }
+.topbar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .mode-tabs { display: flex; gap: 4px; background: var(--inset); padding: 2px; max-width: 100%; overflow-x: auto; flex-shrink: 0; border-radius: 7px; border: 1px solid var(--border); }
 .mode-tabs button { white-space: nowrap; border: none; background: transparent; padding: 4px 10px; border-radius: 5px; color: var(--muted); }
 .mode-tabs button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
 .spacer { flex: 1; }
-.roots { display: flex; gap: 4px; align-items: center; overflow-x: auto; }
+.roots { display: flex; gap: 4px; align-items: center; overflow-x: auto; padding: 4px 8px; border-bottom: 1px solid var(--border); }
 .roots button { padding: 2px 7px; font-size: 11px; color: var(--muted); }
 .main { display: flex; flex: 1; min-height: 0; position: relative; }
 .sidebar { width: 270px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
@@ -94,7 +93,6 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .modal-item:hover { background: var(--accent-bg); }
 .toast { position: fixed; right: 14px; bottom: 14px; background: var(--panel-alt); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 8px; display: none; z-index: 80; }
 @media (max-width: 520px) {
-  .brand { display: none; }
   .topbar { gap: 4px; padding: 4px 6px; }
   .mode-tabs button { padding: 4px 7px; }
 }
@@ -119,8 +117,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
   <div class="app">
     <header class="topbar">
       <button id="toggleSidebarBtn" title="ファイルツリー表示切替">☰</button>
-      <span class="brand">BellTeam Workspace</span>
-      <select id="botSelect" title="対象Bot"></select>
+      <select id="botSelect" title="対象Bot" style="display:none"></select>
       <div id="roomMembers" class="room-members" style="display:none"></div>
       <div class="mode-tabs">
         <button data-mode="editor" class="active">Editor</button>
@@ -130,8 +127,6 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
       </div>
       <button id="quickOpenBtn" title="Cmd/Ctrl+P ファイルジャンプ">🔎 Jump (⌘P)</button>
       <button id="globalSearchBtn" title="ripgrep 全文検索">全文検索</button>
-      <div class="spacer"></div>
-      <div class="roots" id="quickRoots"></div>
     </header>
 
     <div class="main">
@@ -146,6 +141,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <button id="newFolderBtn">+ Dir</button>
           <button id="refreshTreeBtn">↻</button>
         </div>
+        <div class="roots" id="quickRoots"></div>
         <div class="tree" id="fileTree"></div>
       </aside>
 
