@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T16:26:12Z",
-  "expiresAt": "2026-12-13T16:26:12Z",
+  "publishedAt": "2026-12-06T23:29:38Z",
+  "expiresAt": "2026-12-13T23:29:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "ba4af77adf8b1bea8a76fea427669c091379815f",
-      "versionId": "4840c94edf58e63919b023d1ef24274890280dfcf6e9b53e7fc7856c384948c9",
+      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
+      "versionId": "ab17d424e7434215be232845cd184b0c72a037d18ab4339e57aa391949a51839",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T162549Z/web-gateway-ba4af77adf8b1bea8a76fea427669c091379815f-linux-amd64.tar.gz",
-          "bytes": 4760842,
-          "sha256": "4840c94edf58e63919b023d1ef24274890280dfcf6e9b53e7fc7856c384948c9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-amd64.tar.gz",
+          "bytes": 4762479,
+          "sha256": "ab17d424e7434215be232845cd184b0c72a037d18ab4339e57aa391949a51839"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T162549Z/web-gateway-ba4af77adf8b1bea8a76fea427669c091379815f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11146,
-          "sha256": "0559ecf4dc84eb1acf0b97038e508ebb89a3925df52ba9d583e843cd9de4a72b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11005,
+          "sha256": "e123b3b68f08a8f9557f00686279b1ca311a26ad4211090e4e5abb66a811ed76"
         },
-        "signerCommit": "ba4af77adf8b1bea8a76fea427669c091379815f"
+        "signerCommit": "ad610eb8a777761d22ff4a441f26280513ba0677"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの更新を配信します。"
+        "ワークスペースのパネルの新しい画面を配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "ba4af77adf8b1bea8a76fea427669c091379815f",
-      "versionId": "dd18cb9a75f38a722468ae277ec61b9157abe4e4e816cdd02bf2ef560d7907cf",
+      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
+      "versionId": "acc9e48cdec6feca9e00f063adb8223fa7d6bc9d93e37e61b09dd80dbd13a798",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T162549Z/web-gateway-ba4af77adf8b1bea8a76fea427669c091379815f-linux-arm64.tar.gz",
-          "bytes": 4760842,
-          "sha256": "dd18cb9a75f38a722468ae277ec61b9157abe4e4e816cdd02bf2ef560d7907cf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-arm64.tar.gz",
+          "bytes": 4762479,
+          "sha256": "acc9e48cdec6feca9e00f063adb8223fa7d6bc9d93e37e61b09dd80dbd13a798"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T162549Z/web-gateway-ba4af77adf8b1bea8a76fea427669c091379815f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11193,
-          "sha256": "1567cc3ef34177447074a6c0a25d3866e9e0414fa443b2b1fa709785d06e615f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T232902Z/web-gateway-ad610eb8a777761d22ff4a441f26280513ba0677-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "ba623e19f24f2e8c5eb5bbd817fc245f8959109d2d883b50284c50b90c5df491"
         },
-        "signerCommit": "ba4af77adf8b1bea8a76fea427669c091379815f"
+        "signerCommit": "ad610eb8a777761d22ff4a441f26280513ba0677"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの更新を配信します。"
+        "ワークスペースのパネルの新しい画面を配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ba4af77adf8b1bea8a76fea427669c091379815f",
-      "versionId": "sha256:75aba576da70d3a1690f7141ae49de50427265537668764f0d867f29571d0bff",
+      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
+      "versionId": "sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:75aba576da70d3a1690f7141ae49de50427265537668764f0d867f29571d0bff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザのサイドカーを任意の追加として使えるようにします。部屋のアバターを空にできるようにします。ワークスペースのパネルを更新します。"
+        "ワークスペースのパネルを、ライトとダークの配色に合わせ、見出しを整理し、ブラウザ風のタブ画面に作り直します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ba4af77adf8b1bea8a76fea427669c091379815f",
-      "versionId": "sha256:75aba576da70d3a1690f7141ae49de50427265537668764f0d867f29571d0bff",
+      "sourceCommit": "ad610eb8a777761d22ff4a441f26280513ba0677",
+      "versionId": "sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:75aba576da70d3a1690f7141ae49de50427265537668764f0d867f29571d0bff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6f4904f91f90460a1d0df56fab3f558d54d25cecc7f89ecfea63147659a7fd9c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザのサイドカーを任意の追加として使えるようにします。部屋のアバターを空にできるようにします。ワークスペースのパネルを更新します。"
+        "ワークスペースのパネルを、ライトとダークの配色に合わせ、見出しを整理し、ブラウザ風のタブ画面に作り直します。"
       ]
     },
     {
