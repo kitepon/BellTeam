@@ -70,7 +70,7 @@ export function validateApprovalsEffectResult(method, value) {
   else if (method === 'lattice.link') need(approvalsObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1' && value.linked === true)
   else if (method === 'lattice.chart') need(approvalsObject(value, ['cards', 'edges']) && Array.isArray(value.cards) && value.cards.every(card => plain(card) && str(card.id) && str(card.plan) && str(card.taskId) && str(card.state) && strOrNull(card.lane) && str(card.title))
     && Array.isArray(value.edges) && value.edges.every(edge => plain(edge) && str(edge.from) && str(edge.to)))
-  else if (method === 'lattice.charts') need(Array.isArray(value) && value.every(chart => approvalsObject(chart, ['projectId', 'name', 'createdBy', 'coordinator']) && PROJECT_ID.test(chart.projectId) && strOrNull(chart.name) && strOrNull(chart.createdBy) && typeof chart.coordinator === 'boolean'))
+  else if (method === 'lattice.charts') need(Array.isArray(value) && value.every(chart => approvalsObject(chart, ['projectId', 'name', 'createdBy', 'coordinator'], ['epoch', 'version']) && (chart.epoch === undefined || str(chart.epoch) && Number.isInteger(chart.version)) && PROJECT_ID.test(chart.projectId) && strOrNull(chart.name) && strOrNull(chart.createdBy) && typeof chart.coordinator === 'boolean'))
   else if (method === 'members.list') need(Array.isArray(value) && value.every(member => approvalsObject(member, ['id', 'name']) && str(member.id) && str(member.name)))
   else if (method === 'session.get') need(value === null || approvalsObject(value, ['value']) && str(value.value))
   else if (method === 'session.put' || method === 'session.erase') need(approvalsObject(value, ['ok']) && value.ok === true)

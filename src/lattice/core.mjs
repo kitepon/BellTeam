@@ -147,7 +147,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       const { ids, rows } = await listed()
       for (const id of memos.keys()) if (!ids.includes(id)) memos.delete(id)
       const charts = (await syncAll(ids, effect, rows, tokensOf(rows), true)).map((memo, i) => ({ projectId: ids[i], name: memo.content.name, coordinator: memo.content.coordinator,
-        createdBy: memo.content.createdBy,
+        createdBy: memo.content.createdBy, epoch, version: memo.version, // a caller that keeps a chart's cards re-reads only when this pair moved
         counts: memo.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
         activeMembers: [...new Set(memo.content.cards.filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
         updatedAt: memo.projection?.updatedAt ?? null, state: memo.content.state }))

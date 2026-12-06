@@ -276,6 +276,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const loadTold = async () => (told ??= JSON.parse((await files.read(toldPath)) ?? '{"items":{}}').items ?? {})
   const saveTold = () => files.write(toldPath, `${JSON.stringify({ version: 1, items: told })}\n`)
   const warn = (what, id, error) => process.stderr.write(`approval-box-extension owner-lane ${what} ${id} ${error?.code ?? 'FAILED'}\n`)
+  const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
   const ownerScan = async effect => {
     if (now() - lastOwnerScan < OWNER_SCAN_MS) return
     lastOwnerScan = now()
@@ -286,8 +287,16 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     }
     const record = await loadTold(), roster = new Set((await members(effect)).map(member => member.id)), seen = new Set(), seenWithdraw = new Set()
     let sent = 0
-    for (const chart of await effect('lattice.charts', {})) { // O1
-      const cards = (await effect('lattice.chart', { projectId: chart.projectId }).catch(() => ({ cards: [] }))).cards
+    const charts = await effect('lattice.charts', {})
+    for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
+    for (const chart of charts) { // O1
+      const stamp = chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`, kept = stamp && cardCache.get(chart.projectId)
+      let cards = kept?.stamp === stamp ? kept.cards : null
+      if (!cards) {
+        const read = await effect('lattice.chart', { projectId: chart.projectId }).catch(() => null) // a failed read is not kept: the next scan reads again
+        cards = read?.cards ?? []
+        if (read && stamp) cardCache.set(chart.projectId, { stamp, cards })
+      }
       for (const card of cards) if (isOwnerLane(card.lane) && (card.state === 'ready' || card.state === 'in-progress')) seen.add(keyOf(chart.projectId, card))
       for (const { card, row } of cardsToWithdraw({ projectId: chart.projectId, cards, rows: await loadRows(), told: record, now: now() })) { // O6
         if (sent >= TELL_PER_SCAN) break
