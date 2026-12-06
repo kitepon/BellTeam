@@ -43,7 +43,8 @@ export function projectChart({ read, ready = null, members = [], previous = null
       }
     }
     if (!raw && state === 'verified') {
-      const owner = assigned(text(member?.activity?.first?.agent)) ?? assigned(text(member?.coordination?.declared_by?.agent)) ?? null
+      // activity.first is the first event of the current revision (a worker after a revise), never the plan's creator; K3 `created_by` is the v1 genesis creator.
+      const owner = assigned(text(member?.created_by?.agent)) ?? assigned(text(member?.coordination?.declared_by?.agent)) ?? null
       const enforced = member?.coordination?.mode === 'enforced'
       for (const phase of list(member?.phases)) {
         const pid = text(phase?.phase_id), pStatus = text(phase?.status)
