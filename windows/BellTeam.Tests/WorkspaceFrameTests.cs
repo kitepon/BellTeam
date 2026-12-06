@@ -20,6 +20,18 @@ public sealed class WorkspaceFrameTests
     }
 
     [Fact]
+    public void RoomWithoutAvatarShowsItsDefaultMembersAndOwnAvatarWins()
+    {
+        var bot = new Bot { Id = "bot-1", Name = "a", DisplayName = "a", AvatarVersion = "v9" };
+        var room = new Room { Id = "r", Name = "r", MemberIds = ["bot-1"], DefaultBotId = "bot-1" };
+        ConversationEntry Entry(Room room, Bot? fallback) => new(new("r", true), "r", "", DateTimeOffset.MinValue, null, room, "http://h/", FallbackBot: fallback);
+        Assert.Equal("http://h/api/bots/bot-1/avatar?v=v9", Entry(room, bot).AvatarUrl);
+        Assert.Null(Entry(room, null).AvatarUrl);
+        Assert.Null(Entry(room, bot with { AvatarVersion = "" }).AvatarUrl);
+        Assert.Equal("http://h/api/rooms/r/avatar?v=own", Entry(room with { AvatarVersion = "own" }, bot).AvatarUrl);
+    }
+
+    [Fact]
     public void ServerPathsInMessagesBecomeLinksThatOpenThemAndOtherTextStaysPlain()
     {
         Exception? failure = null;
