@@ -120,7 +120,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [requireLogin(for:)](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L799) | Cloudflare判定と自動ログイン表示 |
 | [signOut](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L805) | draft/ページ/cookie/購読/通知の後始末 |
 | openLatticeChart | 会話の右の「AIと操作」の工程表ボタンから、その工程表を開く要求（`latticeOpenRequest`）を置く。iPadは`selectedTab = 5`、iPhoneは`selectedTab = 4`、Macは呼ぶ側が工程表の窓を開く（[工程表](lattice-chart.md#入口)） |
-| latticeCharts(createdBy:) | `GET /api/lattice/charts`を1回読み、`createdBy`がそのBotの工程表だけを返す。「AIと操作」の工程表ボタン用 |
+| latticeCharts(createdBy:) | `GET /api/lattice/charts`を1回読み、`createdBy`がそのBotで工程が1件以上ある（`counts.total > 0`）工程表だけを返す。「AIと操作」の工程表ボタン用 |
 | [openConversation](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L942) | 会話を開く経路（会話タブ・chatPath・eventRevision）。呼出元は通知のタップ、相関図のメンバーのタップ、工程表の「会話を開く」（[工程表](lattice-chart.md)）。returningToを渡すと戻った時にそのタブへ帰る |
 | [returnFromConversation](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L952) | 相関図から開いた会話を戻った時に帰り先のタブへ移る。呼出元はchatPathが空になった時（iPhone）と、縮んだiPadで一覧の列へ戻った時（DesktopWorkspaceView） |
 | [openPendingNotification](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L959) | server照合・openConversationで会話移動・秘密要求読取 |
