@@ -72,6 +72,20 @@ public sealed class HarnessAccountsTests
     }
 
     [Fact]
+    public async Task RemovingALoginDeletesTheSlotRouteAndOnlyAn404MeansAnOlderServer()
+    {
+        string? seen = null;
+        using var ok = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { seen = request.Method + " " + request.RequestUri!.AbsolutePath; return Task.FromResult(StubHandler.Json("""{"harness":"claude","slot":"2nd","loggedIn":false}""")); }));
+        Assert.True(await AccountLogin.RemoveAsync(ok, "2nd"));
+        Assert.Equal("DELETE /api/accounts/claude/2nd/login", seen);
+        foreach (var (status, older) in new[] { (HttpStatusCode.NotFound, true), (HttpStatusCode.Forbidden, false), (HttpStatusCode.BadRequest, false) })
+        {
+            using var api = new BellApi(new("http://localhost/"), new StubHandler((_, _) => Task.FromResult(StubHandler.Json(status == HttpStatusCode.NotFound ? """{"error":"NOT_FOUND"}""" : """{"error":"ACCOUNT_OWNER_REQUIRED"}""", status))));
+            if (older) Assert.False(await AccountLogin.RemoveAsync(api, "1st")); else await Assert.ThrowsAsync<BellApiException>(() => AccountLogin.RemoveAsync(api, "1st"));
+        }
+    }
+
+    [Fact]
     public async Task OnlyA404MeansAnOlderServerAndEveryOtherFailureThrows()
     {
         foreach (var (status, older) in new[] { (HttpStatusCode.NotFound, true), (HttpStatusCode.InternalServerError, false), (HttpStatusCode.Forbidden, false), (HttpStatusCode.BadRequest, false) })

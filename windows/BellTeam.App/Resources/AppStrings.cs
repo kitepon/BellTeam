@@ -740,6 +740,11 @@ internal static class AppStrings
     public static string ClaudeReset_Unavailable => Get("ClaudeReset_Unavailable");
     public static string ClaudeReset_Unchanged => Get("ClaudeReset_Unchanged");
     public static string ClaudeReset_Updated(int cleared, int remaining) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Updated"), cleared, remaining);
+    public static string ClaudeLogin_Remove => Get("ClaudeLogin_Remove");
+    public static string ClaudeLogin_RemoveConfirm(string slot) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_RemoveConfirm"), slot);
+    public static string ClaudeLogin_Removed(string slot) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_Removed"), slot);
+    public static string ClaudeLogin_RemoveUnavailable => Get("ClaudeLogin_RemoveUnavailable");
+    public static string ClaudeLogin_RemoveFailed(string reason) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeLogin_RemoveFailed"), reason);
     public static string ClaudeReset_Failed(string reason) => string.Format(CultureInfo.CurrentCulture, Get("ClaudeReset_Failed"), reason);
     public static string SettingsPages_LoadHarnessesAsync_1 => Get("SettingsPages_LoadHarnessesAsync_1");
     public static string SettingsPages_LoadHarnessesAsync_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsPages_LoadHarnessesAsync_2"), a0);
