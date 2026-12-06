@@ -109,6 +109,7 @@ private struct ApprovalCard: View {
     let decision: ApprovalDecision
     let selected: Bool
     let done: Bool
+    var chatInset = false
 
     var body: some View {
         let held = decision.isHeld
@@ -161,6 +162,7 @@ private struct ApprovalCard: View {
                 }
             }
             .padding(14)
+            .padding(.trailing, chatInset ? 28 : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LatticePalette.surface.opacity(held || done ? 0.7 : 1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -275,6 +277,20 @@ private struct ApprovalsScreen: View {
     private func open(_ d: ApprovalDecision, wide: Bool) {
         selected = d.id
         if !wide { sheet = d.id }
+    }
+
+    /// BellTeamの決裁でメンバーが名簿にいる時だけ、その人のチャットへ飛べる。外部の決裁はメンバーがいないので出さない。
+    private func chatBotId(_ d: ApprovalDecision) -> String? {
+        guard d.origin.isBellTeam, let id = d.requester?.botId, store.bots.contains(where: { $0.id == id }) else { return nil }
+        return id
+    }
+
+    private func openChat(_ botId: String) {
+        store.approvalsScreenOpen = false
+        store.openConversation(.bot(botId))
+        #if targetEnvironment(macCatalyst)
+        MainWindow.bringToFront(open: { openWindow(id: MainWindow.id) }) { _ in }
+        #endif
     }
 
     private func openChart(_ link: ApprovalLink, _ card: String?) {
@@ -459,10 +475,23 @@ private struct ApprovalsScreen: View {
     }
 
     private func cardButton(_ d: ApprovalDecision, done: Bool) -> some View {
-        Button { open(d, wide: isWide) } label: {
-            ApprovalCard(decision: d, selected: selected == d.id, done: done)
+        let chat = chatBotId(d)
+        return ZStack(alignment: .bottomTrailing) {
+            Button { open(d, wide: isWide) } label: {
+                ApprovalCard(decision: d, selected: selected == d.id, done: done, chatInset: chat != nil)
+            }
+            .buttonStyle(.plain)
+            if let chat {
+                Button { openChat(chat) } label: {
+                    Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(BellTheme.violet).frame(width: 36, height: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(6)
+                .accessibilityLabel(Text("チャットを開く"))
+                .accessibilityIdentifier("approval-card-chat")
+            }
         }
-        .buttonStyle(.plain)
         .transition(.scale(scale: 0.92).combined(with: .opacity))
     }
 
