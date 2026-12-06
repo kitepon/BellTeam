@@ -103,6 +103,20 @@ public sealed class InspectorTests
         Assert.Equal("lattice", host.Opened);
         window.Close();
     });
+    // Owner 2026-12-06: a chart with no tasks (counts.total == 0) gets no button on the profile.
+    [Fact]
+    public Task AnEmptyChartGetsNoProfileButton() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("list")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var profile = new ProfileView(workspace) { Host = new ChartHost() };
+        var window = new Window { Content = new ScrollViewer { Content = profile } }; window.Show();
+        await workspace.SelectAsync(workspace.Entries.Single(entry => entry.Bot?.Id == "bot-kiro"));
+        Dispatcher.UIThread.RunJobs(); await profile.ChartsTask; Dispatcher.UIThread.RunJobs();
+        var ids = profile.GetVisualDescendants().OfType<Button>().Select(button => Avalonia.Automation.AutomationProperties.GetAutomationId(button) ?? "").Where(id => id.StartsWith("bot-lattice-chart-")).ToArray();
+        Assert.Equal(["bot-lattice-chart-call-bridge"], ids);
+        window.Close();
+    });
     // The Android member page has no inspector: the member editor itself carries the chart buttons.
     [Fact]
     public Task TheMemberEditorShowsTheMembersChartsWhenAskedTo() => Ui.Run(async () =>
