@@ -73,6 +73,16 @@ public static class Timeline
     // Owner 2026-12-04: a Bot-to-Bot row reads "<sender> → <recipient>"; the log's owner is whoever the row is a log of, a sent row is theirs to the peer.
     public static string PeerRoute(TimelineMessage message, string owner, string peer) => message.Direction == "sent" ? $"{owner} → {peer}" : $"{peer} → {owner}";
     public static bool IsForwardable(TimelineMessage message) => IsQuotable(message) || !PendingSend.IsLocal(message.Id) && message.Kind == "peer";
+    // A room member's card sets the first plain paragraph beside the avatar: its lines up to a blank line or a line that opens a list, code fence, heading, quote or table. A text that opens with such a block has no lead and is drawn whole under the avatar row.
+    public static (string Lead, string Remainder) SplitLead(string text)
+    {
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        var count = 0;
+        while (count < lines.Length && lines[count].Trim().Length != 0 && !OpensBlock(lines[count])) count++;
+        if (count == 0) return ("", text.Trim('\n'));
+        return (string.Join("\n", lines.Take(count)), string.Join("\n", lines.Skip(count)).Trim('\n'));
+    }
+    private static bool OpensBlock(string line) => System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*(?:[-*+] |\d+[.)] |```|~~~|#{1,6} |>|\|)");
     // The comment and the content of a forwarded or shared row; a row without origin (or with an unknown kind) is all comment-less content.
     public static (string Comment, string Content) OriginParts(TimelineMessage message)
     {
