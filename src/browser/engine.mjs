@@ -57,6 +57,10 @@ export function createBrowserService({
   }
 
   function handleDriverEvent(driverKey, event) {
+    if (event.type === 'closed') {
+      drivers.delete(driverKey)
+      return
+    }
     if (event.type === 'created' && event.targetInfo) {
       const { targetId, openerId, url, title, type } = event.targetInfo
       if (type && type !== 'page') return
@@ -199,9 +203,7 @@ export function createBrowserService({
 
     async openSession({ actorKind, botId = null, url = 'https://accounts.google.com/', engine = undefined, profileMode = undefined }) {
       const resolved = settingsStore.resolveForBot(botId, { engine, profileMode })
-      const safeUrl = resolved.engine === 'builtin'
-        ? assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
-        : assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
+      const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
       await enforceCapacity(resolved.maxConcurrentSessions)
 
       const slot = profileSlotKey(resolved.profileMode, botId)
@@ -243,6 +245,7 @@ export function createBrowserService({
 
     async navigate({ actorKind, botId = null, sessionId, url }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
       await session.driver.navigate(session.activeTargetId, safeUrl)
       session.currentUrl = safeUrl
@@ -254,16 +257,19 @@ export function createBrowserService({
 
     async snapshot({ actorKind, botId = null, sessionId }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       return session.driver.snapshot(session.activeTargetId)
     },
 
     async interact({ actorKind, botId = null, sessionId, ...payload }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       return session.driver.interact(session.activeTargetId, payload)
     },
 
     async screenshot({ actorKind, botId = null, sessionId }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
+      if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       return session.driver.screenshot(session.activeTargetId)
     },
 

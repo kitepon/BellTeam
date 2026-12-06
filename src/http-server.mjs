@@ -64,6 +64,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   // read-only methods throws TypeError, so every seat restart/stop answered BOT_RESTART_FAILED (a442d, 2026-11-19).
   const seatAdministration = internal ? Object.create(administration, { update: {
     value: (id, changes, options = {}) => administration.update(id, changes, { ...options, actorKind: 'bot' }) } }) : administration
+  const browserApi = createBrowserApi({ browser, bots, messenger, internal })
   const featureApis = [
     createApplicationApi({ ownerProfile, userRules, events, assets }),
     createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : null }),
@@ -85,7 +86,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createRunningExclusionsApi({ runningExclusions, internal }),
     createRatchetRulesApi({ ratchetRules, internal }),
     createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
-    createBrowserApi({ browser, bots, messenger, internal }),
+    browserApi,
   ]
   const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
 
@@ -150,6 +151,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       const dispatchApi = async () => {
       if (url.pathname.startsWith('/api/')) {
         stage = 'control'
+        if (url.pathname === '/api/settings/browser' && await browserApi(request, response, url) !== false) return
         if (await controlApi(request, response, url) !== false) return
         stage = 'members_refresh'
         const botRead = /^\/api\/bots\/[a-z0-9-]+(?:\/(.*))?$/u.exec(url.pathname)

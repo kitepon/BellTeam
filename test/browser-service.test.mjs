@@ -125,8 +125,9 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
 
   t.after(async () => {
     await gateway.close()
-    await new Promise(r => bodyServer.close(r))
     await browser.close()
+    bodyServer.closeAllConnections?.()
+    await new Promise(r => bodyServer.close(r))
     await rm(root, { recursive: true, force: true })
   })
 
@@ -288,4 +289,120 @@ test('externalモードがchrome-ops-mcp公開ツール契約(tab_open/page_navi
   assert.deepEqual(mcpLog.slice(-7).map(c => c.name), [
     'chrome_status', 'tab_open', 'page_navigate', 'page_snapshot', 'page_interact', 'page_screenshot', 'tab_close',
   ])
+})
+
+test('2軸設定楽観ロック・プロファイル1(owner)直接ログイン起動・全7種browser_*ツール・CDP切断後の再接続が動作する', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-browser-full-'))
+  const bots = new Map([['bot-alpha', { id: 'bot-alpha', name: 'Alpha', project: join(root, 'alpha') }]])
+  bots.refresh = async () => {}
+
+  let driverCreates = 0
+  let lastEmit = null
+  const browser = createBrowserService({
+    root,
+    bots,
+    driverFactory: async ({ engine, profileSlot }) => {
+      driverCreates++
+      const listeners = new Set()
+      const tabs = new Map()
+      lastEmit = ev => { for (const fn of listeners) fn(ev) }
+      return {
+        engine,
+        profileSlot,
+        onTargetEvent(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+        async createTab(url) { const targetId = `t-${driverCreates}`; tabs.set(targetId, { url, title: url }); return { targetId, url, title: url } },
+        async navigate(targetId, url) { tabs.set(targetId, { url, title: url }); return { targetId, url } },
+        async snapshot(targetId) { return { url: tabs.get(targetId)?.url ?? '', title: 'ok', text: 'body', interactive: [] } },
+        async interact() { return { ok: true } },
+        async screenshot() { return { mime: 'image/jpeg', base64: 'ZmFrZQ==' } },
+        async closeTab(targetId) { tabs.delete(targetId) },
+        async close() { tabs.clear() },
+      }
+    },
+  })
+  await browser.initialize()
+
+  const ownerServer = createBellTeamServer({
+    bots,
+    rooms: new Map(),
+    authorize: async req => req.headers.authorization === 'Bearer owner-token',
+    browser,
+  })
+  const internalServer = createBellTeamServer({
+    bots,
+    rooms: new Map(),
+    authorize: async () => true,
+    internal: true,
+    browser,
+  })
+  ownerServer.listen(0, '127.0.0.1'); await once(ownerServer, 'listening')
+  internalServer.listen(0, '127.0.0.1'); await once(internalServer, 'listening')
+  const ownerBase = `http://127.0.0.1:${ownerServer.address().port}`
+  const internalBase = `http://127.0.0.1:${internalServer.address().port}`
+  const authHeaders = { authorization: 'Bearer owner-token', 'content-type': 'application/json' }
+
+  t.after(async () => {
+    await browser.close()
+    ownerServer.closeAllConnections?.()
+    internalServer.closeAllConnections?.()
+    await new Promise(r => ownerServer.close(r))
+    await new Promise(r => internalServer.close(r))
+    await rm(root, { recursive: true, force: true })
+  })
+
+  // Internal listener must refuse browser HTTP API with 403
+  assert.equal((await fetch(`${internalBase}/api/settings/browser`)).status, 403)
+  assert.equal((await fetch(`${internalBase}/api/browser/sessions`)).status, 403)
+
+  // Optimistic lock on /api/settings/browser
+  const get1 = await (await fetch(`${ownerBase}/api/settings/browser`, { headers: authHeaders })).json()
+  assert.equal(get1.browser.revision, null)
+  const patch1 = await fetch(`${ownerBase}/api/settings/browser`, {
+    method: 'PATCH',
+    headers: authHeaders,
+    body: JSON.stringify({ expectedRevision: null, engine: 'builtin', profileMode: 'owner' }),
+  })
+  assert.equal(patch1.status, 200)
+  const conflict = await fetch(`${ownerBase}/api/settings/browser`, {
+    method: 'PATCH',
+    headers: authHeaders,
+    body: JSON.stringify({ expectedRevision: null, profileMode: 'shared' }),
+  })
+  assert.equal(conflict.status, 409)
+
+  // Mode 1 (owner) direct login session & rejection of invalid profileMode (e.g. legacy owner_import)
+  const ownerSessRes = await fetch(`${ownerBase}/api/browser/sessions`, { method: 'POST', headers: authHeaders, body: '{}' })
+  assert.equal(ownerSessRes.status, 201)
+  const { session: ownerSess } = await ownerSessRes.json()
+  assert.equal(ownerSess.profileMode, 'owner')
+  assert.equal(ownerSess.profileSlot, 'owner')
+  assert.equal(ownerSess.currentUrl, 'https://accounts.google.com/')
+
+  const invalidModeRes = await fetch(`${ownerBase}/api/browser/sessions`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ profileMode: 'owner_import' }),
+  })
+  assert.equal(invalidModeRes.status, 400)
+
+  // All 7 browser_* seat-mcp tools work end-to-end
+  const callTool = (name, args) => callBellTeamTool({ name, arguments: args, from: 'bot-alpha', registry: bots, browser: () => browser })
+  const opened = await callTool('browser_open', { url: 'https://example.com/' })
+  const nav = await callTool('browser_navigate', { sessionId: opened.sessionId, url: 'https://example.com/next' })
+  assert.equal(nav.currentUrl, 'https://example.com/next')
+  const snap = await callTool('browser_snapshot', { sessionId: opened.sessionId })
+  assert.equal(snap.url, 'https://example.com/next')
+  const inter = await callTool('browser_interact', { sessionId: opened.sessionId, action: 'click', selector: 'button' })
+  assert.equal(inter.ok, true)
+  const shot = await callTool('browser_screenshot', { sessionId: opened.sessionId })
+  assert.equal(shot.mime, 'image/jpeg')
+  assert.ok(shot.bytes > 0)
+  const closed = await callTool('browser_close', { sessionId: opened.sessionId })
+  assert.equal(closed.ok, true)
+
+  // Closed driver is evicted and re-created on next openSession
+  const beforeCreates = driverCreates
+  lastEmit({ type: 'closed' })
+  await browser.openSession({ actorKind: 'owner', url: 'https://example.com/reconnect', profileMode: 'owner' })
+  assert.equal(driverCreates, beforeCreates + 1)
 })

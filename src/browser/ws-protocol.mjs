@@ -138,7 +138,7 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) 
   })
   socket.once('close', finishClose)
   socket.once('error', () => finishClose())
-  if (head?.length) socket.emit('data', head)
+  if (head?.length) queueMicrotask(() => { if (!closed && !socket.destroyed) socket.emit('data', head) })
 
   return Object.assign(emitter, {
     get closed() { return closed || socket.destroyed },
@@ -201,9 +201,7 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
         },
       })
       socket.once('close', finishClose)
-      socket.once('error', err => { emitter.emit('error', err); finishClose() })
-      // frames that arrive in the same chunk as the 101 must not be parsed before the caller has attached its 'message' listener
-      if (head?.length) setImmediate(() => socket.emit('data', head))
+      socket.once('error', err => { if (emitter.listenerCount('error') > 0) emitter.emit('error', err); finishClose() })
       resolve(Object.assign(emitter, {
         send(data) {
           if (closed || socket.destroyed) return false
@@ -216,6 +214,8 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
           finishClose()
         },
       }))
+      // frames that arrive in the same chunk as the 101 must not be parsed before the caller has attached its 'message' listener
+      if (head?.length) queueMicrotask(() => { if (!closed && !socket.destroyed) socket.emit('data', head) })
     })
     req.end()
   })

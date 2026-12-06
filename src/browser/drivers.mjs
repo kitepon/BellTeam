@@ -59,6 +59,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   ws.on('close', () => {
     for (const { reject } of pending.values()) reject(new Error('CDP connection closed'))
     pending.clear()
+    for (const fn of eventListeners) { try { fn({ method: '__closed' }) } catch {} }
   })
 
   function sendCdp(method, params = {}, sessionId = undefined) {
@@ -84,7 +85,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   return {
     onTargetEvent(handler) {
       const listener = msg => {
-        if (msg.method === 'Target.targetCreated') handler({ type: 'created', targetInfo: msg.params?.targetInfo })
+        if (msg.method === '__closed') handler({ type: 'closed' })
+        else if (msg.method === 'Target.targetCreated') handler({ type: 'created', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetInfoChanged') handler({ type: 'changed', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetDestroyed') handler({ type: 'destroyed', targetId: msg.params?.targetId })
         else if (msg.method === 'Page.screencastFrame') {

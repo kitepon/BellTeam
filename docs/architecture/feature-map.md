@@ -105,7 +105,6 @@ flowchart LR
   m_members -->|"membership-cleanup"| m_conversation
   m_members -->|"messages"| m_conversation
   m_members -->|"memory"| m_memory
-  m_members -->|"room-access"| m_conversation
   m_members -->|"configuration"| m_execution
   m_members -->|"observation"| m_execution
   m_members -->|"history"| m_conversation

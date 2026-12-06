@@ -135,9 +135,14 @@ export class BrowserSettingsStore {
   resolveForBot(botId, callOverrides = {}) {
     const base = this.record.settings
     const over = botId ? this.botOverride(botId) : { engine: null, profileMode: null, externalTerminalId: null }
+    const engine = callOverrides.engine ?? over.engine ?? base.engine
+    const profileMode = callOverrides.profileMode ?? over.profileMode ?? base.profileMode
+    if (!BROWSER_ENGINES.has(engine) || !BROWSER_PROFILE_MODES.has(profileMode)) {
+      throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400, 'Invalid browser engine or profileMode')
+    }
     return {
-      engine: callOverrides.engine ?? over.engine ?? base.engine,
-      profileMode: callOverrides.profileMode ?? over.profileMode ?? base.profileMode,
+      engine,
+      profileMode,
       externalTerminalId: over.externalTerminalId ?? base.externalTerminalId,
       maxConcurrentSessions: base.maxConcurrentSessions,
       idleTimeoutSec: base.idleTimeoutSec,
