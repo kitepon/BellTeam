@@ -1,0 +1,42 @@
+# Opt-in Chromium sidecar for the builtin browser. Add it to COMPOSE_FILE in .env (README), then run sh install.sh:
+#   COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
+# Without it the builtin browser answers BROWSER_SIDECAR_UNAVAILABLE and nothing else changes. The sidecar is its own container on the
+# project network: the body gets no new mount (the updater's storage check only reads the bellteam service), only one environment value.
+services:
+  bellteam-browser:
+    image: ${BELLTEAM_BROWSER_IMAGE:-ghcr.io/kitepon/bellteam-browser:latest}
+    container_name: bellteam-browser
+    init: true
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 4g
+    shm_size: 1gb
+    # Root only inside entrypoint.sh to install the egress rules, then uid 1002 with an empty capability set.
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID]
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    environment:
+      BELLTEAM_BROWSER_LISTEN: 0.0.0.0:7788
+      # Docker's default seccomp blocks Chromium's user-namespace sandbox; the container (non-root, no caps, egress-guarded) is the boundary.
+      BELLTEAM_BROWSER_NO_SANDBOX: "1"
+    tmpfs:
+      - /tmp:exec,size=1g
+      - /run/bellteam-browser:uid=1002,gid=1002,mode=0755,size=1m
+      - /home/browser:uid=1002,gid=1002,mode=0700,size=256m
+    volumes:
+      - browser-profiles:/srv/bellteam/state/browser-profiles
+    healthcheck:
+      test: ["CMD", "node", "-e", "const http=require('node:http');const r=http.request({host:'127.0.0.1',port:7788,path:'/healthz'},s=>{process.exit(s.statusCode===200?0:1)});r.on('error',()=>process.exit(1));r.end()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  bellteam:
+    environment:
+      BELLTEAM_BROWSER_SIDECAR: http://bellteam-browser:7788
+
+volumes:
+  browser-profiles:

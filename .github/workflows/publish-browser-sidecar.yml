@@ -1,0 +1,82 @@
+{
+  "name": "Chromium sidecar image（任意のbellteam-browser）を作って登録",
+  "on": {
+    "workflow_dispatch": {}
+  },
+  "permissions": {
+    "contents": "read",
+    "packages": "write"
+  },
+  "env": {
+    "IMAGE": "ghcr.io/kitepon/bellteam-browser"
+  },
+  "jobs": {
+    "build": {
+      "if": "${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}",
+      "strategy": {
+        "fail-fast": true,
+        "matrix": {
+          "include": [
+            {
+              "arch": "amd64",
+              "runner": "ubuntu-24.04"
+            },
+            {
+              "arch": "arm64",
+              "runner": "ubuntu-24.04-arm"
+            }
+          ]
+        }
+      },
+      "runs-on": "${{ matrix.runner }}",
+      "timeout-minutes": 40,
+      "steps": [
+        {
+          "uses": "actions/checkout@v7",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "docker/login-action@v4",
+          "with": {
+            "registry": "ghcr.io",
+            "username": "${{ github.actor }}",
+            "password": "${{ secrets.GITHUB_TOKEN }}"
+          }
+        },
+        {
+          "name": "同じsourceからイメージを作る",
+          "run": "docker build --file distribution/browser-sidecar/Dockerfile --label \"org.opencontainers.image.revision=$GITHUB_SHA\" --tag \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" ."
+        },
+        {
+          "name": "出口の規則が入り、規則なしでは起動しない（NET_ADMINなし）ことを確かめる",
+          "run": "docker run --rm --entrypoint /bin/sh \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" -c 'test -x /app/entrypoint.sh && test -x /usr/bin/chromium && command -v iptables setpriv Xvfb >/dev/null'\nif docker run --rm --cap-drop ALL \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" 2>/dev/null; then echo 'sidecar started without NET_ADMIN' >&2; exit 1; fi"
+        },
+        {
+          "name": "登録する",
+          "run": "docker push \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\""
+        }
+      ]
+    },
+    "manifest": {
+      "needs": "build",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "steps": [
+        {
+          "uses": "docker/login-action@v4",
+          "with": {
+            "registry": "ghcr.io",
+            "username": "${{ github.actor }}",
+            "password": "${{ secrets.GITHUB_TOKEN }}"
+          }
+        },
+        {
+          "name": "両archを1つのindexにして、sourceのtagとlatestを付ける",
+          "run": "docker buildx imagetools create --tag \"$IMAGE:$GITHUB_SHA\" --tag \"$IMAGE:latest\" \"$IMAGE:$GITHUB_SHA-amd64\" \"$IMAGE:$GITHUB_SHA-arm64\"\ndocker buildx imagetools inspect \"$IMAGE:$GITHUB_SHA\""
+        }
+      ]
+    }
+  }
+}

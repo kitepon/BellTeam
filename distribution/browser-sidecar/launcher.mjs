@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
+const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by compose.browser-sidecar.yaml so the parent reaches us over the project network
 const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 4)
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
@@ -110,7 +111,7 @@ await mkdir(dirname(SOCKET_PATH), { recursive: true })
 await rm(SOCKET_PATH, { force: true }).catch(() => {})
 await mkdir(PROFILES_ROOT, { recursive: true, mode: 0o700 })
 
-const server = createServer(async (req, res) => {
+const onRequest = async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/healthz') {
       res.writeHead(200, { 'content-type': 'application/json' })
@@ -130,10 +131,10 @@ const server = createServer(async (req, res) => {
     res.writeHead(500, { 'content-type': 'application/json' })
     res.end(JSON.stringify({ error: err.message || 'SIDECAR_FAILED' }))
   }
-})
+}
 
 // Relay a CDP WebSocket upgrade to the slot's Chromium (Host rewritten to loopback; Origin dropped so Chromium accepts it).
-server.on('upgrade', (req, socket, head) => {
+const onUpgrade = (req, socket, head) => {
   const m = /^\/v1\/cdp\/([a-z0-9][a-z0-9_-]{0,63})$/u.exec(req.url ?? '')
   const entry = m && instances.get(m[1])
   if (!entry || entry.proc.exitCode !== null) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return }
@@ -148,9 +149,15 @@ server.on('upgrade', (req, socket, head) => {
   upstream.once('error', () => socket.destroy())
   socket.once('error', () => upstream.destroy())
   socket.once('close', () => upstream.destroy())
-})
+}
+const serve = () => createServer(onRequest).on('upgrade', onUpgrade)
 
 // The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.
-server.listen(SOCKET_PATH, async () => {
+serve().listen(SOCKET_PATH, async () => {
   await chmod(SOCKET_PATH, 0o666).catch(() => {})
 })
+if (LISTEN) {
+  const [host, port] = [LISTEN.slice(0, LISTEN.lastIndexOf(':')), Number(LISTEN.slice(LISTEN.lastIndexOf(':') + 1))]
+  if (!host || !Number.isInteger(port)) throw new Error('BELLTEAM_BROWSER_LISTEN_INVALID')
+  serve().listen(port, host)
+}
