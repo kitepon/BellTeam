@@ -240,15 +240,6 @@ public sealed class MessageCard : ContentControl
 
     private string? Selected => body?.SelectedText is { Length: > 0 } picked ? picked : lead?.SelectedText;
 
-    // The first paragraph of a plain-text start sits beside the avatar; a message that starts with a list, code, heading, quote or table keeps its whole text below (the name then stands alone beside the avatar).
-    public static (string Lead, string Remainder) SplitLead(string text)
-    {
-        var all = text.Replace("\r\n", "\n").TrimStart('\n'); var cut = all.IndexOf("\n\n", StringComparison.Ordinal);
-        var first = cut < 0 ? all : all[..cut];
-        return first.Length == 0 || first.Split('\n').Any(line => BlockLine.IsMatch(line)) ? ("", text) : (first, cut < 0 ? "" : all[(cut + 2)..].TrimStart('\n'));
-    }
-    private static readonly System.Text.RegularExpressions.Regex BlockLine = new(@"^( {0,3}(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|~~~|\|)|\t| {4})", System.Text.RegularExpressions.RegexOptions.Compiled);
-
     private MenuFlyout ReplyMenu()
     {
         var part = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_1 }; var whole = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_2 }; var copy = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_3 };
@@ -299,7 +290,7 @@ public sealed class MessageCard : ContentControl
         // a471-thinking-bubble: a shown thinking row is this bubble with its whole text lighter and slanted (Mac is the reference); copy only, so reply and forward stay on the answer bubbles.
         var thinking = Timeline.IsThinkingBubble(message);
         body!.FontStyle = thinking ? FontStyle.Italic : FontStyle.Normal; body.Foreground = thinking ? BellTheme.Muted : BellTheme.Ink;
-        var (leadText, bodyText) = avatar is null ? ("", text) : SplitLead(text);
+        var (leadText, bodyText) = avatar is null ? ("", text) : Timeline.SplitLead(text);
         if (lead is not null) { lead.FontStyle = body.FontStyle; lead.Foreground = body.Foreground; lead.Source = leadText; lead.IsVisible = leadText.Length != 0; }
         try { body!.Source = bodyText; contentBody!.Source = content; }
         catch (NotSupportedException error) { body!.ShowText(error.Message); }
