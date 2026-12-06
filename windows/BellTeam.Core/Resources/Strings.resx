@@ -1128,4 +1128,6 @@ AI
   <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>元のメモリ上限へ戻す処理も失敗しました。サーバーの状態を確認してください。</value></data>
   <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>元のメモリ上限へ戻す処理を実行できませんでした。サーバーの状態を確認してください。</value></data>
   <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>コンテナのメモリ上限は{0}〜{1}GBで入れてください。空欄なら上限なしです。</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>メモリ制御</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>席に使うメモリと、コンテナのメモリ上限を決めます。</value></data>
 </root>
