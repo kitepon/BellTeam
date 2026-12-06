@@ -255,6 +255,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const trustedAnchor = acquireConfigurationStateAnchor(root)
   const membersAuthorization = createMembersOwnerAuthorization()
   const usage = usageAssembly?.facade
+  // memory-budget.md: the live settings projection, read synchronously; unavailable (no usage, older module, state error) = null = today's defaults.
+  const readMemoryBudget = () => { try { return usage?.settings?.memoryBudgetSync?.()?.settings ?? null } catch { return null } }
+  const positive = (value, factor) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value * factor : null
   const usageServices = { bots, settings, models, notify }
   attachUsageServices(usageServices)
   const subscriptions = usage?.subscriptions ?? new Subscriptions({
@@ -465,6 +468,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
       const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
       const fallbackSettings = usage?.settings
+      // memory-budget.md: execution reads this on every check; unavailable settings (older usage module, state error) read as null = today's defaults.
+      const memoryBudget = factory.supportsMemoryBudget === true && typeof usage?.settings?.memoryBudgetSync === 'function' ? readMemoryBudget : null
       const rateLimitFallback = factory.supportsRateLimitFallback === true && typeof fallbackSettings?.rateLimitFallback === 'function'
         ? async () => {
           try {
@@ -482,7 +487,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort, ...localMcpPort } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -503,7 +508,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     assertWorkAllowed: () => aiControl.assertEnabled(), requireMember })
   scheduleTurns = transport
   if (!members) bots.currentTurn = botId => transport.currentTurn(botId)
-  const idleSessions = execution ? null : new IdleSessions({ bots, transport, pressure: memoryPressure() })
+  const idleSessions = execution ? null : new IdleSessions({ bots, transport, pressure: memoryPressure({ limitBytes: () => positive(readMemoryBudget()?.limitGb, 2 ** 30) }),
+    soft: () => positive(readMemoryBudget()?.softPercent, 0.01), idleMs: () => positive(readMemoryBudget()?.idleMinutes, 60_000) })
   const goals = execution?.goals ?? new BotGoals({ transport, admitWork: () => aiControl.admit(), reportError: goalError })
   conversationPorts.transport = transport
   const conversation = conversationAssembly ? { ...conversationAssembly.facade, assets: conversationAssembly.assets }
