@@ -24,6 +24,7 @@ internal static class LinuxStrings
     public static string ApprovalsDetail_Answering_12 => Get("ApprovalsDetail_Answering_12");
     public static string ApprovalsDetail_Answering_13 => Get("ApprovalsDetail_Answering_13");
     public static string ApprovalsDetail_Answering_14 => Get("ApprovalsDetail_Answering_14");
+    public static string ApprovalsViews_Card_Chat(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ApprovalsViews_Card_Chat"), a0);
     public static string ApprovalsDetail_Answering_15 => Get("ApprovalsDetail_Answering_15");
     public static string ApprovalsDetail_Answering_16 => Get("ApprovalsDetail_Answering_16");
     public static string ApprovalsDetail_Attach_Add => Get("ApprovalsDetail_Attach_Add");

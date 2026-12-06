@@ -232,7 +232,15 @@ internal sealed partial class ApprovalsWindow
         foreach (var badge in row.Badges) { var pill = BadgePill(badge); pill.Margin = new Thickness(0, 0, 6, 4); badges.Children.Add(pill); }
         var age = Text(row.Age, 11.5, Muted); age.VerticalAlignment = VerticalAlignment.Top;
         var top = new DockPanel(); DockPanel.SetDock(age, Dock.Right); top.Children.Add(age); top.Children.Add(badges);
-        var who = Row(Face(row.Origin, 22), Spaced(Text(row.Origin.Name, 12.5, Muted), 8)); who.Margin = new Thickness(0, 6, 0, 0);
+        Control who = Row(Face(row.Origin, 22), Spaced(Text(row.Origin.Name, 12.5, Muted), 8));
+        // A BellTeam member's card jumps to that member's chat; a decision without a member in the roster shows none.
+        if (row.Origin.Member?.BotId is { Length: > 0 } botId && workspace.Bots.Any(bot => bot.Id == botId))
+        {
+            var chat = Plain(new Border { Width = 36, Height = 28, Background = Brushes.Transparent, Child = Icon(Icons.Chat, 18, Violet) }, LinuxStrings.ApprovalsViews_Card_Chat(row.Origin.Name));
+            chat.Click += (_, e) => { e.Handled = true; openChat(botId); };
+            var line = new DockPanel(); DockPanel.SetDock(chat, Dock.Right); line.Children.Add(chat); line.Children.Add(who); who = line;
+        }
+        who.Margin = new Thickness(0, 6, 0, 0);
         var stack = new StackPanel { Children = { top, new TextBlock { Text = row.Title, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis }, who } };
         // by-decision carries ids and state, no task title: the line says the task without naming it.
         var shownNote = row.Note.Tone == "link" && string.IsNullOrEmpty(decision.Link?.Task?.Title) ? new ApprovalNote(LinuxStrings.ApprovalsViews_Card_1, "link") : row.Note;
