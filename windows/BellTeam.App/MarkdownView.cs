@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -18,6 +19,11 @@ namespace BellTeam.App;
 public sealed class MarkdownView : RichTextBox
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UsePipeTables().UseEmphasisExtras(EmphasisExtraOptions.Strikethrough).UseAutoLinks().UseTaskLists().UseSoftlineBreakAsHardlineBreak().DisableHtml().Build();
+    // Chat file-path click-to-open (workspace-panel): an absolute server path in a message opens the workspace panel on it. The window sets this; null draws plain text.
+    public static Action<string>? OpenPath { get; set; }
+    [ThreadStatic] private static Action<string>? opener;
+    // At least two segments, so "/tmp" and URL tails ("https://host/a/b": the slash follows a word or a slash) stay text; a segment never ends in a dot, so a closing "." is not part of the path.
+    private static readonly Regex ServerPath = new(@"(?<![\w/:.~-])(?:/[\w.@+~-]*[\w@+~-]){2,}", RegexOptions.Compiled);
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(nameof(Source), typeof(string), typeof(MarkdownView), new PropertyMetadata("", SourceChanged));
     public string Source { get => (string)GetValue(SourceProperty); set => SetValue(SourceProperty, value); }
     public MarkdownView()
@@ -29,13 +35,13 @@ public sealed class MarkdownView : RichTextBox
     {
         var view = (MarkdownView)target;
         var document = new FlowDocument { FontFamily = new FontFamily("Yu Gothic UI"), FontSize = view.FontSize, LineHeight = view.FontSize * 1.5, Foreground = new SolidColorBrush(Color.FromRgb(33, 41, 61)), PagePadding = new Thickness(0) };
-        foreach (var block in Markdown.Parse((string?)args.NewValue ?? "", Pipeline)) document.Blocks.Add(Render(block));
+        opener = OpenPath; try { foreach (var block in Markdown.Parse((string?)args.NewValue ?? "", Pipeline)) document.Blocks.Add(Render(block)); } finally { opener = null; }
         view.Document = document;
     }
-    public static FlowDocument Parse(string source)
+    public static FlowDocument Parse(string source, Action<string>? openPath = null)
     {
         var document = new FlowDocument();
-        foreach (var block in Markdown.Parse(source, Pipeline)) document.Blocks.Add(Render(block));
+        opener = openPath ?? OpenPath; try { foreach (var block in Markdown.Parse(source, Pipeline)) document.Blocks.Add(Render(block)); } finally { opener = null; }
         return document;
     }
     private static WpfBlock Render(Markdig.Syntax.Block block)
@@ -90,11 +96,13 @@ public sealed class MarkdownView : RichTextBox
     {
         switch (inline)
         {
-            case LiteralInline literal: return new Run(literal.Content.ToString());
+            case LiteralInline literal: return Paths(literal.Content.ToString());
             case HtmlEntityInline entity: return new Run(entity.Transcoded.ToString());
             case AutolinkInline autoLink:
                 return RenderLink(autoLink.IsEmail ? "mailto:" + autoLink.Url : autoLink.Url, new Span(new Run(autoLink.Url)));
-            case CodeInline code: return new Run(code.Content) { FontFamily = new FontFamily("Consolas"), Background = Brushes.Lavender };
+            case CodeInline code:
+                var codeRun = new Run(code.Content) { FontFamily = new FontFamily("Consolas"), Background = Brushes.Lavender };
+                return opener is not null && ServerPath.Match(code.Content) is { Success: true } whole && whole.Length == code.Content.Length ? PathLink(codeRun, code.Content) : codeRun;
             case LineBreakInline: return new LineBreak();
             case TaskList task: return new Run(task.Checked ? "☑ " : "☐ ");
             case EmphasisInline emphasis:
@@ -113,6 +121,24 @@ public sealed class MarkdownView : RichTextBox
             case ContainerInline container: return Children(container);
             default: throw new NotSupportedException(AppStrings.MarkdownView_Render_1(inline.GetType().Name));
         }
+    }
+    private static WpfInline Paths(string text)
+    {
+        if (opener is null || !ServerPath.IsMatch(text)) return new Run(text);
+        var span = new Span(); var at = 0;
+        foreach (Match match in ServerPath.Matches(text))
+        {
+            if (match.Index > at) span.Inlines.Add(new Run(text[at..match.Index]));
+            span.Inlines.Add(PathLink(new Run(match.Value), match.Value)); at = match.Index + match.Length;
+        }
+        if (at < text.Length) span.Inlines.Add(new Run(text[at..]));
+        return span;
+    }
+    private static WpfInline PathLink(Run content, string path)
+    {
+        var open = opener!; var link = new Hyperlink(content) { Foreground = new SolidColorBrush(Color.FromRgb(118, 97, 171)) };
+        link.Click += (_, _) => open(path);
+        return link;
     }
     private static Span Children(ContainerInline container)
     {

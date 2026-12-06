@@ -1104,4 +1104,7 @@ internal static class AppStrings
     public static string Audit_PasteHint => Get("Audit_PasteHint");
     public static string Audit_PasteGo => Get("Audit_PasteGo");
     public static string Audit_GenericError => Get("Audit_GenericError");
+    public static string Workspace_Title => Get("Workspace_Title");
+    public static string Workspace_Opening => Get("Workspace_Opening");
+    public static string Workspace_Failed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Workspace_Failed"), a0);
 }

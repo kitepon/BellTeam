@@ -781,6 +781,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task<OnePasswordKey[]?> SecretKeysAsync(string id) => await new SecretRequestApi(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).KeysAsync(id, connection!.Token);
     // The stored raw line of an entry whose text was cut (machine-stream.md).
     public async Task<string> MachineLineAsync(string botId, int seq) => (await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).GetAsync<MachineLine>($"/api/bots/{Uri.EscapeDataString(botId)}/machine-events/{seq}", connection!.Token)).Line;
+    public Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default) => (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).WorkspacePanelAsync(botId, path, token);
     public async Task<MachineRequest> AnswerSeatRequestAsync(string id, MachineAnswer[]? answers, string? decision) => await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerSeatRequestAsync(id, answers, decision, connection!.Token);
     public async Task<OwnerQuestion> AnswerAsync(string id, string? choice, string? text) => await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerAsync(id, choice, text, connection!.Token);
     public void ReturnToProfile()

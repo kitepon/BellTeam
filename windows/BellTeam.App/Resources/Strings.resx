@@ -1109,4 +1109,7 @@
   <data name="Audit_PasteHint" xml:space="preserve"><value>親の端末で受け取ったリンクを、ここに貼り付けてください</value></data>
   <data name="Audit_PasteGo" xml:space="preserve"><value>貼り付けて進む</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>うまくいきませんでした。接続を確かめて、少し待ってからもう一度試してください。</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>ワークスペース</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>ワークスペースを開けませんでした: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>ワークスペースを開いています…</value></data>
 </root>

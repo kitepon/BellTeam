@@ -53,7 +53,7 @@ public partial class MainWindow : Window, IInspectorHost
         UpdateWelcome(); ProfileLayout();
         model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
         shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown;
-        MessageHost.Rows = MessageList;
+        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path);
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
@@ -214,6 +214,9 @@ public partial class MainWindow : Window, IInspectorHost
     private void CreateMember_Click(object sender, RoutedEventArgs e) => ShowMemberSheet();
     private void OpenMenu_Click(object sender, RoutedEventArgs e) { if (sender is Button { ContextMenu: { } menu } button) { menu.PlacementTarget = button; menu.IsOpen = true; } }
     private void Schedules_Click(object sender, RoutedEventArgs e) => ShowSchedules();
+    private void Workspace_Click(object sender, RoutedEventArgs e) => ShowWorkspace(null);
+    // A member conversation opens the panel on that member's workspace; a room, or a path clicked in a message, lets the server pick the Bot.
+    public void ShowWorkspace(string? path) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, path); ShowPage(editor); }
     private void Goals_Click(object sender, RoutedEventArgs e) => ShowGoals();
     private void WorkGraph_Click(object sender, RoutedEventArgs e) => ShowWorkGraph();
     private void Lattice_Click(object sender, RoutedEventArgs e) => ShowLattice();
