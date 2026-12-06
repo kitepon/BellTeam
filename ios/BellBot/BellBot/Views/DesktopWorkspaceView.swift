@@ -10,6 +10,9 @@ struct DesktopWorkspaceView: View {
     @State private var inspectorScreenVisible = false
     /// Non-nil: the right pane shows the workspace (bot or room) instead of the profile.
     @State private var workspaceRequest: WorkspaceRequest?
+    @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
+    /// Non-nil while the iPad wide-workspace state (S2) holds the sidebar collapsed: the visibility to restore on exit.
+    @State private var sidebarBeforeWorkspace: NavigationSplitViewVisibility?
     #if DEBUG
     @State private var creatingBot = ProcessInfo.processInfo.arguments.contains("-bellbot-preview-new-member")
     #else
@@ -18,6 +21,15 @@ struct DesktopWorkspaceView: View {
     @State private var creatingRoom = false
     @State private var compactColumn: NavigationSplitViewColumn = .sidebar
     @FocusState private var searching: Bool
+
+    /// S2: iPad regular width with the workspace open in the right pane (Mac Catalyst never collapses the sidebar).
+    private var wideWorkspace: Bool {
+        #if targetEnvironment(macCatalyst)
+        false
+        #else
+        horizontalSizeClass == .regular && store.selectedTab == 0 && inspectorVisible && workspaceRequest != nil
+        #endif
+    }
 
     private var selection: ChatTarget? { store.chatPath.last }
     private var visibleBots: [Bot] {
@@ -30,7 +42,7 @@ struct DesktopWorkspaceView: View {
     }
 
     var body: some View {
-        NavigationSplitView(preferredCompactColumn: $compactColumn) {
+        NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: $compactColumn) {
             sidebar
                 #if targetEnvironment(macCatalyst)
                 .navigationSplitViewColumnWidth(min: 320, ideal: 340, max: 420)
@@ -71,6 +83,22 @@ struct DesktopWorkspaceView: View {
             compactColumn = target == nil ? .sidebar : .detail
             inspectorScreenVisible = false
             workspaceRequest = nil
+        }
+        .onChange(of: wideWorkspace) { _, wide in
+            if wide {
+                sidebarBeforeWorkspace = columnVisibility
+                columnVisibility = .detailOnly
+            } else if let saved = sidebarBeforeWorkspace {
+                columnVisibility = saved
+                sidebarBeforeWorkspace = nil
+            }
+        }
+        .onChange(of: columnVisibility) { _, visibility in
+            // The user reopened the member list (sidebar.left) in S2: S2 -> S0, workspace closes, no restore.
+            if wideWorkspace && visibility != .detailOnly {
+                sidebarBeforeWorkspace = nil
+                workspaceRequest = nil
+            }
         }
         .onChange(of: store.approvalsRequest) { _, _ in openApprovals() }
         .onChange(of: store.selectedTab) { _, tab in
@@ -125,13 +153,16 @@ struct DesktopWorkspaceView: View {
                         }
                     }
                     #else
-                    ConversationView(target: selection, onOpenWorkspace: openWorkspace)
-                        .inspector(isPresented: $inspectorVisible) {
-                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
-                                .id(selection)
-                                .inspectorColumnWidth(min: workspaceRequest == nil ? 260 : 380, ideal: workspaceRequest == nil ? 300 : 480,
-                                                      max: workspaceRequest == nil ? 360 : 600)
-                        }
+                    GeometryReader { area in
+                        let half = (area.size.width - 1) / 2
+                        ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                            .inspector(isPresented: $inspectorVisible) {
+                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
+                                    .id(selection)
+                                    // S2 gives the workspace half the detail column (rail on its right edge); otherwise the profile width.
+                                    .inspectorColumnWidth(min: wideWorkspace ? half : 260, ideal: wideWorkspace ? half : 300, max: wideWorkspace ? half : 360)
+                            }
+                    }
                     #endif
                 } else { welcome }
             }
@@ -328,6 +359,15 @@ private struct DesktopInspector: View {
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
 
+    /// iPad puts the panel's vertical tab rail on its right edge (the pane sits at the screen's right).
+    private var panelRail: String? {
+        #if targetEnvironment(macCatalyst)
+        nil
+        #else
+        "right"
+        #endif
+    }
+
     private enum Panel: Hashable { case profile, workspace, screen }
     private var panel: Binding<Panel> {
         Binding(get: { workspace != nil ? .workspace : showingScreen ? .screen : .profile },
@@ -355,7 +395,7 @@ private struct DesktopInspector: View {
     private var content: some View {
         Group {
             if let request = workspace {
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, onClose: { workspace = nil })
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, onClose: { workspace = nil })
                     .id(request.id)
                     .accessibilityIdentifier("conversation-workspace-pane")
             } else if showingScreen, let bot {
