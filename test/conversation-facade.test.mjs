@@ -84,3 +84,14 @@ test('a Bot-scoped rooms.list answer upserts but never shrinks the Owner-wide Ro
   answer = { rooms: [] }; await f.rooms.refresh(); assert.equal(f.rooms.size, 2)
   scoped = false; answer = { rooms: [other] }; await f.rooms.refresh(); assert.deepEqual([...f.rooms.keys()], ['room-b'])
 })
+
+test('room update clears the avatar with "" or null, both sent to the module as ""', async () => {
+  const sent = []
+  const f = createConversationFacade({ getController: () => ({ request: (method, params) => { sent.push([method, params]); return task({ room: { ...room, avatar: '' } }) } }), context: () => ({}) })
+  await f.rooms.update('room-a', { avatar: null, name: 'B' })
+  await f.rooms.update('room-a', { avatar: '' })
+  await f.rooms.update('room-a', { purpose: 'x' })
+  assert.deepEqual(sent, [['room.update', { roomId: 'room-a', changes: { avatar: '', name: 'B' } }],
+    ['room.update', { roomId: 'room-a', changes: { avatar: '' } }], ['room.update', { roomId: 'room-a', changes: { purpose: 'x' } }]])
+  for (const [method, params] of sent) assert.equal(validateConversationRequest(method, params, { generation: 'g', operationId: 'o', actor: { kind: 'owner' }, continuation: false }), true)
+})

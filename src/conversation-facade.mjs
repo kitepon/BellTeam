@@ -55,7 +55,8 @@ export function createConversationFacade({ getController, context, memberScoped 
     require: id => { const room = projection.get(id); if (!room) throw new Error(`ROOM_NOT_FOUND: ${id}`); return room },
     create: (input, options) => readRoom('room.create', pick(input, ['name', 'purpose', 'memberIds', 'defaultBotId', 'avatar']), options),
     // An old client may still send the removed representativeId: dropped here, never an error.
-    update: (roomId, { representativeId: _gone, ...changes }, options) => readRoom('room.update', { roomId, changes }, options),
+    // avatar: "" and null both clear the room's own avatar (the room then shows its default recipient's); the stored value is "".
+    update: (roomId, { representativeId: _gone, ...changes }, options) => readRoom('room.update', { roomId, changes: changes.avatar === null ? { ...changes, avatar: '' } : changes }, options),
     invite: (roomId, botId, options) => readRoom('room.invite', { roomId, botId }, options),
     leave: (roomId, botId, options) => readRoom('room.leave', { roomId, botId }, options),
     remove: (roomId, options) => invoke('room.remove', { roomId }, options, () => { projection.delete(roomId) }),
