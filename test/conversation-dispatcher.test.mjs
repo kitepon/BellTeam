@@ -245,7 +245,10 @@ test('child recent/page use fresh profiles, one batch snapshot, room authorizati
   assert.equal(next[0].items[0].item.message, 'second')
   const roomPage = []; for await (const value of await h.dispatch('history.page', { kind: 'rooms', id: 'room-conversation-probe', query, cards: [[]] })) roomPage.push(value)
   assert.equal(roomPage.length, 1)
+  const recentRooms = []; for await (const value of await h.dispatch('history.recentRooms', { roomIds: ['room-conversation-probe'] })) recentRooms.push(value)
+  assert.deepEqual(recentRooms.map(row => row.roomId), ['room-conversation-probe'])
   h.fixture.bots.push({ id: 'bot-outsider', name: 'Outsider' })
+  await assert.rejects(h.dispatch('history.recentRooms', { roomIds: ['room-conversation-probe'] }, { kind: 'bot', botId: 'bot-outsider' }), /MEMBER_REQUIRED/)
   await assert.rejects(h.dispatch('history.page', { kind: 'rooms', id: 'room-conversation-probe', query, cards: [[]] }, { kind: 'bot', botId: 'bot-outsider' }), /MEMBER_REQUIRED/)
   await assert.rejects(h.dispatch('history.recentBatch', { botIds: ['bot-missing'] }), /BOT_NOT_FOUND/)
   h.fixture.bots.length = 0

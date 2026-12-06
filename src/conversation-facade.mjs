@@ -66,6 +66,15 @@ export function createConversationFacade({ getController, context, memberScoped 
     claimDue: (input, options) => invoke('room.schedules.claimDue', input, options),
     skipDue: (input, options) => invoke('room.schedules.skipDue', input, options),
     messages: (roomId, options) => history('history.listRoomMessages', { roomId }, options),
+    // GET /api/rooms: one child request returns each room's newest chat row only; back as one-row TimelineIndex per room.
+    recentViews: (roomIds, options) => {
+      const attempt = history('history.recentRooms', { roomIds }, options)
+      return inherit(attempt.then(async rows => {
+        const result = validateConversationRecentRows(rows, roomIds, 'roomId')
+        await attempt.completion
+        return new Map(result.map(({ roomId, message }) => [roomId, new TimelineIndex(message ? [message] : [])]))
+      }), attempt)
+    },
     messageView: (roomId, options) => { const attempt = rooms.messages(roomId, options); return inherit(attempt.then(rows => new TimelineIndex(rows)), attempt) },
   }
   Object.defineProperty(rooms, 'size', { get: () => projection.size })

@@ -19,6 +19,7 @@ function harness() {
     createProcess: options => (state = options.onState, { request(method, params) {
       calls.push({ method, params }); maximum = Math.max(maximum, ++active)
       const result = Promise.resolve(method === 'rooms.list' ? { rooms: ids.map(room) }
+        : method === 'history.recentRooms' ? { async *[Symbol.asyncIterator]() { for (const roomId of params.roomIds) yield { roomId, message: row(roomId) } } }
         : { async *[Symbol.asyncIterator]() { yield row(params.botId ?? params.roomId) } })
       result.completion = new Promise(resolve => setImmediate(() => { active--; resolve() }))
       return result
@@ -52,7 +53,7 @@ test('17 Room histories retain existing recent and usage composition with one re
   assert.equal(request.response.status, 200)
   assert.deepEqual(request.response.body.rooms.map(value => value.id), ids)
   assert.deepEqual(request.response.body.rooms.map(value => value.recent.id), ids.map(id => `row-usage-${id}`))
-  assert.deepEqual(h.calls.map(value => value.method), ['rooms.list', ...ids.map(() => 'history.listRoomMessages')])
+  assert.deepEqual(h.calls.map(value => value.method), ['rooms.list', 'history.recentRooms'])
   assert.equal(h.maximum(), 1)
 })
 

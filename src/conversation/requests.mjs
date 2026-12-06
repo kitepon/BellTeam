@@ -74,6 +74,7 @@ export function validateConversationInput(method, params, actor) {
     case 'member.removeFromRooms': return fields(params, { botId: id })
     case 'history.listMessages': case 'history.recent': return fields(params, { botId: id })
     case 'history.recentBatch': return fields(params, { botIds: array(id) })
+    case 'history.recentRooms': return fields(params, { roomIds: array(roomId) })
     case 'history.workInput':
       fields(params, { botId: id, sessionId: identity, launchId: identity, inputRevision: identity,
         deliveryId: identity, context: oneOf('direct', 'room'), contextId: id })

@@ -48,7 +48,7 @@ export function validateConversationResult(method, value) {
       fields(value, { deliveryId: nonempty, target: id, context: oneOf('direct', 'room'), contextId: id })
       if (value.context === 'direct' && value.contextId !== value.target) invalid()
       return true
-    case 'history.listMessages': case 'history.listRoomMessages': case 'history.page': case 'history.recentBatch':
+    case 'history.listMessages': case 'history.listRoomMessages': case 'history.page': case 'history.recentBatch': case 'history.recentRooms':
       if (typeof value?.[Symbol.asyncIterator] !== 'function') invalid()
       return true
     case 'direct.post': case 'user.post': return fields(value, {
@@ -104,8 +104,8 @@ export function validateConversationPageRows(rows, cards) {
   return rows[0]
 }
 
-export function validateConversationRecentRows(rows, botIds) {
+export function validateConversationRecentRows(rows, botIds, key = 'botId') {
   if (!Array.isArray(rows) || rows.length !== botIds.length) invalid()
-  rows.forEach((row, index) => fields(row, { botId: oneOf(botIds[index]), message: nullable(plain) }))
+  rows.forEach((row, index) => fields(row, { [key]: oneOf(botIds[index]), message: nullable(plain) }))
   return rows
 }

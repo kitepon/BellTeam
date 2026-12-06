@@ -1,7 +1,7 @@
 import { readCurrentWork } from './current-work-contract.mjs'
 import { json, readJson } from './http-response.mjs'
 import { withWorkingWord } from './working-words.mjs'
-import { recentTimeline } from './timeline-index.mjs'
+import { recentTimeline, roomPreviewRow } from './timeline-index.mjs'
 import { listRecent } from './members/profiles-http.mjs'
 import { listAvatar, sendAvatar } from './http-assets.mjs'
 import { messageImages, MESSAGE_MAX_BYTES } from './http-messages.mjs'
@@ -21,13 +21,15 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
       const refreshed = rooms.refresh()
       await refreshed
       await refreshed?.completion
+      const all = [...rooms.values()]
+      // One child request for every room's newest row (never each room's whole log, one after another).
+      const views = rooms.recentViews ? await rooms.recentViews(all.map(room => room.id)) : null
       const histories = []
-      for (const room of [...rooms.values()]) {
-        const attempt = rooms.messageView?.(room.id)
-        const prepared = attempt ? await attempt : null
+      for (const room of all) {
+        const attempt = views ? null : rooms.messageView?.(room.id)
+        const prepared = views ? views.get(room.id) : attempt ? await attempt : null
         await attempt?.completion
-        // The preview is a chat row of the room, never a folded tool line (the room log carries every machine row).
-        const last = recentTimeline(await sources('rooms', room.id, prepared), item => item.kind !== 'machine_event' || item.machine_event?.display === 'show')
+        const last = recentTimeline(await sources('rooms', room.id, prepared), roomPreviewRow)
         const recent = last?.kind === 'machine_event' ? { ...last, ...listRecent(last) } : last // a shown seat row keeps its bot fields, drawn as a message like the Bot list does
         histories.push({ id: room.id, recent })
       }
