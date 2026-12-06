@@ -73,4 +73,7 @@ internal static class AndroidStrings
     public static string PhoneShell_Entry_Schedules => Get("PhoneShell_Entry_Schedules");
     public static string PhoneShell_Entry_Goals => Get("PhoneShell_Entry_Goals");
     public static string PhoneShell_Export => Get("PhoneShell_Export");
+    public static string PhoneShell_Entry_NewMember => Get("PhoneShell_Entry_NewMember");
+    public static string PhoneShell_Entry_NewRoom => Get("PhoneShell_Entry_NewRoom");
+    public static string PhoneShell_Profile => Get("PhoneShell_Profile");
 }

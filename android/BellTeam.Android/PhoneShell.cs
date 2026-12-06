@@ -13,7 +13,7 @@ namespace BellTeam.Android;
 
 // The phone shape of the Linux MainWindow (docs/android-architecture.md): one page at a time — the conversation list, then a conversation —
 // over the same Workspace, startup views, rows and message cards. Sheets, settings and the separate windows arrive as pages in later steps.
-public sealed class PhoneShell : UserControl, IMessageHost
+public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
 {
     private readonly AccessSession access = new();
     private readonly ISessionTokenStore tokens = new KeystoreSessionTokenStore();
@@ -86,7 +86,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
         // The Approval Box client of this phone (client-v0.5.md): /v1 now, the device session when the server says peer_channel; the server decides, no switch file.
         approvalBox = AndroidApprovalBoxDevice.Create(() => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
         approvals = new ApprovalsHub(model, approvalBox?.Source); approvalBox?.Attach(approvals); approvals.Changed += UpdateApprovalsEntry;
-        PushRegistration.Workspace = () => model; AccountDeletion.Run = DeleteAccountAsync; PushRouter.Changed += () => Dispatcher.UIThread.Post(RoutePush); JoinLink.Changed += () => Dispatcher.UIThread.Post(RouteJoin);
+        PushRegistration.Workspace = () => model; AccountDeletion.Run = DeleteAccountAsync; PushRouter.Changed += () => Dispatcher.UIThread.Post(RoutePush); JoinLink.Changed += () => Dispatcher.UIThread.Post(RouteJoin); ShareIntake.Changed += () => Dispatcher.UIThread.Post(RouteShare);
         Window.Pusher = PushPage; Window.Popper = PopPage;
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
@@ -97,12 +97,15 @@ public sealed class PhoneShell : UserControl, IMessageHost
         // A member's conversation has its edit form (profile, AI, schedules) as a page of the linked Linux screen.
         edit = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(edit, AndroidStrings.PhoneShell_A11y_MemberEdit);
-        edit.Click += (_, _) => ShowMemberEditor();
+        edit.Click += (_, _) => { if (model.Selected is { Target.IsRoom: true } room) ShowRoomSheet(room.Target.Id); else ShowMemberEditor(); };
+        screenButton = new Button { Classes = { "plain" }, Content = Icons.Draw(InspectorIcons.Info, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(screenButton, AndroidStrings.PhoneShell_Profile);
+        screenButton.Click += (_, _) => ShowProfile();
         exportButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Download, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(exportButton, AndroidStrings.PhoneShell_Export);
         exportButton.Click += async (_, _) => await ExportAsync();
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, exportButton, edit } };
-        Grid.SetColumn(title, 1); Grid.SetColumn(exportButton, 2); Grid.SetColumn(edit, 3);
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, screenButton, exportButton, edit } };
+        Grid.SetColumn(title, 1); Grid.SetColumn(screenButton, 2); Grid.SetColumn(exportButton, 3); Grid.SetColumn(edit, 4);
         Grid.SetRow(header, 0);
         var settingsButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Gear, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 48, Height = 48 };
         Avalonia.Automation.AutomationProperties.SetName(settingsButton, AndroidStrings.PhoneShell_A11y_Settings);
@@ -115,8 +118,10 @@ public sealed class PhoneShell : UserControl, IMessageHost
         chart.Margin = graph.Margin = approvalsEntry.Margin = new Thickness(0, 0, 8, 8);
         var schedules = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Schedules, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); schedules.Click += (_, _) => ShowSchedules();
         var goals = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Goals, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); goals.Click += (_, _) => ShowGoals();
-        schedules.Margin = goals.Margin = new Thickness(0, 0, 8, 8);
-        var entries = new WrapPanel { Margin = new Thickness(12, 0, 12, 0), Children = { approvalsEntry, schedules, goals, chart, graph } };   // F21: wraps at large text sizes instead of clipping
+        var newMember = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_NewMember, Brushes.White, BellTeam.Linux.BellTheme.Ink, 12, 14, new Thickness(14, 8)); newMember.Click += (_, _) => ShowMemberSheet();
+        var newRoom = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_NewRoom, Brushes.White, BellTeam.Linux.BellTheme.Ink, 12, 14, new Thickness(14, 8)); newRoom.Click += (_, _) => ShowRoomSheet(null);
+        schedules.Margin = goals.Margin = newMember.Margin = newRoom.Margin = new Thickness(0, 0, 8, 8);
+        var entries = new WrapPanel { Margin = new Thickness(12, 0, 12, 0), Children = { approvalsEntry, schedules, goals, chart, graph, newMember, newRoom } };   // F21: wraps at large text sizes instead of clipping
         var barAndEntries = new StackPanel { Children = { searchBar, entries } };
         listPage.Children.Add(barAndEntries);
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
@@ -320,7 +325,8 @@ public sealed class PhoneShell : UserControl, IMessageHost
         var window = LatticeWindow.Open(model, botId => OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowLattice_1), id => ShowApprovals(id));
         LatticeWindow.Compact = true; window.Show(); return window;
     }
-    private Button exportButton = null!;
+    private Button exportButton = null!, screenButton = null!;
+
     // F13: the schedules and the goals are pages of the same stack as the chart (the Linux pages, linked).
     private void ShowSchedules() { if (!model.Connected) return; var page = new SchedulesPage(model, this); new Window { Title = AndroidStrings.PhoneShell_Entry_Schedules, Content = page }.Show(); _ = page.InitializeAsync(); }
     private void ShowGoals() { if (!model.Connected) return; var page = new GoalsPage(model, this); new Window { Title = AndroidStrings.PhoneShell_Entry_Goals, Content = page }.Show(); _ = page.InitializeAsync(); }
@@ -340,6 +346,48 @@ public sealed class PhoneShell : UserControl, IMessageHost
         catch (Exception error) { model.ReportActionError(UserError.Text(error)); }
         finally { try { System.IO.File.Delete(temp); } catch (IOException) { } }
     }
+    // F13: text shared to this app from another app opens the 共有 destination sheet (once connected; until then the text waits in ShareIntake).
+    private void RouteShare()
+    {
+        if (!model.Connected || ShareIntake.Take() is not { } text || ShareDrop.Parse(text) is not { } content) return;
+        CloseAllPages();
+        var view = DestinationSheet.Share(model, content, [], 0, CloseSheet); OpenSheet(LinuxStrings.ForwardViews_Share_6, view);
+    }
+    // F13: adding a member or a room, and editing a room, are the Linux editor forms in the sheet (a member is edited in its own page, ShowMemberEditor).
+    private void ShowMemberSheet()
+    {
+        if (!model.Connected) return;
+        var view = new MemberEditorView(model, null, null); view.Closer = CloseSheet; OpenSheet(LinuxStrings.MainWindow_Inspector_ShowMemberSheet_1, view); _ = view.InitializeAsync();
+    }
+    private void ShowRoomSheet(string? id)
+    {
+        if (!model.Connected) return;
+        var view = new RoomEditorView(model, id); view.Closer = CloseSheet; OpenSheet(id is null ? LinuxStrings.MainWindow_Inspector_ShowRoomSheet_1 : LinuxStrings.MainWindow_Inspector_ShowRoomSheet_2, view); _ = view.InitializeAsync();
+    }
+    // F13: the profile and its actions (AIと操作: restart, the chart buttons, the screen, edit) are the Linux ProfileView as a page; this shell is its host.
+    private void ShowProfile()
+    {
+        if (!model.Connected || model.Selected is null) return;
+        new Window { Title = AndroidStrings.PhoneShell_Profile, Content = new ScrollViewer { Content = new ProfileView(model) { Host = this, Margin = new Thickness(16, 12) } } }.Show();
+    }
+    // Botの画面を見る: the workspace opens the screen (ScreenVisible); here it is a page, and leaving the page returns the workspace to the profile.
+    private Window? screenPage;
+    private void ScreenVisibleChanged()
+    {
+        if (model.ScreenVisible && screenPage is null)
+        {
+            var page = screenPage = new Window { Title = LinuxStrings.ProfileView_AiCard_7, Content = new ScreenView(model) };
+            page.Closed += (_, _) => { screenPage = null; if (model.ScreenVisible) model.ReturnToProfile(); };
+            page.Show();
+        }
+        else if (!model.ScreenVisible && screenPage is { } open) open.Close();
+    }
+    Window? IInspectorHost.OwnerWindow => null;
+    void IInspectorHost.EditMember(string id) => ShowMemberEditor();
+    void IInspectorHost.EditRoom(string id) => ShowRoomSheet(id);
+    void IInspectorHost.OpenChart(string projectId) => ShowLattice()?.OpenChart(projectId);
+    // shortcut: no avatar crop sheet on the phone yet, so changing the picture reads as cancelled; upgrade when the crop sheet is ported.
+    Task<AvatarCropOutcome?> IInspectorHost.CropAsync(Avalonia.Media.Imaging.Bitmap image, AvatarVariant variant, AvatarCropRect? initialCrop, bool wantsSelection) => Task.FromResult<AvatarCropOutcome?>(null);
     private void ShowWorkGraph()
     {
         if (!model.Connected) return;
@@ -519,8 +567,9 @@ public sealed class PhoneShell : UserControl, IMessageHost
     {
         switch (name)
         {
-            case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is { IsMember: true }; exportButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.ScreenVisible): ScreenVisibleChanged(); break;
+            case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); RouteShare(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
@@ -583,7 +632,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
             StartupPhase.Ready => null,
             StartupPhase.Checking => new StartupOpeningView(),
             StartupPhase.Failure => new StartupFailureView(message, () => _ = ConnectAsync(model.Server), () => ShowStartup(StartupPhase.Setup)),
-            StartupPhase.Setup => new ServerSetupView(ConnectToAddress, () => { }, model.Server),
+            StartupPhase.Setup => new ServerSetupView(ConnectToAddress, () => OpenSheet(LinuxStrings.MainWindow_ShowServerGuide_1, new ServerGuideView()), model.Server),   // F13: the guide button opens the guide
             StartupPhase.Paywall => new PaywallView(() => _ = ConnectAsync(model.Server), () => ShowStartup(StartupPhase.Setup)),
             StartupPhase.SignIn => model.SessionLoginRequired ? SessionSignIn() : new AccessLoginPage(access, ServerOrigin.Parse(model.Server), () => _ = ConnectAsync(model.Server), () => ShowStartup(StartupPhase.Setup)),
             _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, async ready => { await model.ReconnectAsync(); await EnterAsync(generation, ready); }, () => ShowStartup(StartupPhase.Setup), model.ConnectionToken)
