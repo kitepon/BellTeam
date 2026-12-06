@@ -44,7 +44,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
     internal ApprovalsWindow(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string> openChat)
     {
         this.hub = hub; this.workspace = workspace; this.openCard = openCard; this.openChat = openChat;
-        Title = LinuxStrings.ApprovalsViews_Toolbar_1; Width = 1360; Height = 860; MinWidth = 1100; MinHeight = 640; UseLayoutRounding = true; Background = BellTheme.ConversationBackground;
+        Title = LinuxStrings.ApprovalsViews_Toolbar_1; Width = 1360; Height = 860; MinWidth = 900; MinHeight = 640; UseLayoutRounding = true; Background = BellTheme.ConversationBackground;
         root.RowDefinitions = new RowDefinitions("Auto,*"); root.Children.Add(toolbarHost); Grid.SetRow(body, 1); root.Children.Add(body); Content = root;
         hub.Changed += OnHub; hub.DeviceChanged += OnDevice;
         Activated += (_, _) => hub.ReadLinks();
