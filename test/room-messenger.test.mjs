@@ -89,3 +89,11 @@ test('曖昧・横断・低い確信・不正な答え・Jevのエラー・キ�
   assert.deepEqual(await choose(jev({ clear: { noul: 0.9 }, owner: { choice: 'bot-b' } }), { apiKey: '' }), fallback)
   assert.deepEqual(await choose(jev({}), { members: [members[0]] }), fallback)
 })
+
+test('a Jev call that never answers falls back to the default recipient after the timeout (F24)', async () => {
+  const hung = (_url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
+  const started = performance.now()
+  const result = await choose(hung)
+  assert.deepEqual(result, { botId: 'bot-a', routedBy: 'jev-fallback' })
+  assert.ok(performance.now() - started < 3000)
+})

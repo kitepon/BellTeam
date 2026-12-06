@@ -57,11 +57,11 @@ export class RoomTimeline {
       const complete = bytesRead ? buffer.lastIndexOf(0x0a, bytesRead - 1) + 1 : 0
       const records = buffer.toString('utf8', 0, complete).split('\n').filter(Boolean).map(line => JSON.parse(line))
       for (const record of records) if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
-      for (const { item } of records) {
+      this.state.index.setMany(records.map(({ item }) => {
         const key = this.state.keys.get(item.id) ?? Symbol(item.id)
         this.state.keys.set(item.id, key)
-        this.state.index.set(key, withSender(item))
-      }
+        return [key, withSender(item)]
+      }))
       this.state.offset += complete; this.state.signature = signature
       return this.state
     } finally { await file.close() }

@@ -319,3 +319,17 @@ test('direct.post from a fork seat keeps from_seat and the 分身 envelope throu
   h.native.forEach(h.release)
   await h.d.control('quiesce', {}, controlContext)
 })
+
+test('a delivery status or summary record names the Bots of its delivery, never "read everything" (F11)', async t => {
+  const h = await setup(t); await initialize(h)
+  const target = h.fixture.bots[0].id
+  const turn = h.dispatch('user.turn', { target, message: 'one', images: [] })
+  await turn.accepted
+  await h.dispatch('direct.post', { from: target, target: 'user', message: 'explicit', images: [] })
+  await h.callback(h.native.find(value => value.params.queue.message === 'one'), 'user.complete', { reply: 'native' })
+  await turn
+  await h.callback(h.native[0], 'delivery.status', { delivery: 'delivered', error: null, tracking: null }).catch(() => {})
+  const changes = h.events.map(args => args[0]).filter(value => value?.type === 'changed')
+  assert.ok(changes.length > 0)
+  assert.deepEqual(changes.filter(change => change.all), [])
+})

@@ -79,6 +79,29 @@ export class TimelineIndex {
     this.revision++
     this.cached = null
   }
+  // Many rows at once (a log's first read): same result as set() in order, but ordered and numbered once instead of after every row.
+  // shortcut: eager index only; a lazy index keeps its own load path through set().
+  setMany(entries) {
+    // A small batch (the usual append) keeps set()'s cheap tail path.
+    if (this.load || entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
+    for (const [key, item] of entries) {
+      const previous = this.positions.get(key)
+      const node = previous === undefined ? null : this.nodes[previous]
+      if (node) Object.assign(node, { item, at: item.at, id: item.id })
+      else {
+        this.positions.set(key, this.nodes.length)
+        this.nodes.push({ key, item, at: item.at, id: item.id, order: this.nextOrder++ })
+      }
+    }
+    this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
+    this.positions.clear(); this.ids.clear()
+    this.nodes.forEach((value, index) => {
+      this.positions.set(value.key, index)
+      if (!this.ids.has(value.id)) this.ids.set(value.id, index)
+    })
+    this.revision++
+    this.cached = null
+  }
   // A lazy index does not keep the list: each call draws every row it returns.
   snapshot() { return this.load ? this.nodes.map(node => this.value(node)) : this.cached ??= this.nodes.map(node => node.item) }
   // Keep only the rows `keep` accepts (a window that moves up: heap-oom-n102-machine-stream-window).

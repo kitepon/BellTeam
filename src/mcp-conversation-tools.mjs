@@ -2,6 +2,18 @@ import { objectSchema } from './mcp-schema.mjs'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 import { requireRoom, requireRoomMember } from './room-access.mjs'
 import { sendGate as defaultSendGate } from './conversation/send-gate.mjs'
+import { TimelineIndex } from './timeline-index.mjs'
+
+// F3 (Jiz 2026-12-06): a Bot's context takes a page, never the whole log (100k rows = 57 MB, 0.5 s of the body's loop). Newest first page by default; "before" is a row id.
+const DEFAULT_LIMIT = 100, MAX_LIMIT = 500
+const pageSchema = { limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, description: `新しい方から返す件数。既定${DEFAULT_LIMIT}、最大${MAX_LIMIT}` }, before: { type: 'string', minLength: 1, description: 'この行IDより古い行を返す（前のページのitems[0].id）' } }
+function newestPage(index, { limit = DEFAULT_LIMIT, before }) {
+  const end = before === undefined ? index.length : Math.max(0, index.indexOfId(before))
+  const start = Math.max(0, end - Math.min(MAX_LIMIT, limit))
+  const items = []
+  for (let i = start; i < end; i++) items.push(index.at(i))
+  return { items, has_more: start > 0 }
+}
 
 export const conversationTools = Object.freeze([
   {
@@ -24,8 +36,8 @@ export const conversationTools = Object.freeze([
   {
     name: 'list_messages',
     annotations: { readOnlyHint: true },
-    description: '指定したBotのユーザー会話とBot間連絡の履歴を取得する。',
-    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 } }, ['botId']),
+    description: '指定したBotのユーザー会話とBot間連絡の履歴を、新しい方から1ページ取得する（既定100件、最大500件）。古い行は before に前のページの先頭の行IDを渡して続けて読む。has_more が true なら、まだ古い行がある。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, ...pageSchema }, ['botId']),
   },
   {
     name: 'list_rooms',
@@ -90,8 +102,8 @@ export const conversationTools = Object.freeze([
   {
     name: 'list_room_messages',
     annotations: { readOnlyHint: true },
-    description: '所属ルームの会話履歴を取得する。',
-    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 } }, ['roomId']),
+    description: '所属ルームの会話履歴を、新しい方から1ページ取得する（既定100件、最大500件）。古い行は before に前のページの先頭の行IDを渡して続けて読む。has_more が true なら、まだ古い行がある。',
+    inputSchema: objectSchema({ roomId: { type: 'string', minLength: 1 }, ...pageSchema }, ['roomId']),
   },
 ])
 
@@ -119,7 +131,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
   }
   if (name === 'list_messages') {
     requireBot(registry, args.botId)
-    return { items: await store.timeline(args.botId) }
+    return newestPage(store.timelineView ? await store.timelineView(args.botId) : new TimelineIndex(await store.timeline(args.botId)), args)
   }
   if (name === 'list_rooms') {
     await rooms.refresh()
@@ -159,7 +171,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'list_queued_messages') return listQueued(args.botId)
   if (name === 'list_room_messages') {
     requireRoomMember(rooms, args.roomId, from)
-    return { items: await rooms.messages(args.roomId) }
+    return newestPage(rooms.messageView ? await rooms.messageView(args.roomId) : new TimelineIndex(await rooms.messages(args.roomId)), args)
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
 }
