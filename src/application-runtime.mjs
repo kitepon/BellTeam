@@ -86,6 +86,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     terminals: () => services.terminals,
     runningExclusions: () => services.runningExclusions,
     seatApprovals: services.seatApprovals,
+    workspace: services.workspace,
   }
   const internalPort = Number(environment.BELLTEAM_INTERNAL_PORT ?? 4181)
   const callBridgeHeaders = bootstrap.callBridgeHeaders ?? join(root, 'state/call-bridge/headers') // only to remove a leftover file: the bearer is the auth module's

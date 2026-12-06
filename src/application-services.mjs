@@ -83,6 +83,7 @@ import { Onboarding } from './onboarding.mjs'
 import { HarnessAuth } from './harness-auth.mjs'
 import { attachOlrwOwnerQuestion } from './olrw-management-caller.mjs'
 import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs'
+import { createWorkspaceService } from './workspace/http-api.mjs'
 import { prepareOlrwManagement } from './olrw-management-loader.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
 import { createHomeFront } from './home-login-front.mjs'
@@ -680,6 +681,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     push: { seatApproval: item => notifications.question({ id: item.id, botId: item.botId }) },
     // Until the Owner has linked the one connection (or after he removes it) P1 answers UNAVAILABLE: nothing is filed and the entry stays in-app only.
     decisions: approvalBoxPort })
+  const workspace = createWorkspaceService({ bots, seatRun, terminals: () => terminals, messenger, conversationAssembly })
   const updateClients = hostClient ? { container: hostClient, module: hostClient } : await createUpdateClients()
   const containerMemoryControl = createContainerMemoryControl({ client: updateClients.container })
   const hostUpdate = createHostUpdateAdapter({ root, client: updateClients.container })
@@ -723,7 +725,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    scheduler, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, goals, olrwAuthCaller,
+    scheduler, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,

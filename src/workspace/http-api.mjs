@@ -1,0 +1,310 @@
+import { json, readJson } from '../http-response.mjs'
+import { createWorkspaceBackend } from './fs-backend.mjs'
+import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
+import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
+import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
+
+const PANEL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src 'self' ws: wss:; form-action 'none'; base-uri 'self'"
+const PREVIEW_CSP = "default-src 'self' http: https: data: blob: 'unsafe-inline' 'unsafe-eval'; form-action 'none'; frame-ancestors 'self'"
+
+function sendStatic(response, status, contentType, body, extraHeaders = {}) {
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(body, 'utf8')
+  response.writeHead(status, {
+    'content-type': contentType,
+    'content-length': buf.length,
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    ...extraHeaders,
+  })
+  response.end(buf)
+}
+
+function sendPreviewCorsHeaders(extra = {}) {
+  return {
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff',
+    'cache-control': 'no-store',
+    'content-security-policy': PREVIEW_CSP,
+    ...extra,
+  }
+}
+
+export function createWorkspaceService({ bots, seatRun = null, terminals = () => null, messenger = null, conversationAssembly = null, now } = {}) {
+  const sessions = createPanelSessionStore({ now })
+  const previews = createPreviewTokenStore({ now })
+  const backend = createWorkspaceBackend({ bots, seatRun, terminals })
+
+  async function sendInstructionToBot({ botId, path, startLine, endLine, snippet, diffHunk, instruction }) {
+    if (!messenger?.enqueueUserTurn) {
+      throw Object.assign(new Error('Messenger unavailable'), { code: 'WORKSPACE_MESSENGER_UNAVAILABLE', status: 503 })
+    }
+    const bot = await backend.resolveBot(botId)
+    const range = Number.isInteger(startLine) ? `:L${startLine}${Number.isInteger(endLine) && endLine !== startLine ? `-L${endLine}` : ''}` : ''
+    const parts = [`[Workspace レビュー指示] \`${path}${range}\``]
+    if (typeof diffHunk === 'string' && diffHunk.trim()) parts.push('```diff\n' + diffHunk.trim().slice(0, 8000) + '\n```')
+    else if (typeof snippet === 'string' && snippet.trim()) parts.push('```\n' + snippet.slice(0, 8000) + '\n```')
+    parts.push(String(instruction).trim())
+    const message = parts.join('\n\n')
+    const dispatch = () => messenger.enqueueUserTurn({ target: bot.id, message })
+    return conversationAssembly ? conversationAssembly.run({ kind: 'owner' }, dispatch) : dispatch()
+  }
+
+  return {
+    sessions,
+    previews,
+    backend,
+    sendInstructionToBot,
+    isPanelCookieAllowedPath,
+    verifyPanelRequest: request => sessions.verifyRequest(request),
+  }
+}
+
+export function createWorkspacePublicRoutes({ workspace, internal = false }) {
+  return async (request, response, url) => {
+    if (!workspace) return false
+
+    if (url.pathname === '/api/workspace/panel/open') {
+      if (internal) return json(response, 403, { error: 'WORKSPACE_OWNER_REQUIRED' })
+      if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const ticket = url.searchParams.get('ticket') ?? ''
+      const secure = request.headers['x-forwarded-proto'] === 'https' || Boolean(request.socket?.encrypted)
+      const exchanged = workspace.sessions.exchangeTicket(ticket, { secure })
+      if (!exchanged) return json(response, 401, { error: 'WORKSPACE_TICKET_INVALID' })
+      const params = new URLSearchParams()
+      if (exchanged.botId) params.set('botId', exchanged.botId)
+      if (exchanged.path) params.set('path', exchanged.path)
+      const location = '/api/workspace/panel/' + (params.toString() ? `?${params.toString()}` : '')
+      response.writeHead(303, { 'set-cookie': exchanged.cookie, location, 'cache-control': 'no-store' })
+      response.end()
+      return true
+    }
+
+    const previewMatch = /^\/api\/workspace\/preview\/([^/]+)\/(.+)$/u.exec(url.pathname)
+    if (previewMatch) {
+      if (internal) return json(response, 403, { error: 'WORKSPACE_OWNER_REQUIRED' })
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204, sendPreviewCorsHeaders())
+        response.end()
+        return true
+      }
+      if (!['GET', 'HEAD'].includes(request.method)) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const [, token, encodedRel] = previewMatch
+      let relPath
+      try { relPath = encodedRel.split('/').map(decodeURIComponent).join('/') }
+      catch { return json(response, 400, { error: 'WORKSPACE_PATH_INVALID' }) }
+      if (isBlockedPreviewRelPath(relPath)) return json(response, 403, { error: 'WORKSPACE_PREVIEW_FORBIDDEN_FILE' })
+      const scope = workspace.previews.resolve(token)
+      if (!scope) return json(response, 401, { error: 'WORKSPACE_PREVIEW_TOKEN_EXPIRED' })
+      try {
+        const bot = await workspace.backend.resolveBot(scope.botId)
+        const asset = await workspace.backend.execute(bot, 'previewFile', { rootDir: scope.rootDir, relPath })
+        const bytes = Buffer.from(asset.base64, 'base64')
+        response.writeHead(200, sendPreviewCorsHeaders({ 'content-type': asset.mime, 'content-length': bytes.length }))
+        response.end(request.method === 'HEAD' ? undefined : bytes)
+        return true
+      } catch (error) {
+        return json(response, error?.status ?? 500, { error: error?.code ?? 'WORKSPACE_PREVIEW_FAILED' })
+      }
+    }
+
+    return false
+  }
+}
+
+export function createWorkspaceApi({ workspace, internal = false }) {
+  return async (request, response, url) => {
+    if (url.pathname !== '/api/workspace' && !url.pathname.startsWith('/api/workspace/')) return false
+    if (internal) return json(response, 403, { error: 'WORKSPACE_OWNER_REQUIRED' })
+    if (!workspace) return json(response, 503, { error: 'WORKSPACE_UNAVAILABLE' })
+
+    try {
+      if (url.pathname === '/api/workspace/panel-ticket') {
+        if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const body = Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
+        const issued = workspace.sessions.issueTicket({
+          botId: typeof body?.botId === 'string' ? body.botId : null,
+          path: typeof body?.path === 'string' ? body.path : null,
+        })
+        return json(response, 200, { ...issued, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
+      }
+
+      if (url.pathname === '/api/workspace/panel' || url.pathname === '/api/workspace/panel/') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const html = renderWorkspacePanelHtml({
+          initialBotId: url.searchParams.get('botId') ?? '',
+          initialPath: url.searchParams.get('path') ?? '',
+        })
+        return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
+      }
+      if (url.pathname === '/api/workspace/panel/styles.css') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        return sendStatic(response, 200, 'text/css; charset=utf-8', WORKSPACE_PANEL_CSS, { 'content-security-policy': PANEL_CSP })
+      }
+      if (url.pathname === '/api/workspace/panel/app.js') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        return sendStatic(response, 200, 'text/javascript; charset=utf-8', WORKSPACE_PANEL_JS, { 'content-security-policy': PANEL_CSP })
+      }
+
+      if (url.pathname === '/api/workspace/bots') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        await workspace.backend.resolveBot(null).catch(() => null)
+        const list = [...(workspace.bots?.values?.() ?? [])].map(b => ({
+          id: b.id,
+          name: b.name,
+          position: b.position ?? '',
+          projectRoot: workspace.backend.botDefaultRoot(b),
+          terminalId: b.terminalId ?? null,
+        }))
+        return json(response, 200, { bots: list })
+      }
+
+      if (url.pathname === '/api/workspace/tree') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+        const defaultRoot = workspace.backend.botDefaultRoot(bot)
+        const targetPath = url.searchParams.get('path') || defaultRoot
+        const depth = Number(url.searchParams.get('depth') || 1)
+        const showHidden = url.searchParams.get('showHidden') !== 'false'
+        const tree = await workspace.backend.execute(bot, 'tree', { path: targetPath, depth, showHidden })
+        const quickRoots = [
+          { label: 'Bot Root', path: defaultRoot },
+          { label: 'shared', path: '/srv/bellteam/shared' },
+          { label: 'home', path: '/home/bell' },
+          { label: '/', path: '/' },
+        ]
+        return json(response, 200, { ...tree, botId: bot.id, quickRoots })
+      }
+
+      if (url.pathname === '/api/workspace/content') {
+        if (request.method === 'GET') {
+          const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+          const targetPath = url.searchParams.get('path')
+          if (!targetPath) return json(response, 400, { error: 'WORKSPACE_PATH_INVALID' })
+          return json(response, 200, await workspace.backend.execute(bot, 'read', { path: targetPath }))
+        }
+        if (request.method === 'PUT') {
+          const body = await readJson(request, 12 * 1024 * 1024)
+          const bot = await workspace.backend.resolveBot(body?.botId)
+          const result = await workspace.backend.execute(bot, 'write', {
+            path: body?.path,
+            content: body?.content,
+            expectedEtag: Object.hasOwn(body ?? {}, 'expectedEtag') ? body.expectedEtag : undefined,
+            force: body?.force === true,
+          })
+          return json(response, 200, result)
+        }
+        return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      }
+
+      if (url.pathname === '/api/workspace/entry') {
+        if (request.method === 'POST') {
+          const body = await readJson(request, 8 * 1024 * 1024)
+          const bot = await workspace.backend.resolveBot(body?.botId)
+          if (!['touch', 'mkdir', 'rename'].includes(body?.action)) return json(response, 400, { error: 'WORKSPACE_ACTION_INVALID' })
+          const result = await workspace.backend.execute(bot, 'entry', {
+            action: body.action,
+            path: body.path,
+            newPath: body.newPath,
+            content: body.content ?? '',
+            projectRoot: workspace.backend.botDefaultRoot(bot),
+          })
+          return json(response, body.action === 'rename' ? 200 : 201, result)
+        }
+        if (request.method === 'DELETE') {
+          const body = await readJson(request, 65536)
+          const bot = await workspace.backend.resolveBot(body?.botId)
+          const result = await workspace.backend.execute(bot, 'entry', {
+            action: 'delete',
+            path: body?.path,
+            recursive: body?.recursive === true,
+            projectRoot: workspace.backend.botDefaultRoot(bot),
+          })
+          return json(response, 200, result)
+        }
+        return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      }
+
+      if (url.pathname === '/api/workspace/files') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
+        return json(response, 200, await workspace.backend.execute(bot, 'files', {
+          root,
+          query: url.searchParams.get('query') ?? '',
+          limit: Number(url.searchParams.get('limit') || 150),
+        }))
+      }
+
+      if (url.pathname === '/api/workspace/search') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
+        return json(response, 200, await workspace.backend.execute(bot, 'search', {
+          root,
+          query: url.searchParams.get('q') ?? '',
+          glob: url.searchParams.get('glob') ?? '',
+          caseSensitive: url.searchParams.get('caseSensitive') === 'true',
+        }))
+      }
+
+      if (url.pathname === '/api/workspace/diff') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+        const targetPath = url.searchParams.get('path') || workspace.backend.botDefaultRoot(bot)
+        return json(response, 200, await workspace.backend.execute(bot, 'diff', {
+          path: targetPath,
+          file: url.searchParams.get('file') ?? '',
+        }))
+      }
+
+      if (url.pathname === '/api/workspace/git-discard') {
+        if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const body = await readJson(request, 1024 * 1024)
+        const bot = await workspace.backend.resolveBot(body?.botId)
+        return json(response, 200, await workspace.backend.execute(bot, 'gitDiscard', {
+          root: body?.root || workspace.backend.botDefaultRoot(bot),
+          relPath: body?.relPath ?? '',
+          patch: body?.patch ?? null,
+          untracked: body?.untracked === true,
+        }))
+      }
+
+      if (url.pathname === '/api/workspace/preview-token') {
+        if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const body = await readJson(request, 65536)
+        const bot = await workspace.backend.resolveBot(body?.botId)
+        if (typeof body?.entryPath !== 'string' || !body.entryPath) return json(response, 400, { error: 'WORKSPACE_PATH_INVALID' })
+        const resolved = await workspace.backend.execute(bot, 'resolvePreviewRoot', { entryPath: body.entryPath })
+        const issued = workspace.previews.issue({ botId: bot.id, rootDir: resolved.rootDir, entryRelPath: resolved.entryRelPath })
+        return json(response, 200, issued)
+      }
+
+      if (url.pathname === '/api/workspace/instruct') {
+        if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const body = await readJson(request, 256 * 1024)
+        if (typeof body?.path !== 'string' || !body.path || typeof body?.instruction !== 'string' || !body.instruction.trim()) {
+          return json(response, 400, { error: 'WORKSPACE_INSTRUCT_INVALID' })
+        }
+        const queued = await workspace.sendInstructionToBot(body)
+        return json(response, 202, { ok: true, delivery: queued })
+      }
+
+      return json(response, 404, { error: 'NOT_FOUND' })
+    } catch (error) {
+      if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error?.message)) {
+        return json(response, error.message === 'REQUEST_TOO_LARGE' ? 413 : 400, { error: error.message })
+      }
+      if (error?.code && Number.isInteger(error?.status)) {
+        return json(response, error.status, {
+          error: error.code,
+          message: error.message,
+          ...(error.currentEtag !== undefined ? { currentEtag: error.currentEtag } : {}),
+          ...(error.currentContent !== undefined ? { currentContent: error.currentContent } : {}),
+        })
+      }
+      throw error
+    }
+  }
+}

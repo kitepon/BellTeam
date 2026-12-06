@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict'
+import { execFile as execFileCb } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { promisify } from 'node:util'
+import { createBellTeamServer } from '../src/http-server.mjs'
+import { createWorkspaceService } from '../src/workspace/http-api.mjs'
+
+const execFile = promisify(execFileCb)
+
+async function setupServer(t) {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-workspace-test-'))
+  const botDir = join(root, 'bots', 'bot-cinderella')
+  await mkdir(join(botDir, 'docs', 'assets'), { recursive: true })
+  await writeFile(join(botDir, 'docs', 'report.html'), '<!doctype html><link rel="stylesheet" href="./assets/style.css"><h1>MMOBank Report</h1>')
+  await writeFile(join(botDir, 'docs', 'assets', 'style.css'), 'body { color: navy; }')
+  await writeFile(join(botDir, 'docs', '.env.secret'), 'TOP_SECRET=1')
+  await writeFile(join(botDir, 'hello.mjs'), 'export const answer = 42\n')
+
+  const bots = new Map([
+    ['bot-cinderella', { id: 'bot-cinderella', name: 'シンデレラ', position: 'MMOBank統括', project: botDir, projectRoot: botDir }],
+  ])
+  bots.refresh = async () => {}
+
+  const sentTurns = []
+  const messenger = {
+    async enqueueUserTurn(item) {
+      sentTurns.push(item)
+      return { delivery: 'queued' }
+    },
+  }
+  const workspace = createWorkspaceService({ bots, messenger })
+  const ownerServer = createBellTeamServer({
+    bots,
+    rooms: new Map(),
+    authorize: async req => req.headers.authorization === 'Bearer owner-token',
+    workspace,
+  })
+  const internalServer = createBellTeamServer({
+    bots,
+    rooms: new Map(),
+    authorize: async () => true,
+    internal: true,
+    workspace,
+  })
+  ownerServer.listen(0, '127.0.0.1'); await once(ownerServer, 'listening')
+  internalServer.listen(0, '127.0.0.1'); await once(internalServer, 'listening')
+  t.after(async () => {
+    await new Promise(r => ownerServer.close(r))
+    await new Promise(r => internalServer.close(r))
+    await rm(root, { recursive: true, force: true })
+  })
+  return {
+    root,
+    botDir,
+    sentTurns,
+    ownerBase: `http://127.0.0.1:${ownerServer.address().port}`,
+    internalBase: `http://127.0.0.1:${internalServer.address().port}`,
+    authHeaders: { authorization: 'Bearer owner-token', 'content-type': 'application/json' },
+  }
+}
+
+test('Bot内部リスナーからのワークスペースAPIアクセスは全て403で遮断し、ワンタイムチケットは単発かつスコープ限定で動作する', async t => {
+  const { ownerBase, internalBase, authHeaders } = await setupServer(t)
+
+  const forbidden = await fetch(`${internalBase}/api/workspace/tree?botId=bot-cinderella`)
+  assert.equal(forbidden.status, 403)
+  assert.equal((await forbidden.json()).error, 'WORKSPACE_OWNER_REQUIRED')
+
+  // Unauthenticated owner access -> 401
+  assert.equal((await fetch(`${ownerBase}/api/workspace/tree`)).status, 401)
+
+  // Issue one-time ticket with Owner Bearer token
+  const ticketRes = await fetch(`${ownerBase}/api/workspace/panel-ticket`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella' }),
+  })
+  assert.equal(ticketRes.status, 200)
+  const { ticket, openPath } = await ticketRes.json()
+  assert.ok(ticket)
+
+  // Exchange ticket -> 303 redirect + HttpOnly SameSite=Strict Cookie
+  const openRes = await fetch(`${ownerBase}${openPath}`, { redirect: 'manual' })
+  assert.equal(openRes.status, 303)
+  const setCookie = openRes.headers.get('set-cookie') ?? ''
+  assert.match(setCookie, /HttpOnly/i)
+  assert.match(setCookie, /SameSite=Strict/i)
+  const cookiePair = setCookie.split(';')[0]
+
+  // Replaying the same one-time ticket MUST fail with 401
+  const replay = await fetch(`${ownerBase}${openPath}`, { redirect: 'manual' })
+  assert.equal(replay.status, 401)
+
+  // Panel Cookie grants access to /api/workspace/*
+  const panelHtml = await fetch(`${ownerBase}/api/workspace/panel/`, { headers: { cookie: cookiePair } })
+  assert.equal(panelHtml.status, 200)
+  assert.match(await panelHtml.text(), /BellTeam Workspace/)
+
+  const treeRes = await fetch(`${ownerBase}/api/workspace/tree?botId=bot-cinderella`, { headers: { cookie: cookiePair } })
+  assert.equal(treeRes.status, 200)
+
+  // Panel Cookie MUST NOT authenticate non-workspace endpoints like /api/updates
+  const updatesRes = await fetch(`${ownerBase}/api/updates`, { headers: { cookie: cookiePair } })
+  assert.equal(updatesRes.status, 403)
+})
+
+test('ファイル閲覧・ETag楽観ロック保存・新規作成・検索・Git Diff・Botへの選択行指示・隔離HTMLプレビューが動作する', async t => {
+  const { botDir, ownerBase, authHeaders, sentTurns } = await setupServer(t)
+
+  // 1. Read + ETag optimistic lock write
+  const filePath = join(botDir, 'hello.mjs')
+  const read1 = await (await fetch(`${ownerBase}/api/workspace/content?botId=bot-cinderella&path=${encodeURIComponent(filePath)}`, { headers: authHeaders })).json()
+  assert.equal(read1.content, 'export const answer = 42\n')
+  assert.match(read1.etag, /^sha256:/)
+
+  const writeOk = await fetch(`${ownerBase}/api/workspace/content`, {
+    method: 'PUT',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella', path: filePath, content: 'export const answer = 64\n', expectedEtag: read1.etag }),
+  })
+  assert.equal(writeOk.status, 200)
+  const writeData = await writeOk.json()
+  assert.notEqual(writeData.etag, read1.etag)
+
+  // Stale ETag -> 409 FILE_MODIFIED with currentContent
+  const stale = await fetch(`${ownerBase}/api/workspace/content`, {
+    method: 'PUT',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella', path: filePath, content: 'export const answer = 99\n', expectedEtag: read1.etag }),
+  })
+  assert.equal(stale.status, 409)
+  const staleBody = await stale.json()
+  assert.equal(staleBody.error, 'FILE_MODIFIED')
+  assert.equal(staleBody.currentContent, 'export const answer = 64\n')
+
+  // 2. Fuzzy file jump + full-text search
+  const jump = await (await fetch(`${ownerBase}/api/workspace/files?botId=bot-cinderella&query=report`, { headers: authHeaders })).json()
+  assert.ok(jump.files.some(f => f.relPath.endsWith('report.html')))
+
+  const search = await (await fetch(`${ownerBase}/api/workspace/search?botId=bot-cinderella&q=answer%20%3D%2064`, { headers: authHeaders })).json()
+  assert.equal(search.matches.length, 1)
+  assert.equal(search.matches[0].line, 1)
+
+  // 3. Git Diff + Discard
+  await execFile('git', ['init'], { cwd: botDir })
+  await execFile('git', ['config', 'user.email', 'test@kitepon.dev'], { cwd: botDir })
+  await execFile('git', ['config', 'user.name', 'Test'], { cwd: botDir })
+  await execFile('git', ['add', 'hello.mjs'], { cwd: botDir })
+  await execFile('git', ['commit', '-m', 'init'], { cwd: botDir })
+  await writeFile(filePath, 'export const answer = 128\n')
+
+  const diff = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella`, { headers: authHeaders })).json()
+  assert.equal(diff.isGitRepo, true)
+  const helloDiff = diff.files.find(f => f.relPath === 'hello.mjs')
+  assert.ok(helloDiff)
+  assert.equal(helloDiff.hunks.length, 1)
+
+  const discard = await fetch(`${ownerBase}/api/workspace/git-discard`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella', root: botDir, relPath: 'hello.mjs' }),
+  })
+  assert.equal(discard.status, 200)
+  const afterDiscard = await (await fetch(`${ownerBase}/api/workspace/content?botId=bot-cinderella&path=${encodeURIComponent(filePath)}`, { headers: authHeaders })).json()
+  assert.equal(afterDiscard.content, 'export const answer = 64\n')
+
+  // 4. Direct line instruction to Bot
+  const instruct = await fetch(`${ownerBase}/api/workspace/instruct`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella', path: filePath, startLine: 1, endLine: 1, snippet: 'export const answer = 64', instruction: '定数名を MEMORY_GB に変更して' }),
+  })
+  assert.equal(instruct.status, 202)
+  assert.equal(sentTurns.length, 1)
+  assert.equal(sentTurns[0].target, 'bot-cinderella')
+  assert.match(sentTurns[0].message, /hello\.mjs:L1/)
+
+  // 5. Isolated HTML preview (no Cookie/Bearer required, CORS *, dotfile blocked)
+  const prevRes = await fetch(`${ownerBase}/api/workspace/preview-token`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ botId: 'bot-cinderella', entryPath: join(botDir, 'docs', 'report.html') }),
+  })
+  assert.equal(prevRes.status, 200)
+  const { token, previewUrl } = await prevRes.json()
+
+  const htmlRes = await fetch(`${ownerBase}${previewUrl}`)
+  assert.equal(htmlRes.status, 200)
+  assert.equal(htmlRes.headers.get('access-control-allow-origin'), '*')
+  assert.equal(htmlRes.headers.get('referrer-policy'), 'no-referrer')
+  assert.match(await htmlRes.text(), /MMOBank Report/)
+
+  const cssRes = await fetch(`${ownerBase}/api/workspace/preview/${token}/assets/style.css`)
+  assert.equal(cssRes.status, 200)
+  assert.match(await cssRes.text(), /color: navy/)
+
+  // Dotfile inside preview directory MUST be blocked with 403
+  const dotRes = await fetch(`${ownerBase}/api/workspace/preview/${token}/.env.secret`)
+  assert.equal(dotRes.status, 403)
+})
