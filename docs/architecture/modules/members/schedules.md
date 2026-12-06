@@ -45,7 +45,9 @@ flowchart TD
 | command停止 | AiControl → `interruptCommands` | 全jobへ先にabortし、completionを集めstopConfirmedを確認 |
 | 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前だけskipDue。lastRunAtと新revisionを保持 |
-| 定時の席整理 | `restartLongSessions/restartLongSession` | 東京03時、当日一回、idleかつ生きた席（`isRunning(bot,{liveOnly:true})`。休眠席は起こさず次の配送で新規起動）、Throughline完了ターン閾値。現役jobを閉じる処理へ一般化しない |
+| 定時の席整理 | `restartLongSessions/restartLongSession` | 東京03時、当日一回、idleかつ生きた席（`isRunning(bot,{liveOnly:true})`。休眠席は起こさず次の配送で新規起動）、Throughline完了ターン閾値。同時に再起動するのは最大8席。点検は同じtickの期限予定のclaim/発行のあとで行い、期限予定を待たせない。現役jobを閉じる処理へ一般化しない |
+| command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |
+| 名簿の読み | `refreshRoster` | tick・after_turnの名簿は`readCached`（無ければ`refresh`）。投影が古い/無い時だけ読み直す |
 
 予定定義と文書共通処理は基底のBotRegistryから`schedule-definition.mjs`と`json-file.mjs`へ移し、Bot/roomが直接使う。BotRegistryの既exportは互換窓口として残す。[整理案D2](../../detail-status.md#d2-機能の所有者を経由している共通処理を分離する)はこの依存方向を対象にする。時刻計算やwriter順序を作り直す必要はない。
 

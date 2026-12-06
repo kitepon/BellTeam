@@ -39,7 +39,7 @@ test('real scheduler and facade use one old lease from claim through fresh deliv
   await f.scheduler.runDue(now)
   const result = f.result()
   assert.equal(result.consumed, true); assert.equal(result.emits, 1); assert.equal(result.entered, 1)
-  assert.equal(f.seen.length, 4); assert.ok(f.seen.every(value => value === f.seen[0]))
+  assert.equal(f.seen.length, 3); // the cached roster read replaces the profiles read (F7) assert.ok(f.seen.every(value => value === f.seen[0]))
   await f.admission.drain(result.ticket)
   assert.throws(() => f.admission.assertLease(f.seen[0]))
 })

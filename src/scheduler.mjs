@@ -7,6 +7,8 @@ import { scheduleRevision } from './schedule-mutations.mjs'
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
 const MAINTENANCE_HOUR = 3
+const NIGHTLY_RESTART_CONCURRENCY = 8
+const COMMAND_OUTPUT_LIMIT = 1024 * 1024
 const TOKYO_TIME_ZONE = 'Asia/Tokyo'
 const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
 
@@ -79,7 +81,7 @@ export class BotScheduler {
   async runAfterTurn(botIds = null) {
     if (this.paused()) return
     return this.withOperationContext(async options => {
-      await this.registry.refresh(options)
+      await this.refreshRoster(options)
       const bots = botIds ? botIds.map(id => this.registry.get(id)).filter(Boolean) : [...this.registry.values()]
       for (const bot of bots) {
         try {
@@ -103,15 +105,19 @@ export class BotScheduler {
     })
   }
 
+  // The members projection already holds every committed roster change; only a stale view re-reads (F7).
+  refreshRoster(options) {
+    return (this.registry.readCached ?? this.registry.refresh).call(this.registry, options)
+  }
+
   async runDue(now = new Date()) {
     if (this.running || this.paused()) return
     this.running = true
     let release
     this.currentRun = new Promise(resolve => { release = resolve })
     try {
-      await this.restartLongSessions(now)
       await this.withOperationContext(async options => {
-        await this.registry.refresh(options)
+        await this.refreshRoster(options)
         const sources = [{ kind: 'bot', registry: this.registry }]
         const observed = new Set()
         for (const { kind, registry } of sources) {
@@ -147,6 +153,8 @@ export class BotScheduler {
         }
         for (const key of this.unconfirmedClaims.keys()) if (!observed.has(key)) this.unconfirmedClaims.delete(key)
       })
+      // After the due schedules are claimed, so the nightly check never delays them (F44).
+      await this.restartLongSessions(now)
     } finally {
       this.running = false
       this.currentRun = null
@@ -187,6 +195,12 @@ export class BotScheduler {
     this.assertWorkAllowed()
     if (schedule.command) {
       // 正常commandはAIを起こさず、失敗だけ予定所有BotとOwnerへ届ける。notify=resultは成功も予定所有Botへ届ける。
+      // A previous run of the same schedule still alive: skip this one (F28), say so once.
+      const live = [...this.commandJobs].find(job => job.key === `${bot.id}\0${schedule.id}`)
+      if (live && !options.manual) {
+        if (!live.skipNoticed) { live.skipNoticed = true; process.stderr.write(`BellTeam scheduler: ${bot.id} ${schedule.id} skipped, previous command still running\n`) }
+        return
+      }
       this.runCommandSchedule(bot, schedule).catch(reportError)
       return
     }
@@ -199,7 +213,7 @@ export class BotScheduler {
 
   runCommandSchedule(bot, schedule) {
     this.assertWorkAllowed()
-    const job = { controller: new AbortController() }
+    const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}` }
     this.commandJobs.add(job)
     const operation = this.performCommandSchedule(bot, schedule, job)
     job.completion = operation
@@ -325,7 +339,7 @@ export class BotScheduler {
       if (!bot) throw new Error(`BOT_NOT_FOUND: ${botId}`)
       const schedule = (await this.registry.listSchedules(botId, options)).find(item => item.id === scheduleId)
       if (!schedule) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      await this.dispatchBotSchedule(bot, schedule, options)
+      await this.dispatchBotSchedule(bot, schedule, { ...options, manual: true })
       return { id: schedule.id }
     }, options)
   }
@@ -334,12 +348,13 @@ export class BotScheduler {
     const maintenanceDate = tokyoMaintenanceDate(now)
     if (!this.transport || !maintenanceDate || maintenanceDate === this.maintenanceDate) return
     this.maintenanceDate = maintenanceDate
-    const results = await Promise.allSettled(
-      [...this.registry.values()].map(bot => this.restartLongSession(bot)),
-    )
-    for (const result of results) {
-      if (result.status === 'rejected') reportError(result.reason)
-    }
+    // shortcut: fixed pool, raise NIGHTLY_RESTART_CONCURRENCY if the 3 AM restarts take too long.
+    const queue = [...this.registry.values()]
+    await Promise.all(Array.from({ length: NIGHTLY_RESTART_CONCURRENCY }, async () => {
+      for (let bot; (bot = queue.shift());) {
+        try { await this.restartLongSession(bot) } catch (error) { reportError(error) }
+      }
+    }))
   }
 
   async restartLongSession(bot) {
@@ -396,8 +411,8 @@ export async function runShellCommand({ command, cwd, signal: commandSignal }, o
     }
     signal?.addEventListener('abort', cancel, { once: true })
     if (signal?.aborted) cancel()
-    child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk })
-    child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk })
+    child.stdout.setEncoding('utf8').on('data', chunk => { stdout = (stdout + chunk).slice(-COMMAND_OUTPUT_LIMIT) })
+    child.stderr.setEncoding('utf8').on('data', chunk => { stderr = (stderr + chunk).slice(-COMMAND_OUTPUT_LIMIT) })
     child.once('error', error => { signal?.removeEventListener('abort', cancel); reject(error) })
     child.once('close', async (code, exitSignal) => {
       signal?.removeEventListener('abort', cancel)
