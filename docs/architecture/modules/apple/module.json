@@ -9,6 +9,10 @@
     {
       "module": "integration",
       "port": "HTTP/SSE"
+    },
+    {
+      "module": "workspace",
+      "port": "workspace-panel"
     }
   ],
   "source": [

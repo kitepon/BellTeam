@@ -30,10 +30,12 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | アークレンジャー・ブラック | 相関図 | 作業中メンバーと Bot 間依頼の現在グラフ（snapshot/SSE）と各アプリ共通の動き仕様。独立 module 子として単独交換（親 facade・effect・mount はモリー、描画は各アプリ担当） |
 | フローラ | Lattice 工程表 | Lattice の取り込み（本体変更はスノーホワイト）、工程表保管、全席 MCP `lattice`、アプリ向け読取口（snapshot/SSE）と共通画面仕様。独立 module 子＋薄い HTTP/MCP handler（親 facade・effect・mount・MCP 登録・包装/配布はモリー、描画は各アプリ担当） |
 | デルタ | 決裁箱拡張 | 決裁箱の決裁を工程表へつなぐ有料の追加機能（任意）。決裁箱の公開接点での読み・回答、決裁 1 件と工程 1 件の対応記録、`/api/approvals/*`、画面設計（決裁箱本体はナユタ、工程書込口はフローラ、セッション保管はミカ、親 facade・mount はモリー、描画は各アプリ担当） |
+| ミルク | ワークスペース | Bot ワークスペースのファイル一覧・閲覧・直接編集 API（ETag 楽観ロック・ローカル/リモート透過）、`ripgrep` 検索、Git Diff/Discard、選択行からの Bot 直接指示送信、隔離 HTML/Markdown/Mermaid プレビュー、および全クライアント共通のワークスペース Web パネル（内蔵ブラウザ本体はインク、端末接続はクラスト、Web 入口はアドミ、親組立はモリー、各クライアント枠はラピ・アニス・ネオン） |
+| インク | 内蔵ブラウザ | オンデマンド隔離 Chromium サイドカー制御、`builtin`/`external` 切替、プロファイル分離（`owner` 直接ログイン/`shared`/`per_bot`）、Bot 向けブラウザ操作 MCP、指揮官向けライブ映像配信・操作引き継ぎ（パネル枠はミルク、外部実 Chrome はイサベルの `chrome-ops-mcp`、サイドカー/親組立はモリー、WS 中継はアドミ） |
 
 クライアント・独立製品の担当：
 - クライアント：Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン
-- 外部・独立製品：Aiterm/Steer＝エレグ、Throughline＝リヴァリン、call-bridge＝リター、mcp-lazy＝レオナ、RTK＝ドリリー、testgate＝シラツル、BugHub＝フラジャイル、Approval Box＝ナユタ、Lattice（`@quolu/lattice`）＝スノーホワイト、Caveat＝ノア、OS・ホスト＝エマ等。各正本と公開接点は `modules/` の索引へ接続する。
+- 外部・独立製品：Aiterm/Steer＝エレグ、Throughline＝リヴァリン、call-bridge＝リター、mcp-lazy＝レオナ、RTK＝ドリリー、testgate＝シラツル、BugHub＝フラジャイル、Approval Box＝ナユタ、Lattice（`@quolu/lattice`）＝スノーホワイト、Caveat＝ノア、chrome-ops-mcp＝イサベル、OS・ホスト＝エマ等。各正本と公開接点は `modules/` の索引へ接続する。
 
 ## 混在箇所の分離と単独更新
 
