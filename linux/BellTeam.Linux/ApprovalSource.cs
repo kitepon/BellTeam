@@ -3,6 +3,9 @@ using Kitepon.ApprovalBox.Client;
 
 namespace BellTeam.Linux;
 
+/// <summary>A file held on the Approval Box side for the answer being written (api.md answer drafts).</summary>
+internal sealed record DraftFile(string Id, string Name);
+
 /// <summary>
 /// The one thing the 決裁箱 screen reads and answers through (client-v0.5.md 5.1): the decisions as the screen draws them, the connection state, answer, hold, the bytes of an attachment, retry.
 /// <see cref="ClientApprovalSource"/> stands behind it on the real app; the screen never names a route (/v1 or the peer channel is the component's own switch).
@@ -16,6 +19,11 @@ internal interface IApprovalSource
     event Action? Changed;
     /// <summary>version = the version of the decision the person is looking at (a newer one answers Conflict).</summary>
     Task<AnswerResult> AnswerAsync(string decisionId, string? optionId, string? text, long version);
+    /// <summary>option, comment and files in one answer (api.md): any of them, at least one. A source without files answers as before.</summary>
+    Task<AnswerResult> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds) => AnswerAsync(decisionId, optionId, text, version);
+    /// <summary>Puts a file on the answer draft held by the Approval Box: the file, or the refusal as an ack ("refused:too_large", "refused:unsupported_type", "unknown", "gone", "no_session").</summary>
+    Task<(DraftFile? File, string Ack)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => Task.FromResult<(DraftFile?, string)>((null, "no_session"));
+    Task<string> DeleteDraftAsync(string decisionId, string attachmentId) => Task.FromResult("no_session");
     Task<AnswerResult> HoldAsync(string decisionId, bool held);
     /// <summary>「今すぐ試す」 / 「確かめ直す」: reads the switch again and tries the waiting attempt now (never a second copy of it).</summary>
     void Refresh();
@@ -42,6 +50,27 @@ internal sealed class ClientApprovalSource(ApprovalBoxClient client, Func<IReadO
     public ClientState State => client.State;
     public event Action? Changed { add => client.Changed += value; remove => client.Changed -= value; }
     public Task<AnswerResult> AnswerAsync(string decisionId, string? optionId, string? text, long version) => client.AnswerAsync(decisionId, optionId, text, version);
+    public Task<AnswerResult> AnswerAsync(string decisionId, string? optionId, string? text, long version, IReadOnlyList<string>? attachmentIds)
+        => attachmentIds is { Count: > 0 } ? client.AnswerAsync(decisionId, optionId, text, version, attachmentIds) : client.AnswerAsync(decisionId, optionId, text, version);
+    public async Task<(DraftFile? File, string Ack)> UploadDraftAsync(string decisionId, string name, string contentType, byte[] data) => await client.UploadDraftAttachmentAsync(decisionId, name, contentType, data) switch
+    {
+        AttachmentUploadResult.Uploaded { Attachment: var a } => (new DraftFile(a.Id, a.Name), "ok"),
+        AttachmentUploadResult.Unknown => (null, "unknown"),
+        AttachmentUploadResult.Refused { Code: var code } => (null, "refused:" + code),
+        AttachmentUploadResult.Gone => (null, "gone"),
+        AttachmentUploadResult.NoSession => (null, "no_session"),
+        _ => (null, "failed")
+    };
+    public async Task<string> DeleteDraftAsync(string decisionId, string attachmentId) => await client.DeleteDraftAttachmentAsync(decisionId, attachmentId) switch
+    {
+        AttachmentDeleteResult.Deleted => "ok",
+        AttachmentDeleteResult.Conflict => "refused:conflict",
+        AttachmentDeleteResult.Unknown => "unknown",
+        AttachmentDeleteResult.Refused { Code: var code } => "refused:" + code,
+        AttachmentDeleteResult.Gone => "gone",
+        AttachmentDeleteResult.NoSession => "no_session",
+        _ => "failed"
+    };
     public Task<AnswerResult> HoldAsync(string decisionId, bool held) => held ? client.HoldAsync(decisionId) : client.UnholdAsync(decisionId);
     public void Refresh() => client.RetryNow();
     public Task<byte[]?> AttachmentAsync(string decisionId, string attachmentId) => client.AttachmentAsync(decisionId, attachmentId);

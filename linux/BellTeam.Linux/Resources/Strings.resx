@@ -19,6 +19,13 @@
   <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>保留を戻す</value><comment> | sites: ApprovalsDetail.cs:132 Answering: Action() | ja chars: 5</comment></data>
   <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>保留にする</value><comment> | sites: ApprovalsDetail.cs:132 Answering: Action() | ja chars: 5</comment></data>
   <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>工程表で見る</value><comment> | sites: ApprovalsDetail.cs:133 Answering: Action() | ja chars: 6</comment></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>コメント（任意）</value><comment> | sites: ApprovalsDetail.cs Answering: PlaceholderText = ... | ja chars: 8</comment></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>ファイルを添付</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 7</comment></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>外す</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 2</comment></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>添付できませんでした。{0}</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 14</comment></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>1つ20MBまでです。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 11</comment></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>この種類のファイルは決裁箱が受け付けません。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 22</comment></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>選択肢を選ぶと、ここに書いたコメントと添付も一緒に送ります。</value><comment> | sites: ApprovalsDetail.cs Attach | ja chars: 30</comment></data>
   <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>答えを送っています…</value><comment> | sites: ApprovalsDetail.cs:107 Answering: Heading() | ja chars: 10</comment></data>
   <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>答えを選ぶ</value><comment> | sites: ApprovalsDetail.cs:109 Answering: Heading() ; ApprovalsDetail.cs:126 Answering: Heading() | ja chars: 5</comment></data>
   <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>答える</value><comment> | sites: ApprovalsDetail.cs:111 Answering: Action() | ja chars: 3</comment></data>

@@ -98,6 +98,22 @@ public sealed class ApprovalsDeviceListTests
     });
 
     [Fact]
+    public Task AnOptionCanCarryACommentInTheSameAnswer() => Ui.Run(async () =>
+    {
+        var (window, hub, device, _) = await OpenAsync(d => d.Add("D-9", "端末だけの決裁"));
+        try
+        {
+            await window.PreviewAsync("pending", "D-9", 0);
+            window.UpdateLayout();
+            window.GetVisualDescendants().OfType<TextBox>().Single(box => Avalonia.Automation.AutomationProperties.GetName(box) == "コメント（任意）").Text = " 急ぎで ";
+            Click(window, "答える");
+            for (var wait = 0; wait < 100 && device.Calls.Count == 0; wait++) await Task.Delay(20);
+            Assert.Equal(["D-9:a:急ぎで:3"], device.Calls);   // option_id and text travel together
+        }
+        finally { window.Close(); hub.Dispose(); }
+    });
+
+    [Fact]
     public Task HoldGoesToTheDevice() => Ui.Run(async () =>
     {
         var (window, hub, device, _) = await OpenAsync(d => d.Add("D-9", "端末だけの決裁"));

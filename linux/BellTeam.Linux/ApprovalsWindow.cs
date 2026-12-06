@@ -90,7 +90,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
     private void OnDevice()
     {
         if (step == Step.Sending && SelectedId is { } id && All.FirstOrDefault(item => item.Id == id) is { } decision && decision.Status is not ("pending" or "held"))
-        { ResetStep(); note = Approvals.DeliveryNote(decision); noteFor = decision.Id; banner = null; tab = "pending"; }
+        { ResetStep(); draftFiles.Remove(id); note = Approvals.DeliveryNote(decision); noteFor = decision.Id; banner = null; tab = "pending"; }
         Render();
     }
     private void OnHub() => Render();
@@ -115,15 +115,16 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
     private async Task SendAsync(ViewDecision decision)
     {
         if (Device is not { } device) return;
-        var text = step == Step.Confirm ? writeText : null; var optionId = step == Step.Confirm ? null : chosenId; var wasText = text is not null;
+        var wasText = step == Step.Confirm;
+        var text = string.IsNullOrWhiteSpace(writeText) ? null : writeText.Trim(); var optionId = wasText ? null : chosenId;
         step = Step.Sending; stepMessage = null; Render();
-        var outcome = await device.AnswerAsync(decision.Id!, optionId, text, decision.Version);
+        var outcome = await device.AnswerAsync(decision.Id!, optionId, text, decision.Version, FilesOf(decision.Id!).Select(file => file.Id).ToArray());
         if (life.IsCancellationRequested) return;
         switch (outcome)
         {
             case AnswerResult.Accepted: break;   // stays "sending" until the closed decision arrives in the list (OnDevice)
             case AnswerResult.Conflict: ResetStep(); banner = Approvals.AmendedPlain; note = null; break;   // the current decision is already in the list; the old version is never sent again
-            case AnswerResult.AlreadyDecided or AnswerResult.Gone: ResetStep(); break;
+            case AnswerResult.AlreadyDecided or AnswerResult.Gone: ResetStep(); draftFiles.Remove(decision.Id!); break;
             case AnswerResult.Unknown: step = wasText ? Step.Confirm : Step.Choose; stepMessage = Approvals.DeviceUnknown; break;   // sent, no answer: pressing again is the same request
             default: step = wasText ? Step.Confirm : Step.Choose; stepMessage = Approvals.Retry; break;   // Refused, NoSession (the strip shows SignedOut)
         }
