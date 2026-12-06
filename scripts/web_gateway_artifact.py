@@ -28,6 +28,7 @@ src/conversation-input.mjs
 src/conversation-ipc.mjs
 src/conversation-locks.mjs
 src/conversation-store.mjs
+src/conversation-index-checkpoint.mjs
 src/conversation-streams.mjs
 src/conversation-writer.mjs
 src/conversation/authority.mjs
