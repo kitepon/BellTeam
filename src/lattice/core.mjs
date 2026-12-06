@@ -28,6 +28,7 @@ const parse = text => { try { return JSON.parse(text) } catch { return undefined
 export const FIRST_NUDGE_MS = 180_000
 export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
+  let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map()
   // Seat runs on one chart run one at a time, so a code chart's fast-forward and sensor sync never overlap a write.
   const locked = (id, fn) => {
@@ -185,7 +186,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       ;(await syncAll(ids, effect, new Map(sources ? ids.map(id => [id, { id, source: sources.get(id) }]) : []), sources ?? undefined, true)).forEach((memo, i) => {
         if (memo.version !== memo.pushed) { memo.pushed = memo.version; snapshots.push(snapshotOf(ids[i], memo)) }
       })
-      return { snapshots, nextRefreshMs: refreshMs }
+      // A seat write or an Owner action reads at once (facade run/ownerTask/unblock); only an outside write waits for the tick.
+      quiet = snapshots.length ? 0 : quiet + 1
+      return { snapshots, nextRefreshMs: refreshMs * [1, 5, 15][Math.min(quiet, 2)] }
     },
     // `name` alone (args []) only names the chart; with args it names it and then runs the command.
     // A read-only seat run on an existing chart runs beside writes: no per-chart lock, no maintenance (README L3).
