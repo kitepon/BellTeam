@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { wrapChromeOpsToolCaller } from '../src/browser/drivers.mjs'
 import { assertSafeNavigationUrl } from '../src/browser/settings.mjs'
 import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
 import { createHttpGateway } from '../src/http-gateway.mjs'
@@ -221,4 +222,70 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.equal(doneRes.status, 200)
   assert.equal(sentTurns.length, 1)
   assert.equal(sentTurns[0].target, 'bot-alpha')
+})
+
+test('externalモードがchrome-ops-mcp公開ツール契約(tab_open/page_navigate/page_snapshot/page_interact/page_screenshot/tab_close)と正確に噛み合い、オフライン時は503を返す', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-browser-ext-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-nope', { id: 'bot-nope', name: 'Bahamut', project: root }]])
+  bots.refresh = async () => {}
+
+  let connected = false
+  const mcpLog = []
+  const externalClientFactory = async terminalId => {
+    const client = wrapChromeOpsToolCaller({
+      callTool: async (name, args) => {
+        mcpLog.push({ terminalId, name, args })
+        if (name === 'chrome_status') return { connected }
+        if (name === 'tab_open') return { tabId: 42, url: args.url, title: 'Opened' }
+        if (name === 'page_navigate') return { tabId: args.tabId, url: args.url, title: 'Navigated' }
+        if (name === 'page_snapshot') return { tabId: args.tabId, url: 'https://example.org/', title: 'Ext', text: 'Hello external', interactive: [] }
+        if (name === 'page_interact') return { ok: true, tabId: args.tabId, action: args.action }
+        if (name === 'page_screenshot') return { tabId: args.tabId, mime: 'image/jpeg', base64: 'ZXh0ZXJuYWw=' }
+        if (name === 'tab_close') return { closed: true, tabId: args.tabId }
+        throw new Error(`Unexpected tool ${name}`)
+      },
+    })
+    await client.checkConnected()
+    return client
+  }
+
+  const browser = createBrowserService({ root, bots, externalClientFactory })
+  await browser.initialize()
+  t.after(() => browser.close())
+
+  // Offline Bridge -> explicit EXTERNAL_BROWSER_OFFLINE (Guard #6)
+  await assert.rejects(
+    callBellTeamTool({
+      name: 'browser_open',
+      arguments: { url: 'https://example.org/', engine: 'external' },
+      from: 'bot-nope',
+      registry: bots,
+      browser: () => browser,
+    }),
+    err => err.code === 'EXTERNAL_BROWSER_OFFLINE' && err.status === 503
+  )
+
+  // Online Bridge -> full lifecycle through chrome-ops-mcp contract
+  connected = true
+  const opened = await callBellTeamTool({
+    name: 'browser_open',
+    arguments: { url: 'https://example.org/', engine: 'external' },
+    from: 'bot-nope',
+    registry: bots,
+    browser: () => browser,
+  })
+  assert.equal(opened.engine, 'external')
+  assert.equal(opened.activeTargetId, '42')
+
+  await callBellTeamTool({ name: 'browser_navigate', arguments: { sessionId: opened.sessionId, url: 'https://example.org/next' }, from: 'bot-nope', registry: bots, browser: () => browser })
+  const snap = await callBellTeamTool({ name: 'browser_snapshot', arguments: { sessionId: opened.sessionId }, from: 'bot-nope', registry: bots, browser: () => browser })
+  assert.equal(snap.title, 'Ext')
+  await callBellTeamTool({ name: 'browser_interact', arguments: { sessionId: opened.sessionId, action: 'type', selector: '#q', text: 'bellteam' }, from: 'bot-nope', registry: bots, browser: () => browser })
+  await callBellTeamTool({ name: 'browser_screenshot', arguments: { sessionId: opened.sessionId }, from: 'bot-nope', registry: bots, browser: () => browser })
+  await callBellTeamTool({ name: 'browser_close', arguments: { sessionId: opened.sessionId }, from: 'bot-nope', registry: bots, browser: () => browser })
+
+  assert.deepEqual(mcpLog.slice(-7).map(c => c.name), [
+    'chrome_status', 'tab_open', 'page_navigate', 'page_snapshot', 'page_interact', 'page_screenshot', 'tab_close',
+  ])
 })

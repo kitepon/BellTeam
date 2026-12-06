@@ -1,4 +1,7 @@
 import { request as httpRequest } from 'node:http'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { seatCommandSpec } from '../seat-command.mjs'
 import { browserError } from './settings.mjs'
 import { connectWebSocketClient } from './ws-protocol.mjs'
 
@@ -223,6 +226,92 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   }
 }
 
+function parseMcpToolJson(result, method) {
+  const text = result?.content?.find?.(item => item?.type === 'text')?.text
+  if (result?.isError) {
+    throw browserError('EXTERNAL_BROWSER_CALL_FAILED', 502, text || `chrome-ops-mcp ${method} failed`)
+  }
+  if (typeof text !== 'string') return result?.structuredContent ?? {}
+  try { return JSON.parse(text) }
+  catch { throw browserError('EXTERNAL_BROWSER_INVALID_RESPONSE', 502, `Invalid JSON from chrome-ops-mcp ${method}`) }
+}
+
+export function wrapChromeOpsToolCaller({ callTool, close = async () => {} }) {
+  return {
+    async checkConnected() {
+      const status = await callTool('chrome_status', {})
+      if (!status?.connected) {
+        throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, status?.ambiguousProfiles
+          ? 'Multiple Chrome Ops Bridge profiles are connected'
+          : 'Chrome Ops Host or Bridge extension is offline')
+      }
+      return status
+    },
+    openTab: url => callTool('tab_open', { url, active: false }),
+    closeTab: tabId => callTool('tab_close', { tabId }),
+    navigate: (tabId, url) => callTool('page_navigate', { tabId, url }),
+    reload: tabId => callTool('page_reload', { tabId }),
+    snapshot: tabId => callTool('page_snapshot', { tabId }),
+    interact: (tabId, payload) => callTool('page_interact', {
+      tabId,
+      action: payload.action,
+      ...(typeof payload.selector === 'string' && payload.selector ? { selector: payload.selector } : {}),
+      ...(typeof payload.text === 'string' ? { text: payload.text } : {}),
+      ...(typeof payload.key === 'string' && payload.key ? { key: payload.key } : {}),
+      ...(typeof payload.x === 'number' ? { x: payload.x } : {}),
+      ...(typeof payload.y === 'number' ? { y: payload.y } : {}),
+      ...(typeof payload.deltaX === 'number' ? { deltaX: payload.deltaX } : {}),
+      ...(typeof payload.deltaY === 'number' ? { deltaY: payload.deltaY } : {}),
+      ...(payload.action === 'type' && payload.selector ? { clear: true } : {}),
+    }),
+    screenshot: tabId => callTool('page_screenshot', { tabId, format: 'jpeg', quality: 75 }),
+    close,
+  }
+}
+
+export function createChromeOpsMcpClientFactory({ project, terminals = () => null, command = 'chrome-ops-mcp' } = {}) {
+  return async externalTerminalId => {
+    let transportSpec
+    if (externalTerminalId) {
+      const termService = typeof terminals === 'function' ? terminals() : terminals
+      const target = await termService?.connection?.target?.({ terminalId: externalTerminalId }).catch(() => null)
+      if (!target?.ssh?.known_hosts_file || !target?.ssh?.identity_agent) {
+        throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, `External terminal ${externalTerminalId} is offline or unconfigured`)
+      }
+      const sshArgs = [
+        '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+        '-o', `UserKnownHostsFile=${target.ssh.known_hosts_file}`,
+        ...(target.ssh.host_key_alias ? ['-o', `HostKeyAlias=${target.ssh.host_key_alias}`] : []),
+        '-o', `IdentityAgent=${target.ssh.identity_agent}`,
+        '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes',
+        '-p', String(target.port ?? 22),
+        `${target.user}@${target.host}`, '--', command,
+      ]
+      transportSpec = seatCommandSpec('/usr/bin/env', ['ssh', ...sshArgs], { project, environment: 'base' })
+    } else {
+      transportSpec = seatCommandSpec('/usr/bin/env', [command], { project, environment: 'base' })
+    }
+
+    const mcpClient = new Client({ name: 'bellteam-browser-external', version: '0.1.0' }, { capabilities: {} })
+    try {
+      await mcpClient.connect(new StdioClientTransport({ ...transportSpec, stderr: 'ignore' }))
+    } catch {
+      throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, 'Failed to launch external chrome-ops-mcp')
+    }
+    const wrapped = wrapChromeOpsToolCaller({
+      callTool: async (name, args = {}) => parseMcpToolJson(await mcpClient.callTool({ name, arguments: args }), name),
+      close: () => mcpClient.close().catch(() => {}),
+    })
+    try {
+      await wrapped.checkConnected()
+    } catch (err) {
+      await wrapped.close()
+      throw err
+    }
+    return wrapped
+  }
+}
+
 export function createExternalChromeOpsDriver({ externalClient }) {
   if (!externalClient) {
     throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, 'External Chrome Ops MCP is not configured or reachable')
@@ -246,6 +335,6 @@ export function createExternalChromeOpsDriver({ externalClient }) {
     async interact(targetId, payload) { return externalClient.interact(Number(targetId), payload) },
     async dispatchLiveInput() {},
     async closeTab(targetId) { await externalClient.closeTab?.(Number(targetId)) },
-    async close() {},
+    async close() { await externalClient.close?.() },
   }
 }
