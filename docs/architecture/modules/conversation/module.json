@@ -68,6 +68,7 @@
     "src/room-messenger.mjs",
     "src/room-registry.mjs",
     "src/conversation-store.mjs",
+    "src/conversation-index-checkpoint.mjs",
     "src/room-fan-in.mjs",
     "src/room-timeline.mjs",
     "src/message-assets.mjs",
