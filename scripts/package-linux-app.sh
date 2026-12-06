@@ -12,7 +12,7 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 for rid in linux-x64 linux-arm64; do
   app="$work/build-$rid"
   dotnet publish linux/BellTeam.Linux/BellTeam.Linux.csproj -c Release -r "$rid" --self-contained true -o "$app" --nologo
-  cp ios/BellBot/BellBot/Assets.xcassets/AppIcon.appiconset/bellbot-icon.png "$app/bellteam.png"
+  cp linux/BellTeam.Linux/Assets/bellteam-icon.png "$app/bellteam.png"
   tar -czf "$work/BellTeam-$rid.tar.gz" -C "$app" .
 done
 cp scripts/install-linux.sh "$work/install-linux.sh"

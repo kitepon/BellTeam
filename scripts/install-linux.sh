@@ -62,7 +62,7 @@ if [ "$from_source" = 1 ]; then
   command -v dotnet >/dev/null 2>&1 || [ -x "$HOME/.dotnet/dotnet" ] || { echo '.NET 10 SDKが見つかりません。https://dotnet.microsoft.com/download から導入してください。' >&2; exit 1; }
   dotnet_cmd="$(command -v dotnet || echo "$HOME/.dotnet/dotnet")"
   "$dotnet_cmd" publish "$repo/linux/BellTeam.Linux/BellTeam.Linux.csproj" -c Release -r "$rid" --self-contained true -o "$staging" --nologo
-  cp "$repo/ios/BellBot/BellBot/Assets.xcassets/AppIcon.appiconset/bellbot-icon.png" "$staging/bellteam.png"
+  cp "$repo/linux/BellTeam.Linux/Assets/bellteam-icon.png" "$staging/bellteam.png"
 else
   fetch() { if command -v curl >/dev/null 2>&1; then curl -fsSL -o "$2" "$1"; else wget -q -O "$2" "$1"; fi; }
   command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || { echo 'curlかwgetが必要です。' >&2; exit 1; }
