@@ -151,11 +151,12 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
 }
 public sealed class AuthenticationConfirmationWindow : EditorWindow
 {
-    public AuthenticationConfirmationWindow(string warning) : base(LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
+    // Without labels it is the question before a re-login; the login deletion passes its own title and buttons.
+    public AuthenticationConfirmationWindow(string warning, string? title = null, string? keep = null, string? go = null) : base(title ?? LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
     {
         Width = 700; Height = 330; MinHeight = 280;
-        Heading(LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1); Body.Children.Add(new TextBlock { Text = warning, FontSize = 16, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) });
-        CloseButton.Content = LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3; // the base close answers null, which the caller reads as no
-        SaveButton.Content = LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => Close(true);
+        Heading(title ?? LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1); Body.Children.Add(new TextBlock { Text = warning, FontSize = 16, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) });
+        CloseButton.Content = keep ?? LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3; // the base close answers null, which the caller reads as no
+        SaveButton.Content = go ?? LinuxStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => Close(true);
     }
 }

@@ -124,6 +124,12 @@
   <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>元画像を保存できませんでした。別の画像を選んでください。</value><comment> | sites: AvatarEditor.cs:160 TryUse: error.Text = ...;  | ja chars: 28</comment></data>
   <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity で解除された上限を、BellTeam の記録にも反映します。このアカウントで確認した上限を解除しますか？</value></data>
   <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity の上限を解除</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>認証を削除</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Claude の{0}の認証を削除しますか？ 動いている席は再起動するまで今の認証を使い続けます。もう一度使うには、ログインし直してください。</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Claude の{0}の認証を削除しました。</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>この版の本体では認証を削除できません。</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>認証を削除できませんでした。{0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>削除しない</value></data>
   <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>上限の記録を解除</value></data>
   <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0}件の上限記録を解除しました。</value><comment>{0} = count; </comment></data>
   <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Claude で解除された上限を、BellTeam の記録にも反映します。この枠で確認した上限を解除しますか？</value></data>
