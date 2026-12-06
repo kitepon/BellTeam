@@ -1114,7 +1114,8 @@ final class AppStore: ObservableObject {
     func openLatticeChart(_ id: String) {
         latticeOpenRequest = id
         #if !targetEnvironment(macCatalyst)
-        selectedTab = 5
+        // iPhoneの工程表は「相関図」タブ（4）の切り替え先。iPadは工程表の画面（5）。
+        selectedTab = UIDevice.current.userInterfaceIdiom == .phone ? 4 : 5
         #endif
     }
 

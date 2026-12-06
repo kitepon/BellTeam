@@ -363,7 +363,7 @@ private struct TeamBoardTab: View {
             case .lattice: LatticeHomeView(returnTab: 4)
             }
         }
-        .onChange(of: store.latticeOpenRequest) { _, id in if id != nil { board = .lattice } }
+        .onChange(of: store.latticeOpenRequest, initial: true) { _, id in if id != nil { board = .lattice } }
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.arguments.contains("-bellbot-open-lattice") { board = .lattice } }
         #endif

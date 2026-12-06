@@ -9,6 +9,8 @@ struct ConversationDetailView: View {
     @State private var editingProfile = false
     @State private var showingScreen = false
     @StateObject private var images = BotProfileImageState()
+    /// The charts the shown member made, read once per member for the 工程表 buttons.
+    @State private var ownedCharts: [LatticeChartSummary] = []
 
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
@@ -50,6 +52,9 @@ struct ConversationDetailView: View {
                                     errorText = error.localizedDescription
                                     return false
                                 }
+                            }, charts: ownedCharts.map { ($0.projectId, store.latticeChartName($0)) }, openChart: { id in
+                                dismiss()
+                                store.openLatticeChart(id)
                             })
                             BotProfileDetails(bot: bot)
                             Button("メンバーを編集") { editingProfile = true }
@@ -73,6 +78,14 @@ struct ConversationDetailView: View {
                 if let bot { BotScreenView(bot: bot, api: store.api).environmentObject(store) }
             }
             .botProfileImageActions(bot: bot, images: images)
+            .task(id: target.isRoom ? nil : target.id) {
+                ownedCharts = []
+                guard !target.isRoom else { return }
+                do { ownedCharts = try await store.latticeCharts(createdBy: target.id) }
+                catch is CancellationError {}
+                // No chart buttons when the list cannot be read (an older server answers 404); the failure goes to diagnostics.
+                catch { store.api.diagnostics.report(error, path: LatticeChartsModel.path, method: "GET", observation: .read(error, retainedData: false)) }
+            }
             .onChange(of: room?.id) { _, id in
                 if target.isRoom && id == nil { dismiss() }
             }
