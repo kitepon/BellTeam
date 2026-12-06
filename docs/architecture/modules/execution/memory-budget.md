@@ -138,3 +138,19 @@ What fills it: the conversation module's `MachineStream` (src/machine-stream.mjs
 | `MachineStream` keeps a bounded window in memory and reads older lines from disk on demand | N102 (conversation) | the root fix: the newest 2000 records per Bot in memory (`WINDOW_RECORDS`), older pages, `line(seq)` and `rowSource` from the file; contract and diagram in [conversation machine-stream.md](../conversation/machine-stream.md) "The body holds a window". Measured on a synthetic 113 MB log: 7 MB of heap after load (load 37 ms), the first older page 0.2 s (builds the file index once), later pages 13 ms. |
 
 The body's heap counts in the cgroup anon, so a larger heap makes the seat control act earlier, never later.
+
+## Applying container `mem_limit` via `container-updater` (PR 2)
+
+Changing the container's actual cgroup ceiling (`mem_limit`) from Settings goes through the existing bundled `container-updater` socket (`/run/bellteam-container-updater/update.sock`), never by giving the body Docker access.
+
+| Endpoint (Owner only; internal Bot gets 403) | Purpose |
+| --- | --- |
+| `GET /api/settings/memoryBudget/container` | Returns `{ supported, reason, hostTotalBytes, containerLimitBytes, configuredMemLimit, minGb, maxGb, operation }`. Falls back to reading local cgroup `memory.max` with `supported: false` when `container-updater` is absent or older. |
+| `POST /api/settings/memoryBudget/apply-container` | Accepts `{ limitGb: number \| null, confirmContainerRestart: true }`, validates `4 <= limitGb <= floor(hostTotal * 0.95 / GiB)` (or `null` for unlimited), and launches an independent updater worker (`202 Accepted` + `{ operation }`). |
+| `GET /api/settings/memoryBudget/apply-container/:requestId` | Polls the operation (`phase`, `execution`, `verification`, `rollback`, `error`). |
+
+### Safety guards & rollback
+
+- **Mutual exclusion**: Uses `memory-limit-current.json` in `POINTERS` so a container memory change never overlaps with a container/module/runtime update (`409 HOST_UPDATE_IN_PROGRESS`).
+- **Automatic rollback**: Reuses `install.sh --no-pull` with `previous-normal.json`. After restart, verifies `health == healthy` and `HostConfig.Memory` matches the requested ceiling. On startup failure, OOM, or mismatch, runs `install.sh --recover` to restore the previous `mem_limit`.
+- **Persistence across updates**: On verified success, atomically updates `installation/normal.json` so subsequent container updates keep the chosen `mem_limit`.

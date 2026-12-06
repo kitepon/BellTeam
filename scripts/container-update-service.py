@@ -99,13 +99,16 @@ class ContainerUpdater(host.HostUpdater):
         return super().dispatch(frame)
 
     def install(self, plan, directory):
-        host.check(plan['target']['componentId'] == 'container', 'HOST_UPDATE_TARGET_UNAVAILABLE')
+        component = plan['target']['componentId']
+        host.check(component in {'container', 'container-memory'}, 'HOST_UPDATE_TARGET_UNAVAILABLE')
         root = Path(self.config['volumeRoot'])
         host.trusted(root, directory=True)
         for child in [root / 'tmp', Path(self.config['installRoot'])]:
             child.mkdir(mode=0o700, parents=True, exist_ok=True)
             host.trusted(child, directory=True)
         self.env.update(TMPDIR=str(root / 'tmp'), BELLTEAM_CONTAINER_UPDATE_WORKER='1')
+        if component == 'container-memory':
+            return host.execute_memory_limit(self, plan, directory)
         return host.execute_installer(self, plan, directory)
 
 

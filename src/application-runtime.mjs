@@ -45,6 +45,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     webGatewayControl,
     notificationsReleaseControl: notifications.controller,
     updateCenter: services.updateCenter,
+    containerMemoryControl: services.containerMemoryControl,
     workGraph: services.workGraph,
     lattice: services.lattice,
     approvals: services.approvals,

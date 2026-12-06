@@ -90,6 +90,9 @@ export function createContainerUpdateClient(path = socketPath) {
     startModuleInstall: ({ requestId, planId, idempotencyKey }) => call('start', { requestId, planId, confirmContainerRestart: false, ...(idempotencyKey === undefined ? {} : { idempotencyKey }) }),
     start: params => call('start', params),
     operation: requestId => call('get', { requestId }),
+    memoryInfo: () => call('memoryInfo', {}),
+    applyMemoryLimit: params => call('applyMemoryLimit', params),
+    memoryLimitOperation: requestId => call('get', { requestId }),
     admitJob: async params => checkedJob(await call('admitJob', params)),
     job: async jobId => checkedJob(await call('getJob', { jobId })),
     jobs: async (limit = 16) => {
