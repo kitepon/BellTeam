@@ -76,9 +76,11 @@ public sealed class ProfileView : StackPanel
     private (string Id, string Small, string? Large)? versions;
     private Border? largeImage;
     private Button[] heroButtons = [];
+    private readonly MemberCharts charts;
     public ProfileView(LinuxWorkspace workspace)
     {
         this.workspace = workspace; Margin = new Thickness(23);
+        charts = new(workspace, id => Host?.OpenChart(id), RenderCharts);
         workspace.PropertyChanged += Updated;
         Render();
     }
@@ -101,7 +103,7 @@ public sealed class ProfileView : StackPanel
     {
         var entry = workspace.Selected;
         var key = entry is null ? "" : Key(workspace, entry);
-        if (entry?.Bot?.Id != chartsFor) { chartsFor = entry?.Bot?.Id; chartsEpoch++; ownedCharts = []; chartsProblem = null; if (chartsFor is { } member) ChartsTask = LoadChartsAsync(member, chartsEpoch); }
+        charts.Show(entry?.Bot?.Id);
         if (rendered == key) return;
         rendered = key; Children.Clear(); status = null; epoch++; largeError = false; LoadTask = Task.CompletedTask;
         if (session is not null) session.Changed -= SessionChanged;
@@ -248,47 +250,9 @@ public sealed class ProfileView : StackPanel
         var frame = FormUi.Card(card); frame.Padding = new Thickness(16); return frame;
     }
 
-    // Mac DesktopInspector a91: one button per chart this member made (createdBy), read once per shown member; a tap opens it in the 工程表 window.
-    // An older server (404) or sign-in shows none; any other failure says so and retries with the shared backoff until it reads or another member is shown.
-    private string? chartsFor;
-    private int chartsEpoch;
-    private LatticeChartSummary[] ownedCharts = [];
-    private string? chartsProblem;
     private StackPanel? chartButtons;
-    public Task ChartsTask { get; private set; } = Task.CompletedTask;
-    private async Task LoadChartsAsync(string botId, int generation)
-    {
-        for (var attempt = 0; generation == chartsEpoch; attempt++)
-        {
-            var token = workspace.ConnectionToken;
-            try
-            {
-                await Task.Delay(ReconnectBackoff.Ms(attempt), token);
-                var list = await workspace.Management.Api.ChartsAsync(token);
-                if (generation != chartsEpoch) return;
-                ownedCharts = list.Charts.Where(chart => chart.CreatedBy == botId).ToArray(); chartsProblem = null; RenderCharts();
-                return;
-            }
-            // A dropped connection or sign-in: the next showing of this member reads again.
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { if (generation == chartsEpoch) chartsFor = null; return; }
-            catch (BellApiException error) when (error.RequiresLogin) { if (generation == chartsEpoch) chartsFor = null; return; }
-            catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { return; }
-            catch (Exception) { if (generation != chartsEpoch) return; chartsProblem = LinuxStrings.ProfileView_LoadChartsAsync_1; RenderCharts(); }
-        }
-    }
-    private void RenderCharts()
-    {
-        if (chartButtons is null) return;
-        chartButtons.Children.Clear();
-        foreach (var chart in ownedCharts)
-        {
-            var name = LatticeChart.ChartName(chart.Name, chart.CreatedBy, id => workspace.Bots.FirstOrDefault(bot => bot.Id == id)?.DisplayName);
-            var button = InspectorUi.Bordered(LinuxStrings.ProfileView_RenderCharts_1(name), InspectorIcons.Stack); button.Margin = new Thickness(0, 12, 0, 0);
-            var id = chart.ProjectId; button.Click += (_, _) => Host?.OpenChart(id);
-            AutomationProperties.SetAutomationId(button, "bot-lattice-chart-" + id); chartButtons.Children.Add(button);
-        }
-        if (chartsProblem is { } problem) { var note = InspectorUi.Note(problem, BellTheme.Muted); note.Margin = new Thickness(0, 12, 0, 0); chartButtons.Children.Add(note); }
-    }
+    public Task ChartsTask => charts.Task;
+    private void RenderCharts() { if (chartButtons is not null) charts.Fill(chartButtons); }
 
     // Mac BotProfileAISection.onRestart: one POST that the server answers after the new seat is up (180 s). Meanwhile the button reads 「再起動しています…」 and is off;
     // a success is one line, a failure keeps the server's message. Never sent again, and the state belongs to the member it was started for.

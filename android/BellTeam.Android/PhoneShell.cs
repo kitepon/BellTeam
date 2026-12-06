@@ -260,7 +260,7 @@ public sealed class PhoneShell : UserControl, IMessageHost
     private void ShowMemberEditor()
     {
         if (model.Selected is not { IsMember: true } member) return;
-        var window = new MemberEditorWindow(model, member.Target.Id);
+        var window = new MemberEditorWindow(model, member.Target.Id, openChart: id => ShowLattice()?.OpenChart(id));
         window.Show(); _ = window.InitializeAsync();
     }
     private void ShowDetailedSettings() => _ = ShowDetailedSettingsAsync(null);

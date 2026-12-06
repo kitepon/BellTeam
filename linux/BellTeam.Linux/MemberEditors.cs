@@ -577,7 +577,8 @@ public sealed class MemberEditorWindow : Window
     private readonly MemberEditorView view;
     private readonly Button cancel, save;
     public MemberEditorView View => view;
-    public MemberEditorWindow(LinuxWorkspace workspace, string id, Action? manageTerminals = null)
+    // openChart: where the member's chart buttons open a chart; the Linux window has the inspector for that, so only Android (no inspector) passes it.
+    public MemberEditorWindow(LinuxWorkspace workspace, string id, Action? manageTerminals = null, Action<string>? openChart = null)
     {
         Background = BellTheme.ConversationBackground;
         Title = LinuxStrings.MemberEditors_MemberEditorWindow_1; Width = 1120; Height = 900; MinWidth = 600; MinHeight = 500; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -587,7 +588,13 @@ public sealed class MemberEditorWindow : Window
         cancel.FontWeight = save.FontWeight = FontWeight.Normal;
         cancel.Click += (_, _) => { if (view.CanClose) Close(); }; save.Click += async (_, _) => await view.SaveAsync();
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 14, 8) }; bar.Children.Add(cancel); bar.Children.Add(save);
-        var dock = new DockPanel(); DockPanel.SetDock(bar, Dock.Top); dock.Children.Add(bar); dock.Children.Add(view); Content = dock;
+        var dock = new DockPanel(); DockPanel.SetDock(bar, Dock.Top); dock.Children.Add(bar);
+        if (openChart is not null)
+        {
+            var chartButtons = new StackPanel { Margin = new Thickness(20, 0, 20, 8) }; DockPanel.SetDock(chartButtons, Dock.Top); dock.Children.Add(chartButtons);
+            MemberCharts? charts = null; charts = new(workspace, openChart, () => charts!.Fill(chartButtons)); charts.Show(id);
+        }
+        dock.Children.Add(view); Content = dock;
         view.CanSaveChanged += Sync; Sync();
         Closing += (_, args) => { if (!view.CanClose && !view.IsClosing) args.Cancel = true; };
         Closed += (_, _) => view.Dispose();
