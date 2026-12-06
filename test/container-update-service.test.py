@@ -224,6 +224,43 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         restored = host.read_json(self.prefix / 'installation/normal.json', os.getuid())
         self.assertEqual(restored['services']['bellteam']['mem_limit'], '48g')
 
+    def test_apply_compose_memory_limits_synchronizes_memswap_limit(self):
+        gib = 1024 ** 3
+        # Raising mem_limit above old memswap_limit (production 20g / 22g -> 48g / 50g).
+        svc = {'image': 'sha256:' + 'a' * 64, 'mem_limit': '20g', 'memswap_limit': '22g'}
+        host.apply_compose_memory_limits(svc, 48, 48 * gib)
+        self.assertEqual(svc['mem_limit'], '48g')
+        self.assertEqual(svc['memswap_limit'], '50g')
+
+        # Lowering preserves the +2 GiB swap headroom instead of inflating swap.
+        host.apply_compose_memory_limits(svc, 16, 16 * gib)
+        self.assertEqual(svc['mem_limit'], '16g')
+        self.assertEqual(svc['memswap_limit'], '18g')
+
+        # Integer byte values from `docker compose config --format json` work identically.
+        svc_int = {'mem_limit': 20 * gib, 'memswap_limit': 22 * gib}
+        host.apply_compose_memory_limits(svc_int, 32, 32 * gib)
+        self.assertEqual(svc_int['mem_limit'], '32g')
+        self.assertEqual(svc_int['memswap_limit'], '34g')
+
+        # Unlimited (limit_gb=None) removes both mem_limit and memswap_limit.
+        host.apply_compose_memory_limits(svc, None, None)
+        self.assertNotIn('mem_limit', svc)
+        self.assertNotIn('memswap_limit', svc)
+
+        # memswap_limit=-1 is kept for finite limits and removed on unlimited.
+        svc_unlim_swap = {'mem_limit': '20g', 'memswap_limit': '-1'}
+        host.apply_compose_memory_limits(svc_unlim_swap, 32, 32 * gib)
+        self.assertEqual(svc_unlim_swap['memswap_limit'], '-1')
+        host.apply_compose_memory_limits(svc_unlim_swap, None, None)
+        self.assertNotIn('memswap_limit', svc_unlim_swap)
+
+        # Absent memswap_limit stays absent.
+        svc_no_swap = {'mem_limit': '20g'}
+        host.apply_compose_memory_limits(svc_no_swap, 32, 32 * gib)
+        self.assertEqual(svc_no_swap['mem_limit'], '32g')
+        self.assertNotIn('memswap_limit', svc_no_swap)
+
 
 if __name__ == '__main__':
     unittest.main()
