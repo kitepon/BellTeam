@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { rmSync } from 'node:fs'
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -26,6 +27,30 @@ const SNAPSHOT_KEEP = 4
 const snapshots = new Map()
 let snapshotDirectory
 
+// Copies live in one directory named after this pid: it goes with the process (exit event; the memory child leaves via control 'exit', so SIGTERM paths end there too),
+// and on first use directories of dead pids (crash, SIGKILL) are swept. Live processes' directories are never touched.
+async function openSnapshotDirectory() {
+  const prefix = 'bellteam-fork-read-'
+  for (const name of await readdir(tmpdir()).catch(() => [])) {
+    const pid = Number(name.startsWith(prefix) && name.slice(prefix.length).split('-')[0])
+    if (!pid || pid === process.pid) continue
+    try { process.kill(pid, 0) } catch (error) { if (error.code === 'ESRCH') await rm(join(tmpdir(), name), { recursive: true, force: true }) }
+  }
+  const directory = await mkdtemp(join(tmpdir(), `${prefix}${process.pid}-`))
+  process.once('exit', () => rmSync(directory, { recursive: true, force: true }))
+  return directory
+}
+
+// Drops every kept copy (tests, shutdown); the next fork read makes a new directory.
+export async function closeStoreSnapshots() {
+  await Promise.all([...snapshots.values()].map(entry => entry.tail))
+  snapshots.clear()
+  const directory = snapshotDirectory
+  snapshotDirectory = undefined
+  if (directory) await rm(directory, { recursive: true, force: true })
+}
+
+// Deadlock-free: callers pass sources in one fixed order (knowledge index, then memory db; recall passes only memory), so a read never holds a later source while waiting for an earlier one.
 async function withStoreSnapshot(sources, read, copies = []) {
   if (copies.length === sources.length) return read(copies)
   const source = sources[copies.length]
@@ -39,7 +64,7 @@ async function withStoreSnapshot(sources, read, copies = []) {
     old.tail = old.tail.then(() => Promise.all(['', '-wal', '-shm'].map(suffix => old.path && rm(`${old.path}${suffix}`, { force: true })))).catch(() => {})
   }
   const run = entry.tail.then(async () => {
-    snapshotDirectory ??= await mkdtemp(join(tmpdir(), 'bellteam-fork-read-'))
+    snapshotDirectory ??= await openSnapshotDirectory()
     entry.path ??= join(snapshotDirectory, `${randomUUID()}.db`)
     const stamp = await storeStamp(source)
     if (!stamp) copies.push(':memory:')
