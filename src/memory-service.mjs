@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { rmSync } from 'node:fs'
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,25 +21,77 @@ function closeDatabases(databases, errors = []) {
 
 // Even a mode=ro SQLite open rewrites -shm (measured 2026-11-10), so a fork reads private copies outside the project.
 // A missing store reads as an empty in-memory one and is never created.
-async function withStoreSnapshot(sources, read) {
-  const directory = await mkdtemp(join(tmpdir(), 'bellteam-fork-read-'))
-  try {
-    const copies = []
-    for (const source of sources) copies.push(await copyStable(source, join(directory, `${copies.length}.db`)))
-    return await read(copies)
-  } finally { await rm(directory, { recursive: true, force: true }) }
+// The copy is kept per source and reused while the source stamp is unchanged (F27, measured 4-5x on a 20-63MB store); reads of one source run one at a time.
+// shortcut: at most SNAPSHOT_KEEP stores stay copied (oldest dropped), one per source path; raise it if fork reads span more stores.
+const SNAPSHOT_KEEP = 4
+const snapshots = new Map()
+let snapshotDirectory
+
+// Copies live in one directory named after this pid: it goes with the process (exit event; the memory child leaves via control 'exit', so SIGTERM paths end there too),
+// and on first use directories of dead pids (crash, SIGKILL) are swept. Live processes' directories are never touched.
+async function openSnapshotDirectory() {
+  const prefix = 'bellteam-fork-read-'
+  for (const name of await readdir(tmpdir()).catch(() => [])) {
+    const pid = Number(name.startsWith(prefix) && name.slice(prefix.length).split('-')[0])
+    if (!pid || pid === process.pid) continue
+    try { process.kill(pid, 0) } catch (error) { if (error.code === 'ESRCH') await rm(join(tmpdir(), name), { recursive: true, force: true }) }
+  }
+  const directory = await mkdtemp(join(tmpdir(), `${prefix}${process.pid}-`))
+  process.once('exit', () => rmSync(directory, { recursive: true, force: true }))
+  return directory
+}
+
+// Drops every kept copy (tests, shutdown); the next fork read makes a new directory.
+export async function closeStoreSnapshots() {
+  await Promise.all([...snapshots.values()].map(entry => entry.tail))
+  snapshots.clear()
+  const directory = snapshotDirectory
+  snapshotDirectory = undefined
+  if (directory) await rm(directory, { recursive: true, force: true })
+}
+
+// Deadlock-free: callers pass sources in one fixed order (knowledge index, then memory db; recall passes only memory), so a read never holds a later source while waiting for an earlier one.
+async function withStoreSnapshot(sources, read, copies = []) {
+  if (copies.length === sources.length) return read(copies)
+  const source = sources[copies.length]
+  let entry = snapshots.get(source)
+  if (entry) snapshots.delete(source)
+  else entry = { tail: Promise.resolve(), stamp: null, path: null }
+  snapshots.set(source, entry)
+  for (const [key, old] of snapshots) {
+    if (snapshots.size <= SNAPSHOT_KEEP) break
+    snapshots.delete(key)
+    old.tail = old.tail.then(() => Promise.all(['', '-wal', '-shm'].map(suffix => old.path && rm(`${old.path}${suffix}`, { force: true })))).catch(() => {})
+  }
+  const run = entry.tail.then(async () => {
+    snapshotDirectory ??= await openSnapshotDirectory()
+    entry.path ??= join(snapshotDirectory, `${randomUUID()}.db`)
+    const stamp = await storeStamp(source)
+    if (!stamp) copies.push(':memory:')
+    else {
+      if (JSON.stringify(stamp) !== entry.stamp) {
+        entry.stamp = null
+        entry.stamp = JSON.stringify(await copyStable(source, entry.path))
+      }
+      copies.push(entry.stamp ? entry.path : ':memory:')
+    }
+    return withStoreSnapshot(sources, read, copies)
+  })
+  entry.tail = run.catch(() => {})
+  return run
 }
 
 // db and -wal must come from one moment: copy again while a writer changes either between the two stamps.
 async function copyStable(source, target) {
   for (;;) {
     const before = await storeStamp(source)
-    if (!before) return ':memory:'
+    if (!before) return null
     try {
       await rm(`${target}-wal`, { force: true })
+      await rm(`${target}-shm`, { force: true })
       for (const suffix of ['', '-wal']) if (before[suffix]) await copyFile(`${source}${suffix}`, `${target}${suffix}`)
     } catch (error) { if (error.code === 'ENOENT') continue; throw error }
-    if (JSON.stringify(before) === JSON.stringify(await storeStamp(source))) return target
+    if (JSON.stringify(before) === JSON.stringify(await storeStamp(source))) return before
   }
 }
 

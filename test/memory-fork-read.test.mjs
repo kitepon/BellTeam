@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { BellTeamMemory } from '../src/memory-service.mjs'
+import { BellTeamMemory, closeStoreSnapshots } from '../src/memory-service.mjs'
 
 async function tree(root) {
   const out = {}
@@ -34,4 +34,36 @@ test('readOnly recall/search read the live stores without touching any project f
   assert.deepEqual((await memory.recallMemory({ botId: 'bot-b', query: 'x', readOnly: true })).items, [])
   assert.deepEqual((await memory.searchKnowledge({ botId: 'bot-b', query: 'x', readOnly: true })).items, [])
   assert.deepEqual(await readdir(b), [])
+})
+
+test('readOnly reads reuse the copy while the store is unchanged and see every later write', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'memory-fork-reuse-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const a = join(root, 'bots/bot-a')
+  await mkdir(a, { recursive: true })
+  const memory = new BellTeamMemory({ root, registry: new Map([['bot-a', { id: 'bot-a', project: a }]]) })
+  const recall = () => memory.recallMemory({ botId: 'bot-a', query: 'ペンギン', readOnly: true })
+  await memory.remember({ botId: 'bot-a', content: 'ペンギンは南極にいる' })
+  assert.equal((await recall()).items.length, 1)
+  assert.equal((await recall()).items.length, 1)
+  await memory.remember({ botId: 'bot-a', content: 'ペンギンは泳ぐ' })
+  assert.equal((await Promise.all([recall(), recall(), recall()])).every(r => r.items.length === 2), true)
+})
+
+test('closing the snapshot cache removes its directory and a dead pid directory is swept on first use', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'memory-fork-close-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const a = join(root, 'bots/bot-a')
+  await mkdir(a, { recursive: true })
+  const memory = new BellTeamMemory({ root, registry: new Map([['bot-a', { id: 'bot-a', project: a }]]) })
+  await memory.remember({ botId: 'bot-a', content: 'ペンギン' })
+  await closeStoreSnapshots()
+  const dead = join(tmpdir(), 'bellteam-fork-read-2147483646-stale')
+  await mkdir(dead, { recursive: true })
+  const mine = () => readdir(tmpdir()).then(names => names.filter(name => name.startsWith(`bellteam-fork-read-${process.pid}-`)))
+  await memory.recallMemory({ botId: 'bot-a', query: 'ペンギン', readOnly: true })
+  assert.equal((await mine()).length, 1)
+  assert.deepEqual(await readdir(tmpdir()).then(names => names.filter(name => name === 'bellteam-fork-read-2147483646-stale')), [])
+  await closeStoreSnapshots()
+  assert.deepEqual(await mine(), [])
 })
