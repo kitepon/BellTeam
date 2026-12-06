@@ -135,6 +135,7 @@ BUSINESS_FILES = {
         'src/usage/channel-dispatcher.mjs',
         'src/usage/channel-protocol.mjs',
         'src/usage/channel.mjs',
+        'src/usage/memory-budget-settings.mjs',
         'src/usage/process-results.mjs',
         'src/usage/process-schema.mjs',
         'src/usage/projection.mjs',

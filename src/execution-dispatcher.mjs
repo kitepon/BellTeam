@@ -7,8 +7,9 @@ import { ConfigurationLock } from './configuration-lock.mjs'
 import { ConfigurationRequests } from './configuration-requests.mjs'
 import { BotGoals } from './bot-goals.mjs'
 import { SeatTurns } from './seat-turns.mjs'
-import { IdleSessions, approvalBoxWakeDecisions, approvalBoxVersionAsSeat } from './idle-sessions.mjs'
-import { memoryPressure } from './memory-pressure.mjs'
+import { IdleSessions, IDLE_CLOSE_MS, approvalBoxWakeDecisions, approvalBoxVersionAsSeat } from './idle-sessions.mjs'
+import { HOLD, SOFT, memoryPressure } from './memory-pressure.mjs'
+import { LaunchGate } from './launch-gate.mjs'
 import { MemoryBudgetRecord } from './memory-budget-record.mjs'
 import { SeatOomBias } from './seat-oom-bias.mjs'
 import { CapacityContinuation } from './capacity-continuation.mjs'
@@ -36,6 +37,7 @@ export const EXECUTION_SEAT_STREAM_HARNESS_IDENTITY = true
 export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
 export const EXECUTION_RATE_LIMIT_FALLBACK = true
+export const EXECUTION_MEMORY_BUDGET = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
@@ -57,7 +59,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'seatStream', 'localSeatMcp']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'seatStream', 'localSeatMcp', 'memoryBudget']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval'])
@@ -68,6 +70,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     || !ports.native || !ports.membersAdmission || !ports.bots || !ports.rooms || !ports.configurationStorage
     || typeof ports.access?.assertWorkAllowed !== 'function') throw failure('EXECUTION_PORTS_INVALID')
   if (Object.hasOwn(ports.continuation ?? {}, 'rateLimitFallback') && typeof ports.continuation.rateLimitFallback !== 'function')
+    throw failure('EXECUTION_PORTS_INVALID')
+  if (Object.hasOwn(ports, 'memoryBudget') && typeof ports.memoryBudget !== 'function')
     throw failure('EXECUTION_PORTS_INVALID')
   const localSeatMcp = ports.localSeatMcp ?? null
   if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
@@ -159,8 +163,30 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       seatCommand: ports.seat?.waitProcess ?? null,
       recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
+  const readMemoryBudget = () => {
+    try { return ports.memoryBudget?.() ?? null } catch { return null }
+  }
+  const pressure = memoryPressure({
+    limitBytes: () => {
+      const gb = readMemoryBudget()?.limitGb
+      return typeof gb === 'number' && Number.isFinite(gb) && gb > 0 ? gb * 2 ** 30 : null
+    },
+  })
+  const holdThreshold = () => {
+    const percent = readMemoryBudget()?.holdPercent
+    return typeof percent === 'number' && Number.isFinite(percent) && percent > 0 ? percent / 100 : HOLD
+  }
+  const softThreshold = () => {
+    const percent = readMemoryBudget()?.softPercent
+    return typeof percent === 'number' && Number.isFinite(percent) && percent > 0 ? percent / 100 : SOFT
+  }
+  const idleCloseMs = () => {
+    const minutes = readMemoryBudget()?.idleMinutes
+    return typeof minutes === 'number' && Number.isFinite(minutes) && minutes > 0 ? minutes * 60_000 : IDLE_CLOSE_MS
+  }
+  const launchGate = new LaunchGate({ pressure, hold: holdThreshold, record: memoryRecord })
   const transport = createManagedTransport({
-    memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
+    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),
@@ -203,7 +229,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     report: message => { alive(); ports.observer?.report?.(message) },
   })
   // bd03: the Approval Box capability is in the seat user's home; read it as the seat user (lab Z4: uid 1001 got EACCES).
-  const idle = new IdleSessions({ bots: ports.bots, transport, pressure: memoryPressure(), record: memoryRecord, allowClose: () => phase === 'running',
+  const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => phase === 'running',
     ...(typeof ports.seat?.waitProcess === 'function'
       ? { pendingDecisions: approvalBoxWakeDecisions({ run: approvalBoxVersionAsSeat(ports.seat.waitProcess, runtimeHome()) }) } : {}),
     report: message => { alive(); ports.observer?.report?.(message) },
