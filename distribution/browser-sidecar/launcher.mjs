@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// On-demand isolated GUI Chromium launcher over Xvfb (never --headless, avoiding Google login blocks).
+import { spawn } from 'node:child_process'
+import { createServer, request as httpRequest } from 'node:http'
+import { chmod, mkdir, readFile, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+
+const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
+const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
+const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
+const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 4)
+
+const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, displayNum }
+let nextDisplay = 20
+
+function sanitizeSlot(slot) {
+  const s = String(slot ?? 'shared').trim()
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/u.test(s)) throw new Error('INVALID_PROFILE_SLOT')
+  return s
+}
+
+async function fetchDebuggerUrl(port) {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const req = httpRequest({ hostname: '127.0.0.1', port, path: '/json/version', method: 'GET', timeout: 1000 }, res => {
+          const chunks = []
+          res.on('data', c => chunks.push(c))
+          res.once('end', () => {
+            try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))) } catch (e) { reject(e) }
+          })
+        })
+        req.once('error', reject)
+        req.end()
+      })
+      if (data?.webSocketDebuggerUrl) return data.webSocketDebuggerUrl
+    } catch {}
+    await new Promise(r => setTimeout(r, 150))
+  }
+  throw new Error('CHROMIUM_CDP_READY_TIMEOUT')
+}
+
+async function ensureProfileInstance(rawSlot) {
+  const slot = sanitizeSlot(rawSlot)
+  const existing = instances.get(slot)
+  if (existing && existing.proc.exitCode === null) return { profileSlot: slot, wsEndpoint: existing.wsEndpoint }
+
+  if (instances.size >= MAX_INSTANCES) {
+    const oldestKey = instances.keys().next().value
+    const oldest = instances.get(oldestKey)
+    oldest?.proc.kill('SIGTERM')
+    oldest?.xvfb.kill('SIGTERM')
+    instances.delete(oldestKey)
+  }
+
+  const profileDir = join(PROFILES_ROOT, slot)
+  await mkdir(profileDir, { recursive: true, mode: 0o700 })
+  await chmod(profileDir, 0o700).catch(() => {})
+  await rm(join(profileDir, 'DevToolsActivePort'), { force: true }).catch(() => {})
+
+  const display = `:${nextDisplay++}`
+  const xvfb = spawn('Xvfb', [display, '-screen', '0', '1280x800x24', '-nolisten', 'tcp'], { stdio: 'ignore' })
+  await new Promise(r => setTimeout(r, 250))
+
+  // GUI Chromium with --password-store=basic and AutomationControlled disabled so Google login works & persists cleanly.
+  const args = [
+    `--user-data-dir=${profileDir}`,
+    '--password-store=basic',
+    '--disable-blink-features=AutomationControlled',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-dev-shm-usage=false',
+    '--window-size=1280,800',
+    '--remote-debugging-address=127.0.0.1',
+    '--remote-debugging-port=0',
+    'about:blank',
+  ]
+  const proc = spawn(CHROMIUM_BIN, args, {
+    env: { ...process.env, DISPLAY: display },
+    stdio: 'ignore',
+  })
+
+  let port = 0
+  for (let i = 0; i < 50; i++) {
+    try {
+      const content = await readFile(join(profileDir, 'DevToolsActivePort'), 'utf8')
+      port = Number(content.split('\n')[0]?.trim())
+      if (port > 0) break
+    } catch {}
+    await new Promise(r => setTimeout(r, 150))
+  }
+  if (!port) {
+    proc.kill('SIGKILL')
+    xvfb.kill('SIGKILL')
+    throw new Error('CHROMIUM_PORT_DISCOVERY_FAILED')
+  }
+
+  const wsEndpoint = await fetchDebuggerUrl(port)
+  const entry = { proc, xvfb, port, wsEndpoint }
+  instances.set(slot, entry)
+  proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
+  return { profileSlot: slot, wsEndpoint }
+}
+
+await mkdir(dirname(SOCKET_PATH), { recursive: true })
+await rm(SOCKET_PATH, { force: true }).catch(() => {})
+await mkdir(PROFILES_ROOT, { recursive: true, mode: 0o700 })
+
+const server = createServer(async (req, res) => {
+  try {
+    if (req.method === 'GET' && req.url === '/healthz') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({ ok: true, activeProfiles: instances.size }))
+    }
+    if (req.method === 'POST' && req.url === '/v1/profiles/ensure') {
+      const chunks = []
+      for await (const c of req) chunks.push(c)
+      const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+      const result = await ensureProfileInstance(body.profileSlot)
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify(result))
+    }
+    res.writeHead(404, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ error: 'NOT_FOUND' }))
+  } catch (err) {
+    res.writeHead(500, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ error: err.message || 'SIDECAR_FAILED' }))
+  }
+})
+
+server.listen(SOCKET_PATH, async () => {
+  await chmod(SOCKET_PATH, 0o660).catch(() => {})
+})

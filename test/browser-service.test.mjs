@@ -1,0 +1,224 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { createBrowserService } from '../src/browser/engine.mjs'
+import { assertSafeNavigationUrl } from '../src/browser/settings.mjs'
+import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
+import { createHttpGateway } from '../src/http-gateway.mjs'
+import { createBellTeamServer } from '../src/http-server.mjs'
+import { callBellTeamTool } from '../src/mcp-tools.mjs'
+import { createWorkspaceService } from '../src/workspace/http-api.mjs'
+
+function createSyntheticDriverFactory() {
+  let targetCounter = 1
+  const driversBySlot = new Map()
+  return {
+    driversBySlot,
+    factory: async ({ engine, profileSlot }) => {
+      const listeners = new Set()
+      const tabs = new Map()
+      const inputs = []
+      const emit = ev => { for (const fn of listeners) fn(ev) }
+      const driver = {
+        engine,
+        profileSlot,
+        inputs,
+        emitPopup(openerId, popupUrl) {
+          const popupId = `target-popup-${targetCounter++}`
+          tabs.set(popupId, { targetId: popupId, url: popupUrl, title: 'Google OAuth' })
+          emit({ type: 'created', targetInfo: { targetId: popupId, openerId, url: popupUrl, title: 'Google OAuth', type: 'page' } })
+          return popupId
+        },
+        closePopup(popupId) {
+          tabs.delete(popupId)
+          emit({ type: 'destroyed', targetId: popupId })
+        },
+        emitFrame(targetId, base64Data) {
+          emit({ type: 'frame', targetId, data: base64Data, mime: 'image/jpeg' })
+        },
+        onTargetEvent(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+        async createTab(url) {
+          const targetId = `target-${targetCounter++}`
+          tabs.set(targetId, { targetId, url, title: `Title:${url}` })
+          return { targetId, url, title: `Title:${url}` }
+        },
+        async navigate(targetId, url) {
+          tabs.set(targetId, { targetId, url, title: `Title:${url}` })
+          return { targetId, url }
+        },
+        async history() {},
+        async reload() {},
+        async startScreencast() {},
+        async stopScreencast() {},
+        async snapshot(targetId) {
+          const t = tabs.get(targetId)
+          return { url: t?.url ?? '', title: t?.title ?? '', text: 'Synthetic page body', interactive: [] }
+        },
+        async screenshot() { return { mime: 'image/jpeg', base64: 'c3ludGhldGlj' } },
+        async interact(targetId, payload) { inputs.push({ targetId, ...payload }); return { ok: true } },
+        async dispatchLiveInput(targetId, msg) { inputs.push({ targetId, ...msg }) },
+        async closeTab(targetId) { tabs.delete(targetId) },
+        async close() { tabs.clear() },
+      }
+      driversBySlot.set(`${engine}:${profileSlot}`, driver)
+      return driver
+    },
+  }
+}
+
+test('SSRF防御が127.0.0.1・host.docker.internal・RFC1918 LAN・Tailscale帯・file://を遮断し外部HTTPSを通す', () => {
+  assert.equal(assertSafeNavigationUrl('https://accounts.google.com/signin'), 'https://accounts.google.com/signin')
+  for (const blocked of [
+    'http://127.0.0.1:4180/api/bots',
+    'http://localhost:18891/',
+    'http://host.docker.internal:18891/',
+    'http://192.168.1.10/admin',
+    'http://10.0.0.5/',
+    'http://172.18.0.2:4180/',
+    'http://100.100.100.100/',
+    'http://169.254.169.254/latest/meta-data/',
+    'file:///etc/passwd',
+  ]) {
+    assert.throws(() => assertSafeNavigationUrl(blocked))
+  }
+})
+
+test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップアップ自動追従・web-gateway経由Live WS引き継ぎが動作する', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-browser-test-'))
+  const socketPath = join(root, 'body.sock')
+  const bots = new Map([
+    ['bot-alpha', { id: 'bot-alpha', name: 'Alpha', project: join(root, 'alpha') }],
+    ['bot-beta', { id: 'bot-beta', name: 'Beta', project: join(root, 'beta') }],
+  ])
+  bots.refresh = async () => {}
+
+  const sentTurns = []
+  const handoffPushes = []
+  const messenger = { async enqueueUserTurn(item) { sentTurns.push(item); return { delivery: 'queued' } } }
+  const { driversBySlot, factory } = createSyntheticDriverFactory()
+  const workspace = createWorkspaceService({ bots, messenger })
+  const browser = createBrowserService({
+    root,
+    bots,
+    driverFactory: factory,
+    onHandoff: item => handoffPushes.push(item),
+  })
+  await browser.initialize()
+
+  const bodyServer = createBellTeamServer({
+    bots,
+    rooms: new Map(),
+    messenger,
+    authorize: async req => req.headers.authorization === 'Bearer owner-token',
+    workspace,
+    browser,
+  })
+  bodyServer.listen(socketPath); await once(bodyServer, 'listening')
+  const gateway = createHttpGateway({ socketPath })
+  gateway.server.listen(0, '127.0.0.1'); await once(gateway.server, 'listening')
+  const basePort = gateway.server.address().port
+  const base = `http://127.0.0.1:${basePort}`
+
+  t.after(async () => {
+    await gateway.close()
+    await new Promise(r => bodyServer.close(r))
+    await browser.close()
+    await rm(root, { recursive: true, force: true })
+  })
+
+  // 1. Settings 2-axis + per-Bot override
+  const authHeaders = { authorization: 'Bearer owner-token', 'content-type': 'application/json' }
+  const initCfg = await (await fetch(`${base}/api/settings/browser`, { headers: authHeaders })).json()
+  assert.equal(initCfg.browser.settings.engine, 'builtin')
+  assert.equal(initCfg.browser.settings.profileMode, 'shared')
+
+  const overrideRes = await fetch(`${base}/api/bots/bot-beta/browser`, {
+    method: 'PATCH',
+    headers: authHeaders,
+    body: JSON.stringify({ profileMode: 'per_bot' }),
+  })
+  assert.equal(overrideRes.status, 200)
+  assert.equal((await overrideRes.json()).effective.profileMode, 'per_bot')
+
+  // 2. Seat MCP: bot-alpha opens shared session; bot-beta MUST NOT access bot-alpha's session
+  const alphaOpen = await callBellTeamTool({
+    name: 'browser_open',
+    arguments: { url: 'https://example.com/dashboard' },
+    from: 'bot-alpha',
+    registry: bots,
+    browser: () => browser,
+  })
+  assert.equal(alphaOpen.profileMode, 'shared')
+
+  await assert.rejects(
+    callBellTeamTool({
+      name: 'browser_snapshot',
+      arguments: { sessionId: alphaOpen.sessionId },
+      from: 'bot-beta',
+      registry: bots,
+      browser: () => browser,
+    }),
+    err => err.code === 'BROWSER_TAB_FORBIDDEN'
+  )
+
+  // 3. Bot requests Owner handoff
+  const handoff = await callBellTeamTool({
+    name: 'browser_handoff_to_owner',
+    arguments: { sessionId: alphaOpen.sessionId, reason: 'Google 2段階認証をお願いします' },
+    from: 'bot-alpha',
+    registry: bots,
+    browser: () => browser,
+  })
+  assert.equal(handoff.status, 'waiting_for_owner')
+  assert.equal(handoffPushes.length, 1)
+
+  // 4. Owner obtains one-time Workspace ticket -> Cookie -> connects Live Browser WS through web-gateway!
+  const { openPath } = await (await fetch(`${base}/api/workspace/panel-ticket`, { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  const cookiePair = (await fetch(`${base}${openPath}`, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0]
+
+  // Unauthenticated WS upgrade MUST fail
+  await assert.rejects(connectWebSocketClient(`ws://127.0.0.1:${basePort}/api/browser/sessions/${alphaOpen.sessionId}/ws`))
+
+  const wsClient = await connectWebSocketClient(`ws://127.0.0.1:${basePort}/api/browser/sessions/${alphaOpen.sessionId}/ws`, {
+    headers: { Cookie: cookiePair },
+  })
+  const received = []
+  wsClient.on('message', text => received.push(JSON.parse(text)))
+  await new Promise(r => setTimeout(r, 80))
+  assert.ok(received.some(m => m.type === 'state' && m.activeTargetId === alphaOpen.activeTargetId))
+
+  // 5. Option A OAuth popup auto-follow & auto-return on close + live insertText input!
+  const sharedDriver = driversBySlot.get('builtin:shared')
+  const popupId = sharedDriver.emitPopup(alphaOpen.activeTargetId, 'https://accounts.google.com/o/oauth2/v2/auth')
+  await new Promise(r => setTimeout(r, 60))
+  const popupState = received.filter(m => m.type === 'state').at(-1)
+  assert.equal(popupState.activeTargetId, popupId)
+  assert.equal(popupState.tabs.length, 2)
+
+  wsClient.send({ type: 'insertText', text: 'quolu@kitepon.dev' })
+  sharedDriver.emitFrame(popupId, 'ZmFrZWpwZWc=')
+  await new Promise(r => setTimeout(r, 60))
+  assert.ok(sharedDriver.inputs.some(i => i.targetId === popupId && i.text === 'quolu@kitepon.dev'))
+  assert.ok(received.some(m => m.type === 'frame' && m.data === 'ZmFrZWpwZWc='))
+
+  // Popup closes after OAuth -> automatically switches back to opener tab!
+  sharedDriver.closePopup(popupId)
+  await new Promise(r => setTimeout(r, 60))
+  const returnedState = received.filter(m => m.type === 'state').at(-1)
+  assert.equal(returnedState.activeTargetId, alphaOpen.activeTargetId)
+  assert.equal(returnedState.tabs.length, 1)
+  wsClient.close()
+
+  // 6. Owner clicks handoff-complete -> resumes waiting Bot via messenger!
+  const doneRes = await fetch(`${base}/api/browser/sessions/${alphaOpen.sessionId}/handoff-complete`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: '{}',
+  })
+  assert.equal(doneRes.status, 200)
+  assert.equal(sentTurns.length, 1)
+  assert.equal(sentTurns[0].target, 'bot-alpha')
+})

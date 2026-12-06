@@ -1,0 +1,222 @@
+import { createHash, randomBytes } from 'node:crypto'
+import { EventEmitter } from 'node:events'
+import { request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
+
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+const MAX_WS_PAYLOAD_BYTES = 2 * 1024 * 1024
+
+export function computeWebSocketAccept(key) {
+  return createHash('sha1').update(String(key).trim() + WS_GUID).digest('base64')
+}
+
+function encodeFrame(opcode, payloadBuf, mask = false) {
+  const len = payloadBuf.length
+  const headLen = (len < 126 ? 2 : len < 65536 ? 4 : 10) + (mask ? 4 : 0)
+  const frame = Buffer.allocUnsafe(headLen + len)
+  frame[0] = 0x80 | (opcode & 0x0f)
+  let offset = 2
+  const maskBit = mask ? 0x80 : 0
+  if (len < 126) {
+    frame[1] = maskBit | len
+  } else if (len < 65536) {
+    frame[1] = maskBit | 126
+    frame.writeUInt16BE(len, 2)
+    offset = 4
+  } else {
+    frame[1] = maskBit | 127
+    frame.writeBigUInt64BE(BigInt(len), 2)
+    offset = 10
+  }
+  if (mask) {
+    const maskKey = randomBytes(4)
+    maskKey.copy(frame, offset)
+    offset += 4
+    for (let i = 0; i < len; i++) frame[offset + i] = payloadBuf[i] ^ maskKey[i & 3]
+  } else {
+    payloadBuf.copy(frame, offset)
+  }
+  return frame
+}
+
+function attachFrameParser(socket, { expectMasked, onText, onClose, onPing }) {
+  let buffer = Buffer.alloc(0)
+  let fragments = []
+  let fragmentBytes = 0
+
+  socket.on('data', chunk => {
+    buffer = buffer.length === 0 ? chunk : Buffer.concat([buffer, chunk])
+    while (buffer.length >= 2) {
+      const first = buffer[0], second = buffer[1]
+      const fin = (first & 0x80) !== 0
+      const opcode = first & 0x0f
+      const masked = (second & 0x80) !== 0
+      if (expectMasked && !masked) {
+        socket.destroy()
+        return
+      }
+      let len = second & 0x7f
+      let offset = 2
+      if (len === 126) {
+        if (buffer.length < 4) return
+        len = buffer.readUInt16BE(2)
+        offset = 4
+      } else if (len === 127) {
+        if (buffer.length < 10) return
+        const big = buffer.readBigUInt64BE(2)
+        if (big > BigInt(MAX_WS_PAYLOAD_BYTES)) { socket.destroy(); return }
+        len = Number(big)
+        offset = 10
+      }
+      if (len > MAX_WS_PAYLOAD_BYTES) { socket.destroy(); return }
+      const maskBytes = masked ? 4 : 0
+      if (buffer.length < offset + maskBytes + len) return
+      let payload = buffer.subarray(offset + maskBytes, offset + maskBytes + len)
+      if (masked) {
+        const maskKey = buffer.subarray(offset, offset + 4)
+        const unmasked = Buffer.allocUnsafe(len)
+        for (let i = 0; i < len; i++) unmasked[i] = payload[i] ^ maskKey[i & 3]
+        payload = unmasked
+      } else {
+        payload = Buffer.from(payload)
+      }
+      buffer = buffer.subarray(offset + maskBytes + len)
+
+      if (opcode === 0x8) { onClose?.(); return }
+      if (opcode === 0x9) { onPing?.(payload); continue }
+      if (opcode === 0xa) continue
+
+      if (opcode === 0x1 || opcode === 0x0) {
+        fragments.push(payload)
+        fragmentBytes += payload.length
+        if (fragmentBytes > MAX_WS_PAYLOAD_BYTES) { socket.destroy(); return }
+        if (fin) {
+          const text = Buffer.concat(fragments).toString('utf8')
+          fragments = []
+          fragmentBytes = 0
+          onText?.(text)
+        }
+      }
+    }
+  })
+}
+
+export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0)) {
+  const key = request.headers['sec-websocket-key']
+  const upgrade = String(request.headers.upgrade ?? '').toLowerCase()
+  if (!key || upgrade !== 'websocket') {
+    socket.write('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
+    socket.destroy()
+    return null
+  }
+  const accept = computeWebSocketAccept(key)
+  socket.write([
+    'HTTP/1.1 101 Switching Protocols',
+    'Upgrade: websocket',
+    'Connection: Upgrade',
+    `Sec-WebSocket-Accept: ${accept}`,
+    '\r\n',
+  ].join('\r\n'))
+  socket.setNoDelay?.(true)
+
+  const emitter = new EventEmitter()
+  let closed = false
+  const finishClose = () => {
+    if (closed) return
+    closed = true
+    emitter.emit('close')
+  }
+
+  attachFrameParser(socket, {
+    expectMasked: true,
+    onText: text => emitter.emit('message', text),
+    onPing: payload => { if (!closed && !socket.destroyed) socket.write(encodeFrame(0x0a, payload, false)) },
+    onClose: () => {
+      if (!closed && !socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), false))
+      finishClose()
+    },
+  })
+  socket.once('close', finishClose)
+  socket.once('error', () => finishClose())
+  if (head?.length) socket.emit('data', head)
+
+  return Object.assign(emitter, {
+    get closed() { return closed || socket.destroyed },
+    send(data) {
+      if (closed || socket.destroyed) return false
+      const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
+      return socket.write(encodeFrame(0x01, raw, false))
+    },
+    close() {
+      if (closed) return
+      if (!socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), false))
+      finishClose()
+    },
+  })
+}
+
+export function connectWebSocketClient(wsUrl, { headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(wsUrl)
+    const isSecure = parsed.protocol === 'wss:'
+    const reqFn = isSecure ? httpsRequest : httpRequest
+    const key = randomBytes(16).toString('base64')
+    const req = reqFn({
+      protocol: isSecure ? 'https:' : 'http:',
+      hostname: parsed.hostname,
+      port: parsed.port || (isSecure ? 443 : 80),
+      path: parsed.pathname + parsed.search,
+      headers: {
+        Connection: 'Upgrade',
+        Upgrade: 'websocket',
+        'Sec-WebSocket-Version': '13',
+        'Sec-WebSocket-Key': key,
+        ...headers,
+      },
+    })
+    req.once('error', reject)
+    req.once('response', res => {
+      res.resume()
+      reject(Object.assign(new Error(`WebSocket upgrade failed with status ${res.statusCode}`), { status: res.statusCode }))
+    })
+    req.once('upgrade', (res, socket, head) => {
+      if (res.headers['sec-websocket-accept'] !== computeWebSocketAccept(key)) {
+        socket.destroy()
+        return reject(new Error('Invalid Sec-WebSocket-Accept'))
+      }
+      socket.setNoDelay?.(true)
+      const emitter = new EventEmitter()
+      let closed = false
+      const finishClose = () => {
+        if (closed) return
+        closed = true
+        emitter.emit('close')
+      }
+      attachFrameParser(socket, {
+        expectMasked: false,
+        onText: text => emitter.emit('message', text),
+        onPing: payload => { if (!closed && !socket.destroyed) socket.write(encodeFrame(0x0a, payload, true)) },
+        onClose: () => {
+          if (!closed && !socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), true))
+          finishClose()
+        },
+      })
+      socket.once('close', finishClose)
+      socket.once('error', err => { emitter.emit('error', err); finishClose() })
+      if (head?.length) socket.emit('data', head)
+      resolve(Object.assign(emitter, {
+        send(data) {
+          if (closed || socket.destroyed) return false
+          const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
+          return socket.write(encodeFrame(0x01, raw, true))
+        },
+        close() {
+          if (closed) return
+          if (!socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), true))
+          finishClose()
+        },
+      }))
+    })
+    req.end()
+  })
+}

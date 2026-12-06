@@ -20,6 +20,7 @@ import { createRunningExclusionsApi } from './http-running-exclusions-api.mjs'
 import { createRatchetRulesApi } from './http-ratchet-rules-api.mjs'
 import { createRatchetRulesPort } from './ratchet-rules-port.mjs'
 import { createWorkspaceApi, createWorkspacePublicRoutes } from './workspace/http-api.mjs'
+import { createBrowserApi, handleBrowserWebSocketUpgrade } from './browser/http-api.mjs'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
@@ -40,7 +41,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, workspace = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, workspace = null, browser = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -84,6 +85,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createRunningExclusionsApi({ runningExclusions, internal }),
     createRatchetRulesApi({ ratchetRules, internal }),
     createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
+    createBrowserApi({ browser, bots, messenger, internal }),
   ]
   const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
 
@@ -185,6 +187,48 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   })
 
   server.notify = events.notify
+  server.on('upgrade', async (request, socket, head) => {
+    if (internal || !browser) {
+      socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
+      socket.destroy()
+      return
+    }
+    try {
+      const url = new URL(request.url, 'http://bellteam.local')
+      if (request.headers.origin) {
+        const publicOrigin = (() => { try { return new URL(settings?.configuration('cloudflare')?.publicUrl).origin } catch { return null } })()
+        let origin
+        try { origin = new URL(request.headers.origin) } catch { origin = null }
+        if (!origin || (origin.host !== request.headers.host && origin.origin !== publicOrigin)) {
+          socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
+          socket.destroy()
+          return
+        }
+      }
+      let authenticated
+      if (homeFront) {
+        const judged = await homeFront.judge(request.headers)
+        if (judged === 'unavailable') {
+          socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n')
+          socket.destroy()
+          return
+        }
+        if (judged !== 'legacy') authenticated = Boolean(judged.sessionId)
+      }
+      authenticated ??= await authorize(request)
+      if (!authenticated && workspace?.isPanelCookieAllowedPath?.(url.pathname)) {
+        authenticated = workspace.verifyPanelRequest(request)
+      }
+      if (!authenticated) {
+        socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n')
+        socket.destroy()
+        return
+      }
+      handleBrowserWebSocketUpgrade({ browser, request, socket, head, url })
+    } catch {
+      socket.destroy()
+    }
+  })
   server.startMessageWatch = events.startMessageWatch
   let messageWatchCloseError = null
   server.on('close', () => {

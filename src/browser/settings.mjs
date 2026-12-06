@@ -1,0 +1,197 @@
+import { randomUUID } from 'node:crypto'
+import { isIP } from 'node:net'
+import { mkdir, readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { writeAtomic } from '../json-file.mjs'
+
+export const BROWSER_ENGINES = new Set(['builtin', 'external'])
+export const BROWSER_PROFILE_MODES = new Set(['owner', 'shared', 'per_bot'])
+
+export const BROWSER_DEFAULTS = Object.freeze({
+  engine: 'builtin',
+  profileMode: 'shared',
+  externalTerminalId: '',
+  maxConcurrentSessions: 4,
+  idleTimeoutSec: 600,
+})
+
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+const uuid = v => typeof v === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(v)
+const terminalIdValid = v => typeof v === 'string' && (v === '' || /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(v))
+
+export const browserError = (code, status = 400, message = code) => Object.assign(new Error(message), { code, status })
+
+function isPrivateOrInternalIpv4(ip) {
+  const parts = ip.split('.').map(Number)
+  if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true
+  const [a, b] = parts
+  if (a === 0 || a === 10 || a === 127) return true
+  if (a === 169 && b === 254) return true // link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true // RFC1918 + Docker bridges
+  if (a === 192 && b === 168) return true // LAN (NAS / Rabbit / Pi5)
+  if (a === 100 && b >= 64 && b <= 127) return true // CGNAT / Tailscale
+  return false
+}
+
+function isPrivateOrInternalIpv6(ip) {
+  const lower = ip.toLowerCase()
+  if (lower === '::' || lower === '::1') return true
+  if (lower.startsWith('fe80:') || lower.startsWith('fc') || lower.startsWith('fd')) return true
+  if (lower.startsWith('::ffff:')) return isPrivateOrInternalIpv4(lower.slice(7))
+  return false
+}
+
+export function assertSafeNavigationUrl(rawUrl, { allowInternalPreviewOrigin = null } = {}) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+    throw browserError('BROWSER_URL_INVALID', 400, 'Valid http/https URL is required')
+  }
+  let parsed
+  try { parsed = new URL(rawUrl.trim()) }
+  catch { throw browserError('BROWSER_URL_INVALID', 400, 'Malformed URL') }
+
+  if (parsed.href === 'about:blank') return 'about:blank'
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw browserError('BROWSER_URL_SCHEME_FORBIDDEN', 403, `Protocol ${parsed.protocol} is forbidden`)
+  }
+  if (allowInternalPreviewOrigin && parsed.origin === allowInternalPreviewOrigin && parsed.pathname.startsWith('/api/workspace/preview/')) {
+    return parsed.href
+  }
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase()
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') || host === 'host.docker.internal') {
+    throw browserError('BROWSER_SSRF_BLOCKED', 403, `Internal host ${host} is blocked`)
+  }
+  const ipKind = isIP(host)
+  if (ipKind === 4 && isPrivateOrInternalIpv4(host)) {
+    throw browserError('BROWSER_SSRF_BLOCKED', 403, `Internal IPv4 ${host} is blocked`)
+  }
+  if (ipKind === 6 && isPrivateOrInternalIpv6(host)) {
+    throw browserError('BROWSER_SSRF_BLOCKED', 403, `Internal IPv6 ${host} is blocked`)
+  }
+  return parsed.href
+}
+
+export function browserSettingsValuesValid(v) {
+  return object(v)
+    && Object.keys(v).every(k => ['engine', 'profileMode', 'externalTerminalId', 'maxConcurrentSessions', 'idleTimeoutSec'].includes(k))
+    && BROWSER_ENGINES.has(v.engine)
+    && BROWSER_PROFILE_MODES.has(v.profileMode)
+    && terminalIdValid(v.externalTerminalId)
+    && Number.isInteger(v.maxConcurrentSessions) && v.maxConcurrentSessions >= 1 && v.maxConcurrentSessions <= 8
+    && Number.isInteger(v.idleTimeoutSec) && v.idleTimeoutSec >= 30 && v.idleTimeoutSec <= 86400
+}
+
+export function botBrowserOverrideValid(v) {
+  return object(v)
+    && Object.keys(v).every(k => ['engine', 'profileMode', 'externalTerminalId'].includes(k))
+    && (v.engine === null || v.engine === undefined || BROWSER_ENGINES.has(v.engine))
+    && (v.profileMode === null || v.profileMode === undefined || BROWSER_PROFILE_MODES.has(v.profileMode))
+    && (v.externalTerminalId === null || v.externalTerminalId === undefined || terminalIdValid(v.externalTerminalId))
+}
+
+export class BrowserSettingsStore {
+  constructor({ root }) {
+    this.path = join(root, 'shared/tools/bellteam-settings/browser.json')
+    this.overridesPath = join(root, 'state/browser-bot-overrides.json')
+    this.record = { revision: null, settings: { ...BROWSER_DEFAULTS } }
+    this.overrides = new Map()
+    this.pending = Promise.resolve()
+  }
+
+  async initialize() {
+    try {
+      const raw = JSON.parse(await readFile(this.path, 'utf8'))
+      if (raw?.schema === 'bellteam.browser-settings.v1' && (raw.revision === null || uuid(raw.revision)) && browserSettingsValuesValid(raw.settings)) {
+        this.record = { revision: raw.revision, settings: { ...raw.settings } }
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw browserError('BROWSER_SETTINGS_STATE_INVALID', 500, 'Failed to read browser settings')
+    }
+    try {
+      const rawOverrides = JSON.parse(await readFile(this.overridesPath, 'utf8'))
+      if (rawOverrides?.schema === 'bellteam.browser-bot-overrides.v1' && object(rawOverrides.bots)) {
+        for (const [botId, val] of Object.entries(rawOverrides.bots)) {
+          if (botBrowserOverrideValid(val)) {
+            this.overrides.set(botId, {
+              engine: val.engine ?? null,
+              profileMode: val.profileMode ?? null,
+              externalTerminalId: val.externalTerminalId ?? null,
+            })
+          }
+        }
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw browserError('BROWSER_OVERRIDES_STATE_INVALID', 500, 'Failed to read bot browser overrides')
+    }
+  }
+
+  configuration() {
+    return structuredClone(this.record)
+  }
+
+  botOverride(botId) {
+    return structuredClone(this.overrides.get(botId) ?? { engine: null, profileMode: null, externalTerminalId: null })
+  }
+
+  resolveForBot(botId, callOverrides = {}) {
+    const base = this.record.settings
+    const over = botId ? this.botOverride(botId) : { engine: null, profileMode: null, externalTerminalId: null }
+    return {
+      engine: callOverrides.engine ?? over.engine ?? base.engine,
+      profileMode: callOverrides.profileMode ?? over.profileMode ?? base.profileMode,
+      externalTerminalId: over.externalTerminalId ?? base.externalTerminalId,
+      maxConcurrentSessions: base.maxConcurrentSessions,
+      idleTimeoutSec: base.idleTimeoutSec,
+    }
+  }
+
+  update(input) {
+    const run = async () => {
+      if (!object(input) || !Object.hasOwn(input, 'expectedRevision')) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
+      if (input.expectedRevision !== null && !uuid(input.expectedRevision)) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
+      if (input.expectedRevision !== this.record.revision) throw browserError('BROWSER_SETTINGS_REVISION_CONFLICT', 409)
+      const nextSettings = {
+        engine: input.engine ?? this.record.settings.engine,
+        profileMode: input.profileMode ?? this.record.settings.profileMode,
+        externalTerminalId: input.externalTerminalId ?? this.record.settings.externalTerminalId,
+        maxConcurrentSessions: input.maxConcurrentSessions ?? this.record.settings.maxConcurrentSessions,
+        idleTimeoutSec: input.idleTimeoutSec ?? this.record.settings.idleTimeoutSec,
+      }
+      if (!browserSettingsValuesValid(nextSettings)) throw browserError('BROWSER_SETTINGS_INPUT_INVALID', 400)
+      const next = { revision: randomUUID(), settings: nextSettings }
+      await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
+      await writeAtomic(this.path, { schema: 'bellteam.browser-settings.v1', ...next })
+      this.record = next
+      return this.configuration()
+    }
+    const result = this.pending.then(run, run)
+    this.pending = result.catch(() => {})
+    return result
+  }
+
+  updateBotOverride(botId, input) {
+    const run = async () => {
+      if (typeof botId !== 'string' || !botId || !botBrowserOverrideValid(input)) {
+        throw browserError('BROWSER_OVERRIDE_INPUT_INVALID', 400)
+      }
+      const normalized = {
+        engine: input.engine ?? null,
+        profileMode: input.profileMode ?? null,
+        externalTerminalId: input.externalTerminalId ?? null,
+      }
+      if (normalized.engine === null && normalized.profileMode === null && normalized.externalTerminalId === null) {
+        this.overrides.delete(botId)
+      } else {
+        this.overrides.set(botId, normalized)
+      }
+      await mkdir(dirname(this.overridesPath), { recursive: true, mode: 0o700 })
+      await writeAtomic(this.overridesPath, {
+        schema: 'bellteam.browser-bot-overrides.v1',
+        bots: Object.fromEntries(this.overrides),
+      })
+      return { botId, override: this.botOverride(botId), effective: this.resolveForBot(botId) }
+    }
+    const result = this.pending.then(run, run)
+    this.pending = result.catch(() => {})
+    return result
+  }
+}
