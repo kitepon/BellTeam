@@ -798,14 +798,16 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 if (!ScreenReading) { await Task.Delay(TimeSpan.FromSeconds(1), token); continue; }   // F15: the window is minimized
                 try
                 {
-                    var result = await current.GetAsync<ScreenResponse>(loadedHistory ? path : path + "?history=1", token);
-                    token.ThrowIfCancellationRequested();
-                    string next;
-                    if (loadedHistory) next = scrollback.Merge(result.Screen);
-                    else { scrollback.Start(result.Screen); next = result.Screen; loadedHistory = true; }
-                    SetScreen(next, result.Online, null, result.Machine);
-                    // F15: a machine seat has no key bar, so no approval read, and (as the Mac) its screen is read once.
-                    if (result.Machine) { firstRead.TrySetResult(); return; }
+                    // F15: a machine seat's screen is read once (as the Mac); only its pending approval keeps polling.
+                    if (!(loadedHistory && screenMachine))
+                    {
+                        var result = await current.GetAsync<ScreenResponse>(loadedHistory ? path : path + "?history=1", token);
+                        token.ThrowIfCancellationRequested();
+                        string next;
+                        if (loadedHistory) next = scrollback.Merge(result.Screen);
+                        else { scrollback.Start(result.Screen); next = result.Screen; loadedHistory = true; }
+                        SetScreen(next, result.Online, null, result.Machine);
+                    }
                     await input.RefreshApprovalAsync(token);
                     firstRead.TrySetResult();
                 }
