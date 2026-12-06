@@ -1,0 +1,639 @@
+export const WORKSPACE_PANEL_JS = `
+const boot = JSON.parse(document.body.dataset.boot || '{}')
+const state = {
+  bots: [],
+  botId: boot.initialBotId || '',
+  currentDir: boot.initialPath || '',
+  mode: 'editor',
+  tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
+  activeTabPath: '',
+  sideBySide: window.innerWidth >= 900,
+  diffData: null,
+  selectedDiffFile: '',
+  modalKind: 'jump', // 'jump' | 'rg'
+  browserWs: null,
+  browserSessionId: '',
+  browserViewport: { width: 1280, height: 800 },
+}
+
+const $ = id => document.getElementById(id)
+function toast(msg) {
+  const el = $('toast')
+  el.textContent = msg
+  el.style.display = 'block'
+  clearTimeout(toast._t)
+  toast._t = setTimeout(() => { el.style.display = 'none' }, 2800)
+}
+
+async function api(path, options = {}) {
+  const headers = { ...(options.body ? { 'content-type': 'application/json' } : {}), ...(options.headers || {}) }
+  const res = await fetch(path, { ...options, headers })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw Object.assign(new Error(data.message || data.error || ('HTTP ' + res.status)), { status: res.status, data })
+  return data
+}
+
+function escapeHtml(str) {
+  return String(str).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+const KEYWORDS = new Set(['import','export','from','const','let','var','function','async','await','return','if','else','for','while','switch','case','break','continue','try','catch','finally','throw','new','class','extends','true','false','null','undefined','def','struct','enum','public','private','internal'])
+
+function highlightCode(text) {
+  const esc = escapeHtml(text)
+  return esc.replace(/(\\/\\/.*$|#.*$)|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Za-z_][A-Za-z0-9_]*)\\b/gm, (m, com, str, num, ident) => {
+    if (com) return '<span class="tok-com">' + com + '</span>'
+    if (str) return '<span class="tok-str">' + str + '</span>'
+    if (num) return '<span class="tok-num">' + num + '</span>'
+    if (ident && KEYWORDS.has(ident)) return '<span class="tok-kw">' + ident + '</span>'
+    return m
+  })
+}
+
+function setMode(mode) {
+  state.mode = mode
+  document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode))
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + mode))
+  if (mode === 'diff') void loadDiff()
+  if (mode === 'preview') void refreshPreview()
+  if (mode === 'browser') void refreshBrowserSessions()
+}
+
+function activeTab() {
+  return state.tabs.find(t => t.path === state.activeTabPath) || null
+}
+
+function renderTabs() {
+  const box = $('openTabs')
+  box.innerHTML = ''
+  for (const tab of state.tabs) {
+    const dirty = !tab.isBinary && tab.content !== tab.savedContent
+    const chip = document.createElement('div')
+    chip.className = 'tab-chip' + (tab.path === state.activeTabPath ? ' active' : '')
+    const name = tab.path.split('/').pop() || tab.path
+    chip.innerHTML = '<span>' + escapeHtml((dirty ? '● ' : '') + name) + '</span>'
+    const closeBtn = document.createElement('span')
+    closeBtn.textContent = '×'
+    closeBtn.style.padding = '0 3px'
+    closeBtn.onclick = e => {
+      e.stopPropagation()
+      state.tabs = state.tabs.filter(t => t.path !== tab.path)
+      if (state.activeTabPath === tab.path) state.activeTabPath = state.tabs.at(-1)?.path || ''
+      renderTabs()
+      renderEditor()
+    }
+    chip.appendChild(closeBtn)
+    chip.onclick = () => { state.activeTabPath = tab.path; renderTabs(); renderEditor() }
+    box.appendChild(chip)
+  }
+}
+
+function updateEditorHighlight() {
+  const input = $('codeInput')
+  const text = input.value
+  $('codeHighlight').innerHTML = highlightCode(text) + '\\n'
+  const lines = text.split('\\n').length
+  $('lineGutter').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\\n')
+  input.style.height = Math.max(input.scrollHeight, $('codeStage').clientHeight) + 'px'
+}
+
+function renderEditor() {
+  $('conflictBanner').classList.add('hidden')
+  const tab = activeTab()
+  if (!tab) {
+    $('activeFilePath').textContent = 'ファイルを選択してください'
+    $('codeInput').value = ''
+    $('editorWrap').style.display = 'flex'
+    $('imagePreviewBox').style.display = 'none'
+    updateEditorHighlight()
+    return
+  }
+  $('activeFilePath').textContent = tab.path
+  if (tab.isBinary) {
+    $('editorWrap').style.display = 'none'
+    const box = $('imagePreviewBox')
+    box.style.display = 'flex'
+    box.innerHTML = tab.imageDataUrl
+      ? '<img src="' + tab.imageDataUrl + '" style="max-width:100%;max-height:100%;object-fit:contain;" />'
+      : '<div style="color:var(--muted);">バイナリファイル (' + tab.size + ' bytes)</div>'
+    return
+  }
+  $('editorWrap').style.display = 'flex'
+  $('imagePreviewBox').style.display = 'none'
+  $('codeInput').value = tab.content
+  updateEditorHighlight()
+}
+
+async function openFile(path, jumpLine = null) {
+  let tab = state.tabs.find(t => t.path === path)
+  if (!tab) {
+    const data = await api('/api/workspace/content?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(path))
+    tab = {
+      path: data.path,
+      content: data.content ?? '',
+      savedContent: data.content ?? '',
+      etag: data.etag,
+      isBinary: data.isBinary,
+      imageDataUrl: data.imageDataUrl || null,
+      mime: data.mime,
+      size: data.size,
+    }
+    state.tabs.push(tab)
+  }
+  state.activeTabPath = tab.path
+  setMode('editor')
+  renderTabs()
+  renderEditor()
+  if (jumpLine && !tab.isBinary) {
+    const lines = tab.content.split('\\n')
+    let offset = 0
+    for (let i = 0; i < Math.min(jumpLine - 1, lines.length); i++) offset += lines[i].length + 1
+    $('codeInput').focus()
+    $('codeInput').setSelectionRange(offset, offset + (lines[jumpLine - 1]?.length || 0))
+    $('codeStage').scrollTop = Math.max(0, (jumpLine - 4) * 20)
+  }
+  if (window.innerWidth <= 820) $('sidebar').classList.add('hidden')
+}
+
+async function saveActiveFile(force = false) {
+  const tab = activeTab()
+  if (!tab || tab.isBinary) return
+  try {
+    const res = await api('/api/workspace/content', {
+      method: 'PUT',
+      body: JSON.stringify({ botId: state.botId, path: tab.path, content: tab.content, expectedEtag: tab.etag, force }),
+    })
+    tab.etag = res.etag
+    tab.savedContent = tab.content
+    $('conflictBanner').classList.add('hidden')
+    renderTabs()
+    toast('保存しました')
+  } catch (err) {
+    if (err.status === 409) {
+      $('conflictBanner').classList.remove('hidden')
+      toast('競合を検知しました（409 FILE_MODIFIED）')
+      return
+    }
+    toast('保存失敗: ' + err.message)
+  }
+}
+
+async function loadTree(dirPath) {
+  const q = '/api/workspace/tree?botId=' + encodeURIComponent(state.botId) + (dirPath ? '&path=' + encodeURIComponent(dirPath) : '')
+  const data = await api(q)
+  state.currentDir = data.path
+  $('dirInput').value = data.path
+  const rootsBox = $('quickRoots')
+  rootsBox.innerHTML = ''
+  for (const r of (data.quickRoots || [])) {
+    const btn = document.createElement('button')
+    btn.textContent = r.label
+    btn.onclick = () => void loadTree(r.path)
+    rootsBox.appendChild(btn)
+  }
+  const tree = $('fileTree')
+  tree.innerHTML = ''
+  for (const item of data.items) {
+    const row = document.createElement('div')
+    row.className = 'tree-row' + (item.path === state.activeTabPath ? ' active' : '')
+    row.textContent = (item.type === 'dir' ? '📁 ' : '📄 ') + item.name
+    row.onclick = () => item.type === 'dir' ? void loadTree(item.path) : void openFile(item.path)
+    tree.appendChild(row)
+  }
+}
+
+function getSelectedLines() {
+  const tab = activeTab()
+  if (!tab || tab.isBinary) return null
+  const el = $('codeInput')
+  const start = el.selectionStart ?? 0, end = el.selectionEnd ?? 0
+  if (start === end) return null
+  const startLine = tab.content.slice(0, start).split('\\n').length
+  const endLine = tab.content.slice(0, end).split('\\n').length
+  const allLines = tab.content.split('\\n')
+  return { path: tab.path, startLine, endLine, snippet: allLines.slice(startLine - 1, endLine).join('\\n') }
+}
+
+function renderMarkdownAndMermaid(md) {
+  const blocks = []
+  let text = escapeHtml(md)
+  text = text.replace(/\`\`\`mermaid\\n([\\s\\S]*?)\`\`\`/g, (_, graph) => {
+    const lines = graph.trim().split('\\n').filter(l => !l.startsWith('flowchart') && !l.startsWith('graph'))
+    const cards = lines.map(l => '<div style="padding:4px 8px;margin:4px 0;background:var(--panel);border-left:3px solid var(--accent);font-family:var(--font-mono);font-size:12px;">' + l.trim() + '</div>').join('')
+    blocks.push('<div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0;background:#090d13;"><div style="color:var(--accent);font-weight:600;margin-bottom:6px;">Mermaid Diagram</div>' + cards + '</div>')
+    return '@@BLOCK_' + (blocks.length - 1) + '@@'
+  })
+  text = text.replace(/\`\`\`([a-zA-Z0-9_-]*)\\n([\\s\\S]*?)\`\`\`/g, (_, _lang, code) => {
+    blocks.push('<pre style="background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-family:var(--font-mono);">' + code + '</pre>')
+    return '@@BLOCK_' + (blocks.length - 1) + '@@'
+  })
+  text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>')
+  text = text.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>').replace(/\`([^\`]+)\`/g, '<code style="background:var(--panel);padding:1px 5px;border-radius:4px;">$1</code>')
+  text = text.replace(/\\n\\n+/g, '</p><p>')
+  let html = '<p>' + text + '</p>'
+  blocks.forEach((b, idx) => { html = html.replace('@@BLOCK_' + idx + '@@', b) })
+  return html
+}
+
+async function refreshPreview() {
+  const tab = activeTab()
+  if (!tab) return
+  $('previewTargetLabel').textContent = tab.path
+  const lower = tab.path.toLowerCase()
+  if (lower.endsWith('.md')) {
+    $('htmlSandboxFrame').style.display = 'none'
+    const box = $('markdownPreviewBox')
+    box.style.display = 'block'
+    box.innerHTML = renderMarkdownAndMermaid(tab.content)
+    return
+  }
+  $('markdownPreviewBox').style.display = 'none'
+  const frame = $('htmlSandboxFrame')
+  frame.style.display = 'block'
+  try {
+    const res = await api('/api/workspace/preview-token', {
+      method: 'POST',
+      body: JSON.stringify({ botId: state.botId, entryPath: tab.path }),
+    })
+    frame.src = res.previewUrl
+  } catch (err) {
+    toast('プレビュー失敗: ' + err.message)
+  }
+}
+
+async function loadDiff() {
+  const data = await api('/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir))
+  state.diffData = data
+  $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : 'Gitリポジトリではありません'
+  if (!state.selectedDiffFile || !data.files.some(f => f.relPath === state.selectedDiffFile)) {
+    state.selectedDiffFile = data.files[0]?.relPath || ''
+  }
+  renderDiff()
+}
+
+function renderDiff() {
+  const list = $('diffFileList'), view = $('diffContent')
+  list.innerHTML = ''; view.innerHTML = ''
+  if (!state.diffData?.files?.length) {
+    view.innerHTML = '<div style="color:var(--muted);padding:16px;">変更差分はありません。</div>'
+    return
+  }
+  for (const f of state.diffData.files) {
+    const row = document.createElement('div')
+    row.className = 'tree-row' + (f.relPath === state.selectedDiffFile ? ' active' : '')
+    row.textContent = '[' + f.xy.trim() + '] ' + f.relPath
+    row.onclick = () => { state.selectedDiffFile = f.relPath; renderDiff() }
+    list.appendChild(row)
+  }
+  const file = state.diffData.files.find(f => f.relPath === state.selectedDiffFile) || state.diffData.files[0]
+  const topActions = document.createElement('div')
+  topActions.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px;'
+  topActions.innerHTML = '<strong style="flex:1;">' + escapeHtml(file.relPath) + '</strong>'
+  const openBtn = document.createElement('button')
+  openBtn.textContent = 'Editorで開く'
+  openBtn.onclick = () => void openFile(file.path)
+  const discardFileBtn = document.createElement('button')
+  discardFileBtn.className = 'danger'
+  discardFileBtn.textContent = 'ファイル変更を破棄 (Discard)'
+  discardFileBtn.onclick = async () => {
+    if (!confirm(file.relPath + ' の未コミット変更を破棄しますか？')) return
+    await api('/api/workspace/git-discard', {
+      method: 'POST',
+      body: JSON.stringify({ botId: state.botId, root: state.diffData.root, relPath: file.relPath, untracked: file.status === 'untracked' }),
+    })
+    toast('変更を破棄しました')
+    await loadDiff()
+  }
+  topActions.append(openBtn, discardFileBtn)
+  view.appendChild(topActions)
+
+  for (const hunk of file.hunks) {
+    const card = document.createElement('div')
+    card.className = 'hunk-card'
+    const head = document.createElement('div')
+    head.className = 'hunk-head'
+    head.innerHTML = '<span>' + escapeHtml(hunk.header) + '</span>'
+    const askHunkBtn = document.createElement('button')
+    askHunkBtn.textContent = 'このDiffハンクをBotへ指摘送信'
+    askHunkBtn.onclick = async () => {
+      const note = prompt('対象Botへのコメントを入力してください:')
+      if (!note) return
+      await api('/api/workspace/instruct', {
+        method: 'POST',
+        body: JSON.stringify({ botId: state.botId, path: file.path, startLine: hunk.newStart, endLine: hunk.newStart + hunk.newLines, diffHunk: hunk.rawPatch, instruction: note }),
+      })
+      toast('BotへDiff指摘を送信しました')
+    }
+    head.appendChild(askHunkBtn)
+    if (file.status !== 'untracked' && hunk.rawPatch) {
+      const revBtn = document.createElement('button')
+      revBtn.className = 'danger'
+      revBtn.textContent = 'ハンク破棄'
+      revBtn.onclick = async () => {
+        await api('/api/workspace/git-discard', { method: 'POST', body: JSON.stringify({ botId: state.botId, root: state.diffData.root, patch: hunk.rawPatch }) })
+        toast('ハンクを巻き戻しました')
+        await loadDiff()
+      }
+      head.appendChild(revBtn)
+    }
+    card.appendChild(head)
+
+    const table = document.createElement('table')
+    table.className = 'diff-table'
+    if (state.sideBySide) {
+      for (const ln of hunk.lines) {
+        const tr = document.createElement('tr')
+        if (ln.type === 'context') {
+          tr.innerHTML = '<td class="diff-ln">' + ln.oldLine + '</td><td>' + escapeHtml(ln.text) + '</td><td class="diff-ln">' + ln.newLine + '</td><td>' + escapeHtml(ln.text) + '</td>'
+        } else if (ln.type === 'del') {
+          tr.innerHTML = '<td class="diff-ln diff-del">' + ln.oldLine + '</td><td class="diff-del">- ' + escapeHtml(ln.text) + '</td><td class="diff-ln"></td><td></td>'
+        } else {
+          tr.innerHTML = '<td class="diff-ln"></td><td></td><td class="diff-ln diff-add">' + ln.newLine + '</td><td class="diff-add">+ ' + escapeHtml(ln.text) + '</td>'
+        }
+        table.appendChild(tr)
+      }
+    } else {
+      for (const ln of hunk.lines) {
+        const tr = document.createElement('tr')
+        const cls = ln.type === 'add' ? 'diff-add' : ln.type === 'del' ? 'diff-del' : ''
+        const prefix = ln.type === 'add' ? '+' : ln.type === 'del' ? '-' : ' '
+        tr.innerHTML = '<td class="diff-ln ' + cls + '">' + (ln.oldLine ?? '') + '</td><td class="diff-ln ' + cls + '">' + (ln.newLine ?? '') + '</td><td class="' + cls + '">' + prefix + ' ' + escapeHtml(ln.text) + '</td>'
+        table.appendChild(tr)
+      }
+    }
+    card.appendChild(table)
+    view.appendChild(card)
+  }
+}
+
+// Live Browser (Option A: Screencast + custom URL bar + Tab switcher + OAuth popup follow + iPhone text insert)
+async function refreshBrowserSessions() {
+  try {
+    const data = await api('/api/browser/sessions')
+    const sel = $('browserSessionSelect')
+    sel.innerHTML = '<option value="">-- セッション選択 --</option>'
+    for (const s of (data.sessions || [])) {
+      const opt = document.createElement('option')
+      opt.value = s.sessionId
+      opt.textContent = '[' + s.profileMode + '] ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)) + (s.handoffReason ? ' ⚠️要操作' : '')
+      sel.appendChild(opt)
+    }
+    if (state.browserSessionId && data.sessions?.some(s => s.sessionId === state.browserSessionId)) {
+      sel.value = state.browserSessionId
+    } else if (data.sessions?.[0]) {
+      connectBrowserSession(data.sessions[0].sessionId)
+    }
+  } catch {
+    // browser module may not be mounted yet on standalone workspace test
+  }
+}
+
+function sendBrowserWs(msg) {
+  if (state.browserWs?.readyState === WebSocket.OPEN) state.browserWs.send(JSON.stringify(msg))
+}
+
+function connectBrowserSession(sessionId) {
+  if (state.browserWs) { state.browserWs.close(); state.browserWs = null }
+  state.browserSessionId = sessionId
+  $('browserSessionSelect').value = sessionId
+  if (!sessionId) return
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
+  const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
+  state.browserWs = ws
+  const canvas = $('browserCanvas')
+  const ctx = canvas.getContext('2d')
+  ws.onmessage = ev => {
+    let msg
+    try { msg = JSON.parse(ev.data) } catch { return }
+    if (msg.type === 'state') {
+      $('browserEmptyHint').style.display = 'none'
+      if (msg.currentUrl && document.activeElement !== $('browserUrlInput')) $('browserUrlInput').value = msg.currentUrl
+      if (msg.viewport?.width && msg.viewport?.height) {
+        state.browserViewport = msg.viewport
+        canvas.width = msg.viewport.width
+        canvas.height = msg.viewport.height
+      }
+      const strip = $('browserTabStrip')
+      strip.innerHTML = ''
+      for (const t of (msg.tabs || [])) {
+        const chip = document.createElement('button')
+        chip.textContent = (t.isPopup ? '🔐 ' : '') + (t.title || t.url || 'Tab').slice(0, 28)
+        if (t.targetId === msg.activeTargetId) chip.className = 'primary'
+        chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: t.targetId })
+        strip.appendChild(chip)
+      }
+    } else if (msg.type === 'frame' && msg.data) {
+      $('browserEmptyHint').style.display = 'none'
+      const img = new Image()
+      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      img.src = 'data:' + (msg.mime || 'image/jpeg') + ';base64,' + msg.data
+    }
+  }
+}
+
+function wireEvents() {
+  document.querySelectorAll('.mode-tabs button').forEach(btn => { btn.onclick = () => setMode(btn.dataset.mode) })
+  $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
+  $('botSelect').onchange = async e => { state.botId = e.target.value; await loadTree('') }
+  $('goDirBtn').onclick = () => void loadTree($('dirInput').value.trim())
+  $('upDirBtn').onclick = () => {
+    const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+    void loadTree(parent)
+  }
+  $('refreshTreeBtn').onclick = () => void loadTree(state.currentDir)
+  $('newFileBtn').onclick = async () => {
+    const name = prompt('新規ファイル名:')
+    if (!name) return
+    const p = (state.currentDir === '/' ? '' : state.currentDir) + '/' + name
+    await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'touch', path: p }) })
+    await loadTree(state.currentDir)
+    await openFile(p)
+  }
+  $('newFolderBtn').onclick = async () => {
+    const name = prompt('新規フォルダ名:')
+    if (!name) return
+    const p = (state.currentDir === '/' ? '' : state.currentDir) + '/' + name
+    await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'mkdir', path: p }) })
+    await loadTree(state.currentDir)
+  }
+  $('codeInput').addEventListener('input', () => {
+    const tab = activeTab()
+    if (tab && !tab.isBinary) { tab.content = $('codeInput').value; updateEditorHighlight(); renderTabs() }
+  })
+  $('codeInput').addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault()
+      const el = $('codeInput'), s = el.selectionStart, end = el.selectionEnd
+      el.value = el.value.slice(0, s) + '  ' + el.value.slice(end)
+      el.selectionStart = el.selectionEnd = s + 2
+      el.dispatchEvent(new Event('input'))
+    }
+  })
+  const updateSel = () => {
+    const sel = getSelectedLines()
+    $('selectionBadge').textContent = sel ? ('選択中: L' + sel.startLine + '-L' + sel.endLine) : '行未選択（ファイル全体または選択行をBotへ送信）'
+  }
+  $('codeInput').addEventListener('select', updateSel)
+  $('codeInput').addEventListener('keyup', updateSel)
+  $('codeInput').addEventListener('mouseup', updateSel)
+  $('codeStage').addEventListener('scroll', () => { $('lineGutter').scrollTop = $('codeStage').scrollTop })
+  $('saveFileBtn').onclick = () => void saveActiveFile(false)
+  $('conflictReloadBtn').onclick = async () => {
+    const tab = activeTab()
+    if (!tab) return
+    state.tabs = state.tabs.filter(t => t.path !== tab.path)
+    await openFile(tab.path)
+  }
+  $('conflictForceBtn').onclick = () => void saveActiveFile(true)
+  $('openPreviewBtn').onclick = () => setMode('preview')
+  $('reloadPreviewBtn').onclick = () => void refreshPreview()
+  $('renameFileBtn').onclick = async () => {
+    const tab = activeTab()
+    if (!tab) return
+    const next = prompt('新しいパス:', tab.path)
+    if (!next || next === tab.path) return
+    await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'rename', path: tab.path, newPath: next }) })
+    tab.path = next
+    state.activeTabPath = next
+    renderTabs(); renderEditor(); await loadTree(state.currentDir)
+  }
+  $('deleteFileBtn').onclick = async () => {
+    const tab = activeTab()
+    if (!tab || !confirm(tab.path + ' を削除しますか？')) return
+    await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: state.botId, path: tab.path }) })
+    state.tabs = state.tabs.filter(t => t.path !== tab.path)
+    state.activeTabPath = state.tabs.at(-1)?.path || ''
+    renderTabs(); renderEditor(); await loadTree(state.currentDir)
+  }
+  $('sendInstructBtn').onclick = async () => {
+    const note = $('instructInput').value.trim()
+    const tab = activeTab()
+    if (!note || !tab) return toast('対象ファイルと指示内容を入力してください')
+    const sel = getSelectedLines()
+    await api('/api/workspace/instruct', {
+      method: 'POST',
+      body: JSON.stringify({
+        botId: state.botId,
+        path: tab.path,
+        startLine: sel?.startLine ?? null,
+        endLine: sel?.endLine ?? null,
+        snippet: sel?.snippet ?? null,
+        instruction: note,
+      }),
+    })
+    $('instructInput').value = ''
+    toast('Botへ修正・確認指示を送信しました')
+  }
+  $('diffLayoutBtn').onclick = () => { state.sideBySide = !state.sideBySide; renderDiff() }
+  $('refreshDiffBtn').onclick = () => void loadDiff()
+
+  const openModal = kind => {
+    state.modalKind = kind
+    $('searchModal').classList.add('open')
+    $('modalSearchInput').value = ''
+    $('modalSearchInput').placeholder = kind === 'jump' ? 'ファイル名ファジー検索 (Cmd/Ctrl+P)...' : 'ripgrep 全文検索キーワード...'
+    $('modalResults').innerHTML = ''
+    $('modalSearchInput').focus()
+    if (kind === 'jump') void runModalQuery('')
+  }
+  $('quickOpenBtn').onclick = () => openModal('jump')
+  $('globalSearchBtn').onclick = () => openModal('rg')
+  $('closeModalBtn').onclick = () => $('searchModal').classList.remove('open')
+  async function runModalQuery(q) {
+    const box = $('modalResults')
+    if (state.modalKind === 'jump') {
+      const data = await api('/api/workspace/files?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&query=' + encodeURIComponent(q))
+      box.innerHTML = ''
+      for (const f of data.files) {
+        const div = document.createElement('div')
+        div.className = 'modal-item'
+        div.textContent = f.relPath
+        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(f.path) }
+        box.appendChild(div)
+      }
+    } else if (q.trim()) {
+      const data = await api('/api/workspace/search?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&q=' + encodeURIComponent(q))
+      box.innerHTML = ''
+      for (const m of data.matches) {
+        const div = document.createElement('div')
+        div.className = 'modal-item'
+        div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
+        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(m.path, m.line) }
+        box.appendChild(div)
+      }
+    }
+  }
+  $('modalSearchInput').oninput = e => void runModalQuery(e.target.value)
+
+  window.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveActiveFile(false) }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openModal('jump') }
+    if (e.key === 'Escape') $('searchModal').classList.remove('open')
+  })
+
+  // Live Browser events
+  $('openOwnerBrowserBtn').onclick = async () => {
+    try {
+      const res = await api('/api/browser/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ profileMode: 'owner', url: $('browserUrlInput').value.trim() || 'https://accounts.google.com/' }),
+      })
+      await refreshBrowserSessions()
+      connectBrowserSession(res.session.sessionId)
+    } catch (err) { toast('ブラウザ起動失敗: ' + err.message) }
+  }
+  $('browserSessionSelect').onchange = e => connectBrowserSession(e.target.value)
+  $('browserGoBtn').onclick = () => sendBrowserWs({ type: 'navigate', url: $('browserUrlInput').value.trim() })
+  $('navBackBtn').onclick = () => sendBrowserWs({ type: 'history', delta: -1 })
+  $('navForwardBtn').onclick = () => sendBrowserWs({ type: 'history', delta: 1 })
+  $('navReloadBtn').onclick = () => sendBrowserWs({ type: 'reload' })
+  $('handoffDoneBtn').onclick = async () => {
+    if (!state.browserSessionId) return
+    await api('/api/browser/sessions/' + encodeURIComponent(state.browserSessionId) + '/handoff-complete', { method: 'POST', body: '{}' }).catch(() => {})
+    toast('引き継ぎ完了をBotへ通知しました')
+  }
+  $('browserSendTextBtn').onclick = () => {
+    const text = $('browserInsertText').value
+    if (!text) return
+    sendBrowserWs({ type: 'insertText', text })
+    $('browserInsertText').value = ''
+  }
+  $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
+
+  const canvas = $('browserCanvas')
+  const coords = ev => {
+    const rect = canvas.getBoundingClientRect()
+    return {
+      x: Math.round((ev.clientX - rect.left) * (canvas.width / Math.max(1, rect.width))),
+      y: Math.round((ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))),
+    }
+  }
+  canvas.addEventListener('pointerdown', ev => { canvas.focus(); sendBrowserWs({ type: 'mouse', action: 'mousePressed', ...coords(ev), button: 'left', clickCount: 1 }) })
+  canvas.addEventListener('pointerup', ev => sendBrowserWs({ type: 'mouse', action: 'mouseReleased', ...coords(ev), button: 'left', clickCount: 1 }))
+  canvas.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
+  canvas.addEventListener('keydown', ev => {
+    ev.preventDefault()
+    if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey) sendBrowserWs({ type: 'insertText', text: ev.key })
+    else sendBrowserWs({ type: 'key', key: ev.key })
+  })
+}
+
+async function init() {
+  wireEvents()
+  const { bots } = await api('/api/workspace/bots')
+  state.bots = bots
+  const sel = $('botSelect')
+  sel.innerHTML = ''
+  for (const b of bots) {
+    const opt = document.createElement('option')
+    opt.value = b.id
+    opt.textContent = b.name + (b.position ? ' (' + b.position + ')' : '')
+    sel.appendChild(opt)
+  }
+  if (!state.botId && bots[0]) state.botId = bots[0].id
+  sel.value = state.botId
+  await loadTree(state.currentDir)
+}
+
+void init().catch(err => toast('初期化エラー: ' + err.message))
+`

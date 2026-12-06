@@ -39,5 +39,12 @@
       "port": "browser-settings"
     }
   ],
-  "source": []
+  "source": [
+    "src/workspace/tickets.mjs",
+    "src/workspace/fs-worker.mjs",
+    "src/workspace/fs-backend.mjs",
+    "src/workspace/panel-html.mjs",
+    "src/workspace/panel-client.mjs",
+    "src/workspace/http-api.mjs"
+  ]
 }

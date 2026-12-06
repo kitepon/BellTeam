@@ -19,6 +19,7 @@ import { createTerminalsApi } from './http-terminals-api.mjs'
 import { createRunningExclusionsApi } from './http-running-exclusions-api.mjs'
 import { createRatchetRulesApi } from './http-ratchet-rules-api.mjs'
 import { createRatchetRulesPort } from './ratchet-rules-port.mjs'
+import { createWorkspaceApi, createWorkspacePublicRoutes } from './workspace/http-api.mjs'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { DEVICE_ROLE_BASE } from './usage/device-roles.mjs'
@@ -39,7 +40,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), seatApprovals = null, workspace = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -82,7 +83,9 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createTerminalsApi({ terminals, internal }),
     createRunningExclusionsApi({ runningExclusions, internal }),
     createRatchetRulesApi({ ratchetRules, internal }),
+    createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
   ]
+  const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
 
   const server = createServer(async (request, response) => {
     const startedAt = Date.now()
@@ -103,6 +106,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       // a485: the login-billing home part. /api/home/* judges itself; once the server is Enforced a session is the only owner proof
       // (a stateless guard on the published set), and "cannot judge" is 503, never 401. Seats on the internal listener are unchanged.
       if (homeFront && !internal && await homeFront.route(request, response, url)) return
+      if (await workspacePublicRoutes(request, response, url)) return
       stage = 'authorize'
       let authenticated
       if (homeFront && !internal) {
@@ -111,6 +115,9 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
         if (judged !== 'legacy') { authenticated = Boolean(judged.sessionId); request.bellteamSession = judged.sessionId }
       }
       authenticated ??= await authorize(request)
+      if (!authenticated && !internal && workspace?.isPanelCookieAllowedPath?.(url.pathname)) {
+        authenticated = workspace.verifyPanelRequest(request)
+      }
       if (request.method === 'GET' && url.pathname === '/api/session') return json(response, 200, { authenticated, authMode: authMode(request) })
       if (!authenticated) return json(response, url.pathname === '/api/updates' || url.pathname.startsWith('/api/updates/') ? 403 : 401, { error: 'UNAUTHORIZED' })
       if (request.bellteamSession && request.method === 'GET' && url.pathname === '/api/events') homeFront.trackStream(request.bellteamSession, response)
