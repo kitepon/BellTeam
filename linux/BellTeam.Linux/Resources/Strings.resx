@@ -1070,4 +1070,8 @@
   <data name="ReturnLinkBox_Label" xml:space="preserve"><value>親の端末から返信リンクが届いたら、ここに貼り付けてください。</value><comment> | sites: ReturnLinkBox.cs | ja chars: 30</comment></data>
   <data name="ReturnLinkBox_Take" xml:space="preserve"><value>返信を受け取る</value><comment> | sites: ReturnLinkBox.cs | ja chars: 7</comment></data>
   <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>返信リンクを貼り付け</value><comment> | sites: ReturnLinkBox.cs | ja chars: 10</comment></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>もう一度押すとゴールを取り消します（ゴールは消えます）</value><comment> | sites: GoalViews.cs Build | ja chars: 27</comment></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>もう一度押すと、実行中の作業を止めて再起動します</value><comment> | sites: ProfileView.cs AiCard | ja chars: 24</comment></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>このサーバーの会話や設定は消えません。もう一度使うには、ログインが必要です。</value><comment> | sites: SettingsPages.cs ConnectionPage | ja chars: 38</comment></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>「{0}」を削除しますか？</value><comment> | sites: ScheduleEditors.cs AskDelete; {0} = schedule title | ja chars: 13</comment></data>
 </root>

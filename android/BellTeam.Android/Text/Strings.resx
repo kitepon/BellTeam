@@ -61,4 +61,5 @@
   <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>利用規約</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 4</comment></data>
   <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>お問い合わせ</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 6</comment></data>
   <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>運営</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 2</comment></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>もう一度押すとサインアウトします（サーバーの会話や設定は消えません）</value><comment> | sites: PhoneSettingsPage.cs | ja chars: 34</comment></data>
 </root>

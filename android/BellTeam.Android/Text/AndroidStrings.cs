@@ -65,4 +65,5 @@ internal static class AndroidStrings
     public static string PhoneSettingsPage_About_Terms => Get("PhoneSettingsPage_About_Terms");
     public static string PhoneSettingsPage_About_Contact => Get("PhoneSettingsPage_About_Contact");
     public static string PhoneSettingsPage_About_Operator => Get("PhoneSettingsPage_About_Operator");
+    public static string PhoneSettingsPage_Confirm_SignOut => Get("PhoneSettingsPage_Confirm_SignOut");
 }

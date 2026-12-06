@@ -245,7 +245,10 @@ public sealed class ProfileView : StackPanel
         restartButton = InspectorUi.Bordered(LinuxStrings.ProfileView_AiCard_8); restartButton.Margin = new Thickness(0, 12, 0, 0); card.Children.Add(restartButton);
         restartNote = InspectorUi.Note("", BellTheme.Muted); restartNote.Margin = new Thickness(0, 12, 0, 0); card.Children.Add(restartNote);
         restartError = InspectorUi.Note("", BellTheme.Red); restartError.Margin = new Thickness(0, 12, 0, 0); card.Children.Add(restartError);
-        var id = entry.Target.Id; restartButton.Click += async (_, _) => await RestartAsync(id);
+        var id = entry.Target.Id; var asking = false;
+        // F20: the first press asks, the second restarts; leaving the button takes the question back.
+        restartButton.Click += async (_, _) => { if (!asking) { asking = true; InspectorUi.Relabel(restartButton, LinuxStrings.Confirm_Restart); return; } asking = false; await RestartAsync(id); };
+        restartButton.LostFocus += (_, _) => { if (asking) { asking = false; InspectorUi.Relabel(restartButton, LinuxStrings.ProfileView_AiCard_8); } };
         RenderRestart(id);
         var frame = FormUi.Card(card); frame.Padding = new Thickness(16); return frame;
     }
