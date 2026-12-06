@@ -14,10 +14,18 @@ const CHILDREN_MAX = 3
 
 // Named protection: Lattice's host commands (setup, hooks, bridge, dashboard, run, sensor, charts, chart) would act as the server uid.
 // The module calls its own host commands (K1, K2, K4, K7) through `host`, never through a seat's args.
+// SEC-173 (d): flags whose value Lattice opens as a FILE. A remote seat or fork must not name a path of the server (`--evidence /etc/passwd`);
+// the only file a seat reaches is the tool's own `input` object, written by the module and named by `@input` (README L3). Refused as `--flag`, `--flag=x` and a value other than `@input`.
+// shortcut: matches any arg token, so a `--message` text that is exactly `--input` is refused too; upgrade if a caller needs it.
+const FILE_FLAGS = new Set(['--input', '--evidence', '--test-result', '--realized', '--planned', '--file', '--plan-input', '--review', '--request', '--witness'])
 export function checkSeatArgs(args, input = null) {
   if (!SEAT_COMMANDS.includes(args[0])) throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `allowed: ${SEAT_COMMANDS.join(', ')}` })
   if (input !== null && args.includes('--input')) throw latticeError('LATTICE_INPUT_CONFLICT')
   if (input === null && args.includes(INPUT_TOKEN)) throw latticeError('LATTICE_INPUT_CONFLICT')
+  args.forEach((arg, i) => {
+    if (typeof arg === 'string' && FILE_FLAGS.has(arg.split('=')[0]) && !(arg === arg.split('=')[0] && args[i + 1] === INPUT_TOKEN && input !== null && arg !== '--input'))
+      throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `a file flag (${arg.split('=')[0]}) is not on the seat surface; pass a JSON object as input` })
+  })
 }
 // `@input` in args marks where the input file goes (e.g. `todo structure realize --realized @input`); otherwise `--input <file>` is appended.
 export const INPUT_TOKEN = '@input'
