@@ -28,6 +28,16 @@ public sealed class PlanningApi(BellApi api)
     public async Task<BackgroundAgentRecord?> BackgroundAgentAsync(CancellationToken token = default) => BackgroundAgentRecord.Read(await api.GetAsync<JsonElement>("/api/settings", token));
     public async Task<BackgroundAgentRecord> SaveBackgroundAgentAsync(BackgroundAgentRecord current, BackgroundAgentSelection draft, CancellationToken token = default)
         => (await api.WriteAsync<BackgroundAgentResponse>(HttpMethod.Patch, "/api/settings/backgroundAgent", current.UpdateBody(draft), token)).BackgroundAgent;
+    // Owner only; an older server answers 503/404, which the caller shows as the reason.
+    public async Task<MemoryBudgetRecord> MemoryBudgetAsync(CancellationToken token = default) => (await api.GetAsync<MemoryBudgetResponse>("/api/settings/memoryBudget", token)).MemoryBudget;
+    public async Task<MemoryBudgetRecord> SaveMemoryBudgetAsync(MemoryBudgetRecord current, MemoryBudgetValues draft, CancellationToken token = default)
+        => (await api.WriteAsync<MemoryBudgetResponse>(HttpMethod.Patch, "/api/settings/memoryBudget", current.UpdateBody(draft), token)).MemoryBudget;
+    public async Task<ContainerMemoryInfo> ContainerMemoryAsync(CancellationToken token = default) => (await api.GetAsync<ContainerMemoryResponse>("/api/settings/memoryBudget/container", token)).Container;
+    // The caller makes the requestId (a UUID v4): after a lost answer the same id is read with ContainerMemoryOperationAsync instead of sending the change twice.
+    public async Task<ContainerMemoryOperation> ApplyContainerMemoryAsync(double? limitGb, string requestId, CancellationToken token = default)
+        => (await api.PostAsync<ContainerMemoryOperationResponse>("/api/settings/memoryBudget/apply-container", ContainerMemoryInfo.ApplyBody(limitGb, requestId), token)).Operation ?? throw new BellApiException(CoreStrings.ContainerMemory_Phase_Unknown(""));
+    public async Task<ContainerMemoryOperation> ContainerMemoryOperationAsync(string requestId, CancellationToken token = default)
+        => (await api.GetAsync<ContainerMemoryOperationResponse>("/api/settings/memoryBudget/apply-container/" + Uri.EscapeDataString(requestId), token)).Operation ?? throw new BellApiException(CoreStrings.ContainerMemory_Phase_Unknown(""));
     public Task<AiControlResponse> AiControlAsync(CancellationToken token = default) => api.GetAsync<AiControlResponse>("/api/ai-control", token);
     public Task<AiControlResponse> SetAiControlAsync(bool paused, CancellationToken token = default) => api.WriteAsync<AiControlResponse>(HttpMethod.Patch, "/api/ai-control", AiControl.Body(paused), token);
     public Task<OwnerResponse> OwnerAsync(CancellationToken token = default) => api.GetAsync<OwnerResponse>("/api/owner", token);

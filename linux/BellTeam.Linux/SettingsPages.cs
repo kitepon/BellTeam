@@ -500,6 +500,11 @@ public sealed partial class SettingsWindow
     private async Task AdvancedPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Advanced);
+        var memory = Capsule(LinuxStrings.Memory_Title, Fill, Violet, 10, 14, new Thickness(14, 9));
+        memory.Margin = new Thickness(0, 12, 0, 0);
+        memory.HorizontalAlignment = HorizontalAlignment.Left;
+        memory.Click += (_, _) => _ = SelectAsync(SettingsPage.Memory);
+        page.Children.Add(memory);
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_Diagnostics, token, "diagnostics");
     }
 

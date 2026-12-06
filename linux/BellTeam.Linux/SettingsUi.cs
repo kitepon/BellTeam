@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback }
+public enum SettingsPage { Profile, Rules, RatchetRules, Ai, Summary, Terminals, Features, Integrations, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -38,6 +38,7 @@ public static class SettingsPageInfo
     public static string Title(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Title,
+        SettingsPage.Memory => LinuxStrings.Memory_Title,
         SettingsPage.Profile => LinuxStrings.MemberEditors_Build_16,
         SettingsPage.Rules => LinuxStrings.SettingsEditors_RefreshRows_2,
         SettingsPage.RatchetRules => LinuxStrings.SettingsRatchetRules_Title,
@@ -58,6 +59,7 @@ public static class SettingsPageInfo
     public static string Detail(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => LinuxStrings.Fallback_Detail,
+        SettingsPage.Memory => LinuxStrings.Memory_Detail,
         SettingsPage.Profile => LinuxStrings.SettingsUi_Detail_1,
         SettingsPage.Rules => LinuxStrings.Settings_Detail_Rules,
         SettingsPage.RatchetRules => LinuxStrings.Settings_Detail_RatchetRules,
@@ -78,6 +80,7 @@ public static class SettingsPageInfo
     public static string Glyph(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => SettingsIcons.Fallback,
+        SettingsPage.Memory => SettingsIcons.Memory,
         SettingsPage.Profile => SettingsIcons.Person,
         SettingsPage.Rules => SettingsIcons.List,
         SettingsPage.RatchetRules => SettingsIcons.Shield,
@@ -96,6 +99,7 @@ public static class SettingsPageInfo
     public static Color Tint(SettingsPage page) => page switch
     {
         SettingsPage.Fallback => Color.FromRgb(0x58, 0x56, 0xD6),
+        SettingsPage.Memory => Color.FromRgb(0x00, 0xC7, 0xBE),
         SettingsPage.Profile => Color.FromRgb(0x61, 0x47, 0xD4),
         SettingsPage.Rules => Color.FromRgb(0xA2, 0x84, 0x5E),
         SettingsPage.RatchetRules => Color.FromRgb(0xE1, 0x1D, 0x48),
@@ -117,6 +121,7 @@ public static class SettingsPageInfo
 // Segoe Fluent glyphs do not exist on Linux: the symbols the settings pages need, as stroked vector icons on the 24x24 canvas of Icons.
 public static class SettingsIcons
 {
+    public const string Memory = "M6,7 H18 V17 H6 Z M9,4 V7 M12,4 V7 M15,4 V7 M9,17 V20 M12,17 V20 M15,17 V20";
     public const string Fallback = "M5,6 H11 Q15,6 15,10 V18 M11,14 L15,18 L19,14";
     public const string Person = "M12,4 a4,4 0 1 0 0.01,0 Z M4.5,20.5 C4.5,15.5 8,13.5 12,13.5 C16,13.5 19.5,15.5 19.5,20.5";
     public const string Laptop = "M5,6 H19 V16 H5 Z M2.5,19.5 H21.5";

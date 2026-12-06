@@ -1084,4 +1084,18 @@ internal static class CoreStrings
     public static string ConversationDraft_Label_5 => Get("ConversationDraft_Label_5");
     public static string ConversationDraft_Label_6(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ConversationDraft_Label_6"), a0);
     public static string Timeline_RoomRowTo_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Timeline_RoomRowTo_1"), a0);
+    public static string MemoryBudget_Problem_Limit => Get("MemoryBudget_Problem_Limit");
+    public static string MemoryBudget_Problem_Soft => Get("MemoryBudget_Problem_Soft");
+    public static string MemoryBudget_Problem_Hold => Get("MemoryBudget_Problem_Hold");
+    public static string MemoryBudget_Problem_Order => Get("MemoryBudget_Problem_Order");
+    public static string MemoryBudget_Problem_Idle => Get("MemoryBudget_Problem_Idle");
+    public static string ContainerMemory_Phase_Preparing => Get("ContainerMemory_Phase_Preparing");
+    public static string ContainerMemory_Phase_Applying => Get("ContainerMemory_Phase_Applying");
+    public static string ContainerMemory_Phase_Completed => Get("ContainerMemory_Phase_Completed");
+    public static string ContainerMemory_Phase_Failed => Get("ContainerMemory_Phase_Failed");
+    public static string ContainerMemory_Phase_Unknown(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ContainerMemory_Phase_Unknown"), a0);
+    public static string ContainerMemory_Rollback_Succeeded => Get("ContainerMemory_Rollback_Succeeded");
+    public static string ContainerMemory_Rollback_Failed => Get("ContainerMemory_Rollback_Failed");
+    public static string ContainerMemory_Rollback_Unavailable => Get("ContainerMemory_Rollback_Unavailable");
+    public static string ContainerMemory_Problem_Limit(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("ContainerMemory_Problem_Limit"), a0, a1);
 }
