@@ -69,4 +69,7 @@
   <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>予定</value><comment> | sites: PhoneShell.cs entries | ja chars: 2</comment></data>
   <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>ゴール</value><comment> | sites: PhoneShell.cs entries | ja chars: 3</comment></data>
   <data name="PhoneShell_Export" xml:space="preserve"><value>会話を書き出す</value><comment> | sites: PhoneShell.cs header | ja chars: 7</comment></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ メンバー</value><comment> | sites: PhoneShell.cs entries | ja chars: 6</comment></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ ルーム</value><comment> | sites: PhoneShell.cs entries | ja chars: 5</comment></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>プロフィールと操作</value><comment> | sites: PhoneShell.cs header / page | ja chars: 9</comment></data>
 </root>
