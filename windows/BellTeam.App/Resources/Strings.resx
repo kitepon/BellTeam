@@ -64,11 +64,17 @@
   <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>決裁箱</value><comment> | sites: ApprovalsHub.cs:132 Paint: Text(15) ; ApprovalsWindow.cs:31 ApprovalsWindow: Title = ...;  ; ApprovalsWindow.cs:331 Toolbar: Text(20) | ja chars: 3</comment></data>
   <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>答えを送っています…</value><comment> | sites: ApprovalsWindow.cs:685 AnswerArea: Text(14) | ja chars: 10</comment></data>
   <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>指示を送る</value><comment> | sites: ApprovalsWindow.cs:710 AnswerArea: Action() | ja chars: 5</comment></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>ファイルを添付</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>選択肢を選ぶと、ここに書いたコメントと添付も一緒に送ります。</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>外す</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>添付できませんでした。{0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>1つ20MBまでです。</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>この種類のファイルは決裁箱が受け付けません。</value></data>
   <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>答える</value><comment> | sites: ApprovalsWindow.cs:694 AnswerArea: Action() | ja chars: 3</comment></data>
   <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>答えを選ぶ</value><comment> | sites: ApprovalsWindow.cs:698 AnswerArea: Section() | ja chars: 5</comment></data>
   <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>推奨</value><comment> | sites: ApprovalsWindow.cs:702 AnswerArea: Text(11.5) | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>、推奨</value><comment> | sites: ApprovalsWindow.cs:704 AnswerArea: Plain() | ja chars: 3</comment></data>
-  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>選ばずに、指示を書いて返す</value><comment> | sites: ApprovalsWindow.cs:707 AnswerArea: Section() ; ApprovalsWindow.cs:709 AnswerArea: SetName() | ja chars: 13</comment></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>指示やコメントを書いて返す</value><comment> | sites: ApprovalsWindow.cs:707 AnswerArea: Section() ; ApprovalsWindow.cs:709 AnswerArea: SetName() | ja chars: 13</comment></data>
   <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>取り下げ</value><comment> | sites: ApprovalsWindow.cs:663 Answered: Section() | ja chars: 4</comment></data>
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>答え</value><comment> | sites: ApprovalsWindow.cs:663 Answered: Section() | ja chars: 2</comment></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0}が取り下げました：{1}</value><comment>{0} = origin.Who; {1} = reason;  | sites: ApprovalsWindow.cs:664 Answered: Text(14) | ja chars: 15</comment></data>
