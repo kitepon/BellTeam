@@ -690,6 +690,8 @@ async function init() {
   }
   if (!state.botId && bots[0]) state.botId = bots[0].id
   sel.value = state.botId
+  // The Bot picker is only for a panel opened with no Bot and no room; 1:1 and room panels already know who they are about.
+  sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
   renderRoomMembers()
   await loadTree(state.currentDir)
 }
