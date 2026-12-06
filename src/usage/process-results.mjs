@@ -37,7 +37,7 @@ export function usageResultValid(method, value, params = {}) {
     && ['harness', 'model', 'reasoningEffort'].every(key => value.selection[key] === params[key])
   if (method === 'settings.memoryBudget') return memoryBudgetRecordValid(value)
   if (method === 'settings.updateMemoryBudget') return memoryBudgetRecordValid(value)
-    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => value.budget[key] === params[key])
+    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => value.settings[key] === params[key])
   if (method === 'settings.list') return Array.isArray(value) && usageFeatureIdsValid(value.map(item => item?.id)) && value.every(usageSettingValid)
   if (method === 'settings.configuration') return usageConfigurationValid(params.id, value)
   if (method === 'settings.update') return usageSettingValid(value) && value.id === params.id

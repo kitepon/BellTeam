@@ -81,7 +81,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'backgroundAgent.changed') return exact(params, 'configuration') && backgroundRecordValid(params.configuration)
     && params.configuration.selection !== null && ['harness', 'model', 'reasoningEffort'].every(key => params.configuration.selection[key] === rootParams[key])
   if (method === 'memoryBudget.changed') return exact(params, 'configuration') && memoryBudgetRecordValid(params.configuration)
-    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => params.configuration.budget[key] === rootParams[key])
+    && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => params.configuration.settings[key] === rootParams[key])
   if (method === 'settings.changed') return exact(params, 'id,configuration,epoch') && params.id === rootParams.id && object(params.configuration) && Number.isSafeInteger(params.epoch) && params.epoch >= 0
   if (method === 'onboarding.ensureGuide') return exact(params, 'harness') && Object.hasOwn(HARNESS, params.harness) && params.harness === rootParams.harness
   if (method === 'onboarding.prepareStartup') return exact(params, 'botId,text') && params.botId === rootParams.botId && text(params.text)

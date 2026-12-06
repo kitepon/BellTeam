@@ -150,24 +150,26 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, { backgroundAgent: configuration })
     }
     if (url.pathname === '/api/settings/memoryBudget') {
-      if (request.method !== 'PATCH') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-      if (internal) return json(response, 403, { error: 'MEMORY_BUDGET_OWNER_REQUIRED' })
+      if (!['GET', 'PATCH'].includes(request.method)) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) throw memoryBudgetError('MEMORY_BUDGET_OWNER_REQUIRED', 403)
       if (!settings?.updateMemoryBudget || !settings.hasMemoryBudget?.()) throw memoryBudgetError('MEMORY_BUDGET_UNAVAILABLE', 503)
-      if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? '')) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
-      let input
-      try { input = await readJson(request, 4096) }
-      catch (error) {
+      let memoryBudget
+      try {
+        if (request.method === 'GET') {
+          memoryBudget = await settings.memoryBudgetConfiguration()
+        } else {
+          if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? '')) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
+          const input = await readJson(request, 4096)
+          if (!memoryBudgetInputValid(input)) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
+          if (input.softPercent >= input.holdPercent) throw memoryBudgetError('MEMORY_BUDGET_THRESHOLD_ORDER_INVALID')
+          memoryBudget = await settings.updateMemoryBudget(input, { usageContext: await context('settings.updateMemoryBudget') })
+        }
+      } catch (error) {
         if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message)) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
-        throw error
-      }
-      if (!memoryBudgetInputValid(input)) throw memoryBudgetError('MEMORY_BUDGET_INPUT_INVALID')
-      let configuration
-      try { configuration = await settings.updateMemoryBudget(input, { usageContext: await context('settings.updateMemoryBudget') }) }
-      catch (error) {
         if (error.code?.startsWith('MEMORY_BUDGET_')) throw memoryBudgetError(error.code, error.status)
         throw error
       }
-      return json(response, 200, { memoryBudget: configuration })
+      return json(response, 200, { memoryBudget })
     }
     const settingsMatch = url.pathname.match(/^\/api\/settings\/([A-Za-z]+)$/u)
     if (settingsMatch && request.method === 'PATCH') {
