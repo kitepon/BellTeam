@@ -152,10 +152,10 @@ flowchart LR
 | --- | --- |
 | 文字入力 | UIKitが文字ごとの編集を所有し`setTextFromInput`へ。空/非空、空白以外あり/なしの変化だけrevisionを発行。外部clear/送信失敗復元は同じ文字列でなければrevisionを発行しUIKitへ戻す。入力高さは1〜5行 |
 | 写真 | iPhone/iPadはPhotosPicker。各itemを順にDataへ読みJPEG化し、成功分をその都度添付。途中失敗は先の成功分を残しerror。deferでselectedPhotosを空にする |
-| ファイル | MacのfileImporterはimage・複数選択。全URLをmapで読み終えてから一括追加。途中失敗ならこの一括分を追加しない。取消を含む失敗は画像読込エラー表示 |
+| ファイル | 全OSのfileImporterは`.item`（種類を問わない）・複数選択。画像拡張子は`PendingImage`、それ以外は`PendingFile`へ振り分け、URLドロップも同じ`attachPickedFiles`を通る。途中失敗なら以降を追加せず、ファイル読込エラーを表示。iPhoneの＋はメニュー（写真／ファイル） |
 | ドロップ | 全platformでURLを受け同じ一括読取。空URL配列はfalse、読取失敗もfalseとerror |
 | 貼付け | MessageTextViewはfile URLを画像より先に読む。ファイルは一括、画像itemsは復号できたものを追加し、全て失敗ならcallbackでerror。どちらも無ければ標準の文字貼付け。pasteboard状態はchangeCountでcache |
-| PendingImage | file URLだけ受理。security scopeは読取後deferで解放。UIImageへ復号後、品質0.85のJPEG Dataとpreviewを保持。一般ファイルをメッセージへ送る経路はない |
+| PendingImage | file URLだけ受理。security scopeは読取後deferで解放。UIImageへ復号後、品質0.85のJPEG Dataとpreviewを保持。`PendingFile`はfile URLだけ受理し、生のバイト列・名前・拡張子から決めたMIMEを保持して`POST T/messages`の`files: [{name,mime,data}]`で送る（上限と枚数はサーバー。conversation forward.md "Files"）。履歴の`files[].name`は行にラベルで表示し、ダウンロードはこの版では持たない |
 | 添付除去 | previewの×でID指定削除。画面とdraftの配列へ反映 |
 | ルーム宛先（ルームv2、conversation rooms.md「部屋からの送信」） | `RoomSendMode`（default／auto／all／member）と選んだ`selectedTargets`をdraftへ保持。メニューは「デフォルト（`Room.defaultMemberId`）」「自動判定（Jev）」「全員」とメンバーの複数選択（選ぶとmember。メンバーの項目はメニューを閉じず（`menuActionDismissBehavior(.disabled)`）、外を押すと閉じる。上の3項目は選ぶと閉じる）。送信は`RoomSendMode.request`が`mode`（defaultは省略）と`targets`（memberだけ）を作り、`POST /api/rooms/:id/messages`へ渡す。送信前の宛先エラーは無い（自動判定が使えない時のdefaultへの戻りは本体が行う）。旧の返信者ラベル（routing pending/ready/failed）は描かない |
 | キーボード | Mac/iPad外付けはReturn送信、Shift/Option+Return改行。iPhoneは標準keyCommands |

@@ -343,6 +343,8 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
         let own = bot?.name ?? logName ?? member, other = peerName ?? member
         return direction == "sent" ? "\(own) → \(other)" : "\(other) → \(own)"
     }
+    /// conversation forward.md "Files". Present only on a row that carries files.
+    var files: [MessageFile]? = nil
 
     var isOutgoing: Bool { direction == "outgoing" || sender?.id == "user" }
     var isFork: Bool { seat?.kind == "fork" }
@@ -1073,9 +1075,23 @@ struct ImagePayload: Encodable {
     let data: String
 }
 
+struct FilePayload: Encodable {
+    let name: String
+    let mime: String
+    let data: String
+}
+
+/// 履歴の添付ファイル（forward.md "Files"）。本体の保存先は渡らず、名前だけ見せる。
+struct MessageFile: Decodable, Equatable {
+    let name: String
+    let size: Int?
+}
+
 struct SendMessageBody: Encodable {
     let message: String
     let images: [ImagePayload]
+    /// 画像以外の添付。無い時は送らない。
+    var files: [FilePayload]? = nil
     let targets: [String]?
     /// Room v2 send mode (rooms.md): default / member / all / auto. Omitted outside a room and for the default.
     var mode: String? = nil
@@ -1087,7 +1103,7 @@ struct SendMessageBody: Encodable {
     var forward: ForwardBody? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case message, images, targets, mode, forward
+        case message, images, files, targets, mode, forward
         case replyTo = "reply_to", replyQuote = "reply_quote"
     }
 }

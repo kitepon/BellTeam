@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import UIKit
+import UniformTypeIdentifiers
 
 /// Room v2 composer recipient (rooms.md "部屋からの送信"): the default member, Jev's pick, everyone, or chosen members.
 enum RoomSendMode: String, Equatable {
@@ -31,6 +32,7 @@ final class ConversationDraft: ObservableObject {
     var hasText: Bool { textState }
     @Published private(set) var textRevision = 0
     var attachments: [PendingImage] = []
+    var files: [PendingFile] = []
     var selectedTargets: Set<String> = []
     var roomMode: RoomSendMode = .standard
 
@@ -45,6 +47,7 @@ final class ConversationDraft: ObservableObject {
     func clear() {
         setTextExternally("")
         attachments = []
+        files = []
         selectedTargets = []
         roomMode = .standard
     }
@@ -60,6 +63,23 @@ final class ConversationDraft: ObservableObject {
         emptyState = nextIsEmpty
         textState = nextHasText
         if publishRevision || visibleStateChanged { textRevision += 1 }
+    }
+}
+
+/// 送信前の画像以外の添付。種類は問わず、そのままのバイト列を送る。大きさと枚数の上限はサーバーが決める。
+struct PendingFile: Identifiable {
+    let id = UUID()
+    let name: String
+    let mime: String
+    let data: Data
+
+    init(fileURL url: URL) throws {
+        guard url.isFileURL else { throw BellAPIError.server(String(localized: "ファイルを選んでください。")) }
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        data = try Data(contentsOf: url)
+        name = url.lastPathComponent
+        mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
     }
 }
 

@@ -167,7 +167,7 @@ final class ConversationAppearanceUITests: XCTestCase {
         let member = app.buttons["conversation-bot-one"]
         XCTAssertTrue(member.waitForExistence(timeout: 5))
         member.click()
-        let attach = app.buttons["画像を添付"]
+        let attach = app.buttons["ファイルを添付"]
         XCTAssertTrue(attach.waitForExistence(timeout: 5))
         attach.click()
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5), app.debugDescription)

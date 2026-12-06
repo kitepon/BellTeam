@@ -62,8 +62,8 @@ struct ConversationTimelineState {
         return true
     }
 
-    mutating func beginSend(id: String, body: String, imageCount: Int, at: String, replyTo: ReplyReference? = nil) {
-        pendingSends.append(PendingSend(id: id, body: body, imageCount: imageCount, at: at, replyTo: replyTo, acceptedID: nil))
+    mutating func beginSend(id: String, body: String, imageCount: Int, fileNames: [String] = [], at: String, replyTo: ReplyReference? = nil) {
+        pendingSends.append(PendingSend(id: id, body: body, imageCount: imageCount, fileNames: fileNames, at: at, replyTo: replyTo, acceptedID: nil))
     }
 
     mutating func acceptSend(id: String, serverID: String) {
@@ -89,6 +89,7 @@ private struct PendingSend {
     let id: String
     let body: String
     let imageCount: Int
+    let fileNames: [String]
     let at: String
     let replyTo: ReplyReference?
     var acceptedID: String?
@@ -99,6 +100,6 @@ private struct PendingSend {
                         imageCount: imageCount > 0 ? imageCount : nil, imageUrl: nil, imageUrls: nil,
                         delivery: acceptedID == nil ? "submitting" : "accepted", deliveries: nil,
                         routing: nil, peerName: nil, peerPosition: nil, secretRequest: nil, ownerQuestion: nil,
-                        replyTo: replyTo)
+                        replyTo: replyTo, files: fileNames.isEmpty ? nil : fileNames.map { MessageFile(name: $0, size: nil) })
     }
 }

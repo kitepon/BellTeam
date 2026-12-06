@@ -74,6 +74,15 @@ private struct ConversationContent: View {
     @State private var choosingFile = false
     @State private var selectedPhotos: [PhotosPickerItem] = []
     @State private var visibleAttachments: [PendingImage] = []
+    @State private var visibleFiles: [PendingFile] = []
+    @State private var choosingPhotos = false
+    private var files: [PendingFile] {
+        get { visibleFiles }
+        nonmutating set {
+            store.draft(for: target).files = newValue
+            visibleFiles = newValue
+        }
+    }
     private var attachments: [PendingImage] {
         get { visibleAttachments }
         nonmutating set {
@@ -132,7 +141,7 @@ private struct ConversationContent: View {
             } else {
                 ConversationList(messages: messages, queue: queue, rowContext: rowContext,
                                  hasMore: hasMore, loading: loading, loadingOlder: loadingOlder, olderPagesRead: olderPagesRead,
-                                 bottomInset: 18 + (attachments.isEmpty ? 0 : attachmentStripHeight),
+                                 bottomInset: 18 + (hasAttachments ? attachmentStripHeight : 0),
                                  opening: opening, scrollToBottomRevision: scrollToBottomRevision, jump: jumpRequest,
                                  onLoadOlder: { olderTask = Task { await loadOlder() } },
                                  onRefresh: { await load() },
@@ -274,6 +283,7 @@ private struct ConversationContent: View {
         }
         .onAppear {
             visibleAttachments = store.draft(for: target).attachments
+            visibleFiles = store.draft(for: target).files
             selectedTargets = store.draft(for: target).selectedTargets
             roomMode = store.draft(for: target).roomMode
             BellNotifications.shared.visibleConversation = target
@@ -289,15 +299,16 @@ private struct ConversationContent: View {
             rememberPage()
             if BellNotifications.shared.visibleConversation == target { BellNotifications.shared.visibleConversation = nil }
         }
-        #if targetEnvironment(macCatalyst)
-        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
-            do { try attachImageFiles(result.get()) }
-            catch { errorText = String(localized: "画像を読み込めませんでした。") }
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            do { try attachPickedFiles(result.get()) }
+            catch { errorText = String(localized: "ファイルを読み込めませんでした。") }
         }
+        #if !targetEnvironment(macCatalyst)
+        .photosPicker(isPresented: $choosingPhotos, selection: $selectedPhotos, matching: .images)
         #endif
         .dropDestination(for: URL.self) { urls, _ in
-            do { try attachImageFiles(urls); return !urls.isEmpty }
-            catch { errorText = String(localized: "画像を読み込めませんでした。"); return false }
+            do { try attachPickedFiles(urls); return !urls.isEmpty }
+            catch { errorText = String(localized: "ファイルを読み込めませんでした。"); return false }
         }
         .onChange(of: selectedPhotos) { _, items in
             guard !items.isEmpty else { return }
@@ -527,7 +538,7 @@ private struct ConversationContent: View {
         VStack(spacing: 8) {
             if let room { targetPicker(room) }
             if let replyingTo { replyBar(replyingTo) }
-            ConversationInput(draft: store.draft(for: target), sending: sending, hasAttachments: !attachments.isEmpty,
+            ConversationInput(draft: store.draft(for: target), sending: sending, hasAttachments: hasAttachments,
                               onSend: { Task { await send() } },
                               canStop: currentBotCanStop, stopping: stoppingBotID != nil,
                               onStop: { if case .bot(let id) = target { Task { await stopBot(id, name: title) } } },
@@ -541,16 +552,19 @@ private struct ConversationContent: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "画像を添付"))
-                .help(String(localized: "画像ファイルを添付。ここへドロップ、入力欄へ貼り付けもできます"))
+                .accessibilityLabel(String(localized: "ファイルを添付"))
+                .help(String(localized: "ファイルを添付。ここへドロップ、入力欄へ画像を貼り付けもできます"))
                 #else
-                PhotosPicker(selection: $selectedPhotos, matching: .images) {
+                Menu {
+                    Button { choosingPhotos = true } label: { Label("写真", systemImage: "photo") }
+                    Button { choosingFile = true } label: { Label("ファイル", systemImage: "doc") }
+                } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(BellTheme.violet)
                         .frame(width: 40, height: 40)
                 }
-                .accessibilityLabel("画像を添付")
+                .accessibilityLabel("添付")
                 #endif
             }
             .padding(.horizontal, 8)
@@ -583,7 +597,7 @@ private struct ConversationContent: View {
                         .padding(.vertical, 8)
                         .background(.regularMaterial)
                 }
-                if !attachments.isEmpty { attachmentStrip }
+                if hasAttachments { attachmentStrip }
             }
             .alignmentGuide(.top) { $0[.bottom] }
         }
@@ -628,6 +642,24 @@ private struct ConversationContent: View {
                                 .foregroundStyle(.white, BellTheme.ink.opacity(0.75))
                         }
                         .accessibilityLabel("添付画像\(index + 1)を外す")
+                        .offset(x: 6, y: -6)
+                    }
+                }
+                ForEach(files) { file in
+                    ZStack(alignment: .topTrailing) {
+                        VStack(spacing: 4) {
+                            Image(systemName: "doc").font(.system(size: 22))
+                            Text(file.name).font(.caption2).lineLimit(2).multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(BellTheme.ink)
+                        .frame(width: 60, height: 60)
+                        .padding(2)
+                        .background(BellTheme.canvas, in: RoundedRectangle(cornerRadius: 12))
+                        Button { files.removeAll { $0.id == file.id } } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.white, BellTheme.ink.opacity(0.75))
+                        }
+                        .accessibilityLabel("添付ファイル\(file.name)を外す")
                         .offset(x: 6, y: -6)
                     }
                 }
@@ -701,7 +733,9 @@ private struct ConversationContent: View {
 
     private let attachmentStripHeight: CGFloat = 82
 
-    private var canSend: Bool { !sending && (store.draft(for: target).hasText || !attachments.isEmpty) }
+    private var hasAttachments: Bool { !attachments.isEmpty || !files.isEmpty }
+
+    private var canSend: Bool { !sending && (store.draft(for: target).hasText || hasAttachments) }
 
     @discardableResult
     private func load() async -> ConversationLoadCallResult {
@@ -901,12 +935,13 @@ private struct ConversationContent: View {
         }
     }
 
-    private func restoreUnconfirmedSend(id: String, message: String, images: [PendingImage], reply: ReplyReference?) {
+    private func restoreUnconfirmedSend(id: String, message: String, images: [PendingImage], files sentFiles: [PendingFile], reply: ReplyReference?) {
         timeline.rejectSend(id: id)
         if replyingTo == nil { replyingTo = reply }
         // 送信中に書き始めた続きは消さず、元の本文の後ろへ残す。
         draft = [message, draft].filter { !$0.isEmpty }.joined(separator: "\n")
         attachments = images + attachments
+        files = sentFiles + files
     }
 
     // 押した本文は受付前から会話に表示する。応答のIDで正本と結び、同じ本文を二重に置かない。
@@ -917,27 +952,29 @@ private struct ConversationContent: View {
         defer { sending = false }
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let sent = attachments
+        let sentFiles = files
         let route = target.isRoom ? RoomSendMode.request(roomMode, targets: selectedTargets) : (mode: nil, targets: nil)
         let pendingID = "local-pending-\(UUID().uuidString)"
         let reply = replyingTo
         draft = ""
         attachments = []
+        files = []
         replyingTo = nil
         errorText = nil
         awaitingSendResponse = true
-        timeline.beginSend(id: pendingID, body: message, imageCount: sent.count, at: Date().ISO8601Format(), replyTo: reply)
+        timeline.beginSend(id: pendingID, body: message, imageCount: sent.count, fileNames: sentFiles.map(\.name), at: Date().ISO8601Format(), replyTo: reply)
         hasUnreadMessages = false
         scrollToBottomRevision += 1
         do { try await store.authorizeAIUse(target: target) }
         catch let error where BellAPIError.isAuthenticationError(error) {
             awaitingSendResponse = false
-            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, reply: reply)
+            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             store.requireLogin(for: error)
             return
         }
         catch {
             awaitingSendResponse = false
-            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, reply: reply)
+            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             if appIsActive { await load() }
             errorText = error.localizedDescription
             store.api.diagnostics.report(error, path: "/api/subscription", method: nil, observation: .read(error, retainedData: true))
@@ -946,6 +983,7 @@ private struct ConversationContent: View {
         let body = SendMessageBody(
             message: message,
             images: sent.map { ImagePayload(mime: "image/jpeg", data: $0.data.base64EncodedString()) },
+            files: sentFiles.isEmpty ? nil : sentFiles.map { FilePayload(name: $0.name, mime: $0.mime, data: $0.data.base64EncodedString()) },
             targets: route.targets,
             mode: route.mode,
             replyTo: reply?.id,
@@ -962,7 +1000,7 @@ private struct ConversationContent: View {
             }
         } catch {
             awaitingSendResponse = false
-            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, reply: reply)
+            restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             let reconcile = await SendFailureReconcileObservation.observe(error: error,
                 appActive: appIsActive) { await load() }
             if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
@@ -972,8 +1010,15 @@ private struct ConversationContent: View {
         }
     }
 
-    private func attachImageFiles(_ urls: [URL]) throws {
-        attachments.append(contentsOf: try urls.map(PendingImage.init(fileURL:)))
+    // 画像は従来どおりJPEGにそろえて画像として送り、それ以外は種類を問わずファイルとして送る。
+    private func attachPickedFiles(_ urls: [URL]) throws {
+        for url in urls {
+            if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
+                attachments.append(try PendingImage(fileURL: url))
+            } else {
+                files.append(try PendingFile(fileURL: url))
+            }
+        }
     }
 
     private func loadPhotos(_ items: [PhotosPickerItem]) async {
@@ -1333,6 +1378,9 @@ private struct MessageRow: View, Equatable {
                             } else if message.displayedImageURLs.isEmpty && message.image == true {
                                 Label((message.imageCount ?? 1) > 1 ? "画像\(message.imageCount!)枚" : "画像", systemImage: "photo")
                                     .font(.subheadline)
+                            }
+                            ForEach(message.files ?? [], id: \.name) { file in
+                                Label(file.name, systemImage: "doc").font(.subheadline)
                             }
                             if let text = message.message, !text.isEmpty {
                                 if let origin = message.origin, origin.isForward || origin.isShare {
