@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { dirname, basename } from 'node:path'
 import { TimelineIndex } from './timeline-index.mjs'
 import { contentOf } from './origin-reference.mjs'
+import { CHECKPOINT_MIN_BYTES, CHECKPOINT_STEP_BYTES, loadCheckpoint, saveCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
 
 const readAt = promisify(readFile)
 const DIRECT = 'bellteam.direct-message.v1', INTERIM = 'bellteam.interim-word.v1', STATUS = 'bellteam.delivery-status.v1', SUMMARY = 'bellteam.delivery-summary.v1'
@@ -24,7 +25,9 @@ const word = value => {
 
 export class ConversationStore {
   // machineRow(botId, rowId) -> {sender, at, text} | null: a machine seat's stream row can be quoted and forwarded (machine-stream.md).
-  constructor({ logPath, onCorruption = logCorruption, machineRow = async () => null, machineRecent = async () => [], chunkBytes = CHUNK }) {
+  constructor({ logPath, onCorruption = logCorruption, machineRow = async () => null, machineRecent = async () => [], chunkBytes = CHUNK, indexPath = logPath.replace(/\.jsonl$/u, '') + '.index.json', checkpointMinBytes = CHECKPOINT_MIN_BYTES, checkpointStepBytes = CHECKPOINT_STEP_BYTES }) {
+    this.indexPath = indexPath
+    this.checkpointMinBytes = checkpointMinBytes; this.checkpointStepBytes = checkpointStepBytes
     this.chunkBytes = chunkBytes
     this.machineRecent = machineRecent
     this.machineRow = machineRow
@@ -132,6 +135,39 @@ export class ConversationStore {
     this.queue = run.catch(() => {})
     return run
   }
+  // A checkpoint (conversation-index-checkpoint.mjs) stands in for the records before its offset. Anything that does not match the log
+  // exactly is ignored and the log is read in full.
+  async restoreCheckpoint(fd, ino, size) {
+    const value = await loadCheckpoint(this.indexPath)
+    if (!value || value.ino !== ino || value.offset > size || value.offset < 1) return
+    const same = await tailHashOf((buffer, position) => readAt(fd, buffer, 0, buffer.length, position).then(result => result.bytesRead), value.offset)
+    if (same !== value.tailHash) return
+    const state = this.read
+    for (const row of value.refs) addRef(state, new Ref(null, row, value.strings))
+    for (const [id, status] of value.statuses) state.statuses.set(id, status)
+    for (const [id, text] of value.summaries) state.summaries.set(id, text)
+    state.offset = value.offset; state.lines = value.lines; state.checkpointOffset = value.offset
+    state.corrupt = value.corrupt
+    if (value.corrupt.length) {
+      state.anchorInvalid = true
+      for (const diagnostic of value.corrupt) { try { Promise.resolve(this.onCorruption(Object.freeze({ ...diagnostic }))).catch(() => logCorruption(diagnostic)) } catch { logCorruption(diagnostic) } }
+    }
+  }
+
+  // After a read that left the index CHECKPOINT_STEP_BYTES past the last checkpoint (and past the minimum size), write a new one in the
+  // background. A failed write costs nothing but the next start's time; another process may write the same file (the rename is whole).
+  saveCheckpointLater(fd) {
+    const read = this.read
+    if (!this.indexPath || this.checkpointing || read.offset < this.checkpointMinBytes || read.offset - (read.checkpointOffset ?? 0) < this.checkpointStepBytes) return
+    this.checkpointing = true
+    const snapshot = { ino: read.ino, offset: read.offset, lines: read.lines, corrupt: [...read.corrupt], statuses: [...read.statuses], summaries: [...read.summaries], refs: read.entries.slice() }
+    tailHashOf((buffer, position) => readAt(fd, buffer, 0, buffer.length, position).then(result => result.bytesRead), snapshot.offset)
+      .then(tailHash => tailHash && saveCheckpoint(this.indexPath, { ...snapshot, tailHash }, { stillCurrent: () => this.read === read }))
+      .then(done => { if (done) read.checkpointOffset = snapshot.offset })
+      .catch(() => {})
+      .finally(() => { this.checkpointing = false })
+  }
+
   async readAppended() {
     let info
     try { info = await stat(this.logPath, { bigint: true }) }
@@ -155,8 +191,10 @@ export class ConversationStore {
         this.changed({ all: true })
       }
       const fd = this.read.reader.open(this.logPath)
+      if (reset && this.indexPath) await this.restoreCheckpoint(fd, ino, size)
       const onCorruption = diagnostic => {
         this.read.anchorInvalid = true
+        this.read.corrupt.push(diagnostic)
         // 診断先の失敗や未終端Promiseで、有効な履歴の読取りを止めない。
         try { Promise.resolve(this.onCorruption(diagnostic)).catch(() => logCorruption(diagnostic)) }
         catch { logCorruption(diagnostic) }
@@ -176,14 +214,16 @@ export class ConversationStore {
         if (first) previewChanged = Boolean(this.preview) && buffer.toString('utf8', 0, buffer.indexOf(0x0a)) !== this.preview.text
         first = false
         const { records, lines } = parseRecords(buffer.subarray(0, complete), this.read, onCorruption)
-        const change = applyRecords(records, this.read)
+        // After a reset the whole index was announced (all: true); a first read does not work out who changed.
+        const change = applyRecords(records, this.read, !reset)
         this.read.offset += complete
         this.read.lines += lines
         this.preview = null
-        if (records.length) { changed = true; change.botIds.forEach(id => bots.add(id)); all ||= change.all }
+        if (records.length && !reset) { changed = true; change.botIds.forEach(id => bots.add(id)); all ||= change.all }
       }
       if (changed || previewChanged) this.changed({ botIds: [...bots], all: all || previewChanged })
       this.read.mtimeMs = mtimeMs; this.read.signature = signature
+      this.saveCheckpointLater(fd)
       if (this.read.offset === size) return this.read
       const tail = Buffer.alloc(size - this.read.offset)
       const { bytesRead: tailBytes } = await readAt(fd, tail, 0, tail.length, this.read.offset)
@@ -308,11 +348,12 @@ function peerItem(record, direction, peer, requestSummary) {
 }
 
 function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
   constructor(record, off, len) {
+    if (record === null) { restoreRef(this, off, len); return } // restored from a checkpoint (off = the row, len = its string table)
     const direct = record.schema === DIRECT, fork = record.seat?.kind === 'fork'
     this.schema = word(record.schema)
     this.id = record.schema === INTERIM ? record.id : record.delivery_id
@@ -324,6 +365,16 @@ class Ref {
     this.interest = fork || (direct && typeof record.in_reply_to === 'string')
     this.off = off; this.len = len
   }
+}
+// Same fields in the same order as the constructor above, so restored and parsed Refs share one object shape.
+function restoreRef(ref, row, strings) {
+  const at = index => index === -1 ? undefined : strings[index], flags = row[7]
+  ref.schema = at(row[0]); ref.id = row[1]; ref.at = row[2]
+  ref.from = at(row[3]); ref.target = at(row[4]); ref.bot = at(row[5])
+  ref.stream = (flags & 1) !== 0; ref.durable = (flags & 2) !== 0
+  ref.delivery = at(row[6])
+  ref.interest = (flags & 4) !== 0
+  ref.off = row[8]; ref.len = row[9]
 }
 // The file is read through one descriptor per file generation; a replaced file's descriptor closes a minute after its state is dropped.
 class Reader {
@@ -398,7 +449,7 @@ function changeFor(items, state) {
   return { botIds: [...bots], all }
 }
 // items: { record, off, len } as read from the file; a status record only updates the latest-status map.
-function applyRecords(items, state) {
+function applyRecords(items, state, notify = true) {
   for (const { record: value, off, len } of items) {
     if (value.schema === SUMMARY) {
       // once per delivery: the first summary wins
@@ -420,7 +471,7 @@ function applyRecords(items, state) {
       }
     } else addRef(state, new Ref(value, off, len))
   }
-  return changeFor(items, state)
+  return notify ? changeFor(items, state) : { botIds: [], all: false }
 }
 function addRef(state, ref) {
   state.entries.push(ref)
@@ -428,12 +479,19 @@ function addRef(state, ref) {
     if (!state.byDelivery.has(ref.id)) state.byDelivery.set(ref.id, [])
     state.byDelivery.get(ref.id).push(ref)
   } else if (!state.interims.has(interimKey(ref.bot, ref.id))) state.interims.set(interimKey(ref.bot, ref.id), ref)
-  for (const bot of participants(ref)) {
-    if (!state.byBot.has(bot)) state.byBot.set(bot, [])
-    state.byBot.get(bot).push(ref)
-    const view = state.views.get(bot)
-    if (view && listed(ref)) view.index.set(ref, ref)
+  // The same Bots as participants(ref), without an array and a Set per record (the first read of a large log calls this for every record).
+  if (ref.schema === INTERIM) link(state, ref, ref.bot)
+  else {
+    if (ref.from !== 'user') link(state, ref, ref.from)
+    if (ref.target !== 'user' && ref.target !== ref.from) link(state, ref, ref.target)
   }
+}
+function link(state, ref, bot) {
+  let list = state.byBot.get(bot)
+  if (!list) state.byBot.set(bot, list = [])
+  list.push(ref)
+  const view = state.views.size ? state.views.get(bot) : undefined
+  if (view && listed(ref)) view.index.set(ref, ref)
 }
 function validateRecord(record, line) {
   if (record?.schema === 'bellteam.direct-message.v1' || record?.schema === 'bellteam.interim-word.v1' || record?.schema === 'bellteam.delivery-summary.v1'
@@ -447,12 +505,10 @@ function parseRecords(buffer, state, onCorruption) {
     const bytes = buffer.subarray(start, end), line = state.lines + ++lines
     if (bytes.length) {
       let record, reason
-      if (bytes.includes(0)) reason = 'nul'
-      else {
-        try { record = JSON.parse(bytes.toString('utf8')) } catch { reason = 'syntax' }
-        if (!reason) {
-          try { validateRecord(record, line) } catch { reason = 'schema' }
-        }
+      // A NUL never parses as JSON, so it is looked for only after a parse failure (same reasons as before, one scan less per line).
+      try { record = JSON.parse(bytes.toString('utf8')) } catch { reason = bytes.includes(0) ? 'nul' : 'syntax' }
+      if (!reason) {
+        try { validateRecord(record, line) } catch { reason = 'schema' }
       }
       if (reason) onCorruption(Object.freeze({ code: 'MESSAGE_LOG_INVALID', line, offset: state.offset + start, length: bytes.length, reason }))
       else records.push({ record, off: state.offset + start, len: bytes.length })

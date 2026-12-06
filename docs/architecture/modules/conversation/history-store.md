@@ -61,6 +61,32 @@ No public input, output, message id, status or ordering changes. The one visible
 
 The production log is half that size, so the module's 405 MB heap should fall to about 50 MB; the same file change applies to the parent body's store.
 
+## Checkpoint (F31, Jiz phase 2)
+
+Production 2026-12-06: 603,003 records, 385 MB (129,059 direct, 331,855 status, 139,531 interim words, 2,558 summaries); a start read all of it (about 1.7 s on the 603k-record synthetic log below, more with production's longer bodies) in both the conversation module and the body.
+
+`direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index: the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
+
+```mermaid
+flowchart LR
+  Start["a process reads the log (first read or after a reset)"] --> Load{"checkpoint: same inode, offset within the file, same 64 KiB before offset, well formed?"}
+  Load -->|"yes"| Restore["Refs, statuses, summaries, bad-line diagnostics from the checkpoint (no parsing of the old records)"]
+  Load -->|"no / unreadable / absent"| Full["read the whole log, as before"]
+  Restore --> Tail["read the lines after offset in 8 MB chunks"]
+  Full --> Tail
+  Tail --> Maybe{"log >= 32 MiB and 64 MiB past the last checkpoint?"}
+  Maybe -->|"yes"| Write["write a new checkpoint in the background: slices, a turn between them, temporary file, fsync, rename"]
+  Maybe -->|"no"| Done["serve reads"]
+  Write --> Done
+```
+
+- Any doubt means "no checkpoint": the log is read in full. A failed or interrupted write leaves the old file and costs only the next start's time; nothing waits for it and nothing is refused because of it, so the cache is not a guard.
+- Bad lines found before the offset are stored and reported again to `onCorruption`, and keep `anchorInvalid`, so the durable-dispatch refusal of "a bad line exists" is the same as after a full read.
+- The conversation module and the body each keep their own index (two processes) and may write the same file; each write is a whole file renamed into place, valid for its own offset.
+- The log is not truncated, rewritten or rotated; no reader or writer contract changes. Both stores need the checkpoint of their process only through the file system.
+
+Measured (603k-record synthetic log, 225 MB, 301k Refs; first read of one Bot's view, this host): **1,692 ms -> 1,354 ms** from cheaper index building alone (no array and Set per record, no second NUL scan, no change work on a first read), **-> about 700-780 ms** with a checkpoint (40.7 MB). Heap is unchanged (about 175 MB per process): the index still holds one Ref per record. It grows with the log, about 1.2 us per record to start with a checkpoint; a bound on memory and start time needs the log split into sealed segments, which changes the writer (Molly's) and is not part of this change.
+
 ## Self-exit of the guard
 
 The only refusals are the ones that already existed (`MESSAGE_LOG_INVALID` from a bad line, and now from a body that moved). Each leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index; an unchanged file with a bad line keeps refusing durable dispatch, as before.
