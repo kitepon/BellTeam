@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createApprovalBoxClient } from './client.mjs'
-import { toViewDecision, summarize } from './origin-view.mjs'
+import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
 import { planLink, targetChart } from './link-plan.mjs'
@@ -104,6 +104,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (status === 402) return fail('APPROVALS_SUBSCRIPTION_EXPIRED', 402)
     if (status === 404) return fail('APPROVALS_NOT_FOUND', 404)
     if (status === 429) return fail('APPROVALS_RATE_LIMITED', 429)
+    if (status === 413) return fail('APPROVALS_TOO_LARGE', 413)
+    if (status === 415) return fail('APPROVALS_UNSUPPORTED_TYPE', 415)
     if (status === 400) return Object.assign(fail('APPROVALS_VALIDATION_FAILED', 400), { detail: response.json?.error?.message })
     return fail('APPROVALS_UNAVAILABLE', 503)
   }
@@ -380,9 +382,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       await gate(effect)
       return view(await read(effect, id), effect)
     },
-    async answer({ id, optionId, text, version, idempotencyKey }, effect) {
+    // An answer is any of option, comment and attachments, at least one (Approval Box api.md: option_id, text, attachment_ids; an option may carry a comment and files).
+    async answer({ id, optionId, text, attachmentIds, version, idempotencyKey }, effect) {
       await gate(effect)
-      const response = await abx(effect, 'POST', `/v1/decisions/${id}/answer`, { json: { ...(optionId === undefined ? { text } : { option_id: optionId }), version }, headers: { 'idempotency-key': idempotencyKey } })
+      const response = await abx(effect, 'POST', `/v1/decisions/${id}/answer`, { json: { ...(optionId === undefined ? {} : { option_id: optionId }), ...(text === undefined ? {} : { text }),
+        ...(attachmentIds?.length ? { attachment_ids: attachmentIds } : {}), version }, headers: { 'idempotency-key': idempotencyKey } })
       if (response.status === 409 && response.json?.error?.decision) return { outcome: 'conflict', decision: await view(response.json.error.decision, effect) }
       if (response.status !== 200) throw mapped(response)
       dirty.add(id) // the answer goes first; the task follows on the next tick
@@ -395,6 +399,25 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       const response = await abx(effect, 'GET', `/v1/decisions/${id}/attachments/${aid}`, { raw: true })
       if (response.status !== 200) throw mapped(response)
       return { contentType: response.headers.get('content-type') ?? 'application/octet-stream', size: response.bytes.length, etag: response.headers.get('etag'), data: response.bytes.toString('base64') }
+    },
+    // Answer attachments: a draft is uploaded first, then named in `answer.attachmentIds`. The file is relayed as it is; Approval Box checks size and type.
+    async uploadAttachment({ id, name, contentType, data, idempotencyKey }, effect) {
+      await gate(effect)
+      const response = await abx(effect, 'POST', `/v1/decisions/${id}/attachments?name=${encodeURIComponent(name)}`, { bytes: Buffer.from(data, 'base64'), headers: { 'content-type': contentType, 'idempotency-key': idempotencyKey } })
+      if (response.status !== 200 && response.status !== 201) throw mapped(response)
+      return attachmentView(response.json)
+    },
+    async deleteAttachment({ id, aid }, effect) {
+      await gate(effect)
+      const response = await abx(effect, 'DELETE', `/v1/decisions/${id}/attachments/${aid}`)
+      if (response.status !== 200) throw mapped(response)
+      return { ok: true }
+    },
+    async drafts({ id }, effect) {
+      await gate(effect)
+      const response = await abx(effect, 'GET', `/v1/decisions/${id}/attachments`)
+      if (response.status !== 200) throw mapped(response)
+      return { items: (response.json?.items ?? []).map(attachmentView) }
     },
     async byTask({ project, plan, task }, effect) {
       try {
