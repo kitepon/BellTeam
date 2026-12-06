@@ -551,13 +551,16 @@ test('core: version moves only when the projected content changes; refresh retur
   const refresh = async () => (await x.core.refresh({ projectIds: ['alpha', 'nope'] }, x.effect))
   const first = await refresh()
   assert.deepEqual([first.snapshots.map(s => [s.projectId, s.version]), first.nextRefreshMs], [[['alpha', 1]], 2000])
-  assert.deepEqual((await refresh()).snapshots, [])
+  const quiet1 = await refresh()
+  assert.deepEqual([quiet1.snapshots, quiet1.nextRefreshMs], [[], 10_000], 'F22: nothing moved -> back off')
   x.cli.tokens.alpha = 2
-  assert.deepEqual((await refresh()).snapshots, [])
+  const quiet2 = await refresh()
+  assert.deepEqual([quiet2.snapshots, quiet2.nextRefreshMs], [[], 30_000])
   x.cli.reads.alpha = chartRead({ status: 'done' }); x.cli.tokens.alpha = 3
   x.clock.now += 10_000
   const changed = await refresh()
   assert.deepEqual(changed.snapshots.map(s => [s.version, s.cards[0].state]), [[2, 'done']])
+  assert.equal(changed.nextRefreshMs, 2000, 'a change returns the interval to 2 s')
   await x.chart()
   x.cli.reads.alpha = chartRead({ status: 'blocked' }); x.cli.tokens.alpha = 4
   await x.chart()

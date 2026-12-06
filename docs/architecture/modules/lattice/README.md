@@ -400,7 +400,7 @@ Input: one `lattice.todo_display_open_result.v1` (K3, a457; the 0.112.0 compact 
 | --- | --- | --- |
 | `charts` | `{}` | `bellteam.lattice-charts.v1` |
 | `chart` | `{projectId}` | `bellteam.lattice-chart.v1` (or error `LATTICE_CHART_NOT_FOUND`, 404) |
-| `refresh` | `{projectIds}` (1-50) | `{snapshots:[chart snapshots whose version changed], nextRefreshMs}` (2000 while any chart is asked) |
+| `refresh` | `{projectIds}` (1-50) | `{snapshots:[chart snapshots whose version changed], nextRefreshMs}` (2000 after a round that returned a change; 10000 after one empty round; 30000 after two or more in a row: F22, 2026-12-06, an idle subscribed screen spawned 30 `charts source` per minute, about 5% of a core. A seat write, Owner action or unblock reads at once, so only a write that bypasses the seat tool waits up to 30 s) |
 | `run` | `{from, projectId, args, input, name?}` (`input` object or null; `name` 1-40 plain characters, `args` may be `[]` only with `name`) | `{exitCode, result, stdout, stderr}` |
 | `deliver` | `{}` | `{delivered, failed}` |
 | `nudge` | `{projectIds}` | `{charts, prompted, skipped, failed, filed, routed}` |
