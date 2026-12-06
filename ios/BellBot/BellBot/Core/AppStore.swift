@@ -1165,10 +1165,10 @@ final class AppStore: ObservableObject {
         }
     }
 
-    /// The charts that member made (`createdBy`), read once from the chart list for the 「AIと操作」 buttons.
+    /// The charts that member made (`createdBy`) and that still have tasks (`total > 0`), read once from the chart list for the 「AIと操作」 buttons.
     func latticeCharts(createdBy botId: String) async throws -> [LatticeChartSummary] {
         let list: LatticeChartsList = try await api.get(LatticeChartsModel.path)
-        return list.charts.filter { $0.createdBy == botId }
+        return list.charts.filter { $0.createdBy == botId && $0.total > 0 }
     }
 
     /// 相関図から開いた会話を戻る操作で閉じた時、その帰り先のタブへ移る。帰り先が無ければfalse。
