@@ -52,6 +52,7 @@ public partial class MainWindow : Window, IInspectorHost
         };
         UpdateWelcome(); ProfileLayout();
         model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
+        shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown;
         MessageHost.Rows = MessageList;
         MessageScroll.ScrollChanged += async (_, args) =>
         {
@@ -145,7 +146,9 @@ public partial class MainWindow : Window, IInspectorHost
     }
     // A scroll that stopped half a second ago has no speed.
     private double ScrollSpeed => Environment.TickCount64 - lastScrollUp < 500 ? scrollSpeed : 0;
-    private bool CanReadOlder() => page is null && ConversationArea.Visibility == Visibility.Visible && model.Selected is not null && model.HasMore && !model.Loading;
+    private readonly MessageWindow shown;
+    // F5: rows already held but not drawn are drawn first (a step at a time); only then is an older page read.
+    private bool CanReadOlder() => page is null && ConversationArea.Visibility == Visibility.Visible && model.Selected is not null && (shown.HasHidden || model.HasMore && !model.Loading);
     // The one loop for the first screen and every scroll-back (machine-stream.md "Fill rule"): read older pages while less than the margin is DRAWN above the view; a page that draws almost
     // nothing (all folded) still adds rows, so it does not end the loop. A failed page leaves its error and the loop ends (the count did not grow); the next scroll movement asks again.
     private async Task PrefetchOlderAsync()
@@ -156,11 +159,11 @@ public partial class MainWindow : Window, IInspectorHost
         {
             while (CanReadOlder() && NeedsOlder())
             {
-                var (before, oldest) = (model.Messages.Count, model.Messages.FirstOrDefault()?.Message.Id);
+                var (before, oldest) = (model.Messages.Count + shown.Count, shown.FirstOrDefault()?.Message.Id);
                 await LoadOlderPreservingPositionAsync();
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background); // the new rows are laid out and input is handled before the next page
                 MessageScroll.UpdateLayout();
-                if (model.Messages.Count == before && model.Messages.FirstOrDefault()?.Message.Id == oldest) break; // no page landed (a failed read leaves its error); a folded page merges into the oldest run, which still changes its first row
+                if (model.Messages.Count + shown.Count == before && shown.FirstOrDefault()?.Message.Id == oldest) break; // no page landed (a failed read leaves its error); a folded page merges into the oldest run, which still changes its first row
             }
         }
         finally { prefetching = false; }
@@ -174,7 +177,7 @@ public partial class MainWindow : Window, IInspectorHost
     {
         if (loadingOlder) return;
         loadingOlder = true;
-        try { await model.LoadOlderAsync(); }
+        try { if (shown.HasHidden) shown.Grow(); else await model.LoadOlderAsync(); }
         finally { loadingOlder = false; }
     }
     private async void Reconnect_Click(object sender, RoutedEventArgs e) { if (page?.CanNavigateAway == false || model.Server.Length == 0) return; ShowConversation(); await ConnectAsync(model.Server); }
@@ -442,7 +445,9 @@ public partial class MainWindow : Window, IInspectorHost
     // A quote tap: the original is loaded (JumpToAsync pages older rows first), so centre its row and pulse it.
     private void ScrollToMessageRow(string id, ReplyReference? quote)
     {
-        if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item || MessageList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement row) return;
+        if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
+        shown.Include(item); MessageScroll.UpdateLayout();
+        if (MessageList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement row) return;
         MessageScroll.UpdateLayout(); MessageHost.Reveal(row);
         if (VisualTreeHelper.GetChildrenCount(row) > 0 && VisualTreeHelper.GetChild(row, 0) is MessageCard card) card.Flash(quote);
     }

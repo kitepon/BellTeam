@@ -32,6 +32,7 @@ public static class UiChecks {
       var path = request.RequestUri!.AbsolutePath;
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -212,6 +213,7 @@ public static class UiChecks {
       var path = request.RequestUri!.AbsolutePath;
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -251,6 +253,7 @@ public static class UiChecks {
       if (path.EndsWith("/messages") && request.RequestUri.Query.Contains("before=")) { olderRequested = true; await gate.Task; return JsonSerializer.Serialize(new MessagePage { Items = Rows("old", 20, -100), HasMore = true }, wire); }
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -268,13 +271,14 @@ public static class UiChecks {
     var scroll = (ScrollViewer)window.FindName("MessageScroll");
     ((ListBox)window.FindName("ConversationList")).SelectedItem = workspace.Entries.Single();
     for (var turn = 0; turn < 100 && !(workspace.Messages.Count == 60 && scroll.ScrollableHeight > 0 && !workspace.Loading); turn++) { await Task.Delay(20); await Layout(); }
-    Check(workspace.Messages.Count == 60 && scroll.ScrollableHeight > 3 * scroll.ViewportHeight,"最初のページが長い一覧になりません。");
+    Check(workspace.Messages.Count == 60 && scroll.ScrollableHeight > 0,"最初のページが長い一覧になりません。");
+    Check(Descendants<MessageCard>(root).Count() < 30,"F5: 開いた時に保持した60行をすべて描いています（描いた行 " + Descendants<MessageCard>(root).Count() + "）。");
     Check(!olderRequested,"開いた時に画面が埋まっているのに、古いページを読んでいます。");
     scroll.ScrollToVerticalOffset(2 * scroll.ViewportHeight); await Task.Delay(300); await Layout();   // 2 screens above: more than the 1 screen margin, nothing is asked for
     Check(!olderRequested,"上に1画面分以上あるのに古いページを読んでいます。");
-    scroll.ScrollToVerticalOffset(0.5 * scroll.ViewportHeight); await Layout();   // less than 1 screen above: an older page is asked for
-    for (var turn = 0; turn < 100 && !olderRequested; turn++) { await Task.Delay(20); await Layout(); }
-    Check(olderRequested,"上に1画面分が無いのに古いページを読みません。");
+    // F5: held rows are drawn a step at a time as the Owner reads up; only when all 60 are drawn is an older page asked for.
+    for (var turn = 0; turn < 400 && !olderRequested; turn++) { scroll.ScrollToVerticalOffset(0); await Task.Delay(20); await Layout(); }
+    Check(olderRequested && Descendants<MessageCard>(root).Count() == 60,"保持した行をすべて描いてから古いページを読みません（描いた行 " + Descendants<MessageCard>(root).Count() + "）。");
     scroll.ScrollToVerticalOffset(scroll.VerticalOffset - 300); await Layout();   // the Owner keeps scrolling while the page is on its way
     double Top() => Descendants<MessageCard>(root).Single(card => card.Message?.Id == "first20").TransformToAncestor(scroll).Transform(new Point(0, 0)).Y;
     var before = Top();
@@ -294,6 +298,7 @@ public static class UiChecks {
       var path = request.RequestUri!.AbsolutePath;
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -335,6 +340,7 @@ public static class UiChecks {
       if (request.Method == HttpMethod.Post) return "{\"delivery_id\":\"sent1\"}";
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -361,8 +367,7 @@ public static class UiChecks {
     await Layout(); Check(scroll.ScrollableHeight > 0 && AtNewest(), "開いて最初に描いた画面が最新ではありません（offset " + scroll.VerticalOffset + "、末尾 " + scroll.ScrollableHeight + "）。");
     await Task.Delay(300); await Layout(); Check(workspace.Messages.Count == 60 && AtNewest() && host.IsNewest, "開いた時に画面が埋まっているのに、古いページを読んでいます（行 " + workspace.Messages.Count + "）。");
     // reading up to within one screen of the top reads the older page; the view stays on its row (JumpChecks measures the row), then the Owner goes back to the newest
-    scroll.ScrollToVerticalOffset(0.5 * scroll.ViewportHeight); await Layout();
-    for (var turn = 0; turn < 100 && workspace.Messages.Count < 100; turn++) { await Task.Delay(20); await Layout(); }
+    for (var turn = 0; turn < 400 && workspace.Messages.Count < 100; turn++) { scroll.ScrollToVerticalOffset(0); await Task.Delay(20); await Layout(); }   // F5: the held rows are drawn first, then the page is read
     Check(workspace.Messages.Count >= 100, "上まで読み返しても古いページが届きません（行 " + workspace.Messages.Count + "）。");
     scroll.ScrollToVerticalOffset(scroll.ScrollableHeight); await Layout(); Check(AtNewest() && host.IsNewest, "最新まで戻っても最新を追う状態に戻りません。");
     // (b) a reader of older rows stays where he is when a row arrives, and is told
@@ -393,6 +398,7 @@ public static class UiChecks {
       var path = request.RequestUri!.AbsolutePath; var query = request.RequestUri.Query;
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
@@ -436,6 +442,7 @@ public static class UiChecks {
       var path = request.RequestUri!.AbsolutePath; var query = request.RequestUri.Query;
       object result = path switch {
         "/api/session" => new { authenticated = true, authMode = "local" },
+        "/api/home/session" => new { },
         "/api/setup" => new { phase = "ready", harness = (string?)null, harnesses = Array.Empty<object>(), guideBotId = (string?)null, complete = true, auth = (object?)null },
         "/api/bots" => new { bots = new[] { new { id = "one", name = "ユキ", displayName = "ユキ", color = "indigo" } } },
         "/api/rooms" => new { rooms = Array.Empty<object>() }, "/api/queue" => new { items = Array.Empty<object>() },
