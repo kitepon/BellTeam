@@ -32,6 +32,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     private EditorWindow? embedded;
     private UpdateContent? updateContent;
     private bool inSubPage;
+    private Action? subBack;   // F24: the back control of the open sub-page, so the phone back key leaves one level, not two
     // A phone shows the page list, then one page at a time (the Android shell sets these before Show). HiddenPages are pages the app covers itself.
     internal bool Compact { get; set; }
     internal HashSet<SettingsPage> HiddenPages { get; } = [];
@@ -91,7 +92,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         sidebar!.IsVisible = !showingPane; divider!.IsVisible = false; rightPane!.IsVisible = showingPane;
     }
     // The back key of a phone page: from a page back to the list, then the window closes.
-    public bool GoBack() { if (!Compact || !showingPane) return false; showingPane = false; ApplyCompact(); return true; }
+    public bool GoBack() { if (!Compact || !showingPane) return false; if (inSubPage && subBack is { } up) { up(); return true; } showingPane = false; ApplyCompact(); return true; }
 
     public async Task InitializeAsync(SettingsPage page = SettingsPage.Profile)
     {
@@ -390,7 +391,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
     // A page opened from inside a page (a feature, the summary AI): the toolbar gets a back control that returns to the category.
     private void ShowSubPage(string title, Control content, Action back)
     {
-        inSubPage = true;
+        inSubPage = true; subBack = back;
         var button = SettingsUi.Capsule("‹ " + SettingsPageInfo.Title(selected), Brushes.Transparent, SettingsUi.Violet, 8, 13, new Thickness(8, 4));
         button.Click += (_, _) => back();
         SetToolbar(button, title, null); pane.Content = content;
