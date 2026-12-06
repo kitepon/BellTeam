@@ -212,7 +212,7 @@ struct HarnessAuthenticationDestination: View {
 /// The result of a press shows on the pressed button, and a failure right under it.
 @MainActor
 struct HarnessAuthenticationView: View {
-    private enum Acting { case start, refresh, cancel }
+    private enum Acting { case start, refresh, cancel, remove }
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.scenePhase) private var scenePhase
@@ -220,6 +220,7 @@ struct HarnessAuthenticationView: View {
     @StateObject private var installFlow: HarnessInstallFlow
     @State private var input = ""
     @State private var confirming = false
+    @State private var confirmingRemoval = false
     @State private var errorText: String?
     @State private var acting: Acting?
     /// A press changed the login here: the list's older "signed out" mark no longer applies to this screen.
@@ -293,6 +294,12 @@ struct HarnessAuthenticationView: View {
             Button("始めない", role: .cancel) { }
             Button("今の認証を手放して始める", role: .destructive) { run(.start) { try await flow.start() } }
         } message: { Text(flow.harness.startWarning ?? "") }
+        .alert("認証を削除しますか？", isPresented: $confirmingRemoval) {
+            Button("削除しない", role: .cancel) { }
+            Button("認証を削除", role: .destructive) { run(.remove) { try await flow.remove() } }
+        } message: {
+            Text("\(title)の保存された認証を削除します。認証し直すまで、このAIは使えません。" + (flow.harness.id == "claude" ? "動いているメンバーは、再起動するまで今の認証で動き続けます。" : ""))
+        }
         .task { if installFlow.install?.isMissing != true { await perform(method: "GET") { try await flow.refresh() } } }
         // The press ended and the CLI is there: the login can be read now.
         .onChange(of: installFlow.install) { old, next in
@@ -353,6 +360,10 @@ struct HarnessAuthenticationView: View {
                     .foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("harness-auth-unavailable")
             }
+            Button(acting == .remove ? "削除しています…" : "認証を削除", role: .destructive) { confirmingRemoval = true }
+                .buttonStyle(.borderless)
+                .disabled(blocked)
+                .accessibilityIdentifier("harness-auth-remove")
             errorLine
             if blocked { refreshButton }
         }
