@@ -125,7 +125,7 @@ public sealed class MarkdownView : RichTextBox
         hyperlink.RequestNavigate += (_, args) =>
         {
             try { Process.Start(new ProcessStartInfo(args.Uri.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception error) { MessageBox.Show(AppStrings.MarkdownView_RenderLink_1(error.Message), "BellTeam"); }
+            catch (Exception error) { MessageBox.Show(AppStrings.MarkdownView_RenderLink_1(UserError.Text(error)), "BellTeam"); }
             args.Handled = true;
         };
         return hyperlink;

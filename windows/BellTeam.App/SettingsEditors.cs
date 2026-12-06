@@ -361,5 +361,5 @@ public sealed partial class SettingsWindow : EditorWindow
         SetToolbar(button, title, null); pane.Content = content;
     }
     private void Reopen() { var page = selected; inSubPage = true; _ = SelectAsync(page); }
-    private static string ErrorText(Exception error) => error is BellApiException { Status: not null } ? error.Message : AppStrings.EditorWindow_RunAsync_1(error.Message);
+    private static string ErrorText(Exception error) => error is BellApiException { Status: not null } ? UserError.Text(error) : AppStrings.EditorWindow_RunAsync_1(UserError.Text(error));
 }

@@ -89,7 +89,7 @@ internal static class MacUi
     public static void OpenUrl(Uri address, Action<string> failed)
     {
         try { Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true }); }
-        catch (Exception error) { failed(AppStrings.StartupViews_OpenUrl_1(error.Message)); }
+        catch (Exception error) { failed(AppStrings.StartupViews_OpenUrl_1(UserError.Text(error))); }
     }
 }
 
@@ -252,7 +252,7 @@ internal sealed class ServerSetupView : StartupBackdrop
     {
         error.Visibility = Visibility.Collapsed;
         try { connect(address.Text); }
-        catch (Exception failure) { error.Text = failure.Message; error.Visibility = Visibility.Visible; }
+        catch (Exception failure) { error.Text = UserError.Text(failure); error.Visibility = Visibility.Visible; }
     }
 }
 
@@ -336,7 +336,7 @@ internal sealed class ServerGuideView : ScrollViewer
     private void Copy(string text, Button button)
     {
         try { copy(text); failure.Visibility = Visibility.Collapsed; }
-        catch (Exception error) { Fail(AppStrings.StartupViews_Copy_1(error.Message)); return; }
+        catch (Exception error) { Fail(AppStrings.StartupViews_Copy_1(UserError.Text(error))); return; }
         MacUi.Relabel(button, AppStrings.ApprovalsWindow_Answered_7, "\uE73E");
     }
 }

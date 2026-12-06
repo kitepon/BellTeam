@@ -122,7 +122,7 @@ public sealed class SeatControlBar : StackPanel
         {
             if (token.IsCancellationRequested || seat != requestedSeat) return;
             capabilities = null;
-            capabilityError = AppStrings.SeatControlBar_ReadCapabilitiesAsync_2(error.Message);
+            capabilityError = AppStrings.SeatControlBar_ReadCapabilitiesAsync_2(UserError.Text(error));
         }
         finally
         {
@@ -346,7 +346,7 @@ public sealed class SeatControlBar : StackPanel
         }
         catch (Exception error) when (!token.IsCancellationRequested)
         {
-            if (version == panelVersion) panelHost.Child = new TextBlock { Text = error.Message, Foreground = Brushes.Crimson, TextWrapping = TextWrapping.Wrap };
+            if (version == panelVersion) panelHost.Child = new TextBlock { Text = UserError.Text(error), Foreground = Brushes.Crimson, TextWrapping = TextWrapping.Wrap };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
@@ -367,7 +367,7 @@ public sealed class SeatControlBar : StackPanel
             if (Supports("inspection"))
             {
                 try { info = await current.GetSeatInspectionAsync(bot.Id, token); }
-                catch (Exception error) when (!token.IsCancellationRequested) { inspectionError = error.Message; }
+                catch (Exception error) when (!token.IsCancellationRequested) { inspectionError = UserError.Text(error); }
             }
             if (version != panelVersion || token.IsCancellationRequested) return;
 
@@ -429,7 +429,7 @@ public sealed class SeatControlBar : StackPanel
         }
         catch (Exception error) when (!token.IsCancellationRequested)
         {
-            if (version == panelVersion) panelHost.Child = new TextBlock { Text = error.Message, Foreground = Brushes.Crimson, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            if (version == panelVersion) panelHost.Child = new TextBlock { Text = UserError.Text(error), Foreground = Brushes.Crimson, FontSize = 12, TextWrapping = TextWrapping.Wrap };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }

@@ -189,7 +189,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         {
             var link = SettingsUi.Capsule(AppStrings.HarnessAuthenticationWindow_Render_17, Brushes.Transparent, SettingsUi.Violet, 8, 13, new Thickness(0, 4, 0, 4)); link.HorizontalAlignment = HorizontalAlignment.Left; link.Margin = new Thickness(0, 10, 0, 0);
             System.Windows.Automation.AutomationProperties.SetAutomationId(link, "harness-auth-link");
-            link.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true }); } catch (Exception error) { Status.Text = AppStrings.HarnessAuthenticationWindow_Render_18(error.Message); } };
+            link.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true }); } catch (Exception error) { Status.Text = AppStrings.HarnessAuthenticationWindow_Render_18(UserError.Text(error)); } };
             return link;
         }
         void AddUserCode(string code)
@@ -237,7 +237,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         // Trony 11-08: a transient read failure is shown and the next tick reads again; the next success clears it.
-        catch (Exception error) { readFailed = true; Status.Text = error.Message; }
+        catch (Exception error) { readFailed = true; Status.Text = UserError.Text(error); }
         finally { reading = null; }
     }
 }

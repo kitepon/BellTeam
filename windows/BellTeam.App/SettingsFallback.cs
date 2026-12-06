@@ -69,7 +69,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         }
         catch (Exception error)
         {
-            readError = AppStrings.SettingsFallback_ReadAsync_3(error.Message);
+            readError = AppStrings.SettingsFallback_ReadAsync_3(UserError.Text(error));
             retrying = true;
         }
         finally { reading = false; }
@@ -100,7 +100,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
             catalog = response.Models;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { catalogError = error.Message; }
+        catch (Exception error) { catalogError = UserError.Text(error); }
         finally { catalogReading = false; }
         if (!token.IsCancellationRequested) Render();
     }

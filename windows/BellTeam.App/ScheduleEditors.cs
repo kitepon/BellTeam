@@ -69,7 +69,7 @@ public sealed class SchedulesWindow : EditorWindow
             if (!keepError) errorText = null;
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { return; }
-        catch (Exception error) { entries ??= []; errorText = error.Message; }
+        catch (Exception error) { entries ??= []; errorText = UserError.Text(error); }
         keepError = false; Render();
     }
     private static DateTimeOffset NextAt(Schedule schedule) => schedule.NextRunAt is { } next && DateTimeOffset.TryParse(next, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? at : DateTimeOffset.MaxValue;
@@ -328,7 +328,7 @@ public sealed class ScheduleEditorView : EditorFormView
         if (!CanSave) return Task.CompletedTask;
         Dictionary<string, object?> body; ConversationEntry picked;
         try { body = Collect(out picked); }
-        catch (ArgumentException error) { Show(error.Message); return Task.CompletedTask; }
+        catch (ArgumentException error) { Show(UserError.Text(error)); return Task.CompletedTask; }
         return RunAsync(async () =>
         {
             try { await workspace.Planning.SaveScheduleAsync(picked.Target, initial?.Schedule.Id, body, Token); }

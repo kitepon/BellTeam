@@ -95,6 +95,10 @@ New-ItemProperty -Path $taskRegistry -Name NoModify -Value 1 -PropertyType DWord
 New-ItemProperty -Path $taskRegistry -Name NoRepair -Value 1 -PropertyType DWord -Force | Out-Null
 Write-Output "BellTeamを導入しました: $taskInstall"
 if ($taskFromRelease) { Remove-Item -LiteralPath $taskWork -Recurse -Force -ErrorAction SilentlyContinue }
+if (!$SkipShareTarget -and $taskFromRelease) {
+    # The share-in registration builds and signs a sparse package with makeappx (Windows SDK) and trusts its certificate (one UAC prompt); the published build ships neither, so it is only done from a source checkout.
+    Write-Output '他のアプリからの「共有」先には登録していません: 公開版の導入では登録できません（Windows SDKの makeappx で署名付きパッケージを作る必要があるため）。必要な場合はソースの scripts/register-windows-share-target.ps1 を実行します。'
+}
 if (!$SkipShareTarget -and !$taskFromRelease) {
     # Share-in (a283): the one UAC prompt trusts the signing certificate. Without the Windows SDK nothing is registered, and the message says how to add it.
     if (Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin\*\x64\makeappx.exe') -ErrorAction SilentlyContinue) {

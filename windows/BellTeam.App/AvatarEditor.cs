@@ -81,7 +81,7 @@ public sealed class AvatarPicker : StackPanel
             if (outcome is null) return;
             Value = outcome.DataUrl; Selection = outcome.Selection; await LoadAsync(); Chosen?.Invoke(outcome);
         }
-        catch (Exception error) { status.Text = EditorText.ImageUnreadable + error.Message; }
+        catch (Exception error) { status.Text = EditorText.ImageUnreadable + UserError.Text(error); }
     }
     // The initial and the tile colour follow the name and theme colour being typed, as the Mac AvatarView does.
     public void SetIdentity(string name, string color)
@@ -101,7 +101,7 @@ public sealed class AvatarPicker : StackPanel
             var bitmap = await decode(Convert.FromBase64String(requested[(comma + 1)..]));
             if (Value == requested) { image.Source = bitmap; placeholder.Visibility = Visibility.Collapsed; status.Text = ""; }
         }
-        catch (Exception error) { if (Value == requested) status.Text = AppStrings.AvatarEditor_LoadAsync_2(error.Message); }
+        catch (Exception error) { if (Value == requested) status.Text = AppStrings.AvatarEditor_LoadAsync_2(UserError.Text(error)); }
     }
 }
 

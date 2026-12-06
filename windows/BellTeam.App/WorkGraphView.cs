@@ -68,7 +68,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         try { await Model.RunAsync(opener, source.Token); }
         catch (OperationCanceledException) when (source.IsCancellationRequested) { }
         // A bug in the model is shown, not swallowed: the stream is not retried.
-        catch (Exception error) { fault = AppStrings.WorkGraphView_RunAsync_1(error.Message); }
+        catch (Exception error) { fault = AppStrings.WorkGraphView_RunAsync_1(UserError.Text(error)); }
         finally
         {
             if (ReferenceEquals(cancel, source)) { cancel = null; CompositionTarget.Rendering -= OnRendering; }

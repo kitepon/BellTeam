@@ -80,7 +80,7 @@ public sealed class DesktopNotifications(INotificationSink sink, SettingsStore s
         }
         catch (Exception error)
         {
-            Enabled = false; Error = AppStrings.DesktopNotifications_SetEnabledAsync_1(error.Message);
+            Enabled = false; Error = AppStrings.DesktopNotifications_SetEnabledAsync_1(UserError.Text(error));
             try { await sink.StopAsync(); } catch (Exception cleanup) { Error += AppStrings.DesktopNotifications_SetEnabledAsync_2(cleanup.Message); }
         }
         finally { Changed(nameof(Enabled)); Changed(nameof(Error)); Changed(nameof(Status)); changing.Release(); }
@@ -95,7 +95,7 @@ public sealed class DesktopNotifications(INotificationSink sink, SettingsStore s
         }
         catch (Exception error)
         {
-            Enabled = false; Error = AppStrings.DesktopNotifications_NotifyAsync_1(error.Message);
+            Enabled = false; Error = AppStrings.DesktopNotifications_NotifyAsync_1(UserError.Text(error));
             try { await sink.StopAsync(); } catch (Exception cleanup) { Error += AppStrings.DesktopNotifications_SetEnabledAsync_2(cleanup.Message); }
             Changed(nameof(Enabled)); Changed(nameof(Error)); Changed(nameof(Status));
         }

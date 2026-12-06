@@ -56,7 +56,7 @@ public class EditorWindow : Window
         var close = false;
         try { close = await operation(); }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
-        catch (Exception error) { Status.Text = error is Core.BellApiException { Status: not null } ? error.Message : AppStrings.EditorWindow_RunAsync_1(error.Message); }
+        catch (Exception error) { Status.Text = error is Core.BellApiException { Status: not null } ? UserError.Text(error) : AppStrings.EditorWindow_RunAsync_1(UserError.Text(error)); }
         finally { Busy = false; Actions.IsEnabled = true; Body.IsEnabled = SaveButton.IsEnabled = !Saved; CloseButton.IsEnabled = true; if (Saved) CloseButton.Content = AppStrings.ApprovalsWindow_NotUsable_1; }
         if (close) { if (closePage is { } returnToHost) returnToHost(); else Close(); }
     }

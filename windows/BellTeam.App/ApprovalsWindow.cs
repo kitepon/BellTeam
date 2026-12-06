@@ -746,7 +746,7 @@ internal sealed class ApprovalsPage : Grid
                 if (file is null) { attachNote = AppStrings.ApprovalsWindow_Attach_Failed(AttachWhy(outcome.Ack)); break; }
                 FilesOf(decision.Id!).Add(file);
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { attachNote = AppStrings.ApprovalsWindow_Attach_Failed(error.Message); break; }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { attachNote = AppStrings.ApprovalsWindow_Attach_Failed(UserError.Text(error)); break; }
         }
         if (Running) Paint("attach");
     }

@@ -41,11 +41,11 @@ internal sealed class HarnessInstallRunner(HarnessAuthenticationApi api, string 
                 await Task.Delay(wait, token);
                 try { Apply(await api.InstallStatusAsync(harness, token)); wait = every; }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (Exception error) { Error = error.Message; Changed?.Invoke(); wait = wait * 2 > Longest ? Longest : wait * 2; }
+                catch (Exception error) { Error = UserError.Text(error); Changed?.Invoke(); wait = wait * 2 > Longest ? Longest : wait * 2; }
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (Exception error) { Error = error.Message; }
+        catch (Exception error) { Error = UserError.Text(error); }
         finally { running = false; Pressing = false; if (!token.IsCancellationRequested) Changed?.Invoke(); }
     }
 }

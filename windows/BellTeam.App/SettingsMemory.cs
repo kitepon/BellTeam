@@ -128,7 +128,7 @@ public sealed partial class SettingsWindow
             catch (OperationCanceledException) when (pageToken.IsCancellationRequested) { return; }
             catch (BellApiException error) when (error.Status == HttpStatusCode.Conflict) { budgetFailure = AppStrings.SettingsMemory_Conflict; reread = true; }
             catch (Exception error) when (BellApiException.IsResultUnconfirmed(error)) { budgetFailure = AppStrings.SettingsMemory_SaveUnconfirmed; reread = true; }
-            catch (BellApiException error) { budgetFailure = Failure(error, error.Message.Length != 0 ? error.Message : AppStrings.SettingsMemory_SaveFailed); }
+            catch (BellApiException error) { budgetFailure = Failure(error, UserError.Text(error).Length != 0 ? UserError.Text(error) : AppStrings.SettingsMemory_SaveFailed); }
             finally { saving = false; }
             if (reread) { record = null; await LoadAsync(); } else Render();
         }
@@ -146,7 +146,7 @@ public sealed partial class SettingsWindow
             try { operation = await planning.ApplyContainerMemoryAsync(limit.Value, requestId, pageToken); }
             catch (OperationCanceledException) when (pageToken.IsCancellationRequested) { return; }
             catch (Exception error) when (BellApiException.IsResultUnconfirmed(error)) { operation = null; }
-            catch (BellApiException error) { containerFailure = Failure(error, error.Message.Length != 0 ? error.Message : AppStrings.SettingsMemory_ApplyFailed); Render(); return; }
+            catch (BellApiException error) { containerFailure = Failure(error, UserError.Text(error).Length != 0 ? UserError.Text(error) : AppStrings.SettingsMemory_ApplyFailed); Render(); return; }
             await WatchAsync(requestId);
         }
 

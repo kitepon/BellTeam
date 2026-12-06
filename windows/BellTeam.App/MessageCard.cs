@@ -271,7 +271,7 @@ public sealed class MessageCard : ContentControl
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
         var (comment, content) = origin is null ? (text, "") : Timeline.OriginParts(message);
         try { body!.Source = comment; contentBody!.Source = content; }
-        catch (NotSupportedException error) { body!.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(error.Message))); }
+        catch (NotSupportedException error) { body!.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run(UserError.Text(error)))); }
         if (Timeline.IsThinkingBubble(Message)) { body!.Document.FontStyle = FontStyles.Italic; body.Document.Foreground = Muted; } // every Source change builds a new document, so the style is set after it
         body!.Visibility = comment.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         contentBorder!.Visibility = content.Length != 0 ? Visibility.Visible : Visibility.Collapsed;

@@ -412,7 +412,7 @@ public sealed class GoalEditorView : ScrollViewer, ISheetSave
         saving = true; Update();
         try { await goals.ChangeAsync(editor.Selection, editor.Action, objectiveText, tokenBudget); close(); return; }
         catch (BellApiException login) when (login.RequiresLogin) { }
-        catch (Exception failure) { errorText.Text = failure.Message; }
+        catch (Exception failure) { errorText.Text = UserError.Text(failure); }
         finally { saving = false; Update(); }
     }
 }

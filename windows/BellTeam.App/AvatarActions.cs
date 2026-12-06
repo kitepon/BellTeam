@@ -138,7 +138,7 @@ public sealed class AvatarActionsView : Grid, IDisposable
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return false; }
         catch (BellApiException error) when (error.RequiresLogin) { return false; }
-        catch (Exception error) { if (!session.Saving && !lifetime.IsCancellationRequested) errorText = AppStrings.AvatarActions_LoadSettingsAsync_1(error.Message); return false; }
+        catch (Exception error) { if (!session.Saving && !lifetime.IsCancellationRequested) errorText = AppStrings.AvatarActions_LoadSettingsAsync_1(UserError.Text(error)); return false; }
         finally { loading = false; if (!lifetime.IsCancellationRequested) Rebuild(); }
     }
 
