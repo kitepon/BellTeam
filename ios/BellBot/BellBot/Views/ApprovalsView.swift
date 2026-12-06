@@ -503,6 +503,10 @@ private struct ApprovalDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var choice: Choice?
     @State private var draft = ""
+    @State private var comment = ""
+    @State private var files: [PendingFile] = []
+    @State private var choosingFile = false
+    @State private var fileError: String?
     @State private var copied = false
     @State private var viewing: ApprovalAttachment?
 
@@ -660,10 +664,17 @@ private struct ApprovalDetailView: View {
                 let label = d.options.first { $0.id == id }?.label ?? ""
                 Text(ApprovalText.confirm(label: label, d: d)).font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                TextField("コメント（任意）", text: $comment, axis: .vertical).lineLimit(1...5)
+                    .padding(8).background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityIdentifier("approval-comment")
+                attachments()
                 HStack {
-                    Button("答える") { Task { await model.answer(d, optionId: id, text: nil); self.choice = nil } }
+                    Button("答える") {
+                        let note = comment.trimmingCharacters(in: .whitespacesAndNewlines)
+                        Task { await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files); resetAnswerInput() }
+                    }
                         .buttonStyle(.borderedProminent).accessibilityIdentifier("approval-confirm")
-                    Button("やめる") { self.choice = nil }.buttonStyle(.bordered)
+                    Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }
             case .text:
                 TextEditor(text: $draft).frame(minHeight: 100).padding(6)
@@ -673,14 +684,36 @@ private struct ApprovalDetailView: View {
                 if !trimmed.isEmpty {
                     Text("この指示で返しますか？ 答えると、\(d.addressee)に届きます。").font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.ink)
                 }
+                attachments()
                 HStack {
-                    Button("指示を送る") { Task { await model.answer(d, optionId: nil, text: trimmed); draft = ""; self.choice = nil } }
-                        .buttonStyle(.borderedProminent).disabled(trimmed.isEmpty).accessibilityIdentifier("approval-text-confirm")
-                    Button("やめる") { self.choice = nil }.buttonStyle(.bordered)
+                    Button("指示を送る") { Task { await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files); resetAnswerInput() } }
+                        .buttonStyle(.borderedProminent).disabled(trimmed.isEmpty && files.isEmpty).accessibilityIdentifier("approval-text-confirm")
+                    Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }
             }
         }
         .padding(12).background(BellTheme.violet.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            do { files += try result.get().map(PendingFile.init(fileURL:)); fileError = nil }
+            catch { fileError = String(localized: "ファイルを読み込めませんでした。") }
+        }
+    }
+
+    private func resetAnswerInput() { draft = ""; comment = ""; files = []; fileError = nil; choice = nil }
+
+    /// Files go with the answer; each can be taken off before sending. The size limit (20 MB each) is the server's and shows when the send is refused.
+    @ViewBuilder private func attachments() -> some View {
+        ForEach(files) { file in
+            HStack {
+                Label { Text(verbatim: file.name).lineLimit(1) } icon: { Image(systemName: "paperclip") }.font(.system(size: 13))
+                Spacer()
+                Button { files.removeAll { $0.id == file.id } } label: { Image(systemName: "xmark.circle.fill") }
+                    .buttonStyle(.plain).accessibilityLabel("添付ファイル\(file.name)を外す")
+            }
+        }
+        Button { choosingFile = true } label: { Label("ファイルを添付", systemImage: "paperclip") }
+            .font(.system(size: 13.5, weight: .semibold)).accessibilityIdentifier("approval-attach")
+        if let fileError { Text(fileError).font(.system(size: 12.5)).foregroundStyle(.red) }
     }
 
     @ViewBuilder private func answered(_ d: ApprovalDecision) -> some View {

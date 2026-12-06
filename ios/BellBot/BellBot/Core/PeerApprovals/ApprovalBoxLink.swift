@@ -116,9 +116,26 @@ final class ApprovalBoxLink: ObservableObject, ChildJoinSource {
 
     // MARK: Answers
 
-    func answer(_ id: String, optionId: String?, text: String?) async -> ApprovalWriteOutcome {
+    /// `files` are uploaded as draft attachments first (the file's own id is its idempotency key, so a press after an unknown result reuses the upload), then sent in the one answer.
+    /// The peer path takes no drafts (refused attachments_unsupported): there the same files go inside the answer.
+    func answer(_ id: String, optionId: String?, text: String?, files: [PendingFile] = []) async -> ApprovalWriteOutcome {
         guard let client, let held = decisions.first(where: { $0.id == id }) else { return .refused("no_session") }
-        return ApprovalWriteOutcome(await client.answer(id, optionId: optionId, text: text, version: held.version))
+        var attachmentIds: [String] = []
+        var peerFiles: [AnswerFile] = []
+        upload: for file in files {
+            switch await client.uploadDraftAttachment(id, fileName: file.name, contentType: file.mime, data: file.data, idempotencyKey: file.id.uuidString) {
+            case .uploaded(let attachment): attachmentIds.append(attachment.id)
+            case .refused(let code, _) where code == "attachments_unsupported":
+                attachmentIds = []
+                peerFiles = files.map { AnswerFile(bytes: $0.data, contentType: $0.mime, name: $0.name) }
+                break upload
+            case .refused(let code, _): return .refused(code)
+            case .unknown: return .draftKept
+            case .gone: return .closedElsewhere
+            case .noSession: return .refused("no_session")
+            }
+        }
+        return ApprovalWriteOutcome(await client.answer(id, optionId: optionId, text: text, version: held.version, attachmentIds: attachmentIds, files: peerFiles))
     }
 
     func hold(_ id: String, held: Bool) async -> ApprovalWriteOutcome {
