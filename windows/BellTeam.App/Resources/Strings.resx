@@ -173,6 +173,8 @@
   <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>保存結果を確認</value><comment> | sites: AvatarActions.cs:76 Rebuild: Bordered() ; MemberEditors.cs:468 RenderNotices: LinkButton() ; MemberEditors.cs:469 RenderNotices: LinkButton() | ja chars: 7</comment></data>
   <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>選択を破棄</value><comment> | sites: AvatarActions.cs:77 Rebuild: Bordered() | ja chars: 5</comment></data>
   <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>画像情報を再読込</value><comment> | sites: AvatarActions.cs:81 Rebuild: Bordered() | ja chars: 8</comment></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>小画像を削除</value><comment> | sites: AvatarActions.cs Rebuild: Bordered() | ja chars: 5</comment></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>大画像を削除（小画像と同じに戻す）</value><comment> | sites: AvatarActions.cs Rebuild: Bordered() | ja chars: 16</comment></data>
   <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>画像をドラッグして、使いたい部分を枠に合わせてね。</value><comment> | sites: AvatarEditor.cs:128 AvatarCropView: Text = ...; {FontSize = 13, Margin = new Thickness(0, 0, 0, 20)} | ja chars: 25</comment></data>
   <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>拡大・縮小</value><comment> | sites: AvatarEditor.cs:132 AvatarCropView: Text = ...; {FontSize = 13, Margin = new Thickness(0, 0, 0, 12)} | ja chars: 5</comment></data>
   <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>アバター画像の拡大・縮小</value><comment> | sites: AvatarEditor.cs:134 AvatarCropView: SetName() | ja chars: 12</comment></data>

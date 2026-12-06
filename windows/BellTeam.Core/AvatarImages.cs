@@ -127,6 +127,23 @@ public sealed class AvatarImageSession
         finally { Saving = false; Changed?.Invoke(); }
     }
 
+    public async Task ClearAsync(ManagementApi api, string botId, AvatarVariant variant, Func<AvatarVariant, string?> version, Func<Task> refresh, CancellationToken token)
+    {
+        if (Saving) return;
+        refreshFailed.Remove(variant); SetError(variant, null);
+        var before = version(variant);
+        Saving = true; Changed?.Invoke();
+        try
+        {
+            await api.ClearAvatarAsync(botId, variant, token);
+            await ApplyAsync(new(AvatarSaveOutcome.Saved), variant, before, version, refresh, CoreStrings.AvatarImages_VersionChanged_1);
+        }
+        catch (BellApiException error) when (error.RequiresLogin) { SetError(variant, BotProfileText.LoginNeeded); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { SetError(variant, error.Message); }
+        finally { Saving = false; Changed?.Invoke(); }
+    }
+
     // True when the sheet should close (the save is confirmed).
     public async Task<bool> ConfirmAsync(ManagementApi api, string botId, AvatarVariant variant, Func<AvatarVariant, string?> version, Func<Task> refresh, CancellationToken token)
     {

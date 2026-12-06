@@ -20,6 +20,16 @@ public sealed class AvatarInspectorTests
         : JsonSerializer.Serialize(new { bot = new { avatar = "", avatarSource = "", avatarCrop = (object?)null, avatarLarge = value.Render, avatarLargeSource = value.Source, avatarLargeCrop = value.Crop } }, BellApi.Json);
 
     [Theory]
+    [InlineData(AvatarVariant.Small, """{"avatar":"","avatarSource":"","avatarCrop":null}""")]
+    [InlineData(AvatarVariant.Large, """{"avatarLarge":"","avatarLargeSource":"","avatarLargeCrop":null}""")]
+    public async Task ClearingPatchesOnlyThatImagesFieldsEmptyWithANullCrop(AvatarVariant variant, string body)
+    {
+        var (api, calls) = Server((_, _) => StubHandler.Json("{\"bot\":{}}"));
+        await api.ClearAvatarAsync("bot-one", variant);
+        Assert.Equal((HttpMethod.Patch, "/api/bots/bot-one", body), Assert.Single(calls));
+    }
+
+    [Theory]
     [InlineData(AvatarVariant.Small, new[] { "avatar", "avatarCrop", "avatarSource" })]
     [InlineData(AvatarVariant.Large, new[] { "avatarLarge", "avatarLargeCrop", "avatarLargeSource" })]
     public async Task SavingSendsOnlyThatImagesThreeFieldsInOnePatch(AvatarVariant variant, string[] keys)

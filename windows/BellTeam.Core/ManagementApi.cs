@@ -15,6 +15,9 @@ public sealed class ManagementApi(BellApi api)
         try { await Api.WriteAsync<System.Text.Json.JsonElement>(HttpMethod.Patch, new ChatTarget(id, false).Path, AvatarWire.Body(variant, selection), token); return new(AvatarSaveOutcome.Saved); }
         catch (Exception error) when (AvatarWire.IsConnectionLoss(error, token)) { return await ConfirmAvatarAsync(id, variant, selection, token); }
     }
+    // Clearing is idempotent (the three fields of one variant emptied, crop null), so it needs no read-back.
+    public Task ClearAvatarAsync(string id, AvatarVariant variant, CancellationToken token = default)
+        => Api.WriteAsync<System.Text.Json.JsonElement>(HttpMethod.Patch, new ChatTarget(id, false).Path, BotImageFields.Cleared(variant).Wire, token);
     // A read only: compares what the server holds with the selection. A failed read is "unconfirmed", never a reason to send again.
     public async Task<AvatarSaveResult> ConfirmAvatarAsync(string id, AvatarVariant variant, AvatarSelection selection, CancellationToken token = default)
     {
