@@ -77,6 +77,16 @@ public sealed class MachineEventTests
     }
 
     [Fact]
+    public void ALongRunOfOneFoldGroupFoldsInLinearTime()
+    {
+        var rows = Enumerable.Range(0, 30000).Select(i => Event("h" + i, "hook", "fold", group: "hook")).ToArray();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var shown = Timeline.VisibleMachine(rows);
+        Assert.Single(shown); Assert.Equal(29999, shown[0].MachineEvent!.Folded.Length);
+        Assert.True(clock.ElapsedMilliseconds < 1000, clock.ElapsedMilliseconds + " ms");   // the per-member array copy took many seconds here
+    }
+
+    [Fact]
     public void AFoldedLineIsClosedUntilPressedThenShowsTheFullTextAndClosesAgain()
     {
         RunSta(() =>
