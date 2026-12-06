@@ -19,7 +19,7 @@
 | 項目 | 確定内容 |
 |---|---|
 | **UI 構成（ハイブリッド）** | BellTeam 本体はネイティブのまま。**ワークスペース枠（ツリー・マルチタブハイライトエディタ・検索・Git Diff・隔離プレビュー・ライブブラウザ枠）のみ共通 Web パネル 1 本**（ビルド不要の自己完結 ESM）で構築し、Apple（`WKWebView`）・Windows（`WebView2`）・Android（`Android.Webkit.WebView`）に埋め込む。Linux は初日から既定ブラウザで全機能を利用可（WebKitGTK 埋め込みも同契約で対応可）。 |
-| **Web パネル＆WS 認証** | ネイティブアプリが既存のオーナー認証で `POST /api/workspace/panel-ticket` を呼び、30 秒有効・単発の `ticket` を取得。初回 `GET /api/workspace/panel/open?ticket=...` で `/api/` スコープ限定の `HttpOnly; SameSite=Strict` 短命セッションへ交換して URL から `ticket` を消去する。全 OS の WebView・Linux 既定ブラウザ・WebSocket 接続を単一経路に統一する。 |
+| **Web パネル＆WS 認証** | ネイティブアプリが既存のオーナー認証で `POST /api/workspace/panel-ticket` を呼び、30 秒有効・単発の `ticket` を取得。初回 `GET /api/workspace/panel/open?ticket=...` で `/api/` スコープ限定の `HttpOnly; SameSite=Strict` 短命セッションへ交換して URL から `ticket` を消去する。全 OS の WebView・Linux 既定ブラウザ・WebSocket 接続を単一経路に統一する。ルーム右ペインは `panel-ticket` に任意の `roomId` を付ける。workspace は conversation の `room-access` でメンバーBotを解決し（`GET /api/workspace/room-members`）、パネル上部のメンバー切替でメンバー全員の開いたファイル/HTML/ブラウザ枠を軽く切り替える（タブは画面内保持のみ・記憶なし。ブラウザ枠はインクの `browser-live-ws` の既存経路）。 |
 | **モジュール分担** | **ミルク（`workspace`）** と **インク（`browser`）** の 2 モジュール完全分離。接点はライブブラウザ WS と設定参照の公開契約のみ。 |
 | **ファイル閲覧・編集・検品（T3 Code 対抗）** | セルフホスト前提で **OS 権限（`bell` / `uid 1000`）で読み書き可能な範囲を閲覧・編集可**（リモート席は `terminals` の固定 SSH 経由で透過実行）。開き始めは対象 Bot の `projectRoot`、ワンタップで `/srv/bellteam/shared` や `/` へ移動可。シンタックスハイライト、マルチタブ、`Cmd/Ctrl+P` ジャンプ、`ripgrep` 全文検索、Side-by-Side / Unified Git Diff、Discard、および **選択行・Diff ハンクから対象 Bot へ抜粋付きで直接指示を送信する連携** を標準搭載する。 |
 | **ブラウザ実行エンジン（軸1）** | 共通設定で **`builtin`（サーバー側ビルトインブラウザ・既定）** と **`external`（登録端末の外部 Chrome：`chrome-ops-mcp` 経由）** を選択可能。Bot 個別設定で上書き可。 |
