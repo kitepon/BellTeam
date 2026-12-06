@@ -1,0 +1,83 @@
+import Foundation
+import SwiftUI
+
+/// workspace-panel client (workspace README): one 30 s ticket, exchanged by the server for the panel session.
+private struct PanelTicketRequest: Encodable { let botId: String?; let path: String? }
+private struct PanelTicket: Decodable { let openPath: String }
+
+extension BellAPI {
+    /// The page address that opens the workspace panel. Nil botId lets the server pick the Bot (a room).
+    func workspacePanelURL(origin: URL, botId: String?, path: String?) async throws -> URL {
+        let ticket: PanelTicket = try await post("/api/workspace/panel-ticket", body: PanelTicketRequest(botId: botId, path: path))
+        guard let url = URL(string: ticket.openPath, relativeTo: origin)?.absoluteURL else { throw URLError(.badURL) }
+        return url
+    }
+}
+
+/// Server file paths in a message become links that open the panel on that file.
+enum WorkspacePathLinks {
+    static let scheme = "bellworkspace"
+    // shortcut: two or more segments, no spaces in names; upgrade if the server prints other path shapes.
+    private static let pathPattern = try! NSRegularExpression(pattern: #"(?<![\p{L}\p{N}_/.:~\-\[(])(?:/[\p{L}\p{N}_.@+\-]+){2,}"#)
+    private static let codePattern = try! NSRegularExpression(pattern: "`([^`\\n]+)`")
+
+    static func url(for path: String) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        return "\(scheme)://open?path=\(path.addingPercentEncoding(withAllowedCharacters: allowed) ?? path)"
+    }
+
+    static func path(from url: URL) -> String? {
+        guard url.scheme == scheme else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "path" }?.value
+    }
+
+    /// Fenced code stays as it is; inline code that is exactly a path becomes a link too.
+    static func linkify(_ source: String) -> String {
+        var fenced = false
+        return source.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") { fenced.toggle(); return String(line) }
+            return fenced ? String(line) : linkifyLine(String(line))
+        }.joined(separator: "\n")
+    }
+
+    private static func linkifyLine(_ line: String) -> String {
+        let ns = line as NSString
+        var out = "", cursor = 0
+        for code in codePattern.matches(in: line, range: NSRange(location: 0, length: ns.length)) {
+            out += linkifyText(ns.substring(with: NSRange(location: cursor, length: code.range.location - cursor)))
+            let inner = ns.substring(with: code.range(at: 1))
+            let whole = NSRange(location: 0, length: (inner as NSString).length)
+            if pathPattern.firstMatch(in: inner, range: whole)?.range == whole {
+                out += "[`\(inner)`](\(url(for: inner)))"
+            } else {
+                out += ns.substring(with: code.range)
+            }
+            cursor = code.range.location + code.range.length
+        }
+        return out + linkifyText(ns.substring(from: cursor))
+    }
+
+    private static func linkifyText(_ text: String) -> String {
+        let ns = text as NSString
+        var out = "", cursor = 0
+        for match in pathPattern.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            var found = ns.substring(with: match.range)
+            let trimmed = found.reversed().prefix { $0 == "." || $0 == "-" }.count
+            found = String(found.dropLast(trimmed))
+            out += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            out += "[\(found)](\(url(for: found)))"
+            cursor = match.range.location + found.utf16.count
+        }
+        return out + ns.substring(from: cursor)
+    }
+}
+
+private struct OpenWorkspacePathKey: EnvironmentKey { static let defaultValue: ((String) -> Void)? = nil }
+extension EnvironmentValues {
+    /// Set by a conversation; MessageText links server paths only where this is set.
+    var openWorkspacePath: ((String) -> Void)? {
+        get { self[OpenWorkspacePathKey.self] }
+        set { self[OpenWorkspacePathKey.self] = newValue }
+    }
+}

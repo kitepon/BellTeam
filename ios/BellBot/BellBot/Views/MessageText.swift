@@ -13,6 +13,7 @@ struct MessageText: View, Equatable {
     var onQuote: ((String) -> Void)?
     var highlight: MarkdownHighlight?
     @Environment(\.openURL) private var openURL
+    @Environment(\.openWorkspacePath) private var openWorkspacePath
 
     static func == (lhs: MessageText, rhs: MessageText) -> Bool {
         lhs.source == rhs.source && lhs.fontSize == rhs.fontSize
@@ -63,14 +64,16 @@ struct MessageText: View, Equatable {
     }
 
     var body: some View {
-        EnrichedMarkdownText(source, flags: Self.flags)
+        EnrichedMarkdownText(openWorkspacePath == nil ? source : WorkspacePathLinks.linkify(source), flags: Self.flags)
             .markdownTheme(Self.theme(fontSize: fontSize, lineSpacing: lineSpacing))
             .markdownSelectable(true)
             .markdownSelectionColor(BellTheme.violet)
             .markdownSelectionMenu(.init(copyAsMarkdownLabel: String(localized: "Markdownとしてコピー"), customActions: quoteActions))
             .markdownHighlight(highlight)
             .markdownTaskListItemToggleEnabled(false)
-            .onLinkPress { openURL($0) }
+            .onLinkPress { url in
+                if let path = WorkspacePathLinks.path(from: url) { openWorkspacePath?(path) } else { openURL(url) }
+            }
             .accessibilityIdentifier(accessibilityIdentifier ?? "")
     }
 }
