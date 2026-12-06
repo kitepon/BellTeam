@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-06T15:31:15Z",
-  "expiresAt": "2026-12-13T15:31:15Z",
+  "publishedAt": "2026-12-06T15:46:53Z",
+  "expiresAt": "2026-12-13T15:46:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8e45097e8e661923998aba2f14c37a3fba4eec9d",
-      "versionId": "sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af",
+      "sourceCommit": "9e85563a27a447c1137b7f06204cd877321c219e",
+      "versionId": "sha256:36dff70ae4d6ec62481643e4c8b2808caf6835985ee2abe0169a42210692ecbe",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36dff70ae4d6ec62481643e4c8b2808caf6835985ee2abe0169a42210692ecbe"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルと、内蔵ブラウザの仕組みを取り込みます。ブラウザの本体（サイドカー）は別の更新で届けます。直接会話の索引を軽くします。"
+        "内蔵ブラウザのサイドカーを、任意の追加として使えるようにします。入れない設置では何も変わりません。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8e45097e8e661923998aba2f14c37a3fba4eec9d",
-      "versionId": "sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af",
+      "sourceCommit": "9e85563a27a447c1137b7f06204cd877321c219e",
+      "versionId": "sha256:36dff70ae4d6ec62481643e4c8b2808caf6835985ee2abe0169a42210692ecbe",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:38bb33cd0ebeb3e57a3449b6c11670bcc6b385fb14c15b9e1e9493b0033604af"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36dff70ae4d6ec62481643e4c8b2808caf6835985ee2abe0169a42210692ecbe"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルと、内蔵ブラウザの仕組みを取り込みます。ブラウザの本体（サイドカー）は別の更新で届けます。直接会話の索引を軽くします。"
+        "内蔵ブラウザのサイドカーを、任意の追加として使えるようにします。入れない設置では何も変わりません。"
       ]
     },
     {
