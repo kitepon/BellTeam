@@ -257,6 +257,7 @@ test('retirement cancels producer timers and old callback handles cannot issue n
   assert.equal(f.calls.length, before)
   await assert.rejects(f.engine.control('resume'), { code: 'EXECUTION_GENERATION_RETIRED' })
   assert.throws(() => createExecutionDispatcher({ generation: 'bad', ports: { ...f.ports, arbitraryRpc() {} } }), { code: 'EXECUTION_PORTS_INVALID' })
+  assert.throws(() => createExecutionDispatcher({ generation: 'bad', ports: { ...f.ports, memoryBudget: {} } }), { code: 'EXECUTION_PORTS_INVALID' })
 })
 
 test('202 deletion keeps the engine live until background cleanup and its final callback really finish', async t => {
