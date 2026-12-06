@@ -4,6 +4,7 @@ import WebKit
 /// The thin frame around the server's workspace panel (workspace-panel): the app only gets the ticket and shows the page.
 struct WorkspacePanelView: View {
     let botId: String?
+    var roomId: String? = nil
     let path: String?
     /// Set when shown in the side pane (no sheet to dismiss).
     var onClose: (() -> Void)? = nil
@@ -40,7 +41,7 @@ struct WorkspacePanelView: View {
     private func open() async {
         phase = .loading
         guard let origin = store.serverURL else { phase = .failed(String(localized: "接続先が設定されていません")); return }
-        do { phase = .ready(try await store.api.workspacePanelURL(origin: origin, botId: botId, path: path)) }
+        do { phase = .ready(try await store.api.workspacePanelURL(origin: origin, botId: botId, roomId: roomId, path: path)) }
         catch { phase = .failed(error.localizedDescription) }
     }
 }

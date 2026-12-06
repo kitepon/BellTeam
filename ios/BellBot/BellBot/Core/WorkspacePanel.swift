@@ -2,13 +2,13 @@ import Foundation
 import SwiftUI
 
 /// workspace-panel client (workspace README): one 30 s ticket, exchanged by the server for the panel session.
-private struct PanelTicketRequest: Encodable { let botId: String?; let path: String? }
+private struct PanelTicketRequest: Encodable { let botId: String?; let roomId: String?; let path: String? }
 private struct PanelTicket: Decodable { let openPath: String }
 
 extension BellAPI {
-    /// The page address that opens the workspace panel. Nil botId lets the server pick the Bot (a room).
-    func workspacePanelURL(origin: URL, botId: String?, path: String?) async throws -> URL {
-        let ticket: PanelTicket = try await post("/api/workspace/panel-ticket", body: PanelTicketRequest(botId: botId, path: path))
+    /// The page address that opens the workspace panel. A room sends roomId (no botId): the server shows the members' tabs together (older servers ignore it).
+    func workspacePanelURL(origin: URL, botId: String?, roomId: String? = nil, path: String?) async throws -> URL {
+        let ticket: PanelTicket = try await post("/api/workspace/panel-ticket", body: PanelTicketRequest(botId: botId, roomId: roomId, path: path))
         guard let url = URL(string: ticket.openPath, relativeTo: origin)?.absoluteURL else { throw URLError(.badURL) }
         return url
     }
