@@ -60,6 +60,20 @@ final class HarnessAuthenticationFlow: ObservableObject {
         }
     }
 
+    /// Owner-only deletion of the saved login. Claude: integration DELETE /api/accounts/claude/:slot/login (1st when no slot); the other AIs: HarnessAuth POST remove, which answers the signed-out snapshot.
+    func remove() async throws {
+        try await perform(mutation: true) {
+            if harness.id == "claude" {
+                try await api.delete("/api/accounts/claude/\(slot ?? "1st")/login")
+                started = false
+                return try await api.get(path)
+            }
+            let next: HarnessAuthenticationResponse = try await api.post(route("/remove"), body: SetupEmptyBody())
+            started = false
+            return next
+        }
+    }
+
     func respond(_ response: AuthenticationReply.Response, for ui: AuthenticationUI) async throws {
         guard !needsRefresh, auth?.authUi == ui, let reply = ui.reply(response) else {
             throw BellAPIError.server(String(localized: "認証画面が更新されました。状態を確認してから操作してください。"))

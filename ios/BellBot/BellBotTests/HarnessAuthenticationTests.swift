@@ -99,6 +99,23 @@ final class HarnessAuthenticationTests: XCTestCase {
         XCTAssertFalse(log.paths.contains("POST /api/harness-auth/codex/input"))
     }
 
+    func testRemoveSignsOutThroughTheOwnersRouteOfEachAI() async throws {
+        let log = RequestLog()
+        let flow = makeFlow(log) { request, _ in (200, self.response(request.httpMethod == "POST" ? "blocked" : "authenticated")) }
+        try await flow.remove()
+        XCTAssertEqual(flow.auth?.status, .blocked)
+        XCTAssertEqual(log.paths, ["POST /api/harness-auth/codex/remove"])
+
+        let claudeLog = RequestLog()
+        let claude = HarnessAuthenticationOption(id: "claude", name: "Claude", members: 1, startWarning: nil)
+        let second = HarnessAuthenticationFlow(harness: claude, api: makeAPI(claudeLog) { request, _ in
+            request.httpMethod == "DELETE" ? (200, #"{"harness":"claude","slot":"2nd","loggedIn":false}"#) : (200, self.response("blocked"))
+        }, slot: "2nd")
+        try await second.remove()
+        XCTAssertEqual(second.auth?.status, .blocked)
+        XCTAssertEqual(claudeLog.paths, ["DELETE /api/accounts/claude/2nd/login", "GET /api/harness-auth/claude"])
+    }
+
     func testFailedStartIsNotRetriedOrReportedAsStarted() async throws {
         let log = RequestLog()
         let flow = makeFlow(log) { _, _ in (409, #"{"error":"HARNESS_AUTH_RELOGIN_UNSUPPORTED","message":"BellTeamを更新してください。"}"#) }
