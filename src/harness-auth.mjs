@@ -104,7 +104,10 @@ export class HarnessAuth {
         if (cause.code === 'AUTH_RESPONSE_NOT_ISSUED') { error.code = cause.code; error.status = 409; error.message = cause.message }
         throw error
       }
-      if (receipt.status === 'authenticated') await this.end(harness, slot)
+      if (receipt.status === 'authenticated') {
+        await this.end(harness, slot)
+        if (harness === 'claude') await this.accounts?.list?.().catch(() => {})
+      }
       return this.snapshot(harness, receipt, slot)
     })
   }
@@ -132,7 +135,10 @@ export class HarnessAuth {
   async observe(harness, slot) {
     const key = harnessAuthKey(harness, slot)
     const receipt = await this.call(harness, 'status', {}, slot)
-    if (receipt.status === 'authenticated' && this.sessions.has(key)) await this.end(harness, slot)
+    if (receipt.status === 'authenticated' && this.sessions.has(key)) {
+      await this.end(harness, slot)
+      if (harness === 'claude') await this.accounts?.list?.().catch(() => {})
+    }
     return this.snapshot(harness, receipt, slot)
   }
 

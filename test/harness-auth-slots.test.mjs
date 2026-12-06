@@ -312,3 +312,21 @@ test('one login per slot: both slots log in from prepared tokenFile with a slot-
   await legacy.status('claude')
   assert.ok(!('login' in calls[before]) && !('token_file' in calls[before]))
 })
+
+test('completing Claude auth refreshes accounts.list so stale seats notice the new token stamp', async () => {
+  let listed = 0
+  const client = { async call(_name, args) {
+    if (args.action === 'start') return { structuredContent: receipt('s-1st', { login: 'oauth_token', status: 'blocked', input_required: true }) }
+    if (args.action === 'respond') return { structuredContent: receipt('s-1st', { login: 'oauth_token', status: 'authenticated', input_required: false }) }
+    return { structuredContent: receipt('s-1st', { login: 'oauth_token', status: 'authenticated', input_required: false }) }
+  } }
+  const auth = new HarnessAuth({ bots: new Map(), client, accounts: {
+    async prepare(_harness, slot) { return { configurationRoot: `/synthetic/${slot}`, history: 'shared', tokenFile: `/home/synthetic/.bellteam-accounts/claude/${slot}/oauth-token` } },
+    async list() { listed++; return { harnesses: [{ harness: 'claude', slots: [{ slot: '1st', loggedIn: true, label: null }] }] } },
+  } })
+  await auth.start('claude')
+  const beforeInput = listed
+  const done = await auth.input('claude', inputFor('s-1st'))
+  assert.equal(done.auth.status, 'authenticated')
+  assert.equal(listed, beforeInput + 2, 'list called once before respond and once after authentication completes')
+})
