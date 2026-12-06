@@ -349,6 +349,24 @@ flowchart TD
 | 端末キー入力 | [ScreenKeyBar／ScreenInputModel（Views/BotScreenKeyBar.swift）](../../../../ios/BellBot/BellBot/Views/BotScreenKeyBar.swift)を端末の下に常時出す（契約は[screen-input](../execution/screen-input.md)）。黒い端末上のダーク配色で、決定(Enter)・取消(Escape)・Tab・中断(Ctrl-C、赤)・矢印4方向と、数字0-9を開閉する行をSF Symbol付きで並べる。1タップ＝`POST /api/bots/:id/screen/key {key}`を1回（自動再試行なし）。送信中は押したキーがスピナー、成功は1.2秒のチェックと触覚、失敗は1行の日本語（409 SCREEN_SEAT_ABSENT=席が起動していません、403=オーナーとしてログインしていません、502/その他=送れませんでした。想定外は診断へ報告）。画面の1秒更新ごとに、前回の答えに関係なく`GET …/screen/approval`を1回取り、`approval_required`の間だけ画面の上に承認バナーを出す。止まる状態は持たない（出口は次の200）：想定外の失敗は連続中1回だけ診断へ報告し次の更新でも取り、次の200で報告の印を戻す。ボタンはサーバーが返す`choices`のlabel（approve_once／deny）で、押すと`POST …/screen/approval {decision,promptDigest}`。409 SCREEN_APPROVAL_CHANGEDは通知して再GET、422 SCREEN_APPROVAL_UNSUPPORTEDはバナーを出さずキーで答えるよう案内、永続許可と自由入力は出さない。503 SCREEN_INPUT_UNAVAILABLE（旧サーバー）はバー全体を黙って隠し、承認GETは続け、次の200でバーを戻す。422は承認ボタンだけ隠し、次の200で戻す。Bot切替でModelを初期化する |
 | 書出し | exportingでボタンを無効化、`GET T/export`のDataをConversationDocumentへ渡しJSON fileExporterを表示。取得失敗はerror/診断、deferでexporting解除。保存失敗もerrorへ。FileDocumentはregularFileContentsだけ読取り、DataをFileWrapperに包む。書出し後に文書状態を消す処理はない |
 
+## ワークスペース枠（workspace-panel の利用側）
+
+契約は [workspace](../workspace/README.md) の `workspace-panel`。アプリは薄い枠だけを持ち、閲覧・編集・Diff はサーバー配信のパネルが行う。
+
+```mermaid
+flowchart LR
+  Folder["ConversationView 右上のフォルダ（メンバー=その Bot、部屋=botId なし）"] --> Req["WorkspaceRequest(path nil)"]
+  Link["MessageText の絶対パス（2区間以上、本文・`コード`、fenced 除く）→ bellworkspace://open?path="] --> Req
+  Req --> Sheet["WorkspacePanelView（sheet）"]
+  Sheet -->|"POST /api/workspace/panel-ticket {botId?, path?}（BellAPI.workspacePanelURL）"| Srv["サーバー（30秒・単発の ticket → openPath）"]
+  Sheet -->|"serverURL + openPath"| Web["WKWebView（store.webDataStore。パネルの HttpOnly cookie は /api/ 限定）"]
+  Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
+```
+
+- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。保存する状態は増やさない。
+- `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
+- 試験：`WorkspacePathLinksTests`。実機・実サーバーでの表示は未確認。
+
 ## 整理候補
 
 - **A-C1**：`ios/BellBot/BellBot/Views/ConversationView.swift:71,75,236,237,240`。添付はdraftとvisibleAttachments、宛先はdraftとselectedTargetsで保持し、表示開始と変更時に相互受渡ししている。

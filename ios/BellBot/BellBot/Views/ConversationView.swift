@@ -111,6 +111,7 @@ private struct ConversationContent: View {
     @State private var scrollToBottomRevision = 0
     @State private var cards = ConversationCardStates()
     @State private var presentedSheet: ConversationSheet?
+    @State private var workspacePath: WorkspaceRequest?
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
@@ -193,6 +194,11 @@ private struct ConversationContent: View {
         .onReceive(store.conversationChanges) { changedTarget in
             if changedTarget == target && appIsActive { Task { await load() } }
         }
+        .environment(\.openWorkspacePath, { workspacePath = WorkspaceRequest(path: $0) })
+        .sheet(item: $workspacePath) { request in
+            WorkspacePanelView(botId: target.isRoom ? nil : target.id, path: request.path)
+                .environmentObject(store)
+        }
         .sheet(item: $presentedSheet) { sheet in
             switch sheet {
             case .peer(let message):
@@ -244,6 +250,11 @@ private struct ConversationContent: View {
                             .foregroundStyle(BellTheme.muted)
                     }
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { workspacePath = WorkspaceRequest(path: nil) } label: { Image(systemName: "folder") }
+                    .accessibilityLabel("ワークスペース")
+                    .accessibilityIdentifier("conversation-workspace")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
@@ -1035,6 +1046,11 @@ private struct ConversationContent: View {
             errorText = String(localized: "画像を読み込めませんでした。")
         }
     }
+}
+
+struct WorkspaceRequest: Identifiable {
+    let id = UUID()
+    let path: String?
 }
 
 enum ConversationSheet: Identifiable {
