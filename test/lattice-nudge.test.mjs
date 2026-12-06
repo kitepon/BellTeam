@@ -350,6 +350,11 @@ test('audit_pending: projectChart extracts verified audit_pending phases and nud
     { plan: 'p-enf', phaseId: 'ph2', title: 'Rev', status: 'reviewing', auditRequired: false, owner: 'bot-b' },
     { plan: 'p-enf', phaseId: 'ph3', title: 'Rej', status: 'rejected', auditRequired: false, owner: 'bot-b' },
   ])
+  // The phase owner is the plan's creator, not the first event of the current revision (a worker after a revise; 2026-12-06).
+  const revised = { state: 'verified', store: { members: [{ plan: { plan_key: 'p-rev', phases: [{ phase_id: 'ph1', title: 'R' }], tasks: [] }, tasks: [], phases: [{ phase_id: 'ph1', status: 'gate_ready' }], created_by: { at: '2026-12-01T00:00:00Z', agent: 'bot-b' }, coordination: { mode: 'conversation' }, activity: { first: { at: '2026-12-05T00:00:00Z', agent: 'bot-a' } } }] } }
+  assert.equal(projectChart({ read: revised, members }).auditPending[0].owner, 'bot-b')
+  delete revised.store.members[0].created_by
+  assert.equal(projectChart({ read: revised, members }).auditPending[0].owner, null)
   // Unverified reads emit no auditPending prompts.
   assert.deepEqual(projectChart({ read: { ...read, state: 'unverified' }, members }).auditPending, [])
 
