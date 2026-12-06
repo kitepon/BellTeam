@@ -71,7 +71,7 @@ public sealed class AvatarPicker : StackPanel
         choose.Click += async (_, _) => await ChooseAsync();
         ChooseButton = choose;
         Children.Add(choose);
-        if (!quiet) { status.FontSize = 12; status.Foreground = Brushes.Firebrick; status.HorizontalAlignment = HorizontalAlignment.Center; return; }
+        if (!quiet) { status.FontSize = 12; status.Foreground = Brushes.Firebrick; status.HorizontalAlignment = HorizontalAlignment.Center; if (!isRoom) return; } // a room's own icon can be removed: the room then shows its default member's avatar
         var remove = new Button { Classes = { "plain" }, Content = LinuxStrings.AvatarEditor_AvatarPicker_1, HorizontalAlignment = HorizontalAlignment.Center, Background = Brushes.Transparent, Foreground = Brushes.SlateGray, FontSize = 12, FontWeight = FontWeight.Normal, Padding = new Thickness(6, 1), Margin = new Thickness(0, 0, 0, 2) };
         AutomationProperties.SetName(remove, LinuxStrings.AvatarEditor_AvatarPicker_1);
         remove.Click += (_, _) => { Value = ""; Selection = null; image.Source = null; placeholder.IsVisible = true; status.Text = LinuxStrings.AvatarEditor_AvatarPicker_3; status.IsVisible = true; };

@@ -115,6 +115,8 @@ internal static class LinuxStrings
     public static string AvatarActions_Rebuild_4 => Get("AvatarActions_Rebuild_4");
     public static string AvatarActions_Rebuild_5 => Get("AvatarActions_Rebuild_5");
     public static string AvatarActions_Rebuild_6 => Get("AvatarActions_Rebuild_6");
+    public static string AvatarActions_Rebuild_7 => Get("AvatarActions_Rebuild_7");
+    public static string AvatarActions_Rebuild_8 => Get("AvatarActions_Rebuild_8");
     public static string AvatarEditor_AvatarCropView_1 => Get("AvatarEditor_AvatarCropView_1");
     public static string AvatarEditor_AvatarCropView_2 => Get("AvatarEditor_AvatarCropView_2");
     public static string AvatarEditor_AvatarCropView_3 => Get("AvatarEditor_AvatarCropView_3");
