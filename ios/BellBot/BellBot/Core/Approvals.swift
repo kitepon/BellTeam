@@ -406,8 +406,8 @@ final class ApprovalsModel: ObservableObject {
 
     /// An answer: `optionId` for a button, `text` for 指示を書いて返す. The connector's ack decides what the person sees; the draft stays on anything but accepted.
     /// Not resent on its own: a failed send leaves the choice for the person to press again.
-    func answer(_ d: ApprovalDecision, optionId: String?, text: String?) async {
-        await send(d) { await self.link.answer(d.id, optionId: optionId, text: text) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
+    func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async {
+        await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
     }
 
     func hold(_ d: ApprovalDecision, hold: Bool) async {
@@ -423,6 +423,7 @@ final class ApprovalsModel: ObservableObject {
             if let banner = accepted() { notes[d.id] = Note(text: banner.text, tone: banner.tone) }
         case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
         case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
+        case .refused("too_large"): notes[d.id] = Note(text: String(localized: "ファイルは1つ20MBまでです。小さくして、もう一度送ってください。"), tone: .orange)
         case .draftKept, .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
         }
     }
