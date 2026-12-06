@@ -109,6 +109,21 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private StopNotice? stopResult;
     private bool loadFailed;
     private readonly Dictionary<string, Task<TImage>> avatars = [];
+    // F14: decoded message images, shared between cards and re-opened conversations; the oldest go first. Cleared with the avatars on sign-out and on a new connection, so a key never outlives its server.
+    private readonly Dictionary<string, Task<TImage>> thumbnails = []; private readonly Queue<string> thumbnailOrder = [];
+    private const int ThumbnailLimit = 64;
+    public Task<TImage> ThumbnailAsync(string path, int limit, Func<byte[], Task<TImage>> decode, CancellationToken token)
+    {
+        var key = limit + ":" + path;
+        if (!(thumbnails.TryGetValue(key, out var shared) && !shared.IsFaulted && !shared.IsCanceled))
+        {
+            shared = LoadAsync(); thumbnails[key] = shared; thumbnailOrder.Enqueue(key);
+            while (thumbnailOrder.Count > ThumbnailLimit) thumbnails.Remove(thumbnailOrder.Dequeue());
+        }
+        return shared.WaitAsync(token);
+        async Task<TImage> LoadAsync() => await decode(await ImageAsync(path, ViewToken));
+    }
+
     public ObservableCollection<ConversationEntry> Entries { get; } = [];
     public ObservableCollection<MessageItem> Messages { get; } = [];
     public CancellationToken ViewToken => selection?.Token ?? connection?.Token ?? CancellationToken.None;
@@ -285,7 +300,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection?.Dispose();
         api = apiFactory(origin);
         terminals = null;
-        avatars.Clear();
+        avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear();
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
         if (!keep) selected = null;
@@ -349,7 +364,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var started = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
-                await foreach (var item in current.EventsAsync(token))
+                using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(token); refreshFault = null;
+                await foreach (var item in current.EventsAsync(streamCts.Token))
                 {
                     var hadError = ConnectionError is not null; var recovered = reconnecting is not null;
                     if (recovered && ConnectionError == reconnecting) ConnectionError = null;
@@ -359,12 +375,13 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     if (typeName == "updates") UpdatesChanged?.Invoke();
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
-                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); }
+                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts); }
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-            catch (Exception error)
+            catch (Exception streamError)
             {
+                var error = refreshFault ?? streamError;
                 if (api != current || token.IsCancellationRequested) return;
                 reconnecting = ReconnectText(error);
                 ConnectionError = reconnecting ?? error.Message;
@@ -375,6 +392,26 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             if (System.Diagnostics.Stopwatch.GetElapsedTime(started) > ReconnectBackoff.StableConnection) attempt = 0;
             try { await RetryDelayAsync(attempt++, token); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        }
+    }
+
+    // F4: events that arrive while a refresh runs share the next one (single flight) instead of queueing one full reload each. A failed refresh ends the stream so the reconnect path handles it as before.
+    /// <summary>False while the window is minimized: the one-second screen read waits (F15).</summary>
+    public bool ScreenReading { get; set; } = true;
+    private bool refreshRunning, refreshAgain; private Exception? refreshFault;
+    private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream)
+    {
+        if (refreshRunning) { refreshAgain = true; return; }
+        refreshRunning = true; _ = FlightAsync();
+        async Task FlightAsync()
+        {
+            try
+            {
+                do { refreshAgain = false; await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); } while (refreshAgain);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error) { refreshFault = error; stream.Cancel(); }
+            finally { refreshRunning = false; }
         }
     }
 
@@ -391,12 +428,15 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         await refreshLock.WaitAsync(token);
         try
         {
-            var bots = await current.GetAsync<BotsResponse>("/api/bots?avatar=omit", token);
-            var rooms = await current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token);
-            var activity = await current.GetAsync<QueueResponse>("/api/queue", token);
-            var owner = await current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
-            var accountsBanner = await AccountsBannerAsync(current, token);
-            var seat = await current.SeatApprovalsAsync(token);
+            // F13: the six reads are independent, so they run together (the first failure in this order is the one thrown, as before).
+            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit", token);
+            var roomsTask = current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token);
+            var activityTask = current.GetAsync<QueueResponse>("/api/queue", token);
+            var ownerTask = current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
+            var bannerTask = AccountsBannerAsync(current, token);
+            var seatTask = current.SeatApprovalsAsync(token);
+            await Task.WhenAll(botsTask, roomsTask, activityTask, ownerTask, bannerTask, seatTask).ConfigureAwait(true);
+            var bots = botsTask.Result; var rooms = roomsTask.Result; var activity = activityTask.Result; var owner = ownerTask.Result; var accountsBanner = bannerTask.Result; var seat = seatTask.Result;
             token.ThrowIfCancellationRequested();
             Owner = owner.Owner; OwnerName = owner.Owner.Name; Changed(nameof(OwnerName));
             if (AccountsBanner != accountsBanner) { AccountsBanner = accountsBanner; Changed(nameof(AccountsBanner)); }
@@ -755,6 +795,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             while (!token.IsCancellationRequested)
             {
                 var started = System.Diagnostics.Stopwatch.StartNew();
+                if (!ScreenReading) { await Task.Delay(TimeSpan.FromSeconds(1), token); continue; }   // F15: the window is minimized
                 try
                 {
                     var result = await current.GetAsync<ScreenResponse>(loadedHistory ? path : path + "?history=1", token);
@@ -763,6 +804,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     if (loadedHistory) next = scrollback.Merge(result.Screen);
                     else { scrollback.Start(result.Screen); next = result.Screen; loadedHistory = true; }
                     SetScreen(next, result.Online, null, result.Machine);
+                    // F15: a machine seat has no key bar, so no approval read, and (as the Mac) its screen is read once.
+                    if (result.Machine) { firstRead.TrySetResult(); return; }
                     await input.RefreshApprovalAsync(token);
                     firstRead.TrySetResult();
                 }
@@ -783,7 +826,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public void SignOut()
     {
         connection?.Cancel(); selection?.Cancel(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
-        all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
+        all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
         DraftChanged();
