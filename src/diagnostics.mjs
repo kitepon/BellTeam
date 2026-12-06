@@ -153,7 +153,9 @@ export class Diagnostics {
     this.investigationsFile = investigationsFile
     this.investigations = {}
     this.rows = new Map()
-    this.pending = Promise.resolve()
+    this.chain = Promise.resolve()
+    this.nextSave = null
+    this.lastSave = null
   }
 
   async initialize({ mode = 'bootstrap' } = {}) {
@@ -178,8 +180,28 @@ export class Diagnostics {
     }
   }
 
+  // 更新は順に行を書き換え、保存は待っている分を1回にまとめる。返事は保存のあと。
+  // 受け付けた更新が全部保存されるまで待つ（停止・引き継ぎの排出が使う）。
+  get pending() {
+    return (async () => {
+      let saving
+      do { saving = this.lastSave; await Promise.allSettled([this.chain, saving]) } while (saving !== this.lastSave)
+    })()
+  }
+
+  mutate(change) {
+    const run = this.chain.then(change)
+    this.chain = run.catch(() => {})
+    return run.then(async ({ result, unchanged, rollback }) => {
+      if (!unchanged) {
+        try { await this.save() } catch (error) { rollback?.(); throw error }
+      }
+      return result
+    })
+  }
+
   record(report) {
-    const task = this.pending.then(async () => {
+    return this.mutate(() => {
       const { code, module, app_version: version, diagnostic_log: log, severity: assessed } = report ?? {}
       const childExit = validateDiagnosticReport(report)
       const [fixed, template, bySender] = reports[code]
@@ -214,11 +236,8 @@ export class Diagnostics {
         } : {}),
       }
       this.rows.set(fingerprint, row)
-      await this.save()
-      return row
+      return { result: row }
     })
-    this.pending = task.catch(() => {})
-    return task
   }
 
   list(status = 'all', limit = 500) {
@@ -226,13 +245,13 @@ export class Diagnostics {
   }
 
   recordModuleRestartLimit(problem) {
-    const task = this.pending.then(async () => {
+    return this.mutate(() => {
       if (!validateModuleRestartLimitProblem(problem)) throw new Error('DIAGNOSTIC_INVALID')
       const evidence = structuredClone(problem)
       if (!validateModuleRestartLimitProblem(evidence)) throw new Error('DIAGNOSTIC_INVALID')
       const fingerprint = createHash('sha256').update(`module_restart_limit:${evidence.moduleId}`).digest('hex')
       const previous = this.rows.get(fingerprint)
-      if (evidence.cleared && (!previous || previous.status === 'resolved')) return previous ? structuredClone(previous) : null
+      if (evidence.cleared && (!previous || previous.status === 'resolved')) return { result: previous ? structuredClone(previous) : null, unchanged: true }
       const row = evidence.cleared ? { ...previous, status: 'resolved' } : {
         ...previous, fingerprint, severity: 'warn', module: 'server', category: 'module_restart_limit',
         message_template: 'BellTeamの部品が30分以内に5回以上再起動しました。再起動は継続しています。',
@@ -240,16 +259,11 @@ export class Diagnostics {
         last_seen: new Date().toISOString(), status: 'open', problem: evidence,
       }
       this.rows.set(fingerprint, row)
-      try { await this.save() }
-      catch (error) {
-        if (previous) this.rows.set(fingerprint, previous)
-        else this.rows.delete(fingerprint)
-        throw error
+      return {
+        result: structuredClone(row),
+        rollback: () => { if (previous) this.rows.set(fingerprint, previous); else this.rows.delete(fingerprint) },
       }
-      return structuredClone(row)
     })
-    this.pending = task.catch(() => {})
-    return task
   }
 
   listSnapshot(status = 'all', limit = 500) {
@@ -285,7 +299,7 @@ export class Diagnostics {
   }
 
   updateInvestigation(fingerprint, { status, note }) {
-    const task = this.pending.then(async () => {
+    return this.mutate(() => {
       if (typeof fingerprint !== 'string' || !/^[a-f0-9]{64}$/u.test(fingerprint)) throw new Error('DIAGNOSTIC_INVALID')
       if (status !== undefined && !['open', 'resolved'].includes(status)) throw new Error('DIAGNOSTIC_INVALID')
       if (note !== undefined && (typeof note !== 'string' || !note.trim() || note.length > 2000)) throw new Error('DIAGNOSTIC_INVALID')
@@ -298,16 +312,21 @@ export class Diagnostics {
         occurrence_count: row.occurrence_count, status: row.status,
       }
       this.rows.set(fingerprint, row)
-      await this.save()
-      return row
+      return { result: row }
     })
-    this.pending = task.catch(() => {})
-    return task
   }
 
-  async save() {
-    await mkdir(dirname(this.file), { recursive: true })
-    await writeAtomic(this.file, [...this.rows.values()])
+  // 書き込み中に来た保存の依頼は、次の1回の書き込みにまとめる。書き込みの開始時点の全行が保存される。
+  save() {
+    if (!this.nextSave) {
+      const after = this.lastSave ?? Promise.resolve()
+      this.nextSave = this.lastSave = after.catch(() => {}).then(async () => {
+        this.nextSave = null
+        await mkdir(dirname(this.file), { recursive: true })
+        await writeAtomic(this.file, [...this.rows.values()])
+      })
+    }
+    return this.nextSave
   }
 }
 

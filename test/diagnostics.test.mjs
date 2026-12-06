@@ -276,3 +276,25 @@ test('サーバーの通知と設定の失敗は、影響ごとのcodeで登録�
   assert.equal((await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: 'notifications' })).severity, 'high')
   assert.equal((await diagnostics.record({ code: 'SERVER_CALL_CONFIGURATION_FAILED', module: 'server', diagnostic_log: 'CALL_CONFIGURATION_FAILED' })).severity, 'warn')
 })
+
+test('同時に来た記録の保存は1回にまとめ、返事は保存のあとにする', async () => {
+  const path = join(root, 'group-commit.json')
+  const diagnostics = new Diagnostics(path)
+  await diagnostics.initialize()
+  const writes = new Set()
+  const save = diagnostics.save.bind(diagnostics)
+  diagnostics.save = () => { const done = save(); writes.add(done); return done }
+  const rows = await Promise.all(Array.from({ length: 50 }, (_, i) => diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server', diagnostic_log: `n=${i}` })))
+  assert.equal(rows.length, 50)
+  assert.ok(writes.size < 10, `writes=${writes.size}`)
+  assert.equal(JSON.parse(await readFile(path, 'utf8'))[0].occurrence_count, 50)
+})
+
+test('pendingは受け付けた記録の保存が済むまで解決しない', async () => {
+  const path = join(root, 'pending-covers-save.json')
+  const diagnostics = new Diagnostics(path)
+  await diagnostics.initialize()
+  void diagnostics.record({ code: 'SERVER_HTTP_503', module: 'server' })
+  await diagnostics.pending
+  assert.equal(JSON.parse(await readFile(path, 'utf8')).length, 1)
+})
