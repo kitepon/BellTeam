@@ -94,6 +94,7 @@ flowchart TD
 - アプリが背景にある間はSSEを閉じる（`MainActivity.OnPause` → `Workspace.PauseListening`）。通知はFCMが届ける。前面へ戻ると（`OnResume` → `ResumeListeningAsync`）一覧を1回読み直してSSEを開き直す。接続・開いている会話・一覧は保つ。
 - 会話のカード画像は幅の2倍（460px）で復号し、全画面ビューアだけが原寸で復号する（Linux/Android共通の`RemoteImage`）。会話一覧の行はメンバーとルームの数だけで、行を作り直さず更新する。
 - ワークスペース枠：Linux版と同じ`WorkspacePanel.OpenAsync`（フォルダのボタンとメッセージ本文の絶対パスの押下）が取ったチケットの`openPath`を、`WorkspacePanelPage`のシステムWebViewで開く（`WorkspacePanel.Show`をPhoneShellが差し替える）。パネルのセッションはサーバーが付ける`HttpOnly`のクッキーで、Accessログインと同じWebViewのクッキー保管に残る。戻る操作はパネルの履歴を先にたどり、別サイトへのリンクはシステムのブラウザで開く。
+- アプリのアイコンはブランド正本から作る。ランチャーのAdaptive Iconは`bellteam-icon-transparent.svg`を432px・安全域66%の前景（`drawable-nodpi/ic_launcher_foreground.png`）に、背景を`#0B0E1D`の単色にする。通知の小アイコン`ic_stat_bell`は`bellteam-icon-monochrome.svg`の白単色のVectorDrawable。アプリ内の画像（埋め込み`BellTeam.png`）はLinux版と同じ`bellteam-icon-dark`のPNG。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Coreの上限付きバックオフ（`ReconnectBackoff`）で再試行を続ける。起動の失敗画面は同じ間隔で自動再試行し、回数の上限で打ち切らない。
 
 ## 画面の文言（多言語対応 第1段）
