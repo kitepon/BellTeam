@@ -183,7 +183,10 @@ export class Diagnostics {
   // 更新は順に行を書き換え、保存は待っている分を1回にまとめる。返事は保存のあと。
   // 受け付けた更新が全部保存されるまで待つ（停止・引き継ぎの排出が使う）。
   get pending() {
-    return Promise.allSettled([this.chain, this.lastSave]).then(() => {})
+    return (async () => {
+      let saving
+      do { saving = this.lastSave; await Promise.allSettled([this.chain, saving]) } while (saving !== this.lastSave)
+    })()
   }
 
   mutate(change) {
