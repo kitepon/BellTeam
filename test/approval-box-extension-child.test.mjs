@@ -529,3 +529,12 @@ test('http: upload sends the raw body with name and type; delete and list route;
   const noKey = reply(); await api(Object.assign((async function* () { yield Buffer.from('abc') })(), { method: 'POST', headers: { 'content-type': 'application/pdf' }, on() {} }), noKey.response, new URL('http://x/api/approvals/K-AAAA/attachments?name=a'))
   assert.equal(noKey.out.status, 400)
 })
+
+test('http: a file over 11 MiB is 413 too_large and never reaches the facade', async () => {
+  let reached = false
+  const api = createApprovalsApi({ facade: { uploadAttachment: async () => { reached = true } }, internal: false })
+  const { out, response } = reply()
+  const request = Object.assign((async function* () { yield Buffer.alloc(6 * 1024 * 1024); yield Buffer.alloc(6 * 1024 * 1024) })(), { method: 'POST', headers: { 'content-type': 'application/pdf', 'idempotency-key': 'abcdefgh-1' }, on() {} })
+  await api(request, response, new URL('http://x/api/approvals/K-AAAA/attachments?name=a.pdf'))
+  assert.equal(out.status, 413); assert.equal(reached, false)
+})

@@ -43,7 +43,7 @@ export function validateApprovalsRequest(method, params, context) {
     && (params.optionId === undefined || str(params.optionId) && params.optionId.length >= 1 && params.optionId.length <= 64) && (params.text === undefined || str(params.text) && params.text.length >= 1 && params.text.length <= 20000)
     && (params.attachmentIds === undefined || Array.isArray(params.attachmentIds) && params.attachmentIds.length <= 10 && params.attachmentIds.every(aid => str(aid) && ATTACHMENT_ID.test(aid))))
   else if (method === 'uploadAttachment') check(approvalsObject(params, ['id', 'name', 'contentType', 'data', 'idempotencyKey']) && decisionId(params.id) && str(params.name) && params.name.length >= 1 && params.name.length <= 255
-    && str(params.contentType) && params.contentType.length <= 200 && str(params.data) && params.data.length <= 28_000_000 && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey))
+    && str(params.contentType) && params.contentType.length <= 200 && str(params.data) && params.data.length <= 15_500_000 && /^[A-Za-z0-9-]{8,64}$/u.test(params.idempotencyKey))
   else if (method === 'deleteAttachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))
   else if (method === 'drafts') check(approvalsObject(params, ['id']) && decisionId(params.id))
   else if (method === 'attachment') check(approvalsObject(params, ['id', 'aid']) && decisionId(params.id) && str(params.aid) && ATTACHMENT_ID.test(params.aid))

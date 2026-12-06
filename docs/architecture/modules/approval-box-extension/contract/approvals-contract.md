@@ -16,7 +16,7 @@ Source facts come from Approval Box `docs/api.md` v0.38 and `docs/owner-credenti
 | `GET /api/approvals?status=pending,held` or `?status=answered,cancelled&cursor=<c>` (+ optional `origin=bellteam\|external`; absent = all; `unknown` counts as `external` for the filter) | `{items:[ViewDecision], nextCursor?}` in Approval Box's order (急ぎ, nearer 期限, older first; answered/cancelled by `updatedAt` newest first) |
 | `GET /api/approvals/:id` | `ViewDecision` |
 | `POST /api/approvals/:id/answer` `{optionId?, text?, attachmentIds?: string[], version}` + `Idempotency-Key: <uuid>` | updated `ViewDecision`. Any of `optionId`, `text`, `attachmentIds` (1 to 10 ids of this decision's drafts) is required, at least one; an option may carry a comment and files (2026-12-06, Owner; Approval Box api.md `option_id`, `text`, `attachment_ids`). `version` is required. 409 `conflict` keeps the drafts: show the new decision and answer again with the same `attachmentIds` |
-| `POST /api/approvals/:id/attachments?name=<url-encoded file name>` | upload one answer file: the body is the file as it is (no multipart), `Content-Type` is the file's type, `Idempotency-Key` required, at most 20 MiB (413 `too_large` otherwise; the server also refuses a type it does not take with 415 `unsupported_type`; show the message). → `Attachment` (a draft, not yet part of an answer). Ten drafts per decision, 50 MB per answer (Approval Box's limits) |
+| `POST /api/approvals/:id/attachments?name=<url-encoded file name>` | upload one answer file: the body is the file as it is (no multipart), `Content-Type` is the file's type, `Idempotency-Key` required, at most 11 MiB (the module frame is 16 MiB and the file rides in it as base64; Approval Box itself allows 20 MB; 413 `too_large` otherwise; the server also refuses a type it does not take with 415 `unsupported_type`; show the message). → `Attachment` (a draft, not yet part of an answer). Ten drafts per decision, 50 MB per answer (Approval Box's limits) |
 | `GET /api/approvals/:id/attachments` | the drafts this decision holds, `{items:[Attachment]}`, for a client that restarts before answering |
 | `DELETE /api/approvals/:id/attachments/:aid` | delete one draft → `{ok:true}`; not possible once an answer holds it (409) |
 | `POST /api/approvals/:id/hold`, `…/unhold` | updated `ViewDecision` |
@@ -94,7 +94,7 @@ Visibility never depends on `kind`. A decision whose `session_label` names a Bel
 | 402 | `subscription_expired` | view 2 |
 | 404 | `not_found` | drop it from the list; `by-task`: no block |
 | 429 | `rate_limited` (`Retry-After`) | wait, same button |
-| 413 | `too_large` | upload only: the file is over 20 MiB; say so, same button |
+| 413 | `too_large` | upload only: the file is over 11 MiB (or Approval Box's limit); say so, same button |
 | 415 | `unsupported_type` | upload only: Approval Box does not take this type; say so, keep the other files |
 | 503 | `unavailable` | view 3 (reconnecting) |
 | 404 on the whole route | module not installed (older body) | view 9 |
