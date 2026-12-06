@@ -103,6 +103,20 @@ public sealed class InspectorTests
         Assert.Equal("lattice", host.Opened);
         window.Close();
     });
+    // The Android member page has no inspector: the member editor itself carries the chart buttons.
+    [Fact]
+    public Task TheMemberEditorShowsTheMembersChartsWhenAskedTo() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("list")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        string? opened = null;
+        var window = new MemberEditorWindow(workspace, "bot-trony", openChart: id => opened = id); window.Show();
+        await Task.Delay(1500); Dispatcher.UIThread.RunJobs();
+        var only = Assert.Single(window.GetVisualDescendants().OfType<Button>(), button => Avalonia.Automation.AutomationProperties.GetAutomationId(button)?.StartsWith("bot-lattice-chart-") == true);
+        only.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("lattice", opened);
+        window.Close();
+    });
     private sealed class ChartHost : IInspectorHost
     {
         public string? Opened;
