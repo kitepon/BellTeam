@@ -220,7 +220,7 @@ struct DesktopWorkspaceView: View {
         let visibleRooms = visibleRooms
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "sparkles").foregroundStyle(BellTheme.violet).font(.title2)
+                Image("BellAppIcon").resizable().scaledToFit().frame(width: 28, height: 28).clipShape(RoundedRectangle(cornerRadius: 6.3, style: .continuous)).accessibilityHidden(true)
                 Text("BellTeam").font(.system(size: 22, weight: .bold, design: .rounded))
                     .fixedSize()
                 UpdateBadge(updates: store.updates) { store.updatePresented = true }
