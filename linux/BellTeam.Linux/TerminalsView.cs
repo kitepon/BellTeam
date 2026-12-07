@@ -186,6 +186,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         if (model.Authorizations.TryGetValue(id, out var state) && state is AuthorizeState.Waiting) model.Authorizations.Remove(id);
     }
 
+    private static readonly string[] AiLogins = ["claude", "codex", "grok", "cursor", "antigravity"];
     private Terminal? Current => model.Find(id);
     private TerminalCheck? Check => model.Checks.GetValueOrDefault(id);
     private bool Checking => model.Checking.Contains(id);
@@ -214,6 +215,8 @@ internal sealed class TerminalDetailView : Grid, IDisposable
             if (maintenance.ObservedAt is { } at) group.Add(Row(LabeledRow(LinuxStrings.TerminalsView_Render_21, TerminalParts.ShortTime(at))));
             body.Children.Add(FormSection(LinuxStrings.TerminalsView_Render_22, group));
         }
+        // The terminal's own AI logins (harness-auth ?terminalId=): the Owner logs in here, never over SSH.
+        body.Children.Add(FormSection(LinuxStrings.SettingsPages_AiPageAsync_1, new GroupCard(AiLogins.Select(harness => Row(TerminalParts.IconRow(SettingsIcons.Key, BotProfileText.HarnessName(harness), Violet, () => _ = HarnessAuthenticationWindow.OpenForTerminalAsync(workspace, OwnerWindow.Of(this), harness, id)))).ToArray())));
         body.Children.Add(FormSection(null, new GroupCard(Row(TerminalParts.IconRow(SettingsIcons.Trash, LinuxStrings.TerminalsView_Render_23, Red, working ? null : AskRemove)))));
         if (errorText is not null) body.Children.Add(FormSection(null, new GroupCard(Row(Banner(errorText)))));
     }

@@ -57,6 +57,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private bool unreadNew; // a row arrived while the reader was away from the newest
     // The same button as the Linux window (a471-latest-button-android): 最新へ when away from the newest, 新着メッセージ when a row arrived below; a tap returns to the newest and follows again.
     private readonly SeatApprovalBar seatApprovalBar = new();
+    private readonly SeatLaunchBar seatLaunchBar = new(loginOnly: true);
         private readonly Button latest = new() { Classes = { "plain" }, Content = Icons.Draw(Icons.ArrowDown, 20, Brushes.White, thickness: 2.2), Width = 40, Height = 40, Padding = default, CornerRadius = new CornerRadius(20), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 12, 12), Background = BellTheme.ProminentFill, Foreground = Brushes.White, IsVisible = false };
     private StackPanel? messageStack;
     private readonly ReplyTargetButton replyTarget;
@@ -161,8 +162,9 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
-        seatApprovalBar.Attach(model); Grid.SetRow(seatApprovalBar, 1); seatApprovalBar.VerticalAlignment = VerticalAlignment.Top;
-        conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(seatApprovalBar);
+        seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => OwnerWindow.Of(this));
+        var topNotices = new StackPanel { Children = { seatLaunchBar, seatApprovalBar }, VerticalAlignment = VerticalAlignment.Top }; Grid.SetRow(topNotices, 1);
+        conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
 
         var settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(settingsBack, AndroidStrings.PhoneShell_A11y_Back);

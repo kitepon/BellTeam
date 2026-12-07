@@ -269,7 +269,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         conversationArea.Background = BellTheme.ConversationBackground; conversationArea.RowDefinitions = new RowDefinitions("52,*,Auto");
         // Mac shows no avatar+name row here: the window title says BellTeam and the toolbar band only carries the corner button.
         // The seat's launch notice and its tool approvals share the strip under the toolbar band; it is added last so the approval buttons are above the messages.
-        seatApprovalBar.Attach(model);
+        seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
         var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
 
         var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model)) };
@@ -416,7 +416,6 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private void UpdateSelection()
     {
         foreach (var (target, row) in rows) row.Classes.Set("selected", model.Selected?.Target == target);
-        seatLaunchBar.Show(model.Selected?.SeatLaunchLine);
         emptyAvatar.Workspace = model; emptyAvatar.Entry = model.Selected;
         UpdateWelcome(); UpdateComposerBand(); UpdateCorner(); UpdateGoalBar();
     }
@@ -979,12 +978,4 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (conversationArea.IsVisible && !readingOlder) { messageColumn.FollowNewest(); UpdateLayout(); } // images that finished loading changed the height
         if (bottomOfPage && settingsPage is { } open) { open.ScrollToEndForRender(); UpdateLayout(); }
     }
-}
-
-// Mac ConversationView top inset: a member's seat launch notice right under the toolbar band, red, up to 3 lines.
-internal sealed class SeatLaunchBar : Border
-{
-    private readonly TextBlock text = new() { Foreground = BellTheme.Red, FontSize = 13, LineHeight = 18, MaxLines = 3, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
-    public SeatLaunchBar() { Background = new SolidColorBrush(Color.Parse("#CCFFFFFF")); Padding = new Thickness(16, 6); Child = text; IsVisible = false; AutomationProperties.SetName(this, LinuxStrings.MainWindow_SeatLaunchBar_1); }
-    public void Show(string? line) { text.Text = line ?? ""; IsVisible = line is not null; }
 }

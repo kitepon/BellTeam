@@ -12,8 +12,11 @@ namespace BellTeam.Linux;
 public sealed class HarnessAuthenticationWindow : EditorWindow
 {
     private readonly HarnessAuthenticationApi api;
-    private readonly HarnessAuthenticationOption harness;
+    private HarnessAuthenticationOption harness;
     private readonly string? slot;
+    // The registered remote terminal this window logs in the AI of (its own CLI account); null for the BellTeam server's own login.
+    private readonly string? terminalId;
+    private readonly string? terminalLabel;
     private readonly string title;
     private readonly Func<string, Task<bool>> confirm;
     private readonly TextBox input = new() { PasswordChar = '•', FontSize = 16 };
@@ -27,13 +30,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     public AuthenticationState? Authentication { get; private set; }
     public bool Started { get; private set; }
     // slot: the Claude account slot this window logs in ("1st"/"2nd"); null is the single login of every other harness.
-    public HarnessAuthenticationWindow(LinuxWorkspace workspace, HarnessAuthenticationOption harness, Func<string, Task<bool>>? confirm = null, string? slot = null) : base(slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot), workspace.ConnectionToken)
+    public HarnessAuthenticationWindow(LinuxWorkspace workspace, HarnessAuthenticationOption harness, Func<string, Task<bool>>? confirm = null, string? slot = null, string? terminalId = null, string? terminalLabel = null) : base(slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot), workspace.ConnectionToken)
     {
-        api = new(workspace.Management.Api); this.harness = harness; this.slot = slot; install = harness.Install;
+        api = new(workspace.Management.Api); this.harness = harness; this.slot = slot; this.terminalId = terminalId; this.terminalLabel = terminalLabel; install = harness.Install;
         if (install is not null && !HarnessCliInstall.Ready(install)) { panel = new HarnessInstallPanel(api, harness.Id, harness.Name, install, Token); panel.Changed += InstallChanged; } title = slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot);
         this.confirm = confirm ?? (async warning => await new AuthenticationConfirmationWindow(warning).ShowDialog<bool?>(this) == true);
         SaveButton.IsVisible = false; CloseButton.Content = LinuxStrings.ApprovalsViews_NotUsable_1; Body.MaxWidth = 650;
-        Deactivated += (_, _) => { input.Text = ""; StopReading(); }; Closed += (_, _) => { input.Text = ""; StopReading(); };
+        Deactivated += (_, _) => { input.Text = ""; StopReading(); }; Closed += (_, _) => { input.Text = ""; StopReading(); CancelRemote(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
     }
     private void InstallChanged(HarnessCliInstall next)
@@ -43,7 +46,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         // It can run now: the login state is read and the install panel is gone.
         panel?.Stop(); panel = null; _ = InitializeAsync();
     }
-    public Task InitializeAsync() => !HarnessCliInstall.Ready(install) ? Task.CompletedTask : PerformAsync(() => api.StatusAsync(harness.Id, Token, slot: slot), clearInput: false);
+    public Task InitializeAsync() => !HarnessCliInstall.Ready(install) ? Task.CompletedTask : PerformAsync(() => api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId), clearInput: false);
 
     private static TextBlock CardBody(string text) => new() { Text = text, FontSize = 16, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) };
     private static Button Pill(string label, bool primary = false, bool enabled = true)
@@ -57,7 +60,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (input.Parent is Panel parent) parent.Children.Remove(input);
         Body.Children.Clear();
         Body.Children.Add(new TextBlock { Text = title, FontSize = 30, FontWeight = FontWeight.Bold, Margin = new Thickness(0, 0, 0, 8) });
-        Body.Children.Add(new TextBlock { Text = harness.UsageText, Foreground = BellTheme.Muted, Margin = new Thickness(0, 0, 0, 20) });
+        Body.Children.Add(new TextBlock { Text = terminalLabel ?? harness.UsageText, Foreground = BellTheme.Muted, Margin = new Thickness(0, 0, 0, 20) });
         if (panel is not null)
         {
             panel.MoveTo(Section(LinuxStrings.HarnessAuthenticationWindow_Render_1));
@@ -82,13 +85,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
                     foreach (var choice in ui.Choices ?? [])
                     {
                         var choose = Pill(choice.Label, enabled: !Busy); choose.HorizontalAlignment = HorizontalAlignment.Left; details.Children.Add(choose);
-                        choose.Click += (_, _) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "choice", id = choice.Id }, Token, slot: slot));
+                        choose.Click += (_, _) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "choice", id = choice.Id }, Token, slot: slot, terminalId: terminalId));
                     }
                 if (!pollingFailed && ui.CanRespond && ui.Stage == "paste_code" && ui.Input == "authorization_code")
                 {
                     details.Children.Add(CardBody(LinuxStrings.HarnessAuthenticationWindow_Render_12)); details.Children.Add(input);
                     var send = Pill(LinuxStrings.HarnessAuthenticationWindow_Render_13, enabled: !Busy); send.HorizontalAlignment = HorizontalAlignment.Left; details.Children.Add(send);
-                    send.Click += (_, _) => { if ((input.Text ?? "").Length == 0) return; var value = input.Text!; input.Text = ""; _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "authorization_code", value }, Token, slot: slot)); };
+                    send.Click += (_, _) => { if ((input.Text ?? "").Length == 0) return; var value = input.Text!; input.Text = ""; _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "authorization_code", value }, Token, slot: slot, terminalId: terminalId)); };
                 }
                 else input.Text = "";
             }
@@ -96,9 +99,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             {
                 var fields = Section(LinuxStrings.HarnessAuthenticationWindow_Render_14); AutomationProperties.SetName(input, LinuxStrings.HarnessAuthenticationWindow_Render_14); fields.Children.Add(input);
                 var send = Pill(LinuxStrings.HarnessAuthenticationWindow_Render_16); send.HorizontalAlignment = HorizontalAlignment.Left; send.Margin = new Thickness(0, 12, 0, 8); fields.Children.Add(send);
-                send.Click += (_, _) => { if ((input.Text ?? "").Length == 0) return; var text = input.Text!; input.Text = ""; _ = PerformAsync(() => api.InputAsync(harness.Id, text, null, Token, slot: slot)); };
+                send.Click += (_, _) => { if ((input.Text ?? "").Length == 0) return; var text = input.Text!; input.Text = ""; _ = PerformAsync(() => api.InputAsync(harness.Id, text, null, Token, slot: slot, terminalId: terminalId)); };
                 var keys = new WrapPanel(); fields.Children.Add(keys);
-                foreach (var key in new[] { "Enter", "Up", "Down", "Tab" }) { var button = Pill(key); button.Click += (_, _) => _ = PerformAsync(() => api.InputAsync(harness.Id, null, key, Token, slot: slot)); keys.Children.Add(button); }
+                foreach (var key in new[] { "Enter", "Up", "Down", "Tab" }) { var button = Pill(key); button.Click += (_, _) => _ = PerformAsync(() => api.InputAsync(harness.Id, null, key, Token, slot: slot, terminalId: terminalId)); keys.Children.Add(button); }
             }
             else input.Text = "";
         }
@@ -106,25 +109,37 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if ((harness.ReloginSupported != false || Authentication is { Status: not "authenticated" }) && Authentication?.AuthUi is not { Binding: not null, Stage: not "complete" }) { var start = Pill(Authentication?.Status == "authenticated" ? LinuxStrings.HarnessAuthenticationWindow_Render_17 : LinuxStrings.HarnessAuthenticationWindow_Render_18); actions.Children.Add(start); start.Click += async (_, _) => await StartAsync(); }
         else if (Authentication?.Status == "authenticated" && !string.IsNullOrEmpty(harness.StartWarning)) details.Children.Add(CardBody(harness.StartWarning));
         var refresh = Pill(LinuxStrings.GoalViews_Render_12); actions.Children.Add(refresh); refresh.Click += async (_, _) => await InitializeAsync();
-        if (Started || Authentication?.AuthUi is { Binding: not null, Stage: not "complete" }) { var cancel = Pill(LinuxStrings.ApprovalsDetail_Answering_5); actions.Children.Add(cancel); cancel.Click += async (_, _) => await PerformAsync(async () => { await api.CancelAsync(harness.Id, Token, slot: slot); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot); }); }
+        if (LoginRunning) { var cancel = Pill(LinuxStrings.ApprovalsDetail_Answering_5); actions.Children.Add(cancel); cancel.Click += async (_, _) => await PerformAsync(async () => { await api.CancelAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); }); }
+    }
+    private bool LoginRunning => Started || Authentication?.AuthUi is { Binding: not null, Stage: not "complete" };
+    // Leaving the screen ends the login it started on the terminal. Best effort at an exit: a terminal that cannot be reached or whose connection changed has already dropped the session (the server forgets it on 409/503).
+    private void CancelRemote() { if (terminalId is not null && LoginRunning) _ = api.CancelAsync(harness.Id, CancellationToken.None, terminalId: terminalId).ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted); }
+    // A terminal login: the terminal's own AI (no server install or slot), opened from the terminal's page or from a member's login notice. owner null shows it as a page (Android).
+    public static async Task OpenForTerminalAsync(LinuxWorkspace workspace, Window? owner, string harnessId, string terminalId)
+    {
+        var terminal = workspace.Terminals.Find(terminalId);
+        var dialog = new HarnessAuthenticationWindow(workspace, new(harnessId, BotProfileText.HarnessName(harnessId), 0, null), slot: null, terminalId: terminalId, terminalLabel: terminal is null ? terminalId : terminal.User + "@" + terminal.Host);
+        _ = dialog.InitializeAsync();
+        if (owner is not null) await dialog.ShowDialog(owner); else dialog.Show();
     }
     public async Task StartAsync()
     {
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
         input.Text = "";
         if (harness.NeedsStartConfirmation(Authentication) && !await confirm(harness.StartWarning!)) return;
-        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot); Started = next.Auth?.Status != "authenticated"; return next; });
+        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = next.Auth?.Status != "authenticated"; return next; });
     }
     private async Task PerformAsync(Func<Task<HarnessAuthenticationResponse>> action, bool clearInput = true)
     {
         if (Busy) return;
         StopReading(); if (clearInput) input.Text = ""; var completed = false;
-        await RunAsync(async () => { var next = await action(); Token.ThrowIfCancellationRequested(); Apply(next); completed = true; return false; });
+        await RunAsync(async () => { try { var next = await action(); Token.ThrowIfCancellationRequested(); Apply(next); completed = true; return false; } catch (BellApiException error) when (terminalId is not null && error.Status is System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.ServiceUnavailable) { Started = false; throw; } });
         pollingFailed = !completed; if (!Token.IsCancellationRequested) Render(); UpdatePolling();
     }
     private void Apply(HarnessAuthenticationResponse next)
     {
-        if (next.Harness != harness.Id) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Apply_1);
+        if (next.Harness != harness.Id || next.TerminalId != terminalId) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Apply_1);
+        if (next.ReloginSupported is { } relogin) harness = harness with { ReloginSupported = relogin };
         if (next.Slot is { } answered && answered != (slot ?? "1st")) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Apply_2);
         var changed = Authentication != next.Auth; Authentication = next.Auth;
         if (Authentication?.Status == "authenticated") Started = false;
@@ -139,7 +154,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         using var current = CancellationTokenSource.CreateLinkedTokenSource(Token); reading = current;
         try
         {
-            var next = await api.StatusAsync(harness.Id, current.Token, slot: slot); current.Token.ThrowIfCancellationRequested();
+            var next = await api.StatusAsync(harness.Id, current.Token, slot: slot, terminalId: terminalId); current.Token.ThrowIfCancellationRequested();
             if (readFailed) { readFailed = false; ShowStatus(""); }
             if (!Busy && Authentication != next.Auth) Apply(next);
         }
