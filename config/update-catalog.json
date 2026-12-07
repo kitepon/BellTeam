@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T02:51:15Z",
-  "expiresAt": "2026-12-14T02:51:15Z",
+  "publishedAt": "2026-12-07T03:26:00Z",
+  "expiresAt": "2026-12-14T03:26:00Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "236b0acdb1dccc5fbcc69cd74b87496245770476a4f8a876166c8f37c032dec7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz",
-          "bytes": 4765197,
-          "sha256": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032517Z/web-gateway-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz",
+          "bytes": 4773943,
+          "sha256": "236b0acdb1dccc5fbcc69cd74b87496245770476a4f8a876166c8f37c032dec7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "ab9004e94a5dac7d2eccd756b90d71ebf1c2339851862cab2c1b163f36b29fdd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032517Z/web-gateway-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11162,
+          "sha256": "f98025201066e4614f4c0486b17842e731a4e8b725311c07e7d1df65105d852c"
         },
-        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの新しい画面と、ファイルを開く機能を配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "f015d26082c5577cd2e3d8085ca5e74f0c6bf78094843614d0d4a6cb5c150771",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz",
-          "bytes": 4765197,
-          "sha256": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032517Z/web-gateway-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz",
+          "bytes": 4773943,
+          "sha256": "f015d26082c5577cd2e3d8085ca5e74f0c6bf78094843614d0d4a6cb5c150771"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10782,
-          "sha256": "8ae49c04774ffa483f18ac7cd61fa0a259c8c372d89e2969f571016b0e3a97af"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032517Z/web-gateway-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10970,
+          "sha256": "dd54de013b9d767d9e92af5cec6d98c0cc9a427ad56629af866c031c7f0393a0"
         },
-        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの新しい画面と、ファイルを開く機能を配信します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "f242097daeae84febb12d50ae50f7a9342c18908011b05625d9e5f66410fe6ed",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "7ab44154ed63e595b0701ca57e2a01fa52c4eaf440ef729105c8b4836baf517c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145849Z/execution-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz",
-          "bytes": 3904679,
-          "sha256": "f242097daeae84febb12d50ae50f7a9342c18908011b05625d9e5f66410fe6ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032531Z/execution-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz",
+          "bytes": 3905901,
+          "sha256": "7ab44154ed63e595b0701ca57e2a01fa52c4eaf440ef729105c8b4836baf517c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145849Z/execution-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11161,
-          "sha256": "50f454948422d609fadf696f748624e11644917b38eaa23ba6edbeaec1166dd5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032531Z/execution-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11036,
+          "sha256": "2fbaca0ad91978b0eaf06b4a4cadbba6f503e14281e0e7e6df9aa3dad6eba0a5"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の呼び出しの制限と、モデル一覧の読み取りを直します。"
+        "席への配達をAitermのagent_waitで待つようにします。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "706b4c472292a64702ee9740d458c4783b4206c0ede535f994f73b507f7438a3",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "38570f383a932998f11c3cb3a1518b8431eb2b9e7f866f631ea1de8d43e4fd04",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145849Z/execution-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz",
-          "bytes": 3904679,
-          "sha256": "706b4c472292a64702ee9740d458c4783b4206c0ede535f994f73b507f7438a3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032531Z/execution-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz",
+          "bytes": 3905901,
+          "sha256": "38570f383a932998f11c3cb3a1518b8431eb2b9e7f866f631ea1de8d43e4fd04"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145849Z/execution-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11067,
-          "sha256": "e071ea5b2d83517d200d4460ba36d50f773d949f02524ae8423416b430d59570"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032531Z/execution-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11114,
+          "sha256": "7b4ffafba24be6b9fd9f49dc597afe8ad36aba87c75716f468c932613f8ef40f"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席の呼び出しの制限と、モデル一覧の読み取りを直します。"
+        "席への配達をAitermのagent_waitで待つようにします。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "a8ad6a9eb98ba9a770050c1cd4f562c676d2cce4f1c1a097fafba1c681047e67",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "139256cfd6ee5caba734c2e2666b6b37b2c273aefbed8221f8295020351b46f3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145905Z/members-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz",
-          "bytes": 4726516,
-          "sha256": "a8ad6a9eb98ba9a770050c1cd4f562c676d2cce4f1c1a097fafba1c681047e67"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032545Z/members-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz",
+          "bytes": 4782366,
+          "sha256": "139256cfd6ee5caba734c2e2666b6b37b2c273aefbed8221f8295020351b46f3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145905Z/members-b1c56ed801ba4f4315978d067151fb3e09837138-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10980,
-          "sha256": "0d0c1f8ca06123ed06c5857ecc11fe743dd0054f6aab0470a4c3837535f38482"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032545Z/members-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11043,
+          "sha256": "00f06e30e14163f0182f1bb721269f1569408187d944f7183a399eba925bca54"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -588,13 +588,13 @@
         }
       },
       "changes": [
-        "メンバー表と予定の性能を直し、Host の検査を取り込みます。"
+        "Aitermクライアントの待ち時間の変更を取り込みます。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "b1c56ed801ba4f4315978d067151fb3e09837138",
-      "versionId": "731abd0b6cf7b47f425d945606bd45d9ca8b199424ddf29d57cb7ebe59e16cc7",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "c62c5d2407e2e3aabb4b954398e62d9985d0b1019a6b345d73c0778c84750ba2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -602,16 +602,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145905Z/members-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz",
-          "bytes": 4726516,
-          "sha256": "731abd0b6cf7b47f425d945606bd45d9ca8b199424ddf29d57cb7ebe59e16cc7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032545Z/members-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz",
+          "bytes": 4782366,
+          "sha256": "c62c5d2407e2e3aabb4b954398e62d9985d0b1019a6b345d73c0778c84750ba2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261206T145905Z/members-b1c56ed801ba4f4315978d067151fb3e09837138-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11137,
-          "sha256": "a4a704e9ef3763323cad65d7efdb14f81372433291ca38d677318bffdf6a6405"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T032545Z/members-6a47302d4b7a7264675667f602a0744e4085eaa5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10996,
+          "sha256": "1fc673e2b782b6617bd71af147c8d1f55d5bced25a8c9c118f161abff5e248f3"
         },
-        "signerCommit": "b1c56ed801ba4f4315978d067151fb3e09837138"
+        "signerCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -628,7 +628,7 @@
         }
       },
       "changes": [
-        "メンバー表と予定の性能を直し、Host の検査を取り込みます。"
+        "Aitermクライアントの待ち時間の変更を取り込みます。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "sha256:cf40fee595c1665637a0376c98d920d3cf799f9f4cbb168cc6a822f9e713b638",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cf40fee595c1665637a0376c98d920d3cf799f9f4cbb168cc6a822f9e713b638"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
+        "ワークスペースとブラウザの機能をまとめて更新します。ブラウザのタブを直接開け、ブラウザの開始を知らせ、ファイルのリンクと行の指定を開け、エクスプローラーにBotの名前を出し、最初にウェルカム画面を出し、PDF・SVG・CSV・TSVとマークダウンのプレビューを出します。席への配達はAitermのagent_waitで待ちます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
+      "sourceCommit": "6a47302d4b7a7264675667f602a0744e4085eaa5",
+      "versionId": "sha256:cf40fee595c1665637a0376c98d920d3cf799f9f4cbb168cc6a822f9e713b638",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cf40fee595c1665637a0376c98d920d3cf799f9f4cbb168cc6a822f9e713b638"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
+        "ワークスペースとブラウザの機能をまとめて更新します。ブラウザのタブを直接開け、ブラウザの開始を知らせ、ファイルのリンクと行の指定を開け、エクスプローラーにBotの名前を出し、最初にウェルカム画面を出し、PDF・SVG・CSV・TSVとマークダウンのプレビューを出します。席への配達はAitermのagent_waitで待ちます。"
       ]
     },
     {
