@@ -137,9 +137,15 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
       await sendCdp('Page.reload', {}, sid)
     },
 
-    async startScreencast(targetId) {
+    async startScreencast(targetId, viewport = { width: 1280, height: 800 }) {
       const sid = await ensureAttached(targetId)
-      await sendCdp('Page.startScreencast', { format: 'jpeg', quality: 68, maxWidth: 1280, maxHeight: 800, everyNthFrame: 1 }, sid)
+      await sendCdp('Page.startScreencast', { format: 'jpeg', quality: 68, maxWidth: viewport.width, maxHeight: viewport.height, everyNthFrame: 1 }, sid)
+    },
+
+    // The panel's real size: the server page lays out at it, so the mirror/screencast has no letterbox or distortion.
+    async setViewport(targetId, { width, height }) {
+      const sid = await ensureAttached(targetId)
+      await sendCdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }, sid)
     },
 
     async stopScreencast(targetId) {

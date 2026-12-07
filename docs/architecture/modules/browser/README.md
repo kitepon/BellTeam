@@ -65,6 +65,10 @@
 - 使うために要るもの（モリーとトロニーの調整事項。オーナーの判断が要る）: ① サイドカーの UDP をクライアントから届くようにする（`network_mode: host`、または UDP 範囲の公開と、その公開アドレスを候補に載せる設定／TURN サーバー）② クライアントのネットワークへの送出を許す例外（SSRF の守りを弱めるので、宛先を TURN/クライアント網に絞る）③ `BELLTEAM_BROWSER_WEBRTC=1` と必要なら `BELLTEAM_BROWSER_ICE_SERVERS`。
 - 実機の確認は未了。ページ内の peer（隔離ワールド＋ `getDisplayMedia`）は実 Chromium で動かしていない。
 
+## ビューポートの実寸追従
+
+クライアントは `{ type: 'resize', width, height }` を送る（追加メッセージ。既存は変えない）。`engine.mjs` は 360..1920 × 400..1600 の整数へ丸め、約200ms まとめて最後の大きさだけを `setViewport`（CDP `Emulation.setDeviceMetricsOverride`、`deviceScaleFactor: 1`、幅600未満は `mobile: true`）で本物のページへ適用する。同じ大きさは再適用しない。適用後は `session.viewport` を更新して `state` の `viewport` へ流し、`dom` 中は新しい `dom_snapshot`（`viewport` はページの実寸）、`video` 中は Screencast をその大きさで撮り直す（WebRTC 中の購読者は撮り直しの対象外で、タブそのものが映る）。複数のパネルがつながっている時は最後に送った大きさが勝つ。`resize` を一度も受けていないセッションは従来どおり 1280×800 のまま。`setViewport` を持たない外部（chrome-ops）ドライバーでは何も変えない。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。
