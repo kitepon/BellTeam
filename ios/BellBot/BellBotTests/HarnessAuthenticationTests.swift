@@ -15,6 +15,15 @@ final class HarnessAuthenticationTests: XCTestCase {
         XCTAssertFalse(claude.needsStartConfirmation(auth(.authenticated)))
     }
 
+    /// `?slot=` and `?terminalId=` never go together; a terminal wins and its id is percent-encoded.
+    func testQueryIsSlotOrTerminal() {
+        XCTAssertEqual(HarnessAuthenticationFlow.query(slot: nil, terminalId: nil), "")
+        XCTAssertEqual(HarnessAuthenticationFlow.query(slot: "2nd", terminalId: nil), "?slot=2nd")
+        XCTAssertEqual(HarnessAuthenticationFlow.query(slot: "2nd", terminalId: "rabbit linux"), "?terminalId=rabbit%20linux")
+        let flow = HarnessAuthenticationFlow(harness: codex, api: BellAPI(baseURL: URL(string: "https://terminal-auth.test.invalid")!), terminalId: "mac")
+        XCTAssertEqual(flow.terminalId, "mac")
+    }
+
     func testUnsupportedReloginCapabilityAndOldServerDecode() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

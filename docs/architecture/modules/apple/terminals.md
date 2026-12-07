@@ -179,6 +179,15 @@ flowchart LR
 
 Botの起動できない理由（`SeatLaunch.line`）は、どのOSでも「端末で起動できません：<action、無ければcode>」（両方無ければ「端末で起動できません。」。[execution remote-seat](../execution/remote-seat.md)「Launch notice」、Webと共通）。OSが関わる時は`action`がOSの名前を出す。
 
+### 端末でのAIの公式ログイン（Trony 2026-12-08、Crust #3697・Mika #3698）
+
+登録した端末にあるAIの公式ログインを、SSHやPowerShellを開かずにアプリで進める。入口は二つで、どちらもサーバーの`/api/harness-auth[/:harness[/start|input|cancel]]?terminalId=<id>`（Ownerだけ、`?slot=`とは同時に使えない、remove・installには付けない）を、既存の`HarnessAuthenticationView`・`HarnessAuthenticationFlow(terminalId:)`でそのまま使う。応答の形・`auth_ui`は本体のログインと同じで、アプリは契約を変えない。
+
+- 端末の詳細の「AIの認証」 -> `TerminalAuthenticationPage(terminalId)`：`GET /api/harness-auth?terminalId=`の5つのAIを並べ、行を開くとログインの画面。
+- 起動できない理由が`AGENT_AUTH_REQUIRED`（`seatLaunch.terminalId`あり）のメンバーの会話の上部に「この端末で認証する」（`SeatAuthenticationButton`）：メンバーの`harness`（`claude-code`・`codex-cli`…）をAIのid（`claude`・`codex`…）に合わせ、その端末のそのAIのログインをシートで直接開く。
+- 拒否は409（`HARNESS_AUTH_RELOGIN_UNSUPPORTED`・`HARNESS_AUTH_REMOTE_TARGET_CHANGED`）と503（`HARNESS_AUTH_TERMINAL_UNAVAILABLE`）で、サーバーの文を既存のエラー行にそのまま出す。端末のログインに「認証を削除」は出さない。
+- 画面を離れる時、端末のログインが開いたままなら`POST …/cancel?terminalId=`で閉じる。
+
 ## データの流れ
 
 | ID | 画面 -> HTTP | 送るもの / 戻り |

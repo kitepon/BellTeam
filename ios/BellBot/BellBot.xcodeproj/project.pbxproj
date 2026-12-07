@@ -17,6 +17,7 @@
 		03E1BF0F00EBA70FAF1BE74B /* ServerLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3281E543C1A6DA34F67CC1A /* ServerLoginTests.swift */; };
 		03E3600F0FF7D74A4DC99A1C /* HarnessAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E419904FFDE9D747772682A4 /* HarnessAccounts.swift */; };
 		051328459388F592552BDFD5 /* BackgroundMessageSend.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E67A016DC4094A638EB362 /* BackgroundMessageSend.swift */; };
+		052B0A3457EA7C6E01A3167C /* TerminalAuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EAEC5CC73AAD6ACE9E2B0D1 /* TerminalAuthenticationView.swift */; };
 		054B918C93471D915124D969 /* AuthenticationRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADD413E6E27FE9CD4229A66 /* AuthenticationRecoveryTests.swift */; };
 		055804D207AA81D9D3724D54 /* RoomRecipientUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34159608724106BC6A8BD90F /* RoomRecipientUITests.swift */; };
 		058A119AEB52889040256F15 /* HarnessAuthenticationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71785B41220656576156BBC5 /* HarnessAuthenticationUITests.swift */; };
@@ -453,6 +454,7 @@
 		9CF9B993CAE157FD87092D72 /* NotificationService.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9D505AA366C00647C21E6CE8 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
 		9E6415CA59C389AF3A2462C7 /* EventStreamLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventStreamLiveTests.swift; sourceTree = "<group>"; };
+		9EAEC5CC73AAD6ACE9E2B0D1 /* TerminalAuthenticationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalAuthenticationView.swift; sourceTree = "<group>"; };
 		9F3616EB3EAB7A82477860FA /* FixtureLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureLink.swift; sourceTree = "<group>"; };
 		9FF17AABDF93B527CD81DE09 /* BotPinTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotPinTests.swift; sourceTree = "<group>"; };
 		A113AE7E3F745B4DD64764EB /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
@@ -838,6 +840,7 @@
 				8F389F929181AEFB9BC90ACE /* SettingsView.swift */,
 				EB6C3A43320220B41AE46E08 /* StoreAccountView.swift */,
 				29A5A1F43425BC7EE92C7740 /* SubscriptionView.swift */,
+				9EAEC5CC73AAD6ACE9E2B0D1 /* TerminalAuthenticationView.swift */,
 				6781B9CADD0605237013A956 /* TerminalsView.swift */,
 				490AA0A6D0C276CCC209A2DA /* UpdateView.swift */,
 				609C0F6E02EA425EE5F83EA3 /* UserRulesView.swift */,
@@ -1124,7 +1127,49 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				bn,
+				ca,
+				cs,
+				da,
+				de,
+				el,
+				en,
+				es,
+				"es-419",
+				fi,
+				fr,
+				"fr-CA",
+				gu,
+				hi,
+				hr,
+				hu,
+				id,
+				it,
 				ja,
+				kn,
+				ko,
+				ml,
+				mr,
+				ms,
+				nb,
+				nl,
+				pa,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ro,
+				ru,
+				sk,
+				sl,
+				sv,
+				ta,
+				te,
+				th,
+				tr,
+				uk,
+				vi,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 4EA5C49F7D2EED587D419DCE;
 			minimizedProjectReferenceProxies = 1;
@@ -1373,6 +1418,7 @@
 				59C7D3B09001D6DD5FFA9A36 /* ShareCredentials.swift in Sources */,
 				32AD929CCD1343444987CFE1 /* StoreAccountView.swift in Sources */,
 				B802CD07B6DA6B53B5F8DA19 /* SubscriptionView.swift in Sources */,
+				052B0A3457EA7C6E01A3167C /* TerminalAuthenticationView.swift in Sources */,
 				C6466FBBDB608B614443A816 /* Terminals.swift in Sources */,
 				D4A130FFEA9A6AA802FFC42B /* TerminalsView.swift in Sources */,
 				600ACAC1559BF2532B4EC20B /* ThisMac.swift in Sources */,

@@ -230,9 +230,9 @@ struct HarnessAuthenticationView: View {
     private let limitLine: String?
     private let signedOut: Bool
 
-    init(harness: HarnessAuthenticationOption, api: BellAPI, slot: String? = nil, title: String? = nil, accountLabel: String? = nil,
-         limitLine: String? = nil, signedOut: Bool = false) {
-        _flow = StateObject(wrappedValue: HarnessAuthenticationFlow(harness: harness, api: api, slot: slot))
+    init(harness: HarnessAuthenticationOption, api: BellAPI, slot: String? = nil, terminalId: String? = nil, title: String? = nil,
+         accountLabel: String? = nil, limitLine: String? = nil, signedOut: Bool = false) {
+        _flow = StateObject(wrappedValue: HarnessAuthenticationFlow(harness: harness, api: api, slot: slot, terminalId: terminalId))
         _installFlow = StateObject(wrappedValue: HarnessInstallFlow(harness: harness.id, api: api, install: harness.install))
         self.title = title ?? harness.name
         self.accountLabel = accountLabel
@@ -315,7 +315,11 @@ struct HarnessAuthenticationView: View {
             }
         }
         .onChange(of: flow.auth) { _, _ in input = "" }
-        .onDisappear { input = "" }
+        .onDisappear {
+            input = ""
+            // A remote login left open would keep the terminal's official-login session; the server frees it on cancel.
+            if flow.terminalId != nil, flow.sessionOpen, !flow.busy { let flow = flow; Task { try? await flow.cancel() } }
+        }
     }
 
     /// Only what the current stage needs. 状態を更新 is for an unreadable or failed state, or after a press that failed.
@@ -360,10 +364,13 @@ struct HarnessAuthenticationView: View {
                     .foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("harness-auth-unavailable")
             }
-            Button(acting == .remove ? "削除しています…" : "認証を削除", role: .destructive) { confirmingRemoval = true }
-                .buttonStyle(.borderless)
-                .disabled(blocked)
-                .accessibilityIdentifier("harness-auth-remove")
+            // The server has no remote remove (terminals: login only).
+            if flow.terminalId == nil {
+                Button(acting == .remove ? "削除しています…" : "認証を削除", role: .destructive) { confirmingRemoval = true }
+                    .buttonStyle(.borderless)
+                    .disabled(blocked)
+                    .accessibilityIdentifier("harness-auth-remove")
+            }
             errorLine
             if blocked { refreshButton }
         }
