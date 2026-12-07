@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T10:36:41Z",
-  "expiresAt": "2026-12-14T10:36:41Z",
+  "publishedAt": "2026-12-07T16:17:21Z",
+  "expiresAt": "2026-12-14T16:17:21Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "b75e4f0c14dafb0c3a0def82c500e3e575a75a5c1aaa8beb67a09cf45f203086",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "bd9ab696df92a315bcb00f9eb1a863d3c1a22daf0dc24e895f6586619d83cc5e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103546Z/usage-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz",
-          "bytes": 179613,
-          "sha256": "b75e4f0c14dafb0c3a0def82c500e3e575a75a5c1aaa8beb67a09cf45f203086"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161517Z/usage-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-amd64.tar.gz",
+          "bytes": 180389,
+          "sha256": "bd9ab696df92a315bcb00f9eb1a863d3c1a22daf0dc24e895f6586619d83cc5e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103546Z/usage-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11011,
-          "sha256": "f3e8d3cc28e7b9e6a37decc294f61d0f8bc03e83dc2475afa262fa8474d78e0a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161517Z/usage-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10862,
+          "sha256": "84c3498b7f7e40d0b794760d344d257d8a2b9178df58165e64af0f2cbd02fb7f"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "オンボーディングの文を、多くの言語で出せるようにします。"
+        "応答の言語を、利用者の画面の言語に合わせます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "13fdb9138bd2b601f25371582098336e521667f4b08b16f46fc9c2bb14bcfb77",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "a19282472ab1195a539dc29be02472347ebdcb45e05f1e604aa857ab61a1129b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103546Z/usage-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz",
-          "bytes": 179612,
-          "sha256": "13fdb9138bd2b601f25371582098336e521667f4b08b16f46fc9c2bb14bcfb77"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161517Z/usage-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-arm64.tar.gz",
+          "bytes": 180391,
+          "sha256": "a19282472ab1195a539dc29be02472347ebdcb45e05f1e604aa857ab61a1129b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103546Z/usage-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11003,
-          "sha256": "f9edf25b6689194caa1146221aedb6f1b490a800aa713c9bb795c8c1ae5b3ffd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161517Z/usage-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10862,
+          "sha256": "3971653d717c47fa15eb890b5ab3d16ddc766eb3d324e40ae3b0da953601936e"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "オンボーディングの文を、多くの言語で出せるようにします。"
+        "応答の言語を、利用者の画面の言語に合わせます。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "ba45a91adc61478ee680cfebb0ab299580a6a549b306c889c0214a0b3b27ed19",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "4fc2f99dc691072b62ce4bbce4f51990376b984d2521fc19ac0b5da220e31f02",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103505Z/web-gateway-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz",
-          "bytes": 4959515,
-          "sha256": "ba45a91adc61478ee680cfebb0ab299580a6a549b306c889c0214a0b3b27ed19"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161507Z/web-gateway-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-amd64.tar.gz",
+          "bytes": 4963169,
+          "sha256": "4fc2f99dc691072b62ce4bbce4f51990376b984d2521fc19ac0b5da220e31f02"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103505Z/web-gateway-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10970,
-          "sha256": "8d3ea742ded1e3da4c3eea8f3d9e672e14a4b07093e8d9c0a875743a6be84d3c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161507Z/web-gateway-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "00e446852afbea04a928652d9eaa6ce30a4b21a6e8b568d4afac04af000e1a7a"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの多言語化と、掃除を配信します。"
+        "ワークスペースのパネルに、ブラウザのセッション一覧（2つ以上のとき）と、セッションとタブを閉じるボタンを加えます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "e009d76af99c610b6f26210c5153964d0a142df92e9804c8a0f375cd6552ac6c",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "947ac339d48c85f025ac9c977f649c8a07b08d5725fa7c653e5bfad7951906ba",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103505Z/web-gateway-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz",
-          "bytes": 4959520,
-          "sha256": "e009d76af99c610b6f26210c5153964d0a142df92e9804c8a0f375cd6552ac6c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161507Z/web-gateway-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-arm64.tar.gz",
+          "bytes": 4963172,
+          "sha256": "947ac339d48c85f025ac9c977f649c8a07b08d5725fa7c653e5bfad7951906ba"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T103505Z/web-gateway-80b8985ba38d157dfdbd61b378563d2b42332eef-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11068,
-          "sha256": "248ba368c19797ec68ea6b49ffe296ca5e7c7da145aa29d2f1fc3b7da7a649dd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T161507Z/web-gateway-48945ac197bebe4ab03eea6cc4ec8358e4a98b0b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10970,
+          "sha256": "827b284f19e342f3df7a26707d8328138d032896c45f45c0f030456d9bef6353"
         },
-        "signerCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef"
+        "signerCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの多言語化と、掃除を配信します。"
+        "ワークスペースのパネルに、ブラウザのセッション一覧（2つ以上のとき）と、セッションとタブを閉じるボタンを加えます。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "sha256:e08460c7e4299f4bcd1781042910ce6feeee0b7053478e2fdbdd557e11e4e543",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "sha256:08ab4a263d78f616e2aab3aa0c152d8379288ab227ab3d386ac82e0affade284",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e08460c7e4299f4bcd1781042910ce6feeee0b7053478e2fdbdd557e11e4e543"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08ab4a263d78f616e2aab3aa0c152d8379288ab227ab3d386ac82e0affade284"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元の追加準備（長く動く実行コンテナへの対応）、画面とオンボーディングの多言語化、開発者個人のパスの掃除をまとめて入れます。長く動く実行コンテナは、専用のコンテナを作るまで動きません。"
+        "ブラウザのセッションを閉じる操作と、新しい順の並び、ワークスペースのパネルでのセッション表示と閉じるボタン、画面の言語に合わせた応答をまとめて入れます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "80b8985ba38d157dfdbd61b378563d2b42332eef",
-      "versionId": "sha256:e08460c7e4299f4bcd1781042910ce6feeee0b7053478e2fdbdd557e11e4e543",
+      "sourceCommit": "48945ac197bebe4ab03eea6cc4ec8358e4a98b0b",
+      "versionId": "sha256:08ab4a263d78f616e2aab3aa0c152d8379288ab227ab3d386ac82e0affade284",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e08460c7e4299f4bcd1781042910ce6feeee0b7053478e2fdbdd557e11e4e543"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:08ab4a263d78f616e2aab3aa0c152d8379288ab227ab3d386ac82e0affade284"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元の追加準備（長く動く実行コンテナへの対応）、画面とオンボーディングの多言語化、開発者個人のパスの掃除をまとめて入れます。長く動く実行コンテナは、専用のコンテナを作るまで動きません。"
+        "ブラウザのセッションを閉じる操作と、新しい順の並び、ワークスペースのパネルでのセッション表示と閉じるボタン、画面の言語に合わせた応答をまとめて入れます。"
       ]
     },
     {
