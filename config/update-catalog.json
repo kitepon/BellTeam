@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T03:50:26Z",
-  "expiresAt": "2026-12-14T03:50:26Z",
+  "publishedAt": "2026-12-07T04:32:12Z",
+  "expiresAt": "2026-12-14T04:32:12Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42",
-      "versionId": "sha256:b4d9dbdbcd985019944e683f4c1227b974323ec38a3769cc490ea05060cf2e1f",
+      "sourceCommit": "6e0a3d1d79a26950b985815cbeff38ef4329727a",
+      "versionId": "sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b4d9dbdbcd985019944e683f4c1227b974323ec38a3769cc490ea05060cf2e1f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Git Diffに追加と削除の行数を出し、下に変更ファイルの欄を出します。ウェルカム画面の文言を短くし、iPadで文字があふれないようにします。"
+        "ブラウザの画面を複数で見るとき、2人目以降にも直前の画面をすぐに送ります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42",
-      "versionId": "sha256:b4d9dbdbcd985019944e683f4c1227b974323ec38a3769cc490ea05060cf2e1f",
+      "sourceCommit": "6e0a3d1d79a26950b985815cbeff38ef4329727a",
+      "versionId": "sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b4d9dbdbcd985019944e683f4c1227b974323ec38a3769cc490ea05060cf2e1f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Git Diffに追加と削除の行数を出し、下に変更ファイルの欄を出します。ウェルカム画面の文言を短くし、iPadで文字があふれないようにします。"
+        "ブラウザの画面を複数で見るとき、2人目以降にも直前の画面をすぐに送ります。"
       ]
     },
     {
