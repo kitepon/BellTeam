@@ -1,31 +1,67 @@
 # BellTeam
 
-アプリをダウンロードして初めて使う方は、[サーバーの導入ガイド](docs/server-installation.md)から始めてください。PC の準備、公開コンテナの起動、アプリに入力する接続先 URL まで案内します。
+<img src="docs/assets/brand/bellteam-icon-dark.svg" width="76" alt="BellTeam" align="right" />
 
-一般配布サーバーの詳細は [設置案内](distribution/server/README.md)、初回設定と追加機能の仕様は [初回設定と追加機能](docs/onboarding.md)、ドキュメント全体の構成は [docs/README.md](docs/README.md) を参照してください。
+**自分のマシンと自分のAI契約で「自律連携するAIのチーム」を持ち、スマホ・タブレット・PCから会話・コード編集・ブラウザ操作・決裁まで監督できる自己ホスト型のAIチーム運用基盤。**
 
-ソースから一般利用者向けのコンテナを作る場合も、設置案内の [ソースから構築する](distribution/server/README.md#ソースから構築する) に従って public 構成を生成し、ローカルイメージを installer へ渡します。リポジトリ直下の Compose は開発者の運用向けです。
+- **製品紹介**：[kitepon.dev/products/bellteam](https://kitepon.dev/products/bellteam/)
+- **はじめて導入する方**：[サーバーの導入ガイド](docs/server-installation.md) → [初回設定と追加機能](docs/onboarding.md)
+- **サーバー配布・更新仕様**：[一般配布サーバー設置案内](distribution/server/README.md)
+- **設計・ドキュメント索引**：[docs/README.md](docs/README.md) / [現行設計](docs/current-design.md) / [全体機能図](docs/architecture/feature-map.md) / [担当と変更手順](docs/architecture/module-ownership.md)
+- **ライセンス**：サーバー本体・ソースコードは **MIT ライセンス（無料）**
 
-## 概要とクライアント
+## 主な強み
 
-BellTeam は、同一コンテナ内（および接続したリモート端末上）で常駐する AI CLI（Claude Code・Codex・Grok・Cursor）の Bot を定義し、ユーザーとの会話、Bot 同士の直接メッセージ、複数 Bot のルーム会話を Aiterm へ配達する自己ホスト型の AI チーム運用基盤です。アプリから Bot とルームを追加し、プロフィール、メンバー、目的、代表、アバター、自動実行予定、Lattice 工程表、相関図、決裁連携を管理できます。
+### 1. 5種のAIハーネス混成と自律チーム連携
+- **メンバーごとに最適なAIを選択**：**Claude Code・Codex・Grok・Cursor・Antigravity**（公式 `agy acp` 接続）を役割ごとに混成して常駐・リモート端末上で稼働できます（初回オンボーディングではコンテナ内へ自動導入できる Claude・Codex・Grok・Cursor から開始し、設定の「AI の認証」やメンバー編集から Antigravity を含む 5 種を管理・利用上限時のフォールバック切替まで行えます）。
+- **AI同士が自律的に相談・分担**：1対1チャットに加え、複数メンバーのルーム会話、Bot 間ダイレクトメッセージ、定期・単発の自動実行予定に対応。Aiterm（永続端末・実行中ターンへの Steer 差し込み）、Throughline（セッション間の文脈引き継ぎ）、[Lattice](docs/architecture/modules/lattice/README.md)（競合境界の工程表と依存管理）、リアルタイム[相関図](docs/architecture/modules/work-graph/README.md)、人間判断を工程へつなぐ[決裁箱（Approval Box）拡張](docs/architecture/modules/approval-box-extension/README.md)が一体で動きます。
+- **ルームの返信者制御**：発言は全メンバーへ共有しつつ、TypeSafe（Jev）による返信者自動判定または送信時の手動指定で、必要な担当者だけが発言し他のメンバーは文脈を静かに把握します（発言履歴は Throughline の公開 `room-context --json` で直近 3 ターンを取得し、API キーはリポジトリや Bot へ渡しません）。
 
-ルームでは発言を全メンバーへ届け、TypeSafe を設定すると Jev が返信者を選びます。入力欄の左で返信者を手動指定することもできます（TypeSafe の API キーは設定画面で登録。未設定時は手動指定。発言履歴は Throughline の公開 `room-context --json` で直近 3 ターンを取得し、API キーはリポジトリや Bot へ渡しません）。
+### 2. 全クライアント共通の統合ワークスペース（`workspace`）
+- 会話画面のすぐ隣で、各メンバーやルーム参加メンバーのワークスペースを直接開けます（[設計正本](docs/architecture/modules/workspace/README.md)）。
+- **ファイル閲覧・編集・検索**：Bot ごとのファイルツリー閲覧、ETag 楽観ロック付きの直接編集、`ripgrep` 全文検索・ファジー検索に対応（ローカル席・リモート端末席を透過中継）。
+- **Git Diff と行指定の直接指示**：変更ファイル一覧（`+N/-M`）・Git Diff / Discard に加え、エディタ上の選択行や Diff ハンクから抜粋付きで Bot へ直接修正指示を送れます。会話内のファイルパスや `file:///...#L10` リンクからも該当行へ即ジャンプします。
+- **安全な隔離プレビュー**：不透明オリジン（`sandbox`）で隔離された HTML / Mermaid / Markdown / PDF / SVG / CSV プレビューを標準搭載しています。
 
-> **ブラウザ版について**：ブラウザ版 Web UI は 2026-11-22 に終了しました（[web-gateway 正本](docs/architecture/modules/web/README.md)）。サーバーの HTTP 入口はネイティブアプリ向け API/SSE ゲートウェイとして稼働し、ブラウザで直接開くと終了案内（410）を返します。
+### 3. オンデマンド隔離ライブブラウザ（`browser`）
+- 隔離された専用 Chromium サイドカー（`bellteam-browser`、`CapEff=0`・プライベート網への SSRF 送出遮断）を必要なときだけ起動し、Bot の Web 調査・動作確認とオーナーの画面確認・操作引き継ぎを両立します（[設計正本](docs/architecture/modules/browser/README.md)）。
+- **DOM ミラーリング＋ライブ映像のハイブリッド配信**：既定ではキャプチャ負荷がなく Retina でも文字が鮮明な洗浄済み **DOM ミラーリング**で配信し、Canvas / 動画 / パスワード入力・認証画面では **ライブ映像（CDP Screencast）** へ自動切替します。
+- **ログイン停止回避とプロファイル分離**：認証器のないコンテナ内でパスキー画面が固まる問題を自動回避して通常のログイン画面へ進められるほか、`owner`（オーナー直接ログイン）・`shared`（共有）・`per_bot`（Bot 別隔離）の 3 種プロファイル分離と `browser_handoff_to_owner` による操作引き継ぎに対応します。
 
-対応ネイティブアプリ（LAN 直接接続または Cloudflare Access 経由）：
-- **iPhone・iPad**：[BellBot](ios/BellBot/README.md)（SwiftUI）。iPad 版は [BellTeam for iPad](docs/ipad-app.md)（Mac 版と同じ画面ファイルで広さに応じて 3 ペイン配置）。
-- **Mac**：[BellTeam for Mac](docs/mac-app.md)（Mac Catalyst）。一覧・会話・詳細の 3 ペイン、キーボード操作・画像添付対応。
-- **Windows**：[BellTeam for Windows](docs/windows-app.md)（WPF / .NET 10 `BellTeam.Core`）。
+### 4. 「持っていないものは漏れない」ゼロPII課金・秘密保護・無停止更新
+- **ゼロPIIのログイン・課金（`login-billing` ローカル形式）**：顧客の個人情報や決済情報を自前サーバーや運営サーバーに一切置かない方針を採用しています。サーバー本体・初期設定・会話閲覧・JSON 書き出し・管理操作は無料で、各ネイティブアプリからの通常会話・予定操作は **App Store または Google Play の共通月額購読（月 980 円・税込、初回 1 か月無料、Stripe 不使用）** 1 つで全 6 OS を台数無制限に利用できます。PC や別端末は購読済みの親スマホ等と同一 LAN 内で QR コード（または参加コード）による直接暗号化通信を行って利用権を確認します（詳細：[購読仕様](docs/subscription.md)・[クライアント契約](docs/billing-client-contract.md)）。
+- **秘密値をチャットに出さない認証仲介**：独立モジュール[認証仲介（`auth-mediation`）](docs/architecture/modules/auth-mediation/README.md)の呼び出し元別ソケットと、会話上の専用マスク入力カード（`request_secret`）により、API キーやパスワードを会話本文・ログ・プロンプトへ一切露出させずに扱います。
+- **無停止モジュール単独更新とメモリ予算制御**：業務モジュールを本体プロセス無停止で単独更新でき、ライブ席のメモリ上限やアイドル休止しきい値もアプリの設定画面から動的に管理できます。
+
+## 最短3ステップで始める
+
+1. **サーバーを起動する**（Docker Engine 26 以降＋Docker Compose が使える Mac / Windows WSL2 / Linux）：
+   ```sh
+   mkdir -p ~/bellteam-server && cd ~/bellteam-server
+   curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/compose.yaml -o compose.yaml &&
+   curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
+   sh install.sh
+   ```
+   ソースから一般利用者向けの public 構成を作る場合も、[設置案内の手順](distribution/server/README.md#ソースから構築する)に従ってローカルイメージを installer へ渡します（リポジトリ直下の Compose は開発者運用向けです）。
+2. **ネイティブアプリから接続する**：同じ PC なら `http://localhost:18891`、同一 LAN のスマホ・別 PC なら installer 完了時に表示される `http://<LANアドレス>:18891`（または QR コード）で接続します。
+3. **最初の AI を認証してチームを作る**：最初に使う AI を選んで公式認証を完了すると、案内役が定番テンプレート（開発／リサーチ・企画／秘書／カスタム）から最初のチームとルームの作成まで案内します。
+
+## 対応ネイティブクライアント（6 OS）
+
+> **ブラウザ版について**：ブラウザ版 Web UI は 2026-11-22 に終了しました（[web-gateway 正本](docs/architecture/modules/web/README.md)）。サーバーの HTTP 入口はネイティブアプリ向け API/SSE ゲートウェイおよびワークスペースパネル配信口として稼働し、ルートをブラウザで直接開くと終了案内（410）を返します。
+
+LAN 直接接続または Cloudflare Access 経由で全クライアントが同一 API 契約に接続します：
+- **iPhone・iPad**：[BellBot](ios/BellBot/README.md)（SwiftUI）。iPad 版は [BellTeam for iPad](docs/ipad-app.md)（Mac 版と同じ画面構成で広さに応じて 3 ペイン配置＋ワークスペース／内蔵ブラウザ分割表示）。
+- **Mac**：[BellTeam for Mac](docs/mac-app.md)（Mac Catalyst）。一覧・会話・詳細／ワークスペースのマルチペイン、キーボード操作・画像ドロップ対応。
+- **Android**：[Android アーキテクチャ](docs/android-architecture.md)（Avalonia / `BellTeam.Core`・Linux UI 共有、Google Play 配信）。
+- **Windows**：[BellTeam for Windows](docs/windows-app.md)（WPF / .NET 10 `BellTeam.Core`、WebView2 ワークスペース枠対応）。
 - **Linux**：[Linux アーキテクチャ](docs/linux-architecture.md)（Avalonia / `BellTeam.Core` 共有）。
-- **Android**：[Android アーキテクチャ](docs/android-architecture.md)（Avalonia / `BellTeam.Core`・Linux UI 共有）。
 
-現行設計の正本は [docs/current-design.md](docs/current-design.md)、機能図と所有権は [docs/architecture/feature-map.md](docs/architecture/feature-map.md)・[docs/architecture/module-ownership.md](docs/architecture/module-ownership.md)、最後に実測した運用状況の案内は [docs/current-status.md](docs/current-status.md) に置きます。
+最後に実測した設置先ごとの運用状況の案内は [docs/current-status.md](docs/current-status.md) に置きます。
 
 ## 通話ブリッジの接続
 
-通話を設定すると、BellTeam は Claude・Codex・Grok・Cursor の全 Bot へ `call-bridge` MCP を登録します。各 CLI は BellTeam 本体の内部入口（コンテナ内の loopback）へ HTTP で接続し、本体がメインサーバーの HTTP MCP へ中継します。Bearer 認証値は CLI 設定にも BellTeam の設定にも置かず、本体が認証仲介の呼び出し元ソケット（項目 `http call-bridge-mcp-bellteam`）へ要求を渡し、認証仲介が付けます。接続先 URL は設定画面または案内役との会話で登録し、未設定時は無効になります。
+通話を設定すると、BellTeam は対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity）の全 Bot へ `call-bridge` MCP を登録します。各 CLI は BellTeam 本体の内部入口（コンテナ内の loopback）へ HTTP で接続し、本体がメインサーバーの HTTP MCP へ中継します。Bearer 認証値は CLI 設定にも BellTeam の設定にも置かず、本体が認証仲介の呼び出し元ソケット（項目 `http call-bridge-mcp-bellteam`）へ要求を渡し、認証仲介が付けます。接続先 URL は設定画面または案内役との会話で登録し、未設定時は無効になります。
 
 着信口は `BELLTEAM_CALL_BRIDGE_SOCKET` の UNIX ソケット（既定 `/srv/bellteam/shared/tools/call-bridge/bellteam.sock`）で、BellTeam が作成し、ブリッジ側は親ディレクトリを `/run/bellteam` へマウントして `CALL_BRIDGE_BELLTEAM_UNIX=/run/bellteam/bellteam.sock` で接続します。通話の公開操作は `grokbot-bridge` MCP に置き、BellTeam MCP へ通話ツールを追加しません。外部の通話相手は通話ブリッジ経由の送信者として表示し、ユーザーや BellTeam Bot の ID に置き換えません。
 
@@ -36,7 +72,7 @@ BellTeam は、同一コンテナ内（および接続したリモート端末�
 
 ## BellTeam MCP
 
-BellTeam MCP はコンテナ内の Claude・Codex・Grok・Cursor へ登録されます（通話 MCP は通話設定時に登録）。
+BellTeam MCP はコンテナ内の対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity）へ登録されます（通話 MCP は通話設定時に登録）。
 
 ```text
 sendmessage(target, message, image?)
@@ -85,5 +121,5 @@ Bot は共通 MCP の `request_secret` でアプリの会話へ専用の入力�
 ## 起動・AI CLI 導入・本番反映
 
 - **新規設置**：[一般配布サーバーの installer](distribution/server/README.md) を使います。追加機能の設定は不要で、起動後にアプリから接続し、ハーネス選択・CLI 導入・公式認証・案内役との会話を行います。接続先は同一マシンなら `http://localhost:18891`、LAN 上なら `http://<LANアドレス>:18891` です。Cloudflare Access を有効にした公開ドメインでは Access JWT の署名・発行元・audience・期限を検証し、LAN 直接接続も維持します。
-- **AI CLI と認証**：サーバー image には AI CLI（Claude Code・Codex・Grok・Cursor）を同梱しません（a451）。利用者がアプリの「AI の認証」から各 CLI の最新版を `/home/bell/.local` へ導入し、Aiterm の公開認証入口経由で公式サイトにて認証します。BellTeam はハーネスごとの認証コマンドや資格情報を所有しません。Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等の基盤はコンテナ image 構築時に公式現行版を導入します（`Dockerfile` 参照）。
+- **AI CLI と認証**：サーバー image には AI CLI 本体を同梱しません（a451）。初回セットアップではコンテナ内へ自動導入できる Claude Code・Codex・Grok・Cursor から最初の AI を選んで `/home/bell/.local` へ最新版を導入し、Aiterm の公開認証入口経由で公式サイトにて認証します（初期設定後は設定の「AI の認証」およびメンバー編集から Antigravity［公式 `agy acp`］を含む 5 ハーネスを管理できます）。BellTeam はハーネスごとの認証コマンドや資格情報を所有しません。Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等の基盤はコンテナ image 構築時に公式現行版を導入します（`Dockerfile` 参照）。
 - **本番反映**：commit してから `scripts/deploy.sh` 一回で行います。コンテナ再起動で Bot 全員が停止するため、**実行前に必ずオーナーの許可を取ります**。GitHub `main` への push、本番での `git merge --ff-only`、ビルドまたは受入済み digest の反映、`healthz`・CLI 版・Bot 稼働数の確認までを行い、失敗時はコンテナを入れ替えません。
