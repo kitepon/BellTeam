@@ -15,6 +15,7 @@
     <!-- The BellTeam app icon (the same image as Apple) on the first screen. -->
     <EmbeddedResource Include="../../ios/BellBot/BellBot/Assets.xcassets/AppIcon.appiconset/bellbot-icon.png" LogicalName="BellTeamIcon.png" />
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
+    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <InternalsVisibleTo Include="BellTeam.Tests" />
     <!-- a540: the Desktop Google client's secret comes from the build's environment (scripts/install-windows.ps1 and scripts/package-windows-app.ps1 read it from the untracked config\google-desktop-oauth.json); it is never in a commit. -->

@@ -7,7 +7,7 @@ namespace BellTeam.Linux;
 // i18n step 2 guard: every locale in config/i18n-locales.json has a satellite catalog next to each ja Strings.resx with the same keys and the same {n} placeholders and URLs.
 public class LocaleParityTests
 {
-    private static readonly string[] Catalogs = ["windows/BellTeam.Core/Resources", "linux/BellTeam.Linux/Resources", "android/BellTeam.Android/Text"];
+    private static readonly string[] Catalogs = ["windows/BellTeam.Core/Resources", "windows/BellTeam.App/Resources", "linux/BellTeam.Linux/Resources", "android/BellTeam.Android/Text"];
     private static readonly Regex Token = new(@"\{\d+(?:[:,][^}]*)?\}|https?://[\w./:%?&=#~+-]+");
 
     private static string RepoRoot()

@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>ระบุปลายทาง HTTPS สำหรับการเข้าสู่ระบบภายนอก</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>เข้าสู่ระบบผ่าน Cloudflare Access แล้วระบบจะเชื่อมต่อให้อัตโนมัติ</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>เปิดหน้าเข้าสู่ระบบไม่ได้ ตรวจสอบ WebView2 Runtime และปลายทาง แล้วเปิดใหม่</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>ยืนยันการเชื่อมต่อหลังเข้าสู่ระบบไม่ได้ ปิดหน้านี้แล้วตรวจสอบปลายทาง</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>อ่านข้อมูลเข้าสู่ระบบ BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>เปิดข้อมูลเข้าสู่ระบบไม่ได้ ตรวจสอบ WebView2 Runtime และปลายทาง แล้วเปิดใหม่</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>กำลังเปิดหน้าเข้าสู่ระบบ…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>แสดงรายละเอียดอัปเดตไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>ไม่มีภาพให้แสดง</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>ทบทวนสัปดาห์</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>สรุปความคืบหน้า</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>ตรวจรอบ</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>ไม่รองรับหน้ากำหนดการนี้</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>ไม่รองรับหน้านี้</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>เปิดการตั้งค่าไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>เพิ่มอุปกรณ์</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>Mac อาจยังไม่มีคีย์นี้ เลือก «เพิ่มคีย์นี้ลงใน Mac เครื่องนี้» แล้วใช้รหัสผ่านเข้าสู่ระบบของ Mac</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>คีย์โฮสต์</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>บันทึกแล้ว: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>ไม่พบการสนทนาที่ระบุ</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>บันทึกไม่ได้ ดิสก์เต็ม</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>การเชื่อมต่อหลุด</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>อ่านเป้าหมายไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>สรุปแบบฟีเจอร์ใหม่</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>ที่นั่งยังไม่ทำงาน</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>ไม่รองรับหน้าเริ่มต้นนี้</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>หน้าเริ่มต้นผิดจากที่คาด: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>การเชื่อมต่อเพื่ออัปเดตหลุด กำลังเชื่อมต่อใหม่</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>ฟีเจอร์เสริม</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>ไม่มีคำขอลับ</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>ไม่ได้รับสแนปช็อตผังความสัมพันธ์</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>อยู่ในเครือข่ายเดียวกัน แต่อุปกรณ์ที่แสดง QR ไม่ตอบสนอง ซอฟต์แวร์ความปลอดภัยหรือไฟร์วอลล์อาจบล็อกการเชื่อมต่อ อนุญาตให้แอปที่แสดง QR สื่อสารบนอุปกรณ์นั้น (ใน Windows ให้ตั้งเครือข่ายที่ใช้อยู่เป็น «ส่วนตัว») แล้วสร้าง QR ใหม่และสแกนอีกครั้ง</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>อ่านกล่องอนุมัติไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>เข้าสู่สถานะรอเชื่อมต่อไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>อ่านรายการผังงานไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>อ่านรายการงานติดขัดไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>เปิดงานจากรายการงานติดขัดไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>ไม่รองรับหน้าแก้ไขนี้</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>ไม่ได้รับสแนปช็อตผังงาน</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>อ่านคำขออนุมัติไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>อ่านการตั้งค่าเตือนไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>ใช้อาร์กิวเมนต์อย่างใดอย่างหนึ่งต่อไปนี้: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>ปิดระบบแจ้งเตือนให้เสร็จไม่ได้ {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>เปิดหน้ากำหนดการไม่ได้</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>เช็กตอนเช้า</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>กล่องอนุมัติ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>กำลังส่งคำตอบ…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>ส่งคำสั่ง</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>แนบไฟล์</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>เมื่อเลือกคำตอบ ระบบจะส่งความเห็นที่เขียนไว้และไฟล์แนบไปด้วย</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>เอาออก</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>แนบไฟล์ไม่ได้ {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>สูงสุด 20 MB ต่อไฟล์</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>กล่องอนุมัติไม่รองรับไฟล์ชนิดนี้</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>ตอบ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>เลือกคำตอบ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>แนะนำ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, แนะนำ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>ตอบด้วยคำสั่งหรือความเห็น</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>ถอนคำขอ</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>คำตอบ</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ถอนคำขอ: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} ถอนคำขอแล้ว</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>ไฟล์แนบ: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>คัดลอกแล้ว</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>คัดลอกข้อความเริ่มต่อ</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>ไฟล์แนบ {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>เปิด {0} แบบขยาย</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>ดูเหมือนว่ากล่องอนุมัติเปิดไม่ขึ้น กด «เปิดอีกครั้ง»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>เลือกคำขออนุมัติเพื่อดูรายละเอียด</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>ยกเลิกพัก</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>พักไว้</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>เปิดแชต</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>ดูในผังงาน</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>ความคืบหน้า</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>แก้ไขแล้ว</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>ปิดรายละเอียด</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· ครบกำหนด {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· รับเมื่อ {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>คำขออนุมัติจากภายนอก BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>เซสชัน «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>ที่มา</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} แนะนำ: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>ลองใหม่</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>จากภายนอก</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>จะยกเลิกการเชื่อมกับกล่องอนุมัติ การเชื่อมกับผังงานจะหยุดลง</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>ยังยกเลิกการเชื่อมต่อไม่ได้ รอสักครู่แล้วกดอีกครั้ง</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>{0} กับกล่องอนุมัติ</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>หมดเวลารออนุญาต โปรดเชื่อมใหม่</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>เชื่อมกับผังงานแล้ว รายการอนุมัติจะเชื่อมกับงานในผัง</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>ตัดการเชื่อม</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>เชื่อมกล่องอนุมัติ</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>กลับ</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>ยังไม่เชื่อมกับผังงาน เมื่อเชื่อมแล้ว รายการอนุมัติจะเชื่อมกับงานในผัง</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>อ่านสถานะการเชื่อมไม่ได้ รอสักครู่แล้วโหลดใหม่</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>เปิดใหม่</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>เชื่อมใหม่</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>เอาออก</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>งานที่เชื่อมโยง</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>ผังงาน «{0}»</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>รายการอนุมัตินี้เคยเป็นงานหนึ่งในผังงาน</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>รายการอนุมัตินี้เป็นงานหนึ่งในผัง เมื่อตอบแล้ว งานจะเสร็จ</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>รายการอนุมัติที่เชื่อมกับผังงาน BellTeam จะแสดงงานก่อนหน้าและถัดไปที่นี่</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>งานก่อนหน้า</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>งานของรายการนี้</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>งานถัดไป</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>เปิดงานในผัง</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>รอคำตอบ</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>ซ่อนรายการอนุมัติจาก {0} ไว้ {1} รายการ</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>ดูทั้งหมด</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>ไม่มีรายการอนุมัติตรงกับตัวกรอง</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>ดูที่เสร็จแล้ว</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>พักไว้ {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>พักไว้</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>รายการที่เสร็จแล้ว</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>ด่วน → ครบกำหนด → เก่าสุด</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, เลือกอยู่</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1} รายการ{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>ที่มา</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>ทั้งหมด</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>ภายนอก</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, เปิดในผังงาน</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>ปิด</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>เสร็จ</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>คำตอบวันนี้</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>ด่วน</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>โหลดใหม่</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>เชื่อมกับผังงาน</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>สด</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>กำลังเชื่อมใหม่</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, แสดงอยู่</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value> (แสดงมุมมองนี้)</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>รอ</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>พักไว้</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>โหลดภาพที่เก็บไว้ไม่ได้</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>โปรดเลือกสมาชิก</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>ภาพ|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>เลือก{0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>โหลดภาพไม่ได้</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>รูปแบบภาพไม่ตรงกัน</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>โหลดข้อมูลภาพไม่ได้
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>รอแสดงภาพ</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>ภาพเล็กปัจจุบัน</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>ภาพใหญ่ปัจจุบัน</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>เปลี่ยนภาพ</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>ปรับภาพ</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>กำลังตรวจข้อมูลภาพ…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>ตรวจผลการบันทึก</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>ทิ้งที่เลือก</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>โหลดข้อมูลภาพใหม่</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>ลบภาพเล็ก</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>ลบภาพใหญ่ (ใช้ภาพเล็กแทน)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>ลากภาพให้ส่วนที่ต้องการอยู่ในกรอบ</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>ซูม</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>ซูมรูปโปรไฟล์</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>ตำแหน่งครอบตัดรูปโปรไฟล์</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>เอารูปออก</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>เปลี่ยนรูป</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>รูปจะถูกเอาออกเมื่อบันทึก</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>เปิดหน้าปรับภาพไม่ได้</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>รูปแบบรูปโปรไฟล์ไม่ตรงกัน</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>โหลดภาพไม่ได้: {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>โหลดรูปไม่ได้</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>บันทึกภาพต้นฉบับไม่ได้ โปรดเลือกภาพอื่น</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>รูปของ {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>โหลดภาพของ {0} ไม่ได้</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>หยุดแจ้งเตือนแล้ว: {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>ตรวจสอบรายการอัปเดตสำหรับแจ้งเตือนไม่ได้</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>มีอัปเดต โปรดดูที่ Update</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>แสดงการแจ้งเตือน Windows ไม่ได้: {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>เปลี่ยนการตั้งค่าแจ้งเตือนไม่ได้: {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+ปิดระบบแจ้งเตือนไม่สำเร็จด้วย: {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>แจ้งเตือนเฉพาะตอนเปิดแอป</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>ปิดแจ้งเตือนอยู่</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>AppUserModelID ของทางลัดไม่ใช่สตริง</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>ยืนยันผลการดำเนินการไม่ได้ โปรดตรวจสอบสถานะปัจจุบัน
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>อ่านการตั้งค่าฟีเจอร์เสริมไม่ได้ โปรดตรวจการเชื่อมต่อและการยืนยันตัวตน</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>เปิดใช้</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>กรอกข้อมูลที่จำเป็นก่อนเปิดใช้ ค่าลับจะไม่ถูกส่งไปในแชต</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>บันทึกการตั้งค่าแล้ว แต่ใช้การตั้งค่าไม่ได้ โปรดตรวจสอบแล้วบันทึกอีกครั้ง</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>ตั้งค่า</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>บันทึกแล้ว กรอกเฉพาะเมื่อเปลี่ยน</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>ยังไม่ตั้งค่า</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>ลบค่าเดิมเมื่อบันทึก</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>บันทึกแล้วแต่ใช้ค่าใหม่ไม่ได้ โปรดปิดแล้วตรวจสอบสถานะล่าสุด</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>ข้อความที่จะส่งต่อ</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(รูปภาพ)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>ปลายทาง</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>ความเห็น (ไม่บังคับ)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>ความเห็น</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>กำลังส่งต่อ…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>ส่งต่อ</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>พัก</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>ทำต่อ</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>ตอนนี้ตั้งเป้าหมายให้สมาชิกนี้ไม่ได้</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>ใช้ {0} กับเป้าหมายปัจจุบันไม่ได้</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>เป้าหมายของ {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>รายละเอียด</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>รายการที่จะแก้</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>ไม่ระบุ</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>เว้นงบว่างไว้เพื่อใช้ค่าเดิม</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ เมื่อเปลี่ยนจุดประสงค์ ระบบจะเริ่มนับการใช้งานใหม่</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>บทสนทนาเปลี่ยนแล้ว โปรดปิดหน้านี้แล้วแก้ไขจากเป้าหมายปัจจุบัน</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>จุดประสงค์</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>งบโทเค็น</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>โปรดบันทึกจุดประสงค์และงบทีละรายการ</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>เช่น ปรับหน้าล็อกอินจนได้รับการอนุมัติจากภาพถ่ายเครื่องจริง</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>เขียนหนึ่งประโยคว่าเมื่อไรจึงถือว่าเสร็จ</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>งบโทเค็น (ไม่บังคับ)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>เป้าหมาย</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>รีเฟรชเป้าหมาย</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>รีเฟรชสถานะ</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ รีเฟรชสถานะ</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>ตั้งเป้าหมาย</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>เป้าหมายที่ตั้งไว้และสถานะล่าสุดที่ดึงได้</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>โหลดเป้าหมายไม่ได้</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>โปรดรีเฟรชแล้วตรวจสอบอีกครั้ง</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>ตรวจสอบเป้าหมายปัจจุบันไม่ได้</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>โปรดรีเฟรชสถานะแล้วตรวจสอบอีกครั้ง</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>ยังไม่มีเป้าหมาย</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>ได้รับสถานะการยืนยันตัวตนของ AI อื่น</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>ได้รับสถานะการยืนยันตัวตนของบัญชีอื่น</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>ยืนยันตัวตน AI ใหม่ไหม?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ยกเลิกการยืนยันเดิมแล้วเริ่มใหม่</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>ข้อมูลยืนยันตัวตน</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>ส่งข้อมูล</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>ตรวจสอบ URL เว็บทางการไม่ได้ โปรดรีเฟรชสถานะ</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>ตรวจสอบรายการที่จะดำเนินการไม่ได้ โปรดรีเฟรชสถานะ</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>รหัสยืนยัน</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>กำลังส่ง…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>ส่งรหัสยืนยัน</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>เปิดเว็บทางการ</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>เปิดเว็บทางการไม่ได้ {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>รหัสผู้ใช้</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}ยืนยันตัวตนใหม่เมื่อสมาชิกหยุดเพราะยืนยันตัวตนผิดพลาด หรือเมื่อเปลี่ยนบัญชี</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>กำลังตรวจสอบ…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>ยืนยันตัวตน</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>ยืนยันใหม่</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>AI นี้ลงชื่อเข้าใหม่ไม่ได้ขณะที่ยังยืนยันตัวตนอยู่</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>ได้รับสถานะการติดตั้งของ AI อื่น</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>กำลังเริ่ม…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>การเชื่อมโยง {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>อ่านผลการตั้งค่าการเตือนจาก BellTeam ไม่ได้</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>เปิด</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ปิด</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>ไม่มีสิทธิ์ดูการตั้งค่าเตือน</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>ตั้งค่าแผนงาน</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>แจ้งผู้รับผิดชอบที่ว่างเมื่อมีงานพร้อมเริ่มหรือกำลังทำ</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>กำลังโหลดการตั้งค่า</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>เปลี่ยนการตั้งค่าเตือนบนเซิร์ฟเวอร์นี้ไม่ได้</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>การเตือนแผนงาน (ค่าเริ่มต้น)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>แผนงานที่ไม่ได้ตั้งค่าแยกจะใช้ค่านี้</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>เปลี่ยนค่าเริ่มต้นการเตือนบนเซิร์ฟเวอร์นี้ไม่ได้</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>เซิร์ฟเวอร์ตอบกลับไม่ได้</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>อ่านการตั้งค่าที่เซิร์ฟเวอร์ส่งมาไม่ได้</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>เชื่อมต่อเซิร์ฟเวอร์ไม่ได้</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>เซิร์ฟเวอร์ตอบกลับไม่ทันเวลา</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>โหลดการตั้งค่าจากเซิร์ฟเวอร์ไม่ได้</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} จะลองใหม่</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>บันทึกการตั้งค่าไม่ได้</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>กำลังบันทึกการตั้งค่า</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>เตือนทุกนาที</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>กลับไปรายการ</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>ยังไม่ยืนยัน</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>แผนงานทั้งหมด</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>กลับไปแผนงานทั้งหมด</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>รายการที่ถูกบล็อก</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>ผู้รับผิดชอบ</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>นำ {0} ออก</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>เหตุผล</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>ผู้บล็อก</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>เปิด {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, เสร็จ {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, เสร็จ {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>ผู้ดูแล</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>เสร็จ {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>คุยกับผู้ประสานงาน</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>โหลดต่อไม่สำเร็จ</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>จะลองโหลดใหม่อีกสักครู่</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>ปิดการเชื่อมต่อ</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>เชื่อมต่อ</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>ผังงาน</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>ไม่มี</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, กำลังสร้างโดย {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>เร่งงาน</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>ผังงานใหม่</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>เปิดแชตไม่สำเร็จ โปรดลองอีกครั้งจากหน้าต่างหลัก</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>ยังไม่มีงานที่เสร็จ</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>กลับไปยัง {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>ปักหมุด</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>มีงานติดขัด</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1} กดเพื่อเน้นเฉพาะงานของสมาชิกคนนี้</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>ติดขัด</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, ผังงานของผู้ประสานงาน</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1} กลับไปยังรายการ</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>เสร็จ</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>กำลังทำ</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0} รายการ</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>เปิดการเชื่อมต่อ {0} รายการ</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>เปิดการเชื่อมต่อ</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>ไม่มีงานที่เชื่อมต่อ</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>กำลังสร้าง</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>เปิดแชต</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>เปิดแชตกับสมาชิกที่ไม่อยู่ในรายชื่อไม่ได้</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>ไปที่งาน</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>บันทึกการออกแบบ</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>เกณฑ์จบงาน</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>การตัดสินใจ</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>เปิดรายการตัดสินใจ</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ผังต้นไม้</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ประวัติ {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>เครื่องมือ</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>ปฏิเสธแล้ว</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>อนุญาตแล้ว</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>ที่นั่งนี้ไม่รอการอนุญาตนี้แล้ว</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>อนุญาต</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>ปฏิเสธ</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>อื่น ๆ (พิมพ์คำตอบ)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>คำตอบ: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>ที่นั่งนี้ไม่รอคำตอบแล้ว</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>ส่ง</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · ขอให้เลือก</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · ขออนุญาต</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>โหลดข้อความฉบับเต็ม</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>โหลดข้อความฉบับเต็มไม่สำเร็จ: {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>ยืนยันผลการดำเนินการไม่ได้ โปรดรีเฟรชเพื่อตรวจสอบสถานะล่าสุด
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>มีอัปเดต เปิดหน้าอัปเดต</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>ผลการหยุด</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>ส่งไม่สำเร็จ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>ภาพแนบ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>ผู้รับ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>แผงรายละเอียด</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>เชื่อมต่อไม่สำเร็จ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>ดำเนินการไม่สำเร็จ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>ปรับภาพ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>ค้นหาสมาชิกหรือห้อง</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>จำนวนบัญชีสูงสุด</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>สมาชิกและห้อง</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>รออนุมัติ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>ความกว้างแถบข้าง</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>สาเหตุที่เริ่มไม่ได้</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>แชต</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>กำลังประมวลผล</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>เชื่อมใหม่</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>ใช้</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>สร้างห้อง</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>ไม่พบ</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>ร่วมโต๊ะเดียวกับทีม</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>เลือกสมาชิกหรือห้องทางซ้ายเพื่อเริ่มคุย</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>ค้นหา  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>ส่ง  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>ลองส่งข้อความแรกดูสิ</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>โหลดแชตไม่สำเร็จ</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>พิมพ์ข้อความ…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>เพิ่ม</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>แนบภาพโดยลากมาวางตรงนี้ หรือวางภาพในช่องพิมพ์</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter เพื่อส่ง · Shift+Enter เพื่อขึ้นบรรทัดใหม่</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>หยุดงานที่กำลังทำ</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>ส่ง (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>แผงรายละเอียด (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>ส่งออกแชต</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>ล้างการค้นหา</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>ค้นหาสมาชิกหรือห้อง (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>กำหนดการ (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>เป้าหมาย (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>ผังความสัมพันธ์ (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>ผังงาน (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>ตั้งค่า (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>ยกเลิกการตอบกลับ</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์ไหม?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>ระบบจะออกจากเซิร์ฟเวอร์ปัจจุบัน แล้วกลับไปหน้ากรอกที่อยู่เซิร์ฟเวอร์</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>แนบไฟล์</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>ทุกไฟล์|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>โหลดรูปที่วางไม่ได้</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>เข้าสู่ Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>ลงทะเบียนแจ้งเตือน</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>เข้าสู่ระบบเว็บ</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>ตรวจสอบการสมัครสมาชิก BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>ปลายทางที่บันทึกไว้</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>ไฟล์ JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>บันทึกตำแหน่งหน้าต่างไม่ได้: {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>รอให้เสร็จแล้วค่อยเปลี่ยนปลายทาง</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>รอให้เสร็จแล้วค่อยเปิดแชต</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>ไม่พบแชตของสมาชิกในแผนงาน โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>ไม่พบแชตของสมาชิกในผังความสัมพันธ์ โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>เข้าสู่ระบบ</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>เปิดหน้าเข้าสู่ระบบไม่ได้ โปรดตรวจสอบปลายทางและ WebView2 Runtime</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>เชื่อมต่อกับปลายทางของการแจ้งเตือนก่อนเปิดศูนย์อัปเดต</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>เชื่อมต่อกับปลายทางของการแจ้งเตือนก่อนเปิดแชต</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>รอให้เสร็จแล้วค่อยเปิดการแจ้งเตือน</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>ไม่พบแชตในการแจ้งเตือน โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>เปลี่ยนการปักหมุดไม่ได้: {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>ข้อความใหม่</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>ไปล่าสุด</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>เพิ่มสมาชิก</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>รอให้เสร็จแล้วค่อยสลับหน้า</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>การติดต่อระหว่างสมาชิก</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>สร้างห้อง</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>แก้ไขห้อง</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>คู่มือติดตั้งเซิร์ฟเวอร์</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value> (ตอบบางส่วน)</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value> (ตอบกลับ)</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>มาคุยกับ {0} กัน</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>เปิดลิงก์ไม่ได้: {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>แสดงองค์ประกอบ Markdown นี้ไม่ได้: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>ลบ</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>สมาชิก</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>รูป</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>เครื่องและโฟลเดอร์</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>ภูมิหลัง รูปลักษณ์ ความสัมพันธ์</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>นิสัยและวิธีคิด</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>น้ำเสียง</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>งานที่รับผิดชอบ</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>โปรไฟล์</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>ชื่อห้อง</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>ชื่อเรียก</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>เช่น งานโครงสร้างพื้นฐาน</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>งานที่แชร์ในห้องนี้</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>เรื่องที่คุยและงานที่ทำในห้องนี้</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>ห้อง</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>สมาชิกในห้อง</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>ค้นตามชื่อหรือตำแหน่ง</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>ลบห้อง</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>เช่น แอป BellTeam สำหรับ Apple</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>สีธีม</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>ม่วง</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>ชมพูกุหลาบ</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>คราม</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>เปลี่ยนรูปเล็ก</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>โหลดตัวเลือกโมเดลไม่ได้</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>แก้ไขสมาชิก</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>นำ {0} ออก</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>เพิ่ม {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (ค่าปัจจุบัน)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>โมเดล</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>ระดับการคิด</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID โมเดล</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>ล็อกค่า AI</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>เลือกจากสมาชิกทั้งหมด ({0} คน)</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>ไม่พบ</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>ดูผลการลบ</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>ลบสมาชิก</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>ปรับรูปเล็กใหม่</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>เปลี่ยนรูปใหญ่</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>ปรับรูปใหญ่ใหม่</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>คืนรูปใหญ่ให้เหมือนรูปเล็ก</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>สมาชิกในห้อง ({0} คน)</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>ยังไม่มีสมาชิก เพิ่มได้ด้านล่าง</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>ค่าเริ่มต้นของ CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>อื่น ๆ</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>โหมดเร็ว</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>ติดตั้งได้ในเมนูตั้งค่า «การยืนยันตัวตน AI»</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>ล็อก</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>โฮม</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>ขึ้น</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>ตำแหน่งปัจจุบัน</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>ใช้โฟลเดอร์นี้</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>ชื่อโฟลเดอร์</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>สร้าง</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>โฟลเดอร์ใหม่</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>กำลังโหลดรายการเครื่อง…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>จัดการเครื่อง</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>โหลดอีกครั้ง</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>โฟลเดอร์</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>เลือกโฟลเดอร์</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>ป้อนพาธ</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>วิธีอื่น</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>BellTeam นี้</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (ไม่พบทะเบียน)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>BellTeam นี้ยังลงทะเบียนอุปกรณ์ไม่ได้</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>BellTeam นี้ยังตั้งค่าอุปกรณ์ของสมาชิกไม่ได้</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>ไม่พบอุปกรณ์ที่บันทึกไว้ «{0}» เลือกเครื่องอื่นหรือลงทะเบียนใหม่</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>ยังไม่เลือก</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>ทำงานใน BellTeam นี้ตามเดิม</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>ที่นั่งจะเริ่มในโฟลเดอร์นี้บนเครื่องที่เลือก ใช้พาธสัมบูรณ์ของเครื่อง ระบบจะไม่สร้างไฟล์ BellTeam ที่นั่น</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>ที่ทำงาน</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>อ้างอิงแล้วตอบ</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>ร่างแยก</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>{0} รูป</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>ตอบกลับ {0}: {1} กดเพื่อไปยังข้อความต้นฉบับ</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>คัดลอก</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>คัดลอกข้อความนี้</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>ส่งต่อข้อความนี้</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>ตอบกลับ</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>ตอบกลับข้อความนี้</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>อ่านสถานะการยืนยันตัวตนไม่ได้</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>ยืนยันตัวตนแล้ว ตรวจสอบแล้วเริ่มคุยกับผู้แนะนำ</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>ดูขั้นตอนที่ต้องทำเพื่อยืนยันตัวตน</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>ยืนยันตัวตนไม่สำเร็จ โปรดดูเหตุผลที่แสดง</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>รอการยืนยันตัวตนผ่านเว็บทางการ</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>เริ่มใช้ BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>เลือก AI ตัวแรกและยืนยันตัวตนบนเว็บทางการ จากนั้นคุยกับผู้แนะนำเพื่อตั้งค่า</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>ยืนยันตัวตน</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ตรวจสอบแล้วเริ่ม</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>รีเฟรชสถานะ</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>เปลี่ยน AI</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>หน้ายืนยันตัวตนอัปเดตแล้ว โปรดตรวจสถานะก่อนดำเนินการ</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>ยืนยันตัวตนบนเว็บทางการให้เสร็จ แล้วตรวจสอบอีกครั้ง</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>เปิดหน้าเว็บไม่ได้: {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>ไม่พบการตั้งค่าการเชื่อมต่อ 1Password</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>โทเค็นบัญชีบริการ</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>ดูวิธีสร้าง</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>เมื่อบันทึกแล้ว โทเค็นจะไม่แสดงบนหน้าจอหรือส่งเข้าแชต</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>โหลดใหม่</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>โหลดการตั้งค่าไม่ได้</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>วางโทเค็นที่ขึ้นต้นด้วย ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>กำลังตรวจการเชื่อมต่อ…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>บันทึกแล้ว แต่อัปเดตหน้าจอไม่ได้ ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>บันทึกและทดสอบ</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>เชื่อมต่อ 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI และการควบคุม</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>ระดับการคิด {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>เร็ว</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>ดูหน้าจอ Bot</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>รีสตาร์ตเซสชันแชต</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>อ่านต่อ</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>จัดการรูปใหญ่</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>จัดการรูปเล็ก</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>ออนไลน์</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>ออฟไลน์</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>เปิดผัง «{0}»</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>กำลังรีสตาร์ต…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>โหลดรูปใหญ่ไม่ได้</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>กำลังบันทึกรูป…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>ดูผลบันทึก {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>เลิกเลือก {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>เลือกสมาชิกหรือห้องเพื่อดูรายละเอียดที่นี่</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>รีสตาร์ตแชตแล้ว</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>รูปถัดไป (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>รูปที่ {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>ปิด (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>บันทึกรูป</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>แชร์</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>แชร์รูป</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>รูปก่อนหน้า</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>รูปก่อนหน้า (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>รูปถัดไป</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>โหลดรูปไม่ได้</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>รูปภาพ (*{0})|*{1}|ไฟล์ทั้งหมด (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>บันทึกไม่ได้: {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>แชร์ไม่ได้: {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>เปิด {0} รูป</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>เปิดรูป</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>กำลังโหลดรูป…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>กรองตามชื่อหรือคลัง</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>วิธีป้อน</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>ตรวจผลการลงทะเบียนไม่ได้ ปิดหน้าต่างแล้วตรวจสถานะล่าสุด</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ป้อนข้อมูลลับ</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>ไม่ทราบสถานะคำตอบ: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>เปิดช่องป้อนข้อมูลที่ปลอดภัย</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>ลงทะเบียนแล้ว</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>ยกเลิกการป้อนแล้ว</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>ไม่ทราบสถานะการป้อน: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>แจ้ง AI ไม่สำเร็จ โปรดบอกในแชตว่าดำเนินการเสร็จแล้ว</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · ขอให้เลือก</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>ไม่ป้อน</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>งานอัตโนมัติไม่เรียก AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>ลบกำหนดการนี้ไหม?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>รันทันที</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>กำหนดการของ {0} {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>โปรดเลือกผู้รับผิดชอบ</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>โปรดระบุวันและเวลาที่จะรัน</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>อา.</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>จ.</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>อ.</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>พ.</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>พฤ.</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>ศ.</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>ส.</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>ครั้งเดียว</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>ทุกชม.</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>ทุกวัน</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>ทุกสัปดาห์</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>เว้นช่วงเป็นวัน</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>เว้นช่วงเป็นชม.</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>สูตร cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} นาที</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>แก้ไขกำหนดการ</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>เพิ่มกำหนดการ</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>งานที่ทีมจะทำต่อจากนี้</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>โหลดกำหนดการไม่ได้</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>โปรดโหลดใหม่</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>ยังไม่มีกำหนดการ</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>กด ＋ มุมขวาบนเพื่อเพิ่ม</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>สมาชิก / ห้อง</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>ทำซ้ำ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>วันที่รัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>เวลารัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>วันและเวลารัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>นาทีของทุกชม.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>เวลา</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>ทุก {0} วัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>วันเริ่ม</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>ทุก {0} ชม.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>เริ่ม {0} น.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>สิ้นสุด {0} น.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>นาทีที่รัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>ชื่อกำหนดการ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>สิ่งที่จะรัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>ช่วงเวลา</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>ประเภท</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>คำสั่งถึง AI</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>คำสั่ง</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>งานที่ขอให้ทำ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>คำสั่งที่จะรัน</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>ดูและแก้ไขคำสั่ง</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>กำหนดการ</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>ลด</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>เพิ่ม</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (ชม.)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (นาที)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>มีคำขออนุญาต</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>เลข {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>หน้าจอ {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>หยุด</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>ตัวเลข</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>ซ้าย</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>ขึ้น</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>ลง</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>ขวา</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>กลับไปที่โปรไฟล์</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>หน้าจอ Bot</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>ค่อย ๆ ปรากฏ</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>ลอยขึ้นทีละรายการ</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>ต้องจัดการ</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>คุณ</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>ขอบเขต {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>กำลังนำออก…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>โปรเซสที่ไม่นับว่าทำงาน</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>นำ “{0}” ออกจากรายการไหม? หากนำออก จะนับว่าที่นั่งที่รันโปรเซสนี้กำลังทำงาน</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>โหลดรายการไม่ได้</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>โหลดรายการล่าสุดไม่ได้ กำลังแสดงรายการเดิม</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} จะโหลดใหม่โดยอัตโนมัติ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>โปรเซสที่ไม่นับ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>ข้อเสนอรออนุมัติ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>รายการจะอัปเดตเมื่อตอบใน Approval Box</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>โปรดเลือกโมเดลสำหรับ {0}</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>เงื่อนไขของ AI ที่ใช้ประจำซ้ำกับรูปแบบอื่น</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>CLI นี้ไม่มีโมเดลให้เลือก</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (บันทึกแล้ว)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>ไม่ระบุ</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>AI สำรองเมื่อถึงขีดจำกัด</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>ทุกระดับการคิด</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>ไม่มี AI สำรอง</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>ไม่มีรูปแบบ</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>เลื่อนขึ้น</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>เลื่อนลง</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>โปรดเลือกโมเดลให้ครบทุกรูปแบบ</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>เงื่อนไขของ AI ที่ใช้ประจำในรูปแบบ {0} และ {1} ทับซ้อนกัน</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>โปรดเข้าสู่ระบบในฐานะเจ้าของเพื่อใช้การตั้งค่านี้</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>เซิร์ฟเวอร์รุ่นนี้ตั้งค่า AI สำรองไม่ได้</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>โหลดการตั้งค่าไม่ได้ กำลังรอเชื่อมต่อใหม่
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>แก้ไขรูปแบบ</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>ใช้</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>เพิ่ม AI สำรอง</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>รูปแบบที่บันทึกอยู่บนเซิร์ฟเวอร์</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>ดูรูปแบบที่กำลังแก้ไข</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>ใช้การตั้งค่าจากเซิร์ฟเวอร์</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>เขียนทับด้วยการตั้งค่าที่กำลังแก้ไข</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>เมื่อ AI ที่ใช้ประจำถึงขีดจำกัด ระบบจะลองใช้ AI สำรองจากบนลงล่าง</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>กำลังโหลดการตั้งค่า…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>รูปแบบ  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>เพิ่มรูปแบบ</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>บันทึกการตั้งค่าจากอีกหน้าจอแล้ว ข้อมูลที่กรอกยังอยู่</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>เงื่อนไขของ AI หลักซ้ำกัน โปรดเปลี่ยนโมเดลหรือระดับการคิด</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>บันทึกบางรูปแบบไม่ได้ โปรดตรวจโมเดลและระดับการคิดของแต่ละรูปแบบ</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>โหลดตัวเลือกโมเดลไม่ได้
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>โหลดตัวเลือกใหม่</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>AI หลัก</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>ตัวสำรอง {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>รุ่นแอป</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>ช่วยเหลือ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>การเชื่อมต่อปัจจุบัน</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์ไหม? เครื่องนี้จะหยุดรับแจ้งเตือน การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์จะยังอยู่</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>วิธีเข้าสู่ระบบ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>ต่อโดยตรงในเครือข่ายเดียวกัน</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>เชื่อมต่อเซิร์ฟเวอร์อื่น</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>จะกลับไปหน้าเลือกเซิร์ฟเวอร์ การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์จะยังอยู่</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>ออกจากระบบ</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>อ่านการตั้งค่าของ PC เครื่องนี้ไม่ได้ {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>วิธีเปิดการสนทนา</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>บันทึกการตั้งค่านี้ไม่ได้ {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>มีผลเมื่อเปิดการสนทนาอีกครั้ง</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>ฟีเจอร์ที่ยังไม่ได้ตั้งค่าจะปิดอยู่ ตั้งค่าผ่านการสนทนากับผู้แนะนำได้</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>ล้มเหลว</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>ใช้งานอยู่</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>ตรวจสอบบัญชี Claude ไม่ได้
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>ไม่มี Claude ในรายการบัญชี</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>ประวัติการสนทนาแยกจากบัญชีแรก</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>กำลังตรวจสอบประเภท AI</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>ตรวจสอบประเภท AI ไม่ได้
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>รีเฟรชรายการ</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>ตั้งค่าการแจ้งเตือนจากหน้านี้ไม่ได้</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>ขณะแอปเปิดอยู่ PC เครื่องนี้จะแจ้งเตือนเมื่อสมาชิกติดต่อมา</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>หยุดรับแจ้งเตือนบนเครื่องนี้</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>รับบนเครื่องนี้</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>กำลังลงทะเบียน…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>โหลดการตั้งค่า 1Password ไม่ได้ {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>เซิร์ฟเวอร์รุ่นนี้เชื่อมกับ 1Password ไม่ได้</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>กฎของทีม</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>จะแทนที่ข้อความทั้งหมด สมาชิกทุกคนต้องทำตามคำสั่งเหล่านี้เมื่อทำงานกับคุณ</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>กฎฉบับเต็ม</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>บันทึกกฎไม่ได้ ข้อมูลที่กรอกยังอยู่ โปรไฟล์ไม่ได้รับผลกระทบ
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>ลิงก์</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>โปรดกรอกชื่อ</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>กำลังบันทึก…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>บันทึกโปรไฟล์ไม่ได้ ข้อมูลที่กรอกยังอยู่
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL ของ X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL ของ GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>เพิ่มลิงก์</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>ลบลิงก์</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>ยังไม่มีกฎ กด “แก้ไข” เพื่อเพิ่ม</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>โหลดกฎไม่ได้ {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>หยุด AI ทั้งหมด</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>โหลดสถานะการหยุดทั้งหมดไม่ได้ โปรดตรวจการเชื่อมต่อแล้วลองใหม่</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>ตรวจสถานะอีกครั้ง</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>ดำเนินการไม่ได้ โปรดรอสักครู่แล้วลองใหม่</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>อัปเดตสถานะไม่ได้ {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>เมื่อเปิด ระบบจะสั่งให้สมาชิกทุกคนหยุดและงดรับคำขอใหม่ ยังอ่านการสนทนาได้</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>กำลังโหลดตัวเลือกโมเดล…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>หลังบันทึกอาจต้องรอให้ระบบสร้างสรุป ดูสถานะได้ในรายชื่อสมาชิก</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>ค่าที่บันทึกไว้: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>เซิร์ฟเวอร์รุ่นนี้ตั้งค่านี้ไม่ได้</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>โปรดเลือก</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (ไม่มีในตัวเลือกตอนนี้)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>ค่าเริ่มต้นของ CLI (ไม่ระบุระดับการคิด)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>กฎข้อห้าม</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI จะตรวจสอบกฎเหล่านี้ก่อนใช้เครื่องมือ กฎมาตรฐานอ่านได้อย่างเดียว ส่วนกฎเพิ่มเติมแก้ได้ที่นี่ เมื่อบันทึกแล้วจะมีผลตั้งแต่เรียกใช้เครื่องมือครั้งถัดไป</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>กำลังโหลดกฎข้อห้าม…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>เฉพาะเจ้าของเท่านั้นที่ดูกฎข้อห้ามได้</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>เซิร์ฟเวอร์นี้ยังไม่รองรับกฎข้อห้าม</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>ระบบจัดการกฎข้อห้ามยังใช้ไม่ได้ กำลังรอให้เซิร์ฟเวอร์พร้อม</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>โหลดกฎข้อห้ามไม่ได้: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>กฎมาตรฐาน (อ่านอย่างเดียว)  {0} ข้อ</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>กฎเพิ่มเติม</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>เขียนกฎเพิ่มเติมที่นี่ หากเว้นว่างแล้วบันทึก กฎเพิ่มเติมทั้งหมดจะถูกลบ</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>กฎเพิ่มเติมที่บันทึกไว้  {0} ข้อ: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>ยังไม่มีกฎเพิ่มเติมที่บันทึกไว้</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>ตรวจสอบ</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>กำลังตรวจสอบ…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>ผ่านการตรวจสอบแล้ว ยังไม่ได้บันทึก</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>บรรทัดที่ {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>บันทึกแล้ว มีผลตั้งแต่เรียกใช้เครื่องมือครั้งถัดไป</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>ตรวจสอบไม่ผ่าน จึงยังไม่ได้บันทึก</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>กฎข้อห้ามถูกแก้จากอีกหน้าจอ ข้อมูลที่กรอกยังอยู่</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>โหลดกฎล่าสุด</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>บันทึกทับด้วยฉบับนี้</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>ยืนยันการบันทึกไม่ได้ ข้อมูลที่กรอกยังอยู่ โปรดบันทึกอีกครั้ง</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>วิธีแก้: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>หยุด</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>เตือน</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>บันทึกเท่านั้น</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>ส่งไม่ได้: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>เปิดจากหน้านี้ไม่ได้</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>ค่าบริการและสัญญาของเซิร์ฟเวอร์กับ AI</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>ยังไม่มีปลายทาง เปิด BellTeam เพื่อตั้งค่าปลายทาง แล้วแชร์อีกครั้ง</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>กำลังแชร์…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>แชร์ไปยัง BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>กำลังเชื่อมต่อ…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>เนื้อหาที่จะแชร์</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>จาก {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>ภาพ 1 รูป</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>ข้าม {0} ไฟล์ที่ไม่ใช่ภาพหรือเป็นภาพขนาดใหญ่เกินไป เพราะยังส่งไม่ได้</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>ปลายทาง</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>เชื่อมต่อเพื่อเปิดหน้าต่างเดิมไม่สำเร็จ {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+อยากตั้งค่านี้</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>คัดลอกไม่สำเร็จ {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>อยู่กับทีมของคุณได้ทุกเวลา</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>เข้าสู่ระบบเพื่อเริ่ม</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>เชื่อมต่ออย่างปลอดภัยผ่าน Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>เปิดเบราว์เซอร์ไม่ได้ {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>ไม่พบเอกสารในตัว {0}</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>ไม่พบ {0} ใน product.json</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>ให้ AI ช่วยตั้งค่า</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>ส่ง URL ของ GitHub และคำขอให้ AI ที่ควบคุม PC ได้</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>คัดลอก URL และคำขอ</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>เปิด GitHub ในเบราว์เซอร์</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>เปิดคู่มือสำหรับ PC และไฟล์แจกจ่าย</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>คัดลอก URL คู่มือนี้</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>ต่อไป</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>รัน BellTeam บน PC หรือเซิร์ฟเวอร์ของคุณ แล้วเชื่อมต่อผ่านแอปนี้</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ใช้ครั้งแรก</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ตั้งแต่เตรียม Docker จนถึงเชื่อมต่อแอป</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>มีเซิร์ฟเวอร์แล้ว</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>เครื่องเดียวกันให้ใช้ http://localhost:18891 ส่วน iPhone หรือ iPad ให้ใส่ URL ของ BellTeam บน LAN ใช้ HTTPS เมื่อเชื่อมต่อจากภายนอก</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL ของ BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>เชื่อมต่อ BellTeam ไม่ได้</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ตรวจว่าเซิร์ฟเวอร์กำลังทำงานและเครื่องนี้อยู่ในเครือข่ายเดียวกัน แล้วลองอีกครั้ง</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>ปลายทาง {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>กำลังเปิด BellTeam</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>ถอด{1}ของ «{0}» ไหม?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>เมื่อถอดแล้วจะเชื่อมต่อเครื่องนี้ไม่ได้จนกว่าจะตั้งค่าคีย์ใหม่ ช่องที่รอกรอกจะถูกยกเลิกด้วย</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>เมื่อถอดแล้ว งานที่ต้องใช้ sudo จะหยุดจนกว่าจะตั้งค่าคีย์ใหม่ ช่องที่รอกรอกจะถูกยกเลิกด้วย</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>ลบการลงทะเบียน «{0}» ไหม?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>การตั้งค่าของสมาชิกที่ใช้เครื่องนี้และข้อความที่ยังส่งไม่ถึงจะยังอยู่ โปรดเลือก «เครื่องและโฟลเดอร์» ของสมาชิกใหม่ภายหลัง</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>ลบการลงทะเบียน</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>ยังไม่ได้ตรวจ</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>เปลี่ยนแล้ว</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>เชื่อถือแล้ว</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>ตรวจ PC นี้</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>ถ้า {0} ไม่มีแอป BellTeam หรือตรวจสอบไม่สำเร็จ ให้กรอกลายนิ้วมือที่อ่านจากเครื่องนั้น</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>ตรวจคีย์โฮสต์</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>ใช้ลายนิ้วมือยืนยันว่าปลายทางคือ «{0}» รันคำสั่งต่อไปนี้บนเครื่องนั้น แล้วกรอกลายนิ้วมือที่ขึ้นต้นด้วย «SHA256:»</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>วิธีตรวจ</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>ลายนิ้วมือที่เซิร์ฟเวอร์พบ</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>ลายนิ้วมือจากเครื่อง</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam จะอ่านคีย์ของเครื่องอีกครั้งและเชื่อถือใหม่เมื่อตรงกับลายนิ้วมือที่กรอกเท่านั้น หากต่างกัน การตั้งค่าจะคงเดิม</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>ตั้งค่าคีย์ SSH ก่อน BellTeam ต้องใช้คีย์นี้เพื่ออ่านคีย์โฮสต์ของเครื่อง</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>ตั้งค่าแล้ว</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>จำเป็นสำหรับเชื่อมต่อเครื่อง</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>ไม่บังคับ เครื่องของคุณเองไม่ต้องใช้</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>รอกรอกข้อมูล หากปิดช่องกรอกแล้ว ให้กด «{0}» เพื่อเปิดอีกครั้ง</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>เปิดฟีเจอร์เสริม</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>เปิดการตั้งค่าไม่ได้ ใน Windows ให้เปิด «การตั้งค่า &gt; ระบบ &gt; ฟีเจอร์เสริม»</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>คำแนะนำจากเซิร์ฟเวอร์: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>การเชื่อมต่อ: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>ใส่คีย์นี้ใน {0}</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>โฮสต์</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>ผู้ใช้</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>พอร์ต</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>เจ้าของ</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>ปลายทาง</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>กำลังตรวจ…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>ทดสอบการเชื่อมต่อ</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>เชื่อมต่อผ่าน SSH ครั้งเดียวแล้วปิดทันที โดยไม่เปิดที่นั่งของสมาชิก</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>คีย์โฮสต์ใช้ยืนยันว่าปลายทางคือเครื่องนี้ ระบบจะเชื่อถือเมื่อคีย์ตรงกับลายนิ้วมือที่อ่านจากเครื่องเท่านั้น</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>คีย์</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>กรอกคีย์ในช่องเฉพาะเท่านั้น เลือกการอ้างอิง 1Password ก่อนได้ หน้าจอนี้และบทสนทนาจะไม่แสดงค่าคีย์หรือการอ้างอิง</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>เวลาที่ตรวจ</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>อัปเดต Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>ลบการลงทะเบียนเครื่อง</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>ยังไม่มีเครื่อง ลงทะเบียน Mac, Windows PC หรือเครื่อง Linux เพื่อรันที่นั่งของสมาชิก</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>เครื่องที่ลงทะเบียน</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>ใช้รันที่นั่งของสมาชิกบน Mac, Windows PC หรือเครื่อง Linux ภายนอก BellTeam ระบบจะแสดงเฉพาะสถานะคีย์</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>ไม่พบการลงทะเบียนเครื่องนี้ โปรดกลับไปที่รายการแล้วโหลดใหม่</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>โปรดแก้ช่องที่เป็นสีแดง</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>เชื่อถือ</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>ตรงกับลายนิ้วมือที่กรอก</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>ไม่ตรงกับลายนิ้วมือที่กรอก</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}จำเป็นเพื่อให้ BellTeam เชื่อมต่อผ่าน SSH</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>นี่คือ {0} ของคุณเอง สมาชิกใช้บัญชี Claude ของคุณได้</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>นี่คือ {0} ของผู้อื่น ระบบใช้การเข้าสู่ระบบ Claude บนเครื่องนั้นและไม่แชร์บัญชีของคุณ</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>หลังลงทะเบียน ให้ตั้งค่าคีย์ SSH และคีย์ sudo ในหน้าของเครื่อง ค่าคีย์ไม่ต้องกรอกที่นี่</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>หลังลงทะเบียน ให้ตั้งค่าคีย์ SSH ในหน้าของเครื่อง Windows ไม่ใช้คีย์ sudo ค่าคีย์ไม่ต้องกรอกที่นี่</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>แก้ไขเครื่อง</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>เพิ่ม PC นี้</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>ปลายทาง SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>เลือก OS ของเครื่อง รูปแบบพาธโฟลเดอร์และวิธีเชื่อมต่อจะต่างกันตาม OS</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>เครื่องของฉัน</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>เจ้าของเครื่อง</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>กรอกที่อยู่และชื่อผู้ใช้ของ PC นี้ แก้ไขภายหลังได้</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID เครื่อง</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>เครื่อง</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>ชื่อนี้เปลี่ยนภายหลังไม่ได้ ใช้ a–z, 0–9 และขีดกลาง</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>เปลี่ยน ID เครื่องไม่ได้</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>มีฟีเจอร์ที่ต้องตรวจสอบ</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>สิ่งที่เปลี่ยน</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>จะอัปเดตอะไร</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>ยังอัปเดตไม่ได้ในสถานะปัจจุบัน โปรดตรวจสอบอีกครั้งภายหลัง</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>รับทราบว่าแชตและการประมวลผลจะหยุดชั่วคราว</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>แจ้งเตือน: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID คำขอ: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / รับคำขอ: {1} / ดำเนินการ: {2} / ตรวจการทำงาน: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>อัปเดตครั้งนี้</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>อัปเดตครั้งก่อน</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID แผน: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>หมดอายุ: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>ผลการดำเนินการที่บันทึกไว้</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / รับคำขอ: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>ดึงข้อมูลไม่สำเร็จ: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>เซิร์ฟเวอร์: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>ใช้งานอยู่: {0} / รุ่นที่เผยแพร่: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>เทียบรุ่น: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>อัปเดตไม่ได้ ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>ใช้งานไม่ได้{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>งานล่าสุด: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>บันทึกงาน</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>ดำเนินการไม่สำเร็จ ดูข้อมูลใน «รายละเอียด»</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>อัปเดตอีกครั้ง</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>ดูสถานะ</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>เลือกอัปเดตอื่น</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>สถานะงาน</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>สถานะ: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID งาน: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>ฟีเจอร์</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>ดึงแผนอัปเดตไม่สำเร็จ {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>ปัญหาของฟีเจอร์</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>แก้แล้ว</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>มีปัญหา</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · รีสตาร์ตซ้ำ · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>รีสตาร์ต: {0} ครั้ง / ช่วงเก็บข้อมูล (วินาที): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>ยังไม่พบ</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>รหัสจบล่าสุด: {0} / สัญญาณ: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>สาเหตุล่าสุด: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>ตรวจผลอัปเดตไม่ได้ จะตรวจคำขอเดิมอีกครั้งโดยไม่ส่งอัปเดตซ้ำ {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0} ทำงานมา {1} นาที</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0} ผู้รับคำขอ</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} ส่งคำขอถึง {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>ตอนนี้ไม่มีสมาชิกที่กำลังทำงาน</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>เปิดแชต</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>ผังงาน</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>ผังงานขัดข้อง: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>เซิร์ฟเวอร์นี้ยังใช้ผังงานไม่ได้</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>กำลังเชื่อมต่อใหม่…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>อ่านคำตอบของผังงานไม่ได้ กำลังเชื่อมต่อใหม่…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>ยังดึงข้อมูลได้ไม่ครบ</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>เปิดหน้าต่างหลักไม่ได้: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>เข้าเซิร์ฟเวอร์</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>เข้าเซิร์ฟเวอร์ด้วยรหัส</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>รหัส (4-4-5 ตัว)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>เข้าด้วยรหัส</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>ตรวจสอบคำสั่งที่เซิร์ฟเวอร์นี้รองรับสำหรับที่นั่งไม่ได้</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>ตรวจสอบคำสั่งที่รองรับสำหรับที่นั่งไม่สำเร็จ {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>ปิด Plan</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>เปลี่ยนโหมด</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>สลับโหมดสนทนาที่จะบันทึก</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ยังไม่รองรับโหมด Plan</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>ต้องยืนยัน</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>สลับโหมดดำเนินการที่จะบันทึก</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>โมเดลเริ่มต้น</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>แก้การตั้งค่าโมเดลที่จะบันทึก</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>สถานะที่นั่ง</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>กำลังตรวจคำสั่งที่รองรับสำหรับที่นั่ง…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>กำลังดึงสถานะที่นั่ง…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>ประเภท AI: {0} / สถานะ: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>ค่าเริ่มต้น</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>เปิด Fast</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>ปิด Fast</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>ค่าที่บันทึก: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>โหมดที่บันทึก: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>โมเดลที่ใช้จริง: {0} / ระดับการคิด: {1} / โหมด: {2} / การอนุมัติ: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>MCP เฉพาะที่นั่ง</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>สถานะที่นั่งของ {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>เชื่อมต่อ MCP ใหม่</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>อนุมัติอัตโนมัติ</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>บันทึกค่าโมเดลแล้ว ดูค่าที่ใช้จริงได้ใน «สถานะที่นั่ง»</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>ค่าที่บันทึกของ {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>อัปเดตรายการคำสั่งที่รองรับ</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>ยืนยันผลการบันทึกโหมดใหม่ไม่ได้</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>บันทึกและส่งค่าใหม่ไปยังที่นั่งที่ทำงานอยู่แล้ว ดูค่าที่ใช้จริงใน «สถานะที่นั่ง»</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>บันทึกการตั้งค่าแล้ว แต่ยังยืนยันไม่ได้ว่าที่นั่งที่ทำงานอยู่ใช้ค่าใหม่</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>ที่นั่งนี้ไม่รองรับ {0}</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>ตอนนี้ใช้ {0} ไม่ได้</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>อัปเดตโควตาที่ปลดแล้ว</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>อัปเดต BellTeam ตามโควตา ({1}) ที่ปลดใน {0} ของ Claude หรือไม่?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>อัปเดต BellTeam ตามขีดจำกัด ({0}) ที่ปลดใน Antigravity หรือไม่?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>ทุกโมเดล</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>รุ่นนี้อัปเดตโควตาที่ปลดแล้วไม่ได้</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>ไม่มีโควตาที่ถูกปลด อัปเดตรายการแล้ว</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>อัปเดตการปลดโควตา {0} รายการแล้ว ขีดจำกัดปัจจุบันคือ {1} รายการ</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>ใช้การปลดข้อจำกัดโควตาไม่สำเร็จ {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>ลบการยืนยันตัวตน</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>ลบการยืนยันตัวตนของ Claude สำหรับ {0} หรือไม่? ที่นั่งที่ทำงานอยู่จะใช้การยืนยันตัวตนเดิมจนกว่าจะเริ่มใหม่ หากต้องการใช้อีกครั้ง ให้ลงชื่อเข้าใช้ใหม่</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>ลบการยืนยันตัวตนของ Claude สำหรับ {0} แล้ว</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>เวอร์ชันนี้ลบการยืนยันตัวตนไม่ได้</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>ลบการยืนยันตัวตนไม่สำเร็จ {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>รอการตอบกลับ</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>ทำงานอยู่</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>หยุดอยู่</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>ตรวจสอบไม่ได้</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>อ่านประวัติการรัน</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>ตรวจและตอบคำขออนุมัติ</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>ตอบการ์ดคำถามและคำขออนุมัติ</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>สลับโหมดการรัน</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>ดึงรายละเอียดที่นั่ง</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>ย่อบทสนทนา</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>ตรวจทาน</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>ใช้งาน MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>เลิกทำการเปลี่ยนแปลง</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>สถานะที่นั่ง</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>การรองรับแต่ละคำสั่ง</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>ไม่พบสมาชิกนี้</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>ดูรายละเอียดที่นั่งไม่ได้ในขณะนี้</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>รองรับ</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>ไม่รองรับ</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>กำลังประมวลผล</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>พักอยู่</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>การเปลี่ยนแปลงไฟล์</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>ก่อนแก้ไข</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>หลังแก้ไข</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>ละบางส่วนเนื่องจากข้อความยาวเกินกว่าจะแสดงได้</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>รหัสออก {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>เลือกผู้ตอบในห้องอัตโนมัติ</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>การแจ้งเตือนจากเซิร์ฟเวอร์</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>การเชื่อมต่อภายนอก (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>แสดงการคิดของ AI</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>วินิจฉัยและบันทึกข้อผิดพลาด</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>พบ BellTeam ที่ทำงานบน PC นี้</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>เชื่อมต่อ BellTeam บน PC นี้</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>ผู้รับเริ่มต้น</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>ข้อความที่ส่งโดยไม่ได้เลือกผู้รับจะส่งถึงสมาชิกคนนี้</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>ข้อความที่ส่งโดยไม่ได้เลือกผู้รับจะส่งถึงสมาชิกคนนี้ ({0})</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>สมาชิกคนแรก</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>ควบคุมหน่วยความจำ</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>หน่วยความจำของที่นั่ง</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>เมื่อใช้หน่วยความจำเกินสัดส่วนที่กำหนด ระบบจะพักที่นั่งที่ว่างเร็วขึ้นและชะลอการปลุกที่นั่งเมื่อมีการเตือน</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>ขีดจำกัดหน่วยความจำของที่นั่ง (GB เว้นว่างเพื่อใช้ขีดจำกัดของคอนเทนเนอร์)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>เกณฑ์เริ่มพักเร็วขึ้น (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>เกณฑ์ชะลอการปลุกเมื่อมีการเตือน (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>เวลาที่ที่นั่งว่างก่อนพัก (นาที)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>กำลังบันทึก…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>กรุณากรอกเป็นตัวเลข</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>จะลองโหลดใหม่เป็นระยะจนกว่าจะเชื่อมต่อได้</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>ควบคุมหน่วยความจำได้จากหน้าตั้งค่าของเจ้าของเท่านั้น</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>เซิร์ฟเวอร์นี้ใช้การควบคุมหน่วยความจำไม่ได้</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>โหลดการตั้งค่าการควบคุมหน่วยความจำไม่สำเร็จ</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>โหลดใหม่</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>การตั้งค่าหน่วยความจำถูกแก้ไขจากที่อื่น กำลังโหลดค่าล่าสุด</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>ยืนยันการบันทึกไม่ได้ กำลังโหลดค่าล่าสุด</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>บันทึกไม่สำเร็จ</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>ขีดจำกัดหน่วยความจำคอนเทนเนอร์</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>หน่วยความจำที่คอนเทนเนอร์ใช้ได้ทั้งหมด เมื่อใช้ค่าใหม่ BellTeam จะเริ่มใหม่</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>ขีดจำกัดปัจจุบัน</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>หน่วยความจำเซิร์ฟเวอร์</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>ไม่จำกัด</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>ขีดจำกัดใหม่ (GB เว้นว่างหากไม่จำกัด)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>เซิร์ฟเวอร์นี้เปลี่ยนขีดจำกัดหน่วยความจำคอนเทนเนอร์จากหน้าตั้งค่าไม่ได้</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>เริ่ม BellTeam ใหม่เพื่อใช้ค่า</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam จะเริ่มใหม่ ที่นั่งที่ทำงานอยู่จะหยุด และจะเชื่อมต่อไม่ได้จนกว่าจะเสร็จ ดำเนินการต่อไหม?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>เริ่มใหม่และใช้ค่า</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>เริ่มใช้ค่าใหม่ไม่สำเร็จ</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>ยังไม่ได้เริ่มเปลี่ยนขีดจำกัดหน่วยความจำ</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>เชื่อมต่อไม่ได้ กำลังรอให้เริ่มใหม่เสร็จ</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>สาเหตุ: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>กำหนดหน่วยความจำสำหรับที่นั่งและขีดจำกัดของคอนเทนเนอร์</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>ดำเนินการ</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>ออกจากระบบไหม?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>คุณจะออกจากระบบ BellTeam บน PC นี้ เซิร์ฟเวอร์และประวัติสนทนาจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งเพื่อใช้งานต่อ</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>ยกเลิกเป้าหมายไหม?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>จะยกเลิกเป้าหมายนี้ บทสนทนาเดิมจะยังอยู่ แต่จะหยุดติดตามความคืบหน้าของเป้าหมาย</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>เริ่มเซสชันสนทนาใหม่ไหม?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>จะเริ่มเซสชันสนทนาของผู้รับผิดชอบนี้ใหม่ ประวัติสนทนาจะยังอยู่ แต่งานที่กำลังทำจะหยุดลง</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>จะลบกำหนดการ “{0}” ผลการรันก่อนหน้าจะยังอยู่ แต่กู้คืนกำหนดการนี้ไม่ได้</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>ผู้ให้บริการ: kitepon.dev　ติดต่อ: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>ก่อนสมัครใช้ BellTeam โปรดตรวจว่าคุณมีเซิร์ฟเวอร์ Docker ที่จัดเตรียมเองและบัญชี AI ของคุณ (เช่น Claude หรือ Codex)</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>ซื้อผ่าน App Store หรือ Google Play ตรวจสอบการต่ออายุอัตโนมัติและยกเลิกได้ในหน้าจัดการการสมัครสมาชิกของร้านที่ซื้อ</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>วางลิงก์ที่ได้รับบนอุปกรณ์ของผู้ปกครองที่นี่</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>วางแล้วไปต่อ</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>ดำเนินการไม่สำเร็จ ตรวจสอบการเชื่อมต่อ รอสักครู่ แล้วลองใหม่</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>พื้นที่ทำงาน</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>เปิดพื้นที่ทำงานไม่สำเร็จ: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>กำลังเปิดพื้นที่ทำงาน…</value></data>
+</root>

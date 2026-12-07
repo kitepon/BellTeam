@@ -325,7 +325,7 @@ internal sealed class ServerGuideView : ScrollViewer
         var repository = MacUi.Bordered(AppStrings.StartupViews_ServerGuideView_4, () => this.open(EmbeddedAsset.ProductUrl("repositoryUrl")), "\uE8A7"); repository.Margin = new Thickness(10, 0, 0, 0); repository.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(repository, 1); actions.Children.Add(repository);
         intro.Children.Add(actions); column.Children.Add(MacUi.Card(intro, new Thickness(18)));
         column.Children.Add(failure);
-        var body = new MarkdownView { FontSize = 18, Source = EmbeddedAsset.Text("server-installation.md"), Margin = new Thickness(0, 22, 0, 0) };
+        var body = new MarkdownView { FontSize = 18, Source = EmbeddedAsset.Text(System.Globalization.CultureInfo.CurrentUICulture.Name.Length == 0 || System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "server-installation.md" : "server-installation.en.md"), Margin = new Thickness(0, 22, 0, 0) };
         System.Windows.Automation.AutomationProperties.SetAutomationId(body, "server-installation-content"); column.Children.Add(body);
         var pc = MacUi.Primary(AppStrings.StartupViews_ServerGuideView_5, () => this.open(EmbeddedAsset.ProductUrl("serverGuideUrl"))); pc.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(pc);
         copyGuide = MacUi.Bordered(AppStrings.StartupViews_ServerGuideView_6, () => Copy(EmbeddedAsset.ProductUrl("serverGuideUrl").AbsoluteUri, copyGuide!), "\uE8C8"); copyGuide.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(copyGuide);

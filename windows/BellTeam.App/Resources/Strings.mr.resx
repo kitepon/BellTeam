@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>बाह्य लॉगिनसाठी HTTPS पत्ता द्या.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Cloudflare Access वर लॉगिन करा. त्यानंतर आपोआप जोडले जाईल.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>लॉगिन स्क्रीन उघडली नाही. WebView2 Runtime आणि पत्ता तपासून पुन्हा उघडा.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>लॉगिननंतर जोडणी तपासता आली नाही. स्क्रीन बंद करून पत्ता तपासा.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam लॉगिन माहिती वाचत आहे</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>लॉगिन माहिती उघडली नाही. WebView2 Runtime आणि पत्ता तपासून पुन्हा उघडा.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>लॉगिन उघडत आहे…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>अपडेटचे तपशील दाखवता आले नाहीत.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>दाखवायला प्रतिमा नाही.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>साप्ताहिक आढावा</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>कामाच्या प्रगतीचा सारांश</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>फेरी</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>वेळापत्रकाची ही स्क्रीन समर्थित नाही.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>हे पान समर्थित नाही.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>सेटिंग्ज उघडल्या नाहीत.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>उपकरण जोडा</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>ही की कदाचित Mac वर अजून बसवलेली नाही. «या Mac वर ही की बसवा» निवडून Mac चा लॉगिन पासवर्ड वापरा.</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>होस्ट की</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>जतन केले: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>दिलेला संवाद सापडला नाही.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>जतन झाले नाही. डिस्क भरली आहे.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>जोडणी तुटली.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>उद्दिष्ट वाचता आले नाही.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>नव्या सुविधेचा आराखडा तयार करा</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>सीट सुरू नाही</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>ही प्रारंभ स्क्रीन समर्थित नाही.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>अनपेक्षित प्रारंभ स्क्रीन: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>अपडेटची जोडणी तुटली. पुन्हा जोडत आहे.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>अतिरिक्त सुविधा</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>गुप्त विनंती सापडली नाही.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>संबंध नकाशाचा स्नॅपशॉट मिळाला नाही.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>दोन्ही उपकरणे एकाच नेटवर्कवर आहेत, पण QR दाखवणारे उपकरण प्रतिसाद देत नाही. त्याचे सुरक्षा सॉफ्टवेअर किंवा फायरवॉल जोडणी रोखत असावे. त्या उपकरणावर QR दाखवणाऱ्या अॅपला नेटवर्कची परवानगी द्या (Windows वर सध्याचे नेटवर्क «खाजगी» करा). मग नवीन QR दाखवा आणि पुन्हा स्कॅन करा.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Approval Box वाचता आला नाही.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>जोडणीची प्रतीक्षा सुरू झाली नाही.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>कार्यतक्त्यांची यादी वाचता आली नाही.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>अडलेल्या कामांची यादी वाचता आली नाही.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>अडलेल्या कामांच्या यादीतून काम उघडता आले नाही.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>ही संपादन स्क्रीन समर्थित नाही.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>कार्यतक्त्याचा स्नॅपशॉट मिळाला नाही.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>मंजुरी विनंती वाचता आली नाही.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>स्मरणपत्राची सेटिंग्ज वाचता आली नाहीत.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>यापैकी एक पर्याय द्या: --install-shortcut、--smoke-test &lt;URL&gt; &lt;結果ファイル&gt;、--configure &lt;URL&gt;、--render-preview &lt;PNG&gt;、--render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;、--render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;、--render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;、--render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;、--render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;、--render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;、--render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;、--render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;、--render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>सूचना बंद करण्याची प्रक्रिया पूर्ण झाली नाही. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>वेळापत्रकाचे पान उघडले नाही.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>सकाळचा आढावा</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>उत्तर पाठवत आहे…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>सूचना पाठवा</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>फाइल जोडा</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>पर्याय निवडल्यावर इथली टिप्पणी आणि जोडलेल्या फाइल्सही पाठवल्या जातील.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>काढा</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>फाइल जोडता आली नाही. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>प्रत्येक फाइल कमाल 20MB.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>Approval Box मध्ये या प्रकारची फाइल जोडता येत नाही.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>उत्तर द्या</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>उत्तर निवडा</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>सुचवलेले</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, सुचवलेले</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>सूचना किंवा टिप्पणी लिहा</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>मागे घेतले</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>उत्तर</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} यांनी मागे घेतले: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} यांनी मागे घेतले.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>जोडलेल्या फाइल्स: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>कॉपी केले</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>पुन्हा सुरू करण्याचा मजकूर कॉपी करा</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>जोडफाइल्स {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>{0} मोठे करून उघडा</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Approval Box उघडला नसावा. «पुन्हा उघडा» दाबा.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>तपशील पाहण्यासाठी मंजुरी विनंती निवडा.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>स्थगिती हटवा</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>स्थगित करा</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>चॅट उघडा</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>कार्यतक्त्यात पाहा</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>घडामोडी</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>सुधारित</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>तपशील बंद करा</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· मुदत {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· {1} वाजता प्राप्त{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>मंजुरी विनंती BellTeam बाहेरून आली आहे</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>सत्र «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>संदर्भ</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} यांची शिफारस: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>पुन्हा</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>बाहेरून</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Approval Box ची जोडणी तोडायची? चार्टशी असलेला दुवा तुटेल.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>जोडणी तोडता आली नाही. थोडे थांबा आणि पुन्हा दाबा.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>Approval Box: {0}</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>परवानगीची प्रतीक्षा संपली. पुन्हा जोडा.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>चार्ट जोडला आहे. निर्णय चार्टमधील कार्यांशी जोडले जातात.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>जोडणी तोडा</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Approval Box जोडा</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>मागे</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>चार्ट अजून जोडलेला नाही. जोडल्यावर निर्णय चार्टमधील कार्यांशी जोडले जातील.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>जोडणीची स्थिती कळली नाही. थोडे थांबा आणि पुन्हा लोड करा.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>पुन्हा उघडा</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>पुन्हा जोडा</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>काढा</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>कार्यांचे दुवे</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>चार्ट «{0}» आहे.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>हा निर्णय चार्टमधील एक कार्य होता.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>हा निर्णय चार्टमधील एक कार्य आहे. उत्तर दिल्यावर ते पूर्ण होईल.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>BellTeam च्या चार्टशी जोडलेल्या निर्णयाची आधीची व पुढची कार्ये इथे दिसतात.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>पूर्वकार्य</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>या निर्णयाचे कार्य</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>पुढचे कार्य</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>चार्टमधील कार्य उघडा</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>उत्तराची प्रतीक्षा</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>{0} येथील {1} निर्णय लपवले आहेत.</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>सर्व पाहा</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>या फिल्टरशी जुळणारे निर्णय नाहीत.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>पूर्ण झालेले पाहा</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>स्थगित {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>स्थगित निर्णय</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>पूर्ण निर्णय</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>तातडी → मुदत → जुने आधी</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, निवडलेले</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>स्रोत</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>सर्व</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>बाह्य</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, चार्टमध्ये उघडा</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>बंद करा</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>पूर्ण</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>आजची उत्तरे</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>तातडीचे</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>पुन्हा लोड करा</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>चार्टशी जोडणी</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>लाइव्ह</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>पुन्हा जोडत आहे</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, दिसत आहे</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>मध्ये दाखवा</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>प्रतीक्षेत</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>स्थगित</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>जतन केलेले चित्र लोड झाले नाही.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>सदस्य निवडा.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>चित्र|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>{0} निवडा</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>चित्र लोड झाले नाही.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>चित्राचे स्वरूप जुळत नाही.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>चित्राची माहिती लोड झाली नाही.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>चित्राची प्रतीक्षा</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>सध्याचे छोटे चित्र</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>सध्याचे मोठे चित्र</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>चित्र बदला</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>चित्र जुळवा</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>चित्राची माहिती तपासत आहे…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>जतनाचा निकाल पाहा</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>निवड टाका</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>चित्राची माहिती पुन्हा लोड करा</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>छोटे चित्र हटवा</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>मोठे चित्र हटवा (छोटे चित्र वापरा)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>चित्र ओढून हवा तो भाग चौकटीत बसवा.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>झूम</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>अवतार चित्राचा झूम</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>अवतार चित्र कापण्याची जागा</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>फोटो काढा</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>फोटो बदला</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>जतन केल्यावर फोटो काढला जाईल.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>चित्र जुळवण्याची विंडो उघडता आली नाही.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>अवतारचे स्वरूप जुळत नाही.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>चित्र लोड झाले नाही.{0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>फोटो लोड झाला नाही.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>मूळ चित्र जतन झाले नाही. दुसरे चित्र निवडा.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>{0} यांचा फोटो</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>{0} यांचे चित्र लोड झाले नाही.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>सूचना थांबवल्या.{0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>अपडेटच्या सूचना तपासता आल्या नाहीत.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>अपडेट उपलब्ध आहे. Update मध्ये पाहा.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Windows सूचना दाखवता आली नाही.{0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>सूचनांची सेटिंग बदलता आली नाही.{0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+सूचना बंद करण्याची प्रक्रियाही पूर्ण झाली नाही.{0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>अॅप चालू असतानाच सूचना मिळतात.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>सूचना बंद आहेत.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>शॉर्टकटचा AppUserModelID मजकूर प्रकारात नाही.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>जतन करा</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>कृतीचा निकाल कळला नाही. सध्याची स्थिती तपासा.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>लोड होत आहे…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>अतिरिक्त सुविधेची सेटिंग लोड झाली नाही. जोडणी व प्रमाणीकरण तपासा.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>सक्षम करा</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>आवश्यक माहिती नोंदवून मग सक्षम करा. गोपनीय मूल्ये संभाषणात पाठवली जात नाहीत.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>सेटिंग जतन झाली, पण लागू झाली नाही. सेटिंग तपासा आणि पुन्हा जतन करा.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>सेटिंग्ज</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>नोंदले आहे. बदलायचे असेल तरच भरा.</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>सेट नाही</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>सेव्ह करताना नोंदलेले मूल्य हटवा</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>सेटिंग्ज सेव्ह केल्या, पण लागू झाल्या नाहीत. हे बंद करून सद्यस्थिती तपासा.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>पुढे पाठवायचा संदेश</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>（प्रतिमा）</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>प्राप्तकर्ता</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>टिप्पणी (ऐच्छिक)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>टिप्पणी</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>पुढे पाठवत आहे…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>पुढे पाठवा</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>संपादित करा</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>विराम द्या</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>पुन्हा सुरू करा</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>या सदस्याचे लक्ष्य सध्या सेट करता येत नाही.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>सध्याच्या लक्ष्यासाठी {0} वापरता येत नाही.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>{0} यांचे लक्ष्य</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>तपशील</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>काय बदलायचे</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>ठरवू नका</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>बजेट रिकामे ठेवल्यास सध्याचे बजेट तसेच राहील.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ उद्देश बदलल्यावर वापराची मोजणी नव्याने सुरू होते.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>संवाद बदलला. हे संपादन बंद करा आणि सध्याच्या लक्ष्यावरून पुन्हा संपादित करा.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>उद्देश</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>टोकन बजेट</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>उद्देश आणि बजेट वेगवेगळे सेव्ह करा.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>उदा. लॉगिन स्क्रीन सुधारा आणि प्रत्यक्ष उपकरणावरील फोटो दाखवून मंजुरी मिळवा.</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>काम कधी पूर्ण मानायचे ते एका वाक्यात लिहा.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>टोकन बजेट (ऐच्छिक)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>लक्ष्य</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>लक्ष्य रीफ्रेश करा</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>स्थिती रीफ्रेश करा</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ स्थिती रीफ्रेश करा</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>लक्ष्य ठरवा</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>ठरवलेली लक्ष्ये आणि सध्या उपलब्ध स्थिती.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>लक्ष्य लोड झाले नाही</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>रीफ्रेश करून तपासा.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>सध्याचे लक्ष्य तपासता येत नाही</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>स्थिती रीफ्रेश करून तपासा.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>लक्ष्य ठरवलेले नाही</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>दुसऱ्या AI ची प्रमाणीकरण स्थिती मिळाली.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>दुसऱ्या खात्याची प्रमाणीकरण स्थिती मिळाली.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI चे प्रमाणीकरण पुन्हा करायचे?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>सुरू करू नका</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>सध्याचे प्रमाणीकरण सोडून सुरू करा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>प्रमाणीकरणासाठी आवश्यक माहिती</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>माहिती पाठवा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>अधिकृत साइटचा URL पडताळता आला नाही. स्थिती रीफ्रेश करा.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>ही कृती कशासाठी आहे ते पडताळता आले नाही. स्थिती रीफ्रेश करा.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>प्रमाणीकरण कोड</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>पाठवत आहे…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>प्रमाणीकरण कोड पाठवा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>अधिकृत साइट उघडा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>अधिकृत साइट उघडता आली नाही. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>वापरकर्ता कोड</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}सदस्य प्रमाणीकरणातील त्रुटीमुळे थांबला किंवा खाते बदलायचे असेल, तर पुन्हा प्रमाणीकरण करा.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>तपासत आहे…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>प्रमाणीकरण करा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>पुन्हा प्रमाणीकरण करा</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>या AI चे प्रमाणीकरण सक्रिय असताना पुन्हा लॉग इन करता येत नाही.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>दुसऱ्या AI ची स्थापना स्थिती मिळाली.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>सुरू करत आहे…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>जोडणी {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>स्मरणपत्र सेटिंग्जसाठी BellTeam चा प्रतिसाद वाचता आला नाही.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>चालू</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>बंद</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>स्मरणपत्र सेटिंग्ज पाहण्याची परवानगी नाही.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>कार्यतक्ता सेटिंग्ज</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>सुरू करता येणारी किंवा चालू कामे असतील, तर उपलब्ध जबाबदारांना कळवतो.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>सेटिंग्ज लोड होत आहेत.</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>या सर्व्हरवर स्मरणपत्र सेटिंग्ज बदलता येत नाहीत.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>कार्यतक्त्याची स्मरणपत्रे (डीफॉल्ट)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>स्वतंत्र सेटिंग नसलेल्या कार्यतक्त्यांना ही सेटिंग लागू होते.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>या सर्व्हरवर स्मरणपत्रांची डीफॉल्ट सेटिंग बदलता येत नाही.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>सर्व्हर प्रतिसाद देऊ शकत नाही.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>सर्व्हरने पाठवलेल्या सेटिंग्ज वाचता येत नाहीत.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>सर्व्हरशी जोडता येत नाही.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>सर्व्हरचा प्रतिसाद वेळेत मिळाला नाही.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>सर्व्हरवरून सेटिंग्ज लोड झाल्या नाहीत.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} पुन्हा प्रयत्न करू.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>सेटिंग्ज सेव्ह करता आल्या नाहीत.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>सेटिंग्ज सेव्ह होत आहेत.</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>दर मिनिटाला स्मरणपत्र</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>यादीवर परत जा</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>तपासणी बाकी</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>सर्व कार्यतक्ते</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>सर्व कार्यतक्त्यांकडे परत जा</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>अडथळ्यांची यादी</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>जबाबदार</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>काढा, {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>कारण</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>कोणी अडवले</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>{0} उघडा</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, पूर्ण {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, पूर्ण {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>समन्वयक</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>पूर्ण {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>समन्वयकाशी बोला</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>पुढील नोंदी लोड झाल्या नाहीत.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>थोड्या वेळाने पुन्हा लोड करू.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>जोडणी बंद करा</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>जोडणी</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>चार्ट</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>नाही</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, तयार करत आहे: {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>आठवण</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>नवा चार्ट</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>संवाद उघडता आला नाही. मुख्य विंडोतून पुन्हा प्रयत्न करा.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>अजून कोणतेही काम पूर्ण झालेले नाही.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>{0} वर परत जा</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>पिन केलेले</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>अडलेली कामे आहेत</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. फक्त या सदस्याची कामे ठळक करण्यासाठी दाबा.</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>अडलेले</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, समन्वयकाचा चार्ट</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. यादीवर परत जा</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>पूर्ण</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>सुरू</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>जोडणी उघडा ({0})</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>जोडणी उघडा</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>जोडलेली कामे नाहीत.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>तयार करत आहे</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>संवाद उघडा</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>यादीबाहेरील सदस्याशी संवाद उघडता येत नाही.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>कामावर जा</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>रचना टिपा</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>पूर्णत्वाच्या अटी</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>निर्णय</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>निर्णय उघडा</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>वृक्ष</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>पूर्वनोंदी {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>साधन</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>नाकारले</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>परवानगी दिली</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>सीट आता या परवानगीची वाट पाहत नाही.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>परवानगी द्या</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>नाकारा</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>इतर (उत्तर लिहा)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>उत्तर: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>सीट आता या प्रश्नाच्या उत्तराची वाट पाहत नाही.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>पाठवा</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · पर्याय निवडा</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · परवानगीची विनंती</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>पूर्ण मजकूर लोड करा</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>पूर्ण मजकूर लोड झाला नाही. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>कृतीचा निकाल पडताळता आला नाही. स्थिती रिफ्रेश करून तपासा.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>अपडेट उपलब्ध आहे. अपडेट उघडा</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>थांबवण्याचा निकाल</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>संदेश पाठवता आला नाही</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>जोडलेल्या प्रतिमा</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>प्राप्तकर्ता</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>संदेश</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>तपशील पॅनेल</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>जोडणी अयशस्वी</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>कृती अयशस्वी</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>प्रतिमा समायोजित करा</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>सदस्य व रूम शोधा</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>खात्याची मर्यादा</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>सदस्य आणि रूम</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>मंजुरी बाकी</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>साइडबारची रुंदी</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>सुरू न होण्याचे कारण</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>संवाद</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>प्रक्रिया सुरू</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>पुन्हा जोडा</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>वापरा</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>रूम तयार करा</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>काही सापडले नाही</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>टीमसोबत, एकाच डेस्कवर.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>डावीकडील सदस्य किंवा रूम निवडून संवाद सुरू करा.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>शोध  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>पाठवा  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>तुमचा पहिला संदेश पाठवून पाहा.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>संवाद लोड झाला नाही</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>संदेश लिहा…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>जोडा</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>प्रतिमा जोडा. इथे ड्रॉप करा किंवा संदेशाच्या चौकटीत पेस्ट करा</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter ने पाठवा · Shift+Enter ने नवी ओळ</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>चालू कृती थांबवा</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>पाठवा (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>तपशील पॅनेल (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>संवाद निर्यात करा</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>शोध पुसा</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>सदस्य व रूम शोधा (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>वेळापत्रक (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>ध्येये (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>संबंधांचा आलेख (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>चार्ट (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>सेटिंग्ज (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>उत्तर रद्द करा</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>सर्व्हर बदलायचा?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>सध्याच्या सर्व्हरवरून लॉग आउट करून सर्व्हरचा पत्ता भरण्याच्या स्क्रीनवर परत जाल.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>फाइल जोडा</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>सर्व फाइल्स|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>पेस्ट केलेले चित्र लोड झाले नाही.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Approval Box साइन-इन</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>सूचना नोंदणी</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Web लॉगिन</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>BellTeam सदस्यत्व तपासणी</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>जतन केलेले सर्व्हर</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>JSON फाइल|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>विंडोचे स्थान जतन झाले नाही. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>सध्याची क्रिया संपल्यावर सर्व्हर बदला.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>सध्याची क्रिया संपल्यावर संवाद उघडा.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>कार्य आराखड्यातील सदस्याचा संवाद सापडला नाही. सदस्य व रूमची यादी रिफ्रेश करा.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>संबंध नकाशातील सदस्याचा संवाद सापडला नाही. सदस्य व रूमची यादी रिफ्रेश करा.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>लॉगिन</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>लॉगिन स्क्रीन उघडली नाही. सर्व्हर व WebView2 Runtime तपासा.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>सूचनेतील सर्व्हरशी कनेक्ट व्हा, मग अपडेट केंद्र उघडा.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>सूचनेतील सर्व्हरशी कनेक्ट व्हा, मग संवाद उघडा.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>सध्याची क्रिया संपल्यावर सूचना उघडा.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>सूचनेतील संवाद सापडला नाही. सदस्य व रूमची यादी रिफ्रेश करा.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>पिन स्थिती बदलता आली नाही. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>नवे संदेश</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>नवीनतम</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>सदस्य जोडा</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>सध्याची क्रिया संपल्यावर स्क्रीन बदला.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>सदस्यांमधील संवाद</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>रूम तयार करा</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>रूम संपादित करा</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>सर्व्हर सेटअप मार्गदर्शक</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>अपडेट</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>च्या संदेशातील भागाला उत्तर</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>ला उत्तर</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>{0}शी बोलूया</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>लिंक उघडली नाही. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>हा Markdown घटक दाखवता येत नाही: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>हटवा</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>नाव</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>सदस्य</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>चित्र</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>उपकरण व फोल्डर</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>पार्श्वभूमी, रूप व नाती</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>स्वभाव व विचार</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>बोलण्याची ढब</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>कामाची जबाबदारी</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>प्रोफाइल</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>रूमचे नाव</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>टोपणनाव</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>उदा. पायाभूत सुविधा</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>रूममधील सामायिक काम</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>रूममधील चर्चेचे विषय व करायची कामे</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>रूम</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>सहभागी सदस्य</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>नाव किंवा पदाने शोधा</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>पद</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>रूम हटवा</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>उदा. BellTeam Apple ॲप</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>थीमचा रंग</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>जांभळा</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>गुलाबी</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>इंडिगो</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>छोटे चित्र बदला</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>मॉडेलचे पर्याय लोड झाले नाहीत.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>सदस्य संपादित करा</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>{0} काढा</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>{0} जोडा</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (सध्याची सेटिंग)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>मॉडेल</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>विचारांची खोली</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>मॉडेल ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>AI सेटिंग्ज लॉक करा</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>सर्व सदस्यांतून निवडा ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>सापडले नाही</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>हटवण्याचा निकाल पाहा</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>सदस्य हटवा</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>छोटे चित्र पुन्हा जुळवा</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>मोठे चित्र बदला</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>मोठे चित्र पुन्हा जुळवा</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>मोठ्या चित्रासाठी पुन्हा छोटे चित्र वापरा</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>सहभागी सदस्य ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>अजून कोणीही नाही. खालून सदस्य जोडा.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI डीफॉल्ट</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>इतर</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>जलद मोड</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>सेटिंग्जमधील ‘AI प्रमाणीकरण’मधून इंस्टॉल करा.</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>लॉक</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>होम</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>वर</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>सध्याचे स्थान</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>हाच फोल्डर निवडा</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>फोल्डरचे नाव</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>तयार करा</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>नवा फोल्डर</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>उपकरणांची यादी लोड होत आहे…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>उपकरणे व्यवस्थापित करा</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>पुन्हा लोड करा</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>फोल्डर</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>फोल्डर निवडा</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>पथ टाका</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>इतर मार्ग</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>हे BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (नोंद सापडली नाही)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>या BellTeam मध्ये डिव्हाइस नोंदणी अजून उपलब्ध नाही.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>या BellTeam मध्ये सदस्यांची डिव्हाइस सेटिंग्ज अजून उपलब्ध नाहीत.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>जतन केलेले «{0}» डिव्हाइस नोंदणीत नाही. दुसरे निवडा किंवा पुन्हा नोंदवा.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>निवड नाही</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>पूर्वीप्रमाणे याच BellTeam मध्ये चालेल.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>सीट निवडलेल्या डिव्हाइसवरील या फोल्डरमध्ये सुरू होईल. फोल्डरचा पूर्ण पथ द्या. तिथे BellTeam च्या फाइल्स तयार होणार नाहीत.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>कुठे चालवायचे</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>उद्धृत करून उत्तर</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>प्रतिरूप</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>{0} चित्रे</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>{0} यांना उत्तर: {1}. मूळ संदेशावर जाण्यासाठी दाबा.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>कॉपी</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>हा संदेश कॉपी करा</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>हा संदेश पुढे पाठवा</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>उत्तर</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>या संदेशाला उत्तर द्या</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>प्रमाणीकरणाची स्थिती वाचता आली नाही.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>प्रमाणीकरण झाले. खात्री करून मार्गदर्शकाशी संवाद सुरू करा.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>प्रमाणीकरणासाठी आवश्यक पायऱ्या तपासा.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>प्रमाणीकरण अयशस्वी. दाखवलेले कारण तपासा.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>अधिकृत प्रमाणीकरण पूर्ण होण्याची प्रतीक्षा आहे.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam सुरू करा</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>आधी AI निवडा आणि अधिकृत साइटवर प्रमाणीकरण करा. मग मार्गदर्शकाशी बोलत सेटअप पूर्ण करा.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>अधिकृत प्रमाणीकरण</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>प्रमाणीकरण तपासून सुरू करा</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>प्रमाणीकरण स्थिती रिफ्रेश करा</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI बदला</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>सर्व्हर बदला</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>प्रमाणीकरण स्क्रीन अपडेट झाली. पुढे जाण्यापूर्वी स्थिती तपासा.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>अधिकृत प्रमाणीकरण पूर्ण करा आणि पुन्हा तपासा.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>पान उघडता आले नाही. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>1Password जोडणीची सेटिंग्ज सापडली नाहीत.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>सेवा खात्याचे टोकन</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>कसे तयार करावे</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>टोकन जतन केल्यावर स्क्रीनवर दिसणार नाही किंवा चॅटमध्ये पाठवले जाणार नाही.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>पुन्हा लोड करा</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>सेटिंग्ज लोड झाल्या नाहीत</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>ops_ ने सुरू होणारे टोकन पेस्ट करा</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>जोडणी तपासत आहे…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>जतन झाले. स्क्रीन अपडेट झाली नाही ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>जतन करा व जोडणी तपासा</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>1Password जोडा</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI व नियंत्रणे</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>विचाराची खोली {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>जलद</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Bot ची स्क्रीन पहा</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>संवाद सत्र पुन्हा सुरू करा</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>पुढे वाचा</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>मोठ्या चित्राचे पर्याय</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>छोट्या चित्राचे पर्याय</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>ऑनलाइन</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>ऑफलाइन</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>कार्यतक्ता «{0}» उघडा</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>पुन्हा सुरू होत आहे…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>मोठे चित्र लोड झाले नाही.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>चित्र जतन होत आहे…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>{0} जतन झाले का तपासा</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>{0} ची निवड रद्द करा</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>सदस्य किंवा रूम निवडा. तपशील इथे दिसतील.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>संवाद पुन्हा सुरू झाला.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>पुढचे चित्र (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>चित्र {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>बंद करा (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>चित्र जतन करा</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>शेअर</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>चित्र शेअर करा</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>मागचे चित्र</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>मागचे चित्र (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>पुढचे चित्र</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>चित्र लोड झाले नाही</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>लोड होत आहे…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>चित्रे (*{0})|*{1}|सर्व फाइल्स (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>जतन झाले नाही. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>शेअर करता आले नाही. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>{0} चित्रे उघडा</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>चित्र उघडा</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>चित्र लोड होत आहे…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>नाव किंवा व्हॉल्टनुसार गाळा</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>नोंद पद्धत</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>नोंदणी झाली का हे तपासता आले नाही. हे बंद करा आणि सद्यस्थिती तपासा.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · गुप्त माहिती भरा</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>उत्तराची अज्ञात स्थिती: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>सुरक्षित फील्ड उघडा</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>नोंद झाली</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>नोंद रद्द केली</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>नोंदीची अज्ञात स्थिती: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI ला सूचना पाठवता आली नाही. पूर्ण झाल्याचे चॅटमध्ये कळवा.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · निवडीची विनंती</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>भरण्यास नकार</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>AI न जागवता चालणारे स्वयंचलित काम</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>हे वेळापत्रक हटवायचे?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>आता चालवा</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>{0} यांचे वेळापत्रक {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>जबाबदार सदस्य निवडा.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>चालवण्याची तारीख व वेळ भरा.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>र</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>सोम</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>मंगळ</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>बुध</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>गुरु</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>शुक्र</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>शनि</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>एकदाच</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>दर तासाला</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>दररोज</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>दर आठवड्याला</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>दर काही दिवसांनी</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>दर काही तासांनी</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron सूत्र</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} मि.</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>वेळापत्रक संपादा</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>वेळापत्रक जोडा</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>टीमला दिलेल्या कामांचं पुढचं नियोजन.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>वेळापत्रक लोड झाले नाही</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>पुन्हा लोड करा.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>वेळापत्रक नाही</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>जोडण्यासाठी वर उजवीकडील ＋ दाबा.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>सदस्य / रूम</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>पुनरावृत्ती</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>नियोजित तारीख</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>नियोजित वेळ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>तारीख व वेळ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>दर तासाचे मिनिट</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>वेळ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>दर {0} दिवसांनी</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>सुरुवात तारीख</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>दर {0} तासांनी</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>सुरू {0} वा.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>शेवट {0} वा.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>नियोजित मिनिट</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>वेळापत्रकाचे नाव</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>काय करायचे</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>कधी करायचे</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>प्रकार</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>AI ला सूचना</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>कमांड</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>विनंतीचा मजकूर</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>चालवायची कमांड</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>कमांड पहा व संपादा</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>वेळापत्रक</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>कमी करा</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>वाढवा</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (तास)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (मिनिट)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>परवानगी मागितली आहे</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>अंक {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>{0} चा स्क्रीन</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>रद्द</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>ठीक</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>थांबवा</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>अंक</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>डावे</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>वर</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>खाली</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>उजवे</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>प्रोफाइलवर परत</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot चा स्क्रीन</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>फक्त फेड-इन</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>खालून क्रमाने वर येते</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>कृती हवी</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>तुम्ही</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>लक्ष्य {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>वगळत आहे…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>सक्रियतेत न मोजल्या जाणाऱ्या प्रक्रिया</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>«{0}» यादीतून काढायचे? मग ही प्रक्रिया चालू असलेली सीट कामात असल्याचे मोजले जाईल.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>यादी लोड झाली नाही.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>नवी यादी लोड झाली नाही. आधीची यादी दिसत आहे.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} आपोआप पुन्हा लोड होईल.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>न मोजायच्या प्रक्रिया</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>मंजुरीच्या प्रतीक्षेतले प्रस्ताव</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Approval Box मध्ये उत्तर दिल्यावर यादी अद्ययावत होईल.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>{0} साठी मॉडेल निवडा.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>नेहमीच्या AI च्या अटी दुसऱ्या पॅटर्नच्या अटींशी जुळतात.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>या CLI साठी मॉडेलचे पर्याय नाहीत.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (जतन केलेले)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>निवड नाही</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>वापरमर्यादा गाठल्यावरचे पर्याय</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>विचाराचे सर्व स्तर</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>पर्याय नाही</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>पॅटर्न नाहीत.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>वर हलवा</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>खाली हलवा</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>प्रत्येक पॅटर्नसाठी मॉडेल निवडा.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>पॅटर्न {0} आणि {1} मधल्या नेहमीच्या AI च्या अटी जुळतात.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>ही सेटिंग वापरण्यासाठी मालक म्हणून लॉग इन करा.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>सर्व्हरच्या या आवृत्तीत पर्यायी AI सेट करता येत नाही.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>सेटिंग्ज लोड झाल्या नाहीत. पुन्हा जोडणीची प्रतीक्षा आहे.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>पॅटर्न संपादा</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>लागू करा</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>पर्याय जोडा</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>सर्व्हरवर सध्या जतन केलेले पॅटर्न</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>संपादनातील पॅटर्न पहा</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>सर्व्हरच्या सेटिंग्ज वापरा</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>सध्याच्या संपादनाने सेटिंग्ज बदला</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>नेहमीचा AI वापरमर्यादेपर्यंत पोहोचल्यावर वरून क्रमाने पर्याय वापरून पाहिले जातील.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>सेटिंग्ज लोड होत आहेत…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>पॅटर्न  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>पॅटर्न जोडा</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>सेटिंग्ज दुसऱ्या स्क्रीनवर जतन झाल्या. तुमची नोंद कायम आहे.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>नेहमीच्या AI साठी सारख्याच अटी आहेत. मॉडेल किंवा विचारपातळी बदला.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>काही पॅटर्न जतन करता येत नाहीत. प्रत्येकाचे मॉडेल व विचारपातळी तपासा.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>मॉडेलचे पर्याय लोड झाले नाहीत.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>पर्याय पुन्हा लोड करा</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>नेहमीचा AI</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>पर्यायी AI {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>अ‍ॅपची आवृत्ती</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>गोपनीयता धोरण</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>मदत</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>सध्याची जोडणी</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>सर्व्हर</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>सर्व्हर बदलायचा? या उपकरणावर सूचना थांबतील. सर्व्हरवरील संभाषणे व सेटिंग्ज कायम राहतील.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>सर्व्हर बदला</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>लॉगिन पद्धत</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>त्याच नेटवर्कवरून थेट</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>दुसऱ्या सर्व्हरशी जोडा</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>तुम्ही सर्व्हर निवडीच्या स्क्रीनवर परत जाल. सर्व्हरवरील संभाषणे व सेटिंग्ज कायम राहतील.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>लॉग आउट</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>या PC च्या सेटिंग्ज वाचता आल्या नाहीत. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>संभाषण उघडण्याची पद्धत</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ही सेटिंग जतन झाली नाही. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>संभाषण पुन्हा उघडल्यावर बदल लागू होईल.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>सेटअप होईपर्यंत सुविधा बंद असतात. मार्गदर्शकाशी बोलूनही सेटअप करता येतो.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>अयशस्वी</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>सक्रिय</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Claude चे खाते तपासता आले नाही.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>खात्यांच्या यादीत Claude ची नोंद नाही.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>या खात्याचा संभाषण इतिहास पहिल्या खात्यापासून वेगळा आहे</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>AI चे प्रकार तपासत आहे.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI चे प्रकार तपासता आले नाहीत.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>यादी रिफ्रेश करा</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>या स्क्रीनवर सूचना सेट करता येत नाहीत.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>अ‍ॅप चालू असताना सदस्यांकडून संपर्क आल्यास या PC वर सूचना मिळेल.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>या उपकरणावर सूचना बंद करा</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>या उपकरणावर सूचना घ्या</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>नोंदणी सुरू…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>1Password च्या सेटिंग्ज लोड झाल्या नाहीत. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>सर्व्हरच्या या आवृत्तीत 1Password जोडता येत नाही.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>टीमचे नियम</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>संपूर्ण मजकूर बदलेल. तुमच्याबाबतच्या या सूचना टीममधील सर्वांनी पाळायच्या आहेत.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>नियमांचा पूर्ण मजकूर</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>नियम जतन झाले नाहीत. तुमची नोंद कायम आहे. प्रोफाइलवर परिणाम होणार नाही.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>लिंक</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>नाव टाका.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>जतन होत आहे…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>जतन झाले</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>प्रोफाइल जतन झाले नाही. तुमची नोंद कायम आहे.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>X URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>GitHub URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>लिंक जोडा</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>लिंक काढा</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>संपादित करा</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>अजून नियम नाहीत. «संपादित करा» मधून जोडा.</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>नियम लोड झाले नाहीत. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>सर्व AI थांबवा</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>सर्व AI थांबवण्याची स्थिती लोड झाली नाही. जोडणी तपासून पुन्हा पाहा.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>स्थिती पुन्हा तपासा</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>कृती पूर्ण झाली नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>स्थिती अपडेट झाली नाही. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>चालू केल्यावर सर्व सदस्यांना थांबण्याची सूचना जाईल आणि नव्या विनंत्या स्वीकारल्या जाणार नाहीत. संभाषणे वाचता येतील.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>मॉडेलचे पर्याय लोड होत आहेत…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>जतन केल्यावर सारांश लगेच तयार होईलच असे नाही. स्थिती सदस्यांच्या यादीत पाहा.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>जतन केलेली सेटिंग्ज: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>सर्व्हरच्या या आवृत्तीत ही सेटिंग करता येत नाही.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>जतन झाले.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>निवडा</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (सध्याच्या पर्यायांत नाही)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>CLI डीफॉल्ट (विचारपातळी ठरवलेली नाही)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>मनाईचे नियम</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI साधन वापरण्यापूर्वी हे नियम तपासतो. मानक नियम फक्त वाचता येतात. अतिरिक्त नियम इथे बदलता येतात. जतन केल्यावर ते साधनाच्या पुढील वापरापासून लागू होतात.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>मनाईचे नियम लोड होत आहेत…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>मनाईचे नियम फक्त मालकाला पाहता येतात.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>या सर्व्हरवर मनाईचे नियम अजून उपलब्ध नाहीत.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>मनाईच्या नियमांची सेवा उपलब्ध नाही. सर्व्हर तयार होण्याची प्रतीक्षा आहे.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>मनाईचे नियम लोड झाले नाहीत: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>मानक नियम (फक्त वाचन)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>अतिरिक्त नियम</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>अतिरिक्त नियम लिहा. रिकामे ठेवून जतन केल्यास सर्व अतिरिक्त नियम हटतील.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>जतन केलेले अतिरिक्त नियम  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>अतिरिक्त नियम जतन केलेले नाहीत.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>तपासा</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>तपासणी सुरू…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>तपासणी यशस्वी. अजून जतन केलेले नाही.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>ओळ {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>जतन झाले. साधनाच्या पुढील वापरापासून लागू होईल.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>तपासणी अयशस्वी झाल्याने जतन केले नाही.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>मनाईचे नियम दुसऱ्या स्क्रीनवर बदलले. तुमची नोंद कायम आहे.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>नवे नियम लोड करा</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>जुने बदलून हे जतन करा</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>जतन झाले का ते तपासता आले नाही. तुमची नोंद कायम आहे. पुन्हा जतन करा.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>उपाय: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>थांबवा</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>सूचना द्या</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>फक्त नोंद</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>पाठवता आले नाही: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>या स्क्रीनवर उघडता येत नाही.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>शुल्क, सर्व्हर व AI चे करार</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>जोडणीचा पत्ता सेट केलेला नाही. BellTeam उघडून पत्ता सेट करा आणि पुन्हा शेअर करा.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>शेअर होत आहे…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>BellTeam वर शेअर करा</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>जोडत आहे…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>शेअर करायची सामग्री</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>{0} मधून</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>१ प्रतिमा</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>{0} फाइल वगळल्या. त्यांत प्रतिमा नसलेल्या फाइल किंवा खूप मोठ्या प्रतिमा आहेत. त्या अजून पाठवता येत नाहीत.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>कुठे शेअर करायचे</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>आधीची विंडो उघडण्यासाठी जोडणी जमली नाही. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+हे सेट अप करायचं आहे</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>कॉपी करता आले नाही. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>तुमच्या टीमसोबत, कधीही.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>लॉग इन करून सुरू करा</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access द्वारे सुरक्षित जोडणी</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ब्राउझर उघडता आला नाही. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>अंगभूत दस्तऐवज {0} सापडला नाही.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json मध्ये {0} नाही.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>सेटअप AI कडे सोपवा</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC चालवू शकणाऱ्या AI ला GitHub चा URL आणि विनंती द्या.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL व विनंती कॉपी करा</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub ब्राउझरमध्ये उघडा</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC साठी सूचना व वितरण फाइल उघडा</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>सूचनांचा URL कॉपी करा</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>पुढे</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>BellTeam तुमच्या PC किंवा सर्व्हरवर चालवा आणि या अॅपमधून जोडा.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>पहिल्यांदा वापरताना</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker सेटअपपासून अॅप जोडणीपर्यंत</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>सर्व्हर तयार असल्यास</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>त्याच उपकरणावर http://localhost:18891 टाका. iPhone किंवा iPad वर LAN मधील BellTeam चा URL टाका. बाहेरून जोडण्यासाठी HTTPS वापरा.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam चा जोडणी URL</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam शी जोडता येत नाही</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>सर्व्हर चालू आहे आणि हे उपकरण त्याच नेटवर्कवर आहे याची खात्री करून पुन्हा प्रयत्न करा.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>पत्ता {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>पुन्हा प्रयत्न करा</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam उघडत आहे</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>‘{0}’ मधील {1} काढायचे?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>की पुन्हा सेट करेपर्यंत या उपकरणाशी जोडता येणार नाही. बाकी असलेली नोंदही रद्द होईल.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>की पुन्हा सेट करेपर्यंत sudo लागणारी कामे थांबतील. बाकी असलेली नोंदही रद्द होईल.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>‘{0}’ ची नोंदणी हटवायची?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>या उपकरणाचा वापर करणाऱ्या सदस्यांची सेटिंग्ज आणि न पोहोचलेले संदेश राहतील. सदस्यांसाठी ‘उपकरण व फोल्डर’ नंतर पुन्हा निवडा.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>नोंदणी हटवा</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>अजून तपासलेले नाही</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>बदलली</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>विश्वसनीय</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>हा PC तपासा</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>{0} वर BellTeam अॅप नसेल किंवा पडताळणी जमली नाही, तर उपकरणावर दिसलेला फिंगरप्रिंट टाका.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>होस्ट की तपासा</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>फिंगरप्रिंटवरून जोडणी खरोखर ‘{0}’ शी आहे का ते तपासा. त्या उपकरणावर पुढील कमांड चालवा आणि ‘SHA256:’ ने सुरू होणारा फिंगरप्रिंट टाका.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>पडताळणीची पद्धत</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>सर्व्हरला दिसलेला फिंगरप्रिंट</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>उपकरणावर दिसलेला फिंगरप्रिंट</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam उपकरणाची की पुन्हा वाचते. दिलेला फिंगरप्रिंट जुळला तरच की पुन्हा विश्वसनीय मानते. तो जुळला नाही तर काहीही बदलत नाही.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>आधी SSH की सेट करा. तिच्याशिवाय BellTeam उपकरणाची होस्ट की वाचू शकत नाही.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>सेट आहे</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>आवश्यक. याशिवाय उपकरणाशी जोडता येत नाही.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>ऐच्छिक. स्वतःच्या उपकरणासाठी गरज नाही.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>नोंद बाकी आहे. रकाना बंद केला असेल तर ‘{0}’ मधून पुन्हा उघडा.</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>ऐच्छिक सुविधा उघडा</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>सेटिंग्ज उघडता आल्या नाहीत. Windows मध्ये ‘सेटिंग्ज &gt; सिस्टम &gt; ऐच्छिक सुविधा’ उघडा.</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>सर्व्हरची सूचना: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>जोडणी चाचणी: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>ही की {0} वर टाका</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>होस्ट</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>वापरकर्ता</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>पोर्ट</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>मालक</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>जोडणीचा पत्ता</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>तपासत आहे…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>जोडणी तपासा</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>SSH द्वारे एकदा जोडून लगेच जोडणी बंद केली जाते. सदस्यांच्या सीट सुरू होत नाहीत.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>जोडणी चाचणी</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>होस्ट कीवरून जोडणी खरोखर याच उपकरणाशी होत आहे का ते कळते. उपकरणावर दिसलेला फिंगरप्रिंट जुळला तरच ती विश्वसनीय मानली जाते.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>की</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>की फक्त तिच्यासाठी असलेल्या रकान्यात टाका. आधी 1Password चा संदर्भ निवडू शकता. कीतील मजकूर किंवा संदर्भ इथे किंवा संभाषणात दिसणार नाही.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>तपासणीची वेळ</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code अपडेट</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>उपकरणाची नोंदणी हटवा</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>अजून उपकरणे नाहीत. सदस्यांच्या सीट चालवण्यासाठी Mac, Windows PC किंवा Linux उपकरण नोंदवा.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>नोंदणीकृत उपकरणे</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam च्या बाहेर Mac, Windows PC किंवा Linux उपकरणावर सदस्यांच्या सीट चालवण्यासाठी हे वापरा. फक्त कीची स्थिती दिसते. तिचा मजकूर दिसत नाही.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>या उपकरणाची नोंदणी सापडली नाही. यादीवर परत जाऊन ती पुन्हा लोड करा.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>लाल रंगातील रकाने दुरुस्त करा.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>विश्वास ठेवा</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>दिलेला फिंगरप्रिंट जुळतो</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>दिलेला फिंगरप्रिंट जुळत नाही</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam च्या SSH जोडणीसाठी हे आवश्यक आहे.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>{0} तुमच्या मालकीचे आहे. सदस्य तुमचे Claude खाते वापरू शकतात.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>{0} दुसऱ्याच्या मालकीचे आहे. त्या उपकरणाचे Claude लॉगिन वापरले जाईल. तुमचे खाते शेअर होणार नाही.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>नोंदणीनंतर उपकरणाच्या स्क्रीनवर SSH आणि sudo की सेट करा. कीचा मजकूर इथे टाकू नका.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>नोंदणीनंतर उपकरणाच्या स्क्रीनवर SSH की सेट करा. Windows मध्ये sudo की वापरली जात नाही. कीचा मजकूर इथे टाकू नका.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>उपकरण संपादित करा</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>हा PC जोडा</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>SSH जोडणीचा पत्ता</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>उपकरणाचा OS निवडा. फोल्डर पाथचे स्वरूप आणि जोडणीच्या सूचना OS नुसार बदलतात.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>माझे उपकरण</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>उपकरणाचा मालक</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>या PC चा पत्ता आणि वापरकर्तानाव टाका. ते नंतर बदलता येतील.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>उपकरण ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>उपकरण</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>हे नाव नंतर बदलता येणार नाही. इंग्रजी लहान अक्षरे, अंक व हायफन वापरा.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>डिव्हाइस ID बदलता येत नाही.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>काही सुविधा तपासाव्या लागतील</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>अपडेटमधील बदल</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>काय अपडेट करायचे?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>हे अपडेट सध्या लागू करता येत नाही. थोड्या वेळाने पुन्हा तपासा.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>संवाद व प्रक्रिया काही काळ थांबतील, हे मला समजले</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>सूचना: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>विनंती ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / स्वीकृती: {1} / अंमलबजावणी: {2} / कार्यरत असल्याची खात्री: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>हे अपडेट</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>मागील अपडेट</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>योजना ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>वैधता: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>जतन केलेले निकाल</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / स्वीकृती: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>माहिती मिळवताना त्रुटी: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>सर्व्हर: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>कार्यरत आवृत्ती: {0} / प्रकाशित आवृत्ती: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>तुलना: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>अपडेट शक्य नाही ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>वापर शक्य नाही{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>ताजे जॉब: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>जॉबची नोंद</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>कृती पूर्ण झाली नाही. «तपशील» पहा.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>अपडेट करा</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>पुन्हा अपडेट करा</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>स्थिती तपासा</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>दुसरे अपडेट निवडा</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>जॉबची स्थिती</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>स्थिती: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>जॉब ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>सुविधा</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>अपडेटची योजना मिळाली नाही.{0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>सुविधांतील समस्या</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>सुटली</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>समस्या आहे</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · वारंवार रीस्टार्ट · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>रीस्टार्टची संख्या: {0} / मोजणीचा कालावधी (से.): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>नोंद नाही</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>शेवटचा एक्झिट कोड: {0} / सिग्नल: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>शेवटचे कारण: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>अपडेटचा निकाल तपासता आला नाही. त्याच विनंतीची स्थिती पुन्हा तपासली जाईल. अपडेट पुन्हा पाठवले जाणार नाही.{0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, {1} मिनिटांपासून काम सुरू</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, विनंतीचा प्राप्तकर्ता</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} कडून {1} यांना विनंती</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>सध्या कोणताही सदस्य सक्रिय नाही</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>चॅट उघडा</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>संबंधचित्र</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>संबंधचित्रात त्रुटी: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>या सर्व्हरवर संबंधचित्र अजून उपलब्ध नाही</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>पुन्हा जोडत आहे…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>संबंधचित्राचा प्रतिसाद वाचता आला नाही. पुन्हा जोडत आहे…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>काही माहिती मिळाली नाही</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>मुख्य विंडो उघडता आली नाही: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>सर्व्हरमध्ये प्रवेश</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>सर्व्हर कोडने प्रवेश करा</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>कोड (4-4-5 वर्ण)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>कोडने प्रवेश करा</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>सर्व्हर बदला</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>या सर्व्हरवर सीटची कोणती नियंत्रणे चालतात हे तपासता येत नाही.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>सीटची कोणती नियंत्रणे चालतात हे तपासता आले नाही.{0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan बंद</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>मोड बदला</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>जतन करायचा संवाद मोड बदला</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok मध्ये Plan मोड उपलब्ध नाही.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>स lit पुष्टीसह</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>जतन करायचा कार्यान्वयन मोड बदला</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>डीफॉल्ट मॉडेल</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>जतन करायची मॉडेल सेटिंग्ज बदला</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>सीटची स्थिती</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>सीटची उपलब्ध नियंत्रणे तपासत आहे…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>सीटची स्थिती मिळवत आहे…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>AI प्रकार: {0} / स्थिती: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>डीफॉल्ट</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast चालू</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast बंद</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>जतन केलेल्या सेटिंग्ज: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>जतन केलेले मोड: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>वापरातील मॉडेल: {0} / विचाराची खोली: {1} / मोड: {2} / मंजुरी: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>सीटचे स्थानिक MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>{0} यांच्या सीटची स्थिती</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>MCP पुन्हा जोडा</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>रिफ्रेश करा</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>स्वयंचलित मंजुरी</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>मॉडेल सेटिंग्ज जतन केल्या. प्रत्यक्ष लागू सेटिंग्ज «सीटची स्थिती» येथे पहा.</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>{0} यांच्या जतन केलेल्या सेटिंग्ज</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>उपलब्ध नियंत्रणे पुन्हा तपासा</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>मोडमधील बदल जतन झाला का, हे तपासता आले नाही.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>सेटिंग्ज जतन केल्या आणि बदल सक्रिय सीटला पाठवले. प्रत्यक्ष लागू सेटिंग्ज «सीटची स्थिती» येथे पहा.</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>सेटिंग्ज जतन केल्या. सक्रिय सीटवर त्या लागू झाल्या का, हे अजून तपासलेले नाही.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>{0} या सीटवर समर्थित नाही.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0} सध्या उपलब्ध नाही.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>वापरमर्यादा रीसेट लागू करा</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Claude च्या {0} मध्ये रीसेट झालेली वापरमर्यादा ({1}) BellTeam मध्ये लागू करायची?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Antigravity मध्ये रीसेट झालेली वापरमर्यादा ({0}) BellTeam मध्ये लागू करायची?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>सर्व मॉडेल</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>या आवृत्तीत वापरमर्यादा रीसेट लागू करता येत नाही.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>कोणतीही वापरमर्यादा रीसेट झालेली नाही. यादी अपडेट केली.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>{0} रीसेट लागू केले. सध्याची मर्यादा {1} आहे.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>वापरमर्यादा हटवल्याचा बदल लागू झाला नाही. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>प्रमाणीकरण हटवा</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Claude साठी {0} चे प्रमाणीकरण हटवायचे? चालू सीट रीस्टार्ट होईपर्यंत सध्याचे प्रमाणीकरण वापरतील. पुन्हा वापरण्यासाठी लॉग इन करा.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Claude साठी {0} चे प्रमाणीकरण हटवले.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>या आवृत्तीत प्रमाणीकरण हटवता येत नाही.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>प्रमाणीकरण हटवता आले नाही. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>उत्तराची प्रतीक्षा</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>चालू</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>बंद</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>पडताळता आले नाही</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>अंमलबजावणीचा इतिहास वाचणे</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>मंजुरी तपासणे व उत्तर देणे</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>प्रश्न व मंजुरी कार्डांना उत्तर देणे</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>अंमलबजावणी मोड बदलणे</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>सीटचे तपशील मिळवणे</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>संवाद संक्षिप्त करणे</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>पुनरावलोकन</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>MCP वापरणे</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>बदल पूर्ववत करणे</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>सीटची स्थिती</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>प्रत्येक क्रियेसाठी समर्थन</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>हा सदस्य सापडला नाही.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>सीटचे तपशील सध्या पाहता येत नाहीत.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>समर्थित</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>असमर्थित</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>प्रक्रिया सुरू</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>सुप्त</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>फाइलमधील बदल</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>बदलापूर्वी</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>बदलानंतर</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>मजकूर खूप लांब असल्याने काही भाग वगळला.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>निर्गमन कोड {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>रूममध्ये उत्तर देणाऱ्याची स्वयंचलित निवड</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>सर्व्हरकडून सूचना पाठवणे</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>बाह्य कनेक्शन (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI चे विचार दाखवा</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>निदान व त्रुटी नोंदी</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>या PC वर चालू असलेले BellTeam सापडले</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>या PC वरील BellTeam शी जोडा</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>डीफॉल्ट प्राप्तकर्ता</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>प्राप्तकर्ता न निवडता पाठवलेले संदेश या सदस्याला मिळतील.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>प्राप्तकर्ता न निवडता पाठवलेले संदेश या सदस्याला ({0}) मिळतील.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>पहिला सदस्य</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>मेमरी नियंत्रण</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>सीटची मेमरी</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>मेमरीचा वापर ठरावीक टक्केवारीपलीकडे गेल्यास, निष्क्रिय सीट लवकर सुप्त होतील आणि स्मरणपत्रांमुळे सुप्त सीट पुन्हा सुरू होणे थांबवले जाईल.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>सीटसाठी मेमरी मर्यादा (GB, रिकामे ठेवल्यास कंटेनरची मर्यादा लागू)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>लवकर सुप्त करण्याची मर्यादा (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>स्मरणपत्रावरून सीट सुरू करणे थांबवण्याची मर्यादा (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>सुप्त होण्यापूर्वीचा निष्क्रिय कालावधी (मिनिटे)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>जतन करा</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>जतन होत आहे…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>जतन केले.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>संख्या एंटर करा.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>लोड होत आहे…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>कनेक्शन होईपर्यंत थोड्या थोड्या वेळाने पुन्हा लोड करू.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>मेमरी नियंत्रण फक्त मालकाच्या सेटिंग्जमध्ये उपलब्ध आहे.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>या सर्व्हरवर मेमरी नियंत्रण उपलब्ध नाही.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>मेमरी नियंत्रणाची सेटिंग्ज लोड करता आली नाहीत.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>पुन्हा लोड करा</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>मेमरी सेटिंग्ज दुसरीकडे बदलली आहेत. नवीनतम मूल्ये लोड करत आहोत.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>जतन झाले की नाही हे पडताळता आले नाही. नवीनतम मूल्ये लोड करत आहोत.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>जतन करता आले नाही.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>कंटेनरची मेमरी मर्यादा</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>ही संपूर्ण कंटेनरसाठी उपलब्ध मेमरी आहे. बदल लागू केल्यावर BellTeam रीस्टार्ट होईल.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>सध्याची मर्यादा</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>सर्व्हरची मेमरी</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>मर्यादा नाही</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>नवी मर्यादा (GB, रिकामे ठेवल्यास मर्यादा नाही)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>या सर्व्हरवर सेटिंग्जमधून कंटेनरची मेमरी मर्यादा बदलता येत नाही.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>BellTeam रीस्टार्ट करून लागू करा</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam रीस्टार्ट होईल. चालू सीट थांबतील आणि रीस्टार्ट पूर्ण होईपर्यंत कनेक्शन उपलब्ध नसेल. पुढे जायचे?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>रीस्टार्ट करून लागू करा</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>रद्द करा</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>बदल लागू करण्याची प्रक्रिया सुरू करता आली नाही.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>मेमरी मर्यादा बदलण्याची प्रक्रिया सुरू झालेली नाही.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>कनेक्शन होत नाही. रीस्टार्ट पूर्ण होण्याची प्रतीक्षा आहे.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>कारण: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>सीटसाठी आणि कंटेनरसाठी मेमरी मर्यादा ठरवा.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>चालवा</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>साइन आउट करायचे?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>या PC वरील BellTeam मधून साइन आउट होईल. सर्व्हर आणि संवादाच्या नोंदी जतन राहतील. पुन्हा साइन इन केल्यावर जिथे थांबलात तिथून पुढे सुरू करता येईल.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>ध्येय रद्द करायचे?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>हे ध्येय रद्द होईल. आतापर्यंतचा संवाद जतन राहील. ध्येयाच्या प्रगतीचा मागोवा थांबेल.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>संवाद सत्र रीस्टार्ट करायचे?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>या सदस्याचे संवाद सत्र रीस्टार्ट होईल. संवादाच्या नोंदी जतन राहतील. चालू काम थांबेल.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>«{0}» ही नियोजित कृती हटवली जाईल. आधीच्या अंमलबजावणीचे निकाल जतन राहतील. ही कृती परत मिळवता येणार नाही.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>वापराच्या अटी</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>संचालक: kitepon.dev　संपर्क: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam वापरण्यासाठी तुम्ही सेट केलेला Docker सर्व्हर आणि तुमचे AI खाते (उदा. Claude किंवा Codex) आवश्यक आहे. नोंदणीपूर्वी दोन्ही तयार असल्याची खात्री करा.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>खरेदी App Store किंवा Google Play वर करा. ज्या स्टोअरवर खरेदी केली, तिथल्या सदस्यता व्यवस्थापनातून स्वयंचलित नूतनीकरण तपासता येते आणि सदस्यता रद्द करता येते.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>पालक डिव्हाइसवर मिळालेली लिंक इथे पेस्ट करा</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>पेस्ट करून पुढे जा</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>काहीतरी चुकले. कनेक्शन तपासा आणि थोड्या वेळाने पुन्हा प्रयत्न करा.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>वर्कस्पेस</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>वर्कस्पेस उघडता आले नाही: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>वर्कस्पेस उघडत आहे…</value></data>
+</root>

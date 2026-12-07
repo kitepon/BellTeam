@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>Για εξωτερική σύνδεση, ορίστε διεύθυνση HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Συνδεθείτε μέσω Cloudflare Access. Η σύνδεση θα γίνει αυτόματα.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>Η οθόνη σύνδεσης δεν άνοιξε. Ελέγξτε το WebView2 Runtime και τη διεύθυνση και δοκιμάστε ξανά.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Η σύνδεση δεν επιβεβαιώθηκε. Κλείστε το παράθυρο και ελέγξτε τη διεύθυνση.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Ανάγνωση στοιχείων σύνδεσης BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Τα στοιχεία σύνδεσης δεν άνοιξαν. Ελέγξτε το WebView2 Runtime και τη διεύθυνση και δοκιμάστε ξανά.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Άνοιγμα οθόνης σύνδεσης…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Οι λεπτομέρειες ενημέρωσης δεν εμφανίζονται.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Δεν υπάρχει εικόνα για προβολή.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>Ανασκόπηση εβδομάδας</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>Σύνοψη προόδου</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>Περιπολία</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>Μη υποστηριζόμενη οθόνη προγράμματος.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>Μη υποστηριζόμενη σελίδα.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>Οι ρυθμίσεις δεν άνοιξαν.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>Προσθήκη συσκευής</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>Ίσως το κλειδί λείπει από το Mac. Επιλέξτε «Προσθήκη κλειδιού σε αυτό το Mac» και χρησιμοποιήστε τον κωδικό σύνδεσης του Mac</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>Κλειδί διακομιστή</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>Αποθηκεύτηκε: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>Η συνομιλία δεν βρέθηκε.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>Αποτυχία αποθήκευσης. Ο δίσκος είναι γεμάτος.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>Η σύνδεση χάθηκε.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>Αποτυχία ανάγνωσης στόχου.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>Σύνοψη σχεδιασμού νέας λειτουργίας</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>Η θέση δεν έχει εκκινηθεί</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>Μη υποστηριζόμενη οθόνη εκκίνησης.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>Μη αναμενόμενη οθόνη εκκίνησης: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>Χάθηκε η σύνδεση ενημέρωσης. Γίνεται επανασύνδεση.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>Πρόσθετες λειτουργίες</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>Δεν υπάρχει απόρρητο αίτημα.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>Αποτυχία λήψης στιγμιοτύπου σχέσεων.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>Είστε στο ίδιο δίκτυο, αλλά η συσκευή που εμφανίζει το QR δεν αποκρίνεται. Το λογισμικό ασφαλείας ή το τείχος προστασίας της ίσως εμποδίζει τη σύνδεση. Επιτρέψτε στη συσκευή την επικοινωνία της εφαρμογής που εμφανίζει το QR (στα Windows ορίστε το δίκτυο ως «Ιδιωτικό»). Έπειτα δημιουργήστε νέο QR και σαρώστε το ξανά.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Αποτυχία ανάγνωσης του Approval Box.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>Δεν ξεκίνησε η αναμονή σύνδεσης.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>Αποτυχία ανάγνωσης λίστας διαγραμμάτων.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>Αποτυχία ανάγνωσης λίστας φραγών.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>Η εργασία δεν άνοιξε από τη λίστα φραγών.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>Μη υποστηριζόμενη οθόνη επεξεργασίας.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>Αποτυχία λήψης στιγμιοτύπου διαγράμματος.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>Αποτυχία ανάγνωσης αιτήματος έγκρισης.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>Αποτυχία ανάγνωσης ρυθμίσεων υπενθυμίσεων.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>Επιτρεπόμενα ορίσματα: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>Αποτυχία τερματισμού ειδοποιήσεων. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>Η σελίδα προγράμματος δεν άνοιξε.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>Πρωινός έλεγχος</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>Αποστολή απάντησης…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>Αποστολή οδηγίας</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>Επισύναψη αρχείου</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>Όταν επιλέξετε απάντηση, θα σταλούν μαζί της το σχόλιο και τα συνημμένα.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>Αποτυχία επισύναψης. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>Έως 20 MB ανά αρχείο.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>Το Approval Box δεν δέχεται αυτόν τον τύπο αρχείου.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>Απάντηση</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>Επιλογή απάντησης</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Σύσταση</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, σύσταση</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Απάντηση με οδηγίες ή σχόλια</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Απόσυρση</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Απάντηση</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Απόσυρση από {0}: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>Απόσυρση από {0}.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Συνημμένα: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Αντιγράφηκε</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Αντιγραφή μηνύματος συνέχειας</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>Συνημμένα {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>Μεγέθυνση: {0}</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Το Approval Box φαίνεται πως δεν άνοιξε. Πατήστε «Άνοιγμα ξανά».</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>Επιλέξτε αίτημα για να δείτε τις λεπτομέρειες.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>Άρση αναμονής</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>Στο διάγραμμα</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>Ιστορικό</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>Με αλλαγές</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>Κλείσιμο λεπτομερειών</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· Λήξη {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· Παραλαβή: {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>Αίτημα από πηγή εκτός BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>Συνεδρία «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Πλαίσιο</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Σύσταση από {0}: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Ξανά</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Εξωτερικά</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Η αποσύνδεση του Approval Box θα διακόψει τη σύνδεση με το διάγραμμα.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>Η αποσύνδεση απέτυχε. Περιμένετε λίγο και πατήστε ξανά.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>{0} από το Approval Box</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>Έληξε η αναμονή για άδεια. Συνδεθείτε ξανά.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>Το διάγραμμα είναι συνδεδεμένο. Οι αποφάσεις συνδέονται με εργασίες του.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Σύνδεση με Approval Box</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>Πίσω</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>Το διάγραμμα δεν είναι ακόμη συνδεδεμένο. Συνδέστε το για να αντιστοιχίσετε αποφάσεις σε εργασίες του.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>Αδυναμία ανάγνωσης της κατάστασης σύνδεσης. Περιμένετε λίγο και ανανεώστε.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>Άνοιγμα ξανά</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>Επανασύνδεση</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>Σύνδεση με εργασία</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>Διάγραμμα «{0}».</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>Η απόφαση αυτή ήταν εργασία του διαγράμματος.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>Η απόφαση αυτή είναι εργασία του διαγράμματος. Η απάντησή σας την ολοκληρώνει.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>Για αποφάσεις που συνδέονται με διάγραμμα του BellTeam, εδώ φαίνονται οι προηγούμενες και οι επόμενες εργασίες.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>Προηγούμενη</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>Εργασία απόφασης</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>Επόμενη</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>Άνοιγμα στο διάγραμμα</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>Αναμονή απάντησης</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>Απόκρυψη αποφάσεων ({0}) · {1}</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>Προβολή όλων</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>Καμία απόφαση με αυτά τα φίλτρα.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>Προβολή απαντημένων</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>Αναβολή {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>Σε αναβολή</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>Απαντημένες αποφάσεις</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>Επείγοντα → προθεσμία → παλαιότερα</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, σε επιλογή</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>Όλα</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>Εξωτερικά</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, άνοιγμα στο διάγραμμα</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>Έτοιμα</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>Απαντήσεις σήμερα</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>Επείγοντα</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>Ανανέωση</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>Σύνδεση με διάγραμμα</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>Ζωντανά</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>Επανασύνδεση…</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, ενεργή προβολή</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>, άνοιγμα προβολής</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>Αναμονή</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>Αναβολή</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Η αποθηκευμένη εικόνα δεν φορτώθηκε.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Επιλέξτε μέλος.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Εικόνες|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Επιλογή: {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>Η εικόνα δεν φορτώθηκε.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>Η μορφή της εικόνας δεν ταιριάζει.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Τα στοιχεία εικόνας δεν φορτώθηκαν.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Αναμονή εικόνας</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Τρέχουσα μικρή εικόνα</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Τρέχουσα μεγάλη εικόνα</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Αλλαγή εικόνας</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Ρύθμιση εικόνας</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Έλεγχος στοιχείων εικόνας…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Έλεγχος αποθήκευσης</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Απόρριψη επιλογής</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Ανανέωση στοιχείων εικόνας</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Διαγραφή μικρής εικόνας</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Διαγραφή μεγάλης εικόνας (χρήση της μικρής)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Σύρετε την εικόνα ώστε το τμήμα που θέλετε να μπει στο πλαίσιο.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Ζουμ</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Ζουμ εικόνας προφίλ</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Θέση περικοπής εικόνας προφίλ</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Αφαίρεση φωτογραφίας</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>Αλλαγή φωτογραφίας</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>Η φωτογραφία θα αφαιρεθεί κατά την αποθήκευση.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Δεν ανοίγει η επεξεργασία εικόνας.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Η μορφή της εικόνας προφίλ δεν ταιριάζει.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Η εικόνα δεν φορτώθηκε. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Η φωτογραφία δεν φορτώθηκε.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Η αρχική εικόνα δεν αποθηκεύτηκε. Επιλέξτε άλλη εικόνα.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>Φωτογραφία του μέλους {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>Η εικόνα του μέλους {0} δεν φορτώθηκε.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Οι ειδοποιήσεις σταμάτησαν. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Αδυναμία ελέγχου για διαθέσιμες ειδοποιήσεις ενημέρωσης.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Υπάρχει ενημέρωση. Δείτε το Update.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Η ειδοποίηση Windows δεν εμφανίστηκε. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Οι ρυθμίσεις ειδοποιήσεων δεν άλλαξαν. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Απέτυχε και ο τερματισμός των ειδοποιήσεων. {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Ειδοποιήσεις μόνο όσο εκτελείται η εφαρμογή.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Ειδοποιήσεις ανενεργές.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>Το AppUserModelID της συντόμευσης δεν είναι συμβολοσειρά.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Το αποτέλεσμα της ενέργειας δεν επιβεβαιώθηκε. Ελέγξτε την τρέχουσα κατάσταση.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Οι ρυθμίσεις της πρόσθετης λειτουργίας δεν φορτώθηκαν. Ελέγξτε τη σύνδεση και τον έλεγχο ταυτότητας.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Συμπληρώστε τα απαιτούμενα πεδία πριν από την ενεργοποίηση. Οι μυστικές τιμές δεν αποστέλλονται στη συνομιλία.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν, αλλά δεν εφαρμόστηκαν. Ελέγξτε τις και αποθηκεύστε ξανά.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Ορισμένο. Εισαγάγετε μόνο για αλλαγή</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Μη ορισμένο</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Διαγραφή τιμής κατά την αποθήκευση</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν, αλλά δεν εφαρμόστηκαν. Κλείστε το παράθυρο και ελέγξτε την τρέχουσα κατάσταση.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>Μήνυμα προς προώθηση</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(Εικόνα)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>Σχόλιο (προαιρετικό)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>Σχόλιο</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>Προώθηση…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>Προώθηση</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Παύση</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Η ρύθμιση στόχου δεν είναι διαθέσιμη τώρα για αυτό το μέλος.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>·</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Μη διαθέσιμες ενέργειες για τον τρέχοντα στόχο: {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Στόχος του μέλους {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>Λεπτομέρειες</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Πεδίο προς αλλαγή</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Χωρίς όριο</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Αν το πεδίο μείνει κενό, διατηρείται το τρέχον όριο.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ Με την αλλαγή σκοπού, η μέτρηση χρήσης ξεκινά από την αρχή.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>Η συνομιλία άλλαξε. Κλείστε την επεξεργασία και ανοίξτε την ξανά από τον τρέχοντα στόχο.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Σκοπός</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Όριο token</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Αποθηκεύστε χωριστά τον σκοπό και το όριο.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Π.χ. Ολοκληρώστε τις αλλαγές στην οθόνη σύνδεσης και πάρτε έγκριση με φωτογραφίες από πραγματική συσκευή</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Περιγράψτε σε μία πρόταση πότε θεωρείται ολοκληρωμένος ο στόχος.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>Όριο token (προαιρετικό)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>Στόχοι</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Ανανέωση στόχων</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Ανανέωση κατάστασης</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ Ανανέωση κατάστασης</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Ορισμός στόχου</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Ορισμένοι στόχοι και τελευταία διαθέσιμη κατάσταση.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Αποτυχία φόρτωσης στόχων</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Κάντε ανανέωση για έλεγχο.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Ο τρέχων στόχος δεν είναι διαθέσιμος</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Ανανεώστε την κατάσταση για έλεγχο.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Δεν έχουν οριστεί στόχοι</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Επιστράφηκε κατάσταση σύνδεσης για άλλο AI.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Επιστράφηκε κατάσταση σύνδεσης για άλλον λογαριασμό.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Νέα σύνδεση στο AI;</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Αποσύνδεση και νέα σύνδεση</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Στοιχεία σύνδεσης</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Αποστολή στοιχείων</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Το URL του επίσημου ιστότοπου δεν είναι διαθέσιμο. Ανανεώστε την κατάσταση.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Δεν εντοπίστηκε ο στόχος της ενέργειας. Ανανεώστε την κατάσταση.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Κωδικός επαλήθευσης</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Αποστολή…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Αποστολή κωδικού</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Άνοιγμα επίσημου ιστότοπου</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Αδυναμία ανοίγματος του επίσημου ιστότοπου. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>Κωδικός χρήστη</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}Συνδεθείτε ξανά αν ένα μέλος σταμάτησε λόγω σφάλματος σύνδεσης ή αν αλλάζετε λογαριασμό.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Έλεγχος…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Νέα σύνδεση</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Το AI πρέπει πρώτα να αποσυνδεθεί για να συνδεθεί ξανά.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Επιστράφηκε κατάσταση εγκατάστασης για άλλο AI.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Έναρξη…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Σύνδεση {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Αδυναμία ανάγνωσης της απάντησης του BellTeam για τις ρυθμίσεις υπενθυμίσεων.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>Δεν έχετε δικαίωμα προβολής των ρυθμίσεων υπενθυμίσεων.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>Ρυθμίσεις διαγράμματος</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>Ειδοποιεί τους διαθέσιμους υπευθύνους όταν υπάρχουν εργασίες έτοιμες για έναρξη ή σε εξέλιξη.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>Φόρτωση ρυθμίσεων…</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>Οι ρυθμίσεις υπενθυμίσεων δεν αλλάζουν σε αυτόν τον διακομιστή.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>Προεπιλογή υπενθυμίσεων διαγράμματος</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>Ισχύει για διαγράμματα χωρίς δική τους ρύθμιση.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>Η προεπιλογή υπενθυμίσεων δεν αλλάζει σε αυτόν τον διακομιστή.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>Ο διακομιστής δεν μπορεί να απαντήσει.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>Αδυναμία ανάγνωσης των ρυθμίσεων που έστειλε ο διακομιστής.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>Αδυναμία σύνδεσης με τον διακομιστή.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>Ο διακομιστής δεν απάντησε εγκαίρως.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων από τον διακομιστή.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} Θα γίνει νέα προσπάθεια.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>Αποτυχία αποθήκευσης ρυθμίσεων.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>Αποθήκευση ρυθμίσεων…</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>Υπενθύμιση ανά λεπτό</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>Πίσω στη λίστα</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>Ανεπιβεβαίωτο</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>Όλα τα διαγράμματα</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>Πίσω σε όλα τα διαγράμματα</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>Μπλοκαρισμένες εργασίες</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>Υπεύθυνος</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>Αφαίρεση: {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>Αιτία</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>Μπλοκαρίστηκε από</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>Άνοιγμα: {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, ολοκλήρωση {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, ολοκλήρωση {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Συντονιστής</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Έτοιμα {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Μίλα στον συντονιστή</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>Η συνέχεια δεν φορτώθηκε.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>Νέα προσπάθεια σε λίγο.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Κλείσιμο συνδέσεων</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Διάγραμμα</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Καμία</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0}·{1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, δημιουργία από {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>Υπενθύμιση</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Νέο διάγραμμα</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Η συνομιλία δεν άνοιξε. Δοκίμασε ξανά από το κύριο παράθυρο.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Καμία ολοκληρωμένη εργασία ακόμη.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Πίσω στο {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Καρφιτσωμένα</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Με μπλοκάρισμα</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Πάτησε για να τονίσεις μόνο τις εργασίες αυτού του μέλους</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>Μπλοκ.</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, διάγραμμα συντονιστή</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. Πίσω στη λίστα</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>Έτοιμα</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>Άνοιγμα συνδέσεων ({0})</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>Άνοιγμα συνδέσεων</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>Καμία συνδεδεμένη εργασία.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>Δημιουργία από</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Συνομιλία μόνο με μέλη της λίστας.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Στην εργασία</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Σημείωμα σχεδιασμού</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Όροι ολοκλήρωσης</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Απόφαση</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Άνοιγμα απόφασης</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Δέντρο</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Ιστορικό {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Εργαλείο</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Εγκρίθηκε</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Η θέση δεν περιμένει πια έγκριση.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Άλλο (ελεύθερη απάντηση)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Απάντηση: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Η θέση δεν περιμένει πια απάντηση.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Ζητείται επιλογή</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Αίτημα έγκρισης</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Φόρτωση πλήρους κειμένου</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Το πλήρες κείμενο δεν φορτώθηκε. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Το αποτέλεσμα δεν επιβεβαιώθηκε. Ανανέωσε την κατάσταση για έλεγχο.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Υπάρχει ενημέρωση. Άνοιγμα ενημέρωσης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Αποτέλεσμα διακοπής</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Αποτυχία αποστολής</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>Συνημμένες εικόνες</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>Πλαίσιο λεπτομερειών</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>Αποτυχία σύνδεσης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>Αποτυχία ενέργειας</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>Προσαρμογή εικόνας</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>Αναζήτηση μελών και δωματίων</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>Όριο λογαριασμού</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>Μέλη και δωμάτια</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>Αναμονή έγκρισης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Πλάτος πλαϊνής στήλης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Λόγος αδυναμίας εκκίνησης</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Συνομιλία</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>Επανασύνδεση</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>Νέο δωμάτιο</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>Δεν βρέθηκε</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>Στο ίδιο γραφείο με την ομάδα.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>Διάλεξε μέλος ή δωμάτιο στα αριστερά για να ξεκινήσεις συνομιλία.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>Αναζήτηση  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>Αποστολή  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>Στείλε το πρώτο σου μήνυμα.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>Η συνομιλία δεν φορτώθηκε</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>Γράψε μήνυμα…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>Επισύναψη εικόνας. Σύρε την εδώ ή επικόλλησέ την στο πεδίο μηνύματος</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter για αποστολή · Shift+Enter για νέα γραμμή</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>Διακοπή τρέχουσας ενέργειας</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>Αποστολή (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>Πλαίσιο λεπτομερειών (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>Εξαγωγή συνομιλίας</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>Εκκαθάριση αναζήτησης</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>Αναζήτηση μελών και δωματίων (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>Πρόγραμμα (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>Στόχοι (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>Χάρτης σχέσεων (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>Διάγραμμα (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>Ρυθμίσεις (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>Διακοπή απάντησης</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>Αλλαγή διακομιστή;</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>Θα αποσυνδεθείς από τον τρέχοντα διακομιστή και θα επιστρέψεις στο πεδίο διεύθυνσης.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>Επισύναψη αρχείου</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>Όλα τα αρχεία|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>Η εικόνα που επικολλήθηκε δεν φορτώθηκε.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Σύνδεση στο Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>Εγγραφή στις ειδοποιήσεις</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Σύνδεση στο Web</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>Έλεγχος συνδρομής BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>Αποθηκευμένοι διακομιστές</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>Αρχεία JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>Δεν αποθηκεύτηκε η θέση του παραθύρου. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>Αλλάξτε διακομιστή μόλις ολοκληρωθεί η ενέργεια.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>Ανοίξτε τη συνομιλία μόλις ολοκληρωθεί η ενέργεια.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία του μέλους στο διάγραμμα εργασιών. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία του μέλους στο διάγραμμα συσχετίσεων. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>Η οθόνη σύνδεσης δεν άνοιξε. Ελέγξτε τον διακομιστή και το WebView2 Runtime.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>Συνδεθείτε στον διακομιστή της ειδοποίησης και ανοίξτε το Κέντρο ενημερώσεων.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>Συνδεθείτε στον διακομιστή της ειδοποίησης και ανοίξτε τη συνομιλία.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>Ανοίξτε την ειδοποίηση μόλις ολοκληρωθεί η ενέργεια.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία της ειδοποίησης. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>Δεν άλλαξε το καρφίτσωμα. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>Νέα μηνύματα</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>Στα τελευταία</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>Προσθήκη μέλους</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>Αλλάξτε οθόνη μόλις ολοκληρωθεί η ενέργεια.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>Επικοινωνία μελών</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>Νέο δωμάτιο</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>Επεξεργασία δωματίου</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>Οδηγός εγκατάστασης διακομιστή</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>: Απάντηση σε απόσπασμα</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>: Απάντηση</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>Μιλήστε με {0}</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>Ο σύνδεσμος δεν άνοιξε. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Μη υποστηριζόμενο στοιχείο Markdown: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Εικόνα</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Συσκευή και φάκελος</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Ιστορικό, εμφάνιση και σχέσεις</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Χαρακτήρας και τρόπος σκέψης</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Ύφος</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Αρμοδιότητες</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Όνομα δωματίου</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Προσωνύμιο</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>Π.χ. υποδομές</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>Κοινή εργασία στο δωμάτιο</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>Θέματα συζήτησης και εργασίες του δωματίου</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>Δωμάτιο</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Μέλη δωματίου</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Αναζήτηση με όνομα ή ρόλο</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ρόλος</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>Διαγραφή δωματίου</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Π.χ. εφαρμογή BellTeam για Apple</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Χρώμα θέματος</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Μωβ</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Ροζ</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>Λουλακί</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Αλλαγή μικρής εικόνας</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Οι επιλογές μοντέλου δεν φορτώθηκαν.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Επεξεργασία μέλους</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>Αφαίρεση: {0}</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>Προσθήκη: {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (τρέχουσα ρύθμιση)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Βάθος σκέψης</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID μοντέλου</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Κλείδωμα ρυθμίσεων AI</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>Επιλογή από όλα τα μέλη ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>Κανένα αποτέλεσμα</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Προεπισκόπηση διαγραφής</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Διαγραφή μέλους</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Νέα προσαρμογή μικρής εικόνας</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Αλλαγή μεγάλης εικόνας</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Νέα προσαρμογή μεγάλης εικόνας</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Επαναφορά της μικρής ως μεγάλης εικόνας</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>Μέλη δωματίου ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>Δεν υπάρχουν ακόμη μέλη. Προσθέστε μέλη παρακάτω.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Προεπιλογή CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>Γρήγορη λειτουργία</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>Εγκατάσταση από τις Ρυθμίσεις, στην «Πιστοποίηση AI».</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>Κλείδωμα</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Αρχική</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Πάνω</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Τρέχουσα θέση</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Επιλογή αυτού του φακέλου</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Όνομα φακέλου</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Δημιουργία</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Νέος φάκελος</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Φόρτωση λίστας συσκευών…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Διαχείριση συσκευών</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Επανάληψη φόρτωσης</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Φάκελος</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Επιλογή φακέλου</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Εισαγωγή διαδρομής</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Άλλοι τρόποι</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Αυτό το BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (εκτός μητρώου)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Αυτό το BellTeam δεν υποστηρίζει ακόμη εγγραφή συσκευών.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Αυτό το BellTeam δεν υποστηρίζει ακόμη ρυθμίσεις συσκευής μέλους.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Η αποθηκευμένη συσκευή «{0}» λείπει από το μητρώο. Επιλέξτε άλλη ή καταχωρίστε την ξανά.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Καμία</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Εκτελείται σε αυτό το BellTeam, όπως πριν.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Η θέση ξεκινά σε αυτόν τον φάκελο της επιλεγμένης συσκευής. Δώστε απόλυτη διαδρομή στη συσκευή. Εκεί δεν δημιουργούνται αρχεία BellTeam.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Τόπος εκτέλεσης</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>Απάντηση με παράθεση</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Κλώνος</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>Εικόνες: {0}</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Απάντηση σε {0}: {1}. Πατήστε για το αρχικό μήνυμα.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Αντιγραφή</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>Αντιγραφή μηνύματος</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>Προώθηση μηνύματος</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Απάντηση</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Απάντηση στο μήνυμα</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Αδυναμία ανάγνωσης της κατάστασης σύνδεσης.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Η ταυτοποίηση ολοκληρώθηκε. Επιβεβαιώστε για να μιλήσετε με τον οδηγό.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>Δείτε τα βήματα ταυτοποίησης.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Η ταυτοποίηση απέτυχε. Δείτε την αιτία που εμφανίζεται.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Αναμονή ολοκλήρωσης επίσημης ταυτοποίησης.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Έναρξη BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Επιλέξτε το πρώτο AI και συνδεθείτε στον επίσημο ιστότοπο. Έπειτα συνεχίστε τη ρύθμιση συνομιλώντας με τον οδηγό.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Επίσημη ταυτοποίηση</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Επιβεβαίωση και έναρξη</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Ανανέωση κατάστασης</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Αλλαγή AI</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>Αλλαγή διακομιστή</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Η οθόνη ταυτοποίησης ενημερώθηκε. Ελέγξτε την κατάσταση πριν συνεχίσετε.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Ολοκληρώστε την επίσημη ταυτοποίηση και ελέγξτε ξανά.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>Η σελίδα δεν άνοιξε. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Λείπουν οι ρυθμίσεις σύνδεσης με το 1Password.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token λογαριασμού υπηρεσίας</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Οδηγίες δημιουργίας</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Μετά την αποθήκευση, το token δεν εμφανίζεται στην οθόνη ούτε στέλνεται στη συνομιλία.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Επικολλήστε το token που αρχίζει με ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Έλεγχος σύνδεσης…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Αποθηκεύτηκε. Αποτυχία ανανέωσης της προβολής ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Αποθήκευση και έλεγχος</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>Σύνδεση με 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI και ενέργειες</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Βάθος σκέψης {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Γρήγορο</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Οθόνη Bot</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Επανεκκίνηση συνεδρίας</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>Περισσότερα</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Ενέργειες μεγάλης εικόνας</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Ενέργειες μικρής εικόνας</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Σε σύνδεση</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Εκτός σύνδεσης</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Άνοιγμα διαγράμματος «{0}»</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Επανεκκίνηση…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Η μεγάλη εικόνα δεν φορτώθηκε.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Αποθήκευση εικόνας…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Έλεγχος αποθήκευσης: {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Απόρριψη επιλογής: {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Επιλέξτε μέλος ή δωμάτιο για λεπτομέρειες.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Η συνομιλία επανεκκινήθηκε.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Επόμενη εικόνα (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Εικόνα {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Κλείσιμο (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Αποθήκευση εικόνας</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Κοινοποίηση</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Κοινοποίηση εικόνας</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Προηγ. εικόνα</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Προηγούμενη εικόνα (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Επόμενη εικόνα</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Η εικόνα δεν φορτώθηκε</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Εικόνα (*{0})|*{1}|Όλα τα αρχεία (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>Αποτυχία αποθήκευσης. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>Αποτυχία κοινοποίησης. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Άνοιγμα εικόνων ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Άνοιγμα εικόνας</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Φόρτωση εικόνας…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Φίλτρο με όνομα ή θησαυροφυλάκιο</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Τρόπος εισαγωγής</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Η καταχώριση δεν επιβεβαιώθηκε. Κλείστε το παράθυρο και ελέγξτε την τρέχουσα κατάσταση.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Εισαγωγή μυστικού</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Άγνωστη κατάσταση απάντησης: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Άνοιγμα ασφαλούς πεδίου</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Καταχωρίστηκε</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Η εισαγωγή ακυρώθηκε</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Άγνωστη κατάσταση εισαγωγής: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Το AI δεν ειδοποιήθηκε. Ενημερώστε το στη συνομιλία ότι ολοκληρώσατε.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Αίτημα επιλογής</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Άρνηση εισαγωγής</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>Αυτόματη εργασία χωρίς εκκίνηση AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Διαγραφή αυτού του προγραμματισμού;</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Εκτέλεση τώρα</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Προγραμματισμός {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Επιλέξτε υπεύθυνο.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Ορίστε ημερομηνία και ώρα εκτέλεσης.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Κυ</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>Δε</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Τρ</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Τε</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Πέ</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>Πα</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>Σά</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Μία φορά</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Κάθε ώρα</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Κάθε μέρα</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Κάθε εβδομάδα</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Ανά λίγες μέρες</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Ανά λίγες ώρες</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>Έκφραση cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} λεπ.</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Επεξ. προγράμματος</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Νέο πρόγραμμα</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Τι ακολουθεί για τις δουλειές της ομάδας.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Αποτυχία φόρτωσης προγραμμάτων</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>Κάντε επαναφόρτωση.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Δεν υπάρχουν προγράμματα</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Πατήστε ＋ πάνω δεξιά για προσθήκη.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Μέλος ή δωμάτιο</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>Επανάληψη</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Ημ/νία εκτέλεσης</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Ώρα εκτέλεσης</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Ημ/νία και ώρα</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>Λεπτό της ώρας</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>Ώρα</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Ανά {0} ημ.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>Ημ/νία έναρξης</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Ανά {0} ώρ.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Από {0}:00</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Έως {0}:00</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>Λεπτό εκτέλεσης</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Όνομα προγράμματος</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Ενέργεια</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>Χρονισμός</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>Οδηγίες προς AI</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Εντολή</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Περιεχόμενο αιτήματος</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Εντολή προς εκτέλεση</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>Προβολή και επεξ. εντολής</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>Πρόγραμμα</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Μείωση</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Αύξηση</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (ώρα)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (λεπτό)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Ζητείται άδεια</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Ψηφίο {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Οθόνη {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>ΟΚ</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Διακοπή</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Ψηφία</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Αριστ.</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Πάνω</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Κάτω</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Δεξιά</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Πίσω στο προφίλ</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Οθόνη Bot</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Μόνο σταδιακή εμφάνιση</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Διαδοχική άνοδος από κάτω</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Χρειάζεται ενέργεια</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Εσείς</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>Πεδίο {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>Αφαίρεση…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>Διεργασίες εκτός μέτρησης</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>Να αφαιρεθεί το «{0}» από τη λίστα; Οι θέσεις που εκτελούν αυτή τη διεργασία θα μετρούν ως απασχολημένες.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>Αποτυχία φόρτωσης της λίστας.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>Αποτυχία φόρτωσης της νέας λίστας. Εμφανίζεται η προηγούμενη.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} Θα γίνει αυτόματη επαναφόρτωση.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>Εξαιρούμενες διεργασίες</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>Προτάσεις προς έγκριση</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Η λίστα ενημερώνεται μόλις απαντήσετε στο Approval Box.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>Επιλέξτε μοντέλο για «{0}».</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>Τα κριτήρια του κύριου AI συμπίπτουν εν μέρει με εκείνα άλλου μοτίβου.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>Δεν υπάρχουν διαθέσιμα μοντέλα για αυτό το CLI.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (αποθηκευμένο)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>Χωρίς επιλογή</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>Εναλλακτικές σε όριο χρήσης</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>Όλα τα επίπεδα συλλογισμού</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>Χωρίς εναλλακτική</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>Δεν υπάρχουν μοτίβα.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>Μετακίνηση πάνω</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>Μετακίνηση κάτω</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>Επιλέξτε μοντέλο για κάθε μοτίβο.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>Τα κριτήρια του κύριου AI στα μοτίβα {0} και {1} αλληλεπικαλύπτονται.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>Συνδεθείτε ως ιδιοκτήτης για να χρησιμοποιήσετε αυτή τη ρύθμιση.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>Η έκδοση του διακομιστή δεν επιτρέπει τη ρύθμιση εναλλακτικών.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων. Αναμονή επανασύνδεσης.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>Επεξεργασία μοτίβων</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>Προσθήκη εναλλακτικής</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>Αποθηκευμένα μοτίβα στον διακομιστή</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>Προβολή μοτίβων υπό επεξεργασία</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>Χρήση ρυθμίσεων διακομιστή</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>Αντικατάσταση με τις αλλαγές σας</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>Όταν το κύριο AI φτάσει το όριο χρήσης, δοκιμάζονται οι εναλλακτικές με τη σειρά της λίστας.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>Φόρτωση ρυθμίσεων…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>Σχήμα  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>Προσθήκη σχήματος</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν σε άλλη οθόνη. Οι αλλαγές σας παραμένουν.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>Τα κριτήρια για το κύριο AI συμπίπτουν. Αλλάξτε μοντέλο ή βάθος σκέψης.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>Ορισμένα σχήματα δεν αποθηκεύονται. Ελέγξτε το μοντέλο και το βάθος σκέψης σε κάθε σχήμα.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>Αποτυχία φόρτωσης μοντέλων.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>Κύριο AI</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>Εφεδρικό AI {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Υποστήριξη</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>Τρέχουσα σύνδεση</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>Διακομιστής</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>Αλλαγή διακομιστή; Οι ειδοποιήσεις εδώ θα σταματήσουν. Οι συνομιλίες και οι ρυθμίσεις μένουν στον διακομιστή.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>Αλλαγή διακομιστή</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>Τρόπος σύνδεσης</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>Απευθείας στο ίδιο δίκτυο</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>Σύνδεση σε άλλον διακομιστή</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>Επιστρέφετε στην επιλογή διακομιστή. Οι συνομιλίες και οι ρυθμίσεις μένουν στον διακομιστή.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Αποτυχία ανάγνωσης ρυθμίσεων του PC. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Άνοιγμα συνομιλιών</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Αποτυχία αποθήκευσης ρύθμισης. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Ισχύει όταν ανοίξετε ξανά τη συνομιλία.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Οι λειτουργίες χωρίς ρύθμιση είναι ανενεργές. Ρυθμίζονται και μέσω συνομιλίας με τον βοηθό.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>Αποτυχία</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Αποτυχία ελέγχου λογαριασμού Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Δεν υπάρχει εγγραφή Claude στη λίστα λογαριασμών.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Το ιστορικό συνομιλιών είναι χωριστό από του πρώτου λογαριασμού</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Έλεγχος τύπων AI…</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Αποτυχία ελέγχου τύπων AI.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Ανανέωση λίστας</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Οι ειδοποιήσεις δεν ρυθμίζονται εδώ.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Όσο εκτελείται η εφαρμογή, λαμβάνετε ειδοποιήσεις από μέλη σε αυτό το PC.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Διακοπή λήψης εδώ</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>Λήψη εδώ</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Εγγραφή…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων 1Password. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>Η έκδοση του διακομιστή δεν υποστηρίζει σύνδεση με το 1Password.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>Κανόνες ομάδας</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>Αντικαθιστάτε όλο το κείμενο. Όλη η ομάδα ακολουθεί αυτές τις οδηγίες για εσάς.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>Πλήρες κείμενο</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>Αποτυχία αποθήκευσης κανόνων. Το κείμενό σας παραμένει. Το προφίλ σας δεν επηρεάζεται.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Σύνδεσμοι</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Εισαγάγετε όνομα.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>Αποθήκευση…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Αποθηκεύτηκε</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Αποτυχία αποθήκευσης προφίλ. Οι αλλαγές σας παραμένουν.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL του X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL του GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>Προσθήκη συνδέσμου</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>Διαγραφή συνδέσμου</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>Δεν υπάρχουν ακόμη κανόνες. Προσθέστε τους από την «Επεξεργασία».</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>Αποτυχία φόρτωσης κανόνων. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Διακοπή όλων των AI</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Αποτυχία φόρτωσης κατάστασης διακοπής. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Νέος έλεγχος</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Η ενέργεια απέτυχε. Περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Αποτυχία ενημέρωσης κατάστασης. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Με την ενεργοποίηση, όλα τα μέλη λαμβάνουν εντολή διακοπής και τα νέα αιτήματα απορρίπτονται. Μπορείτε να διαβάζετε τις συνομιλίες.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>Φόρτωση μοντέλων…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>Η σύνοψη μπορεί να μη δημιουργηθεί αμέσως μετά την αποθήκευση. Δείτε την κατάστασή της στη λίστα μελών.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>Αποθηκευμένη ρύθμιση: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>Η έκδοση του διακομιστή δεν υποστηρίζει αυτή τη ρύθμιση.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>Αποθηκεύτηκε.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>Επιλέξτε</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (εκτός λίστας)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>Προεπιλογή CLI (χωρίς ορισμό βάθους σκέψης)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Κανόνες απαγόρευσης</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>Το AI ελέγχει τους κανόνες πριν χρησιμοποιήσει εργαλείο. Οι ενσωματωμένοι κανόνες είναι μόνο για ανάγνωση. Εδώ επεξεργάζεστε τους πρόσθετους. Οι αλλαγές ισχύουν από την επόμενη κλήση εργαλείου.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Φόρτωση κανόνων απαγόρευσης…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Μόνο ο Ιδιοκτήτης βλέπει τους κανόνες απαγόρευσης.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Ο διακομιστής δεν υποστηρίζει ακόμη κανόνες απαγόρευσης.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Η υπηρεσία κανόνων απαγόρευσης δεν είναι διαθέσιμη. Αναμονή ετοιμότητας του διακομιστή.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης κανόνων απαγόρευσης: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Ενσωματωμένοι κανόνες (μόνο για ανάγνωση)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Πρόσθετοι κανόνες</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Γράψτε τους πρόσθετους κανόνες. Αν αποθηκεύσετε κενό πεδίο, διαγράφονται όλοι οι πρόσθετοι κανόνες.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Αποθηκευμένοι πρόσθετοι κανόνες  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Δεν υπάρχουν αποθηκευμένοι πρόσθετοι κανόνες.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Έλεγχος…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Ο έλεγχος πέτυχε. Εκκρεμεί η αποθήκευση.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Γραμμή {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Αποθηκεύτηκαν. Ισχύουν από την επόμενη κλήση εργαλείου.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Η αποθήκευση δεν έγινε επειδή απέτυχε ο έλεγχος.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Οι κανόνες απαγόρευσης άλλαξαν σε άλλη οθόνη. Το κείμενό σας παραμένει.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Φόρτωση νεότερης έκδοσης</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Αποθήκευση με αντικατάσταση</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Η αποθήκευση δεν επιβεβαιώθηκε. Το κείμενό σας παραμένει. Αποθηκεύστε ξανά.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Λύση: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Φραγή</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Προειδοποίηση</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Μόνο καταγραφή</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Αποτυχία αποστολής: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Δεν ανοίγει από εδώ.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Χρεώσεις και συνδρομές διακομιστή και AI</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>Δεν έχει οριστεί διακομιστής. Ορίστε τον στο BellTeam και δοκιμάστε ξανά την κοινοποίηση.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>Αποστολή…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>Κοινοποίηση στο BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>Σύνδεση…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>Περιεχόμενο</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>Από {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 εικόνα</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>Παραλείφθηκαν {0} αρχεία (αρχεία εκτός εικόνων ή πολύ μεγάλες εικόνες). Η αποστολή τους δεν υποστηρίζεται ακόμη.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Προς</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Απέτυχε η σύνδεση για το άνοιγμα του υπάρχοντος παραθύρου. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Θέλω να το εγκαταστήσω</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Η αντιγραφή απέτυχε. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Πάντα με την ομάδα σου.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Σύνδεση για έναρξη</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Ασφαλής σύνδεση μέσω Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Δεν άνοιξε το πρόγραμμα περιήγησης. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Δεν βρέθηκε ο ενσωματωμένος πόρος {0}.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Λείπει το {0} από το product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Εγκατάσταση με AI</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Δώστε το URL του GitHub και το αίτημα σε AI που μπορεί να χειριστεί το PC.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Αντιγραφή URL και αιτήματος</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Άνοιγμα GitHub στον περιηγητή</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Οδηγίες και αρχεία για PC</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>Αντιγραφή URL οδηγιών</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Εκτελέστε το BellTeam στο PC ή στον διακομιστή σας και συνδεθείτε από την εφαρμογή.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Πρώτη χρήση</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Από τη ρύθμιση του Docker έως τη σύνδεση της εφαρμογής</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Έχω ήδη διακομιστή</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Εισαγάγετε http://localhost:18891 στο ίδιο μηχάνημα ή, σε iPhone και iPad, το URL του BellTeam στο LAN. Οι εξωτερικές συνδέσεις χρησιμοποιούν HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL σύνδεσης BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Αδυναμία σύνδεσης στο BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Βεβαιωθείτε ότι ο διακομιστής λειτουργεί και ότι η συσκευή είναι στο ίδιο δίκτυο. Δοκιμάστε ξανά.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>Διεύθυνση {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>Δοκιμή ξανά</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Άνοιγμα BellTeam…</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Να αφαιρεθεί το {1} για «{0}»;</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Μετά την αφαίρεση, η σύνδεση στη συσκευή απαιτεί νέα ρύθμιση του κλειδιού. Τυχόν εκκρεμής εισαγωγή ακυρώνεται.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Μετά την αφαίρεση, οι εργασίες που απαιτούν sudo σταματούν ώσπου να ρυθμιστεί ξανά το κλειδί. Τυχόν εκκρεμής εισαγωγή ακυρώνεται.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Να διαγραφεί η καταχώριση «{0}»;</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Οι ρυθμίσεις των μελών που χρησιμοποιούν τη συσκευή και τα μηνύματα που εκκρεμούν διατηρούνται. Επιλέξτε ξανά αργότερα «Συσκευή και φάκελος» για κάθε μέλος.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>Εκκρεμεί έλεγχος</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Άλλαξε</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Αξιόπιστο</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Έλεγχος PC</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>Αν το BellTeam λείπει από το {0} ή ο έλεγχος αποτύχει, εισαγάγετε το αποτύπωμα που εμφανίζεται στη συσκευή.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>Έλεγχος κλειδιού υπολογιστή</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Επαληθεύστε την ταυτότητα του «{0}» με το αποτύπωμα. Εκτελέστε την παρακάτω εντολή στη συσκευή και εισαγάγετε το αποτύπωμα που αρχίζει με «SHA256:».</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Αποτύπωμα διακομιστή</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Αποτύπωμα από τη συσκευή</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>Το BellTeam διαβάζει ξανά το κλειδί της συσκευής και το εμπιστεύεται μόνο αν ταιριάζει με το αποτύπωμα που δώσατε. Αν διαφέρει, δεν αλλάζει τίποτα.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Ρυθμίστε πρώτα το κλειδί SSH. Το BellTeam το χρειάζεται για να διαβάσει το κλειδί του υπολογιστή.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Ρυθμίστηκε</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Απαιτείται για σύνδεση στη συσκευή.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Προαιρετικό. Περιττό στη δική σας συσκευή.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Αναμονή εισαγωγής. Αν κλείσατε το πεδίο, ανοίξτε το ξανά με «{0}».</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>Προαιρετικές δυνατότητες</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>Οι ρυθμίσεις δεν άνοιξαν. Στα Windows, ανοίξτε «Ρυθμίσεις &gt; Σύστημα &gt; Προαιρετικές δυνατότητες».</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Οδηγία διακομιστή: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Πρόσβαση: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Βάλτε το κλειδί στο {0}</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>Host</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Χρήστης</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Θύρα</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Ιδιοκτήτης</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Προορισμός</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Έλεγχος…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Έλεγχος σύνδεσης</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Ανοίγει μία σύνδεση SSH και την κλείνει αμέσως. Οι θέσεις των μελών δεν ξεκινούν.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Πρόσβαση</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Το κλειδί του host ταυτοποιεί τη συσκευή. Το εμπιστευόμαστε μόνο αν το αποτύπωμα ταιριάζει με εκείνο της συσκευής.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Κλειδί</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Βάλτε το κλειδί μόνο στο ειδικό πεδίο. Μπορείτε πρώτα να επιλέξετε αναφορά του 1Password. Το κλειδί και η αναφορά δεν εμφανίζονται εδώ ή στις συνομιλίες.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ώρα ελέγχου</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Ενημέρωση Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>Κατάργηση συσκευής</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Δεν υπάρχουν συσκευές. Καταχωρίστε Mac, Windows PC ή μηχάνημα Linux για τις θέσεις των μελών.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Καταχωρισμένες συσκευές</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Εκτελέστε τις θέσεις μελών εκτός BellTeam, σε Mac, Windows PC ή μηχανήματα Linux. Εμφανίζεται μόνο η κατάσταση των κλειδιών.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Η συσκευή δεν βρέθηκε. Επιστρέψτε στη λίστα και ανανεώστε τη.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Διορθώστε τα κόκκινα πεδία.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Εμπιστοσύνη</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Το αποτύπωμα ταιριάζει</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Το αποτύπωμα δεν ταιριάζει</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}Απαιτείται για σύνδεση του BellTeam μέσω SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Δικό σας {0}. Τα μέλη μπορούν να χρησιμοποιούν τον λογαριασμό σας στο Claude.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Το {0} ανήκει σε άλλον. Χρησιμοποιείται η σύνδεση Claude της συσκευής. Ο λογαριασμός σας δεν κοινοποιείται.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Ρυθμίστε τα κλειδιά SSH και sudo στην οθόνη της συσκευής μετά την καταχώριση. Μην εισάγετε κλειδιά εδώ.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Ρυθμίστε το κλειδί SSH στην οθόνη της συσκευής μετά την καταχώριση. Τα Windows δεν χρησιμοποιούν κλειδί sudo. Μην εισάγετε κλειδιά εδώ.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>Επεξεργασία συσκευής</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Προσθήκη αυτού του PC</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Προορισμός SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Επιλέξτε το λειτουργικό της συσκευής. Η μορφή των διαδρομών φακέλων και οι οδηγίες σύνδεσης εξαρτώνται από αυτό.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>Δική μου συσκευή</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>Ιδιοκτήτης συσκευής</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>Βάλτε τη διεύθυνση και το όνομα χρήστη του PC. Μπορείτε να τα αλλάξετε αργότερα.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID συσκευής</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>Το όνομα δεν αλλάζει. Χρησιμοποιήστε πεζά λατινικά, ψηφία και παύλες.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>Το ID συσκευής δεν αλλάζει.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Κάποιες λειτουργίες χρειάζονται έλεγχο</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Αλλαγές</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Τι θα ενημερώσετε;</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Η ενημέρωση δεν μπορεί να εφαρμοστεί τώρα. Ελέγξτε ξανά αργότερα.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Επιβεβαιώνω την προσωρινή παύση συνομιλιών και εργασιών</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Ειδοποίηση: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID αιτήματος: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Αποδοχή: {1} / Εκτέλεση: {2} / Έλεγχος λειτουργίας: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Τρέχουσα ενημέρωση</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Προηγούμενη ενημέρωση</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID σχεδίου: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Λήξη: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Αποθηκευμένα αποτελέσματα</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Αποδοχή: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Σφάλμα ανάκτησης: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Διακομιστής: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Σε χρήση: {0} / Δημοσιευμένη έκδοση: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Σύγκριση: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Ενημέρωση: αδύνατη ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Μη διαθέσιμο{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Τελευταία εργασία: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Ιστορικό εργασιών</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Η ενέργεια απέτυχε. Δείτε τις «Λεπτομέρειες».</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Επανάληψη ενημέρωσης</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Έλεγχος κατάστασης</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Άλλη ενημέρωση</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Κατάσταση εργασιών</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Κατάσταση: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID εργασίας: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Αποτυχία λήψης του σχεδίου ενημέρωσης.{0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Προβλήματα λειτουργίας</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Επιλύθηκε</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Πρόβλημα</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Συνεχείς επανεκκινήσεις · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Επανεκκινήσεις: {0} / Περίοδος (δλ.): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Δεν καταγράφηκε</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Τελ. κωδικός εξόδου: {0} / Σήμα: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Τελευταία αιτία: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Το αποτέλεσμα της ενημέρωσης δεν επιβεβαιώθηκε. Το ίδιο αίτημα ελέγχεται ξανά χωρίς νέα αποστολή.{0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, εργάζεται εδώ και {1} λεπτά</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, παραλήπτης αιτήματος</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Αίτημα από {0} προς {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Κανένα ενεργό μέλος</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>Διάγραμμα</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Σφάλμα διαγράμματος: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Το διάγραμμα δεν είναι ακόμη διαθέσιμο σε αυτόν τον διακομιστή</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Επανασύνδεση…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Αδυναμία ανάγνωσης της απόκρισης του διαγράμματος. Επανασύνδεση…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Κάποια στοιχεία δεν λήφθηκαν</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Το κύριο παράθυρο δεν άνοιξε: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>Είσοδος στον διακομιστή</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>Είσοδος με κωδικό διακομιστή</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>Κωδικός (4-4-5 χαρακτ.)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>Είσοδος με κωδικό</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>Αλλαγή διακομιστή</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>Δεν είναι δυνατή η λήψη των διαθέσιμων χειρισμών θέσης από αυτόν τον διακομιστή.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>Αποτυχία λήψης των διαθέσιμων χειρισμών θέσης.{0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ανενεργό</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Αλλαγή λειτουργίας</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Αλλαγή αποθηκευμένης λειτουργίας διαλόγου</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Το Grok δεν υποστηρίζει τη λειτουργία Plan.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Με επιβεβαίωση</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Αλλαγή αποθηκευμένης λειτουργίας εκτέλεσης</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Προεπιλεγμένο μοντέλο</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>Επεξεργασία αποθηκευμένης ρύθμισης μοντέλου</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>Κατάσταση θέσης</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>Έλεγχος διαθέσιμων χειρισμών θέσης…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>Λήψη κατάστασης θέσης…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>Τύπος AI: {0} / Κατάσταση: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast ενεργό</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast ανενεργό</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>Αποθηκευμένες ρυθμίσεις: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>Αποθηκευμένη λειτουργία: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>Ενεργό μοντέλο: {0} / Βάθος σκέψης: {1} / Λειτουργία: {2} / Έγκριση: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>Τοπικό MCP θέσης</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>Κατάσταση θέσης του {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>Επανασύνδεση MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>Αυτόματη έγκριση</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>Οι ρυθμίσεις μοντέλου αποθηκεύτηκαν. Δείτε τις ενεργές τιμές στην «Κατάσταση θέσης».</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>Αποθηκευμένες ρυθμίσεις του {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>Ανανέωση υποστήριξης ενεργειών</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η αποθήκευση της αλλαγής λειτουργίας.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν και στάλθηκαν στην ενεργή θέση. Δείτε τις ενεργές τιμές στην «Κατάσταση θέσης».</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν. Η εφαρμογή τους στην ενεργή θέση δεν έχει επιβεβαιωθεί.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>Η θέση δεν υποστηρίζει το {0}.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>Το {0} δεν είναι διαθέσιμο τώρα.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>Εφαρμογή άρσης ορίου</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Να εφαρμοστεί στο BellTeam η άρση του ορίου χρήσης ({1}) στο {0} του Claude;</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Να εφαρμοστεί στο BellTeam η άρση του ορίου χρήσης ({0}) στο Antigravity;</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>Όλα τα μοντέλα</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>Αυτή η έκδοση δεν υποστηρίζει την εφαρμογή άρσης ορίων χρήσης.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>Δεν άρθηκε κανένα όριο χρήσης. Η λίστα ανανεώθηκε.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>Εφαρμόστηκαν {0} άρσεις ορίων. Τρέχον όριο: {1}.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>Η άρση του ορίου χρήσης δεν εφαρμόστηκε. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Διαγραφή διαπιστευτηρίων</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Να διαγραφούν τα διαπιστευτήρια Claude για {0}; Οι ενεργές θέσεις θα συνεχίσουν να τα χρησιμοποιούν μέχρι την επανεκκίνησή τους. Για να τα χρησιμοποιήσετε ξανά, συνδεθείτε εκ νέου.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Τα διαπιστευτήρια του {0} στο Claude διαγράφηκαν.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Αυτή η έκδοση δεν υποστηρίζει τη διαγραφή διαπιστευτηρίων.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Τα διαπιστευτήρια δεν διαγράφηκαν. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>Αναμονή απάντησης</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>Σε λειτουργία</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>Εκτός λειτουργίας</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>Ανεπιβεβαίωτη</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>Ανάγνωση ιστορικού εκτέλεσης</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>Έλεγχος και απάντηση σε αιτήματα έγκρισης</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>Απάντηση σε κάρτες ερωτήσεων και εγκρίσεων</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>Αλλαγή τρόπου εκτέλεσης</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>Λήψη στοιχείων θέσης</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>Συμπύκνωση συνομιλίας</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>Ανασκόπηση</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>Ενέργειες MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>Αναίρεση αλλαγών</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>Κατάσταση θέσης</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>Υποστήριξη ανά ενέργεια</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>Το μέλος δεν βρέθηκε.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>Τα στοιχεία της θέσης δεν είναι προσωρινά διαθέσιμα.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>Υποστηρίζεται</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>Χωρίς υποστήριξη</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>Σε αναστολή</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Αλλαγές αρχείων</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Πριν</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Μετά</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Μέρος του περιεχομένου παραλείφθηκε λόγω ορίου μήκους.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Κωδικός εξόδου {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Αυτόματη επιλογή μέλους για απάντηση στο δωμάτιο</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Ειδοποιήσεις διακομιστή</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Εξωτερική σύνδεση (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Εμφάνιση σκέψης AI</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>Διαγνωστικά και καταγραφή σφαλμάτων</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>Το BellTeam εκτελείται σε αυτό το PC</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>Σύνδεση στο BellTeam αυτού του PC</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>Προεπιλεγμένος παραλήπτης</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>Τα μηνύματα χωρίς επιλεγμένο παραλήπτη αποστέλλονται σε αυτό το μέλος.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>Τα μηνύματα χωρίς παραλήπτη αποστέλλονται σε αυτό το μέλος ({0}).</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>Πρώτο μέλος</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>Έλεγχος μνήμης</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>Μνήμη θέσεων</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>Όταν η χρήση ξεπερνά τα αντίστοιχα ποσοστά, οι αδρανείς θέσεις μπαίνουν νωρίτερα σε αναστολή και οι υπενθυμίσεις αναβάλλουν την αφύπνιση των θέσεων που είναι ήδη σε αναστολή.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>Όριο μνήμης θέσεων (GB, κενό για το όριο του κοντέινερ)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>Ποσοστό πρόωρης αναστολής (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>Ποσοστό αναβολής αφύπνισης από υπενθύμιση (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>Χρόνος αδράνειας πριν την αναστολή (λεπτά)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>Αποθήκευση…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>Αποθηκεύτηκε.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>Εισαγάγετε αριθμό.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>Η φόρτωση επαναλαμβάνεται ανά διαστήματα μέχρι να συνδεθείτε.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>Ο έλεγχος μνήμης είναι διαθέσιμος μόνο από τις ρυθμίσεις του ιδιοκτήτη.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>Ο έλεγχος μνήμης δεν είναι διαθέσιμος σε αυτόν τον διακομιστή.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης των ρυθμίσεων μνήμης.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>Οι ρυθμίσεις μνήμης άλλαξαν αλλού. Φορτώνονται οι νέες τιμές.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>Η αποθήκευση δεν επιβεβαιώθηκε. Φορτώνονται οι τρέχουσες τιμές.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>Αποτυχία αποθήκευσης.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>Όριο μνήμης κοντέινερ</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>Συνολική μνήμη για το κοντέινερ. Η εφαρμογή της αλλαγής επανεκκινεί το BellTeam.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>Τρέχον όριο</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>Μνήμη διακομιστή</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>Χωρίς όριο</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>Νέο όριο (GB, κενό για απεριόριστη χρήση)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>Σε αυτόν τον διακομιστή, το όριο μνήμης του κοντέινερ δεν αλλάζει από τις ρυθμίσεις.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>Εφαρμογή με επανεκκίνηση BellTeam</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>Το BellTeam θα επανεκκινηθεί. Οι ενεργές θέσεις θα σταματήσουν και η σύνδεση θα επανέλθει μόλις ολοκληρωθεί η επανεκκίνηση. Συνέχεια;</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>Εφαρμογή με επανεκκίνηση</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>Δεν ξεκίνησε η εφαρμογή της αλλαγής.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>Η αλλαγή του ορίου μνήμης δεν έχει ξεκινήσει.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>Δεν υπάρχει σύνδεση. Αναμονή ολοκλήρωσης της επανεκκίνησης.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>Αιτία: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>Ορίστε τη μνήμη για τις θέσεις και το όριο μνήμης του κοντέινερ.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>Εκτέλεση</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>Αποσύνδεση;</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>Θα αποσυνδεθείτε από το BellTeam σε αυτόν τον υπολογιστή. Ο διακομιστής και το ιστορικό συνομιλιών διατηρούνται. Συνδεθείτε ξανά για να συνεχίσετε.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>Ακύρωση στόχου;</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>Ο στόχος θα ακυρωθεί. Το ιστορικό συνομιλιών θα διατηρηθεί και η παρακολούθηση της προόδου θα σταματήσει.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>Επανεκκίνηση συνεδρίας συνομιλίας;</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>Θα γίνει επανεκκίνηση της συνεδρίας συνομιλίας του υπευθύνου. Το ιστορικό θα διατηρηθεί και οι εργασίες σε εξέλιξη θα διακοπούν.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ο προγραμματισμός «{0}» θα διαγραφεί οριστικά. Τα αποτελέσματα προηγούμενων εκτελέσεων θα διατηρηθούν.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>Διαχείριση: kitepon.dev　Επικοινωνία: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Πριν εγγραφείτε, βεβαιωθείτε ότι έχετε δικό σας διακομιστή Docker και λογαριασμό AI (π.χ. Claude ή Codex) για να χρησιμοποιήσετε το BellTeam.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>Η αγορά γίνεται μέσω App Store ή Google Play. Μπορείτε να ελέγξετε την αυτόματη ανανέωση ή να ακυρώσετε τη συνδρομή από τη διαχείριση συνδρομών του καταστήματος αγοράς.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>Επικολλήστε εδώ τον σύνδεσμο που λάβατε στην κύρια συσκευή</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>Επικόλληση και συνέχεια</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Κάτι πήγε στραβά. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Χώρος εργασίας</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Αποτυχία ανοίγματος του χώρου εργασίας: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>Άνοιγμα χώρου εργασίας…</value></data>
+</root>
