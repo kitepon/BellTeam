@@ -278,3 +278,13 @@ test('パネルのサイドバーは1行ヘッダー、ルームのメンバー�
   assert.match(WORKSPACE_PANEL_JS, /scrollIntoView\?\.\(\{ block: 'nearest'/)
   assert.doesNotMatch(WORKSPACE_PANEL_JS, /renderRoomMembers|switchBot/)
 })
+
+test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ、既存ブラウザセッションをタブに出し、ブラウザ操作列は1行', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(js, /\(state\.activeSpecial \|\| tab\) && \(state\.rail \|\| window\.innerWidth <= 820\)\) \$\('sidebar'\)\.classList\.add\('hidden'\)/)
+  assert.match(js, /async function surfaceBrowserTab/)
+  assert.match(js, /await surfaceBrowserTab\(\)/)
+  const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
+  for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
+})

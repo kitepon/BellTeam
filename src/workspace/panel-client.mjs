@@ -10,6 +10,9 @@ const state = {
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
   special: [], // open non-file tabs: 'browser' | 'diff'
+  rail: boot.rail || '',
+  dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
+  lastSessions: [],
   activeSpecial: '',
   sideBySide: window.innerWidth >= 900,
   diffData: null,
@@ -64,6 +67,25 @@ function setMode(mode) {
 
 setInterval(() => { if (state.mode === 'browser' && state.roomId) void refreshBrowserSessions() }, 5000)
 
+// A Bot may already have a browser open: show it as a tab without making the Owner discover it via +.
+function scopedBrowserSessions(all) {
+  return state.roomId ? roomBrowserSessions(all, state.bots.map(b => b.id)) : all.filter(s => !s.ownerBotId || s.ownerBotId === state.botId)
+}
+
+async function surfaceBrowserTab() {
+  if (state.special.includes('browser')) return
+  try {
+    const data = await api('/api/browser/sessions')
+    state.lastSessions = scopedBrowserSessions(data.sessions || []).map(s => s.sessionId)
+    if (!state.lastSessions.some(id => !state.dismissedSessions.has(id))) return
+    state.special.push('browser')
+    if (!state.tabs.length && !state.activeSpecial) state.activeSpecial = 'browser'
+    showActive()
+  } catch { /* browser module not mounted */ }
+}
+
+setInterval(() => void surfaceBrowserTab(), 5000)
+
 function activeTab() {
   return state.tabs.find(t => t.path === state.activeTabPath) || null
 }
@@ -84,6 +106,8 @@ function showActive() {
     $('sidebar').classList.remove('hidden')
   }
   document.querySelector('.app').classList.toggle('is-empty', !state.activeSpecial && !tab)
+  // Narrow or rail: the tree is a drawer over the content, so any opened/activated tab (file, browser, diff) closes it; ≡ reopens.
+  if ((state.activeSpecial || tab) && (state.rail || window.innerWidth <= 820)) $('sidebar').classList.add('hidden')
   renderTabs()
   syncPills()
   syncInstructBar()
@@ -117,6 +141,7 @@ function closeFileTab(path) {
 }
 
 function closeSpecial(kind) {
+  if (kind === 'browser') state.lastSessions.forEach(id => state.dismissedSessions.add(id))
   state.special = state.special.filter(k => k !== kind)
   if (state.activeSpecial === kind) state.activeSpecial = state.special.at(-1) || ''
   showActive()
@@ -221,7 +246,6 @@ async function openFile(path, jumpLine = null) {
     $('codeInput').setSelectionRange(offset, offset + (lines[jumpLine - 1]?.length || 0))
     $('codeStage').scrollTop = Math.max(0, (jumpLine - 4) * 20)
   }
-  if (window.innerWidth <= 820) $('sidebar').classList.add('hidden')
 }
 
 async function saveActiveFile(force = false) {
@@ -463,7 +487,8 @@ async function refreshBrowserSessions() {
     const data = await api('/api/browser/sessions')
     const sel = $('browserSessionSelect')
     sel.innerHTML = '<option value="">-- セッション選択 --</option>'
-    const sessions = roomBrowserSessions(data.sessions || [], state.roomId ? state.bots.map(b => b.id) : null)
+    const sessions = scopedBrowserSessions(data.sessions || [])
+    state.lastSessions = sessions.map(s => s.sessionId)
     renderBrowserSessionStrip(sessions)
     for (const s of sessions) {
       const opt = document.createElement('option')
@@ -476,6 +501,7 @@ async function refreshBrowserSessions() {
     } else {
       connectBrowserSession(sessions[0]?.sessionId ?? '')
     }
+    $('handoffDoneBtn').style.display = sessions.find(s => s.sessionId === state.browserSessionId)?.handoffReason ? '' : 'none'
   } catch {
     // browser module may not be mounted yet on standalone workspace test
   }
@@ -764,6 +790,7 @@ async function init() {
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
   await loadTree(state.roomId && !boot.initialPath ? MEMBERS : state.currentDir)
   showActive()
+  await surfaceBrowserTab()
 }
 
 void init().catch(err => toast('初期化エラー: ' + err.message))
