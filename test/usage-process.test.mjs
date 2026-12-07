@@ -436,3 +436,14 @@ test('購読の記録は、billingSources・canPurchaseが無い古い形も有�
   assert.equal(usageProjectionRecordValid({ type: 'question', value: question, revision: 0 }), true)
   assert.equal(usageProjectionRecordValid({ type: 'question', value: { ...question, token: 'x' }, revision: 0 }), false)
 })
+
+test('a terminal login result passes the root result check (live 503 USAGE_IPC_INVALID on every remote terminal)', () => {
+  const auth = { status: 'authenticated', url: null, user_code: null, input_required: false, message: null, session_id: null, auth_ui: {} }
+  const params = { harness: 'claude', terminalId: 'term-1' }
+  assert.equal(usageResultValid('auth.status', { harness: 'claude', terminalId: 'term-1', auth }, params), true)
+  assert.equal(usageResultValid('auth.status', { harness: 'antigravity', terminalId: 'term-1', reloginSupported: true, auth }, { harness: 'antigravity', terminalId: 'term-1' }), true)
+  assert.equal(usageResultValid('auth.status', { harness: 'claude', terminalId: 'other', auth }, params), false)
+  assert.equal(usageResultValid('auth.status', { harness: 'claude', terminalId: 'term-1', auth, extra: 1 }, params), false)
+  assert.equal(usageResultValid('auth.status', { harness: 'claude', terminalId: 'term-1', reloginSupported: 'yes', auth }, params), false)
+  assert.equal(usageResultValid('auth.status', { harness: 'claude', terminalId: 'term-1', auth }, { harness: 'claude' }), false)
+})

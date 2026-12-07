@@ -57,7 +57,12 @@ export function usageResultValid(method, value, params = {}) {
     const legacy = exact(value, ['harness', 'auth']) && slot === '1st'
     const scoped = params.harness === 'claude' && exact(value, ['harness', 'slot', 'account_label', 'auth'])
       && value.slot === slot && (value.account_label === null || typeof value.account_label === 'string')
-    return (legacy || scoped) && value.harness === params.harness && auth(value.auth)
+    // A terminal's answer names the terminal (not a slot); reloginSupported rides along only for Antigravity's relogin.
+    const terminal = typeof params.terminalId === 'string' && object(value) && value.terminalId === params.terminalId
+      && Object.keys(value).every(key => ['harness', 'terminalId', 'reloginSupported', 'auth'].includes(key))
+      && ['harness', 'terminalId', 'auth'].every(key => Object.hasOwn(value, key))
+      && (!Object.hasOwn(value, 'reloginSupported') || typeof value.reloginSupported === 'boolean')
+    return (legacy || scoped || terminal) && value.harness === params.harness && auth(value.auth)
   }
   if (['secrets.resolve', 'secrets.resolveRequest'].includes(method)) return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= 16384 && !value.includes('\0')
   if (['secrets.bind', 'secrets.credential', 'secrets.replace', 'secrets.unbind', 'secrets.put'].includes(method)) return credentialDtoValid(value) && (!params.handle || value.handle === params.handle)
