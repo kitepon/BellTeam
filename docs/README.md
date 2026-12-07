@@ -6,7 +6,7 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 
 | ファイル | 役割 |
 | --- | --- |
-| [../README.md](../README.md) | 製品概要、クライアント構成、MCP 一覧、起動・本番反映の入口 |
+| [../README.md](../README.md) / [../README.ja.md](../README.ja.md) | 製品概要（英語メイン・日本語サブ）、クライアント構成、MCP 一覧、起動・本番反映の入口 |
 | [../AGENTS.md](../AGENTS.md) | このリポジトリで開発・保守する AI 向けの固有規範 |
 | [../config/common-agents.md](../config/common-agents.md) | 常駐 Bot 全員へ配布される製品共通規範（`RULES bellteam.common v1`） |
 | [current-design.md](current-design.md) | BellTeam の現行設計の正本（現在有効な製品契約のみ） |
