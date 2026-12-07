@@ -78,7 +78,7 @@ test('the private auth.call effect names exactly the root terminal for the Owner
   assert.equal(usageEffectResultValid('auth.call', { structuredContent: {}, reloginSupported: 'yes' }), false)
 })
 
-const target = (revision = 'r1', extra = {}) => ({ remote: { host: 'h', user: 'u', port: 22, ssh: { strict_host_key: true } }, revision, os: 'linux', aitermVersion: '0.70.129', ...extra })
+const target = (revision = 'r1', extra = {}) => ({ remote: { host: 'h', user: 'u', port: 22, ssh: { strict_host_key: true } }, revision, os: 'linux', aitermVersion: '0.70.155', ...extra })
 
 test('the parent resolves the terminal on every call, passes remote and no cwd, and refuses a session whose revision changed', async () => {
   let revision = 'r1', resolved = [], sent = [], pinned = 0, session = 'sess-1'
@@ -106,10 +106,10 @@ test('the parent resolves the terminal on every call, passes remote and no cwd, 
   await assert.rejects(effect('auth.call', { harness: 'codex-cli', action: 'status', terminalId: 't1' }, context), { code: 'HARNESS_AUTH_TERMINAL_UNAVAILABLE' })
 })
 
-test('antigravity relogin on a terminal follows that terminal\'s os and Aiterm version', async () => {
-  assert.deepEqual([['linux', '0.70.129'], ['macos', '0.70.130'], ['linux', '0.70.128'], ['macos', '1.0.0'], ['windows', '0.70.154'], ['windows', '0.70.155'], ['windows', '0.71.0'], [undefined, '0.70.129'], ['linux', 'x']]
-    .map(([os, aitermVersion]) => remoteSupportsRelogin({ os, aitermVersion })), [true, true, false, true, false, true, true, false, false])
-  const services = { terminals: { connection: { resolveAuthTarget: async () => target('r1', { aitermVersion: '0.70.100' }) } },
+test('antigravity relogin on a terminal follows that terminal\'s Aiterm version (0.70.155 on every OS)', async () => {
+  assert.deepEqual([['linux', '0.70.155'], ['macos', '0.70.156'], ['linux', '0.70.154'], ['linux', '0.70.129'], ['macos', '1.0.0'], ['windows', '0.70.154'], ['windows', '0.70.155'], [undefined, '0.70.155'], ['linux', 'x'], ['linux', undefined]]
+    .map(([os, aitermVersion]) => remoteSupportsRelogin({ os, aitermVersion })), [true, true, false, false, true, false, true, true, false, false])
+  const services = { terminals: { connection: { resolveAuthTarget: async () => target('r1', { aitermVersion: '0.70.154' }) } },
     transport: { client: { authOptions: () => ({}), call: async () => ({ structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'blocked', session_id: null } }) } } }
   const effect = createUsageParentEffects({ getServices: () => services })
   await assert.rejects(effect('auth.call', { harness: 'antigravity-cli', action: 'start', relogin: true, terminalId: 't1' }, context), { code: 'HARNESS_AUTH_RELOGIN_UNSUPPORTED', status: 409 })
