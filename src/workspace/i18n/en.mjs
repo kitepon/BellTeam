@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Collapse / Expand',
   'search.placeholder': 'File name or full-text search keywords...',
   'search.close': 'Close',
+  'browser.closeSession': 'Close this session',
+  'browser.closeTab': 'Close this tab',
+  'toast.browserCloseFailed': 'Could not close the browser: {message}',
 }

@@ -119,4 +119,7 @@ export default {
   'dock.toggle': '접기 / 펼치기',
   'search.placeholder': '파일명 또는 전체 텍스트 검색어...',
   'search.close': '닫기',
+  'browser.closeSession': '이 세션 닫기',
+  'browser.closeTab': '이 탭 닫기',
+  'toast.browserCloseFailed': '브라우저를 닫지 못했습니다: {message}',
 }

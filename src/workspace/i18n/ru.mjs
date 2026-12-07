@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Свернуть / развернуть',
   'search.placeholder': 'Имя файла или текст для поиска...',
   'search.close': 'Закрыть',
+  'browser.closeSession': 'Закрыть этот сеанс',
+  'browser.closeTab': 'Закрыть эту вкладку',
+  'toast.browserCloseFailed': 'Не удалось закрыть браузер: {message}',
 }

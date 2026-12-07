@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'ย่อ / ขยาย',
   'search.placeholder': 'ชื่อไฟล์หรือคำค้นหาเต็มข้อความ...',
   'search.close': 'ปิด',
+  'browser.closeSession': 'ปิดเซสชันนี้',
+  'browser.closeTab': 'ปิดแท็บนี้',
+  'toast.browserCloseFailed': 'ปิดเบราว์เซอร์ไม่ได้: {message}',
 }

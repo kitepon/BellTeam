@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Zbaliť / rozbaliť',
   'search.placeholder': 'Názov súboru alebo hľadaný text...',
   'search.close': 'Zavrieť',
+  'browser.closeSession': 'Zavrieť túto reláciu',
+  'browser.closeTab': 'Zavrieť túto kartu',
+  'toast.browserCloseFailed': 'Prehliadač sa nepodarilo zavrieť: {message}',
 }

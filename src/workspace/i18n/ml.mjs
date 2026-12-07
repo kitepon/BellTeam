@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'ചുരുക്കുക / വികസിപ്പിക്കുക',
   'search.placeholder': 'ഫയൽ പേര് അല്ലെങ്കിൽ പൂർണ ടെക്സ്റ്റ് തിരയൽ...',
   'search.close': 'അടയ്ക്കുക',
+  'browser.closeSession': 'ഈ സെഷൻ അടയ്ക്കുക',
+  'browser.closeTab': 'ഈ ടാബ് അടയ്ക്കുക',
+  'toast.browserCloseFailed': 'ബ്രൗസർ അടയ്ക്കാനായില്ല: {message}',
 }

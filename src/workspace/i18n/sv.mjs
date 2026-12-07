@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Dölj / visa',
   'search.placeholder': 'Filnamn eller fulltextsökning...',
   'search.close': 'Stäng',
+  'browser.closeSession': 'Stäng den här sessionen',
+  'browser.closeTab': 'Stäng den här fliken',
+  'toast.browserCloseFailed': 'Det gick inte att stänga webbläsaren: {message}',
 }

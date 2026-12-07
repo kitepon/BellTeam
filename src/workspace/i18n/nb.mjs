@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Skjul / vis',
   'search.placeholder': 'Filnavn eller fulltekstsøk...',
   'search.close': 'Lukk',
+  'browser.closeSession': 'Lukk denne økten',
+  'browser.closeTab': 'Lukk denne fanen',
+  'toast.browserCloseFailed': 'Kunne ikke lukke nettleseren: {message}',
 }

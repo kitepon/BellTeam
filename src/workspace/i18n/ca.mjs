@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Replega / Desplega',
   'search.placeholder': 'Nom de fitxer o text a cercar...',
   'search.close': 'Tanca',
+  'browser.closeSession': 'Tanca aquesta sessió',
+  'browser.closeTab': 'Tanca aquesta pestanya',
+  'toast.browserCloseFailed': 'No s\'ha pogut tancar el navegador: {message}',
 }

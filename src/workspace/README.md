@@ -44,6 +44,7 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 | Room panel has no member bar | A room opens on a member list (`atMembers`): each member is a folder; entering one sets `botId`, `←` at that member's root returns to the list. Every file tab carries its own `botId`, so members' tabs share the one strip/rail. |
 | Active tab visible | `renderTabs` calls `scrollIntoView({ block: 'nearest', inline: 'nearest' })` on the active chip (bar and rail). |
 | One live browser socket | Unchanged: only the selected browser session holds the WebSocket (`connectBrowserSession`). |
+| Session list stays current | While the Browser view is on screen every panel (not only rooms) re-reads `GET /api/browser/sessions` every 5 s (`refreshBrowserSessions`). A connected session that is still listed stays; otherwise the first listed (the server lists newest first) is connected, or nothing (empty hint, tab strip cleared). Focus is still only stolen on 0 -> 1. See "Live Browser: session list and closing". |
 | Rail is presentation only | `rail=right` changes CSS layout (`.rail-right`), not state or API; the horizontal bar stays the default. |
 
 ## Opening a chat link
@@ -107,6 +108,25 @@ flowchart LR
 ## Home button
 
 `#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows even if Diff was the remembered tab, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+
+## Live Browser: session list and closing
+
+A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:
+
+```mermaid
+flowchart LR
+  poll["every 5 s while Browser view is on screen"] --> list["GET /api/browser/sessions (scoped: bot + owner, room: members + owner)"]
+  list --> sel["select + session strip (2+ sessions, or a room)"]
+  sel -->|"chip / select"| conn["connectBrowserSession (the one live WS)"]
+  closeS["session chip x / ... menu 'close this session'"] -->|"DELETE /api/browser/sessions/:id"| list
+  closeT["tab chip x (only with 2+ tabs)"] -->|"WS {type:'closeTab', targetId}"| conn
+```
+
+| Piece | Behaviour |
+| --- | --- |
+| Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns. A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
+| Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
+| Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
 
 ## Live Browser: DOM mirror renderer
 

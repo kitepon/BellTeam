@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'சுருக்கு / விரி',
   'search.placeholder': 'கோப்பு பெயர் அல்லது முழு உரைத் தேடல் சொல்...',
   'search.close': 'மூடு',
+  'browser.closeSession': 'இந்த அமர்வை மூடு',
+  'browser.closeTab': 'இந்த தாவலை மூடு',
+  'toast.browserCloseFailed': 'உலாவியை மூட முடியவில்லை: {message}',
 }

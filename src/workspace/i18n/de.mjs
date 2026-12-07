@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Einklappen / Ausklappen',
   'search.placeholder': 'Dateiname oder Volltext-Suchbegriff...',
   'search.close': 'Schließen',
+  'browser.closeSession': 'Diese Sitzung schließen',
+  'browser.closeTab': 'Diesen Tab schließen',
+  'toast.browserCloseFailed': 'Browser konnte nicht geschlossen werden: {message}',
 }

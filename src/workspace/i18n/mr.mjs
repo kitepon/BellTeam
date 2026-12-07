@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'आकुंचन / विस्तार',
   'search.placeholder': 'फाइलनाव किंवा पूर्ण मजकूर शोध...',
   'search.close': 'बंद करा',
+  'browser.closeSession': 'हे सत्र बंद करा',
+  'browser.closeTab': 'हा टॅब बंद करा',
+  'toast.browserCloseFailed': 'ब्राउझर बंद करता आला नाही: {message}',
 }

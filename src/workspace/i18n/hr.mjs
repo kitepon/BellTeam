@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Sažmi / proširi',
   'search.placeholder': 'Naziv datoteke ili pojam za pretragu...',
   'search.close': 'Zatvori',
+  'browser.closeSession': 'Zatvori ovu sesiju',
+  'browser.closeTab': 'Zatvori ovu karticu',
+  'toast.browserCloseFailed': 'Preglednik nije moguće zatvoriti: {message}',
 }

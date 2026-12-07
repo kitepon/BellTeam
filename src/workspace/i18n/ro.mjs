@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Restrânge / extinde',
   'search.placeholder': 'Nume fișier sau text de căutat...',
   'search.close': 'Închide',
+  'browser.closeSession': 'Închide această sesiune',
+  'browser.closeTab': 'Închide această filă',
+  'toast.browserCloseFailed': 'Browserul nu a putut fi închis: {message}',
 }

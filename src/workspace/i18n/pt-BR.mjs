@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Recolher / Expandir',
   'search.placeholder': 'Nome de arquivo ou palavra-chave...',
   'search.close': 'Fechar',
+  'browser.closeSession': 'Fechar esta sessão',
+  'browser.closeTab': 'Fechar esta aba',
+  'toast.browserCloseFailed': 'Não foi possível fechar o navegador: {message}',
 }

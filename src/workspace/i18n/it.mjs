@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Comprimi / Espandi',
   'search.placeholder': 'Nome file o parola chiave full-text...',
   'search.close': 'Chiudi',
+  'browser.closeSession': 'Chiudi questa sessione',
+  'browser.closeTab': 'Chiudi questa scheda',
+  'toast.browserCloseFailed': 'Impossibile chiudere il browser: {message}',
 }

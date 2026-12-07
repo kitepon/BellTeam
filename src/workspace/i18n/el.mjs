@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Σύμπτυξη / Ανάπτυξη',
   'search.placeholder': 'Όνομα αρχείου ή λέξη αναζήτησης...',
   'search.close': 'Κλείσιμο',
+  'browser.closeSession': 'Κλείσιμο αυτής της συνεδρίας',
+  'browser.closeTab': 'Κλείσιμο αυτής της καρτέλας',
+  'toast.browserCloseFailed': 'Δεν ήταν δυνατό το κλείσιμο του περιηγητή: {message}',
 }

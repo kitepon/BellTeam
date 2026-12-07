@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'સંકેલો / વિસ્તારો',
   'search.placeholder': 'ફાઇલ નામ અથવા સંપૂર્ણ ટેક્સ્ટ શોધ...',
   'search.close': 'બંધ કરો',
+  'browser.closeSession': 'આ સત્ર બંધ કરો',
+  'browser.closeTab': 'આ ટૅબ બંધ કરો',
+  'toast.browserCloseFailed': 'બ્રાઉઝર બંધ કરી શકાયું નહીં: {message}',
 }

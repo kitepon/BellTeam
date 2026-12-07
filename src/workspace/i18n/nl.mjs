@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'In-/uitklappen',
   'search.placeholder': 'Bestandsnaam of zoekterm...',
   'search.close': 'Sluiten',
+  'browser.closeSession': 'Deze sessie sluiten',
+  'browser.closeTab': 'Dit tabblad sluiten',
+  'toast.browserCloseFailed': 'Kan de browser niet sluiten: {message}',
 }

@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'ಕುಗ್ಗಿಸಿ / ವಿಸ್ತರಿಸಿ',
   'search.placeholder': 'ಫೈಲ್ ಹೆಸರು ಅಥವಾ ಪೂರ್ಣ ಪಠ್ಯ ಹುಡುಕಾಟ...',
   'search.close': 'ಮುಚ್ಚಿ',
+  'browser.closeSession': 'ಈ ಸೆಷನ್ ಮುಚ್ಚಿ',
+  'browser.closeTab': 'ಈ ಟ್ಯಾಬ್ ಮುಚ್ಚಿ',
+  'toast.browserCloseFailed': 'ಬ್ರೌಸರ್ ಮುಚ್ಚಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {message}',
 }
