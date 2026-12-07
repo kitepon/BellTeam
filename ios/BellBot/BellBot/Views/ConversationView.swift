@@ -1064,7 +1064,7 @@ private struct ConversationContent: View {
     }
 }
 
-struct WorkspaceRequest: Identifiable {
+struct WorkspaceRequest: Identifiable, Equatable {
     let id = UUID()
     let path: String?
     /// Panel tab to open (e.g. "browser"); nil lets the server choose.

@@ -363,7 +363,7 @@ flowchart LR
   Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
 ```
 
-- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、ワークスペースボタン（`macwindow`、ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。右ペイン上端のツールバーは `macwindow`（ワークスペースの開閉）と `sidebar.right`（右ペインの開閉）の2アイコンだけで、分節ピッカーは持たない。ワークスペースの「閉じる」はプロフィールへ戻り、画面はプロフィールの「Botの画面を見る」から開いて「プロフィールに戻る」で戻る。会話を替えると `workspaceRequest` は nil に戻る。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
+- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、ワークスペースボタン（`macwindow`、ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。右ペイン上端のツールバーは `macwindow`（ワークスペースの開閉）と `sidebar.right`（右ペインの開閉）の2アイコンだけで、分節ピッカーは持たない。ワークスペースの「閉じる」はプロフィールへ戻り、画面はプロフィールの「Botの画面を見る」から開いて「プロフィールに戻る」で戻る。`workspaceRequest` は会話（`ChatTarget`）ごとに `workspaceByTarget` へ控え、会話を替えて戻るとその会話のワークスペース（パスと `tab`）を開き直す。メンバー一覧を開くための `sidebar.left` で閉じた場合は控えを残し、手動で閉じる（`macwindow` の再押下・パネルの「閉じる」）とその会話の控えは消え、勝手には開かない（開き直しはパネルの ticket を取り直すため、パネル内で利用者が切り替えたタブは戻らず、開いた時の `tab` になる）。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
 
 ### iPad 幅広ワークスペースの状態遷移（S2）
 
@@ -381,7 +381,7 @@ stateDiagram-v2
   S2 --> S0: sidebar.left を押す（saved 破棄、一覧を開く、ワークスペースを閉じる）
   S2 --> S1: macwindow で閉じる（プロフィールへ。columnVisibility=saved）
   S2 --> S0: sidebar.right で右ペインを閉じる（columnVisibility=saved）
-  S2 --> S1: 会話を替える・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
+  S2 --> S1: 別の会話へ替える（元の会話へ戻ると控えから S2 に戻る）・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
 ```
 
 - 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、`DesktopWorkspaceView` が自前の `sidebar.left`（`conversation-sidebar`）を左上に置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。

@@ -10,6 +10,8 @@ struct DesktopWorkspaceView: View {
     @State private var inspectorScreenVisible = false
     /// Non-nil: the right pane shows the workspace (bot or room) instead of the profile.
     @State private var workspaceRequest: WorkspaceRequest?
+    /// The open workspace per conversation, so leaving a Bot and coming back keeps its right pane; a manual close removes the entry.
+    @State private var workspaceByTarget: [ChatTarget: WorkspaceRequest] = [:]
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     /// Non-nil while the iPad wide-workspace state (S2) holds the sidebar collapsed: the visibility to restore on exit.
     @State private var sidebarBeforeWorkspace: NavigationSplitViewVisibility?
@@ -82,7 +84,11 @@ struct DesktopWorkspaceView: View {
         .onChange(of: selection, initial: true) { _, target in
             compactColumn = target == nil ? .sidebar : .detail
             inspectorScreenVisible = false
-            workspaceRequest = nil
+            workspaceRequest = target.flatMap { workspaceByTarget[$0] }
+        }
+        .onChange(of: workspaceRequest) { _, request in
+            // Only an open workspace is remembered: closing the pane to reach the member list (sidebar.left) must keep it; manual closes clear it in `closeWorkspace`.
+            if let selection, let request { workspaceByTarget[selection] = request }
         }
         .onChange(of: wideWorkspace) { _, wide in
             if wide {
@@ -144,7 +150,7 @@ struct DesktopWorkspaceView: View {
                                 ConversationView(target: selection, onOpenWorkspace: openWorkspace)
                                     .frame(width: (area.size.width - 1) / 2)
                                 Divider()
-                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
+                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
                                     .id(selection)
                                     .frame(width: (area.size.width - 1) / 2)
                             }
@@ -155,7 +161,7 @@ struct DesktopWorkspaceView: View {
                                 .frame(minWidth: 410, maxWidth: .infinity)
                             if inspectorVisible {
                                 Divider()
-                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
+                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
                                     .id(selection)
                                     .frame(width: 280)
                             }
@@ -165,7 +171,7 @@ struct DesktopWorkspaceView: View {
                     // No GeometryReader around this: it rebuilt the whole conversation on every width tick (build 240 watchdog hang).
                     ConversationView(target: selection, onOpenWorkspace: openWorkspace)
                         .inspector(isPresented: $inspectorVisible) {
-                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
+                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
                                 .id(selection)
                                 // shortcut: fixed widths (about half of an 11-13 inch landscape iPad), not a measured 50%; measure without re-rendering the chat if exact halves are needed.
                                 .inspectorColumnWidth(min: wideWorkspace ? 380 : 260, ideal: wideWorkspace ? 640 : 300, max: wideWorkspace ? 800 : 360)
@@ -186,7 +192,7 @@ struct DesktopWorkspaceView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
                     if selection != nil {
-                        Button { if inspectorVisible && workspaceRequest != nil { workspaceRequest = nil } else { openWorkspace(nil) } } label: { Image(systemName: "macwindow") }
+                        Button { if inspectorVisible && workspaceRequest != nil { closeWorkspace() } else { openWorkspace(nil) } } label: { Image(systemName: "macwindow") }
                             .accessibilityLabel("ワークスペース")
                             .accessibilityIdentifier("conversation-workspace")
                             .help("ワークスペースを右ペインで開く・閉じる")
@@ -198,6 +204,16 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
+    }
+
+    /// The user closed the workspace: forget it for this conversation too.
+    private func closeWorkspace() {
+        if let selection { workspaceByTarget[selection] = nil }
+        workspaceRequest = nil
+    }
+
+    private var workspaceBinding: Binding<WorkspaceRequest?> {
+        Binding(get: { workspaceRequest }, set: { if $0 == nil { closeWorkspace() } else { workspaceRequest = $0 } })
     }
 
     private func openWorkspace(_ path: String?) {
