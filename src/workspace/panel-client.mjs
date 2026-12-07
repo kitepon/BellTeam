@@ -1202,6 +1202,15 @@ function wireEvents() {
   window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
 }
 
+// Why a link target did not open, in words the Owner can act on.
+function openFailureMessage(err) {
+  const code = err?.data?.error, status = err?.status
+  if (code === 'WORKSPACE_PERMISSION_DENIED' || status === 403) return code === 'WORKSPACE_PATH_ABOVE_ROOT' ? 'このフォルダはここからは開けません' : 'このフォルダは権限がないため開けません'
+  if (code === 'WORKSPACE_NOT_FOUND' || status === 404) return 'パスが見つかりません'
+  if (code === 'FILE_TOO_LARGE' || status === 413) return 'ファイルが大きすぎて開けません'
+  return '開けませんでした: ' + (err?.message || '不明なエラー')
+}
+
 async function init() {
   wireEvents()
   const { bots } = state.roomId
@@ -1220,13 +1229,24 @@ async function init() {
   sel.value = state.botId
   // The Bot picker is only for a panel opened with no Bot and no room; 1:1 and room panels already know who they are about.
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
-  // A chat link may point at a file: open it (and jump to its line) and show its folder in the tree; otherwise treat the path as a folder.
-  let opened = false
-  if (boot.initialPath) { try { await openFile(boot.initialPath, boot.initialLine || null); opened = true } catch { /* a folder, or missing */ } }
+  // A chat link may point at a file or a folder. File: open it (and jump to its line) and show its folder. Folder: show it in the explorer.
+  // If neither works, say why instead of silently falling back to the Home screen.
+  let opened = false, fileErr = null
+  if (boot.initialPath) { try { await openFile(boot.initialPath, boot.initialLine || null); opened = true } catch (err) { fileErr = err } }
+  const isFolder = fileErr?.data?.error === 'WORKSPACE_IS_DIRECTORY'
   const startDir = opened ? (activeTab().path.split('/').slice(0, -1).join('/') || '/') : state.currentDir
-  await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir).catch(() => loadTree(''))
+  let treeOk = true
+  try { await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir) }
+  catch (treeErr) {
+    treeOk = false
+    // The tree error describes a folder; when the link was a file that failed to open, the file's error is the real reason.
+    if (boot.initialPath && !opened) toast(openFailureMessage(treeErr.data?.error === 'WORKSPACE_NOT_DIRECTORY' && fileErr && !isFolder ? fileErr : treeErr))
+    await loadTree('').catch(() => {})
+  }
   if (boot.tab === 'browser') addSpecial('browser')
   else if (!opened) showActive()
+  // A folder link opens the explorer straight away (showActive hides it on the Home screen).
+  if (boot.initialPath && !opened && treeOk) $('sidebar').classList.remove('hidden')
   // A file opened from a link on a wide screen keeps its folder tree beside it (the tree starts hidden to avoid a flash before this script runs).
   if (opened && !state.rail && window.innerWidth > 820) $('sidebar').classList.remove('hidden')
   await surfaceBrowserTab({ atLoad: true })
