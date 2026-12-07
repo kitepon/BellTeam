@@ -9,7 +9,7 @@
 | 公開窓口 | 入力 | 出力・所有 |
 | --- | --- | --- |
 | `browser-mcp` | 内部 `seat-mcp` 経由の `browser_open`, `browser_navigate`, `browser_snapshot`, `browser_interact`, `browser_screenshot`, `browser_handoff_to_owner`, `browser_close` | `(builtin \| external) × (owner \| shared \| per_bot)` を解決し、タブ所有権バインディングの下でページ操作を実行 |
-| `browser-live-ws` | オーナー認証済み `/api/browser/sessions*` および `WS /api/browser/sessions/:id/ws` | CDP Screencast フレーム配信、マウス／キー／タッチ／1行テキスト流し込み入力、URL・戻る/進む・タブ切替（OAuth ポップアップ追従）、プロファイル 1（`owner`）の直接ログイン起動を提供。ルーム右ペイン（`roomId` 付きパネル）では workspace がメンバー Bot の `ownerBotId` を持つセッションとオーナー/共有セッションをセッションタブに並べ、WS は選択中の1本だけを開く（切替で前の WS を閉じ、サーバーは購読者0で screencast を止める。Chromium・メモリは増えない）。公開契約・データの流れは不変 |
+| `browser-live-ws` | オーナー認証済み `/api/browser/sessions*` および `WS /api/browser/sessions/:id/ws` | CDP Screencast フレーム配信、マウス／キー／タッチ／1行テキスト流し込み入力、URL・戻る/進む・タブ切替（OAuth ポップアップ追従）、プロファイル 1（`owner`）の直接ログイン起動を提供。ルーム右ペイン（`roomId` 付きパネル）では workspace がメンバー Bot の `ownerBotId` を持つセッションとオーナー/共有セッションをセッションタブに並べ、WS は選択中の1本だけを開く（切替で前の WS を閉じ、サーバーは購読者0で screencast を止める。Chromium・メモリは増えない）。公開契約・データの流れは不変。セッション開始時は既存のオーナー通知ストリーム（`GET /api/events`、`event: messages`）へ `type: "browser_session_opened"` を足すだけの追加通知を流す（`sessionId` / `ownerBotId` / `currentUrl` / `previousCountForBot` / `activeCountForBot` / `previousTotalCount` / `activeTotalCount`。Botごとの 0→1 が自動表示の合図）。流す口は `application-services` の既存 `notify` で、ストリーム自体は会話モジュールのもの |
 | `browser-settings` | `GET/PATCH /api/settings/browser` および Bot 個別 `browser` 上書き設定 | 共通ブラウザ設定（既定 `builtin` × `shared`）と Bot 単位の上書きスキーマ・検証 |
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
