@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'গুটান / খুলুন',
   'search.placeholder': 'ফাইলের নাম বা পূর্ণ-লেখা অনুসন্ধানের শব্দ...',
   'search.close': 'বন্ধ করুন',
+  'browser.closeSession': 'এই সেশন বন্ধ করুন',
+  'browser.closeTab': 'এই ট্যাব বন্ধ করুন',
+  'toast.browserCloseFailed': 'ব্রাউজার বন্ধ করা যায়নি: {message}',
 }

@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Tiivistä / laajenna',
   'search.placeholder': 'Tiedostonimi tai hakusana...',
   'search.close': 'Sulje',
+  'browser.closeSession': 'Sulje tämä istunto',
+  'browser.closeTab': 'Sulje tämä välilehti',
+  'toast.browserCloseFailed': 'Selainta ei voitu sulkea: {message}',
 }

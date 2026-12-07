@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'కుదించు / విస్తరించు',
   'search.placeholder': 'ఫైల్ పేరు లేదా పూర్తి టెక్స్ట్ శోధన...',
   'search.close': 'మూసివేయి',
+  'browser.closeSession': 'ఈ సెషన్‌ను మూసివేయి',
+  'browser.closeTab': 'ఈ ట్యాబ్‌ను మూసివేయి',
+  'toast.browserCloseFailed': 'బ్రౌజర్‌ను మూసివేయలేకపోయింది: {message}',
 }

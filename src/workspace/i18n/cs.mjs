@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Sbalit / rozbalit',
   'search.placeholder': 'Název souboru nebo hledaný text...',
   'search.close': 'Zavřít',
+  'browser.closeSession': 'Zavřít tuto relaci',
+  'browser.closeTab': 'Zavřít tuto kartu',
+  'toast.browserCloseFailed': 'Prohlížeč se nepodařilo zavřít: {message}',
 }

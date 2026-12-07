@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Zwiń / rozwiń',
   'search.placeholder': 'Nazwa pliku lub fraza do wyszukania...',
   'search.close': 'Zamknij',
+  'browser.closeSession': 'Zamknij tę sesję',
+  'browser.closeTab': 'Zamknij tę kartę',
+  'toast.browserCloseFailed': 'Nie udało się zamknąć przeglądarki: {message}',
 }

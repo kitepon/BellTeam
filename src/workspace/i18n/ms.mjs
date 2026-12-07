@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Kecilkan / Kembangkan',
   'search.placeholder': 'Nama fail atau kata kunci carian teks penuh...',
   'search.close': 'Tutup',
+  'browser.closeSession': 'Tutup sesi ini',
+  'browser.closeTab': 'Tutup tab ini',
+  'toast.browserCloseFailed': 'Tidak dapat menutup pelayar: {message}',
 }

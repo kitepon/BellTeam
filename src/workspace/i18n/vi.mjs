@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Thu gọn / mở rộng',
   'search.placeholder': 'Tên tệp hoặc từ khóa tìm kiếm...',
   'search.close': 'Đóng',
+  'browser.closeSession': 'Đóng phiên này',
+  'browser.closeTab': 'Đóng tab này',
+  'toast.browserCloseFailed': 'Không thể đóng trình duyệt: {message}',
 }

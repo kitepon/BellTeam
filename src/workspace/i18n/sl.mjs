@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Strni / razširi',
   'search.placeholder': 'Ime datoteke ali iskano besedilo...',
   'search.close': 'Zapri',
+  'browser.closeSession': 'Zapri to sejo',
+  'browser.closeTab': 'Zapri ta zavihek',
+  'toast.browserCloseFailed': 'Brskalnika ni bilo mogoče zapreti: {message}',
 }

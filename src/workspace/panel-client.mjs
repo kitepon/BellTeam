@@ -70,7 +70,7 @@ function setMode(mode) {
   if (mode === 'browser') void refreshBrowserSessions()
 }
 
-setInterval(() => { if (state.mode === 'browser' && state.roomId) void refreshBrowserSessions() }, 5000)
+setInterval(() => { if (state.mode === 'browser') void refreshBrowserSessions() }, 5000) // every panel, not only rooms: a session a Bot opens later must reach the list
 
 // A Bot may already have a browser open: show it as a tab without making the Owner discover it via +.
 function scopedBrowserSessions(all) {
@@ -641,9 +641,11 @@ async function refreshBrowserSessions() {
     }
     if (state.browserSessionId && sessions.some(s => s.sessionId === state.browserSessionId)) {
       sel.value = state.browserSessionId
-    } else {
-      connectBrowserSession(sessions[0]?.sessionId ?? '')
+    } else if (sessions.length || state.browserSessionId) {
+      connectBrowserSession(sessions[0]?.sessionId ?? '') // the connected one is gone (closed): take the next, or none
     }
+    if (!sessions.length) { $('browserEmptyHint').style.display = ''; $('browserTabStrip').innerHTML = '' }
+    $('closeBrowserSessionBtn').disabled = !state.browserSessionId
     $('handoffDoneBtn').style.display = sessions.find(s => s.sessionId === state.browserSessionId)?.handoffReason ? '' : 'none'
   } catch {
     // browser module may not be mounted yet on standalone workspace test
@@ -658,7 +660,7 @@ function roomBrowserSessions(sessions, memberIds) {
 // Only the selected tab holds a live WS, so only it streams screencast frames.
 function renderBrowserSessionStrip(sessions) {
   const strip = $('browserSessionStrip')
-  strip.style.display = state.roomId ? 'flex' : 'none'
+  strip.style.display = state.roomId || sessions.length > 1 ? 'flex' : 'none'
   strip.innerHTML = ''
   for (const s of sessions) {
     const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? t('browser.owner')
@@ -667,7 +669,25 @@ function renderBrowserSessionStrip(sessions) {
     if (s.sessionId === state.browserSessionId) chip.className = 'primary'
     chip.onclick = () => { connectBrowserSession(s.sessionId); renderBrowserSessionStrip(sessions) }
     strip.appendChild(chip)
+    strip.appendChild(closeChipButton(t('browser.closeSession'), () => closeBrowserSession(s.sessionId)))
   }
+}
+
+function closeChipButton(title, onClick) {
+  const x = document.createElement('button')
+  x.className = 'chip-x'; x.textContent = '×'; x.title = title; x.setAttribute('aria-label', title)
+  x.onclick = onClick
+  return x
+}
+
+// Ends the session on the server (DELETE), not just hides it; a closed connected session is replaced by the next one on the refresh.
+async function closeBrowserSession(sessionId) {
+  if (!sessionId) return
+  try {
+    await api('/api/browser/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' })
+    document.querySelectorAll('details.more').forEach(d => { d.open = false })
+    await refreshBrowserSessions()
+  } catch (err) { toast(t('toast.browserCloseFailed', { message: err.message })) }
 }
 
 function sendBrowserWs(msg) {
@@ -1017,12 +1037,14 @@ function connectBrowserSession(sessionId) {
       }
       const strip = $('browserTabStrip')
       strip.innerHTML = ''
-      for (const t of (msg.tabs || [])) {
+      for (const tab of (msg.tabs || [])) { // not "t": that is the translator
         const chip = document.createElement('button')
-        chip.textContent = (t.isPopup ? '🔐 ' : '') + (t.title || t.url || 'Tab').slice(0, 28)
-        if (t.targetId === msg.activeTargetId) chip.className = 'primary'
-        chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: t.targetId })
+        chip.textContent = (tab.isPopup ? '🔐 ' : '') + (tab.title || tab.url || 'Tab').slice(0, 28)
+        if (tab.targetId === msg.activeTargetId) chip.className = 'primary'
+        chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: tab.targetId })
         strip.appendChild(chip)
+        // the last tab is the session itself: that one closes through the session chip / … menu
+        if (msg.tabs.length > 1) strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
       }
     } else if (msg.type === 'renderMode') {
       setRenderUi(msg)
@@ -1210,6 +1232,7 @@ function wireEvents() {
   document.querySelectorAll('.profile-select').forEach(sel => { sel.onchange = () => void saveProfile(sel.value) })
   renderProfile()
   $('browserSessionSelect').onchange = e => connectBrowserSession(e.target.value)
+  $('closeBrowserSessionBtn').onclick = () => void closeBrowserSession(state.browserSessionId)
   $('browserGoBtn').onclick = () => sendBrowserWs({ type: 'navigate', url: $('browserUrlInput').value.trim() })
   $('navBackBtn').onclick = () => sendBrowserWs({ type: 'history', delta: -1 })
   $('navForwardBtn').onclick = () => sendBrowserWs({ type: 'history', delta: 1 })

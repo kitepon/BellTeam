@@ -119,4 +119,7 @@ export default {
   'dock.toggle': '折叠 / 展开',
   'search.placeholder': '文件名或全文搜索关键词...',
   'search.close': '关闭',
+  'browser.closeSession': '关闭此会话',
+  'browser.closeTab': '关闭此标签页',
+  'toast.browserCloseFailed': '无法关闭浏览器：{message}',
 }

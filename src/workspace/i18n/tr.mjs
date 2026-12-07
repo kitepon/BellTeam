@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Daralt / genişlet',
   'search.placeholder': 'Dosya adı veya arama sözcüğü...',
   'search.close': 'Kapat',
+  'browser.closeSession': 'Bu oturumu kapat',
+  'browser.closeTab': 'Bu sekmeyi kapat',
+  'toast.browserCloseFailed': 'Tarayıcı kapatılamadı: {message}',
 }

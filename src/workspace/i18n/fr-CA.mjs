@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Réduire / Développer',
   'search.placeholder': 'Nom de fichier ou mot-clé (texte intégral)...',
   'search.close': 'Fermer',
+  'browser.closeSession': 'Fermer cette session',
+  'browser.closeTab': 'Fermer cet onglet',
+  'toast.browserCloseFailed': 'Impossible de fermer le navigateur : {message}',
 }

@@ -120,4 +120,7 @@ export const JA = {
   'dock.toggle': '折りたたみ / 展開',
   'search.placeholder': 'ファイル名または全文検索キーワード...',
   'search.close': '閉じる',
+  'browser.closeSession': 'このセッションを閉じる',
+  'browser.closeTab': 'このタブを閉じる',
+  'toast.browserCloseFailed': 'ブラウザを閉じられませんでした: {message}',
 }

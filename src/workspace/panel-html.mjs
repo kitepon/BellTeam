@@ -159,6 +159,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .be-title { color: var(--text); font-weight: 600; }
 .be-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .be-sub { font-size: 11px; }
+.browser-tabs .chip-x { padding: 2px 6px; margin-left: -4px; flex-shrink: 0; }
 .menu-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .profile-note { font-size: 11px; color: var(--muted); white-space: normal; max-width: 240px; }
 .dom-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; display: none; }
@@ -326,6 +327,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
               <span class="profile-note"></span>
               <button id="openOwnerBrowserBtn" data-open="url" title="${t('browser.openWithProfileTitle')}">${t('browser.open')}</button>
               <button data-open="google" title="${t('browser.googleTitle')}">${t('browser.googleLogin')}</button>
+              <button id="closeBrowserSessionBtn" class="danger" disabled>${t('browser.closeSession')}</button>
             </div></details>
           </div>
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>

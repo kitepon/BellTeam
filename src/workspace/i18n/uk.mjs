@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Згорнути / розгорнути',
   'search.placeholder': 'Назва файлу або текст для пошуку...',
   'search.close': 'Закрити',
+  'browser.closeSession': 'Закрити цей сеанс',
+  'browser.closeTab': 'Закрити цю вкладку',
+  'toast.browserCloseFailed': 'Не вдалося закрити браузер: {message}',
 }

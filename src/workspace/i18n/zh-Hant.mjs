@@ -119,4 +119,7 @@ export default {
   'dock.toggle': '收合 / 展開',
   'search.placeholder': '檔名或全文搜尋關鍵字...',
   'search.close': '關閉',
+  'browser.closeSession': '關閉此工作階段',
+  'browser.closeTab': '關閉此分頁',
+  'toast.browserCloseFailed': '無法關閉瀏覽器：{message}',
 }

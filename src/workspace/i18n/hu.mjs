@@ -119,4 +119,7 @@ export default {
   'dock.toggle': 'Összecsukás / kibontás',
   'search.placeholder': 'Fájlnév vagy szöveg keresése...',
   'search.close': 'Bezár',
+  'browser.closeSession': 'Munkamenet bezárása',
+  'browser.closeTab': 'Lap bezárása',
+  'toast.browserCloseFailed': 'A böngészőt nem sikerült bezárni: {message}',
 }
