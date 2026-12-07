@@ -13,13 +13,13 @@ namespace BellTeam.App;
 public sealed class WorkspacePanelWindow : EditorWindow
 {
     private readonly Workspace workspace;
-    private readonly string? botId, roomId, path;
+    private readonly string? botId, roomId, path, tab;
     private readonly WebView2 browser = new();
     private readonly TextBlock status = new() { Text = AppStrings.Workspace_Opening, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12), Foreground = System.Windows.Media.Brushes.SlateGray };
     private bool started, closed;
-    public WorkspacePanelWindow(Workspace workspace, string? botId, string? roomId, string? path) : base(AppStrings.Workspace_Title)
+    public WorkspacePanelWindow(Workspace workspace, string? botId, string? roomId, string? path, string? tab = null) : base(AppStrings.Workspace_Title)
     {
-        this.workspace = workspace; this.botId = botId; this.roomId = roomId; this.path = path;
+        this.workspace = workspace; this.botId = botId; this.roomId = roomId; this.path = path; this.tab = tab;
         Closed += (_, _) => { closed = true; browser.Dispose(); };
     }
     public override bool CanNavigateAway => true;
@@ -40,6 +40,7 @@ public sealed class WorkspacePanelWindow : EditorWindow
         try
         {
             var address = await workspace.WorkspacePanelAsync(botId, path, Token, roomId);
+            if (tab is not null) address = new Uri(address.AbsoluteUri + (address.Query.Length > 0 ? "&" : "?") + "tab=" + Uri.EscapeDataString(tab)); // the ticket redirect carries it to the panel
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: Path.Combine(SettingsStore.UserDirectory, "WebView2"));
             if (closed) return;
             await browser.EnsureCoreWebView2Async(environment);

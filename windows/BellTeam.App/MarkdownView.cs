@@ -23,7 +23,7 @@ public sealed class MarkdownView : RichTextBox
     public static Action<string>? OpenPath { get; set; }
     [ThreadStatic] private static Action<string>? opener;
     // At least two segments, so "/tmp" and URL tails ("https://host/a/b": the slash follows a word or a slash) stay text; a segment never ends in a dot, so a closing "." is not part of the path.
-    private static readonly Regex ServerPath = new(@"(?<![\w/:.~-])(?:/[\w.@+~-]*[\w@+~-]){2,}", RegexOptions.Compiled);
+    private static readonly Regex ServerPath = PathLinks.Path;
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(nameof(Source), typeof(string), typeof(MarkdownView), new PropertyMetadata("", SourceChanged));
     public string Source { get => (string)GetValue(SourceProperty); set => SetValue(SourceProperty, value); }
     public MarkdownView()
@@ -134,7 +134,7 @@ public sealed class MarkdownView : RichTextBox
         if (at < text.Length) span.Inlines.Add(new Run(text[at..]));
         return span;
     }
-    private static WpfInline PathLink(Run content, string path)
+    private static WpfInline PathLink(WpfInline content, string path)
     {
         var open = opener!; var link = new Hyperlink(content) { Foreground = new SolidColorBrush(Color.FromRgb(118, 97, 171)) };
         link.Click += (_, _) => open(path);
@@ -146,6 +146,7 @@ public sealed class MarkdownView : RichTextBox
     }
     private static Span RenderLink(string? address, Span content)
     {
+        if (opener is not null && PathLinks.FromFileUrl(address) is { } filePath) { var local = new Span(); local.Inlines.Add(PathLink(content, filePath)); return local; }
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return content;
         var hyperlink = new Hyperlink(content) { NavigateUri = uri, Foreground = new SolidColorBrush(Color.FromRgb(118, 97, 171)) };
         hyperlink.RequestNavigate += (_, args) =>

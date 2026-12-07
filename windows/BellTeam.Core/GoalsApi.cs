@@ -174,7 +174,7 @@ public sealed class GoalEditorModel(GoalSnapshot selection, string action, strin
 // Mac eventRevision: which server events make an open goal view read again.
 public static class GoalEvents
 {
-    private static readonly HashSet<string> Quiet = ["updates", "settings", "setup", "ai-control", "bots"];
+    private static readonly HashSet<string> Quiet = ["updates", "settings", "setup", "ai-control", "bots", "browser_session_opened"];
     private static readonly HashSet<string> Topics = ["timeline", "queue", "bots", "rooms", "owner", "settings", "requests", "questions", "ai-control", "setup", "schedules", "updates", "seat_approvals"];
     private static readonly HashSet<string> Scoped = ["timeline", "queue", "requests", "questions", "schedules"];
     public static bool ShouldReload(JsonElement item, bool refreshFailing)
