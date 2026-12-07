@@ -250,6 +250,20 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
       }
 
+      // Raw bytes for the panel's PDF viewer. Only .pdf with a %PDF- header, served inline + nosniff, so nothing else can be rendered in the panel origin through here.
+      if (url.pathname === '/api/workspace/raw') {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+        // shortcut: remote SSH seats have no binary read op yet; add base64 to the remote helper to lift this.
+        if (bot.terminalId) return json(response, 501, { error: 'WORKSPACE_RAW_REMOTE_UNSUPPORTED' })
+        const target = parseWorkspacePathInput(url.searchParams.get('path'), workspace.backend.botDefaultRoot(bot)).path
+        if (!target || !/\.pdf$/iu.test(target)) return json(response, 415, { error: 'WORKSPACE_RAW_TYPE_UNSUPPORTED' })
+        const data = await workspace.backend.execute(bot, 'read', { path: target, rawBase64: true })
+        const bytes = Buffer.from(data.base64, 'base64')
+        if (bytes.subarray(0, 5).toString('latin1') !== '%PDF-') return json(response, 415, { error: 'WORKSPACE_RAW_TYPE_UNSUPPORTED' })
+        return sendStatic(response, 200, 'application/pdf', bytes, { 'content-disposition': 'inline' })
+      }
+
       if (url.pathname === '/api/workspace/entry') {
         if (request.method === 'POST') {
           const body = await readJson(request, 8 * 1024 * 1024)

@@ -99,7 +99,52 @@ function activeTab() {
 }
 
 function isHtmlTab(tab) { return /\\.(html?)$/i.test(tab.path) }
-function isPreviewable(tab) { return !tab.isBinary && /\\.(html?|md)$/i.test(tab.path) }
+function isPdfTab(tab) { return /\\.pdf$/i.test(tab.path) }
+function isPreviewable(tab) { return (!tab.isBinary && /\\.(html?|md|svg|csv|tsv)$/i.test(tab.path)) || isPdfTab(tab) }
+
+// RFC 4180: quoted fields, "" is a quote, newlines inside quotes, CRLF or LF. No backslashes on purpose (this source lives in a template string).
+function parseDelimited(text, delim) {
+  const NL = String.fromCharCode(10), CR = String.fromCharCode(13)
+  const rows = []
+  let row = [], field = '', quoted = false, i = text.charCodeAt(0) === 0xFEFF ? 1 : 0
+  for (; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++ } else quoted = false }
+      else field += c
+    } else if (c === '"' && field === '') quoted = true
+    else if (c === delim) { row.push(field); field = '' }
+    else if (c === NL || c === CR) {
+      if (c === CR && text[i + 1] === NL) i++
+      row.push(field); rows.push(row); row = []; field = ''
+    } else field += c
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row) }
+  return rows
+}
+
+const TABLE_MAX_ROWS = 2000, TABLE_MAX_COLS = 100
+
+function renderTable(text, delim) {
+  const all = parseDelimited(text, delim)
+  if (!all.length) return '<div class="table-note">空のファイルです</div>'
+  const rows = all.slice(0, TABLE_MAX_ROWS)
+  const cols = Math.min(TABLE_MAX_COLS, Math.max(...rows.map(r => r.length)))
+  const cell = (tag, v) => '<' + tag + '>' + escapeHtml(v ?? '') + '</' + tag + '>'
+  const line = (r, tag) => '<tr>' + Array.from({ length: cols }, (_, k) => cell(tag, r[k])).join('') + '</tr>'
+  const cut = []
+  if (all.length > rows.length) cut.push('先頭 ' + rows.length + ' 行のみ表示（全 ' + all.length + ' 行）')
+  if (Math.max(...rows.map(r => r.length)) > cols) cut.push('先頭 ' + cols + ' 列のみ表示')
+  return (cut.length ? '<div class="table-note">' + cut.join(' / ') + '。全体はコードで見られます</div>' : '') +
+    '<div class="table-wrap"><table class="data-table"><thead>' + line(rows[0], 'th') + '</thead><tbody>' + rows.slice(1).map(r => line(r, 'td')).join('') + '</tbody></table></div>'
+}
+
+// An <img> never runs script, so an untrusted SVG is shown through a data URL, never inlined into the panel DOM.
+function svgDataUrl(text) {
+  let bin = ''
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b)
+  return 'data:image/svg+xml;base64,' + btoa(bin)
+}
 
 // One strip, one active thing: a file, or the Live Browser / Git Diff tab, or nothing (empty state).
 function showActive() {
@@ -123,7 +168,7 @@ function showActive() {
 
 function syncPills() {
   const tab = activeTab()
-  const show = !state.activeSpecial && tab && isPreviewable(tab)
+  const show = !state.activeSpecial && tab && isPreviewable(tab) && !isPdfTab(tab) // a PDF has no text to edit
   document.querySelectorAll('[data-htmlpill]').forEach(p => {
     p.style.display = show ? '' : 'none'
     p.querySelectorAll('button').forEach(b => b.classList.toggle('active', show && b.dataset.view === (tab.view || 'code')))
@@ -366,21 +411,44 @@ function renderMarkdownAndMermaid(md) {
   return html
 }
 
+function showPreviewKind(kind) {
+  const ids = { html: 'htmlSandboxFrame', md: 'markdownPreviewBox', svg: 'svgPreviewBox', table: 'tablePreviewBox', pdf: 'pdfFrame' }
+  for (const [k, id] of Object.entries(ids)) $(id).style.display = k === kind ? (k === 'html' || k === 'pdf' ? 'block' : 'flex') : 'none'
+  if (kind === 'md') $('markdownPreviewBox').style.display = 'block'
+}
+
 async function refreshPreview() {
   const tab = activeTab()
   if (!tab) return
   $('previewTargetLabel').textContent = tab.path
   const lower = tab.path.toLowerCase()
   if (lower.endsWith('.md')) {
-    $('htmlSandboxFrame').style.display = 'none'
-    const box = $('markdownPreviewBox')
-    box.style.display = 'block'
-    box.innerHTML = renderMarkdownAndMermaid(tab.content)
+    showPreviewKind('md')
+    $('markdownPreviewBox').innerHTML = renderMarkdownAndMermaid(tab.content)
     return
   }
-  $('markdownPreviewBox').style.display = 'none'
+  if (lower.endsWith('.svg')) {
+    showPreviewKind('svg')
+    const box = $('svgPreviewBox')
+    box.innerHTML = ''
+    const img = document.createElement('img')
+    img.alt = tab.path
+    img.src = svgDataUrl(tab.content)
+    box.appendChild(img)
+    return
+  }
+  if (lower.endsWith('.csv') || lower.endsWith('.tsv')) {
+    showPreviewKind('table')
+    $('tablePreviewBox').innerHTML = renderTable(tab.content, lower.endsWith('.tsv') ? String.fromCharCode(9) : ',')
+    return
+  }
+  if (isPdfTab(tab)) {
+    showPreviewKind('pdf')
+    $('pdfFrame').src = '/api/workspace/raw?botId=' + encodeURIComponent(tab.botId) + '&path=' + encodeURIComponent(tab.path)
+    return
+  }
+  showPreviewKind('html')
   const frame = $('htmlSandboxFrame')
-  frame.style.display = 'block'
   try {
     const res = await api('/api/workspace/preview-token', {
       method: 'POST',

@@ -123,6 +123,15 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .diff-add { background: var(--diff-add); }
 .diff-del { background: var(--diff-del); }
 .preview-frame { flex: 1; border: none; width: 100%; background: #fff; }
+.svg-preview { flex: 1; align-items: center; justify-content: center; overflow: auto; padding: 16px; background-color: var(--stage); background-image: conic-gradient(var(--panel-alt) 25%, transparent 0 50%, var(--panel-alt) 0 75%, transparent 0); background-size: 20px 20px; }
+.svg-preview img { max-width: 100%; max-height: 100%; object-fit: contain; background: transparent; }
+.table-preview { flex: 1; flex-direction: column; min-height: 0; }
+.table-wrap { flex: 1; overflow: auto; }
+.table-note { padding: 6px 12px; font-size: 12px; color: var(--muted); background: var(--warn-bg); border-bottom: 1px solid var(--border); }
+.data-table { border-collapse: separate; border-spacing: 0; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.data-table th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; font-weight: 600; }
+.data-table th, .data-table td { padding: 5px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
+.data-table tbody tr:nth-child(even) td { background: var(--panel-alt); }
 .md-preview { flex: 1; overflow: auto; padding: 20px 28px; line-height: 1.65; max-width: 960px; }
 .browser-bar { display: flex; gap: 4px; padding: 4px 6px; background: var(--panel); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: nowrap; }
 .browser-bar > button { flex-shrink: 0; padding: 4px 8px; }
@@ -262,6 +271,9 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           </div>
           <iframe id="htmlSandboxFrame" class="preview-frame" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
           <div id="markdownPreviewBox" class="md-preview" style="display:none;"></div>
+          <div id="svgPreviewBox" class="svg-preview" style="display:none;"></div>
+          <div id="tablePreviewBox" class="table-preview" style="display:none;"></div>
+          <iframe id="pdfFrame" class="preview-frame" style="display:none;" referrerpolicy="no-referrer" title="PDF"></iframe>
         </div>
 
         <div class="pane" id="pane-browser">
