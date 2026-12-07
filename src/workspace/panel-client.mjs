@@ -172,6 +172,7 @@ function showActive() {
   syncPills()
   syncInstructBar()
   renderDock()
+  syncRtc() // WebRTC only while the Browser tab is on screen
 }
 
 function syncPills() {
@@ -677,19 +678,129 @@ const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
+  stopRtc({ send: false }); rtc.available = false; rtc.failed = false; rtc.restarts = 0
   dom.mode = null; dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
   for (const f of domFrames()) { f.removeAttribute('srcdoc'); f.classList.remove('front') }
   setRenderUi({ mode: null, pinned: 'auto', reason: '' })
 }
 
+// ---- WebRTC video (design doc section 8). Video mode prefers a recvonly RTCPeerConnection; the JPEG canvas is the always-available floor:
+// no frame within 3 s, ICE failure, a server webrtc_close, or no RTCPeerConnection -> back to JPEG. Never retried until the mode changes. ----
+const RTC_TIMEOUT_MS = 3000
+const rtc = { available: false, iceServers: [], pc: null, peerId: '', live: false, failed: false, timer: 0, restarts: 0, pendingIce: [], autoLabel: '' }
+
+function updateVideoLabel() {
+  const btn = $('rmVideoBtn')
+  btn.textContent = rtc.live ? '映像 (WebRTC)' : rtc.autoLabel ? '映像 (自動)' : '映像'
+  btn.title = rtc.live ? 'WebRTCで受信中' : rtc.autoLabel ? '自動で映像に切り替えました: ' + rtc.autoLabel : ''
+}
+
+function newPeerId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID()
+  return 'p' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
+}
+
+function rtcWanted() {
+  return Boolean(dom.mode === 'video' && rtc.available && globalThis.RTCPeerConnection && !rtc.failed
+    && state.browserWs && state.browserWs.readyState === 1 && curSpecial() === 'browser')
+}
+
+// Close the peer. send: tell the server (webrtc_close) so it stops encoding for us at once; the JPEG canvas takes over again.
+function stopRtc({ send = true } = {}) {
+  clearTimeout(rtc.timer)
+  const { pc, peerId } = rtc
+  rtc.pc = null; rtc.peerId = ''; rtc.live = false; rtc.pendingIce = []
+  if (pc) { pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; try { pc.close() } catch { /* already closed */ } }
+  const video = $('rtcVideo')
+  video.srcObject = null
+  document.querySelector('.browser-stage').classList.remove('rtc-on')
+  if (pc && send) sendBrowserWs({ type: 'webrtc_close', peerId })
+  updateVideoLabel()
+}
+
+function fallbackRtc(reason) {
+  const peerId = rtc.peerId
+  rtc.failed = true // JPEG until the mode changes or the session is reopened
+  if (peerId) sendBrowserWs({ type: 'webrtc_fallback', peerId, reason })
+  stopRtc({ send: false })
+}
+
+function syncRtc() {
+  if (rtc.pc && !rtcWanted()) { stopRtc(); return }
+  if (!rtc.pc && rtcWanted()) void startRtc()
+  else if (!rtc.pc && dom.mode === 'video' && rtc.available && !globalThis.RTCPeerConnection && !rtc.failed && state.browserWs) {
+    rtc.failed = true
+    sendBrowserWs({ type: 'webrtc_fallback', peerId: newPeerId(), reason: 'unsupported' }) // JPEG is already flowing; the server just learns why
+  }
+}
+
+async function startRtc() {
+  const peerId = newPeerId()
+  let pc
+  try {
+    pc = new RTCPeerConnection({ iceServers: rtc.iceServers })
+    rtc.pc = pc; rtc.peerId = peerId; rtc.live = false; rtc.pendingIce = []
+    pc.addTransceiver('video', { direction: 'recvonly' })
+    pc.onicecandidate = e => { if (e.candidate) sendBrowserWs({ type: 'webrtc_ice', peerId, candidate: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }) }
+    pc.ontrack = e => {
+      const video = $('rtcVideo')
+      video.srcObject = e.streams?.[0] || new MediaStream([e.track])
+      const first = () => {
+        if (rtc.pc !== pc || rtc.live) return
+        clearTimeout(rtc.timer)
+        rtc.live = true; rtc.restarts = 0
+        document.querySelector('.browser-stage').classList.add('rtc-on')
+        $('browserEmptyHint').style.display = 'none'
+        updateVideoLabel()
+      }
+      video.onplaying = first; video.onloadeddata = first
+      void video.play?.().catch(() => {})
+    }
+    pc.onconnectionstatechange = () => { if (rtc.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) fallbackRtc('ice_failed') }
+    pc.oniceconnectionstatechange = () => { if (rtc.pc === pc && pc.iceConnectionState === 'failed') fallbackRtc('ice_failed') }
+    rtc.timer = setTimeout(() => { if (rtc.pc === pc && !rtc.live) fallbackRtc('ice_timeout') }, RTC_TIMEOUT_MS)
+    const offer = await pc.createOffer()
+    await pc.setLocalDescription(offer)
+    if (rtc.pc !== pc) return
+    sendBrowserWs({ type: 'webrtc_offer', peerId, sdp: pc.localDescription?.sdp ?? offer.sdp })
+  } catch {
+    if (rtc.pc === pc || !rtc.pc) fallbackRtc('ice_failed')
+  }
+}
+
+async function onWebrtcMessage(msg) {
+  if (!rtc.pc || msg.peerId !== rtc.peerId) return
+  const pc = rtc.pc
+  try {
+    if (msg.type === 'webrtc_answer' && typeof msg.sdp === 'string') {
+      await pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp })
+      for (const c of rtc.pendingIce.splice(0)) await pc.addIceCandidate(c).catch(() => {})
+    } else if (msg.type === 'webrtc_ice' && msg.candidate) {
+      if (pc.remoteDescription) await pc.addIceCandidate(msg.candidate).catch(() => {})
+      else rtc.pendingIce.push(msg.candidate)
+    }
+  } catch { if (rtc.pc === pc) fallbackRtc('ice_failed') }
+}
+
+// The server already dropped the peer. 'navigated' means the page changed under the capture: negotiate again (a few times); anything else stays on JPEG.
+function onWebrtcClose(msg) {
+  if (msg.peerId !== rtc.peerId) return
+  const navigated = msg.reason === 'navigated'
+  stopRtc({ send: false })
+  if (navigated && rtc.restarts < 3) { rtc.restarts++; syncRtc() } else rtc.failed = true
+}
+
 function setRenderUi(msg) {
+  if (msg.mode !== dom.mode) { rtc.failed = false; rtc.restarts = 0 } // a mode change is a fresh chance for WebRTC
+  if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
   dom.mode = msg.mode; dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
   if (msg.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
   document.querySelector('.browser-stage').classList.toggle('dom-on', msg.mode === 'dom')
   const unsupported = dom.reason === 'dom_unsupported'
   const auto = msg.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
-  $('rmVideoBtn').textContent = auto ? '映像 (自動)' : '映像'
-  $('rmVideoBtn').title = auto ? '自動で映像に切り替えました: ' + dom.reason : ''
+  rtc.autoLabel = auto ? dom.reason : ''
+  syncRtc()
+  updateVideoLabel()
   document.querySelectorAll('[data-rm]').forEach(b => {
     b.classList.toggle('active', b.dataset.rm === msg.mode)
     if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? 'このブラウザ方式はDOM表示に対応していません' : '' }
@@ -798,7 +909,7 @@ function applyDomScroll(msg) {
 }
 
 function connectBrowserSession(sessionId) {
-  if (state.browserWs) { state.browserWs.close(); state.browserWs = null }
+  if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
   if (!sessionId) return
@@ -808,11 +919,13 @@ function connectBrowserSession(sessionId) {
   resetDom()
   const canvas = $('browserCanvas')
   const ctx = canvas.getContext('2d')
+  ws.onclose = () => { if (state.browserWs === ws) stopRtc({ send: false }) }
   ws.onmessage = ev => {
     let msg
     try { msg = JSON.parse(ev.data) } catch { return }
     if (msg.type === 'state') {
       $('browserEmptyHint').style.display = 'none'
+      if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : []; syncRtc() }
       if (msg.currentUrl && document.activeElement !== $('browserUrlInput')) $('browserUrlInput').value = msg.currentUrl
       if (msg.viewport?.width && msg.viewport?.height) {
         state.browserViewport = msg.viewport
@@ -830,6 +943,10 @@ function connectBrowserSession(sessionId) {
       }
     } else if (msg.type === 'renderMode') {
       setRenderUi(msg)
+    } else if (msg.type === 'webrtc_answer' || msg.type === 'webrtc_ice') {
+      void onWebrtcMessage(msg)
+    } else if (msg.type === 'webrtc_close') {
+      onWebrtcClose(msg)
     } else if (msg.type === 'dom_snapshot') {
       applyDomSnapshot(msg)
     } else if (msg.type === 'dom_scroll') {
@@ -1035,21 +1152,27 @@ function wireEvents() {
   $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
 
   const canvas = $('browserCanvas')
-  const coords = ev => {
-    const rect = canvas.getBoundingClientRect()
-    return {
-      x: Math.round((ev.clientX - rect.left) * (canvas.width / Math.max(1, rect.width))),
-      y: Math.round((ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))),
+  // Pointer, wheel and keys work the same on the JPEG canvas and on the WebRTC <video>: positions are scaled to the server viewport.
+  const bindLive = el => {
+    const coords = ev => {
+      const rect = el.getBoundingClientRect()
+      return {
+        x: Math.round((ev.clientX - rect.left) * (canvas.width / Math.max(1, rect.width))),
+        y: Math.round((ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))),
+      }
     }
+    el.addEventListener('pointerdown', ev => { el.focus(); sendBrowserWs({ type: 'mouse', action: 'mousePressed', ...coords(ev), button: 'left', clickCount: 1 }) })
+    el.addEventListener('pointerup', ev => sendBrowserWs({ type: 'mouse', action: 'mouseReleased', ...coords(ev), button: 'left', clickCount: 1 }))
+    el.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
+    el.addEventListener('keydown', ev => {
+      ev.preventDefault()
+      if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey) sendBrowserWs({ type: 'insertText', text: ev.key })
+      else sendBrowserWs({ type: 'key', key: ev.key })
+    })
   }
-  canvas.addEventListener('pointerdown', ev => { canvas.focus(); sendBrowserWs({ type: 'mouse', action: 'mousePressed', ...coords(ev), button: 'left', clickCount: 1 }) })
-  canvas.addEventListener('pointerup', ev => sendBrowserWs({ type: 'mouse', action: 'mouseReleased', ...coords(ev), button: 'left', clickCount: 1 }))
-  canvas.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
-  canvas.addEventListener('keydown', ev => {
-    ev.preventDefault()
-    if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey) sendBrowserWs({ type: 'insertText', text: ev.key })
-    else sendBrowserWs({ type: 'key', key: ev.key })
-  })
+  bindLive(canvas)
+  bindLive($('rtcVideo'))
+  window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
 }
 
 async function init() {

@@ -518,3 +518,23 @@ test('DOMミラー: 2枚のスクリプト無しsandbox iframe、判定理由は
   assert.match(csp, /script-src 'self';/); assert.match(csp, /img-src 'self' data: blob: https: http:;/); assert.match(csp, /font-src 'self' data: https: http:;/)
   assert.doesNotMatch(csp, /script-src[^;]*(https?:|\*|unsafe)/)
 })
+
+test('WebRTC受信: メッセージ名・3秒監視・フォールバック理由・<video>の入力・JPEGへの退避の規則', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const body = renderWorkspacePanelHtml().split('<body')[1]
+  assert.match(body, /<video id="rtcVideo"[^>]*\bautoplay\b[^>]*\bplaysinline\b[^>]*\bmuted\b/)
+  for (const sent of ["type: 'webrtc_offer'", "type: 'webrtc_ice'", "type: 'webrtc_fallback'", "type: 'webrtc_close'"]) assert.ok(js.includes(sent), sent)
+  for (const got of ["msg.type === 'webrtc_answer'", "msg.type === 'webrtc_ice'", "msg.type === 'webrtc_close'"]) assert.ok(js.includes(got), got)
+  assert.match(js, /const RTC_TIMEOUT_MS = 3000/)
+  for (const reason of ['ice_timeout', 'ice_failed', 'unsupported']) assert.ok(js.includes("'" + reason + "'"), reason)
+  assert.match(js, /pc\.addTransceiver\('video', \{ direction: 'recvonly' \}\)/)
+  assert.match(js, /new RTCPeerConnection\(\{ iceServers: rtc\.iceServers \}\)/)
+  assert.match(js, /btn\.textContent = rtc\.live \? '映像 \(WebRTC\)' : rtc\.autoLabel \? '映像 \(自動\)' : '映像'/)
+  assert.match(js, /bindLive\(canvas\)\n  bindLive\(\$\('rtcVideo'\)\)/) // same input path for canvas and video
+  // peerId rule from the server contract (8-64 of [A-Za-z0-9-]): a UUID and the fallback id both satisfy it
+  const { isPeerId } = await import('../src/browser/webrtc.mjs')
+  const src = /function newPeerId\(\) \{[\s\S]*?\n\}\n/.exec(js)[0]
+  assert.ok(isPeerId(new Function('crypto', 'return (' + src.replace('function newPeerId', 'function') + ')')({ randomUUID: () => crypto.randomUUID() })()))
+  assert.ok(isPeerId(new Function('globalThis', 'return (' + src.replace('function newPeerId', 'function') + ')')({})()))
+})

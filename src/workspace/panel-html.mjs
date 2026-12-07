@@ -156,10 +156,13 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .dom-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; display: none; }
 .browser-stage.dom-on .dom-frame { display: block; }
 .browser-stage.dom-on .dom-frame.front { visibility: visible; }
-.browser-stage.dom-on .browser-canvas { display: none; }
+.browser-stage.dom-on .browser-canvas, .browser-stage.dom-on .rtc-video { display: none; }
 #renderPill { flex-shrink: 0; }
 #renderPill button { padding: 1px 8px; font-size: 11px; white-space: nowrap; }
 #renderPill button:disabled { opacity: 0.4; }
+.rtc-video { display: none; background: #000; }
+.browser-stage.rtc-on .rtc-video { display: block; }
+.browser-stage.rtc-on #browserCanvas { display: none; }
 .browser-canvas { max-width: 100%; max-height: 100%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; }
 .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
 .modal-backdrop.open { display: flex; }
@@ -311,6 +314,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <iframe id="domFrameA" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
+            <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
             <div id="browserEmptyHint" style="position:absolute;color:var(--muted);text-align:center;padding:16px;">
               「👤 オーナー用ブラウザ起動」を押すか、Botからの操作引き継ぎセッションを選択してください。
             </div>
