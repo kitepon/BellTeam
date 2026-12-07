@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Διαγραφή λογαριασμού</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Για να διακόψετε τη συνδρομή, ακυρώστε την από τη διαχείριση συνδρομών του καταστήματος αγοράς.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Θα διαγραφούν η σύνδεση στο BellTeam και η επαλήθευση της συνδρομής σε αυτή τη συσκευή. Θα διαγραφούν επίσης η σύνδεση και το κλειδί του Approval Box, το διακριτικό του διακομιστή και τα αποθηκευμένα αντίγραφα συνομιλιών και θα επιστρέψετε στην αρχική οθόνη. Το BellTeam δεν διατηρεί το όνομα, τη διεύθυνση email ή το ιστορικό αγορών σας ούτε στον διακομιστή ούτε στην υπηρεσία. Στο Approval Box τερματίζεται μόνο η σύνδεση. Ο λογαριασμός και τα αιτήματα στο Approval Box δεν διαγράφονται. Για να τα διαγράψετε, διαγράψτε τον λογαριασμό από την εφαρμογή Approval Box. Η υπηρεσία του Approval Box μπορεί να διατηρήσει έως 14 ημέρες τον τυχαίο αριθμό της σύνδεσης που τερματίστηκε. Τερματίστε τη σύνδεση στις άλλες συσκευές από καθεμία από αυτές. {0}Οι συνομιλίες και οι ρυθμίσεις του διακομιστή δεν διαγράφονται.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Να διαγραφεί ο λογαριασμός;</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Η διαγραφή λογαριασμού δεν ολοκληρώθηκε</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η διαγραφή του {0} ({1}). Όταν συνδεθείτε, πατήστε ξανά «{2}» για να συνεχίσετε. Τα ολοκληρωμένα βήματα παραμένουν ως έχουν.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Δεν υπάρχει σύνδεση δικτύου</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Η επεξεργασία απέτυχε</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Η υπηρεσία Approval Box δεν είναι διαθέσιμη</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Διαγράφηκαν η σύνδεση και τα δεδομένα αυτής της συσκευής. Η υπηρεσία BellTeam δεν διατηρεί πληροφορίες για εσάς. Οι συνομιλίες και οι ρυθμίσεις του διακομιστή σας παραμένουν. Ο λογαριασμός Approval Box παραμένει μέχρι να τον διαγράψετε από την εφαρμογή Approval Box.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Ο λογαριασμός διαγράφηκε</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Η συνδρομή ανήκει στο κατάστημα αγοράς της, όπως Apple ή Google Play, και δεν ακυρώνεται με αυτή την ενέργεια. Ακυρώστε την από τη διαχείριση συνδρομών του καταστήματος αγοράς.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Ακυρώθηκε.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Η έγκριση ολοκληρώθηκε, αλλά αυτή η συσκευή δεν έλαβε το κλειδί σύνδεσης. Ξεκινήστε ξανά.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Η σύνδεση απέτυχε, επειδή ο λογαριασμός δεν ανήκει στον ιδιοκτήτη αυτού του διακομιστή.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Απορρίφθηκε στην εφαρμογή όπου είστε ήδη συνδεδεμένοι.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Απορρίφθηκε στο κινητό.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Ο διακομιστής απέρριψε τη σύνδεση. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Η σύνδεση δεν ξεκίνησε. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Δεν ελήφθη αριθμός σύνδεσης από τον διακομιστή.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Έληξε. Ξεκινήστε ξανά.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Η σύνδεση έληξε. Ξεκινήστε ξανά.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απάντησης του διακομιστή. Γίνεται επανασύνδεση. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>Μόλις τώρα</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>πριν από {0} λεπ.</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>πριν από {0} ώ.</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Το περιεχόμενο άλλαξε. Ελέγξτε το ξανά.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Ο/Η {0} άλλαξε το περιεχόμενο πριν απαντήσετε. Ελέγξτε το ξανά.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Η οδηγία σας: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Η απάντησή σας: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Εκκρεμεί</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Απαντήθηκε</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Αποσύρθηκε</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Επείγον</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Τροποποιήθηκε</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Εξωτερικό</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Προθεσμία {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Με σύσταση</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Προθεσμία</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Να σταλεί αυτή η οδηγία; </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Να απαντήσετε «{0}»; </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Η απάντηση θα σταλεί στο {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Η απάντηση επιτρέπει στο {1} να συνεχίσει και ολοκληρώνει την εργασία «{2}».</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση στο Approval Box. Περιμένετε λίγο και πατήστε ξανά.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Σήμερα</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Χθες</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}/{0}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Άγνωστη παράδοση</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Θα παραδοθεί με την επιστροφή στη συνομιλία</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Παραδόθηκε</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Έλεγχος παράδοσης</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Απαντήσατε. Ελέγχεται η παράδοση στο {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Απαντήσατε. Το {0} θα τη λάβει όταν επιστρέψει στη συνομιλία.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Η εργασία ολοκληρώθηκε, οπότε θα ειδοποιήσουμε τον επόμενο υπεύθυνο.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Η απάντηση αποθηκεύτηκε, αλλά δεν επιβεβαιώθηκε ότι έφτασε στο {0}. {1}Για σιγουριά, επικολλήστε το μήνυμα συνέχισης στη συνομιλία του {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Απαντήσατε. Παραδόθηκε στο {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Δεν επιτράπηκε. Γίνεται νέα σύνδεση.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Ο λογαριασμός Approval Box διαγράφηκε</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Ο χρόνος αναμονής για έγκριση έληξε.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Η έγκριση απέτυχε. Ζητήστε την ξανά.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Στην εφαρμογή Approval Box, εισαγάγετε αυτόν τον αριθμό ή σαρώστε το QR.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Λήγει σε {0} λεπ.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Λήγει σύντομα</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Ζητήστε έγκριση</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>Στην εφαρμογή Approval Box, σαρώστε το από τις Ρυθμίσεις, στην επιλογή «Σύνδεση άλλης συσκευής».</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Σύνδεση με QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Σύνδεση αυτής της συσκευής στο Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Αυτή η συσκευή δεν έχει εγκριθεί ακόμη. Εγκρίνετέ την από μια συσκευή που έχετε μαζί σας και διαθέτει το Approval Box.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Απαιτείται συνδρομή Approval Box. Αποκτήστε τη από την εφαρμογή Approval Box.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Η σύνδεση στο Approval Box έληξε. Συνδεθείτε ξανά.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Γίνεται επανασύνδεση</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Αυτή η συσκευή αφαιρέθηκε από άλλη συσκευή.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Για να χρησιμοποιήσετε το Approval Box, συνδεθείτε στο Approval Box. Είναι ξεχωριστό από τη σύνδεση στο BellTeam.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Σύνδεση μέσω browser…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Δεν είναι γνωστό αν παραδόθηκε. Περιμένετε το αποτέλεσμα. Αν πατήσετε ξανά, η απάντηση δεν θα σταλεί δύο φορές.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Αυτή η έκδοση δεν υποστηρίζει ακόμη το Approval Box. Ενημερώστε την εφαρμογή.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Δεν υπάρχουν ολοκληρωμένες αποφάσεις.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Δεν υπάρχουν αποφάσεις σε αναμονή.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Δεν υπάρχουν αποφάσεις. Όταν ένα AI ζητήσει απόφαση, θα εμφανιστεί εδώ.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Αναμένεται η απάντησή σας</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Δεν υπάρχουν εκκρεμείς αποφάσεις</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Δεν είναι ακόμη διαθέσιμο σε αυτόν τον διακομιστή</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Άνοιγμα Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, {0} σε αναμονή</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Επιλογές</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Τίτλος</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Πλαίσιο</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Επείγον</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Σύσταση</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Εσείς</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Υπήρξε άλλη δραστηριότητα</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Υποβολή από {0}</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>Το περιεχόμενο τροποποιήθηκε από {0}{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Το θέσατε σε αναμονή</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Η αναμονή αναιρέθηκε</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Απαντήσατε</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} απέσυρε το αίτημα</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η αλλαγή αναμονής. Περιμένετε λίγο και πατήστε ξανά.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>Σε αναμονή. Η εργασία περιμένει ώσπου να συνεχίσετε</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Δεν συνδέεται με διάγραμμα</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>Δεν βρέθηκε στο διάγραμμα εργασία που να ταιριάζει με αυτή την έγκριση</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Γίνεται σύνδεση με το διάγραμμα</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Η εργασία έχει ήδη ολοκληρωθεί. Μπορείτε ακόμη να απαντήσετε.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>Το διάγραμμα «{0}» περιμένει αυτή την απάντηση</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>Μια εργασία του διαγράμματος περιμένει αυτή την απάντηση</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Δεν έχει συνδεθεί</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>«{0}»</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} μπορεί να προχωρήσει στο «{1}».</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Μπορεί να προχωρήσει στην επόμενη εργασία.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>Με την απάντηση, το {0} ολοκληρώνεται. {1} Αν η απάντηση δεν αρκεί για απόφαση, εισάγεται νέα έγκριση στην εργασία.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Αυτή η έγκριση ήρθε εκτός BellTeam. Δεν θα δημιουργηθεί εργασία.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Η απάντηση πηγαίνει απευθείας στο AI που την έστειλε ({0}). Δεν αλλάζει καμία εργασία στο BellTeam.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Συνδέεται όπως μια κανονική έγκριση μόνο όταν το AI που την υπέβαλε υποδεικνύει εργασία σε διάγραμμα BellTeam (όταν το όνομα συνεδρίας περιέχει προορισμό εργασίας).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>Εργασία «{0}»</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>Εργασία</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Απαντήθηκε. Το {0} ολοκληρώθηκε.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Φόρτωση εγκρίσεων…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Το Approval Box δεν είναι ακόμη διαθέσιμο σε αυτή τη συσκευή. Απαντήστε στην εφαρμογή Approval Box.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Άγνωστη προέλευση</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Απομακρυσμένη σύνδεση</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Σύνδεσμος</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>AI αποστολέας</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Επανασύνδεση με το Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή. Η απάντησή σας διατηρήθηκε. Περιμένετε λίγο και πατήστε ξανά.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Εγκρίνετε στην οθόνη του Approval Box. Όταν τελειώσετε, η σελίδα θα φορτωθεί αυτόματα.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Χρήση προεπιλογών CLI για μοντέλο και βάθος συλλογισμού</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Χρήση προεπιλεγμένου μοντέλου CLI</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Χρήση προεπιλεγμένου βάθους συλλογισμού CLI</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Χρήση επιλεγμένου μοντέλου και βάθους συλλογισμού</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Για άλλη εικόνα, απορρίψτε την τρέχουσα επιλογή.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Η αποθήκευση εικόνας επιβεβαιώθηκε.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>Προεπιλογή CLI</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Η εικόνα του διακομιστή δεν ταιριάζει με την επιλογή. Η επιλογή διατηρήθηκε.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Η επιλογή απορρίφθηκε.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Μικρή εικόνα</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Μεγάλη εικόνα</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Απαιτείται σύνδεση. Η επιλογή διατηρήθηκε.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Αν δεν υπάρχει η αρχική εικόνα, δεν μπορεί να ανακτηθεί η περιοχή έξω από την τρέχουσα περικοπή.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Η επιλογή εικόνας διατηρείται, επειδή δεν επιβεβαιώθηκε η αποθήκευση.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Η εικόνα αποθηκεύτηκε, αλλά η προβολή δεν ενημερώθηκε.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η αποθήκευση. Η επιλογή διατηρήθηκε.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Η ξεχωριστή επεξεργασία εικόνων θα είναι διαθέσιμη μετά την ενημέρωση του διακομιστή.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Η εικόνα αποθηκεύτηκε.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση για ενημερώσεις. Γίνεται επανασύνδεση.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της μορφής εξαγωγής συνομιλίας.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η εγγραφή. Κλείστε και ελέγξτε την πιο πρόσφατη κατάσταση.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Η διεύθυνση εικόνας δεν αντιστοιχεί στο BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Λήφθηκε απόκριση που δεν είναι εικόνα.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>Η απόκριση του BellTeam δεν είναι JSON. Ελέγξτε τη διεύθυνση σύνδεσης.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>Η απόκριση του BellTeam είναι κενή.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απόκρισης του BellTeam. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Η μορφή της νέας απόκρισης δεν είναι η αναμενόμενη.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Συνδεθείτε στο Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απόκρισης αποστολής του BellTeam.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απόκρισης του BellTeam.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Η σύνδεση ενημερώσεων διακόπηκε. Γίνεται επανασύνδεση.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(Δεν ήταν δυνατή η ανάγνωση του JSON της απόκρισης σφάλματος)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Αν το Approval Box βρίσκεται σε αυτό το τηλέφωνο, πατήστε «Άνοιγμα στο Approval Box». Για έγκριση σε άλλη συσκευή, σαρώστε εκεί τον κωδικό QR ή αντιγράψτε αυτόν τον κωδικό και επικολλήστε τον στην επιλογή «Προσθήκη άλλης συσκευής» του Approval Box.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Σαρώστε τον κωδικό QR με το τηλέφωνο που έχει το Approval Box ή αντιγράψτε αυτόν τον κωδικό και επικολλήστε τον στην επιλογή «Προσθήκη άλλης συσκευής» του Approval Box.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Κωδικός συμμετοχής</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Αν δεν μπορείτε να σαρώσετε το QR, αντιγράψτε αυτόν τον κωδικό και επικολλήστε τον στην εφαρμογή Approval Box.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Άνοιγμα στο Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Επανασύνδεση</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Σύνδεση με Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Αντιγραφή κωδικού</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Η σύνδεση απέτυχε. Δοκιμάστε ξανά.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Συνδεδεμένο με το Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Γίνεται σύνδεση…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Αυτή η συσκευή θα προστεθεί στο Approval Box σας ως δευτερεύουσα συσκευή.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Αυτή και η κύρια συσκευή είναι συνδεδεμένες σε διαφορετικούς λογαριασμούς. Συνδεθείτε εδώ με τον ίδιο λογαριασμό (Apple ή Google) της κύριας συσκευής και εμφανίστε ξανά τον κωδικό QR.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>QR σύνδεσης με Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Νέος έλεγχος</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Το Approval Box αποσύνδεσε αυτή τη συσκευή.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Δοκιμή τώρα</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Σύνδεση με Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Αναμονή έγκρισης από Approval Box</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Δεν υπάρχει κείμενο ή εικόνα για αποστολή ή βρίσκεται ήδη σε εξέλιξη αποστολή ή φόρτωση.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Αυτόματη επιλογή</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Όλοι</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Προς: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Προς: {0} άτομα</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Έλεγχος στόχου</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>d/M/yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} δευτ.</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>（claude-code）</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>（currentStatus）</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>（kind）</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Προηγούμενος στόχος: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Δεν έχει οριστεί στόχος</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Λήψη {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Οι στόχοι σε παύση μπορούν να συνεχιστούν.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Η ακύρωση διαγράφει τον στόχο.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Για να διακόψετε την τρέχουσα εκτέλεση, χρησιμοποιήστε το κουμπί διακοπής της συνομιλίας.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Αναμονή</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Σχεδιασμός</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Εκτέλεση</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Χρόνος μη διαθέσιμος</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Δεν μπορεί να συνεχίσει</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Όριο χρήσης</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Όριο προϋπολογισμού</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Επιτεύχθηκε</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Συνέχιση</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Οι στόχοι δεν είναι διαθέσιμοι για αυτό το μέλος.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Σε αδράνεια. Θα συνεχίσει όταν στείλετε μήνυμα.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Δεν ήταν δυνατή η λήψη της κατάστασης του στόχου.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Δεν είναι δυνατός ο έλεγχος του τρέχοντος στόχου. Ενημερώστε την κατάσταση.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Δεν είναι δυνατός ο έλεγχος της κατάστασης του στόχου</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Δεν ορίστηκε</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Χρήση {0} / προϋπολογισμός {1} · χρόνος {2} δευτ.</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Token που χρησιμοποιήθηκαν {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Χρόνος εκτέλεσης {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Επαναλήψεις {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>Γύροι CLI {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Η χρήση και ο χρόνος εργασίας δεν έχουν ληφθεί ακόμη.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Token {0} · διάρκεια {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της απόκρισης του BellTeam.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Αποθηκεύστε αφού ολοκληρωθεί η ενημέρωση του στόχου.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος της αλλαγής. Ελέγξτε την τρέχουσα κατάσταση πριν ενεργήσετε.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Η συνομιλία άλλαξε. Ενημερώστε τον τρέχοντα στόχο πριν ενεργήσετε.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος της αλλαγής ή της τρέχουσας κατάστασης. Ενημερώστε και ελέγξτε ξανά.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος της απόκρισης αλλαγής. Εμφανίζεται η διαθέσιμη κατάσταση. Ελέγξτε την πριν ενεργήσετε.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος της απόκρισης του στόχου. Ενημερώστε και ελέγξτε ξανά.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Ο προϋπολογισμός token πρέπει να είναι ακέραιος τουλάχιστον 1.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Και στους δύο λογαριασμούς: {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Στο όριο</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0}: στο όριο</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Και οι δύο λογαριασμοί είναι {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Το Antigravity έφτασε το όριο χρήσης. Άρση: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・Επανέρχεται στις {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・Άγνωστη ώρα επαναφοράς</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（τώρα εκτελείται με τον δεύτερο）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Μόνο {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Άρση στις {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Άγνωστη ώρα άρσης</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0}: στο όριο ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>Χρήση από {0}</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Δεύτερος λογαριασμός</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>Πρώτος λογαριασμός</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1ος λογαριασμός</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2ος λογαριασμός</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Κανένα μέλος δεν εκτελείται τώρα με αυτόν τον λογαριασμό</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Μέλη που εκτελούνται τώρα με αυτόν τον λογαριασμό: {0}</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Δεν χρησιμοποιείται</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος του αποτελέσματος. Κλείστε το πεδίο εισαγωγής, ενημερώστε την κατάσταση ελέγχου ταυτότητας και ελέγξτε ξανά.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Εγκατάσταση τελευταίας έκδοσης</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Κωδικός κονσόλας διακομιστή</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Μόνο αυτή η συσκευή είναι συνδεδεμένη</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>Συνδεδεμένες συσκευές: {0}</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Αυτή η εφαρμογή</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Σύνδεση {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Τελευταία χρήση {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Συσκευές συνδεδεμένες σε αυτόν τον διακομιστή</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Επιλέξτε εικόνα PNG・JPEG・WebP・GIF.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Κάθε εικόνα μπορεί να είναι έως 25MB.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Κάθε αρχείο μπορεί να είναι έως 20MB.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Υπάρχει ασυμφωνία στα δεδομένα του γραφήματος. Εμφανίζονται όσα διαβάζονται.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Θα επανέλθει αυτόματα στην τελευταία έκδοση μόλις διορθωθεί.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Τα τρέχοντα δεδομένα δεν διαβάζονται. Εμφανίζεται η τελευταία επιβεβαιωμένη κατάσταση{0}.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Θα αλλάξει αυτόματα μόλις τα δεδομένα γίνουν αναγνώσιμα.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>、συνδέσεις {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}、{1}、δημιουργεί: {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Υπεύθυνος: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>Δημιουργεί: {0}</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>Γράφημα του {0}</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Ανώνυμο γράφημα</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>Το «{0}»（{1}）,</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>έχει ως προϋπόθεση το αποτέλεσμα του προγράμματος</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>έχει ως προϋπόθεση το αποτέλεσμα του προγράμματος {0}</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>Ο χρήστης {0} θέλει να εκτελεστεί μόλις μπορεί να ξεκινήσει</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Η ολοκλήρωση αυτής της εργασίας είναι προϋπόθεση</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>Προϋπόθεση είναι η ολοκλήρωση του {0}«{1}»（{2}）. Δημιουργεί: {3}、{4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Αναμονή</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Επαναφόρτωση τελευταίων εγγραφών…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Επαναφόρτωση στοιχείων μελών…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Έναρξη {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Δεν έχει ξεκινήσει</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Επόμενη εργασία: «{0}» ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Προηγούμενη: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Άλλο διάγραμμα</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Εργασία σε άλλο διάγραμμα</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Δεν αναγνώστηκε</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d/M HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Εργασία χωρίς ημερομηνία</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d/M</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των δεδομένων του διαγράμματος. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Δεν υπάρχουν ακόμη διαγράμματα. Όταν ένα μέλος δημιουργήσει εργασίες στο Lattice, θα εμφανιστούν εδώ.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Ενημέρωση {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, διάγραμμα συντονιστή</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, υπενθυμίσεις ενεργές</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, ενεργοί: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, ολοκληρώθηκαν {2}/{3}, συνδέσεις {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Απαιτείται σύνδεση. Συνδεθείτε ξανά και θα εμφανιστεί αυτόματα.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Τα διαγράμματα δημιουργούνται από μέλη στο Lattice. Ανοίγουν σε όλους, χωρίς άδεια ή εγγραφή.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Δεν υπάρχουν ακόμη εργασίες σε αυτό το διάγραμμα.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Αυτό το διάγραμμα δεν βρέθηκε.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Θα είναι διαθέσιμο μετά την ενημέρωση του διακομιστή.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Τα διαγράμματα δεν υποστηρίζονται ακόμη σε αυτόν τον διακομιστή.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Αρχηγός</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: υπεύθυνος {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Επανασύνδεση στο διάγραμμα…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>Κάτω από 1 λεπτό</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} λεπ.</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} ώ. {1} λεπ.</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} ώ.</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} ημ.</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Έτοιμη</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Μπλοκαρισμένη</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Δεν ξεκίνησε</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Ανώνυμη εργασία</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Χωρίς υπεύθυνο</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Όταν ετοιμαστούν οι εγγραφές, θα εμφανιστεί αυτόματα.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Αυτό το διάγραμμα δεν είναι ακόμη αναγνώσιμο.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Μέλος εκτός λίστας</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Ανώνυμη ομάδα</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Να αρθεί αυτό το μπλοκάρισμα;</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Δεν υπάρχουν μπλοκαρισμένες εργασίες.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Δεν ήταν δυνατή η άρση τώρα. Περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Φόρτωση μπλοκαρισμάτων…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Η λίστα μπλοκαρισμάτων δεν υποστηρίζεται ακόμη σε αυτόν τον διακομιστή.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Δεν έγινε άρση: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Δεν έγινε άρση</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Επαναφόρτωση λίστας μπλοκαρισμάτων…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, αιτία: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>στις {0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Μπλοκάρισμα, {0}, {1}, {2}{3}, μπλοκαρίστηκε από {4} {5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Σήμερα {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Χθες {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Ορισμένα διαγράμματα δεν αναγνώστηκαν. Εμφανίζονται μόνο όσα αναγνώστηκαν.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Εμφάνιση QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Σαρώστε το QR που εμφανίζεται στη συσκευή που θέλετε να εγκρίνετε. Εγκρίνετε μόνο αιτήματα που ξεκινήσατε εσείς. Συνδέστε και τις δύο συσκευές στο ίδιο δίκτυο (ίδιο LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Αν και πάλι δεν ληφθεί απάντηση, επιτρέψτε στις ρυθμίσεις του λογισμικού ασφαλείας την επικοινωνία του BellTeam (εισερχόμενη στο ίδιο δίκτυο).</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>Συνδρομή BellTeam</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Αντιγράφηκε</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Αν δεν μπορείτε να σαρώσετε το QR, αντιγράψτε αυτόν τον κωδικό και επικολλήστε τον στο «Επικόλληση κωδικού» της γονικής συσκευής.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Η άλλη συσκευή δεν έλαβε την απάντηση. Εμφανίστε νέο QR στην οθόνη της.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Η σύνδεση απέτυχε. Δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Η επεξεργασία απέτυχε ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Δεν είναι δυνατή η επιβεβαίωση από αυτήν τη συσκευή. Σαρώστε τον κωδικό QR με την κάμερα της γονικής συσκευής.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Η σύνδεση με την άλλη συσκευή διακόπηκε. Δοκιμάστε ξανά με νέο QR.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Η αγορά δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της αγοράς ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Δεν μπορείτε να συνδεθείτε με αυτόν τον λογαριασμό σε αυτήν τη συσκευή.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση. Ελέγξτε το δίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Συνδεθείτε και δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Δεν ελήφθη αποτέλεσμα σύνδεσης. Δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Η σύνδεση απέτυχε ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Αν εμφανιστεί έλεγχος του τείχους προστασίας των Windows, επιτρέψτε την πρόσβαση.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Για να χρησιμοποιήσετε την εφαρμογή, σαρώστε το QR που εμφανίζεται μετά τη σύνδεση σε συσκευή με συνδρομή, όπως iPhone, iPad, Mac ή Android.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Αν χρησιμοποιείτε ήδη το BellTeam σε άλλη συσκευή, συνδεθείτε με τον ίδιο λογαριασμό και σαρώστε το επόμενο QR με την κάμερα της συσκευής που ήδη χρησιμοποιείτε.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Με αλλαγή συσκευής, ορισμός αυτής ως νέας γονικής (όσο είναι διαθέσιμη η τωρινή)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Πίσω</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Συνιστούμε έντονα να καταχωρίσετε τουλάχιστον μία θυγατρική συσκευή iPhone, iPad, Mac ή Android. Αν χάσετε ή καταστρέψετε τη γονική συσκευή, αυτές οι θυγατρικές μπορούν να γίνουν γονικές. Οι θυγατρικές Windows και Linux δεν μπορούν να γίνουν γονικές.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Κατανοώ και συνεχίζω στην αγορά</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Αν χάσετε τη γονική συσκευή και όλες τις καταχωρισμένες θυγατρικές συσκευές, τα δεδομένα στον διακομιστή δεν μπορούν να ανακτηθούν. Αυτό οφείλεται στην πολιτική απορρήτου, βάσει της οποίας οι διακομιστές της υπηρεσίας δεν διατηρούν καμία πληροφορία που μπορεί να ταυτοποιήσει άτομο, κρυπτογραφημένη ή μη. Τα δεδομένα σε διακομιστή που διαθέτετε εσείς παραμένουν εκεί. Η ίδια η συνδρομή δεν χάνεται, επειδή τη διαχειρίζεται το Google Play.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Διαβάστε πριν από την αγορά</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Συμμετοχή από άλλη συσκευή</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Αν χρησιμοποιείτε ήδη το BellTeam σε άλλη συσκευή, επιλέξτε «Συμμετοχή από άλλη συσκευή».</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Εμφάνιση QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Θα εμφανιστεί QR σε αυτήν τη συσκευή. Συνδέστε και τις δύο συσκευές στο ίδιο δίκτυο (ίδιο LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Νέο QR</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Το κινητό δεν μπόρεσε να επικοινωνήσει με αυτήν τη συσκευή. Συνδέστε και τις δύο στο ίδιο δίκτυο (ίδιο LAN) και δοκιμάστε ξανά.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Το κινητό δεν μπόρεσε να επικοινωνήσει με αυτήν τη συσκευή. Συνδέστε και τις δύο στο ίδιο δίκτυο (ίδιο LAN) και δοκιμάστε ξανά. Ορίστε το δίκτυο αυτού του υπολογιστή ως «Ιδιωτικό δίκτυο».</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>Αυτή η συσκευή δεν έχει συνδρομή. Σαρώστε το QR με συσκευή που έχει συνδρομή.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Είναι διαφορετικός λογαριασμός. Συνδεθείτε με τον ίδιο λογαριασμό που χρησιμοποιεί η άλλη συσκευή.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>Το QR δεν είναι έγκυρο. Εμφανίστε νέο QR στην άλλη συσκευή.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>Ο χρόνος αναμονής του QR (10 λεπτά) έληξε. Εμφανίστε νέο QR.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>Το QR ίσως δεν είναι έγκυρο ή το BellTeam στην άλλη συσκευή είναι παλιό. Ενημερώστε και τις δύο συσκευές στην τελευταία έκδοση και εμφανίστε νέο QR στην άλλη συσκευή.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Η συνδρομή επιβεβαιώθηκε.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Επικόλληση κωδικού</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Έγκριση με αυτόν τον κωδικό</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Η συνδρομή έληξε. Εμφανίστε νέο QR.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Επιτρέψτε το τοπικό δίκτυο για αυτή την εφαρμογή στις ρυθμίσεις και δοκιμάστε με νέο QR.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Το δίκτυο αυτού του PC είναι «Δημόσιο», οπότε ίσως δεν λαμβάνει την απάντηση του κινητού. Στις «Ρυθμίσεις» → «Δίκτυο και Internet» των Windows, αλλάξτε το συνδεδεμένο δίκτυο σε «Ιδιωτικό».</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Δώστε οδηγίες στην ομάδα AI από κινητό ή PC.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>QR επιβεβαίωσης</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Σαρώστε το QR με την κάμερα της κύριας συσκευής. Συνιστάται smartphone με κάμερα που θα χρησιμοποιηθεί για την αγορά.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Αντιγραφή συνδέσμου</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Δεν έφτασε απευθείας στην άλλη συσκευή. Χρησιμοποιήστε τον παρακάτω σύνδεσμο για να επιστρέψετε στη συσκευή που εμφανίζει το QR.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Άνοιγμα συνδέσμου</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Δεν υπάρχει ακόμη συνδρομή.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Ενεργή συνδρομή (έως {0})</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Ενεργή συνδρομή.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Επιβεβαίωση από το κινητό με συνδρομή</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Ισχύει έως {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Αναμονή έγκρισης από τη συσκευή σας</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Αναμονή απάντησης από το κινητό (έως {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Αναμονή απάντησης από το κινητό</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Αυτό το QR ισχύει μόνο όσο περιμένει αυτό το PC (10 λεπτά).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Το αρχείο ρυθμίσεων αυτού του PC είναι κενό.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν. Θα εφαρμοστούν μετά την τρέχουσα εργασία.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Το αίτημα διαγραφής έγινε δεκτό. Η ολοκλήρωση δεν επιβεβαιώνεται πριν φύγει το μέλος από τη λίστα.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση της διαγραφής.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Το μέλος παραμένει στη λίστα. Η διαγραφή δεν έχει επιβεβαιωθεί.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση του αιτήματος διαγραφής. Ελέγξτε τη λίστα πριν δοκιμάσετε ξανά.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση του αποτελέσματος. Ανανεώστε και ελέγξτε την τρέχουσα κατάσταση πριν δοκιμάσετε ξανά.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Εισαγάγετε ID μοντέλου.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Φόρτωση διαθέσιμων μοντέλων.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Όταν ενεργοποιείται, καταναλώνει περισσότερο όριο χρήσης.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των μοντέλων.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Αυτό το μοντέλο δεν υποστηρίζει γρήγορη λειτουργία.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η υποστήριξη του προεπιλεγμένου μοντέλου.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Η γρήγορη λειτουργία δεν είναι διαθέσιμη για αυτόν τον λογαριασμό.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της εικόνας.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Δεν διατηρήθηκε η μεγάλη αρχική εικόνα, οπότε δεν μπορείτε να ρυθμίσετε ξανά έξω από την τρέχουσα περικοπή.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Έλεγχος διαθέσιμων μοντέλων…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Όταν ενεργοποιείται, απορρίπτει αλλαγές CLI, μοντέλου και βάθους σκέψης από το AI. Οι αλλαγές εδώ εφαρμόζονται κανονικά.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Διαγράφει το έργο αυτού του μέλους, μαζί με συνομιλίες, προγράμματα και μνήμη, και το αφαιρεί από τα δωμάτια. Δεν αναιρείται.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Θα διακοπεί η συνεδρία AI και θα διαγραφεί το έργο αυτού του μέλους, μαζί με ρυθμίσεις, συνομιλίες, προγράμματα και μνήμη. Θα αφαιρεθεί και από τα δωμάτια. Δεν αναιρείται.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Να διαγραφεί το «{0}»;</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Τα στοιχεία του μέλους αποθηκεύτηκαν.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Εισαγάγετε όνομα.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Διαγράφει τις ρυθμίσεις, το ιστορικό συνομιλιών και τα προγράμματα αυτού του δωματίου. Τα μέλη δεν διαγράφονται.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Οι ρυθμίσεις, το ιστορικό συνομιλιών και τα προγράμματα αυτού του δωματίου θα διαγραφούν οριστικά. Τα μέλη και οι προσωπικές τους μνήμες θα διατηρηθούν.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Η ενέργεια δεν ολοκληρώθηκε</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Εισαγάγετε όνομα δωματίου.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Η σύνδεση διακόπηκε και η αποθήκευση δεν επιβεβαιώθηκε. Ελέγξτε τη λίστα δωματίων πριν δοκιμάσετε ξανά.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Η αποθήκευση δεν επιβεβαιώθηκε. Ελέγξτε τη λίστα δωματίων πριν δοκιμάσετε ξανά.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Η αποθήκευση επιβεβαιώθηκε στον διακομιστή.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Τα αποθηκευμένα στοιχεία στον διακομιστή δεν ταιριάζουν με την εισαγωγή. Η εισαγωγή διατηρήθηκε.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Η αποθήκευση δεν επιβεβαιώθηκε. Η εισαγωγή διατηρήθηκε.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Δεν διατηρήθηκε η αρχική εικόνα, οπότε δεν μπορείτε να ρυθμίσετε ξανά έξω από την τρέχουσα περικοπή.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η δημιουργία του φακέλου. Ελέγξτε τη λίστα.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Δημιουργία και αποθήκευση φακέλου</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Δεν υπάρχουν φάκελοι</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Εισαγάγετε όνομα φακέλου.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Το «/» δεν επιτρέπεται στο όνομα.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Το «\» δεν επιτρέπεται στο όνομα.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Το «:» δεν επιτρέπεται στο όνομα.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>Τα «.» και «..» δεν επιτρέπονται ως όνομα.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Το όνομα περιέχει μη έγκυρο χαρακτήρα.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Το όνομα είναι πολύ μεγάλο (έως 255 byte).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Προσθέστε φάκελο. Εκεί εκκινείται η θέση στη συσκευή.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των φακέλων. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Αυτή η συσκευή δεν είναι καταχωρισμένη.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Αυτός ο φάκελος δεν μπορεί να χρησιμοποιηθεί</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Υπάρχουν πολλοί φάκελοι και δεν εμφανίζονται όλοι.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Αυτή η συσκευή δεν είναι προσβάσιμη τώρα. Βεβαιωθείτε ότι το {0} είναι ενεργό και στο ίδιο δίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Αυτό το BellTeam δεν υποστηρίζει ακόμη επιλογή φακέλου. Εισαγάγετε τη διαδρομή από την «Άλλη μέθοδο».</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Αυτός ο φάκελος δεν υπάρχει στο {0}. Δημιουργήστε τον ή επιλέξτε υπάρχοντα φάκελο</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Αυτό είναι αρχείο. Επιλέξτε φάκελο</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Επιλέξτε φάκελο όπου μπορεί να γράψει ο χρήστης αυτού του {0}</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Το Mac δεν επιτρέπει το άνοιγμα αυτού του φακέλου. Επιλέξτε φάκελο εκτός από Επιφάνεια εργασίας, Έγγραφα και Λήψεις ή ενεργοποιήστε το «Να επιτρέπεται πλήρης πρόσβαση δίσκου για απομακρυσμένους χρήστες» στην Απομακρυσμένη σύνδεση</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>Το {0} δεν επιτρέπει το άνοιγμα αυτού του φακέλου. Επιλέξτε φάκελο που μπορεί να ανοίξει ο χρήστης αυτού του {1}</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Οι ρυθμίσεις θα εφαρμοστούν μετά την τρέχουσα εργασία. Η εφαρμογή δεν έχει επιβεβαιωθεί ακόμη.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>Το CLI δέχτηκε την αλλαγή ρυθμίσεων.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Αυτές είναι οι αποθηκευμένες προτιμώμενες ρυθμίσεις. Η εφαρμογή τους στο ενεργό CLI δεν έχει επιβεβαιωθεί.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Προτιμώμενες ρυθμίσεις για την επόμενη εκκίνηση.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Απαιτείται εισαγωγή μυστικών στοιχείων.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Χρειάζεται η επιλογή σας.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>Νέο μήνυμα στο δωμάτιο.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Λήφθηκε απάντηση.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Εργάζεται · χωρίς σύνοψη</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Εργάζεται · ληγμένη σύνοψη</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Δεν λήφθηκε κατάσταση εργασίας</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Κωδικός σύνδεσης αυτού του Mac (μία χρήση, χωρίς αποθήκευση)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Χρησιμοποιείται μία φορά και μετά διαγράφεται. Δεν αποθηκεύεται ούτε αποστέλλεται στη συνομιλία.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Επικοινωνία με άλλα μέλη</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Εικόνα</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Μη συνδεδεμένο</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Αποτυχία</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Συνδεδεμένο στο 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Κανένα</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Προσβάσιμα θησαυροφυλάκια: {0}　Κλειδιά SSH: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Προσβάσιμα θησαυροφυλάκια: {0}　Δεν βρέθηκαν κλειδιά SSH. Προσθέστε κλειδί SSH σε προσβάσιμο θησαυροφυλάκιο ή δώστε στον λογαριασμό υπηρεσίας πρόσβαση σε θησαυροφυλάκιο με κλειδί.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Έλεγχος σύνδεσης με 1Password…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Η σύνδεση πέτυχε. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Η σύνδεση απέτυχε. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Η σύνδεση καταργήθηκε.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Επικολλήστε το διακριτικό λογαριασμού υπηρεσίας (κείμενο που αρχίζει με ops_).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>d/M/yyyy H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d/M</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των προγραμμάτων.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των πρόσθετων λειτουργιών. Ελέγξτε τη σύνδεση και τον έλεγχο ταυτότητας.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η αποθήκευση και εφαρμογή. Κλείστε και ελέγξτε την τρέχουσα κατάσταση.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Δεν είναι δυνατή η μετατροπή της ζώνης ώρας αυτού του PC σε όνομα περιοχής (π.χ. Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Επόμενο: άγνωστο</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Άγνωστο</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Επόμενο {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Εισαγάγετε τι θα εκτελεστεί.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Επιλέξτε ημέρες.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Αυτή η επανάληψη προγράμματος δεν υποστηρίζεται.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Σφάλμα εφαρμογής</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Δεν ορίστηκε</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση του κατόχου του προγράμματος.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Πρόγραμμα</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>ΚΔΤΤΠΠΣ</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>Ο/Η {0} δεν εκτελεί εργασία τώρα. Μπορείτε να συνεχίσετε με νέο αίτημα στην ίδια συνομιλία.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Αναμονή αποστολής</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Η εντολή διακοπής στάλθηκε. Μπορείτε να συνεχίσετε τη συνομιλία.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε το αποτέλεσμα της διακοπής. Ελέγξτε την κατάσταση πριν ενεργήσετε.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Δεν υπάρχουν διεργασίες που εξαιρούνται από τις ενεργές.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Έγκριση {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Εγκρίθηκε</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, στόχος {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Οι διεργασίες εδώ δεν υπολογίζονται ως «σε εργασία», ακόμη κι αν εκτελούνται στη θέση μέλους. Προστίθενται μόνο όταν εγκριθεί πρόταση μέλους στο Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Αυτή η έκδοση διακομιστή δεν μπορεί ακόμη να διαβάσει τη λίστα.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Διεργασία εκτός λίστας</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, στόχος {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Πρόταση αφαίρεσης: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Πρόταση προσθήκης: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Άγνωστος προτείνων</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·Εγκρίθηκε, αναμονή διαθεσιμότητας</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Πρόταση {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Η διεργασία δεν ήταν πια στη λίστα.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Δεν αφαιρέθηκε, επειδή η λίστα δεν διαβάζεται. Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η αφαίρεση. Η λίστα φορτώνεται ξανά. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Όλοι</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Χωρίς στόχο</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>Θυγατρική θέση {0}{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Ανώνυμη διεργασία</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Η οθόνη άλλαξε. Ελέγξτε ξανά</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Απαντήστε με πλήκτρο</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Η θέση δεν λειτουργεί</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Δεν έχετε συνδεθεί ως Ιδιοκτήτης</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Η αποστολή απέτυχε</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Αναμονή έγκρισης</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Απαντήθηκε αλλού ή δεν αναμένει πλέον έγκριση.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Να μην επιτραπεί</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Δεν στάλθηκε τώρα. Πατήστε ξανά.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Αναμονή έγκρισης</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Ελέγξτε την οθόνη του Bot</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Αποστολή απάντησης…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Επιλέξτε από {0}</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>Καμία αντιστοίχιση για «{0}» ({1})</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>Δεν υπάρχουν προσβάσιμα κλειδιά SSH στο 1Password.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>Δεν υπάρχουν προσβάσιμοι κωδικοί πρόσβασης στο 1Password.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της λίστας 1Password: {0}.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Επικόλληση εδώ</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Εισαγωγή εδώ</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Φόρτωση από 1Password: {0}…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Η επιλεγμένη τιμή ({0}) διαβάζεται από το 1Password όταν χρησιμοποιείται. Το {1} δεν στέλνεται στη συνομιλία.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Η αναφορά δεν στέλνεται στη συνομιλία. Η τιμή διαβάζεται από το 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Εισαγάγετε τον κωδικό πρόσβασης sudo. Αν χρησιμοποιείτε 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις για να επιλέγετε από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία και αποθηκεύεται στον χώρο χρήστη του BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Επικολλήστε αυτούσιο το ιδιωτικό κλειδί (κείμενο που αρχίζει με «-----BEGIN OPENSSH PRIVATE KEY-----»). Αν χρησιμοποιείτε 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις για να επιλέγετε κλειδί από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Η τιμή δεν στέλνεται στη συνομιλία. Αποθηκεύεται στον χώρο χρήστη του BellTeam.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>κλειδί</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>κωδικός πρόσβασης</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Επιλογή από 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Ανάγνωση από 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Εισαγάγετε αναφορά 1Password (που αρχίζει με op://).</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Υποβολή κωδικού</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Υποβολή και συνέχεια</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Αποθήκευση και συνέχεια</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Αυτή η έκδοση διακομιστή δεν διαθέτει λίστα κλειδιών 1Password. Επικολλήστε και αποθηκεύστε το κλειδί.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Αυτή η έκδοση διακομιστή δεν διαθέτει λίστα κωδικών πρόσβασης 1Password. Εισαγάγετε και αποθηκεύστε τον κωδικό.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Εισαγάγετε URL προορισμού HTTPS ή HTTP για localhost/LAN. Δεν επιτρέπονται διαδρομή, διαπιστευτήρια, ερώτημα ή τμήμα.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Δεν αποθηκεύτηκαν οι αλλαγές. Εμφανίζεται η τρέχουσα κατάσταση.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Δεν επιβεβαιώθηκε το αποτέλεσμα της διακοπής. Εμφανίζεται η τρέχουσα κατάσταση.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Η τρέχουσα κατάσταση ανανεώθηκε μετά την επικοινωνία.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Μη εγκατεστημένο</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Εγκατάσταση</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Δεν εγκαταστάθηκε</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Επαληθεύτηκε</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Λεπτομέρειες</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Νέα επαλήθευση</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Μη επαληθευμένο</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Επαλήθευση</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Σε επαλήθευση</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Επιλέξτε CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Επιλέξτε μοντέλο.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Το αποθηκευμένο μοντέλο δεν είναι πλέον διαθέσιμο. Επιλέξτε ξανά.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Αυτό το μοντέλο δεν υποστηρίζει επίπεδο συλλογισμού.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Επιλέξτε διαθέσιμο επίπεδο συλλογισμού για αυτό το μοντέλο.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων AI σύνοψης.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Άγνωστο</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Όλοι μπορούν να εργαστούν τώρα.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Στέλνεται εντολή παύσης σε όλους.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Η εντολή παύσης στάλθηκε σε όλους. Με OFF θα δέχονται ξανά αιτήματα.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η παύση. Η γενική παύση παραμένει ON.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Μέλη χωρίς επιβεβαιωμένη παύση: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος επαλήθευσης AI</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Ελέγχεται η επαλήθευση του {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>Το {0} επαληθεύεται στον επίσημο ιστότοπο{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>Το {0} περιμένει κωδικό επαλήθευσης{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος του {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>Το {0} χρειάζεται σύνδεση{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Η επαλήθευση του {0} απέτυχε{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>（και {0} ακόμη）</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Δεν εγκαταστάθηκε το {0}</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>Το {0} δεν έχει εγκατασταθεί</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Όλα επαληθεύτηκαν</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Ελέγχεται η επαλήθευση</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Σε επαλήθευση</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Αναμονή κωδικού</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Απαιτείται σύνδεση</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Όνομα, φωτογραφία, βιογραφικό</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Συνδεδεμένος server και τρόπος σύνδεσης</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Ενέργεια κατά το άνοιγμα συνομιλίας</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Μηνιαία συνδρομή για χρήση AI στην εφαρμογή</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Ενημέρωση στοιχείων του server</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Έκδοση εφαρμογής</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Παύση λειτουργίας AI για όλους</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Ελέγχεται η επίσημη κατάσταση.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος. Δοκιμάστε ξανά με «Ανανέωση κατάστασης».</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Δεν ολοκληρώθηκε. Επιλέξτε «Άνοιγμα επίσημου ιστοτόπου» για επαλήθευση.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Δεν ολοκληρώθηκε. Επικολλήστε παρακάτω τον κωδικό του επίσημου ιστοτόπου και πατήστε «Αποστολή κωδικού επαλήθευσης».</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>Επαλήθευση λογαριασμών AI και εναλλαγή στα όρια χρήσης</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Ο κωδικός επαλήθευσης αποστέλλεται.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Αναμένεται η επίσημη απάντηση. Παραμείνετε εδώ μέχρι να ολοκληρωθεί.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Η επαλήθευση ολοκληρώθηκε.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Δεν δόθηκε αιτία.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Η επαλήθευση απέτυχε. Αιτία: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Συνδεθείτε ξανά. Επιλέξτε «Επαλήθευση» για επαλήθευση στον επίσημο ιστότοπο.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Σύνοψη εργασίας και αυτόματη επιλογή απαντώντος στα Room</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Mac, Windows και Linux που φιλοξενούν Seat μελών, και τα κλειδιά τους</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Διεργασίες Seat που δεν μετρούν ως εργασία</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Πρόσβαση μελών στα κλειδιά του 1Password</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Παράδοση μηνυμάτων μελών σε αυτή τη συσκευή</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Οι κανόνες σας για την ομάδα</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Ρυθμίσεις για ειδοποιήσεις και άλλα</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της λίστας</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Δεν διαβάστηκε η νέα λίστα（την προηγούμενη φορά: {0}）</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} συνολικά · {1} προτάσεις σε αναμονή έγκρισης</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0}</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Καμία</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>{0} λειτουργίες δεν εφαρμόστηκαν</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} ενεργές</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} μη ρυθμισμένες</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} ανενεργές</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Καμία λειτουργία σε χρήση</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Χαμηλό</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Μέτριο</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Υψηλό</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Μέγιστο</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Απενεργοποιημένες στον server</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Λαμβάνονται</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Ανενεργές στον server</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Οι ειδοποιήσεις συσκευής είναι κλειστές</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Κλειστές στο OS</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Η εγγραφή απέτυχε</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Δεν φτάνουν σε αυτή τη συσκευή</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Μη εγγεγραμμένη</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Φτάνουν σε αυτή τη συσκευή</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>{0} θησαυροφυλάκια · {1} κλειδιά SSH</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Δεν έχει συνδεθεί ακόμη</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Η σύνδεση απέτυχε</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των κανόνων</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Δεν υπάρχουν ακόμη κανόνες</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} κανόνες</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} γραμμές κανόνων</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Δεν φορτώθηκε η κατάσταση γενικής παύσης</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Δεν έχει επιλεγεί ακόμη</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Απαιτεί ενέργεια</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος συσκευών</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Δεν υπάρχουν ακόμη συσκευές</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} συσκευές</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・{1} συσκευές χωρίς κλειδί</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Ρυθμίστηκε</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Εμφάνιση</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Χρήση, χρέωση και αλλαγή συσκευής</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>Σχετικά με την εφαρμογή</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Διακοπή όλων</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Απαγορεύσεις</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Ενσωματώσεις</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Σύνθετες ρυθμίσεις</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Απαγορεύσεις για όλη την ομάδα</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Κλήσεις, 1Password και άλλες υπηρεσίες</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Εξαιρούμενες διεργασίες και διαγνωστικά</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Εσείς και η ομάδα</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI και μέλη</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Ειδοποιήσεις και εμφάνιση</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Συνδέσεις και ενσωματώσεις</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Διαχείριση διακομιστή</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Λογαριασμός και μεταφορά συσκευής</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>Έλεγχος και αλλαγή AI</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Βοηθητικό AI ομάδας</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Συσκευές</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Εξαιρούμενες διεργασίες</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Κανόνες ομάδας</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Λογαριασμός Claude</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Ενημέρωση…</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Νέα ενημέρωση</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Ενημερωμένο</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Αυτός ο διακομιστής δεν έχει καταχωρίσει αυτή τη διεύθυνση. Προσθέστε τη από την κονσόλα του διακομιστή ή επιλέξτε «Προσθήκη τρέχουσας διεύθυνσης» σε μια ήδη συνδεδεμένη εφαρμογή.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Σύνδεση με Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Σύνδεση με Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Θα ανοίξει ο περιηγητής. Μετά τη σύνδεση θα επιστρέψετε σε αυτή την εφαρμογή.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Η εφαρμογή δεν έλαβε το αποτέλεσμα της σύνδεσης. Συνδεθείτε ξανά από τον περιηγητή αυτού του υπολογιστή.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Ο διακομιστής προετοιμάζεται.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Εισαγάγετε τον κωδικό που εμφανίζεται στην κονσόλα αυτού του διακομιστή. Χρησιμοποιείται μόνο την πρώτη φορά.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Ο κωδικός εγκατάστασης είναι λάθος ή έχει λήξει. Εισαγάγετε τον νέο κωδικό που εμφανίζεται στον διακομιστή.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Κωδικός εγκατάστασης</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Απαιτείται ο κωδικός εγκατάστασης που εμφανίζεται στον διακομιστή.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Σύνδεση στο BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Σύνδεση στον περιηγητή…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Απαιτείται έλεγχος ταυτότητας.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Δεν υπάρχει συνομιλία για έλεγχο ανάγνωσης.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Απαιτείται αντικείμενο.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση νέων δεδομένων. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Είναι ήδη διαθέσιμο.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Βεβαιωθείτε ότι ο αριθμός επιβεβαίωσης ταιριάζει με αυτόν στη συσκευή σύνδεσης.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Έγκριση άλλης συσκευής;</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Συσκευή: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Σαρώστε το QR της συσκευής σύνδεσης ή εισαγάγετε τον κωδικό.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Αυτή η συσκευή δεν έχει συνδρομή. Κάντε πρώτα συνδρομή.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Η απόδειξη συνδρομής αυτής της συσκευής θα σταλεί στη συσκευή του QR. Εγκρίνετε μόνο αν η συσκευή είναι μπροστά σας και ξεκινήσατε εσείς τη διαδικασία.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>Δεν ήταν δυνατή η σάρωση του QR. Εισαγάγετε τον κωδικό.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Σάρωση QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Έγκριση άλλης συσκευής</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Η επιβεβαίωση στάλθηκε.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Αγορά ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Αγορά ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Οι πρώτες {0} ημέρες είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Οι πρώτες {0} εβδομάδες είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Οι πρώτοι {0} μήνες είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Τα πρώτα {0} έτη είναι δωρεάν.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Δεν εγκρίθηκε.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Αυτό το προϊόν δεν έχει φορτωθεί ακόμη. Δοκιμάστε ξανά.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Συνδεθείτε ξανά.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Η σύνδεση ακυρώθηκε.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Δεν είναι δυνατή η ανάγνωση των στοιχείων σύνδεσης αυτής της συσκευής. Αποσυνδεθείτε και συνδεθείτε ξανά.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Παρουσιάστηκε πρόβλημα ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Σύνδεση στον διακομιστή</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Μεταφορά με κινητό</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Η μεταφορά ακυρώθηκε.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Βεβαιωθείτε ότι ο αριθμός επιβεβαίωσης ταιριάζει με αυτόν στο κινητό.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Αριθμός επιβεβαίωσης</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>Σαρώστε αυτό το QR από το BellTeam στο κινητό με τη συνδρομή. Αν δεν σαρωθεί, εισαγάγετε τον παρακάτω κωδικό.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Μεταφορά συνδρομής με κινητό</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Αναμονή έγκρισης από το κινητό…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Δεν υπάρχουν εγκεκριμένες συσκευές.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Εγκεκριμένες συσκευές</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Δεν έχει οριστεί ακόμη ο προορισμός της συνδρομής.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Αυτή η συσκευή είναι ήδη διαθέσιμη.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Εβδομαδιαία</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Μηνιαία</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>Κάθε 3 μήνες</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>Κάθε 6 μήνες</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Ετήσια</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Επανέλεγχος</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Σύνδεση μέσω περιηγητή</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Συνδεδεμένο με Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Δεν έχετε συνδεθεί.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Αναμονή σύνδεσης στον περιηγητή…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Ενεργή συνδρομή</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Χωρίς συνδρομή</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Διακοπή μέσω Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Διακοπή</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Διακοπή με Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Θα διακοπούν όλες οι άλλες συσκευές που είναι συνδεδεμένες σε αυτόν τον λογαριασμό. Αυτή η συσκευή θα συνεχίσει να λειτουργεί. Θα συνδεθείτε ξανά στο πρόγραμμα περιήγησης. Επιλέξτε τον τρόπο που χρησιμοποιήσατε για σύνδεση.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Θα διακοπούν όλες οι άλλες συσκευές που είναι συνδεδεμένες σε αυτόν τον λογαριασμό. Αυτή η συσκευή θα συνεχίσει να λειτουργεί. Θα συνδεθείτε ξανά μέσω Google.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Διακοπή άλλων συσκευών</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Λογαριασμός και συνδρομή</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>Δεν μπορείτε να αγοράσετε εδώ από συσκευή που συνδέθηκε μέσω προγράμματος περιήγησης. Κάντε μεταβίβαση από το τηλέφωνο με τη συνδρομή.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Ενεργή συνδρομή ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Αγοράστε από iPhone, iPad ή Mac και συνδέστε αυτόν τον διακομιστή.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>1ος μήνας δωρεάν</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Διαχείριση ή ακύρωση</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Δεν θα ανανεωθεί. Ισχύει έως {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Αυτή η εφαρμογή απαιτεί συνδρομή. Για δωρεάν χρήση, δημιουργήστε τη δική σας έκδοση από τον δημόσιο πηγαίο κώδικα.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/μήνα (με φόρο)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Αγορά</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Η δωρεάν περίοδος είναι ενεργή.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Δεν μπορείτε να αγοράσετε από αυτήν τη συσκευή. Μια συνδρομή από {0} μπορεί επίσης να χρησιμοποιηθεί σε αυτήν την εφαρμογή με τον ίδιο διακομιστή.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Λήξη: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Έλεγχος αγοράς</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Το κλειδί προστέθηκε στο {0}, αλλά η σύνδεση δεν επιβεβαιώθηκε. Πατήστε «Έλεγχος σύνδεσης».</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Το Mac απέρριψε τη σύνδεση. Βεβαιωθείτε ότι η «Απομακρυσμένη σύνδεση» είναι ενεργή στις «Ρυθμίσεις συστήματος &gt; Γενικά &gt; Κοινή χρήση» του Mac.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>Η σύνδεση απορρίφθηκε από {0}. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Αυτό το κλειδί ίσως δεν έχει προστεθεί ακόμη στο {0}.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>Το {0} δεν αποκρίθηκε. Βεβαιωθείτε ότι το {1} είναι ενεργό και στο ίδιο δίκτυο. Η λειτουργία θα συνεχιστεί αυτόματα μόλις ενεργοποιηθεί.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Η συσκευή είναι σε αναστολή ή δεν είναι προσβάσιμη μέσω δικτύου. Η λειτουργία θα συνεχιστεί αυτόματα μόλις ενεργοποιηθεί.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>Το κλειδί SSH λείπει ή δεν λειτουργεί. Ελέγξτε το «Κλειδί» παρακάτω.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Το κλειδί κεντρικού υπολογιστή αυτής της συσκευής δεν είναι ακόμη αξιόπιστο ή έχει αλλάξει. Ελέγξτε το αποτύπωμα από το «Έλεγχος κλειδιού κεντρικού υπολογιστή».</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Δεν βρέθηκε η καταχώριση αυτής της συσκευής. Ανανεώστε τη λίστα.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Δεν αναγνωρίστηκε η αιτία αποτυχίας σύνδεσης. Περιμένετε λίγο και ελέγξτε ξανά.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>Το {0} δεν είναι δυαδική τιμή.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Μηχάνημα Linux</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Η συσκευή δεν έχει οριστεί σωστά. Επιλέξτε την ξανά από τη λίστα.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Ο φάκελος πρέπει να είναι απόλυτη διαδρομή στη συσκευή που αρχίζει με μονάδα δίσκου (π.χ. C:\Users\alice\work\app). Χρησιμοποιήστε μόνο «\» ως διαχωριστικό. Δεν επιτρέπονται «/», «.», «..», κενά τμήματα ή τελικό «\».</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Ο φάκελος πρέπει να είναι απόλυτη διαδρομή στη συσκευή που αρχίζει με «/» (π.χ. /Users/alice/work/app). Δεν επιτρέπονται «.», «..», κενά τμήματα ή τελικό «/».</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Ορίστε και τη συσκευή και τον φάκελο. Για εκτέλεση μέσα στο BellTeam, αφήστε και τα δύο κενά.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Μη έγκυρη μορφή κεντρικού υπολογιστή. Εισαγάγετε μόνο διεύθυνση IP ή όνομα κεντρικού υπολογιστή.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της λίστας συσκευών στο BellTeam. Ζητήστε από τον διαχειριστή να την ελέγξει.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Η λειτουργία συσκευών δεν εκτελείται τώρα στον διακομιστή. Περιμένετε λίγο και φορτώστε ξανά.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Το περιεχόμενο του κλειδιού δεν αποστέλλεται από αυτήν την οθόνη. Εισαγάγετέ το μόνο στο πεδίο που άνοιξε.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Δεν αναγνωρίστηκε ο τύπος κλειδιού. Ανοίξτε ξανά την οθόνη.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Το πεδίο κλειδιού δεν μπορεί να ανοίξει τώρα. Περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>Το BellTeam δεν μπόρεσε να προετοιμάσει τη σύνδεση με τη συσκευή. Ενημερώστε τον διακομιστή BellTeam και δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Ο προορισμός της συσκευής άλλαξε κατά τη ρύθμιση. Πατήστε ξανά «Ρύθμιση».</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Μη έγκυρη μορφή χρήστη. Εισαγάγετε το όνομα σύνδεσης στη συσκευή.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Η θύρα πρέπει να είναι αριθμός από 1 έως 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>Το αναγνωριστικό συσκευής πρέπει να περιέχει πεζά λατινικά γράμματα, αριθμούς ή παύλες.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Επιλέξτε ξανά τον κάτοχο της συσκευής.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Μη έγκυρη μορφή εισόδου. Ελέγξτε κάθε πεδίο.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Το ίδιο αναγνωριστικό συσκευής είναι ήδη καταχωρισμένο. Επιλέξτε άλλο.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Το αποτύπωμα δεν αντιστοιχεί στο τρέχον κλειδί κεντρικού υπολογιστή της συσκευής. Η εμπιστοσύνη δεν ανανεώθηκε. Ελέγξτε ξανά το αποτύπωμα στη συσκευή.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Λανθασμένος κωδικός πρόσβασης.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>Το {0} δεν δέχεται σύνδεση με κωδικό πρόσβασης. Αλλάξτε τη ρύθμιση του {1} ή προσθέστε το κλειδί με άλλον τρόπο.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η προσθήκη. Δοκιμάστε ξανά</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Ο προορισμός της συσκευής άλλαξε κατά την προσθήκη. Δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Βεβαιωθείτε ότι το {1} είναι ενεργό και στο ίδιο δίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>Το κλειδί SSH δεν λειτούργησε. Ρυθμίστε το ξανά από το «Κλειδί» παρακάτω και δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Δεν ήταν δυνατή η προσθήκη του κλειδιού στο {0}. Δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Κάτοχος συσκευής</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Δική μου συσκευή</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>Το port δεν είναι ακέραιος.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Εισαγάγετε το αποτύπωμα που εμφανίζεται στη συσκευή.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Το αποτύπωμα αρχίζει με «SHA256:» και ακολουθούν 43 χαρακτήρες. Εισαγάγετέ το ακριβώς όπως εμφανίζεται στη συσκευή.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>Το αναγνωριστικό συσκευής περιέχει πεζά λατινικά γράμματα, αριθμούς και παύλες και αρχίζει με γράμμα ή αριθμό (π.χ. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Ο κεντρικός υπολογιστής είναι μόνο διεύθυνση IP ή όνομα κεντρικού υπολογιστή (π.χ. 192.168.1.12). Μην συμπεριλάβετε user@, θύρα ή διαδρομή.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Ο χρήστης είναι το όνομα σύνδεσης στη συσκευή (π.χ. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Η θύρα είναι αριθμός από 1 έως 65535 (συνήθως 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Δεν φορτώθηκε η κατάσταση. Θα συνεχίσουμε μετά την επανασύνδεση…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Μη έγκυρη μορφή συσκευής.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>Λείπει το terminalId.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Ελέγξτε πρώτα το {0}. Δεν θα ζητηθεί κωδικός πρόσβασης πριν ελεγχθεί το κλειδί κεντρικού υπολογιστή.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Ρυθμίστε πρώτα το κλειδί SSH. Δεν υπάρχει ακόμη κλειδί για προσθήκη.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Το πεδίο κωδικού πρόσβασης δεν μπορεί να ανοίξει τώρα. Περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Αυτό το BellTeam δεν υποστηρίζει ακόμη την προσθήκη κλειδιού στο {0} από την εφαρμογή.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Επαναρύθμιση</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Ρύθμιση</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Κλειδί στη συσκευή</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Κλειδί στο BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Προσθέστε τον OpenSSH Server από «Ρυθμίσεις &gt; Σύστημα &gt; Προαιρετικές δυνατότητες» των Windows και εκκινήστε την υπηρεσία sshd.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Εγκαταστήστε το openssh-server στο Linux και εκκινήστε το sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Ενεργοποιήστε την «Απομακρυσμένη σύνδεση» στις «Ρυθμίσεις συστήματος &gt; Γενικά &gt; Κοινή χρήση» του Mac.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Συνδέεται</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Δεν συνδέεται</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Αυτό το BellTeam δεν υποστηρίζει ακόμη ρύθμιση κλειδιού από την εφαρμογή</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Δεν διαβάστηκε το αποτέλεσμα ενημέρωσης του Claude Code</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>Το {0} δεν είναι συμβολοσειρά.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Αναμονή ρύθμισης</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Το Claude Code είναι ενημερωμένο{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Το Claude Code ενημερώθηκε{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Το Claude Code δεν ενημερώθηκε. Θα χρησιμοποιηθεί η εγκατεστημένη έκδοση</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>Κλειδί SSH</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>Κλειδί sudo</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Προσθήκη κλειδιού στο {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Δεν διαβάστηκε η διεύθυνση IPv4 αυτού του PC. Εισαγάγετε τον κεντρικό υπολογιστή.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Αυτό το PC είναι συνδεδεμένο με λογαριασμό τομέα. Στο πεδίο χρήστη, εισαγάγετε το όνομα σύνδεσης μέσω SSH.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Δεν υπάρχει το αρχείο κλειδιού κεντρικού υπολογιστή αυτού του PC ({0}). Προσθέστε τον OpenSSH Server, εκκινήστε μία φορά την υπηρεσία «OpenSSH SSH Server» και ελέγξτε ξανά. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Δεν διαβάστηκε το αρχείο κλειδιού κεντρικού υπολογιστή αυτού του PC (ανεπαρκή δικαιώματα ανάγνωσης). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Δεν διαβάστηκε το αρχείο κλειδιού κεντρικού υπολογιστή αυτού του PC (δεν ανοίγει). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Το αρχείο κλειδιού κεντρικού υπολογιστή αυτού του PC δεν είναι κλειδί ed25519 ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της μορφής του αρχείου κλειδιού κεντρικού υπολογιστή αυτού του PC. Δεν καταγράφηκε καμία εμπιστοσύνη. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση του κλειδιού κεντρικού υπολογιστή αυτού του PC. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>Στις «Ρυθμίσεις &gt; Σύστημα &gt; Προαιρετικές δυνατότητες» των Windows, προσθέστε τον διακομιστή OpenSSH και εκκινήστε την υπηρεσία «OpenSSH SSH Server».</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>Ο διακομιστής OpenSSH δεν είναι ενεργός.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Δεν ήταν δυνατό να ελεγχθεί αν ο διακομιστής OpenSSH είναι ενεργός.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>Μπορείτε να επαληθεύσετε το αποτύπωμα από τις «Άλλες μέθοδοι».</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Αυτό το PC δεν αποκρίνεται σε αυτή τη διεύθυνση. Ελέγξτε τον κεντρικό υπολογιστή που εισαγάγατε. Δεν καταγράφηκε καμία εμπιστοσύνη.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Ο προορισμός σύνδεσης της συσκευής άλλαξε κατά τον έλεγχο. Πατήστε ξανά «Έλεγχος αυτού του PC».</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>Το BellTeam δεν μπορεί τώρα να ελέγξει αυτό το PC. Βεβαιωθείτε ότι το PC είναι ενεργό και στο ίδιο δίκτυο και δοκιμάστε ξανά αργότερα.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Ελήφθη · μη επιβεβαιωμένη ολοκλήρωση</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Μη επιβεβαιωμένη ολοκλήρωση σε παραλήπτη</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Δεν υποστηρίζεται ακόμη η προώθηση μηνυμάτων με εικόνες. Στείλτε μόνο το κείμενο ως νέο μήνυμα.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Δεν βρέθηκε το μήνυμα προς προώθηση. Ανανεώστε την οθόνη και δοκιμάστε ξανά.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Έως 20MiB ανά αρχείο και 5 αρχεία ανά αποστολή. Μειώστε τα ή στείλτε τα χωριστά.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Το περιεχόμενο προώθησης δεν έγινε δεκτό.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d/M (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Προώθηση</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Κοινοποίηση · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Κοινοποίηση</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(εικόνα)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Το αρχικό μήνυμα δεν βρέθηκε</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Δεν υποστηρίζεται ακόμη η κοινοποίηση αρχείων εκτός από εικόνες. Αφαιρέστε τα αρχεία και στείλτε μόνο κείμενο, URL ή εικόνες.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Το περιεχόμενο κοινοποίησης δεν έγινε δεκτό. Έως 20.000 χαρακτήρες και 20 URL.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Έλεγχος παραλαβής</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Ελήφθη · αναμονή εφαρμογής</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Διακόπηκε</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Παραδόθηκε</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Αποτυχία παράδοσης</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Δεν είναι δυνατή η εμφάνιση του αρχικού μηνύματος</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της μορφής απόκρισης των ενημερώσεων.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της μορφής απόκρισης του σχεδίου ενημέρωσης.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του στόχου του σχεδίου ενημέρωσης.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Δεν είναι δυνατή η εκτέλεση του ίδιου σχεδίου με αίτημα άγνωστου αποτελέσματος. Ελέγξτε το αρχικό αίτημα ή λάβετε νέο σχέδιο.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση του αποτελέσματος του ίδιου αιτήματος ενημέρωσης. Ελέγξτε το χωρίς επανάληψη αποστολής.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Ελέγξτε το σχέδιο ενημέρωσης και συναινέστε στις απαιτούμενες επανεκκινήσεις.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Η ενημέρωση δεν έγινε δεκτή. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση παραλαβής. Ελέγξτε το αποτέλεσμα του αιτήματος με ID {0}. Η ενημέρωση δεν θα σταλεί ξανά αυτόματα. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Παραλαβή</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Ελήφθη</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Δεν ελήφθη</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Άγνωστο</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Μη διαθέσιμη έκδοση</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Ίδια με τη δημόσια έκδοση</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Αδυναμία λήψης</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Αδυναμία ελέγχου συμβατότητας</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Γίνεται έλεγχος</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Η ενημέρωση απέτυχε</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Η ενημέρωση δεν ολοκληρώθηκε. Δείτε τον λόγο στις «Λεπτομέρειες».</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Ενημερώθηκε</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>Εγκαταστάθηκε νέα έκδοση για: {0}.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>Υπάρχει ενημέρωση για {0}</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Υπάρχει νέα έκδοση.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} διαθέσιμες ενημερώσεις</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>Νέα έκδοση για: {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Ελέγχεται αν όλα είναι ενημερωμένα.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Όλα είναι ενημερωμένα</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Δεν υπάρχουν νέες ενημερώσεις προς το παρόν.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Όλα τα διαθέσιμα είναι ενημερωμένα</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>Για {0} δεν υπάρχει ακόμη έκδοση συμβατή με το τρέχον σύστημα. Όταν κυκλοφορήσει, θα μπορείτε να την ενημερώσετε εδώ.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Περιμένετε λίγο και ελέγξτε ξανά.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος ενημερώσεων</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Γίνεται ενημέρωση</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Μπορείτε να κλείσετε αυτή την οθόνη μέχρι να ολοκληρωθεί.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Έλεγχος αποτελέσματος ενημέρωσης</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Το αποτέλεσμα της ενημέρωσης δεν έχει ακόμη επιβεβαιωθεί.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Ενσωματωμένη έκδοση </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Ενημερώθηκε {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d/M H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Μη επιβεβαιωμένο</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Επιτυχία</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Προετοιμασία</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Μετάβαση στη νέα έκδοση</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Επανασύνδεση</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Έλεγχος λειτουργίας</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Η ενημέρωση ολοκληρώθηκε</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Έλεγχος αποτελέσματος</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Έλεγχος πριν την επαναφορά</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Πριν την ενημέρωση</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Έναρξη ενημέρωσης</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Έλεγχος σχεδίου διακομιστή</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Εκτέλεση</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Άγνωστη έκδοση</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Προεγκατεστημένη έκδοση</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Έκδοση {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Έκδοση που δημοσιεύτηκε {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Τελευταία δημόσια έκδοση</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Τρέχουσα έκδοση</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Είσαι</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Σκοπός</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Προϋπόθεση</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Πότε</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Κάνε</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Επιτρέπεται</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Μην κάνεις</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Λόγος</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Αντίγραφο:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Απαιτείται σύνδεση.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>επικολλημένη εικόνα.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Προσθέστε τα αρχεία αφού ολοκληρωθεί η φόρτωση.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Η φόρτωση των αρχείων απέτυχε. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Έλεγχος σύνδεσης…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Συνδεθείτε σε αυτόν τον διακομιστή.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Ο διακομιστής απέρριψε τον έλεγχο ταυτότητας. Ελέγξτε τις ρυθμίσεις του.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Η σύνδεση απέτυχε.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Σε σύνδεση</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>Δωμάτιο {0} ατόμων</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Επεξεργασία δωματίου</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Επεξεργασία μελών</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Η εξαγωγή απέτυχε ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Γρήγορο</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Δεν είναι δυνατή η προώθηση τώρα.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση του αποτελέσματος. Πριν επαναλάβετε, ανανεώστε και ελέγξτε την τρέχουσα κατάσταση.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Η προώθηση έγινε δεκτή. Η ενημέρωση της συνομιλίας απέτυχε. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Δωμάτιο</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Συνδεδεμένο · Λήψη νέων μηνυμάτων</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Η λήψη νέων μηνυμάτων σταμάτησε.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Επανασύνδεση για νέα μηνύματα…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Τεχνητά δεδομένα προεπισκόπησης</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Έλεγχος της εφαρμογής Windows</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Τεχνικός συνεργάτης</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Αυτά είναι τεχνητά δεδομένα προεπισκόπησης.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Ανάπτυξη εφαρμογής Windows</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Το Codex περιμένει έγκριση.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} σε σύνδεση</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Ξεκαρφίτσωμα</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Καρφίτσωμα</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Εργάζεται</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Σε σύνδεση · Αναμονή</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Εκτός σύνδεσης</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Θέλω οι συνομιλίες να διαβάζονται εύκολα και στα Windows.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Έλεγχος εμφάνισης εικόνων και καρτών.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Δοκιμαστική εισαγωγή</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Από πού να ξεκινήσουμε;</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Έλεγχος εικόνας</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Εξαγωγή συνομιλίας</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Προφίλ
+
+Θέση
+{2}
+
+Υπόβαθρο, εμφάνιση και σχέσεις
+{3}
+
+Προσωπικότητα και τρόπος σκέψης
+{4}
+
+Τρόπος ομιλίας
+{5}
+
+Αρμοδιότητες
+{6}
+
+AI
+Τύπος AI: {7}
+Μοντέλο: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Κοινή εργασία σε αυτό το δωμάτιο
+{1}
+
+Μέλη
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Επιλέξτε μέλος ή δωμάτιο αριστερά για να ξεκινήσετε συνομιλία.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της αυτόματης επιλογής απαντητή. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Η αποθήκευση έγινε δεκτή, αλλά δεν επιβεβαιώθηκε η ενημέρωση της λίστας. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Αφαίρεση συνημμένης εικόνας {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Ανανέωση κάθε δευτερόλεπτο</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Η αποστολή έγινε δεκτή. Η ενημέρωση της συνομιλίας απέτυχε. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Φόρτωση εικόνας…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Αποστολή…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Η οθόνη είναι κενή</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Θα ξεκινήσει με το επόμενο μήνυμα</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Δεν υπάρχει σύνδεση με το BellTeam. Ανοίξτε το BellTeam, συνδεθείτε και δοκιμάστε ξανά την κοινή χρήση.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Δεν υπάρχει κάτι για κοινή χρήση.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Η κοινή χρήση έγινε δεκτή. Η ενημέρωση της συνομιλίας απέτυχε. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Αποσυνδεθήκατε.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Διακοπή…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>Με την ομάδα, στο ίδιο γραφείο.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Ορίστε προορισμό σύνδεσης.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Δεν λάβαμε το αποτέλεσμα σύνδεσης. Δοκιμάστε ξανά με νέο κωδικό.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Ο κωδικός είναι λάθος ή έχει ήδη χρησιμοποιηθεί.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση των στοιχείων σύνδεσης.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>Το BellTeam απέρριψε τη σύνδεση ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Αλλαγή λειτουργίας εκτέλεσης</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Προβολή λεπτομερειών θέσης</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>Κατάσταση MCP και επανασύνδεση</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Ροή προόδου συνομιλίας</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Προεπιλογή (συντονιστής)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Προς {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Εισαγάγετε όριο μνήμης από 1 έως 1024 GB. Αν μείνει κενό, ισχύει το όριο του κοντέινερ.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Ορίστε το ποσοστό πρώιμης αναστολής από 10 έως 95%.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Ορίστε το ποσοστό αναβολής υπενθύμισης από 15 έως 99%.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Το ποσοστό πρώιμης αναστολής πρέπει να είναι μικρότερο από το ποσοστό αναβολής υπενθύμισης.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Ορίστε τον χρόνο μέχρι να αδρανοποιηθεί η θέση από 1 έως 1440 λεπτά.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Προετοιμασία.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Εφαρμογή. Το BellTeam θα επανεκκινηθεί και ενδέχεται να υπάρξει προσωρινή διακοπή σύνδεσης.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Η εφαρμογή ολοκληρώθηκε.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Η εφαρμογή απέτυχε.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της κατάστασης ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Επαναφέρθηκε το αρχικό όριο μνήμης.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Απέτυχε και η επαναφορά του αρχικού ορίου μνήμης. Ελέγξτε την κατάσταση του διακομιστή.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η επαναφορά του αρχικού ορίου μνήμης. Ελέγξτε την κατάσταση του διακομιστή.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Εισαγάγετε το όριο μνήμης του κοντέινερ από {0} έως {1} GB. Αν μείνει κενό, δεν υπάρχει όριο.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Έλεγχος μνήμης</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Ορίστε τη μνήμη για τις θέσεις και το όριο μνήμης του κοντέινερ.</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>കണക്ഷൻ മാറ്റുക</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>ബാഹ്യ ലോഗിനായി HTTPS കണക്ഷൻ വിലാസം നൽകുക.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Access-ൽ ലോഗിൻ ചെയ്യുക. പൂർത്തിയായാൽ സ്വയം കണക്റ്റ് ചെയ്യും.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>ലോഗിൻ ശേഷമുള്ള കണക്ഷൻ സ്ഥിരീകരിക്കാനായില്ല. കണക്ഷൻ വിലാസം പരിശോധിക്കുക.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>ലോഗിൻ സ്ക്രീൻ തുറക്കുന്നു…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷൻ നിർത്താൻ Google Play-യിലെ സബ്‌സ്‌ക്രിപ്‌ഷൻ മാനേജ്മെന്റിൽ റദ്ദാക്കുക.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>ആദ്യ മാസം സൗജന്യമാണ് (Google Play ആദ്യ സൗജന്യ ഓഫർ). സൗജന്യ കാലയളവിന് ശേഷം, ബട്ടണിൽ കാണുന്ന Google Play നിരക്കിൽ എല്ലാ മാസവും സ്വയം പുതുക്കും. പുതുക്കൽ തീയതിക്ക് 24 മണിക്കൂർ മുമ്പ് Google Play-യിലെ “സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ” വഴി റദ്ദാക്കാത്ത പക്ഷം തുടരും.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷൻ Google Play-ലായതിനാൽ ഈ നടപടി അത് റദ്ദാക്കില്ല. Google Play-യിലെ “സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ” വഴി റദ്ദാക്കുക.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>പേജ് തുറക്കാനായില്ല. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>ടീം, AI, ഉപകരണം, ഡിസ്പ്ലേ തുടങ്ങിയ ക്രമീകരണങ്ങൾ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>ഈ ആപ്പിനെക്കുറിച്ച്</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>ആപ്പ് പതിപ്പ്</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>കണക്ഷൻ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>കണക്റ്റുചെയ്‌ത സെർവർ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>സൈൻ ഔട്ട്</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>ഉപയോഗം, ബില്ലിംഗ്, ഉപകരണം മാറ്റൽ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>സെവർ സോഫ്റ്റ്‌വെയറും പ്രാരംഭ സജ്ജീകരണ മാർഗ്ഗനിർദ്ദേശവും സൗജന്യമാണ്. സെർവറും AI-യും നിങ്ങളുടെ സ്വന്തം കരാറിൽ ഉപയോഗിക്കുന്നു.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>സ്വകാര്യതാ നയം</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>പിന്തുണ</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>അജ്ഞാതം</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>ഫയൽ ചേർക്കുക</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>ചിത്രം ചേർക്കാനായില്ല. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>അറിയിപ്പ് രജിസ്ട്രേഷൻ</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box സൈൻ ഇൻ</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam സബ്‌സ്‌ക്രിപ്‌ഷൻ പരിശോധിക്കൽ</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>ചാർട്ട്</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>ബന്ധചിത്രം</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>പുതിയതിലേക്ക്</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>ക്രമീകരണം</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>അറിയിപ്പിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Approval Box അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>അടയ്ക്കുക</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>ഫോർവേഡ്</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>പുതിയ സന്ദേശങ്ങൾ</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>ചാർട്ട് അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>അംഗ സമ്പർക്കം</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>ബന്ധചിത്ര അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>യുടെ സന്ദേശഭാഗത്തിന് മറുപടി</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>യ്ക്ക് മറുപടി</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>സന്ദേശം</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>പുതിയതിലേക്ക്</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>അംഗങ്ങളെയും റൂമുകളെയും തിരയുക</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>അയയ്‌ക്കുക</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>അംഗങ്ങളുടെ മറുപടികൾ, രഹസ്യവിവര ഇൻപുട്ട്, തിരഞ്ഞെടുക്കേണ്ട കാര്യങ്ങൾ</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>തിരികെ</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>ക്രമീകരണം തുറക്കുക</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>അംഗ ക്രമീകരണം തുറക്കുക</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>ഫയൽ ചേർക്കുക</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>ഉദ്ധരണം ഒഴിവാക്കുക</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>അടയ്ക്കുക</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>അറ്റാച്ച്മെന്റ് നീക്കുക</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ബന്ധപ്പെടുക</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>നടത്തിപ്പ്</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>വീണ്ടും അമർത്തിയാൽ സൈൻ ഔട്ട് ചെയ്യും (സെർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും മായില്ല)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>എല്ലാ മാസവും സ്വയം പുതുക്കും. പുതുക്കൽ തീയതിക്ക് 24 മണിക്കൂർ മുമ്പ് Google Play-യിലെ “സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ” വഴി റദ്ദാക്കാത്ത പക്ഷം തുടരും.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷൻ നിയന്ത്രിക്കുക/റദ്ദാക്കുക</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>പരിശോധിച്ചു. സബ്‌സ്‌ക്രിപ്‌ഷൻ സജീവമാണ്.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>പരിശോധിച്ചു. സജീവ സബ്‌സ്‌ക്രിപ്‌ഷൻ കണ്ടെത്തിയില്ല.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>ഷെഡ്യൂൾ</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>ലക്ഷ്യങ്ങൾ</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>സംഭാഷണം കയറ്റുമതി ചെയ്യുക</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ അംഗം</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ റൂം</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>പ്രൊഫൈലും പ്രവർത്തനങ്ങളും</value></data>
+</root>

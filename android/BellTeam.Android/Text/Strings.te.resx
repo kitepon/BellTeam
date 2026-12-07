@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>కనెక్షన్ మార్చండి</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>బాహ్య లాగిన్‌కు HTTPS కనెక్షన్‌ను ఇవ్వండి.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Accessతో లాగిన్ చేయండి. పూర్తయ్యాక ఆటోమేటిక్‌గా కనెక్ట్ అవుతుంది.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>లాగిన్ తర్వాత కనెక్షన్‌ను నిర్ధారించలేకపోయాం. కనెక్షన్‌ను తనిఖీ చేయండి.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>లాగిన్ తెరుస్తోంది…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ ఆపడానికి, Google Playలో సబ్‌స్క్రిప్షన్‌ల నిర్వహణ నుంచి రద్దు చేయండి.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>మొదటి నెల ఉచితం (Google Play తొలి ఉచిత ఆఫర్). ఉచిత కాలం తర్వాత, బటన్‌పై చూపిన Google Play ధరకు ప్రతి నెల ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. పునరుద్ధరణ తేదీకి 24 గంటల ముందు Google Playలోని “సబ్‌స్క్రిప్షన్‌లు”లో రద్దు చేయకపోతే కొనసాగుతుంది.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ Google Playకు చెందినది, కాబట్టి ఈ చర్యతో రద్దు కాదు. Google Playలోని “సబ్‌స్క్రిప్షన్‌లు” నుంచి రద్దు చేయండి.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>పేజీని తెరవలేకపోయాం. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>టీమ్, AI, పరికరాలు, డిస్‌ప్లే తదితర సెట్టింగ్‌లు</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>ఈ యాప్ గురించి</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>యాప్ వెర్షన్</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>కనెక్షన్</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>కనెక్ట్ అయిన సర్వర్</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>సైన్ అవుట్</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>వినియోగం, బిల్లింగ్, పరికరం మార్పు</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>సర్వర్, ప్రారంభ సెటప్ గైడ్ ఉచితం. సర్వర్, AIలను మీ స్వంత ఒప్పందాలతో వాడాలి.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>గోప్యతా విధానం</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>సహాయం</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>తెలియదు</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>ఫైల్ జోడించండి</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>చిత్రాన్ని జోడించలేకపోయాం. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>నోటిఫికేషన్ నమోదు</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box సైన్-ఇన్</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam సబ్‌స్క్రిప్షన్ తనిఖీ</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>చార్ట్</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>సంబంధ పటం</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>తాజాకి</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>సెట్టింగ్‌లు</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>నోటిఫికేషన్ సంభాషణ దొరకలేదు. సభ్యులు, రూమ్‌ల జాబితాను రిఫ్రెష్ చేయండి.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Approval Box సభ్యుడి సంభాషణ దొరకలేదు. సభ్యులు, రూమ్‌ల జాబితాను రిఫ్రెష్ చేయండి.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>మూసివేయి</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>ఫార్వర్డ్</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>కొత్త సందేశాలు</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>చార్ట్ సభ్యుడి సంభాషణ దొరకలేదు. సభ్యులు, రూమ్‌ల జాబితాను రిఫ్రెష్ చేయండి.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>సభ్యుల మధ్య సంప్రదింపు</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>సంబంధ పటం సభ్యుడి సంభాషణ దొరకలేదు. సభ్యులు, రూమ్‌ల జాబితాను రిఫ్రెష్ చేయండి.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>వ్యాఖ్యలోని భాగానికి ప్రత్యుత్తరం</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>కు ప్రత్యుత్తరం</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>సందేశం</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>తాజాకి</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>సభ్యులు, రూమ్‌లు వెతకండి</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>పంపు</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>సభ్యుల ప్రత్యుత్తరాలు, రహస్య సమాచారం నమోదు, మీరు ఎంచుకోవాల్సినవి</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>వెనుకకు</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>సెట్టింగ్‌లు తెరవండి</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>సభ్యుడి సెట్టింగ్‌లు తెరవండి</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>ఫైల్ జోడించండి</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>కోట్ రద్దు చేయండి</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>మూసివేయి</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>జోడింపును తీసేయండి</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>వినియోగ నిబంధనలు</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>మమ్మల్ని సంప్రదించండి</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>నిర్వాహకుడు</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>మళ్లీ నొక్కితే సైన్ అవుట్ అవుతారు (సర్వర్ సంభాషణలు, సెట్టింగ్‌లు తొలగవు)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>ప్రతి నెల ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. పునరుద్ధరణ తేదీకి 24 గంటల ముందు Google Playలోని “సబ్‌స్క్రిప్షన్‌లు”లో రద్దు చేయకపోతే కొనసాగుతుంది.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ నిర్వహణ/రద్దు</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>తనిఖీ పూర్తయింది. సబ్‌స్క్రిప్షన్ సక్రియంగా ఉంది.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>తనిఖీ పూర్తయింది. సక్రియ సబ్‌స్క్రిప్షన్ దొరకలేదు.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>షెడ్యూల్‌లు</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>లక్ష్యాలు</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>సంభాషణను ఎగుమతి చేయి</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ సభ్యుడు</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ రూమ్</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>ప్రొఫైల్, చర్యలు</value></data>
+</root>

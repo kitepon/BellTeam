@@ -12,6 +12,7 @@
     <!-- The Mac app bundles the same three files for its server setup screen. -->
     <EmbeddedResource Include="../../ios/BellBot/BellBot/Assets.xcassets/BellPortrait.imageset/bell-portrait.png" LogicalName="BellPortrait.png" />
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
+    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <InternalsVisibleTo Include="BellTeam.Linux.Tests" />
     <ProjectReference Include="../../windows/BellTeam.Core/BellTeam.Core.csproj" />

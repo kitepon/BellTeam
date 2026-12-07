@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Gagal menulis rekod respons Apple. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Ditarik balik</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} menarik balik</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Jawapan</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Lampiran: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Disalin</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Salin teks sambung semula</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Ditangguhkan. Pulihkan untuk menjawab semula.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Arahan kepada AI</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Balas arahan tanpa pilih</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Pulihkan</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>Tangguh</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Lihat dalam Carta</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Komen (pilihan)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Lampir fail</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Buang</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>Gagal melampirkan. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Maks. 20 MB setiap fail.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box tidak menerima jenis fail ini.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>Apabila pilihan dipilih, komen dan lampiran ini turut dihantar.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Buka chat {0}</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>Menghantar jawapan…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Pilih jawapan</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Jawab</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Batal</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Balas dengan arahan</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Tulis arahan kepada AI</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Hantar arahan</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Pautan tugas</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Buka tugas dalam Carta</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Pilih kelulusan untuk melihat tugas berkaitan.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Pilih kelulusan untuk melihat butirannya.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>Syor AI: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Diterima {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Tarikh akhir {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Latar</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Buka pautan dalam pelayar</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Lampiran</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Kelulusan ini diterima dari luar BellTeam</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Sejarah</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Dijawab. Tugas selesai.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Kandungan kelulusan dan tugas ini tidak sepadan. Semak dalam Carta.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>Apabila dijawab, tugas selesai dan tugas seterusnya boleh bermula. Jika jawapan tidak menentukannya, kelulusan baharu akan dimasukkan dalam tugas.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Disyorkan</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, disyorkan</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Imej lampiran {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Imej lampiran</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Cuba sekarang</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Cuba lagi</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Semak semula</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>Tugas dalam Carta sedang menunggu jawapan ini</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Tarikh akhir</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Ke senarai</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Dari luar</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Dijawab</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Disambungkan ke Carta. Kelulusan dipautkan kepada tugas dalam Carta.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Putuskan</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Sambung</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>Belum disambungkan ke Carta. Sambungkannya untuk memautkan kelulusan kepada tugas dalam Carta.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>Gagal membaca status sambungan. Tunggu sebentar, kemudian muat semula.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Sambungan Carta</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Buka semula</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Nampaknya skrin Approval Box tidak dibuka. Tekan “Buka semula”.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Sambung semula</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Kembali</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Lihat semua</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>{0} kelulusan luar disembunyikan.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>{0} kelulusan BellTeam disembunyikan.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Tiada kelulusan sepadan dengan penapis.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Lihat selesai</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>Tangguh {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box belum tersedia pada peranti ini. Jawab melalui aplikasi Approval Box.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Tutup</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Semua</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Luar</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Selesai</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, {0} menunggu jawapan</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>Langsung</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Jawapan hari ini</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Tunggu</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Segera</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>Tangguh</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>Tempoh menunggu kebenaran tamat. Sambung semula.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Imej tersimpan gagal dimuatkan.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Pilih ahli.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Pilih {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Gagal memuatkan imej.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Gagal memuatkan maklumat imej.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Menunggu imej</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Imej kecil semasa</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Imej besar semasa</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Tukar imej</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Laras imej</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Menyemak maklumat imej…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Semak hasil simpanan</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Buang pilihan</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Muat semula maklumat imej</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Padam imej kecil</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Padam imej besar (samakan dengan imej kecil)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Seret imej supaya bahagian pilihan muat dalam bingkai.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Zum</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Zum imej avatar</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Kedudukan pangkasan avatar</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Buang foto</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>Foto akan dibuang apabila disimpan.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Pilih imej</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Tidak dapat membuka skrin pelarasan imej.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Format avatar tidak sepadan.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Imej</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Tidak dapat memuatkan imej. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Tidak dapat memuatkan foto.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Tidak dapat menyimpan imej asal. Pilih imej lain.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Had yang telah pulih dalam Antigravity akan turut dikemas kini dalam rekod BellTeam. Kosongkan rekod had yang disahkan untuk akaun ini?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Kosongkan had Antigravity</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Padam pengesahan</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Padam pengesahan {0} untuk Claude? Slot yang sedang berjalan akan terus menggunakan pengesahan semasa sehingga dimulakan semula. Log masuk semula untuk menggunakannya lagi.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Pengesahan {0} untuk Claude telah dipadam.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Versi teras ini tidak menyokong pemadaman pengesahan.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Tidak dapat memadam pengesahan. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>Jangan padam</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Kosongkan rekod had</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0} rekod had telah dikosongkan.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Had yang telah pulih dalam Claude akan turut dikemas kini dalam rekod BellTeam. Kosongkan rekod had yang disahkan untuk slot ini?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>Tiada rekod had untuk dikosongkan. Had semasa dipaparkan.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>Tiada rekod had semasa.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Kosongkan had Claude {0}</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Teras ini tidak menyokong pengosongan rekod had.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Log masuk ke pelayan ini</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Masuk dengan kod pelayan</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Log masuk dengan kod</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Tukar destinasi</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Kod daripada konsol pelayan</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>Tidak dapat menukar sematan. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Nyahsemat</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Semat</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>Bas sesi D-Bus tidak ditemui.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>Tidak dapat memaparkan pemberitahuan desktop. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Tidak bersambung ke D-Bus.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>Pemberitahuan dihentikan. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Tidak dapat menyemak kemas kini yang perlu dimaklumkan.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Kemas kini tersedia. Semak dalam Update.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Tidak dapat menukar tetapan pemberitahuan. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Proses menutup pemberitahuan juga gagal. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Buka</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Pemberitahuan hanya semasa aplikasi aktif.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Pemberitahuan dimatikan.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Peranan peranti ini</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>QR jawapan kelulusan peranti</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Ambil alih daripada peranti induk yang tidak tersedia</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Peranti ini ialah peranti induk.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kod Penyertaan peranti lain</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Luluskan peranti lain</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Menyemak…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Daftarkan peranti yang memaparkan Kod Penyertaan sebagai anak.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Luluskan</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Pendaftaran peranti induk terdahulu akan dibuang. Peranti ini menjadi induk dan peranti anak lain kekal.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Ambil alih dengan Apple</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Ambil alih dengan Google</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Buka jawapan ini pada peranti yang memaparkan Kod Penyertaan.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>Tidak dapat mengesahkan peranan peranti.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Batal</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Simpan</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Tidak dapat mengesahkan hasil tindakan. Semak keadaan semasa.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Tambah corak</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Tambah sasaran peralihan</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Semua tahap</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>Tidak dapat memuatkan tetapan pelayan terkini. Suntingan anda dikekalkan.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Menyemak tetapan pelayan terkini…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Sila pilih</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>Tetapan telah dikemas kini pada skrin lain. Suntingan anda dikekalkan.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Tidak ditentukan</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Padam</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Tetapkan urutan peralihan apabila AI mencapai had penggunaan.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Selesai mengedit</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Turun</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Suntingan skrin ini</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Padam semua corak.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>Syarat AI utama bertindih dalam corak {0} dan {1}.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Tahap penaakulan</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Gantian belum ditetapkan.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>AI utama</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>Tidak dapat menyimpan tetapan. Semak AI, model, tahap penaakulan dan bilangan corak yang dipilih.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Tetapan pelayan terkini</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Memuatkan tetapan gantian…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>Syarat AI utama bertindih. Tukar model atau tahap penaakulan.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Log masuk sebagai Pemilik untuk membuka tetapan ini.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Corak {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Maksimum 10 corak.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>Tidak dapat memuatkan tetapan gantian atau pilihan model.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Pemuatan akan dicuba semula secara automatik.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Tulis ganti dengan suntingan</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>Tetapan gagal disimpan. Suntingan masih ada.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>Tetapan sandaran disimpan.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (disimpan)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>Menyimpan…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Pilih AI dan model bagi setiap peringkat.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Maksimum 4 sasaran bagi setiap corak.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Sasaran {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Sandaran</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Sandaran belum boleh ditetapkan pada pelayan ini.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Respons simpan tidak dapat disahkan. Suntingan masih ada.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Ke atas</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Guna tetapan pelayan</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Memuatkan…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Tetapan ciri tambahan gagal dibaca. Semak sambungan dan pengesahan.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Aktifkan</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Daftarkan medan wajib sebelum mengaktifkan. Nilai rahsia tidak dihantar ke perbualan.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Tetapan disimpan tetapi gagal diterapkan. Semak tetapan dan simpan sekali lagi.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Tetapan</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Telah didaftar · isi hanya untuk mengubah</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Belum ditetapkan</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Padam nilai berdaftar apabila disimpan</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Tetapan disimpan tetapi gagal diterapkan. Tutup dan semak keadaan terkini.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Komen (pilihan)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Komen</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(imej)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Mesej untuk dimajukan</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Majukan ke</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Majukan</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 imej</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} imej</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>{0} fail bukan imej (atau imej terlalu besar) dikecualikan kerana belum boleh dihantar.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Kandungan untuk dikongsi</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Kongsi dengan</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Kongsi</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Edit</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Jeda</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Sambung</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Batalkan</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Tetapan matlamat tidak tersedia untuk ahli ini sekarang.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>{0} tidak boleh dikendalikan untuk matlamat semasa.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Matlamat {0}</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Perkara untuk diubah</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Jika belanjawan dikosongkan, tetapan semasa tidak berubah.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Mengubah objektif akan menetapkan semula penggunaan.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Perbualan telah berubah. Tutup editor ini dan edit semula daripada matlamat semasa.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Objektif</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Belanjawan token</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Simpan objektif dan belanjawan satu demi satu.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Belanjawan token (pilihan)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Tidak ditetapkan</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Kemas kini matlamat</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Matlamat semasa tidak dapat disahkan. Kemas kini keadaan.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>Keadaan matlamat gagal diperoleh.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Kemas kini keadaan</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Tetapkan matlamat</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Matlamat</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Matlamat yang ditetapkan dan keadaan terkini yang diperoleh.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Matlamat gagal dimuatkan</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Kemas kini untuk menyemak.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Matlamat semasa tidak dapat disahkan</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Kemas kini keadaan untuk menyemak.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Tiada matlamat ditetapkan</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>Matlamat gagal diperoleh</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Menyemak matlamat</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Matlamat tidak disokong</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>Tidak aktif</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Keadaan pengesahan AI lain dikembalikan.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Keadaan pengesahan akaun lain dikembalikan.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Sahkan semula AI?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Jangan mula</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Lepaskan pengesahan semasa dan mula</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>Pemasangan AI</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Laman rasmi gagal dibuka. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Kod pengguna</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Kod pengesahan pada halaman rasmi</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Selesaikan pengesahan</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Input pengesahan</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Hantar input</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Sahkan semula</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Sahkan</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Keadaan pengesahan</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Menunggu pengesahan di laman rasmi.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Telah disahkan.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Semak tindakan yang diperlukan untuk pengesahan.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>Pengesahan gagal.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Menyemak keadaan rasmi.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>Keadaan pengesahan gagal dibaca.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Sahkan di laman rasmi</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>Keadaan gagal dibaca. Mencuba lagi. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>Memulakan…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>Papan klip tidak dapat digunakan.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>xdg-open gagal dimulakan: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open tamat dengan {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>Gagal dibuka dalam aplikasi lain. Muat turun dan buka imej yang disimpan.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Gagal dibuka dalam aplikasi lain. Tiada aplikasi yang boleh membuka imej ini. Muat turun dan buka imej yang disimpan.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Simpan imej</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Sambungan {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Respons tetapan peringatan daripada BellTeam tidak dapat dibaca.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Tetapan carta</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Kembali ke senarai</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Apabila ada tugas yang boleh dimulakan atau sedang berjalan, maklumkan petugas yang lapang.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Memuatkan tetapan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Tetapan peringatan tidak boleh diubah pada pelayan ini.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>Tiada kebenaran membaca tetapan peringatan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>Pelayan tidak dapat memberi respons.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>Tetapan daripada pelayan tidak dapat dibaca.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>Tidak dapat menyambung ke pelayan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>Respons pelayan tidak diterima dalam masa ditetapkan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>Tetapan tidak dapat dimuatkan daripada pelayan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Akan cuba lagi.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Menyimpan tetapan.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>Tetapan tidak dapat disimpan.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Hidup</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>Mati</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Peringatan setiap minit</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Belum disemak</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, selesai {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, selesai {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Penyelaras</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Selesai {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Peringatan</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Bual dengan penyelaras</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Tutup sambungan</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Sambungan</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Carta</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Tiada</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, dibuat oleh {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Carta baharu</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Perbualan tidak dapat dibuka. Cuba lagi dari tetingkap utama.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Belum ada tugas yang selesai.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>Sambungan tidak dapat dibaca.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Kembali ke {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Semua carta</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Ada yang disekat</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Tekan untuk menyerlahkan tugas ahli ini sahaja</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, carta penyelaras</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Kembali ke senarai</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Menyambung semula</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Selesai</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>Berjalan</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Disekat</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} item</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>Tiada tugas bersambung.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Dibuat oleh</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Buka perbualan</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Perbualan tidak boleh dibuka dengan ahli yang tiada dalam senarai.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Pergi ke tugas</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Tutup butiran</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Nota reka bentuk</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Kriteria siap</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Kelulusan</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Buka kelulusan</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Tugas sebelumnya</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Tugas seterusnya</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, sedang dipaparkan</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value> untuk paparan</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Pokok</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Petugas</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Log lama {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Buka sambungan, {0} item</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Buka sambungan</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Untuk berhenti melanggan, batalkan melalui pengurusan langganan di gedung pembelian.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Langganan ini dibeli melalui gedung dan tidak dibatalkan oleh tindakan ini. Batalkan melalui pengurusan langganan di gedung pembelian.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>Hasil tindakan tidak dapat disahkan. Muat semula status semasa untuk menyemaknya.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Dijawab</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>Ahli tidak lagi menunggu pengesahan ini</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Dibenarkan</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Ditolak</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Benarkan</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Tolak</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Lain-lain (jawab dengan teks)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Jawapan: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Hantar</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Pengesahan tindakan</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Pilihan diperlukan</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Muatkan teks penuh</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Teks penuh tidak dapat dimuatkan. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Selepas perubahan</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Sebelum perubahan</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Perubahan fail</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Kod keluar {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Sebahagian disingkat kerana melebihi panjang paparan.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Log masuk Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>Pengesahan langganan BellTeam</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Tambah</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Cipta Room</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Memproses</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Cuba hantar mesej pertama.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>Perbualan tidak dapat dimuatkan</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Sila muatkan semula.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Ke terbaru</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Hasil hentian</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Mesej</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter untuk hantar・Shift+Enter untuk baris baharu</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Perbualan</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Berhenti membalas</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>Bersama pasukan, di meja yang sama.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Pilih ahli atau bilik di kiri untuk mula berbual.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Cari  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Hantar  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Eksport perbualan</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Balas kepada</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Lebar bar sisi</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Carta（Ctrl+5）</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Tetapan（Ctrl+,）</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Ahli dan bilik</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Cari ahli・bilik（Ctrl+K）</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Had akaun</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Jadual</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Jadual（Ctrl+2）</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Matlamat（Ctrl+3）</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Graf hubungan</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Graf hubungan（Ctrl+4）</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Kemas kini tersedia. Buka kemas kini</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Kemas kini</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>Fail JSON</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Panel butiran</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Panel butiran（Ctrl+Shift+I）</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Gunakan</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Laraskan imej</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Tambah ahli</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Cipta bilik</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Edit bilik</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Selesaikan operasi sebelum menukar skrin.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Kosongkan carian</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Lampirkan fail</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Lampirkan fail. Lepaskan di sini; imej juga boleh ditampal ke ruang input</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Hentikan operasi semasa</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Hantar</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Hantar（Enter）</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Sambung semula</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Sambungan</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Selesaikan operasi sebelum menukar sambungan.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Sambung ke destinasi pemberitahuan sebelum membuka Pusat Kemas Kini.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Sambung ke destinasi pemberitahuan sebelum membuka perbualan.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>Perbualan pemberitahuan tidak ditemukan. Muat semula senarai ahli dan bilik.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>Imej yang ditampal tidak dapat dimuatkan.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>Kedudukan tetingkap tidak dapat disimpan. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Sebab gagal dimulakan</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Selesaikan operasi sebelum membuka perbualan.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>Perbualan ahli Approval Box tidak ditemukan. Muat semula senarai ahli dan bilik.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Mesej baharu</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>Perbualan ahli Carta tidak ditemukan. Muat semula senarai ahli dan bilik.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} belum tersedia pada versi Linux.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Hubungan antara ahli</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Panduan pemasangan pelayan</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Perbualan ahli graf hubungan tidak ditemukan. Muat semula senarai ahli dan bilik.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Hentikan operasi semasa {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Balasan kepada sebahagian kenyataan</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Balasan kepada</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Mari berbual dengan {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Masukkan mesej…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Ke terbaru</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>Tidak ditemukan</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Cari ahli・bilik</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>Pautan tidak dapat dibuka. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Paparan Markdown mengandungi unsur yang belum disokong: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Padam</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Nama</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Peranti dan folder</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Latar・rupa・hubungan</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Peribadi・pemikiran</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Gaya bahasa</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Tugas utama</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Profil</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Nama bilik</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Kerja dikongsi dalam bilik ini</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Bilik</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Jawatan</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinasi lalai</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Padam bilik</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Warna tema</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Ungu</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Ros</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Tukar imej kecil</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Ahli</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Calon model tidak dapat dimuatkan.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Edit ahli</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0}（tetapan semasa）</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Kedalaman fikir</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID model</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Kunci tetapan AI</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Pilih imej besar</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Semak hasil padam</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Padam ahli</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Laras semula imej kecil</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Tukar imej besar</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Laras semula imej besar</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Samakan imej besar dengan imej kecil</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Lalai CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Lain-lain</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Sambungan terputus.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mod pantas</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Dikunci</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Laman utama</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Ke atas</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Lokasi semasa</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Pilih folder ini</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Nama folder</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Cipta</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Folder baharu</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Memuatkan senarai peranti…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Urus peranti</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Folder</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Pilih folder</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Masukkan laluan</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Cara lain</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>BellTeam ini</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (pendaftaran tidak ditemui)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>BellTeam ini belum menyokong pendaftaran peranti</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>BellTeam ini belum menyokong tetapan peranti ahli</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Peranti tersimpan “{0}” tiada dalam pendaftaran. Pilih peranti lain atau daftar semula peranti itu.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Belum dipilih</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Berjalan dalam BellTeam ini (seperti biasa).</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Slot akan dimulakan dalam folder ini pada peranti yang dipilih. Folder mestilah laluan mutlak pada peranti. Tiada fail BellTeam akan dicipta di situ.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Lokasi operasi</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (mod mesin sahaja)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Salinan</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Balas dengan petikan</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Balas</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Salin</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Balasan kepada {0}: {1}. Tekan untuk ke mesej asal.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Salin mesej ini</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Majukan mesej ini</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Balas mesej ini</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Pengesahan selesai. Semak dan mulakan perbualan dengan pembimbing.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Pengesahan gagal. Semak sebab yang dipaparkan.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Menunggu pengesahan rasmi selesai.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Buka laman rasmi</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>URL laman rasmi tidak dapat disahkan. Kemas kini status.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Hantar kod pengesahan</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Sasaran operasi tidak dapat disahkan. Kemas kini status.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Mulakan BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Pilih AI pertama dan sahkan di laman rasmi. Selepas itu, teruskan persediaan sambil berbual dengan pembimbing.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Pengesahan rasmi</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Semak pengesahan dan mula</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Kemas kini status</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Tukar AI</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Skrin pengesahan telah dikemas kini. Semak status sebelum meneruskan.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Selesaikan pengesahan rasmi, kemudian semak semula.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Kod pengesahan</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Tetapan sambungan 1Password tidak ditemui.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token akaun perkhidmatan</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Lihat cara mencipta</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Token yang ditampal tidak akan dipaparkan selepas disimpan atau dihantar dalam perbualan.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Tetapan gagal dimuatkan</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Tampal token bermula dengan ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Memeriksa sambungan…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Disimpan. Paparan gagal dikemas kini ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Simpan dan semak sambungan</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Sambungkan ke 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI dan kawalan</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Jenis AI</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Model pilihan</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Kedalaman pemikiran pilihan</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Akaun</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Lihat skrin Bot</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Mulakan semula sesi</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Kawalan imej besar</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Kawalan imej kecil</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Dalam talian</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Luar talian</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>Senarai carta gagal dimuatkan. Mencuba semula…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Buka carta “{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Memulakan semula…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Imej besar gagal dimuatkan.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Menyimpan imej…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Semak hasil simpanan {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Buang pilihan {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Pilih ahli atau bilik untuk melihat butiran di sini.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Ahli yang turut serta</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Perbualan dimulakan semula.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>Status langganan gagal disemak. Semak semula. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>Imej disalin</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Imej sebelumnya (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Imej seterusnya</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Imej seterusnya (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Tutup (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Muat turun</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Muat turun (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Buka dalam aplikasi lain</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Buka dalam aplikasi lain (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Salin imej</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Salin imej (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Imej sebelumnya</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Imej gagal dimuatkan</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>Dibuka dalam aplikasi lain</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Memuatkan…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>Imej belum dimuatkan.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Tiada tetingkap.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>{0} disimpan</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Buka {0} imej</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Buka imej</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Memuatkan imej…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Tapis mengikut nama atau peti besi</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Kaedah input</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Hasil pendaftaran gagal disahkan. Tutup dan semak status terkini.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Input maklumat rahsia</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Status jawapan tidak diketahui: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Buka medan input selamat</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Telah didaftarkan</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Input dibatalkan</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Status input tidak diketahui: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Gagal memaklumkan AI. Sila maklumkan selesai dalam chat.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Perkara untuk dipilih</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Tolak input</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Padam jadual ini?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Jalankan sekarang</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Jadual {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Sila pilih petugas.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Sila masukkan tarikh dan masa pelaksanaan.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Ahd</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>Isn</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Sel</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Rab</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Kha</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>Jum</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>Sab</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Sekali</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Setiap jam</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Setiap hari</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Setiap minggu</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Setiap beberapa hari</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Setiap beberapa jam</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>Ungkapan cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Edit jadual</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Tambah jadual</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Tugas pasukan akan datang.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Jadual gagal dimuatkan</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Tiada jadual</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Tambah melalui + di kanan atas.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Ahli dan Bilik</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Ulang</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Tarikh laksana</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Masa laksana</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Tarikh dan masa</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minit setiap jam</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Masa</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>Setiap {0} hari</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Tarikh mula</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>Setiap {0} jam</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Mula jam {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Tamat jam {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Minit laksana</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Nama jadual</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Butiran pelaksanaan</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Masa</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Jenis</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Perintah</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Butiran permintaan</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Perintah pelaksanaan</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Kurang</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Tambah</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0}（jam）</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0}（min）</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Kebenaran diminta</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Nombor {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Skrin {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Batal</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>Sahkan</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Henti</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Nombor</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Kiri</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Atas</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Bawah</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Kanan</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Kembali ke profil</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Skrin Bot</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Menunggu respons</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Aktif</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Dihentikan</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>Tidak dapat disahkan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Baca sejarah pelaksanaan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Semak dan balas kelulusan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Balas kad soalan dan kelulusan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Tukar mod pelaksanaan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Dapatkan butiran slot</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Mampatkan perbualan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Semakan</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>Operasi MCP</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Batalkan perubahan</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Status operasi slot</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Sokongan mengikut tindakan</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>Ahli ini tidak ditemui.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>Butiran slot tidak dapat disemak sekarang.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Disokong</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>Tidak disokong</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Tutup</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Model lalai</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Model aktif {0} · Kedalaman pemikiran {1} · Mod {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>Tetapan slot aktif belum disahkan.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Status slot</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>Status slot {0}</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>Tetapan aktif slot ini tidak dapat diperoleh.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Mendapatkan status slot…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>Pelayan MCP slot</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Tetapan model {0}</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok tidak menyokong mod Plan.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Sambung semula</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Model disimpan {0} · Kedalaman pemikiran {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Mod disimpan {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Mod disimpan. Penggunaan pada slot aktif belum disahkan.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Tetapan model disimpan.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan dimatikan</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan dihidupkan</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Mod disimpan dan dihantar ke slot aktif.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Perlu pengesahan</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>Status slot tidak dapat diperoleh. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Belum disahkan</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Profil dan peraturan anda</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Pudar masuk sahaja</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Muncul dari bawah ikut turutan</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>AI peringkas kerja</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Peraturan pasukan</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Perlu tindakan</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Anda</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Versi aplikasi</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>Pengesahan AI</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Gunakan apabila pengesahan AI tamat atau untuk log masuk semula dengan akaun lain.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Satu AI merumuskan “Kerja semasa” dalam senarai ahli untuk pasukan.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Penggunaan BellTeam</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Pelayan dan panduan persediaan awal adalah percuma. Pelayan dan AI menggunakan langganan anda sendiri.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Dasar privasi</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Sokongan</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Sambungan semasa</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Pelayan</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Kaedah log masuk</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Terus dari rangkaian sama</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Sambung ke pelayan lain</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Kembali ke skrin pemilihan sambungan. Perbualan dan tetapan di pelayan tidak dipadam.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Log keluar</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Tetapan PC ini tidak dapat dibaca. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Cara membuka perbualan</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Tetapan ini tidak dapat disimpan. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Berkuat kuasa apabila perbualan dibuka semula.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Ciri tambahan</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Ciri yang belum ditetapkan dilumpuhkan. Anda juga boleh menetapkannya melalui perbualan dengan pembimbing.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Akaun Claude tidak dapat disahkan.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Tiada entri Claude dalam senarai akaun.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Sejarah perbualan diasingkan daripada akaun pertama</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Memeriksa jenis AI.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Jenis AI tidak dapat disahkan.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Muat semula senarai</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Versi pelayan ini tidak menyokong tetapan.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Status</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Pemberitahuan tidak dapat ditetapkan pada skrin ini.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Peranti ini</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Terima pemberitahuan pada peranti ini</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Menyimpan tidak semestinya terus menghasilkan ringkasan. Semak statusnya dalam senarai ahli.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Tetapan disimpan: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>Disimpan.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>Memuatkan pilihan model…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Sila pilih</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (tiada dalam pilihan semasa)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>Lalai CLI (kedalaman pemikiran tidak ditetapkan)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Padam pautan</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Pautan</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Peraturan anda</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Arahan tentang anda yang mesti dipatuhi seluruh pasukan.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Sila masukkan nama.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>Profil telah disimpan. Hasil simpanan peraturan anda tidak dapat disahkan.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>Disimpan</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>URL GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Tambah pautan</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Hentikan semua AI</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Status hentian menyeluruh tidak dapat dimuatkan. Semak sambungan dan cuba lagi.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Semak semula status</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Operasi gagal. Tunggu sebentar dan cuba lagi.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Status tidak dapat dikemas kini. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Apabila ON, arahan berhenti dihantar kepada semua ahli dan permintaan baharu tidak diterima. Perbualan masih boleh dibaca.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Peraturan larangan</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>Peraturan yang disemak sebelum AI menggunakan alat. Peraturan standard hanya boleh dibaca; peraturan tambahan boleh diubah di sini. Selepas disimpan, ia berkuat kuasa mulai panggilan alat seterusnya.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Memuatkan peraturan larangan…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Hanya Pemilik boleh melihat peraturan larangan.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Pelayan ini belum menyokong peraturan larangan.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Perkhidmatan peraturan larangan tidak tersedia. Menunggu persediaan pelayan.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Peraturan larangan tidak dapat dimuatkan: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Peraturan standard (baca sahaja)  {0} item</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Peraturan tambahan</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Tulis peraturan tambahan. Simpan kosong untuk memadam semuanya.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Peraturan tambahan disimpan  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Tiada peraturan tambahan disimpan.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Semak</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Sedang menyemak…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Semakan lulus. Belum disimpan.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Baris {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Disimpan. Berkuat kuasa pada panggilan alat seterusnya.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Tidak disimpan kerana gagal semakan.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Peraturan larangan diubah pada skrin lain. Input anda dikekalkan.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Muat semula yang terkini</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Simpan kandungan ini sebagai ganti</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Tidak dapat dipastikan sama ada telah disimpan. Input anda dikekalkan. Sila simpan sekali lagi.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Cara atasi: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Hentikan</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Amaran</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Log sahaja</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Penghantaran gagal: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Sedang dihantar…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Tidak boleh dibuka pada skrin ini.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Tambah peranti</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>Kunci hos PC ini tidak dibaca dalam versi Linux.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Nama, foto, bio dan peraturan anda untuk pasukan</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Versi aplikasi dan destinasi sambungan</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Hentikan semua aktiviti AI</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>Akaun AI dan AI yang merumuskan kerja</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Peranti dan kunci untuk menjalankan slot ahli</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Tetapan untuk pemberitahuan dan lain-lain</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Hantar mesej ahli ke peranti ini</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Pelayan disambung dan cara log masuk</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Cara perbualan dibuka</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Caj dan langganan pelayan serta AI</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Kemas kini komponen pelayan</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>Halaman tidak dapat dibuka. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>Perihal aplikasi ini</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Henti semua</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>Tetapan AI</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Peranti</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Pemberitahuan</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Paparan</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Penggunaan &amp; bil</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Gagal menyambung untuk membuka tetingkap sedia ada. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Tidak dapat membuat sambungan satu pengguna satu tetingkap: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Saya mahu menyediakan ini</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Tidak dapat disalin. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Sentiasa bersama pasukan anda.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Log masuk untuk mula</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Sambung dengan selamat melalui Cloudflare Access</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Log masuk melalui pelayar belum tersedia dalam versi Linux.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Pelayar tidak dapat dibuka. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Bahan terbina dalam {0} tidak ditemui.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Semak semula</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} tiada dalam product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Serahkan persediaan kepada AI</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Buka GitHub dalam pelayar</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Buka panduan PC dan fail edaran</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Jalankan BellTeam pada PC atau pelayan anda, kemudian sambung dan gunakannya melalui aplikasi ini.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Kali pertama</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Daripada menyediakan Docker hingga menyambung aplikasi</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Sudah menyediakan pelayan</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Jika mesin sama, masukkan http://localhost:18891; jika mesin lain, masukkan URL BellTeam pada LAN. Gunakan HTTPS untuk sambungan luaran.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Teruskan</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Tidak dapat disambungkan</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Cuba lagi</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Sedang membuka BellTeam</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>URL sambungan BellTeam</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Salin URL panduan ini</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Salin URL GitHub dan teks permintaan</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Alih keluar {1} daripada “{0}”?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Selepas dialih keluar, peranti ini tidak boleh disambung sehingga kunci ditetapkan semula. Medan input yang menunggu tetapan juga akan dibatalkan.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Selepas dialih keluar, kerja yang memerlukan sudo akan terhenti sehingga kunci ditetapkan semula. Medan input yang menunggu tetapan juga akan dibatalkan.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Padam pendaftaran “{0}”?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Tetapan ahli yang menggunakan peranti ini serta mesej yang belum sampai akan dikekalkan. Pilih semula “Peranti dan folder” ahli kemudian.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Padam pendaftaran</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Telah berubah</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Dipercayai</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Jika aplikasi BellTeam tiada pada {0} itu atau tidak dapat disahkan, masukkan cap jari yang dibaca pada peranti untuk pengesahan.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Sahkan kunci hos</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Sahkan bahawa pihak yang disambungkan benar-benar “{0}” melalui cap jari. Jalankan arahan berikut pada peranti itu, kemudian masukkan cap jari yang dipaparkan dan bermula dengan “SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Cara mengesahkan</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Cap jari dilihat pelayan</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Cap jari dibaca pada peranti</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam akan membaca semula kunci peranti dan hanya mempercayainya semula jika cap jarinya sepadan dengan yang dimasukkan. Jika berbeza, tiada perubahan dibuat.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Tetapkan kunci SSH dahulu. Tanpanya, BellTeam tidak boleh membaca kunci hos peranti.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Ditetapkan</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Wajib. Tanpanya, peranti tidak boleh disambung.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Pilihan. Tidak perlu untuk peranti sendiri.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Menunggu input. Jika medan input ditutup, buka semula dengan “{0}”.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Alih keluar</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Belum disemak</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Panduan pelayan: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Boleh disambung: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Masukkan kunci ini pada {0} ini</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Semak sambungan</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Sedang menyemak…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Hos</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Pengguna</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Port</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Pemilik</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Uji sambungan</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Sambung sekali melalui SSH, kemudian terus tutup. Slot ahli tidak dimulakan.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Kunci hos</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>Kunci hos mengenal pasti sama ada destinasi benar-benar peranti ini. Percayai hanya jika sepadan dengan cap jari pada peranti.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Kunci</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Masukkan kunci hanya dalam medan khas. Rujukan 1Password boleh dipilih dahulu. Kandungan dan rujukan tidak dipaparkan pada skrin ini atau dalam perbualan.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Masa disahkan</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Kemas kini Claude Code</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Padam pendaftaran peranti</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Belum ada peranti. Daftarkan Mac, Windows PC atau mesin Linux yang menjalankan slot ahli.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Peranti berdaftar</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Digunakan untuk menjalankan slot ahli pada Mac, Windows PC atau mesin Linux di luar BellTeam. Hanya status kunci dipaparkan, bukan kandungannya.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>Senarai terkini gagal dimuatkan. Senarai yang dimuatkan sebelum ini sedang dipaparkan.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Pendaftaran peranti ini tidak ditemui. Kembali ke senarai dan muatkan semula.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Betulkan medan berwarna merah.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Percayai</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Sepadan dengan cap jari yang dimasukkan</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Tidak sepadan dengan cap jari yang dimasukkan</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}Diperlukan untuk BellTeam menyambung melalui SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Ini {0} milik anda. Ahli boleh menggunakan akaun Claude anda.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Ini {0} milik orang lain. Log masuk Claude pada peranti itu digunakan; akaun anda tidak dikongsi.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Tetapkan kunci SSH dan kunci sudo pada skrin peranti selepas pendaftaran. Jangan masukkan kandungan kunci di sini.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Tetapkan kunci SSH pada skrin peranti selepas pendaftaran. Windows tidak menggunakan kunci sudo. Jangan masukkan kandungan kunci di sini.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>Tiada tetingkap untuk membuka medan input.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Edit peranti</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>ID peranti</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>Destinasi SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Pilih OS peranti. Format laluan folder dan panduan sambungan berbeza mengikut OS.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Peranti saya</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Pemilik peranti itu</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Nama ini tidak boleh diubah. Gunakan huruf kecil a-z, nombor dan sempang.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>ID peranti tidak boleh diubah.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Ada fungsi yang perlu disemak</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Kandungan kemas kini</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Apa hendak dikemas kini?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Kemas kini ini tidak dapat digunakan dalam keadaan semasa. Semak lagi kemudian.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Saya mengesahkan perbualan dan proses akan berhenti seketika</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Notis: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID permintaan: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Penerimaan: {1} / Pelaksanaan: {2} / Semakan operasi: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Kemas kini ini</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Kemas kini lalu</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID pelan: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Tamat tempoh: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Hasil operasi disimpan</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Penerimaan: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Ralat pengambilan: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Butiran</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Pelayan: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktif: {0} / Terbitan: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Perbandingan: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Kemas kini: tidak tersedia ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Penggunaan: tidak tersedia{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Tugas terkini: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Rekod tugas</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Operasi gagal diselesaikan. Semak kandungannya dalam “Butiran”.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Kemas kini</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Kemas kini lagi</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Semak status</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Pilih kemas kini lain</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Status tugas</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Keadaan: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID tugas: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Fungsi</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Pelan kemas kini gagal diperoleh. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Masalah fungsi</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Selesai</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Bermasalah</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Mula semula berulang · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Bilangan mula semula: {0} / Tempoh kiraan (saat): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Belum diperhati</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Kod keluar terkini: {0} / Isyarat: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Sebab terkini: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Hasil kemas kini tidak dapat disahkan. Permintaan yang sama akan disemak semula. Kemas kini tidak dihantar semula. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, bekerja sejak {1} minit lalu</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, penerima permintaan</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Permintaan daripada {0} kepada {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Tiada ahli yang sedang aktif</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Ralat pada rajah hubungan: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Rajah hubungan belum tersedia pada pelayan ini</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Menyambung semula…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Respons rajah hubungan gagal dibaca. Menyambung semula…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Sebahagian maklumat gagal diperoleh</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Tetingkap utama gagal dibuka: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Anda dan pasukan</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI dan ahli</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Pemberitahuan dan paparan</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Sambungan dan integrasi luar</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Pengurusan pelayan</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Akaun dan pemindahan peranti</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>Pengesahan dan pertukaran AI</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>AI bantuan pasukan</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Integrasi luar</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Tetapan lanjutan</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Penggunaan, bil dan tukar peranti</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Peraturan anda untuk pasukan</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Larangan untuk seluruh pasukan</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>Pengesahan akaun AI dan pertukaran apabila penggunaan dihadkan</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Ringkasan kerja dan pemilihan automatik pembalas bilik</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan dan perkhidmatan luar seperti 1Password</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Tetapan lanjutan seperti integrasi diagnostik</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Pemilihan automatik pembalas bilik</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Penghantaran pemberitahuan pelayan</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Akses luaran (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Paparan pemikiran AI</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Diagnostik dan rekod isu</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>Menyimpan…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} ralat penerapan</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Gagal</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} didayakan</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Belum dikonfigurasi</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Dikonfigurasi</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Ralat penerapan</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>BellTeam yang berjalan pada PC ini ditemui</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Sambung ke BellTeam pada PC ini</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Kawalan memori</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Tetapkan memori untuk slot dan had memori kontena.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Memori slot</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Apabila penggunaan melebihi peratusan, slot tidak aktif direhatkan lebih awal dan pengaktifan slot tidur melalui peringatan ditangguhkan.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Had memori slot (GB; kosong untuk ikut had kontena)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Peratus mula rehat awal (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Peratus tangguh pengaktifan melalui peringatan (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Masa sebelum slot tidak aktif berehat (minit)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>Menyimpan…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>Disimpan.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Masukkan nombor.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>Memuatkan…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>Memuat semula secara berkala hingga tersambung.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>Kawalan memori hanya tersedia pada skrin tetapan Pemilik.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>Kawalan memori tidak tersedia pada pelayan ini.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>Tetapan kawalan memori tidak dapat dimuatkan.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Muat semula</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>Tetapan memori diubah di tempat lain. Nilai terkini akan dimuatkan.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>Tidak dapat mengesahkan sama ada tetapan disimpan. Nilai terkini akan dimuatkan.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>Tidak dapat menyimpan.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Had memori kontena</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>Memori yang tersedia untuk seluruh kontena. BellTeam akan dimulakan semula apabila diterapkan.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Had semasa</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Memori pelayan</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Tiada had</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Had baharu (GB; kosong untuk tiada had)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>Had memori kontena tidak boleh diubah melalui tetapan pada pelayan ini.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>Mula semula BellTeam dan guna</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam akan dimulakan semula. Slot aktif akan berhenti dan sambungan terputus sehingga selesai. Teruskan?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Mula semula dan guna</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Batal</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>Penerapan tidak dapat dimulakan.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>Perubahan had memori belum bermula.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Tidak dapat bersambung. Menunggu mula semula selesai.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Punca: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Terma Penggunaan</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Hubungi Kami</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Pengendali</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Taip mesej kepada {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Apabila pautan balasan tiba dari peranti induk, tampalkannya di sini.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Terima balasan</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Tampal pautan balasan</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Tekan lagi untuk membatalkan matlamat (matlamat akan dipadam)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Tekan lagi untuk menghentikan kerja aktif dan mula semula</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Perbualan dan tetapan pada pelayan ini tidak akan dipadam. Anda perlu log masuk untuk menggunakannya lagi.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Padam “{0}”?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ialah aplikasi yang digunakan dengan menyediakan pelayan Docker anda sendiri dan menyambungkan AI anda sendiri (akaun seperti Claude dan Codex). Caj pelayan dan AI tertakluk pada pelan masing-masing.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Masukkan URL BellTeam pada LAN. Akses luaran menggunakan HTTPS.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Tidak berjaya. Semak sambungan, tunggu sebentar, kemudian cuba lagi.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Senarai Disekat</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Semua carta</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Kembali ke semua carta</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Petugas</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Sebab</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Disekat oleh</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>Buka {0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Alih keluar</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>Mengalih keluar…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Alih keluar, {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Proses tidak dikira aktif</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Sasaran {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>Mengalih keluar…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>Alih keluar “{0}” daripada senarai? Slot yang menjalankan proses ini akan dikira sedang bekerja.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>Senarai tidak dapat dimuatkan.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>Senarai terkini tidak dapat dimuatkan. Senarai sebelumnya sedang dipaparkan.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Proses tidak dikira</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Cadangan menunggu kelulusan</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Jawab dalam Approval Box untuk mengemas kini senarai.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Tunjuk dan edit perintah</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Ruang Kerja</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Ruang Kerja tidak dapat dibuka: {0}</value></data>
+</root>

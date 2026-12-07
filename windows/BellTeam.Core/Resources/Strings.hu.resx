@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Fiók törlése</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Az előfizetést a vásárlás helyén, az előfizetések kezelésénél mondd le.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Ezen az eszközön töröljük a BellTeam-bejelentkezést és a kapott előfizetés ellenőrzését. Töröljük az Approval Box bejelentkezését és kulcsát, a szerver tokenjét, valamint a mentett beszélgetésmásolatokat is, majd visszatérünk a kezdőképernyőre. A BellTeam sem a szerveren, sem az üzemeltetőnél nem tárol nevet, e-mail-címet vagy vásárlási előzményeket. Az Approval Boxban csak a bejelentkezés szűnik meg. Az Approval Box-fiók és a kérelmek nem törlődnek. Törlésükhöz töröld a fiókot az Approval Box alkalmazásban. Az Approval Box üzemeltetőjénél a megszüntetett bejelentkezés véletlenszerű azonosítója legfeljebb 14 napig marad meg. A többi eszközön külön jelentkezz ki. {0}A szerveren lévő beszélgetések és beállítások nem törlődnek.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Mégse</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Törlöd a fiókot?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Törlés</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>A fiók törlése nem fejeződött be</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Nem sikerült törölni ezt: {0} ({1}). Kapcsolódás után nyomd meg újra a(z) „{2}” gombot a folytatáshoz. A már elvégzett lépések megmaradnak.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Nincs hálózati kapcsolat</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Nem sikerült feldolgozni</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Az Approval Box nem érhető el</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Töröltük ezen az eszközön a bejelentkezést és az adatokat. A BellTeam üzemeltetője nem tárol rólad adatokat. A szervereden lévő beszélgetések és beállítások megmaradnak. Az Approval Box-fiók addig megmarad, amíg nem törlöd az Approval Box alkalmazásban.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>A fiók törölve</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Az előfizetés a vásárlás helyéhez, például az Apple vagy a Google Play rendszeréhez tartozik, ezért ez a művelet nem mondja le. A vásárlás helyén, az előfizetések kezelésénél mondd le.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Visszavonva.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>A jóváhagyás megtörtént, de ez az eszköz nem kapta meg a bejelentkezési kulcsot. Kezdd újra.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Nem sikerült bejelentkezni, mert ez nem a szerver tulajdonosának fiókja.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Egy már bejelentkezett alkalmazás elutasította.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Az okostelefon elutasította.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>A szerver elutasította a bejelentkezést. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Nem sikerült elindítani a bejelentkezést. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>A szerver nem küldte el a bejelentkezési kódot.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Lejárt. Kezdd újra.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>A bejelentkezési idő lejárt. Kezdd újra.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Nem sikerült beolvasni a szerver válaszát. Újracsatlakozás… {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>épp most</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} perce</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} órája</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>A tartalom módosult. Ellenőrizd újra.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Válaszadás előtt {0} módosította a tartalmat. Ellenőrizd újra.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Az utasításod: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>A válaszod: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Válaszra vár</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Függőben</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Megválaszolva</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Visszavonva</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Sürgős</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Módosítva</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Külső</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Határidő: {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Van ajánlás</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Határidő</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Elküldöd ezt az utasítást? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>A(z) „{0}” választ küldöd? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Ha válaszolsz, {1} megkapja.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Ha válaszolsz, {1} folytatja, és elkészül ez a feladat: „{2}”.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Most nem sikerült kapcsolódni az Approval Boxhoz. Várj egy kicsit, majd próbáld újra.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Ma</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Tegnap</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{0}. {1}.</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Kézbesítés ismeretlen</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Visszatéréskor kézbesül</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Kézbesítve</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Kézbesítés ellenőrzése</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Válaszoltál. Ellenőrizzük, hogy {0} megkapta-e.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Válaszoltál. {0} a beszélgetésbe visszatérve kapja meg.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>A feladat elkészült, ezért értesítjük a következő felelőst.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>A választ mentettük, de nem tudtuk ellenőrizni, hogy {0} megkapta-e. {1}A biztonság kedvéért illeszd be a folytatás szövegét {2} beszélgetésébe.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Válaszoltál. {0} megkapta.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Nincs engedélyezve. Újracsatlakozás…</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Az Approval Box-fiók törölve</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>A jóváhagyási idő lejárt.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Nem sikerült jóváhagyni. Kérd újra.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Add meg ezt a kódot az Approval Box alkalmazásban, vagy olvasd be a QR-kódot.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>{0} perc múlva lejár</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Hamarosan lejár</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Jóváhagyás kérése</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>Az Approval Box alkalmazás Beállítások menüjében, a „Másik eszköz bejelentkeztetése” lehetőséggel olvasd be.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Belépés QR-rel</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Az eszköz csatlakozik az Approval Boxhoz…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Ez az eszköz még nincs jóváhagyva. Hagyd jóvá egy olyan eszközön, amelyen telepítve van az Approval Box.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Approval Box-előfizetés szükséges. Az Approval Box alkalmazásban fizethetsz elő.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Az Approval Box bejelentkezése véget ért. Jelentkezz be újra.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Újracsatlakozás…</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Ezt az eszközt egy másik eszköz eltávolította.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Az Approval Box használatához jelentkezz be az Approval Box alkalmazásba. Ez különálló a BellTeam-bejelentkezéstől.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Bejelentkezés a böngészőben…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Nem tudjuk, megérkezett-e. Várj az eredményre. Újabb megnyomásra sem küldjük el kétszer a választ.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Ez a verzió még nem támogatja az Approval Boxot. Frissítsd az alkalmazást.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Még nincs lezárt döntés.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Nincs függőben tartott döntés.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Nincs döntés. Ha az AI döntést kér, itt jelenik meg.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>A válaszodra vár</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Nincs függőben lévő döntés</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Ezen a szerveren még nem használható</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Approval Box megnyitása</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, {0} válaszra vár</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Lehetőségek</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Cím</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Háttér</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Sürgősség</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Ajánlás</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Te</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Más tevékenység történt</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} kérelmet küldött</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0} módosította a tartalmat{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Függőbe tetted</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Feloldottad a felfüggesztést</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Válaszoltál</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} visszavonta</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>A felfüggesztés most nem módosítható. Várj egy kicsit, majd nyomd meg újra.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>Felfüggesztve</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>Felfüggesztve. A feladat a feloldásig vár</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Nem kapcsolódik tervdiagramhoz</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>A tervdiagramon nincs ehhez a jóváhagyáshoz illő feladat</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Kapcsolódik a tervdiagramhoz</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>A feladat már kész. Erre a jóváhagyásra még válaszolhatsz.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>A „{0}” tervdiagram erre a válaszra vár</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>A tervdiagram egyik feladata erre a válaszra vár</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Nincs összekapcsolva</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>„{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} továbbléphet ide: „{1}”.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Továbbléphet a következő feladatra.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>Válasz után elkészül: {0}. {1} Ha a válasz nem dönt, új jóváhagyás kerül a feladathoz.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Ez a jóváhagyás a BellTeam rendszerén kívülről érkezett. Nem jön létre feladat.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>A válasz közvetlenül a kérelmező AI-hoz ({0}) jut. A BellTeam feladataira nincs hatással.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Csak akkor kapcsolódik úgy, mint egy szokásos jóváhagyás, ha a kérelmező AI egy BellTeam-tervdiagram feladatára hivatkozott (ha a munkamenet neve tartalmazza a feladat címzettjét).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>„{0}” feladat</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>Feladat</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Válaszoltál. {0} elkészült.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Jóváhagyások betöltése…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Az Approval Box még nem használható ezen az eszközön. Válaszolj az Approval Box alkalmazásban.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Ismeretlen forrás</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Egyéb</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Távoli kapcsolat</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Csatlakozó</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Kérelmező AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Újracsatlakozás az Approval Box rendszerhez…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Most nem sikerült elküldeni. A válasz megmaradt. Várj egy kicsit, majd nyomd meg újra.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Engedélyezd az Approval Box képernyőjén. Ha kész, ez automatikusan betöltődik.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>A CLI alapértelmezett modelljével és gondolkodási mélységével fut</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>A CLI alapértelmezett modelljével fut</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>A CLI alapértelmezett gondolkodási mélységével fut</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>A kiválasztott modellel és gondolkodási mélységgel fut</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Másik képhez vesd el a megőrzött kijelölést.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>A kép mentése ellenőrizve.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI-alapérték</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>A szerver képe nem egyezik a kiválasztottal. A kijelölés megmaradt.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Kijelölés elvetve.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Kis kép</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Nagy kép</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Hitelesítés szükséges. A kijelölés megmaradt.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Ha az eredeti kép nincs meg, a jelenlegi kivágáson kívüli rész nem állítható vissza.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>A nem ellenőrzött mentésű kép kijelölése megmaradt.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>A kép mentve, de a megjelenítés nem frissíthető.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>A mentés eredménye nem ellenőrizhető. A kijelölés megmaradt.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>A képek külön szerkesztése a szerver frissítése után érhető el.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Kép mentve.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Nem sikerült kapcsolódni a frissítésekhez. Újracsatlakozás…</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>A beszélgetés exportformátuma nem olvasható.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>A regisztráció eredménye nem ellenőrizhető. Zárd be, majd ellenőrizd a legfrissebb állapotot.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>A kép nem a BellTeam kapcsolódási címét használja.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>A válasz nem kép.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>A BellTeam válasza nem JSON. Ellenőrizd a kapcsolódási címet.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>A BellTeam válasza üres.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>A BellTeam válasza nem olvasható. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Az új válasz formátuma eltér a várttól.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Jelentkezz be a Cloudflare Access szolgáltatásba.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>A BellTeam küldésre adott válasza nem olvasható.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>A BellTeam válasza nem olvasható.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>A frissítési kapcsolat megszakadt. Újracsatlakozás…</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(A hibaválasz JSON-tartalma nem olvasható)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Ha ezen az okostelefonon elérhető az Approval Box, nyomd meg a „Megnyitás: Approval Box” gombot. Másik eszközön való jóváhagyáshoz olvasd be azon a QR-kódot, vagy másold ki ezt a kódot, és illeszd be az Approval Box „Másik eszköz hozzáadása” mezőjébe.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Olvasd be a QR-kódot azon az okostelefonon, amelyen az Approval Box fut, vagy másold ki ezt a kódot, és illeszd be az Approval Box „Másik eszköz hozzáadása” mezőjébe.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Csatlakozási kód</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Ha a QR nem olvasható, másold ki ezt a kódot, és illeszd be az Approval Box alkalmazásba.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Megnyitás: Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Kapcsolódás újra</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Kapcsolódás: Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Kód másolása</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Nem sikerült kapcsolódni. Próbáld újra.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Kapcsolódva: Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Kapcsolódás…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Ez az eszköz gyermekeszközként kerül az Approval Box rendszerébe.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Eltávolítás</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Kapcsolat bontása</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Ezen és a szülői eszközön más fiók van bejelentkezve. Jelentkezz be ezen az eszközön ugyanazzal az Apple- vagy Google-fiókkal, mint a szülői eszközön, majd jelenítsd meg újra a QR-kódot.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>Approval Box QR-kód</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Újraellenőrzés</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Az Approval Box leválasztotta ezt az eszközt.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Próba most</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Kapcsolódás: Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Várakozás az Approval Box jóváhagyására</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Nincs küldhető szöveg vagy kép, illetve küldés vagy betöltés van folyamatban.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Automatikus választás</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Mindenki</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Címzett: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Címzettek: {0}</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>A cél ellenőrzése</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>yyyy. M. d. H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} mp</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>（claude-code）</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>（currentStatus）</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>（kind）</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Előző cél: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Nincs beállítva cél</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Lekérve: {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>A szüneteltetett cél folytatható.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Visszavonáskor a cél törlődik.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Az aktuális művelet megszakításához használja a beszélgetés leállítás gombját.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Várakozás</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Tervezés</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Futtatás</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Idő nem elérhető</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Szünetel</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Blokkolva</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Használati korlát</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Keret elérve</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Kész</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Visszavonva</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Teljesítve</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Szerkesztés</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Folytatás</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Visszavonás</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Ez a tag nem használhatja a célokat.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Szünetel. Üzenet küldésekor folytatja.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>A cél állapota nem kérhető le.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Az aktuális cél nem ellenőrizhető. Frissítse az állapotot.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>A cél állapota nem ellenőrizhető</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Nincs megadva</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Használat {0} / keret {1} · munkaidő {2} mp</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Felhasznált token: {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Futásidő: {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Iterációk: {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI-körök: {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>A használat és a munkaidő még nincs lekérve.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Felhasznált token: {0} · eltelt: {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>A BellTeam válasza nem olvasható.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>A cél frissítése után mentse.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>A módosítás eredménye nem ellenőrizhető. Művelet előtt ellenőrizze az aktuális állapotot.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>A beszélgetés megváltozott. Művelet előtt frissítse az aktuális célt.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Sem a módosítás eredménye, sem az aktuális állapot nem ellenőrizhető. Frissítsen, majd ellenőrizze.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>A módosítás válasza nem ellenőrizhető. A legutóbb lekért állapot látható. Művelet előtt ellenőrizze.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>A cél válasza nem ellenőrizhető. Frissítsen, majd ellenőrizze.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>A tokenkeret legalább 1 értékű egész szám legyen.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Mindkét fióknál {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Korlátozva</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0} korlátozva</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Mindkét fiók {0}（{1}）</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Az Antigravity elérte a használati korlátot. Feloldás: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・Visszaáll: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・A visszaállítás ideje ismeretlen</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（most a 2. fiók aktív）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Csak {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Feloldás: {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Feloldás ideje ismeretlen</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0} korlátozva ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0} fő használja</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>2. fiók</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>1. fiók</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1. fiók</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2. fiók</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Jelenleg egyetlen tag sem használja ezt a fiókot</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Jelenleg {0} tag használja ezt a fiókot</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Nincs használatban</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>A művelet eredménye nem ellenőrizhető. Zárja be a beviteli mezőt, frissítse a hitelesítés állapotát, majd ellenőrizze.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Legújabb telepítése</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Kijelentkeztetés</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Szerverkonzol-kód</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Betöltés…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Csak ez az eszköz van bejelentkezve</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} eszköz van bejelentkezve</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Ez az app</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Belépés: {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Utolsó használat: {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>A szerverre bejelentkezett eszközök</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Válasszon PNG-, JPEG-, WebP- vagy GIF-képet.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Egy kép legfeljebb 25 MB lehet.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Egy fájl legfeljebb 20 MB lehet.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Eltérés van a tervdiagram adataiban. Csak az olvasható rész látható.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Javítás után automatikusan frissül.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Az aktuális adatok nem olvashatók, ezért az utoljára ellenőrzött állapot{0} látható.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Amint olvashatóvá válik, automatikusan átvált.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, kapcsolat: {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, készíti: {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Felelős: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} készíti</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>{0} tervdiagramja</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Névtelen tervdiagram</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>„{0}”（{1}）:</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Feltétel az ütemezés eredménye</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>Feltétel {0} ütemezésének eredménye</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} azonnal indulna, amint megkezdhető</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Feltétel e feladat befejezése</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>Feltétel {0}„{1}”（{2}） befejezése. Készíti: {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Vár</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Legújabb adatok újraolvasása…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Tagadatok újraolvasása…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Kezdés: {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Még nem kezdődött el</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Következő feladat: „{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Elődfeladat: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Másik tervdiagram</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Másik tervdiagram feladata</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Nem olvasható</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>M. d. HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Ismeretlen idejű feladat</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>M. d.</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>A tervdiagram adatai nem olvashatók. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Még nincs tervdiagram. Ha egy tag feladatot hoz létre a Lattice-ben, itt jelenik meg.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Frissítve: {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, koordinátori tervdiagram</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, emlékeztetők be</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, aktív: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, kész {2}/{3}, kapcsolat {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Bejelentkezés szükséges. Jelentkezzen be újra, és automatikusan megjelenik.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>A tervdiagramokat a tagok hozzák létre a Lattice-ben. Engedély és csatlakozás nélkül bárki megnyithatja őket.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Ebben a tervdiagramban még nincs feladat.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Ez a tervdiagram nem található.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>A szerver frissítése után lesz használható.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Ezen a szerveren még nem használhatók tervdiagramok.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Parancsnok</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: felelős {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Újracsatlakozás a tervdiagramhoz…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>1 percnél kevesebb</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} perc</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} óra {1} perc</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} óra</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} nap</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Indítható</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokkolt</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Nem indult</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Névtelen feladat</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Nincs felelős</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Az adatok elkészültekor automatikusan megjelenik.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Ez a tervdiagram még nem olvasható.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Nincs a taglistán</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Névtelen csoport</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Feloldja ezt a blokkolást?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Nincs blokkolt feladat.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Most nem sikerült feloldani. Várjon egy kicsit, majd próbálja újra.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Blokkolások betöltése…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Ezen a szerveren még nem használható a blokkolási lista.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Nem sikerült feloldani: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Nem sikerült feloldani</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Blokkolási lista újraolvasása…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, ok: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>{0}-kor</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Blokkolás, {0}, {1}, {2}{3}, {4} blokkolta {5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Ma {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Tegnap {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Néhány tervdiagram nem olvasható. Csak az olvashatók jelennek meg.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR megjelenítése (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Olvassa be a jóváhagyandó eszközön látható QR-kódot. Csak azt hagyja jóvá, amit Ön indított. A két eszköz ugyanahhoz a hálózathoz (LAN-hoz) csatlakozzon.</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Ha továbbra sem érkezik válasz, a biztonsági szoftverben engedélyezze a BellTeam kommunikációját, vagyis a helyi hálózatról érkező kapcsolatokat.</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam-előfizetés</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Másolva</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Ha a QR nem olvasható, másolja ezt a kódot, majd illessze be a szülőeszköz „Kód beillesztése” mezőjébe.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>A másik eszköz nem kapta meg a választ. Jelenítsen meg rajta egy új QR-kódot.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Nem sikerült bejelentkezni. Próbálja újra.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nem sikerült feldolgozni ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Ezen az eszközön nem ellenőrizhető. Olvassa be a QR-kódot a szülőeszköz kamerájával.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Megszakadt a kapcsolat a másik eszközzel. Próbálja újra egy új QR-kóddal.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nem sikerült befejezni a vásárlást. Próbálja újra.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nem sikerült ellenőrizni a vásárlást ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Ezen az eszközön nem lehet bejelentkezni ezzel a fiókkal.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nem sikerült kapcsolódni. Ellenőrizze a hálózatot, majd próbálja újra.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Jelentkezzen be, majd próbálja újra.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Nem érkezett vissza a bejelentkezés eredménye. Próbálja újra.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Nem sikerült bejelentkezni ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Ha megjelenik a Windows tűzfalának kérdése, engedélyezze a kapcsolatot.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Az alkalmazás használatához be kell olvasnia egy előfizetett iPhone, iPad, Mac, Android stb. eszközön bejelentkezés után megjelenő QR-kódot.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Ha már használja másik eszközön, jelentkezzen be ugyanazzal a fiókkal, majd olvassa be a következő QR-kódot a használatban lévő eszköz kamerájával.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Eszközcserekor ez legyen az új szülő (amíg a jelenlegi szülőeszköz használható)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Vissza</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Nyomatékosan javasoljuk legalább egy iPhone, iPad, Mac vagy Android gyermekeszköz regisztrálását. Ha a szülőeszköz elveszik vagy tönkremegy, ezek szülővé léptethetők. Windows- és Linux-gyermekeszköz nem léptethető elő.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Értem, tovább a vásárláshoz</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ha elveszíti a szülőeszközt és az összes regisztrált gyermekeszközt, a szerveren tárolt adatok nem állíthatók vissza. Adatvédelmi elvünk szerint az üzemeltető szerverén sem titkosítva, sem másként nem tárolunk személyazonosításra alkalmas adatot. A saját szerverén lévő adatok azon a szerveren megmaradnak. Magát az előfizetést a Google Play kezeli, ezért az nem vész el.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Vásárlás előtt olvassa el</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Csatlakozás másik eszközről</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Ha már használja másik eszközön, válassza a „Csatlakozás másik eszközről” lehetőséget.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>QR megjelenítése (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Ezen az eszközön jelenik meg a QR. A két eszköz ugyanahhoz a hálózathoz (LAN-hoz) csatlakozzon.</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Új QR megjelenítése</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>A telefon nem érte el ezt az eszközt. Csatlakoztassa mindkettőt ugyanahhoz a hálózathoz (LAN-hoz), majd próbálja újra.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>A telefon nem érte el ezt az eszközt. Csatlakoztassa mindkettőt ugyanahhoz a hálózathoz (LAN-hoz), majd próbálja újra. Állítsa a számítógép hálózatát „Magánhálózat” típusúra.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>Azon az eszközön nincs előfizetés. Olvassa be egy előfizetett eszközzel.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Ez egy másik fiók. Jelentkezzen be ugyanazzal a fiókkal, mint a másik eszközön.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>A QR hibás. Jelenítsen meg egy új QR-kódot a másik eszközön.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>Lejárt a QR várakozási ideje (10 perc). Jelenítsen meg egy új QR-kódot.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>A QR hibás lehet, vagy elavult a BellTeam a másik eszközön. Frissítse mindkét eszközt a legújabb verzióra, majd jelenítsen meg egy új QR-kódot a másik eszközön.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Az előfizetés ellenőrizve.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Kód beillesztése</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Jóváhagyás ezzel a kóddal</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Az előfizetés lejárt. Kérjen új QR-kódot.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Engedélyezze az app helyi hálózati hozzáférését a Beállításokban, majd próbálja új QR-kóddal.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Mivel a számítógép hálózata „Nyilvános”, előfordulhat, hogy nem kapja meg a telefon válaszát. A Windows „Beállítások” → „Hálózat és internet” részén állítsa a csatlakoztatott hálózatot „Privát” értékre.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>AI-csapatának telefonról vagy PC-ről adhat utasításokat.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>Ellenőrző QR-kód</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Olvassa be a QR-kódot a fő eszköz kamerájával (lehetőleg az előfizetéshez használt, kamerás okostelefonnal).</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Link másolása</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Nem sikerült közvetlenül elérni a másik eszközt. A következő linkkel térjen vissza a QR-kódot megjelenítő eszközre.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Link megnyitása</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Még nincs előfizetés.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Előfizetés aktív ({0}-ig).</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Előfizetés aktív.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Ellenőrzés az előfizetett telefonon</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>{0}-ig érvényes</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Várakozás a használt eszköz jóváhagyására</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Várakozás a telefon válaszára ({0}-ig)</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Várakozás a telefon válaszára</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Ez a QR csak addig használható, amíg ez a PC vár (10 perc).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>A PC beállításfájlja üres.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>A beállítások mentve. Az aktuális munka után lépnek életbe.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>A törlési kérelmet fogadtuk. A befejezés nem igazolható, amíg a tag el nem tűnik a listáról.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>A törlés eredménye nem ellenőrizhető.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>A tag még szerepel a listán. A törlés befejezése nem igazolható.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>A törlési kérelem eredménye nem ellenőrizhető. Újrapróbálás előtt nézze meg a listát.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>A művelet eredménye nem ellenőrizhető. Újrapróbálás előtt frissítse és ellenőrizze az aktuális állapotot.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Adja meg a modellazonosítót.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Modelljelöltek betöltése…</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Bekapcsolva több keretet használ.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>A modelljelöltek nem tölthetők be.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Ez a modell nem támogatja a gyors módot.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Az alapmodell támogatása nem ellenőrizhető.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Ezzel a fiókkal nem használható a gyors mód.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>A kép nem tölthető be.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>A nagy kép eredetije már nincs meg, ezért az aktuális kivágáson kívüli rész nem módosítható.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Elérhető modellek ellenőrzése…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Bekapcsolva elutasítja az AI CLI-, modell- és gondolkodásimélység-módosításait. Az itt végzett módosítások továbbra is használhatók.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Törli a tag beszélgetéseit, ütemezéseit és emlékeit tartalmazó projektet, és eltávolítja a tagot a Roomból. Nem vonható vissza.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Leállítja az AI-munkamenetet, és törli a tag beállításait, beszélgetéseit, ütemezéseit és emlékeit tartalmazó projektet. A tag a Roomból is kikerül. Nem vonható vissza.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Törli ezt: „{0}”?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>A tag adatai mentve.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Adja meg a nevet.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Törli a Room beállításait, beszélgetési előzményeit és ütemezéseit. A részt vevő tagok megmaradnak.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>A Room beállításai, beszélgetési előzményei és ütemezései végleg törlődnek. A részt vevő tagok és egyéni emlékeik megmaradnak.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>A művelet nem fejezhető be</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Adja meg a Room nevét.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Megszakadt a kapcsolat, ezért a mentés eredménye nem ellenőrizhető. Újrapróbálás előtt nézze meg a Roomok listáját.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>A mentés eredménye nem ellenőrizhető. Újrapróbálás előtt nézze meg a Roomok listáját.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>A mentett tartalom ellenőrizve a szerveren.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>A szerveren mentett tartalom nem egyezik a megadottal. A bevitel megmaradt.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>A mentés eredménye nem ellenőrizhető. A bevitel megmaradt.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Az eredeti kép már nincs meg, ezért az aktuális kivágáson kívüli rész nem módosítható.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Nem ellenőrizhető, hogy létrejött-e a mappa. Nézze meg a listát.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Mappa létrehozása és mentése</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Nincsenek mappák</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Adja meg a mappa nevét.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>A „/” nem használható a névben.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>A „\” nem használható a névben.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>A „:” nem használható a névben.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>A „.” és a „..” nem lehet név.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>A név tiltott karaktert tartalmaz.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>A név túl hosszú (legfeljebb 255 bájt).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Adjon meg egy mappát. Ebben indul el a Bot az eszközön.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>A mappalista nem tölthető be. Ellenőrizze a kapcsolatot, majd próbálja újra.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Ez az eszköz nincs regisztrálva.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Ez a mappa nem használható</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>A sok mappa miatt nem jelenik meg mindegyik.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Az eszköz most nem érhető el. Ellenőrizze, hogy {0} ébren van-e és ugyanazon a hálózaton van-e, majd próbálja újra.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Ez a BellTeam még nem támogatja a mappaválasztó képernyőt. Adja meg az elérési utat az „Egyéb mód” alatt.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Ez a mappa nem található itt: {0}. Hozza létre, vagy válasszon egy meglévőt</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Ez egy fájl. Válasszon mappát</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Válasszon a(z) {0} felhasználója által írható mappát</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>A Mac nem engedi megnyitni ezt a mappát. Válasszon az Íróasztal, Dokumentumok és Letöltések mappán kívüli helyet, vagy a Távoli bejelentkezésnél kapcsolja be a „Teljes lemezhozzáférés engedélyezése a távoli felhasználóknak” beállítást</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} nem engedi megnyitni ezt a mappát. Válasszon olyan mappát, amelyet a(z) {1} felhasználója megnyithat</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Nem indítható az eszközön: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Nem indítható az eszközön.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>A beállítások az aktuális munka után lépnek életbe. Az alkalmazásuk még nincs ellenőrizve.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>A CLI elfogadta a beállításmódosítást.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Ez a mentett kívánt beállítás. Alkalmazása a futó CLI-re nincs ellenőrizve.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Kívánt beállítás a következő indításhoz.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Titkos adat megadása szükséges.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Döntésére van szükség.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>Új üzenet érkezett a Roomba.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Válasz érkezett.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Tag</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Dolgozik · nincs összegzés</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Dolgozik · lejárt összegzés</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Várakozik</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Nincs munkaállapot</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>A Mac bejelentkezési jelszava (egyszer használjuk, nem mentjük)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Csak egyszer használjuk, majd töröljük. Nem mentjük, és a beszélgetésbe sem küldjük el.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Kapcsolatba lépett más tagokkal</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Kép</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Kapcsolódva</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Nincs kapcsolat</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Sikertelen</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Kapcsolat létrejött az 1Password szolgáltatással.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Nincs</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Olvasható széfek: {0}　SSH-kulcsok: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Olvasható széfek: {0}　Nem található SSH-kulcs. Tegyen SSH-kulcsot egy olvasható széfbe, vagy adjon a szolgáltatási fiókhoz kulcsot tartalmazó széfet.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>1Password: kapcsolódás és ellenőrzés…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Csatlakoztatva. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Nem sikerült csatlakozni. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Kapcsolat bontva.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Illessze be a szolgáltatási fiók tokenjét (az ops_ kezdetű szöveget).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>yyyy. M. d. H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>M. d.</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Nem sikerült beolvasni az ütemezések listáját.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nem sikerült beolvasni a további funkciók beállításait. Ellenőrizze a kapcsolatot és a hitelesítést.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Nem ellenőrizhető a beállítás mentése és alkalmazása. Zárja be, majd ellenőrizze az aktuális állapotot.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}. {1}. ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>A PC időzónája nem alakítható régiónévvé (pl. Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nincs következő időpont</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Nincs megadva</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Következő: {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Adja meg a végrehajtandó műveletet.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Válasszon napokat.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Ez az ismétlés nem támogatott.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Alkalmazási hiba</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Aktív</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Inaktív</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Nincs beállítva</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Nem sikerült beolvasni az ütemezés tulajdonosát.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Ütemezés</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>VHKSCPS</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} jelenleg nem futtat műveletet. Ugyanebben a beszélgetésben új kérést adhat.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Küldésre vár</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>A leállítási művelet elküldve. Folytathatja a beszélgetést.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Nem sikerült ellenőrizni a leállítás eredményét. Ellenőrizze az állapotot, majd próbálja újra.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Nincs a futók közül kihagyott folyamat.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Jóváhagyás: {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Jóváhagyva</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, cél: {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Az itt felsorolt folyamatok akkor sem számítanak „munkában” lévőnek, ha egy tag helyén futnak. Csak akkor kerülnek ide, ha a tag javaslatát jóváhagyják az Approval Box felületén.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Ez a lista még nem olvasható ezen a szerververzión.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Nem listázott folyamat</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, cél: {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Kivételi javaslat: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Felvételi javaslat: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>A javaslattevő ismeretlen</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·Jóváhagyva, szabad helyre vár</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Javaslat: {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Ez a folyamat már nincs a listán.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Nem sikerült eltávolítani, mert a lista nem olvasható. Várjon kicsit, majd próbálja újra.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Nem ellenőrizhető, hogy eltávolítottuk-e. Újraolvassuk a listát. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Mindenki</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Nincs cél</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>{0} alhelye{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Névtelen folyamat</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>A képernyő megváltozott. Ellenőrizze újra</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Billentyűvel válaszoljon</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>A hely nem fut</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Nincs tulajdonosként bejelentkezve</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Küldés sikertelen</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Jóváhagyásra vár</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Máshol már megválaszolták, vagy már nem vár jóváhagyásra.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Egyszer engedélyezem</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Nem engedélyezem</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Most nem sikerült elküldeni. Nyomja meg újra.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Jóváhagyásra vár</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Nézze meg a Bot képernyőjét</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Válasz küldése…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Válasszon {0} elemből</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>Nincs „{0}” keresésnek megfelelő {1}</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>Nincs olvasható SSH-kulcs az 1Password szolgáltatásban.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>Nincs olvasható jelszó az 1Password szolgáltatásban.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Nem sikerült beolvasni az 1Password-listát ({0}).</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Beillesztés ide</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Beírás ide</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password betöltése: {0}…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>A kiválasztott {0} használatkor az 1Password szolgáltatásból lesz beolvasva. A {1} nem kerül a beszélgetésbe.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>A hivatkozás nem kerül a beszélgetésbe. Az értéket az 1Password szolgáltatásból olvassuk be.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Adja meg a sudo-jelszót. Az 1Password használata esetén előbb állítsa be az „1Password-integrációt”, majd itt válasszon a listából. Az érték nem kerül a beszélgetésbe; a BellTeam felhasználói területére mentjük.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Illessze be változtatás nélkül a titkos kulcsot (a „-----BEGIN OPENSSH PRIVATE KEY-----” kezdetű szöveget). Az 1Password használata esetén előbb állítsa be az „1Password-integrációt”, majd itt válasszon kulcsot a listából. Az érték nem kerül a beszélgetésbe.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Az érték nem kerül a beszélgetésbe. A BellTeam felhasználói területére mentjük.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>kulcs</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>jelszó</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Választás az 1Passwordból</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Beolvasás az 1Passwordból</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Adjon meg egy 1Password-hivatkozást (op:// kezdetű).</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Jelszó átadása</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Átadás és folytatás</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Mentés és folytatás</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Ezen a szerververzión nincs 1Password-kulcslista. Illessze be és mentse a kulcsot.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Ezen a szerververzión nincs 1Password-jelszólista. Írja be és mentse a jelszót.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Adjon meg HTTPS-, illetve localhost- vagy LAN-HTTP-cél-URL-t. Útvonal, hitelesítési adat, lekérdezés és töredék nem adható meg.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Ellenőrzés</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Ellenőrzés</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Nem sikerült menteni a módosítást. Az aktuális állapot látható.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Nem sikerült ellenőrizni a leállítás eredményét. Az aktuális állapot látható.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>A kommunikáció után újra beolvastuk az aktuális állapotot.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Nincs telepítve</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Telepítés…</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Nem telepíthető</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Hitelesítve</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Részletek</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Újrahitelesítés</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Nincs hitelesítve</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Hitelesítés</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Hitelesítés…</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Folytatás</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Válasszon CLI-t.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Válasszon modellt.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>A mentett modell már nem választható. Válasszon másikat.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Ennél a modellnél nem állítható a gondolkodás mélysége.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Válassza ki a modellhez használható gondolkodási mélységet.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Nem sikerült beolvasni az összegző AI beállításait.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Leállítva</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Nem ellenőrizhető</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Fut</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Jelenleg mindenki munkára kész.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Leállítási utasítás küldése mindenkinek.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>A leállítási utasítást elküldtük mindenkinek. Kikapcsolva ismét fogadnak feladatokat.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>A leállás nem volt ellenőrizhető. A teljes leállítás bekapcsolva marad.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Nem ellenőrzötten leállt tagok: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Az AI-hitelesítés állapota nem ellenőrizhető</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>{0} hitelesítésének ellenőrzése{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0} hitelesítése folyamatban a hivatalos oldalon{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} hitelesítési kódra vár{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0} állapota nem ellenőrizhető{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} bejelentkezést igényel{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0} hitelesítése sikertelen{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>（további {0}）</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} telepítése sikertelen</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} még nincs telepítve</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Mind hitelesítve</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Hitelesítés ellenőrzése</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Kódra vár</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Bejelentkezés kell</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Név, kép és bemutatkozás</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Kapcsolódó szerver és bejelentkezési mód</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Viselkedés beszélgetés megnyitásakor</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Havi előfizetés az AI alkalmazásbeli használatához</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>A szerver összetevőinek frissítése</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Alkalmazásverzió</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Minden AI működésének együttes leállítása</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>A hivatalos állapot ellenőrzése.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Az állapot nem ellenőrizhető. Olvassa be újra az „Állapot frissítése” gombbal.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Még nincs kész. Hitelesítsen a hivatalos oldalon a „Hivatalos oldal megnyitása” gombbal.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Még nincs kész. Illessze be alább a hivatalos oldalon látható hitelesítési kódot, majd nyomja meg a „Hitelesítési kód küldése” gombot.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI-fiókok hitelesítése és váltás korlátozáskor</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Hitelesítési kód küldése.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Várakozás a hivatalos válaszra. Maradjon ezen a képernyőn, amíg befejeződik.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Hitelesítve.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Nem érkezett indoklás.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>A hitelesítés sikertelen. Indok: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Jelentkezzen be újra. A „Hitelesítés” gombbal hitelesíthet a hivatalos oldalon.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Munkaösszegzés és automatikus válaszadó-választás a szobákban</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>A tagok helyeit futtató Mac, Windows és Linux gépek és kulcsaik</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>A helyeken futó, munkának nem számító folyamatok</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>A tagok hozzáférése az 1Password-kulcsokhoz</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>A tagok üzeneteinek kézbesítése erre az eszközre</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>A csapat által követett szabályai</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Értesítésküldési és egyéb beállítások</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>A lista nem olvasható</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>A legújabb lista nem olvasható（legutóbb {0} elem）</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} elem, {1} jóváhagyásra váró javaslat</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} elem</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Nincs</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>Nem sikerült alkalmazni {0} funkciót</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} használatban</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} nincs beállítva</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} kikapcsolva</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Nincs használatban lévő funkció</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Alacsony</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Közepes</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Magas</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Legmagasabb</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Letiltva a szerveren</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Megérkezik</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Szerveren letiltva</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Az eszköz értesítései ki vannak kapcsolva</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>OS-ben kikapcsolva</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>A regisztráció sikertelen</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Nem érkezik erre az eszközre</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Nincs regisztrálva</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Megérkezik erre az eszközre</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>Tároló: {0}, SSH-kulcs: {1}</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Csatlakoztatva</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Még nincs összekapcsolva</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Az összekapcsolás sikertelen</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>A szabályok nem tölthetők be</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Még nincsenek szabályok</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} szabály</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} sornyi szabály</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>A teljes leállítás állapota nem tölthető be</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Még nincs kiválasztva</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Beavatkozást igényel</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>A gépek listája nem ellenőrizhető</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Még nincsenek gépek</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} gép</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・{1} eszköz kulcs nélkül</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Beállítva</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Megjelenés</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Használat, díjak, eszközváltás</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Frissítés</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>Az alkalmazásról</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Összes leállítása</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Tiltó szabályok</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrációk</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Speciális</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Az egész csapatra érvényes tiltó szabályok</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Hívásintegráció, 1Password és más külső szolgáltatások</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Aktívnak nem számító folyamatok és diagnosztikai kapcsolat</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Te és a csapat</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI és tagok</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Értesítések és megjelenés</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Kapcsolatok és integrációk</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Szerverkezelés</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Fiók- és eszközátvitel</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI-hitelesítés és váltás</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Csapatsegítő AI</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Eszköz</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Aktívnak nem számító folyamatok</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Értesítések</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Csapatszabályok</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>További funkciók</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Kapcsolat</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude-fiók</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Frissítés</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Frissíthető</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Naprakész</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Ez a szerver nem regisztrálta ezt a kapcsolati címet. Add hozzá a szerver konzolján, vagy egy már beállított alkalmazásban válaszd a „Jelenlegi kapcsolat hozzáadása” lehetőséget.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Bejelentkezés Apple-lel</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Bejelentkezés Google-lel</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Megnyílik a böngésző. A bejelentkezés után visszatérsz ebbe az alkalmazásba.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>A bejelentkezés eredménye nem érkezett meg az alkalmazásba. Jelentkezz be újra ezen a számítógépen, a böngészőben.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>A szerver előkészítése folyamatban.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Add meg a szerver konzolján látható kódot. Csak az első alkalommal szükséges.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>A beállítási kód hibás vagy lejárt. Add meg a szerveren látható új kódot.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Beállítási kód</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Ehhez a szerverhez szükség van a szerveren látható beállítási kódra.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Bejelentkezés a BellTeam rendszerbe</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Bejelentkezés a böngészőben…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Hitelesítés szükséges.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Nincs beszélgetés az olvasás ellenőrzéséhez.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Objektum szükséges.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Nem sikerült beolvasni az új adatokat. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Már használható.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Hasonlítsd össze a bejelentkező eszközön látható ellenőrző számmal.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Jóváhagyod a másik eszközt?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Eszköz: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Olvasd be a bejelentkező eszközön látható QR-kódot, vagy add meg a kódot.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Ezen az eszközön nincs előfizetés. Előbb fizess elő.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Ennek az eszköznek az előfizetési igazolását elküldjük a QR-kódhoz tartozó eszközre. Csak olyan eszközt hagyj jóvá, amely előtted van, és amelyen te indítottad el.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>Nem sikerült beolvasni a QR-kódot. Add meg a kódot.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>QR-kód beolvasása</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Másik eszköz jóváhagyása</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Jóváhagyás</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Elküldtük a megerősítést.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Vásárlás ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Vásárlás ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Az első {0} nap ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Az első {0} hét ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Az első {0} hónap ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Az első {0} év ingyenes.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Nem lett engedélyezve.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Ez a termék még nem töltődött be. Próbáld újra.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Jelentkezz be újra.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Bejelentkezés megszakítva.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Nem olvashatók az eszköz bejelentkezési adatai. Jelentkezz ki, majd jelentkezz be újra.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Sikertelen ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Kapcsolódás a szerverhez</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Átvitel telefonnal</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Átvitel megszakítva.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Hasonlítsd össze a telefonon látható ellenőrző számmal.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Ellenőrző szám</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Kód</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>Olvasd be ezt a QR-kódot az előfizetéses telefon BellTeam alkalmazásában. Ha nem olvasható be, add meg az alábbi kódot.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Előfizetés átvitele telefonról</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Várakozás a telefon jóváhagyására…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Nincs engedélyezett eszköz.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Engedélyezett eszközök</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Az előfizetés kapcsolata még nincs beállítva.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Az az eszköz már használható.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Hetente</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Havonta</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>3 havonta</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>6 havonta</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Évente</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Újraellenőrzés</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Bejelentkezve a böngészőben</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Bejelentkezve Google-lel</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Nincs bejelentkezve.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Várakozás a böngészős bejelentkezésre…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Előfizetés aktív</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Nincs előfizetés</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Leállítás Apple-lel</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Mégse</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Leállítás</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Leállítás Google-lel</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Leállítja az összes többi, ezzel a fiókkal bejelentkezett eszközt. Ezt az eszközt tovább használhatja. A böngészőben újra be kell jelentkeznie. Válassza azt, amellyel bejelentkezett.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Leállítja az összes többi, ezzel a fiókkal bejelentkezett eszközt. Ezt az eszközt tovább használhatja. Újra be kell jelentkeznie a Google-lel.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Minden más eszköz leállítása</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Fiók és előfizetés</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>A böngészőben bejelentkezett eszközön itt nem vásárolhat. Vegye át az előfizető telefonjáról.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Előfizetve ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Vásároljon iPhone-on, iPaden vagy Macen, majd jelentkeztesse be ezt a szervert.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Az első hónap ingyenes</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Előfizetés kezelése és lemondása</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nem újul meg. Eddig használható: {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Az alkalmazáshoz előfizetés szükséges. Ingyenes használathoz építse meg saját maga a nyilvános forráskódból.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/hó (áfával)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Vásárlás</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Ingyenes próbaidőszak.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Ezen az eszközön nem vásárolhat. A(z) {0} rendszerben vásárolt előfizetés is használható ezzel az alkalmazással ugyanazon a szerveren.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Érvényes eddig: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Vásárlás ellenőrzése</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>A kulcs bekerült ide: {0}. A kapcsolatot nem sikerült ellenőrizni. Nyomja meg a „Kapcsolat ellenőrzése” gombot.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>A Mac elutasította a kapcsolatot. Ellenőrizze a Mac „Rendszerbeállítások &gt; Általános &gt; Megosztás” részében, hogy a „Távoli bejelentkezés” be van-e kapcsolva.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>A(z) {0} elutasította a kapcsolatot. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Lehet, hogy a(z) {0} még nem kapta meg ezt a kulcsot.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>A(z) {0} nem érhető el. Ellenőrizze, hogy a(z) {1} ébren van-e, és ugyanazon a hálózaton van-e. Ébredéskor automatikusan folytatjuk.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Az eszköz alszik vagy nem érhető el a hálózaton. Ébredéskor automatikusan folytatjuk.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>Az SSH-kulcs hiányzik vagy nem használható. Ellenőrizze lent a „Kulcs” részt.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Az eszköz hostkulcsa még nem megbízható, vagy megváltozott. Ellenőrizze az ujjlenyomatot a „Hostkulcs ellenőrzése” résznél.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Az eszköz regisztrációja nem található. Töltse be újra a listát.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Nem sikerült megállapítani a kapcsolódási hiba okát. Várjon egy kicsit, majd ellenőrizze újra.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>A(z) {0} nem logikai érték.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux-gép</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Az eszköz megadása hibás. Válassza ki újra a listából.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>A mappa az eszközön lévő, meghajtóval kezdődő abszolút elérési út legyen (pl. C:\Users\alice\work\app). Csak „\” elválasztó használható; „/”, „.”, „..”, üres szegmens és záró „\” nem.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>A mappa az eszközön lévő, „/” jellel kezdődő abszolút elérési út legyen (pl. /Users/alice/work/app). „.”, „..”, üres szegmens és záró „/” nem használható.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Az eszközt és a mappát együtt adja meg. BellTeam-beli futtatáshoz mindkettőt hagyja üresen.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>A host formátuma hibás. Csak IP-címet vagy hostnevet adjon meg.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Nem sikerült beolvasni a BellTeamben tárolt eszközlistát. Kérje a rendszergazda segítségét.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Az eszközfunkció jelenleg nem fut a szerveren. Várjon egy kicsit, majd töltse be újra.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>A kulcs tartalmát nem küldjük el erről a képernyőről. Csak a megnyitott mezőbe írja be.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Nem sikerült beolvasni a kulcs típusát. Nyissa meg újra a képernyőt.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>A kulcs mezője most nem nyitható meg. Várjon egy kicsit, majd próbálja újra.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>A BellTeam nem tudta előkészíteni az eszközkapcsolatot. Frissítse a BellTeam szervert, majd próbálja újra.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Beállítás közben megváltozott az eszköz kapcsolati címe. Nyomja meg újra a „Beállítás” gombot.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>A felhasználónév formátuma hibás. Adja meg az eszközre való bejelentkezéshez használt nevet.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>A port 1 és 65535 közötti szám legyen.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>Az eszközazonosító csak kis angol betűket, számokat és kötőjelet tartalmazhat.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Válassza ki újra az eszköz tulajdonosát.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>A bevitel formátuma hibás. Ellenőrizze a mezőket.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Ez az eszközazonosító már regisztrálva van. Válasszon másikat.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>A megadott ujjlenyomat nem egyezik az eszköz jelenlegi hostkulcsával. A bizalmi állapot nem változott. Ellenőrizze újra az ujjlenyomatot az eszközön.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Helytelen jelszó.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>A(z) {0} nem fogad el jelszavas bejelentkezést. Módosítsa a(z) {1} beállítását, vagy más módon adja hozzá a kulcsot.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Nem sikerült ellenőrizni, hogy bekerült-e. Próbálja újra</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>A kulcs hozzáadása közben megváltozott az eszköz kapcsolati címe. Próbálja újra.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Nem sikerült kapcsolódni ehhez: {0}. Ellenőrizze, hogy a(z) {1} ébren van-e, és ugyanazon a hálózaton van-e, majd próbálja újra.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>Az SSH-kulcs nem használható. Állítsa be újra lent a „Kulcs” résznél, majd próbálja újra.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Nem sikerült hozzáadni a kulcsot ehhez: {0}. Próbálja újra.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Az eszköz tulajdonosa</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Saját eszköz</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>A port nem egész szám.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Adja meg az eszközön olvasott ujjlenyomatot.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Az ujjlenyomat „SHA256:” kezdetű, utána 43 karakter áll. Pontosan úgy adja meg, ahogy az eszközön látható.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>Az eszközazonosító kis angol betűkből, számokból és kötőjelekből álljon; betűvel vagy számmal kezdődjön (pl. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>A host csak IP-cím vagy hostnév legyen (pl. 192.168.1.12). Ne tartalmazzon user@ részt, portot vagy elérési utat.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>A felhasználó az eszközre való bejelentkezéshez használt név (pl. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>A port 1 és 65535 közötti szám (általában 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Az állapot nem tölthető be. Újracsatlakozás után folytatjuk…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Az eszköz formátuma hibás.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>Hiányzik a terminalId.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Előbb ellenőrizze ezt: {0}. A hostkulcs ellenőrzése előtt nem kérünk jelszót.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Előbb állítsa be az SSH-kulcsot. Még nincs hozzáadható kulcs.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>A jelszómező most nem nyitható meg. Várjon egy kicsit, majd próbálja újra.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Ez a BellTeam még nem támogatja kulcs hozzáadását az alkalmazásból ehhez: {0}.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Újrabeállítás</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Beállítás</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Kulcs az eszközön</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>BellTeamben tárolt kulcs</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Adja hozzá az OpenSSH Server szolgáltatást a Windows „Beállítások &gt; Rendszer &gt; Választható szolgáltatások” részében, majd indítsa el az sshd szolgáltatást.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Telepítse Linuxra az openssh-server csomagot, majd indítsa el az sshd szolgáltatást (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Kapcsolja be a „Távoli bejelentkezés” lehetőséget a Mac „Rendszerbeállítások &gt; Általános &gt; Megosztás” részében.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Elérhető</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Nem érhető el</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Ez a BellTeam még nem támogatja a kulcs beállítását az alkalmazásból</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Nem sikerült beolvasni a Claude Code frissítési eredményét</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>A(z) {0} nem karakterlánc.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Beállításra vár</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>A Claude Code naprakész{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>A Claude Code frissítve{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>A Claude Code frissítése sikertelen. A telepített verzió marad használatban</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH-kulcs</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo-kulcs</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Kulcs hozzáadása ide: {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Nem sikerült beolvasni a PC IPv4-címét. Adja meg a hostot.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Ez a PC tartományi fiókkal van bejelentkezve. Felhasználóként az SSH-bejelentkezéshez használt nevet adja meg.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>A PC hostkulcsfájlja nem található ({0}). Adja hozzá az OpenSSH Server szolgáltatást, indítsa el egyszer az „OpenSSH SSH Server” szolgáltatást, majd ellenőrizze újra. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Nem sikerült beolvasni a PC hostkulcsfájlját (nincs olvasási jogosultság). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Nem sikerült beolvasni a PC hostkulcsfájlját (nem nyitható meg). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>A PC hostkulcsfájlja nem ed25519-kulcs ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>A PC gazdagépkulcs-fájljának formátuma nem olvasható. Nem mentettünk megbízhatósági adatot. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>A PC gazdagépkulcsa nem olvasható. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>A Windows „Beállítások &gt; Rendszer &gt; Választható szolgáltatások” részén adja hozzá az OpenSSH-kiszolgálót, majd indítsa el az „OpenSSH SSH Server” szolgáltatást.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>Az OpenSSH-kiszolgáló nincs bekapcsolva.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Nem ellenőrizhető, hogy az OpenSSH-kiszolgáló be van-e kapcsolva.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>A „Más módon” alatt ujjlenyomattal ellenőrizheti.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Ezen a címen nem ez a PC válaszol. Ellenőrizze a gazdagép mezőt. Nem mentettünk megbízhatósági adatot.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Ellenőrzés közben megváltozott az eszköz célcíme. Nyomja meg újra az „E PC ellenőrzése” gombot.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>A BellTeam most nem tudja ellenőrizni ezt a PC-t. Ellenőrizze, hogy a PC be van kapcsolva és ugyanazon a hálózaton van, majd próbálja újra később.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Fogadva · a teljesítés nincs megerősítve</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Van meg nem erősített teljesítés</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>A képes üzenetek még nem továbbíthatók. Küldje el csak a szöveget új üzenetként.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>A továbbítandó üzenet nem található. Frissítse a képernyőt, majd próbálja újra.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Egy fájl legfeljebb 20 MiB lehet, és egyszerre legfeljebb 5 küldhető. Kicsinyítse vagy küldje több részletben.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>A továbbítás tartalma nem fogadható el.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>M. d. (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Továbbítva</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Megosztva · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Megosztva</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(kép)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Az eredeti üzenet nem található</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>A nem képfájlok még nem oszthatók meg. Távolítsa el őket, és csak szöveget, URL-t vagy képet küldjön.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>A megosztás tartalma nem fogadható el. A szöveg legfeljebb 20 000 karakter, az URL-ek száma legfeljebb 20 lehet.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Fogadás ellenőrzése</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Fogadva · alkalmazásra vár</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Megszakítva</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Kézbesítve</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Kézbesítés sikertelen</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Az eredeti üzenet nem jeleníthető meg</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Nem ellenőrizhető a frissítési adatok válaszformátuma.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Nem ellenőrizhető a frissítési terv válaszformátuma.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Nem ellenőrizhető a frissítési terv célja.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Az ismeretlen eredményű kéréssel azonos terv nem futtatható. Kérdezze le az eredeti kérést, vagy kérjen új tervet.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Ugyanazon frissítési kérés eredménye nem ellenőrizhető. Ne küldje újra; kérdezze le.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Tekintse át a frissítési tervet, és járuljon hozzá a szükséges újraindításhoz.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>A frissítést nem fogadták el. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>A fogadás nem ellenőrizhető. Kérdezze le a(z) {0} kérésazonosító eredményét. A frissítés nem lesz automatikusan újraküldve. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Fogadás alatt</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Fogadva</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Nincs fogadva</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Nem ellenőrizhető</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Nem használható verzió</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Egyezik a kiadottal</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Nem kérhető le</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>A kompatibilitás nem ellenőrizhető</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Ellenőrzés folyamatban</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Nem sikerült frissíteni</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Nem sikerült befejezni a frissítést. Az ok a „Részletek” alatt látható.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Frissítve</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>{0} frissítve az új verzióra.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>{0} frissíthető</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Új verzió érhető el.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} frissítés érhető el</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>A következőkhöz van új verzió: {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Ellenőrizzük, hogy minden naprakész-e.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Minden naprakész</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Jelenleg nincs új frissítés.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Minden frissíthető elem naprakész</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>A(z) {0} számára még nincs a jelenlegi rendszerhez illő verzió. Ha megjelenik, itt frissíthető.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Próbálja újra később.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Nem sikerült frissítéseket keresni</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Ellenőrizze a kapcsolatot, majd próbálja újra.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Frissítés folyamatban</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. A képernyő a befejezés előtt is bezárható.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>A frissítés eredményének ellenőrzése</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>A frissítés eredménye még nem ellenőrizhető.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Beépített verzió </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Frissítve: {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>M. d. H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Nincs megerősítve</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Sikeres</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Előkészítés</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Váltás az új verzióra</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Újracsatlakozás</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Működés ellenőrzése</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Frissítés kész</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Eredmény ellenőrzése</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Visszaállítás előtt</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Visszaállítás</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Frissítés előtt</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Frissítés indítása</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Szerverterv áttekintése</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Futtatás</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>A verzió nem ellenőrizhető</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Beépített verzió</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Verzió: {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Kiadva: {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Legújabb kiadás</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Jelenlegi verzió</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Ön</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Cél</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Feltétel</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Mikor</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Tegye</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Megteheti</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Ne tegye</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Ok</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Alapértelmezés</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Klón:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Bejelentkezés szükséges.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>beillesztett-kép.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Várja meg a fájlok betöltését.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Nem sikerült betölteni a fájlt. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Kapcsolat ellenőrzése…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Jelentkezzen be erre a szerverre.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>A cél elutasította a hitelesítést. Ellenőrizze a szerver beállításait.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Csatlakozva</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Nem sikerült csatlakozni.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Online</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>{0} fős szoba</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Szoba szerkesztése</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Tagok szerkesztése</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Nem sikerült exportálni ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Gyors</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Most nem továbbítható.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>A művelet eredménye nem ellenőrizhető. Újrapróbálás előtt frissítsen, és ellenőrizze az aktuális állapotot.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Továbbítás elfogadva. A beszélgetés frissítése sikertelen. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Szoba</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Csatlakozva · új üzenetek fogadása</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Az új üzenetek fogadása leállt.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Újracsatlakozás az új üzenetekhez…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Mesterséges előnézeti adatok</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>A Windows app ellenőrzése</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Technológiai partner</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Ez mesterséges előnézeti adat.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>A Windows app fejlesztése</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>A Codex jóváhagyásra vár.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} online</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Rögzítés feloldása</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Rögzítés</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Dolgozik</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · várakozik</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>A Windows-verzióban is könnyen olvasható beszélgetést szeretnék.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Kép- és kártyaelőnézet.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Mintaadat</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Melyikkel kezdjünk?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Kép ellenőrzése</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Beszélgetés exportálása</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profil
+
+Beosztás
+{2}
+
+Háttér, megjelenés és kapcsolatok
+{3}
+
+Személyiség és gondolkodás
+{4}
+
+Beszédstílus
+{5}
+
+Feladatkör
+{6}
+
+AI
+AI típusa: {7}
+Modell: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Közös munka ebben a szobában
+{1}
+
+Résztvevők
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>A beszélgetéshez válasszon balra tagot vagy szobát.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Nem sikerült beolvasni az automatikus válaszadó beállítását. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Mentés elfogadva, de a lista frissítése nem ellenőrizhető. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>{0}. csatolt kép eltávolítása</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Frissítés másodpercenként</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Küldés elfogadva. A beszélgetés frissítése sikertelen. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Kép betöltése…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Küldés…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Küldés</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>A képernyő üres</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>A következő üzenetnél indul</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Nincs kapcsolat a BellTeam rendszerrel. Nyissa meg a BellTeam alkalmazást, csatlakozzon, majd ossza meg újra.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Nincs megosztható tartalom.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Megosztás elfogadva. A beszélgetés frissítése sikertelen. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Kijelentkezett.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Leállítás…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>Egy asztalnál a csapattal.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Állítsa be a célkapcsolatot.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Nem érkezett bejelentkezési eredmény. Próbálja új kóddal.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>A kód hibás vagy már felhasználták.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>A bejelentkezési adatok nem ellenőrizhetők.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Várjon egy kicsit, majd próbálja újra.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>A BellTeam elutasította a bejelentkezést ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Futási mód váltása</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>A hely részletei</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP-állapot és újracsatlakozás</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Beszélgetési folyamat</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Alapértelmezett (koordinátor)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Alapértelmezett: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Címzett: {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Adjon meg 1–1024 GB-os memóriakorlátot. Üresen a konténer korlátja érvényes.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>A korai felfüggesztés aránya 10–95% legyen.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>A sürgetés-visszatartás aránya 15–99% legyen.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>A korai felfüggesztés aránya legyen kisebb a sürgetés-visszatartás arányánál.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Adja meg 1–1440 perc között, mikor pihenjen le a hely.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Előkészítés…</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Alkalmazás folyamatban. A BellTeam újraindul, ezért átmenetileg nem lesz elérhető.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Alkalmazás kész.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Az alkalmazás sikertelen.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Az állapot nem olvasható ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Az eredeti memóriakorlát visszaállt.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Az eredeti memóriakorlát visszaállítása is sikertelen. Ellenőrizze a szerver állapotát.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Az eredeti memóriakorlát nem állítható vissza. Ellenőrizze a szerver állapotát.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Adja meg a konténer memóriakorlátját {0}–{1} GB között. Üresen nincs korlát.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Memóriakezelés</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Beállítja a helyek memóriáját és a konténer memóriakorlátját.</value></data>
+</root>

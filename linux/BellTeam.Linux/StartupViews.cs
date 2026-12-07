@@ -255,7 +255,7 @@ internal sealed class ServerGuideView : ScrollViewer
         copyRequest.Name = "server-ai-request-copy"; column.Children.Add(copyRequest);
         var repository = MacUi.Bordered(LinuxStrings.StartupViews_ServerGuideView_4, () => this.open(EmbeddedAsset.ProductUrl("repositoryUrl"))); repository.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(repository);
         column.Children.Add(failure);
-        var body = new MarkdownView { FontSize = 18, Margin = new Thickness(0, 22, 0, 0) }; body.Source = EmbeddedAsset.Text("server-installation.md");
+        var body = new MarkdownView { FontSize = 18, Margin = new Thickness(0, 22, 0, 0) }; body.Source = EmbeddedAsset.Text(System.Globalization.CultureInfo.CurrentUICulture.Name.Length == 0 || System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "server-installation.md" : "server-installation.en.md");
         body.Name = "server-installation-content"; column.Children.Add(body);
         var pc = MacUi.Prominent(LinuxStrings.StartupViews_ServerGuideView_5, () => this.open(EmbeddedAsset.ProductUrl("serverGuideUrl"))); pc.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(pc);
         var copyGuide = MacUi.Bordered("", () => _ = Copy(EmbeddedAsset.ProductUrl("serverGuideUrl").AbsoluteUri, copyGuideLabel, LinuxStrings.StartupViews_copyGuideLabel_1)); copyGuide.Content = copyGuideLabel; copyGuide.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(copyGuide);

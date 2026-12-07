@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Đổi máy chủ</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Hãy chỉ định máy chủ HTTPS để đăng nhập bên ngoài.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Hãy đăng nhập bằng Cloudflare Access. Kết nối sẽ tự động bắt đầu khi hoàn tất.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Không thể xác nhận kết nối sau khi đăng nhập. Hãy kiểm tra máy chủ.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Đang mở màn hình đăng nhập…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Để ngừng gói đăng ký, hãy hủy trong phần quản lý gói đăng ký của Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Tháng đầu miễn phí (ưu đãi dùng thử lần đầu của Google Play). Sau đó, gói sẽ tự động gia hạn hằng tháng theo mức giá Google Play hiển thị trên nút. Gói tiếp tục trừ khi bạn hủy trong mục “Gói đăng ký” của Google Play ít nhất 24 giờ trước ngày gia hạn.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Đây là gói đăng ký của Google Play nên thao tác này không hủy gói. Hãy hủy trong mục “Gói đăng ký” của Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Không thể mở trang. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Cài đặt đội, AI, thiết bị và hiển thị</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Giới thiệu ứng dụng</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Máy chủ đang kết nối</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Đăng xuất</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Sử dụng, thanh toán và đổi máy</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Máy chủ và hướng dẫn thiết lập ban đầu đều miễn phí. Bạn sử dụng máy chủ và AI bằng gói dịch vụ riêng của mình.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Chính sách quyền riêng tư</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Hỗ trợ</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Không rõ</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Đính kèm tệp</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Không thể đính kèm ảnh. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Đăng ký thông báo</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Đăng nhập Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Kiểm tra gói BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Biểu đồ</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Tương quan</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Mới nhất</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thông báo. Hãy cập nhật danh sách thành viên và phòng.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên phụ trách phê duyệt. Hãy cập nhật danh sách thành viên và phòng.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Đóng</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Chuyển tiếp</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Tin nhắn mới</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên phụ trách biểu đồ. Hãy cập nhật danh sách thành viên và phòng.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Liên lạc giữa thành viên</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên phụ trách sơ đồ tương quan. Hãy cập nhật danh sách thành viên và phòng.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>—trả lời một phần tin nhắn</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>—trả lời</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Tin nhắn</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Mới nhất</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Tìm thành viên hoặc phòng</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Gửi</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Phản hồi của thành viên, yêu cầu nhập thông tin bí mật và nội dung cần bạn chọn</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Mở cài đặt</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Mở cài đặt thành viên</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Đính kèm tệp</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Bỏ trích dẫn</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Gỡ tệp đính kèm</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Liên hệ</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Đơn vị vận hành</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Nhấn lần nữa để đăng xuất (các cuộc trò chuyện và cài đặt trên máy chủ sẽ không bị xóa)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Gói tự động gia hạn hằng tháng và tiếp tục trừ khi bạn hủy trong mục “Gói đăng ký” của Google Play ít nhất 24 giờ trước ngày gia hạn.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Quản lý hoặc hủy gói</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Đã kiểm tra. Gói đăng ký đang hoạt động.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Đã kiểm tra. Không tìm thấy gói đăng ký đang hoạt động.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Lịch</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Mục tiêu</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Xuất cuộc trò chuyện</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Thành viên</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Phòng</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Hồ sơ và thao tác</value></data>
+</root>

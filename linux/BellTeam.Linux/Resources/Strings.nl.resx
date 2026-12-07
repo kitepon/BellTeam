@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Kon Apple-retourlog niet schrijven. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Ingetrokken</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} heeft dit ingetrokken</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Antwoord</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Bijlage: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Gekopieerd</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Hervattekst kopiëren</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>In wacht. Zet terug om weer te antwoorden.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instructies voor AI</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Antwoord met instructies, zonder keuze</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Uit wacht halen</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>In wacht zetten</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Bekijk in planning</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Opmerking (optioneel)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Bestand bijvoegen</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>Bijvoegen mislukt. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Maximaal 20 MB per bestand.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box accepteert dit bestandstype niet.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>Kies een optie om deze opmerking en bijlagen mee te sturen.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Chat met {0} openen</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>Antwoord wordt verstuurd…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Kies een antwoord</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Antwoorden</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Met instructies antwoorden</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Schrijf instructies voor de AI</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Instructies sturen</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Taakkoppeling</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Taak in planning openen</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Kies een besluit om de gekoppelde taak te zien.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Kies een besluit om hier de details te zien.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>Advies van AI: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Ontvangen {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Deadline {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Context</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Link openen in browser</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Bijlagen</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Dit besluit kwam van buiten BellTeam</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Verloop</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Beantwoord. De taak is klaar.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Dit besluit en de taak komen niet overeen. Controleer de planning.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>Na je antwoord is de taak klaar en kan de volgende starten. Bepaalt het antwoord dit niet, dan wordt een nieuw besluit in de planning ingevoegd.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Aanbevolen</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, aanbevolen</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Bijlageafbeelding {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Bijlageafbeelding</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Nu proberen</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Opnieuw</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Opnieuw controleren</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>Een taak in de planning wacht op dit antwoord</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Deadline</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Naar lijst</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Extern</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Beantwoord</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Gekoppeld aan de planning. Besluiten worden aan taken gekoppeld.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Ontkoppelen</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Koppelen</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Vernieuwen</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>De planning is nog niet gekoppeld. Na koppelen worden besluiten aan taken gekoppeld.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>Kon de koppelingsstatus niet lezen. Wacht even en vernieuw.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Koppeling met planning</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Opnieuw openen</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Approval Box is wellicht niet geopend. Klik op ‘Opnieuw openen’.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Opnieuw koppelen</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Terug</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Alles tonen</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>{0} externe besluiten verborgen.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>{0} BellTeam-besluiten verborgen.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Geen besluiten passen bij het filter.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Klaar tonen</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>In wacht {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box is nog niet beschikbaar op dit apparaat. Antwoord via de Approval Box-app.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Alles</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Extern</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Klaar</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, {0} wachtend</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>Live</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Vandaag beantwoord</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Wachtend</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Urgent</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>In wacht</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>Toestemming verlopen. Koppel opnieuw.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Kon de bewaarde afbeelding niet laden.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Kies een lid.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>{0} kiezen</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Kon de afbeelding niet laden.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Kon afbeeldingsinformatie niet laden.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Wacht op voorbeeld</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Huidige kleine afbeelding</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Huidige grote afbeelding</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Afbeelding wijzigen</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Afbeelding bijstellen</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Afbeeldingsgegevens controleren…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Opgeslagen resultaat controleren</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Selectie wissen</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Afbeeldingsgegevens herladen</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Kleine afbeelding verwijderen</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Grote afbeelding verwijderen (gelijk aan kleine herstellen)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Sleep de afbeelding zodat het gewenste deel binnen het kader valt.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>In- en uitzoomen</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Avatar in- en uitzoomen</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Uitsnede van avatar</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Foto verwijderen</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>De foto wordt bij opslaan verwijderd.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Afbeelding kiezen</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Kan het scherm voor afbeeldingsaanpassing niet openen.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>De avatarindeling komt niet overeen.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Afbeeldingen</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kan de afbeelding niet laden. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kan de foto niet laden.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Kan de originele afbeelding niet opslaan. Kies een andere afbeelding.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Neem de in Antigravity gewiste limiet ook over in de gegevens van BellTeam. De vastgelegde limiet voor dit account wissen?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity-limiet wissen</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Authenticatie verwijderen</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Authenticatie van Claude {0} verwijderen? Actieve seats blijven deze gebruiken tot ze opnieuw worden gestart. Meld opnieuw aan om deze weer te gebruiken.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Authenticatie van Claude {0} is verwijderd.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>In deze versie kan authenticatie niet worden verwijderd.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Kan authenticatie niet verwijderen. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>Niet verwijderen</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Limietregistratie wissen</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0} limietregistraties gewist.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Neem de in Claude gewiste limiet ook over in de gegevens van BellTeam. De vastgelegde limiet voor dit venster wissen?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>Er zijn geen gewiste limietregistraties. De huidige limiet wordt getoond.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>Er zijn momenteel geen limietregistraties.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Limiet voor Claude {0} wissen</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Op deze server kan de limietregistratie niet worden gewist.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Aanmelden bij deze server</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Met servercode aanmelden</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Aanmelden met code</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Verbinding wijzigen</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Code van serverconsole</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>Pin kon niet worden gewijzigd. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Losmaken</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Vastpinnen</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>De D-Bus-sessiebus is niet gevonden.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>Kan geen bureaubladmelding tonen. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Niet verbonden met D-Bus.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>Meldingen zijn gestopt. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Mogelijke updatemeldingen konden niet worden gecontroleerd.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Er is een update. Bekijk deze bij Update.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Kan de meldingsinstelling niet wijzigen. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Openen</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Alleen meldingen zolang de app actief is.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Meldingen staan uit.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Rol van dit apparaat</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>QR voor antwoord op apparaatgoedkeuring</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Overnemen van onbruikbaar hoofdapparaat</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Dit apparaat is het hoofdapparaat.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Deelnamecode van ander apparaat</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Ander apparaat goedkeuren</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Het apparaat dat de deelnamecode gaf, wordt als secundair apparaat geregistreerd.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Goedkeuren</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>De registratie van het vorige hoofdapparaat wordt verwijderd. Dit apparaat wordt het hoofdapparaat; de andere secundaire apparaten blijven behouden.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Overnemen via Apple</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Overnemen via Google</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Open dit antwoord op het apparaat dat de deelnamecode gaf.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>Kan de rol van het apparaat niet controleren.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Kan het resultaat van de actie niet controleren. Controleer de huidige status.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Patroon toevoegen</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Alternatief toevoegen</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Alle niveaus</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>De nieuwste serverinstellingen konden niet worden geladen. Je wijzigingen blijven behouden.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Nieuwste serverinstellingen controleren…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Maak een keuze</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>De instellingen zijn in een ander scherm bijgewerkt. Je wijzigingen blijven behouden.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Niet opgegeven</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Stel de overschakelvolgorde in wanneer een AI de gebruikslimiet bereikt.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Bewerken sluiten</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Omlaag</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Wijzigingen in dit scherm</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Alle patronen worden verwijderd.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>De voorwaarden voor de standaard-AI overlappen in patroon {0} en {1}.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Bewerken</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Redeneerniveau</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Er is nog geen fallback ingesteld.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>Standaard-AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>De instellingen konden niet worden opgeslagen. Controleer de gekozen AI, het model, het redeneerniveau en het aantal patronen.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Nieuwste serverinstellingen</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Fallback-instellingen laden…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>De voorwaarden voor de standaard-AI overlappen. Wijzig het model of redeneerniveau.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Meld je aan als eigenaar om deze instellingen te openen.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Patroon {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Maximaal 10 patronen.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>Kan de fallback-instellingen of beschikbare modellen niet laden.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Laden wordt automatisch opnieuw geprobeerd.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Wijzigingen overschrijven</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>Instellingen opslaan mislukt. Uw wijzigingen zijn behouden.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>Fallbackinstellingen opgeslagen.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (opgeslagen)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>Opslaan…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Kies per fase een AI en model.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Maximaal 4 alternatieven per patroon.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Alternatief {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Fallback</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Fallback kan nog niet worden ingesteld op deze server.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Geen opslagbevestiging ontvangen. Uw wijzigingen zijn behouden.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Omhoog</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Serverinstellingen gebruiken</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Laden…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Instellingen voor extra functies konden niet worden gelezen. Controleer de verbinding en authenticatie.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Inschakelen</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Vul de vereiste velden in voordat u dit inschakelt. Geheime waarden worden niet naar het gesprek gestuurd.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Instellingen opgeslagen, maar niet toegepast. Controleer ze en sla opnieuw op.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Instellingen</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Al geregistreerd; alleen invullen om te wijzigen</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Niet ingesteld</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Opgeslagen waarde wissen bij opslaan</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Instellingen opgeslagen, maar niet toegepast. Sluit dit en controleer de actuele status.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Opmerking (optioneel)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Opmerking</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(afbeelding)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Bericht doorsturen</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Bestemming</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Doorsturen</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 afbeelding</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} afbeeldingen</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>{0} niet-afbeeldingsbestanden (of te grote afbeeldingen) zijn weggelaten omdat ze nog niet kunnen worden verzonden.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Te delen inhoud</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Delen met</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Delen</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Bewerken</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Pauzeren</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Hervatten</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Doelen zijn momenteel niet beschikbaar voor dit lid.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value> · </value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>{0} is niet beschikbaar voor het huidige doel.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Doel van {0}</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Te wijzigen veld</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Als u het budget leeg laat, blijft de huidige instelling behouden.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Als u het doel wijzigt, wordt het verbruik gereset.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Het gesprek is gewijzigd. Sluit dit en bewerk opnieuw vanuit het huidige doel.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Doel</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Tokenbudget</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Sla het doel en budget afzonderlijk op.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Tokenbudget (optioneel)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Niet instellen</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Doel bijwerken</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Het huidige doel kan niet worden gecontroleerd. Vernieuw de status.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>De doelstatus kan niet worden opgehaald.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Status vernieuwen</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Doel instellen</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Doel</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Het ingestelde doel en de huidige opgehaalde status.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Doel kon niet worden geladen</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Vernieuw om dit te controleren.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Huidig doel niet beschikbaar</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Vernieuw de status om dit te controleren.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Geen doel ingesteld</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>Doel niet beschikbaar</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Doel controleren</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Doelen niet ondersteund</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>Gepauzeerd</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>De authenticatiestatus van een andere AI is ontvangen.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>De authenticatiestatus van een ander account is ontvangen.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI opnieuw authenticeren?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Niet starten</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Huidige authenticatie opgeven en starten</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>AI installeren</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>De officiële website kon niet worden geopend. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Gebruikerscode</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Authenticatiecode op de officiële pagina</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Authenticatie voltooien</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Vereiste invoer</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Invoer versturen</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Opnieuw authenticeren</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Authenticeren</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Authenticatiestatus</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Wachten op authenticatie via de officiële website.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Geauthenticeerd.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Controleer de vereiste stappen voor authenticatie.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>Authenticatie mislukt.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Officiële status controleren.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>De authenticatiestatus kon niet worden gelezen.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Authenticeren op officiële website</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>Status kon niet worden gelezen. Opnieuw proberen. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>Starten…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>Het klembord is niet beschikbaar.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>Kan xdg-open niet starten: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open is afgesloten met {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>Openen in een andere app is mislukt. Download en open de opgeslagen afbeelding.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Openen in een andere app is mislukt. Er is geen app gevonden die deze afbeelding kan openen. Download en open de opgeslagen afbeelding.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Afbeelding opslaan</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Verbinding {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Kon het antwoord op de herinneringsinstellingen van BellTeam niet lezen.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Planninginstellingen</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Terug naar overzicht</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Meldt beschikbare leden als taken klaarstaan of bezig zijn.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Instellingen laden.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Herinneringen kunnen op deze server niet worden gewijzigd.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>Geen toestemming om herinneringsinstellingen te lezen.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>Server kan niet antwoorden.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>Kan de ontvangen instellingen niet lezen.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>Kan geen verbinding maken met de server.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>Server antwoordde niet op tijd.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>Kon instellingen niet van de server laden.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Nieuwe poging volgt.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Instellingen opslaan.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>Kon instellingen niet opslaan.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Aan</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>Uit</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Elke minuut herinneren</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Onbekend</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, {2}/{3} voltooid</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, {1}/{2} voltooid</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Coördinator</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>{0}/{1} voltooid</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Herinnering</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Met coördinator praten</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Verbinding sluiten</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Verbinding</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Planning</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Geen</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, gemaakt door {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Nieuwe planning</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Kon het gesprek niet openen. Probeer het opnieuw vanuit het hoofdvenster.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Er zijn nog geen voltooide taken.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>Kon niet verder laden.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Terug naar {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Alle planningen</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Geblokkeerd</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Klik om alleen de taken van dit lid te markeren</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, planning van coördinator</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Terug naar overzicht</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Opnieuw verbinden</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Voltooid</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>Bezig</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Geblokkeerd</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} items</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>Geen verbonden taken.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Gemaakt door</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Gesprek openen</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Kan geen gesprek openen met een lid dat niet op de ledenlijst staat.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Naar taak</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Details sluiten</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Ontwerpnotities</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Voltooiingscriteria</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Besluit</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Besluit openen</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Voorgangers</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Volgende taken</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, actief</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>weergave</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Boom</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Lid</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Geschiedenis {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Verbinding openen, {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Verbinding openen</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Zeg op via het abonnementsbeheer van de winkel waar je het hebt gekocht.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Dit abonnement komt uit de winkel waar je het hebt gekocht en wordt hierdoor niet opgezegd. Zeg het op via het abonnementsbeheer van die winkel.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>Kon het resultaat niet controleren. Werk de huidige status bij en controleer opnieuw.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Beantwoord</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>Het lid wacht niet meer op deze bevestiging</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Tool</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Toegestaan</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Geweigerd</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Toestaan</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Weigeren</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Anders (tekst)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Antwoord: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Versturen</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Uitvoering bevestigen</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Keuze gevraagd</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Volledige tekst laden</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Kon de volledige tekst niet laden. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Na wijziging</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Voor wijziging</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Bestandswijzigingen</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Afsluitcode {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Een deel is weggelaten omdat de tekst te lang is om weer te geven.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Aanmelden bij Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>BellTeam-abonnement controleren</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Toevoegen</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Ruimte maken</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Bezig</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Stuur eens het eerste bericht.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>Kon het gesprek niet laden</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Laad opnieuw.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Naar nieuwste</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Resultaat van stoppen</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Bericht</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter om te verzenden · Shift+Enter voor nieuwe regel</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Gesprek</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Antwoord annuleren</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>Met je team aan één bureau.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Kies links een lid of ruimte en begin een gesprek.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Zoeken  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Verzenden  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Gesprek exporteren</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Antwoorden aan</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Breedte zijbalk</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Plandiagram (Ctrl+5)</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Instellingen (Ctrl+,)</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Leden en ruimtes</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Leden en ruimtes zoeken (Ctrl+K)</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Accountlimiet</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Planning</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Planning (Ctrl+2)</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Doelen (Ctrl+3)</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Relatiediagram</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Relatiediagram (Ctrl+4)</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Update beschikbaar. Open Update</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Update</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON-bestand</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Detailpaneel</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Detailpaneel (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Gebruiken</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Afbeelding aanpassen</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Lid toevoegen</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Ruimte maken</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Ruimte bewerken</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Wacht tot de actie klaar is en wissel dan van scherm.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Zoekopdracht wissen</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Bestand toevoegen</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Bestand toevoegen. Sleep het hierheen; afbeeldingen kun je ook in het invoerveld plakken</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Huidige actie stoppen</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Verzenden</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Verzenden (Enter)</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Opnieuw verbinden</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Verbinding</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Wacht tot de actie klaar is en wijzig dan de verbinding.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Maak eerst verbinding met de bestemming van de melding en open dan het updatecentrum.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Maak eerst verbinding met de bestemming van de melding en open dan het gesprek.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>Het gesprek uit de melding is niet gevonden. Vernieuw de lijst met leden en ruimtes.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>De geplakte afbeelding kon niet worden geladen.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>De vensterpositie kon niet worden opgeslagen. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Waarom starten niet kan</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Wacht tot de actie klaar is en open dan het gesprek.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>Gesprek met het Approval Box-lid niet gevonden. Vernieuw de lijst met leden en ruimtes.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Nieuwe berichten</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>Gesprek met het lid voor het plandiagram niet gevonden. Vernieuw de lijst met leden en ruimtes.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} is nog niet beschikbaar op Linux.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Contact tussen leden</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Serverinstallatiegids</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Gesprek met het lid voor het relatiediagram niet gevonden. Vernieuw de lijst met leden en ruimtes.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Huidige actie van {0} stoppen</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: deel van bericht beantwoorden</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: beantwoorden</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Praat met {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Typ een bericht…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Naar nieuwste</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>Niet gevonden</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Leden en ruimtes zoeken</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>De link kon niet worden geopend. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown bevat niet-ondersteunde elementen: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Naam</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Apparaat en map</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Achtergrond, uiterlijk en relaties</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Persoonlijkheid en denkwijze</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Spreekstijl</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Taken</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Profiel</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Naam van ruimte</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Werk gedeeld in deze ruimte</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Ruimte</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rol</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standaardontvanger</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Ruimte verwijderen</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Themakleur</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Paars</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Roze</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Avatar wijzigen</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Lid</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Modelkandidaten konden niet worden geladen.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Lid bewerken</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (huidige instelling)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Redeneerdiepte</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>Model-ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>AI-instelling vastzetten</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Grote afbeelding kiezen</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Verwijderresultaat bekijken</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Lid verwijderen</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Avatar opnieuw aanpassen</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Grote afbeelding wijzigen</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Grote afbeelding opnieuw aanpassen</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Grote afbeelding gelijkmaken aan kleine</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standaard</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Overig</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Verbinding verbroken.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Snelle modus</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Vast</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Home</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Omhoog</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Huidige locatie</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Deze map kiezen</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Mapnaam</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Maken</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Nieuwe map</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Apparaatlijst laden…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Apparaten beheren</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Map</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Map kiezen</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Pad invoeren</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Andere methode</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Deze BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (registratie niet gevonden)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Deze BellTeam ondersteunt apparaatregistratie nog niet</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Deze BellTeam ondersteunt apparaatinstellingen voor leden nog niet</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Het opgeslagen apparaat '{0}' is niet geregistreerd. Kies een ander apparaat of registreer het opnieuw.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Niet geselecteerd</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Werkt binnen deze BellTeam (zoals voorheen).</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>De seat start in deze map op het gekozen apparaat. De map is een absoluut pad op het apparaat. Er worden daar geen BellTeam-bestanden gemaakt.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Uitvoerlocatie</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (alleen machinemodus)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Kloon</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Citeren en beantwoorden</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Beantwoorden</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Kopiëren</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Antwoord aan {0}: {1}. Druk om naar het oorspronkelijke bericht te gaan.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Dit bericht kopiëren</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Dit bericht doorsturen</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Dit bericht beantwoorden</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Authenticatie voltooid. Controleer dit en start het gesprek met de gids.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Authenticatie mislukt. Controleer de getoonde reden.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Wachten op voltooiing van officiële authenticatie.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Officiële site openen</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>Kan de URL van de officiële site niet bepalen. Werk de status bij.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Authenticatiecode versturen</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Kan het doel van de actie niet bepalen. Werk de status bij.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam starten</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Kies eerst welke AI je wilt gebruiken en authenticeer op de officiële site. Daarna kun je de configuratie afronden in gesprek met de gids.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officiële authenticatie</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Authenticatie controleren en starten</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Authenticatiestatus bijwerken</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI wijzigen</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Het authenticatiescherm is bijgewerkt. Controleer de status voordat je doorgaat.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Voltooi de officiële authenticatie en controleer opnieuw.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Authenticatiecode</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Instellingen voor de 1Password-koppeling niet gevonden.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token voor serviceaccount</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Zo maak je er een</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Na opslaan wordt de geplakte token niet meer getoond of naar gesprekken gestuurd.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Instellingen konden niet worden geladen</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Plak een token die met ops_ begint</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Koppeling controleren…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Opgeslagen. Weergave kon niet worden bijgewerkt ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Opslaan en koppeling controleren</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Koppelen met 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI en bediening</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>AI-type</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Gewenst model</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Gewenste redeneerdiepte</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Account</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Bot-scherm bekijken</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Gesprekssessie herstarten</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Grote afbeelding beheren</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Kleine afbeelding beheren</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Online</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Offline</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>Plandiagrammen laden mislukt. Nieuwe poging…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Plandiagram '{0}' openen</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Bezig met herstarten…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Grote afbeelding kon niet worden geladen.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Afbeelding opslaan…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Opslagresultaat voor {0} bekijken</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Keuze voor {0} wissen</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Kies een lid of Room om hier de details te bekijken.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Deelnemende leden</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Gesprek opnieuw gestart.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>Abonnementsstatus kon niet worden gecontroleerd. Controleer opnieuw. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>Afbeelding gekopieerd</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Vorige afbeelding (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Volgende afbeelding</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Volgende afbeelding (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Sluiten (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Downloaden</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Downloaden (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Openen in andere app</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Openen in andere app (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Afbeelding kopiëren</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Afbeelding kopiëren (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Vorige afbeelding</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Afbeelding kan niet worden geladen</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>Geopend in een andere app</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Laden…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>Afbeelding is niet geladen.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Geen venster.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>{0} opgeslagen</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>{0} afbeeldingen openen</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Afbeelding openen</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Afbeelding laden…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filter op naam of kluis</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Invoermethode</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Registratie niet bevestigd. Sluit dit en controleer de actuele status.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Geheime info invoeren</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Onbekende antwoordstatus: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Beveiligde invoer openen</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Opgeslagen</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Invoer geannuleerd</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Onbekende invoerstatus: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Melding aan AI mislukt. Meld de voltooiing in de chat.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Keuze gevraagd</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Invoer weigeren</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Deze planning verwijderen?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Nu uitvoeren</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Planning van {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Kies wie dit uitvoert.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Voer de uitvoerdatum en -tijd in.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Zo</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>Ma</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Di</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Wo</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Do</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>Vr</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>Za</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Eenmalig</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Elk uur</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Dagelijks</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Wekelijks</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Om de paar dagen</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Om de paar uur</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron-expressie</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min.</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Planning bewerken</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Planning toevoegen</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Wat je team nog gaat doen.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Planning kon niet worden geladen</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Geen planningen</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Voeg toe via + rechtsboven.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Lid / ruimte</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Herhaling</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Uitvoerdag</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Uitvoertijd</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Uitvoerdatum en -tijd</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minuut per uur</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Tijd</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>Om de {0} dagen</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Startdatum</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>Elke {0} uur</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Start: {0} uur</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Einde: {0} uur</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Uitvoerminuut</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Naam planning</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Uitvoering</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Timing</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Type</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Commando</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Wat te vragen</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Uit te voeren commando</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Verlagen</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Verhogen</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (uur)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min.)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Toestemming gevraagd</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Cijfer {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Scherm van {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Annul.</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>OK</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Stop</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Cijfers</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Links</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Omhoog</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Omlaag</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Rechts</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Terug naar profiel</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot-scherm</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Wacht op reactie</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Actief</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Gestopt</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>Niet te bepalen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Uitvoeringsgeschiedenis lezen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Goedkeuringen bekijken en beantwoorden</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Vragen en goedkeuringskaarten beantwoorden</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Uitvoermodus wijzigen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Details van de plek ophalen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Gesprek comprimeren</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Beoordelen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>MCP bedienen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Wijzigingen ongedaan maken</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Status van de plek</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Ondersteuning per actie</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>Dit lid is niet gevonden.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>De plekdetails zijn nu niet beschikbaar.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Ondersteund</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>Niet ondersteund</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Standaardmodel</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Actief model {0} · denkdiepte {1} · modus {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>De instellingen van de actieve plek zijn niet bevestigd.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Plekstatus</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>Plekstatus van {0}</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>De actieve instellingen van deze plek zijn niet beschikbaar.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Plekstatus ophalen…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP-servers van de plek</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Modelinstellingen van {0}</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ondersteunt de Plan-modus niet.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Opnieuw verbinden</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Vernieuwen</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Opgeslagen model {0} · denkdiepte {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Opgeslagen modi {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Modus opgeslagen. Toepassing op de actieve plek is niet bevestigd.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Modelinstellingen opgeslagen.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan uit</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan aan</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Modus opgeslagen en naar de actieve plek gestuurd.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Met bevestiging</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>Plekstatus kon niet worden opgehaald. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Niet bevestigd</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Profiel en jouw regels</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Alleen infaden</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Eén voor één omhoog</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>AI voor werksamenvattingen</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Teamregels</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Actie nodig</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Jij</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Appversie</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>AI-aanmelding</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Gebruik dit als de AI-aanmelding is verlopen of als je opnieuw wilt aanmelden met een ander account.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Eén AI vat voor het team ‘Huidig werk’ in de ledenlijst samen.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>BellTeam gebruiken</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>De server en installatiehulp zijn gratis. Je gebruikt de server en AI met je eigen abonnementen.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Privacybeleid</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Ondersteuning</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Huidige verbinding</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Server</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Aanmeldmethode</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Rechtstreeks via hetzelfde netwerk</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Met andere server verbinden</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Je keert terug naar het scherm om een server te kiezen. Gesprekken en instellingen op de server blijven bewaard.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Afmelden</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>De instellingen van deze pc konden niet worden gelezen. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Gesprekken openen</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Deze instelling kon niet worden opgeslagen. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Wordt toegepast als je het gesprek opnieuw opent.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Extra functies</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Niet-ingestelde functies zijn uitgeschakeld. Je kunt ze ook instellen in gesprek met de gids.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Het Claude-account kon niet worden gecontroleerd.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Claude staat niet in de accountlijst.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>De gespreksgeschiedenis staat los van het eerste account</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>AI-typen controleren.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI-typen konden niet worden gecontroleerd.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Lijst vernieuwen</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Niet instelbaar met deze serverversie.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Status</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Meldingen kunnen niet op dit scherm worden ingesteld.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Dit apparaat</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Meldingen op dit apparaat ontvangen</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Na opslaan wordt mogelijk niet direct een samenvatting gemaakt. Controleer de status in de ledenlijst.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Opgeslagen instelling: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>Opgeslagen.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>Modelopties laden…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Kies</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (niet bij huidige opties)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>CLI-standaard (geen denkdiepte ingesteld)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Link verwijderen</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Jouw regels</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Instructies over jou die het hele team volgt.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Voer een naam in.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>Het profiel is opgeslagen. Het opslagresultaat van jouw regels kon niet worden bevestigd.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>Opgeslagen</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>X-URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>GitHub-URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Link toevoegen</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Alle AI's stoppen</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>De algehele stopstatus kon niet worden geladen. Controleer de verbinding en probeer opnieuw.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Status opnieuw controleren</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>De actie is mislukt. Wacht even en probeer opnieuw.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>De status kon niet worden bijgewerkt. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Als je ON zet, krijgen alle leden een stopopdracht en worden nieuwe verzoeken geweigerd. Gesprekken blijven leesbaar.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Verbodsregels</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>Regels die AI controleert voordat hij een tool gebruikt. Standaardregels zijn alleen-lezen; extra regels kun je hier wijzigen. Na opslaan gelden ze vanaf de volgende toolaanroep.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Verbodsregels laden…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Alleen de Owner mag de verbodsregels bekijken.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Deze server ondersteunt verbodsregels nog niet.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>De service voor verbodsregels is niet beschikbaar. Wachten op de server.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Kan verbodsregels niet laden: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Standaardregels (alleen-lezen)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Extra regels</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Schrijf extra regels. Sla leeg op om alle extra regels te wissen.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Opgeslagen extra regels  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Geen extra regels opgeslagen.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Controleren</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Controle geslaagd. Nog niet opgeslagen.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Regel {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Opgeslagen. Geldt vanaf de volgende toolaanroep.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Niet opgeslagen omdat de controle mislukte.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>De verbodsregels zijn in een ander scherm gewijzigd. Je invoer blijft staan.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Nieuwste laden</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Hiermee overschrijven</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Kon niet bevestigen dat het is opgeslagen. Je invoer blijft staan. Sla opnieuw op.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Oplossing: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Blokkeren</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Waarschuwing</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Alleen loggen</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Verzenden mislukt: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Verzenden…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Kan niet in dit scherm worden geopend.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Apparaat toevoegen</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>De Linux-versie leest de hostsleutel van deze pc niet.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Naam, foto, profiel en jouw regels voor het team</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Appversie en verbindingsadres</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Alle AI tegelijk stoppen</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI-accounts en AI voor werksamenvattingen</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Apparaten waarop ledenplaatsen draaien, met hun sleutels</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Instellingen voor meldingen en meer</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Berichten van leden op dit apparaat ontvangen</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Verbonden server en aanmeldmethode</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Gedrag bij openen van gesprekken</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Kosten en contracten voor server en AI</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Serveronderdelen bijwerken</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>Kon pagina niet openen. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>Over deze app</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Alles stoppen</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI-instellingen</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Apparaten</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Meldingen</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Weergave</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Gebruik en betaling</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Verbinding om bestaand venster te openen mislukt. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Kan verbinding voor één venster per gebruiker niet maken: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Ik wil dit instellen</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kopiëren mislukt. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Altijd samen met je team.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Inloggen en starten</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Veilig verbinden via Cloudflare Access</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Inloggen via de browser is nog niet beschikbaar in de Linux-versie.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Kon browser niet openen. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Ingebouwd document {0} niet gevonden.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Opnieuw controleren</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json bevat {0} niet.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Installatie aan AI overlaten</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub in browser openen</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Pc-handleiding en bestanden openen</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Draai BellTeam op je pc of server en maak vanuit deze app verbinding.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Eerste installatie</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Van Docker-installatie tot appverbinding</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server al gereed</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Voer http://localhost:18891 in voor dezelfde machine; anders de BellTeam-URL op het LAN. Gebruik HTTPS voor externe verbindingen.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Doorgaan</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Verbinding mislukt</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Opnieuw proberen</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam wordt geopend</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>URL van BellTeam-server</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>URL van deze handleiding kopiëren</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub-URL en verzoek kopiëren</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>De {1} van ‘{0}’ verwijderen?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Na verwijderen kun je pas weer met dit apparaat verbinden als de sleutel opnieuw is ingesteld. Ook het wachtende invoerveld wordt geannuleerd.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Na verwijderen blijft werk dat sudo vereist gestopt tot de sleutel opnieuw is ingesteld. Ook het wachtende invoerveld wordt geannuleerd.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Registratie van ‘{0}’ verwijderen?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Instellingen van leden die dit apparaat gebruiken en niet-bezorgde berichten blijven behouden. Kies later bij het lid ‘Apparaat en map’ opnieuw.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Registratie wissen</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Gewijzigd</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Vertrouwd</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Als de BellTeam-app niet op {0} staat of controle niet lukt, voer je de daar gelezen vingerafdruk ter verificatie in.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Hostsleutel verifiëren</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Controleer via de vingerafdruk of je echt met ‘{0}’ verbindt. Voer op dat apparaat de volgende opdracht uit en vul de getoonde vingerafdruk in die met ‘SHA256:’ begint.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Verificatie</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Vingerafdruk volgens server</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Vingerafdruk van apparaat</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam leest de apparaatsleutel opnieuw en vertrouwt die alleen weer als hij overeenkomt met de ingevoerde vingerafdruk. Bij verschil verandert er niets.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Stel eerst de SSH-sleutel in. Zonder sleutel kan BellTeam de hostsleutel van het apparaat niet lezen.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Ingesteld</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Vereist. Zonder deze sleutel kun je niet verbinden.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Optioneel. Niet nodig voor je eigen apparaat.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Wacht op invoer. Na sluiten open je het veld opnieuw met ‘{0}’.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Nog niet gecontroleerd</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Servermelding: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Bereikbaar: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Deze sleutel op {0} zetten</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Verbinding controleren</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Host</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Gebruiker</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Poort</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Eigenaar</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Verbinding testen</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Maakt één keer verbinding via SSH en sluit die meteen. Ledenplekken worden niet gestart.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Hostsleutel</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>De hostsleutel bevestigt dat je met dit apparaat verbindt. Vertrouw hem alleen als de vingerafdruk gelijk is aan die op het apparaat.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Sleutel</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Voer de sleutel alleen in het daarvoor bestemde veld in. Je kunt eerst een 1Password-verwijzing kiezen. De inhoud en verwijzing verschijnen niet op dit scherm of in gesprekken.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Gecontroleerd op</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code bijwerken</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Apparaat verwijderen</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Nog geen apparaten. Registreer een Mac, Windows-pc of Linux-machine waarop ledenplekken draaien.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Geregistreerde apparaten</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Gebruik dit om ledenplekken buiten BellTeam op een Mac, Windows-pc of Linux-machine te draaien. Alleen de sleutelstatus wordt getoond, nooit de inhoud.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>De nieuwste lijst kon niet worden geladen. De eerder geladen lijst wordt getoond.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>De registratie van dit apparaat is niet gevonden. Ga terug naar de lijst en laad die opnieuw.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Corrigeer de rode velden.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Vertrouwen</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Komt overeen met de ingevoerde vingerafdruk</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Komt niet overeen met de ingevoerde vingerafdruk</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}Dit is nodig om BellTeam via SSH te verbinden.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Je eigen {0}. Leden kunnen je Claude-account gebruiken.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>De {0} van iemand anders. Dit apparaat gebruikt diens Claude-aanmelding; je account wordt niet gedeeld.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Stel de SSH- en sudo-sleutels na registratie in op het apparaatscherm. Voer hier geen sleutelinhoud in.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Stel de SSH-sleutel na registratie in op het apparaatscherm. Windows gebruikt geen sudo-sleutel. Voer hier geen sleutelinhoud in.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>Geen venster om het invoerveld te openen.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Apparaat bewerken</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Apparaat-ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH-doel</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Kies het besturingssysteem van het apparaat. De padnotatie en verbindingsinstructies verschillen per besturingssysteem.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Mijn apparaat</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Eigenaar van het apparaat</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Deze naam kan later niet worden gewijzigd. Gebruik kleine letters, cijfers en koppeltekens.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>Het apparaat-ID kan niet worden gewijzigd.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Sommige functies vereisen aandacht</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Wijzigingen</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Wat wil je bijwerken?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Deze update kan nu niet worden toegepast. Controleer het later opnieuw.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Ik begrijp dat gesprekken en processen tijdelijk stoppen</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Melding: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>Aanvraag-ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Toelating: {1} / Uitvoering: {2} / Controle: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Deze update</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Vorige update</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>Plan-ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Vervalt op: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Bewaard bewerkingsresultaat</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Toelating: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Leesfout: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Details</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Actief: {0} / Gepubliceerd: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Vergelijking: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Update: niet mogelijk ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Gebruik: niet mogelijk{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Nieuwste taak: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Taaklogboek</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>De bewerking is mislukt. Zie ‘Details’ voor meer informatie.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Bijwerken</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Opnieuw bijwerken</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Status controleren</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Andere update kiezen</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Taakstatus</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>Taak-ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Functie</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Het updateplan kon niet worden opgehaald. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Functieproblemen</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Opgelost</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Probleem</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Herstartlus · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Herstarts: {0} / Meetperiode (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Niet waargenomen</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Laatste afsluitcode: {0} / Signaal: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Laatste reden: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Het resultaat van de update kan niet worden gecontroleerd. Dezelfde aanvraag wordt opnieuw opgevraagd; de update wordt niet opnieuw verzonden. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, bezig sinds {1} min.</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, ontvanger van het verzoek</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Verzoek van {0} aan {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Er zijn nu geen actieve leden</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Fout in het relatiediagram: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Het relatiediagram is nog niet beschikbaar op deze server</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Opnieuw verbinden…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>De reactie van het relatiediagram kon niet worden gelezen. Opnieuw verbinden…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Sommige informatie kon niet worden opgehaald</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Het hoofdvenster kon niet worden geopend: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Jij en je team</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI en leden</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Meldingen en weergave</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Verbindingen en integraties</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Serverbeheer</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Account- en apparaatoverdracht</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AI-authenticatie en wisselen</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>AI-teamassistent</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Integraties</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Geavanceerde instellingen</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Gebruik, facturatie en nieuw apparaat</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Jouw regels voor het team</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Verbodsregels voor het hele team</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-accounts verifiëren en wisselen bij gebruikslimieten</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Werksamenvattingen en automatisch een beantwoorder voor ruimtes kiezen</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Oproepkoppeling, 1Password en andere externe diensten</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Geavanceerde instellingen, zoals diagnostische koppeling</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatische antwoorder per ruimte</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Servermeldingen verzenden</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Externe toegang (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI-denkproces tonen</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Diagnostiek en foutrapporten</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>Opslaan…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} toepassingsfouten</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Mislukt</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} actief</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Niet ingesteld</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Ingesteld</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Toepassingsfout</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>BellTeam op deze pc gevonden</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Verbinden met BellTeam op deze pc</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Geheugenbeheer</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Stel het geheugen voor plekken en de limiet voor de container in.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Geheugen voor plekken</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Bij overschrijding worden inactieve plekken eerder in slaap gezet en wordt wekken na een aansporing uitgesteld.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Geheugenlimiet voor plekken (GB; leeg = containerlimiet)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Drempel voor vroeg slapen (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Drempel om wekken na aansporing uit te stellen (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Minuten tot inactieve plekken slapen</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>Opslaan…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>Opgeslagen.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Voer een getal in.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>Laden…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>We laden met tussenpozen opnieuw tot er verbinding is.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>Geheugenbeheer is alleen beschikbaar in de instellingen van de eigenaar.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>Geheugenbeheer is niet beschikbaar op deze server.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>De instellingen voor geheugenbeheer konden niet worden geladen.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Opnieuw laden</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>De geheugeninstellingen zijn elders gewijzigd. De nieuwste waarden worden geladen.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>Het opslaan kon niet worden bevestigd. De nieuwste waarden worden geladen.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>Opslaan mislukt.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Geheugenlimiet container</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>Dit is het geheugen voor de hele container. Toepassen start BellTeam opnieuw.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Huidige limiet</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Servergeheugen</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Geen limiet</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Nieuwe limiet (GB; leeg = geen limiet)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>De geheugenlimiet van de container kan op deze server niet via de instellingen worden gewijzigd.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>BellTeam herstarten en toepassen</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam wordt opnieuw gestart. Actieve plekken stoppen en zijn tot voltooiing onbereikbaar. Doorgaan?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Herstarten en toepassen</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>Toepassen kon niet worden gestart.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>De wijziging van de geheugenlimiet is niet gestart.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Geen verbinding. Wachten tot de herstart voltooid is.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Oorzaak: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Voorwaarden</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Exploitant</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Typ een bericht aan {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Plak hier de antwoordlink zodra die van het bovenliggende apparaat binnenkomt.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Antwoord ophalen</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Antwoordlink plakken</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Nogmaals drukken annuleert en verwijdert het doel</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Nogmaals drukken stopt het lopende werk en start opnieuw</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Gesprekken en instellingen op deze server blijven behouden. U moet inloggen om deze weer te gebruiken.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>‘{0}’ verwijderen?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam gebruikt u met uw eigen Docker-server en eigen AI-accounts (zoals Claude en Codex). Voor server en AI gelden de kosten van uw eigen abonnementen.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Voer de URL van BellTeam op het LAN in. Externe toegang gebruikt HTTPS.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Er ging iets mis. Controleer de verbinding, wacht even en probeer het opnieuw.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Blokkades</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Alle plandiagrammen</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Terug naar alle plandiagrammen</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Uitvoerder</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Reden</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Geblokkeerd door</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>{0} openen</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Opheffen</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>Bezig met opheffen…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Opheffen, {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Niet-meetellende processen</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Doel {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>Bezig met verwijderen…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>‘{0}’ uit de lijst verwijderen? Daarna gelden plekken met dit proces als aan het werk.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>De lijst kon niet worden geladen.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>De nieuwste lijst kon niet worden geladen. De eerder geladen lijst wordt getoond.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Niet-meetellende processen</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Voorstellen ter goedkeuring</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Na beantwoording in Approval Box wordt de lijst bijgewerkt.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Opdracht tonen en bewerken</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Werkruimte</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Werkruimte kon niet worden geopend: {0}</value></data>
+</root>

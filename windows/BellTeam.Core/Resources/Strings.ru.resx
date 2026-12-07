@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Удалить аккаунт</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Чтобы отменить подписку, откройте управление подписками там, где она была оформлена.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Будут удалены вход в BellTeam и подтверждение подписки на этом устройстве. Также удалятся вход и ключ Approval Box, токен сервера и сохранённые копии разговоров, после чего откроется начальный экран. BellTeam не хранит ни на сервере, ни у оператора ваше имя, адрес электронной почты или историю покупок. В Approval Box будет лишь завершён вход. Аккаунт и заявки Approval Box не удалятся. Чтобы удалить их, удалите аккаунт в приложении Approval Box. У оператора Approval Box случайный номер завершённого входа может храниться до 14 дней. На других устройствах завершите вход отдельно. {0}Разговоры и настройки сервера не удалятся.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Отмена</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Удалить аккаунт?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Удалить</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Не удалось удалить аккаунт</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Не удалось удалить {0} ({1}). Подключитесь к сети и снова нажмите «{2}», чтобы продолжить. Уже выполненные шаги сохранятся.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Нет подключения к сети</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Не удалось обработать</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Оператор Approval Box недоступен</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Вход и данные на этом устройстве удалены. BellTeam не хранит данные о вас. Разговоры и настройки на вашем сервере сохранены. Аккаунт Approval Box останется, пока вы не удалите его в приложении Approval Box.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Аккаунт удалён</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Подписка оформлена у продавца (например, Apple или Google Play), поэтому это действие её не отменит. Отмените её в управлении подписками у продавца.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Разрешение получено, но устройство не получило ключ входа. Начните снова.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Не удалось войти: это не аккаунт владельца сервера.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Вход отклонён в приложении, где вы уже вошли.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Отклонено на смартфоне.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Сервер отклонил вход. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Не удалось начать вход. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Не удалось получить код входа с сервера.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Срок истёк. Начните снова.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Время входа истекло. Начните снова.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Не удалось прочитать ответ сервера. Переподключаемся. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>Только что</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} мин назад</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} ч назад</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Содержимое изменено. Проверьте ещё раз.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Перед вашим ответом содержимое было изменено ({0}). Проверьте ещё раз.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Ваша инструкция: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Ваш ответ: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Ждёт ответа</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Отложено</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Отвечено</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Отозвано</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Срочно</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Изменено</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Извне</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Срок {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Есть рекомендация</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Срок</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Отправить эту инструкцию? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Ответить «{0}»? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Ответ будет доставлен {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}После ответа {1} продолжит работу, а задача «{2}» будет завершена.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Сейчас не удалось подключиться к Approval Box. Подождите немного и нажмите снова.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Сегодня</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Вчера</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}.{0}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Доставка неизвестна</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Доставится при возврате в разговор</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Доставлено</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Проверка доставки</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Ответ дан. Проверяем доставку адресату {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Ответ дан. {0} получит его, вернувшись в разговор.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Задача завершена, поэтому мы уведомим следующего исполнителя.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Ответ сохранён, но доставку для {0} подтвердить не удалось. {1}На всякий случай вставьте текст возобновления в разговор с {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Ответ дан и доставлен {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Нет разрешения. Подключаемся снова.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Аккаунт Approval Box удалён</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Время ожидания подтверждения истекло.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Не удалось подтвердить. Запросите ещё раз.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Введите этот код или отсканируйте QR в приложении Approval Box.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Истечёт через {0} мин</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Скоро истечёт</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Запросить подтверждение</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>В приложении Approval Box откройте в настройках «Войти на другом устройстве» и отсканируйте.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Войти по QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Подключаем устройство к Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Это устройство ещё не подтверждено. Подтвердите его на доступном устройстве с Approval Box.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Нужна подписка Approval Box. Оформите её в приложении Approval Box.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Сеанс Approval Box завершён. Войдите снова.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Переподключаемся</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Это устройство отключили с другого устройства.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Чтобы использовать Approval Box, войдите в Approval Box. Это отдельный вход от BellTeam.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Вход через браузер…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Неизвестно, доставлено ли. Дождитесь результата. Повторное нажатие не создаст второй ответ.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>В этой версии Approval Box пока недоступен. Обновите приложение.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Завершённых решений пока нет.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Отложенных решений нет.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Решений нет. Когда ИИ запросит решение, они появятся здесь.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Ждём вашего ответа</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Ожидающих решений нет</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>На этом сервере пока недоступно</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Открыть Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box: ждут ответа — {0}</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Варианты</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Название</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Контекст</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Срочность</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Рекомендация</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Вы</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Были другие изменения</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}: заявка отправлена</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0}: содержимое изменено{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Вы отложили решение</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Снято с паузы</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Вы ответили</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0}: запрос отозван</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Не удалось изменить статус паузы. Подождите немного и нажмите ещё раз.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>На паузе</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>На паузе. Задача ждёт возобновления</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Не связано с планом</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>Подходящая задача не найдена в плане</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Связываем с планом</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Задача уже завершена. На этот запрос ещё можно ответить.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>План «{0}» ждёт этого ответа</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>Задача в плане ждёт этого ответа</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Не связано</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>«{0}»</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} перейдёт к «{1}».</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Можно перейти к следующей задаче.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>После ответа завершится {0}. {1}Если ответа недостаточно для решения, в задачу будет добавлен новый запрос.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Этот запрос пришёл извне BellTeam. Задача не создаётся.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Ответ будет отправлен напрямую запросившему ИИ ({0}). В задачах BellTeam ничего не изменится.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Связь создаётся как для обычного решения, только если запросивший ИИ указал задачу в плане BellTeam (адрес задачи есть в имени сеанса).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>Задача «{0}»</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>задача</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Ответ отправлен. Завершено: {0}.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Загрузка запросов…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Approval Box пока недоступен на этом устройстве. Ответьте в приложении Approval Box.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Источник неизвестен</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Другое</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Удалённое подключение</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Коннектор</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Запросивший ИИ</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Повторное подключение к Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Сейчас отправить не удалось. Ответ сохранён. Подождите и нажмите ещё раз.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Разрешите в окне Approval Box. После этого здесь всё загрузится автоматически.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Модель и глубина рассуждений — по умолчанию CLI</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Модель — по умолчанию CLI</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Глубина рассуждений — по умолчанию CLI</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Выбранные модель и глубина рассуждений</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Чтобы сменить изображение, сначала сбросьте текущий выбор.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Сохранение изображения подтверждено.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>По умолчанию CLI</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Изображение на сервере не совпадает с выбранным. Выбор сохранён.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Выбор сброшен.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Малое изображение</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Большое изображение</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Требуется вход. Выбор сохранён.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Если исходник не сохранён, область за текущей обрезкой восстановить нельзя.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Выбор оставлен: результат сохранения изображения не подтверждён.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Изображение сохранено, но обновить показ не удалось.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Результат сохранения не подтверждён. Выбор сохранён.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Раздельное редактирование изображений доступно после обновления сервера.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Изображение сохранено.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Не удалось подключиться к обновлениям. Подключаемся снова.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Не удалось прочитать формат экспорта разговора.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Не удалось подтвердить результат регистрации. Закройте окно и проверьте актуальное состояние.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Адрес изображения не совпадает с адресом BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Получен ответ, не являющийся изображением.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>Ответ BellTeam не является JSON. Проверьте адрес подключения.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>Получен пустой ответ от BellTeam.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Не удалось прочитать ответ BellTeam. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Формат нового ответа не соответствует ожидаемому.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Войдите в Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Не удалось прочитать ответ BellTeam на отправку.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Не удалось прочитать ответ BellTeam.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Связь с обновлениями прервана. Подключаемся снова.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(Не удалось прочитать JSON ответа с ошибкой)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Если Approval Box установлен на этом смартфоне, нажмите «Открыть в Approval Box». Чтобы подтвердить на другом устройстве, отсканируйте на нём QR-код или скопируйте этот код и вставьте его в «Добавить другое устройство» в Approval Box.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Отсканируйте QR-код смартфоном с Approval Box или скопируйте этот код и вставьте его в «Добавить другое устройство» в Approval Box.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Код подключения</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Если QR-код не читается, скопируйте этот код и вставьте в приложение Approval Box.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Открыть в Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Подключить снова</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Подключить к Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Копировать код</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Не удалось подключиться. Попробуйте снова.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Подключено к Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Подключение…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Это устройство будет добавлено в ваш Approval Box как дочернее.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Отключить</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Отключить связь</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>На этом и родительском устройствах выполнен вход в разные аккаунты. Войдите здесь в тот же аккаунт Apple или Google, что и на родительском устройстве, и снова покажите QR-код.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>QR-код подключения к Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Проверить снова</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Связь с этим устройством отключена в Approval Box.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Попробовать сейчас</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Подключение к Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Ожидание подтверждения в Approval Box</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Нет текста или изображений для отправки либо идёт отправка или загрузка.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Автовыбор</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Все</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Получатель: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Получателей: {0}</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Проверка цели</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>(status)</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>dd.MM.yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} с</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} мс</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>(claude-code)</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>(currentStatus)</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>(kind)</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Предыдущая цель: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Цель не задана</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Получено {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Приостановленную цель можно возобновить.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>После отмены цель исчезнет.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Чтобы прервать текущую операцию, используйте кнопку остановки в чате.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Ожидание</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Планирование</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Выполнение</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Время неизвестно</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Выполняется</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Приостановлено</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Заблокировано</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Лимит использования</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Бюджет исчерпан</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Завершено</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Отменено</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Достигнуто</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Изменить</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Возобновить</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Отменить</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Этот участник не поддерживает цели.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Приостановлено. Отправьте сообщение для возобновления.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Не удалось получить состояние цели.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Не удалось проверить текущую цель. Обновите состояние.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Не удалось проверить состояние цели</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Не задано</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Использовано {0} / бюджет {1} · работа {2} с</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Токенов: {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Время: {0} мс</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Итераций: {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>Ходов CLI: {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Данные об использовании и времени ещё не получены.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Токенов: {0} · прошло {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Не удалось прочитать ответ BellTeam.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Сохраните после завершения обновления цели.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Не удалось проверить результат изменения. Проверьте текущее состояние и повторите действие.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Чат изменился. Обновите текущую цель и повторите действие.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Не удалось проверить результат изменения и текущее состояние. Обновите и проверьте.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Не удалось проверить ответ на изменение. Показано последнее доступное состояние. Проверьте его перед действием.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Не удалось проверить ответ цели. Обновите и проверьте.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Введите целое число токенов бюджета не меньше 1.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Оба аккаунта: {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Лимит исчерпан</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>Лимит {0} исчерпан</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Оба аккаунта: {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Лимит Antigravity исчерпан. Сброс: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・сброс в {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・время сброса неизвестно</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（сейчас используется второй аккаунт）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Только {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Сброс в {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Время сброса неизвестно</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>Лимит {0} ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>Пользователей: {0}</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Второй аккаунт</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>Первый аккаунт</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1-й аккаунт</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2-й аккаунт</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Сейчас этот аккаунт никто не использует</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Сейчас используют этот аккаунт: {0}</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Не используется</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Не удалось проверить результат. Закройте поле ввода, обновите состояние аутентификации и проверьте.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Установить последнюю версию</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Завершить сеанс</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Код серверной консоли</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Загрузка…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Выйти</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Вход выполнен только на этом устройстве</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>Устройств с активным входом: {0}</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Это приложение</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Вход: {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Последнее использование: {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Устройства, вошедшие на этот сервер</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Выберите изображение PNG, JPEG, WebP или GIF.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Одно изображение — до 25 МБ.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Один файл — до 20 МБ.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Данные плана расходятся. Показано то, что удалось прочитать.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>После исправления данные обновятся автоматически.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Текущие данные не читаются. Показано последнее подтверждённое состояние{0}.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Когда данные станут доступны, вид обновится автоматически.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, связей: {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, выполняет {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Ответственный: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>Выполняет {0}</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>План от {0}</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Безымянный план</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>«{0}» ({1}):</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Условие — результат расписания</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>Условие — результат расписания {0}</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} хочет начать сразу, как только задача станет доступна</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Условие — завершение этой задачи</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}условие — завершение «{1}» ({2}). Исполнитель: {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Ждёт</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Обновляем последние записи…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Обновляем данные участников…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Начало {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Ещё не начато</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Следующая задача: «{0}» ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Предшественник: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Другой план</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Задача другого плана</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Не прочитано</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d MMM HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Задача без даты</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d MMM</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Не удалось прочитать данные плана. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Планов пока нет. Когда участник создаст план в Lattice, он появится здесь.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Обновлено {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, сводный план</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, напоминания вкл.</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, работают: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, готово {2}/{3}, связей {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Требуется вход. После повторного входа данные появятся автоматически.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Планы создают участники в Lattice. Их может открыть любой — без разрешения и регистрации.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>В этом плане пока нет задач.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Этот план не найден.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Функция станет доступна после обновления сервера.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>На этом сервере планы пока недоступны.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Командир</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: исполнитель {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Переподключаемся к плану…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>менее 1 мин</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} ч {1} мин</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} ч</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} дн.</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>К старту</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>В работе</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Блокировано</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Не начато</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Задача без названия</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Без исполнителя</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Данные появятся автоматически, когда будут готовы.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Этот план пока нельзя прочитать.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Участник не из списка</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Группа без названия</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Снять блокировку?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Заблокированных задач нет.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Сейчас снять блокировку не удалось. Повторите попытку немного позже.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Загрузка блокировок…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>На этом сервере список блокировок пока недоступен.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Не удалось снять блокировку: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Не удалось снять блокировку</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Обновляем список блокировок…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, причина: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>, время {0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Блокировка: {0}, {1}, {2}{3}, автор {4}{5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Сегодня {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Вчера {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Некоторые планы прочитать не удалось. Показаны только доступные.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Показать QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Сканируйте QR на устройстве, которое хотите одобрить. Одобряйте только запросы, начатые вами. Оба устройства должны быть в одной сети (одной LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Если ответа всё равно нет, разрешите в настройках защитного ПО связь BellTeam (входящие подключения в той же сети).</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>Подписка BellTeam</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Если QR не сканируется, скопируйте этот код и вставьте его в поле «Вставить код» на родительском устройстве.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Другое устройство не получило ответ. Покажите на нём новый QR.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Не удалось войти. Повторите попытку.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Не удалось выполнить операцию ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Подтвердить на этом устройстве нельзя. Отсканируйте QR-код камерой родительского устройства.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Соединение с другим устройством прервано. Повторите попытку с новым QR.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Не удалось завершить покупку. Повторите попытку.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Не удалось проверить покупку ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>На этом устройстве нельзя войти с этой учётной записью.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Нет соединения. Проверьте сеть и повторите попытку.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Войдите и повторите попытку.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Результат входа не получен. Повторите попытку.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Не удалось войти ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Если Windows запросит доступ через брандмауэр, разрешите его.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Чтобы использовать приложение, отсканируйте QR-код, появившийся после входа на устройстве с подпиской: iPhone, iPad, Mac, Android и т. п.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Если вы уже используете BellTeam на другом устройстве, войдите в ту же учётную запись, затем отсканируйте появившийся QR-код камерой используемого устройства.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>При смене устройства сделать это устройство новым родительским (пока доступно текущее родительское)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Назад</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Настоятельно рекомендуем зарегистрировать хотя бы одно дочернее устройство iPhone, iPad, Mac или Android. Если родительское устройство потеряется или сломается, такое дочернее устройство можно повысить до родительского. Дочерние устройства Windows и Linux повысить нельзя.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Понятно, перейти к покупке</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Если вы потеряете родительское устройство и все зарегистрированные дочерние устройства, данные на сервере восстановить нельзя. Это связано с нашей политикой конфиденциальности: сервер оператора не хранит никаких данных, позволяющих установить личность, независимо от наличия шифрования. Данные на вашем собственном сервере останутся на нём. Сама подписка не потеряется: ею управляет Google Play.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Прочитайте перед покупкой</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Присоединиться с другого устройства</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Если вы уже используете BellTeam на другом устройстве, выберите «Присоединиться с другого устройства».</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Показать QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>На этом устройстве появится QR. Оба устройства должны быть в одной сети (одной LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Показать новый QR</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Со смартфона не удалось связаться с этим устройством. Подключите оба устройства к одной сети (одной LAN) и повторите попытку.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Со смартфона не удалось связаться с этим устройством. Подключите оба устройства к одной сети (одной LAN) и повторите попытку. Выберите для сети этого компьютера профиль «Частная сеть».</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>На этом устройстве нет подписки. Отсканируйте QR устройством с подпиской.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Это другая учётная запись. Войдите в ту же учётную запись, что и на другом устройстве.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>Неверный QR. Покажите новый QR на другом устройстве.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>Срок действия QR (10 минут) истёк. Покажите новый QR.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR неверен или BellTeam на другом устройстве устарел. Обновите BellTeam на обоих устройствах и покажите новый QR на другом устройстве.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Подписка подтверждена.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Вставить код</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Подтвердить этим кодом</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Срок подписки истёк. Покажите новый QR-код.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Разрешите приложению доступ к локальной сети в настройках и попробуйте снова с новым QR-кодом.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Сеть этого ПК отмечена как «Общедоступная», поэтому ответ смартфона может не прийти. В Windows откройте «Параметры» → «Сеть и Интернет» и смените профиль подключённой сети на «Частная».</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Управляйте командой ИИ со смартфона или ПК.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>QR-код для проверки</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Сканируйте QR-код камерой основного устройства — лучше смартфона с камерой, на котором оформляется покупка.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Копировать ссылку</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Ответ не дошёл напрямую до другого устройства. По ссылке ниже вернитесь на устройство, показывающее QR-код.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Открыть ссылку</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Подписки пока нет.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Подписка активна (до {0}).</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Подписка активна.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Проверить на смартфоне с подпиской</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Действует до {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Ожидание одобрения на устройстве</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Ожидание ответа смартфона (до {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Ожидание ответа смартфона</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Этот QR-код действует, только пока ПК ожидает ответа (10 минут).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Файл настроек этого ПК пуст.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Настройки сохранены. Они применятся после завершения текущей работы.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Запрос на удаление принят. Завершение можно подтвердить, когда участник исчезнет из списка.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Не удалось проверить результат удаления.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Участник ещё в списке. Завершение удаления не подтверждено.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Не удалось проверить результат запроса на удаление. Перед повтором проверьте список.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Не удалось проверить результат операции. Перед повтором обновите и проверьте текущее состояние.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Введите ID модели.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Загрузка доступных моделей.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Расход лимита увеличится.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Не удалось загрузить модели.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Эта модель не поддерживает быстрый режим.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Не удалось проверить поддержку модели по умолчанию.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Быстрый режим недоступен для этого аккаунта.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Не удалось загрузить изображение.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Исходное большое изображение не сохранилось, поэтому область за текущими границами кадрирования изменить нельзя.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Проверяем доступные модели…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Если включить, запросы ИИ на смену CLI, модели и глубины рассуждений будут отклоняться. Изменения здесь применяются как обычно.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Удаляет проект с беседами, расписаниями и памятью участника и исключает его из комнат. Отменить нельзя.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Сеанс ИИ будет остановлен, а проект с настройками, беседами, расписаниями и памятью участника — удалён. Участник также покинет комнаты. Отменить нельзя.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Удалить «{0}»?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Данные участника сохранены.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Введите имя.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Удаляет настройки, историю бесед и расписания комнаты. Участники не удаляются.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Настройки, история бесед и расписания комнаты будут удалены без возможности восстановления. Участники и их личная память сохранятся.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Не удалось завершить операцию</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Введите название комнаты.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Соединение прервано, результат сохранения не проверен. Перед повтором проверьте список комнат.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Не удалось проверить результат сохранения. Перед повтором проверьте список комнат.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Сохранённые данные подтверждены сервером.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Данные на сервере не совпадают с введёнными. Ввод сохранён.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Не удалось проверить результат сохранения. Ввод сохранён.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Исходное изображение не сохранилось, поэтому область за текущими границами кадрирования изменить нельзя.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Не удалось проверить создание папки. Проверьте список.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Создать и сохранить папку</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Папок нет</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Введите имя папки.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Символ «/» нельзя использовать в имени.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Символ «\» нельзя использовать в имени.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Символ «:» нельзя использовать в имени.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>Имена «.» и «..» недопустимы.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Имя содержит недопустимые символы.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Имя слишком длинное (не более 255 байт).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Укажите папку, из которой будет запускаться Seat на устройстве.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Не удалось загрузить список папок. Проверьте соединение и повторите попытку.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Это устройство не зарегистрировано.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Эта папка недоступна</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Папок слишком много, показаны не все.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Устройство сейчас недоступно. Проверьте, что {0} работает и находится в той же сети, затем повторите попытку.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Эта версия BellTeam ещё не поддерживает выбор папки. Введите путь через «Другой способ».</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Этой папки нет на {0}. Создайте её или выберите существующую</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Это файл. Выберите папку</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Выберите папку, доступную для записи пользователю на {0}</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac не разрешает открыть эту папку. Выберите папку вне «Рабочего стола», «Документов» и «Загрузок» либо включите «Разрешить удалённым пользователям полный доступ к диску» в настройках удалённого входа</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} не разрешает открыть эту папку. Выберите папку, доступную пользователю на {1}</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Нельзя запустить на устройстве: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Нельзя запустить на устройстве.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Настройки применятся после завершения текущей работы. Применение ещё не подтверждено.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI принял изменение настроек.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Это сохранённые желаемые настройки. Их применение к работающему CLI не подтверждено.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Желаемые настройки для следующего запуска.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Требуется ввод секретных данных.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Требуется ваш выбор.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>В комнату пришло новое сообщение.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Получен ответ.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Участники</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>В работе · без сводки</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>В работе · сводка устарела</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Ожидание</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Статус работы не получен</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Пароль входа на этот Mac (используется один раз и не сохраняется)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Используется один раз и удаляется. Не сохраняется и не отправляется в беседу.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Связь с другими участниками</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Изображение</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Подключено</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Не подключено</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Подключено к 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Нет</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Доступные хранилища: {0}　SSH-ключи: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Доступные хранилища: {0}　SSH-ключи не найдены. Добавьте SSH-ключ в доступное хранилище или дайте сервисному аккаунту доступ к хранилищу с ключом.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Проверка подключения к 1Password…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Подключено. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Не удалось подключиться. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Подключение отключено.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Вставьте токен сервисного аккаунта, начинающийся с ops_.</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>dd.MM.yyyy H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d.M</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Не удалось загрузить список расписаний.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Не удалось загрузить настройки дополнительных функций. Проверьте подключение и авторизацию.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Не удалось проверить сохранение и применение настроек. Закройте окно и проверьте текущее состояние.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Не удалось преобразовать часовой пояс этого ПК в название региона (например, Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Следующий запуск не задан</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Не задано</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Далее: {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Введите содержимое задачи.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Выберите дни недели.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Такой повтор расписания не поддерживается.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Ошибка применения</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Активно</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Неактивно</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Не задано</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Не удалось определить владельца расписания.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Расписание</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>ВПВСЧПС</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} сейчас ничего не выполняет. Можно продолжить с новым запросом в этом диалоге.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Ожидает отправки</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Выполняется</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Команда остановки отправлена. Диалог можно продолжить.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Не удалось проверить результат остановки. Проверьте состояние перед следующим действием.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Нет процессов, не учитываемых как работа.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Одобрение {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Одобрено</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, цель: {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Эти процессы не считаются «работой», даже если выполняются на месте участника. Они добавляются только после одобрения предложения участника в Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Эта версия сервера ещё не поддерживает данный список.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Процесс вне списка</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, цель: {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Предложено исключить: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Предложено добавить: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Автор предложения неизвестен</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·Одобрено, ждёт места</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Предложение: {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Этого процесса уже нет в списке.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Не удалось удалить: список недоступен. Немного подождите и повторите попытку.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Не удалось проверить удаление. Список обновляется. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Все</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Нет цели</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>Дочернее место {0}{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Безымянный процесс</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Экран изменился. Проверьте ещё раз</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Ответьте клавишей</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Место не запущено</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Вы не вошли как владелец</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Не удалось отправить</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Ждёт одобрения</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Ответ уже дан в другом месте либо одобрение больше не требуется.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Разрешить один раз</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Запретить</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Сейчас отправить не удалось. Нажмите ещё раз.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Ожидается одобрение</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Проверьте экран Bot</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Ответ отправляется…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Выберите из {0}</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>Для «{0}» нет совпадений: {1}</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>В 1Password нет доступных SSH-ключей.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>В 1Password нет доступных паролей.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Не удалось загрузить список «{0}» из 1Password.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Вставить здесь</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Ввести здесь</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Загрузка «{0}» из 1Password…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Выбранный {0} считывается из 1Password при использовании. {1} не отправляется в диалог.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Ссылка не отправляется в диалог. Значение считывается из 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Введите пароль sudo. Если вы используете 1Password, сначала настройте «Интеграцию с 1Password», и здесь можно будет выбрать пароль из списка. Значение не отправляется в диалог и сохраняется в области пользователя BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Вставьте закрытый ключ целиком — текст, начинающийся с «-----BEGIN OPENSSH PRIVATE KEY-----». Если вы используете 1Password, сначала настройте «Интеграцию с 1Password», и здесь можно будет выбрать ключ из списка. Значение не отправляется в диалог.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Значение не отправляется в диалог. Оно сохраняется в области пользователя BellTeam.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>ключ</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>пароль</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Выбрать из 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Считать из 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Введите ссылку 1Password, начинающуюся с op://.</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Передать пароль</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Передать и продолжить</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Сохранить и продолжить</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Эта версия сервера не поддерживает список ключей 1Password. Вставьте и сохраните ключ.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Эта версия сервера не поддерживает список паролей 1Password. Введите и сохраните пароль.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Введите URL подключения HTTPS либо HTTP для localhost или LAN. Путь, учётные данные, запрос и фрагмент указывать нельзя.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Проверка</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Проверить</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Не удалось сохранить изменения. Показано текущее состояние.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Не удалось проверить результат остановки. Показано текущее состояние.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Текущее состояние обновлено после обмена данными.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Не установлено</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Установка</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Не удалось установить</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Авторизовано</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Подробнее</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Войти заново</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Не авторизовано</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Войти</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Авторизация</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Выберите CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Выберите модель.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Сохранённой модели нет среди доступных. Выберите другую.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Для этой модели нельзя задать глубину рассуждений.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Выберите доступную глубину рассуждений.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Не удалось прочитать настройки ИИ для сводок.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Остановлено</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Не удалось проверить</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Работает</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Сейчас все могут работать.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Всем отправляется команда остановки.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Всем отправлена команда остановки. После выключения запросы снова будут приниматься.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Не удалось проверить остановку. Общая остановка остаётся включённой.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Участников с неподтверждённой остановкой: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Не удалось проверить авторизацию ИИ</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Проверяется авторизация {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0}: авторизация на официальном сайте не завершена{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0}: ожидается код авторизации{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Не удалось проверить статус {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}: требуется вход{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Ошибка авторизации {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(ещё {0})</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Не удалось установить {0}</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ещё не установлен</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Все авторизованы</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Проверяется авторизация</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Авторизация</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Ожидание кода</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Нужен вход</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Имя, фото и описание</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Подключённый сервер и способ входа</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Действие при открытии беседы</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Месячная подписка для использования ИИ в приложении</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Обновление компонентов сервера</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Версия приложения</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Остановить работу ИИ у всех</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Проверяется официальный статус.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Не удалось проверить статус. Нажмите «Обновить статус».</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Ещё не завершено. Авторизуйтесь на официальном сайте через «Открыть официальный сайт».</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Ещё не завершено. Вставьте ниже код авторизации с официального сайта и нажмите «Отправить код авторизации».</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>Авторизация аккаунтов ИИ и переключение при лимитах</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Код авторизации отправляется.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Ожидается ответ официального сайта. Оставайтесь на этом экране до завершения.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Авторизовано.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Причина не указана.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Не удалось авторизоваться. Причина: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Войдите снова. Через «Войти» авторизуйтесь на официальном сайте.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Сводки работы и автовыбор отвечающего в комнате</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Mac, Windows и Linux со слотами участников и их ключи</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Процессы в слоте, не считающиеся работой</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Доступ участников к ключам 1Password</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Доставка сообщений участников на это устройство</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Ваши правила для команды</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Настройки уведомлений и других функций</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Не удалось прочитать список</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Не удалось прочитать новый список (ранее: {0})</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>Записей: {0}; предложений на одобрении: {1}</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>Всего: {0}</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Нет</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>Не применено функций: {0}</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>Используется: {0}</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>Не настроено: {0}</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>Отключено: {0}</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Нет используемых функций</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Низкая</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Средняя</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Высокая</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Макс.</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Отключено на сервере</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Приходят</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>На сервере выкл.</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Уведомления устройства отключены</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Выкл. в ОС</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Не удалось зарегистрировать</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>На это устройство не придут</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Не зарегистрировано</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Будут приходить на это устройство</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>Хранилищ: {0}; SSH-ключей: {1}</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Подключено</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Ещё не подключено</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Не удалось подключить</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Не удалось загрузить правила</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Правил пока нет</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>Правил: {0}</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>Строк правил: {0}</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Не удалось загрузить статус общей остановки</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Ещё не выбран</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Нужно действие</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Не удалось проверить список устройств</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Устройств пока нет</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>Устройств: {0}</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0} · без ключа: {1}</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Настроено</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Профиль</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Вид</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Доступ, оплата, перенос</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Обновление</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>О приложении</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Остановить всё</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Запреты</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Интеграции</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Доп. настройки</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Запреты для всей команды</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Звонки, 1Password и другие сервисы</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Неучитываемые процессы и диагностика</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Вы и команда</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>ИИ и участники</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Уведомления и вид</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Подключения и интеграции</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Управление сервером</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Аккаунт и перенос устройств</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>Вход и выбор ИИ</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>ИИ-помощник команды</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Устройства</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Процессы вне учёта</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Уведомления</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Правила команды</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Доп. функции</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Подключение</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Аккаунт Claude</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Обновление</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Есть обновление</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Актуально</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Этот сервер не зарегистрировал данный адрес. Добавьте его в консоли сервера или выберите «Добавить текущий адрес» в уже подключённом приложении.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Войти через Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Войти через Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Откроется браузер. После входа вы вернётесь в приложение.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Приложение не получило результат входа. Повторите вход в браузере на этом компьютере.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Сервер ещё готовится.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Введите код из консоли этого сервера. Он нужен только один раз.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Код настройки неверен или истёк. Введите новый код с сервера.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Код настройки</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Для этого сервера нужен код настройки из его консоли.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Вход в BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Вход через браузер…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Требуется авторизация.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Нет беседы для проверки чтения.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Ожидался объект.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Не удалось прочитать новые данные. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Уже доступно.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Сверьте с проверочным номером на устройстве, где хотите войти.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Одобрить другое устройство?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Устройство: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Считайте QR с устройства для входа или введите код.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>На этом устройстве нет подписки. Сначала оформите её.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Подтверждение подписки с этого устройства будет отправлено на устройство, чей QR вы считали. Одобряйте только свой запрос с устройства перед вами.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>Не удалось считать QR. Введите код.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Считать QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Одобрить другое устройство</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Одобрить</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Подтверждение отправлено.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Купить ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Купить ({1}, {0})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Первые {0} дн. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Первые {0} нед. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Первые {0} мес. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Первые {0} г. бесплатно.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Запрос отклонён.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Товар ещё не загружен. Повторите попытку.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Войдите снова.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Вход отменён.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Не удалось прочитать данные входа на этом устройстве. Выйдите и войдите снова.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Не удалось ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Подключиться к серверу</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Перенести со смартфона</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Перенос отменён.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Сверьте номер с указанным на смартфоне.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Проверочный номер</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Код</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>В BellTeam на смартфоне с подпиской считайте этот QR. Если не получится, введите код ниже.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Перенос подписки со смартфона</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Ждём одобрения на смартфоне…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Нет разрешённых устройств.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Разрешённые устройства</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Подключение подписки ещё не настроено.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Это устройство уже доступно.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>в неделю</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>в месяц</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>за 3 месяца</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>за 6 месяцев</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>в год</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Проверить</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Выйти</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Вход через браузер</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Вход через Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Вход не выполнен.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Ожидание входа в браузере…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Подписка активна</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Нет подписки</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Отменить через Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Отмена</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Остановить</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Остановить через Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Будут остановлены все другие устройства, где выполнен вход в этот аккаунт. Это устройство продолжит работать. Потребуется снова войти в браузере. Выберите использованный способ входа.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Будут остановлены все другие устройства, где выполнен вход в этот аккаунт. Это устройство продолжит работать. Потребуется снова войти через Google.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Остановить другие устройства</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Аккаунт и подписка</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>На устройстве со входом через браузер покупка здесь недоступна. Перенесите подписку со смартфона, где она оформлена.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Подписка активна ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Купите на iPhone, iPad или Mac и выполните вход для этого сервера.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Первый месяц бесплатно</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Управление и отмена</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Продления не будет. Доступно до {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Для этого приложения нужна подписка. Чтобы пользоваться бесплатно, самостоятельно соберите его из открытого исходного кода.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 иен в месяц, с налогом</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Купить</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Идёт бесплатный период.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Покупка на этом устройстве недоступна. Подписку, купленную в {0}, можно использовать с этим приложением на том же сервере.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Действует до: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Проверить покупку</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Ключ добавлен на {0}, но проверить подключение не удалось. Нажмите «Проверить подключение».</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac отклонил подключение. Убедитесь, что в «Системные настройки &gt; Основные &gt; Общий доступ» включён «Удалённый вход».</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>Устройство {0} отклонило подключение. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Возможно, этого ключа ещё нет на устройстве {0}.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>Нет связи с устройством {0}. Убедитесь, что устройство {1} включено и находится в той же сети. После включения работа возобновится автоматически.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Устройство спит или недоступно по сети. После его включения работа возобновится автоматически.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH-ключ отсутствует или непригоден. Проверьте раздел «Ключ» ниже.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Ключ хоста этого устройства ещё не является доверенным либо изменился. Проверьте отпечаток через «Проверить ключ хоста».</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Регистрация этого устройства не найдена. Обновите список.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Не удалось определить причину сбоя подключения. Немного подождите и проверьте снова.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>Значение {0} не является логическим.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux-машина</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Устройство указано неверно. Выберите его заново из списка.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Папка должна быть абсолютным путём на устройстве, начиная с диска (например, C:\Users\alice\work\app). Разделитель — только «\»; нельзя использовать «/», «.», «..», пустые сегменты или завершающий «\».</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Папка должна быть абсолютным путём на устройстве, начиная с «/» (например, /Users/alice/work/app). Нельзя использовать «.», «..», пустые сегменты или завершающий «/».</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Укажите и устройство, и папку. Для запуска внутри BellTeam оставьте оба поля пустыми.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Неверный формат хоста. Введите только IP-адрес или имя хоста.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Не удалось прочитать сохранённый в BellTeam список устройств. Обратитесь к администратору.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Функция устройств сейчас не работает на сервере. Немного подождите и загрузите снова.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Содержимое ключа не отправляется с этого экрана. Введите его только в открывшееся поле.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Не удалось определить тип ключа. Откройте экран заново.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Сейчас нельзя открыть поле ввода ключа. Немного подождите и повторите попытку.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam не удалось подготовить подключение к устройству. Обновите сервер BellTeam и повторите попытку.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Во время настройки адрес устройства изменился. Снова нажмите «Настроить».</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Неверный формат пользователя. Введите имя для входа на устройство.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Порт должен быть числом от 1 до 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>ID устройства должен содержать строчные латинские буквы, цифры и дефисы.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Выберите владельца устройства заново.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Неверный формат ввода. Проверьте все поля.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Этот ID устройства уже зарегистрирован. Укажите другой ID.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Введённый отпечаток не совпадает с текущим ключом хоста устройства. Доверие не обновлено. Снова проверьте отпечаток на устройстве.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Неверный пароль.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>Устройство {0} не принимает вход по паролю. Измените настройки устройства {1} или добавьте ключ другим способом.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Не удалось проверить добавление. Повторите попытку</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Во время добавления адрес устройства изменился. Повторите попытку.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Не удалось подключиться к устройству {0}. Убедитесь, что устройство {1} включено и находится в той же сети, затем повторите попытку.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>Не удалось использовать SSH-ключ. Перенастройте его в разделе «Ключ» ниже и повторите попытку.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Не удалось добавить ключ на устройство {0}. Повторите попытку.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Владелец устройства</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Моё устройство</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port не является целым числом.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Введите отпечаток, полученный на устройстве.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Отпечаток должен начинаться с «SHA256:», после чего идут 43 символа. Введите его точно как на устройстве.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>ID устройства содержит строчные латинские буквы, цифры и дефисы и начинается с буквы или цифры (например, owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Введите только IP-адрес или имя хоста (например, 192.168.1.12), без user@, порта и пути.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Пользователь — имя для входа на устройство (например, alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Порт — число от 1 до 65535 (обычно 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Не удалось загрузить состояние. Продолжим после переподключения…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Неверный формат устройства.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>Отсутствует terminalId.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Сначала проверьте устройство {0}. До проверки ключа хоста пароль не запрашивается.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Сначала настройте SSH-ключ. Ключ для добавления ещё отсутствует.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Сейчас нельзя открыть поле ввода пароля. Немного подождите и повторите попытку.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Этот BellTeam пока не поддерживает добавление ключа на устройство {0} из приложения.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Перенастроить</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Настроить</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Ключ на устройстве</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Ключ в BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Добавьте OpenSSH Server в «Параметры &gt; Система &gt; Дополнительные компоненты» Windows и запустите службу sshd.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Установите openssh-server в Linux и запустите sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Включите «Удалённый вход» в «Системные настройки &gt; Основные &gt; Общий доступ» на Mac.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Подключается</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Не подключается</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Этот BellTeam пока не поддерживает настройку ключа из приложения</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Не удалось прочитать результат обновления Claude Code</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>Значение {0} не является строкой.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Ожидает настройки</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code актуален{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>（{0} → {1}）</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code обновлён{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Не удалось обновить Claude Code. Используется установленная версия</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH-ключ</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>Ключ sudo</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Добавление ключа на {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Не удалось определить IPv4-адрес этого ПК. Введите хост.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>На этом ПК выполнен вход с доменным аккаунтом. В поле пользователя введите имя для входа по SSH.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Файл ключа хоста этого ПК отсутствует ({0}). Добавьте OpenSSH Server, один раз запустите службу «OpenSSH SSH Server» и проверьте снова. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Не удалось прочитать файл ключа хоста этого ПК (нет разрешения на чтение). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Не удалось прочитать файл ключа хоста этого ПК (файл не открывается). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Файл ключа хоста этого ПК не содержит ключ ed25519 ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Не удалось распознать формат файла ключа хоста этого ПК. Доверие не сохранено. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Не удалось прочитать ключ хоста этого ПК. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>В Windows откройте «Параметры &gt; Система &gt; Дополнительные компоненты», добавьте сервер OpenSSH и запустите службу «OpenSSH SSH Server».</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>Сервер OpenSSH не включён.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Не удалось проверить, включён ли сервер OpenSSH.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>Проверить отпечаток можно через «Другой способ».</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>По этому адресу отвечает не этот ПК. Проверьте адрес хоста. Доверие не сохранено.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Во время проверки изменился адрес подключения устройства. Снова нажмите «Проверить этот ПК».</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>Сейчас BellTeam не может проверить этот ПК. Убедитесь, что ПК включён и находится в той же сети, затем повторите попытку позже.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Принято · завершение не подтверждено</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Есть адресаты без подтверждения завершения</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Сообщения с изображениями пока нельзя пересылать. Отправьте только текст как новое сообщение.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Не удалось найти сообщение для пересылки. Обновите экран и повторите попытку.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>До 20MiB на файл и до 5 файлов за раз. Уменьшите их или отправьте отдельно.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Не удалось принять содержимое для пересылки.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d MMM (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Переслано</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Общий доступ · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Общий доступ</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(изображение)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Исходное сообщение не найдено</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Пока можно делиться только изображениями. Уберите остальные файлы и отправьте текст, URL или изображения.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Не удалось принять содержимое. Текст — до 20 000 знаков, URL — до 20.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Проверка приёма</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Принято · ожидает применения</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Прервано</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Доставлено</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Ошибка доставки</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Исходное сообщение недоступно</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Не удалось проверить формат ответа со сведениями об обновлениях.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Не удалось проверить формат ответа с планом обновления.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Не удалось проверить цели плана обновления.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Нельзя выполнить тот же план, что у запроса с неизвестным результатом. Проверьте исходный запрос или получите новый план.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Не удалось проверить результат того же запроса обновления. Проверьте его без повторной отправки.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Проверьте план обновления и согласитесь на необходимые перезапуски.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Обновление не принято. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Не удалось подтвердить приём. Проверьте результат запроса с ID {0}. Обновление не будет отправлено повторно автоматически. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Принимается</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Принято</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Не принято</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Недоступная версия</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Совпадает с опубликованной</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Не удалось получить</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Совместимость неизвестна</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Проверка</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Не удалось обновить</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Не удалось завершить обновление. Причина указана в разделе «Подробнее».</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Обновлено</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>Обновлено до новой версии: {0}.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>{0} можно обновить</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Доступна новая версия.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>Доступно обновлений: {0}</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>Новая версия доступна для: {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Проверяем актуальность версий.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Всё обновлено</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Новых обновлений пока нет.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Всё доступное обновлено</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>Для {0} пока нет версии, совместимой с текущей системой. Когда она появится, её можно будет обновить здесь.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Подождите и проверьте снова.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Не удалось проверить обновления</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Проверьте подключение и повторите попытку.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Обновление</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Этот экран можно закрыть до завершения.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Проверка результата обновления</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Результат обновления пока не подтверждён.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Встроенная версия </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Обновлено {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d MMM H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Не подтверждено</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Успешно</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Подготовка</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Переход на новую версию</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Повторное подключение</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Проверка работы</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Обновление завершено</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Проверка результата</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Проверка перед откатом</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Откатить</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Перед обновлением</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Начать обновление</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Проверить план сервера</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Выполнить</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Версия неизвестна</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Встроенная версия</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Версия {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Версия от {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Последняя опубликованная</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Текущая версия</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Вы</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Цель</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Условия</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Когда</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Делать</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Можно</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Не делать</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Причина</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Клон:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Требуется вход.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>Вставленное изображение.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Добавьте после загрузки файлов.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Не удалось прочитать файл. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Проверяем подключение…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Войдите на этот сервер.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Сервер отклонил авторизацию. Проверьте его настройки.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Подключено</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Не удалось подключиться.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>В сети</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>Комната: {0} чел.</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Изменить комнату</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Изменить участника</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Не удалось экспортировать ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Быстро</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Сейчас пересылка невозможна.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>Не удалось проверить результат. Перед повтором обновите и проверьте текущее состояние.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Пересылка принята. Не удалось обновить беседу. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Комната</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Подключено · приём сообщений</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Приём новых сообщений остановлен.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Переподключаемся для новых сообщений…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Белл</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Тестовые данные для просмотра</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Проверка приложения Windows</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Технический партнёр</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Это искусственные данные для проверки вида.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Разработка приложения Windows</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex ждёт одобрения.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} в сети</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Открепить</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Закрепить</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Работает</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>В сети · ожидает</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Не в сети</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Хочу сделать беседу удобной для чтения и в версии для Windows.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Проверка изображений и карточек.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Тестовый ввод</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>С чего начнём?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Проверить изображение</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Экспортировать беседу</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Профиль
+
+Должность
+{2}
+
+История, внешность и отношения
+{3}
+
+Характер и взгляды
+{4}
+
+Манера речи
+{5}
+
+Обязанности
+{6}
+
+ИИ
+Тип ИИ: {7}
+Модель: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Общая работа в этой комнате
+{1}
+
+Участники
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Выберите участника или комнату слева, чтобы начать беседу.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Не удалось прочитать настройку автовыбора отвечающего. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Сохранение принято, но обновление списка не подтверждено. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Удалить изображение {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Обновление каждую секунду</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Отправка принята. Не удалось обновить беседу. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Загрузка изображения…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Отправка…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Отправить</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Экран пуст</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Запустится при следующем сообщении</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Нет подключения к BellTeam. Откройте BellTeam, подключитесь и повторите отправку.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Нечем поделиться.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Отправка принята. Не удалось обновить беседу. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Вы вышли.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Остановка…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>С командой за одним столом.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Укажите сервер для подключения.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Не получен результат входа. Повторите попытку с новым кодом.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Код неверен или уже использован.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Не удалось проверить данные входа.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Подождите немного и повторите попытку.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam отклонил вход ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Смена режима выполнения</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Сведения о месте</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>Состояние MCP и переподключение</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Поток прогресса беседы</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>По умолчанию (координатор)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>По умолчанию: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Для {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Введите лимит памяти от 1 до 1024 ГБ. Пустое поле использует лимит контейнера.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Введите долю ранней приостановки от 10 до 95 %.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Введите долю задержки напоминаний от 15 до 99 %.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Доля ранней приостановки должна быть меньше доли задержки напоминаний.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Введите время до перехода места в режим отдыха: от 1 до 1440 минут.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Подготовка.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Применяем. BellTeam перезапустится, поэтому связь временно прервётся.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Применение завершено.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Не удалось применить.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Не удалось прочитать состояние ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Исходный лимит памяти восстановлен.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Не удалось также вернуть исходный лимит памяти. Проверьте состояние сервера.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Не удалось запустить возврат к исходному лимиту памяти. Проверьте состояние сервера.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Введите лимит памяти контейнера от {0} до {1} ГБ. Пустое поле — без лимита.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Управление памятью</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Задайте память для мест и лимит памяти контейнера.</value></data>
+</root>

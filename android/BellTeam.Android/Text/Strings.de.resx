@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Server wechseln</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Geben Sie für die externe Anmeldung eine HTTPS-Adresse an.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Melden Sie sich über Cloudflare Access an. Danach wird die Verbindung automatisch hergestellt.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Die Verbindung nach der Anmeldung konnte nicht bestätigt werden. Prüfen Sie den Server.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Anmeldeseite wird geöffnet…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Zum Beenden des Abos kündigen Sie es unter „Abos“ in Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Der erste Monat ist kostenlos (Google Play-Einführungsangebot). Danach verlängert sich das Abo monatlich zum auf der Schaltfläche angezeigten Google Play-Preis. Es läuft weiter, sofern Sie es nicht spätestens 24 Stunden vor dem Verlängerungstag unter „Abos“ in Google Play kündigen.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Das Abo läuft über Google Play und wird durch diese Aktion nicht gekündigt. Kündigen Sie es unter „Abos“ in Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Die Seite konnte nicht geöffnet werden. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Einstellungen für Team, AI, Geräte und Anzeige</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Über diese App</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>App-Version</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Verbundener Server</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Nutzung, Abrechnung und Gerätewechsel</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Server und Einrichtungsanleitung sind kostenlos. Server und AI nutzen Sie mit eigenen Verträgen.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Datenschutzrichtlinie</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Support</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Datei anhängen</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Das Bild konnte nicht angehängt werden. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Benachrichtigungen registrieren</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Bei Approval Box anmelden</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam-Abo prüfen</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Graph</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Neueste</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Die Unterhaltung zur Benachrichtigung wurde nicht gefunden. Aktualisieren Sie die Liste der Mitglieder und Räume.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Die Unterhaltung des Approval Box-Mitglieds wurde nicht gefunden. Aktualisieren Sie die Liste der Mitglieder und Räume.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Schließen</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Weiterleiten</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Neue Nachrichten</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Die Unterhaltung des Plan-Mitglieds wurde nicht gefunden. Aktualisieren Sie die Liste der Mitglieder und Räume.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Kommunikation zwischen Mitgliedern</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Die Unterhaltung des Graph-Mitglieds wurde nicht gefunden. Aktualisieren Sie die Liste der Mitglieder und Räume.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>– Antwort auf Beitragsteil</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>– Antwort</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Nachricht</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Neueste</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Mitglieder/Räume suchen</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Senden</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Antworten von Mitgliedern, Eingabe vertraulicher Daten und Entscheidungen</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Mitgliedseinstellungen öffnen</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Datei anhängen</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Zitat abbrechen</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Anhang entfernen</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Betreiber</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Erneut drücken, um sich abzumelden (Unterhaltungen und Einstellungen auf dem Server bleiben erhalten)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Das Abo verlängert sich monatlich. Es läuft weiter, sofern Sie es nicht spätestens 24 Stunden vor dem Verlängerungstag unter „Abos“ in Google Play kündigen.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Abo verwalten/kündigen</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Geprüft. Das Abo ist aktiv.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Geprüft. Kein aktives Abo gefunden.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Zeitpläne</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Ziele</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Unterhaltung exportieren</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Mitglied</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Raum</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil und Aktionen</value></data>
+</root>

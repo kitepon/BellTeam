@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Șterge contul</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Pentru a opri abonamentul, anulați-l din gestionarea abonamentelor de unde l-ați cumpărat.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Șterge autentificarea BellTeam de pe acest dispozitiv și verificarea abonamentului primit. Șterge și autentificarea și cheia Approval Box, tokenul serverului și copiile salvate ale conversațiilor, apoi revine la ecranul inițial. BellTeam nu păstrează numele, adresa de e-mail sau istoricul achizițiilor nici pe server, nici la operator. Pentru Approval Box, doar se încheie sesiunea. Contul și solicitările din Approval Box nu sunt șterse. Pentru a le șterge, ștergeți contul din aplicația Approval Box. Operatorul Approval Box mai păstrează până la 14 zile numărul aleatoriu al sesiunii încheiate. Încheiați autentificarea pe celelalte dispozitive direct de pe acestea. {0}Conversațiile și setările serverului nu sunt șterse.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Renunță</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Ștergeți contul?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Șterge</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Contul nu a putut fi șters</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Nu s-a putut șterge {0} ({1}). Când aveți conexiune, apăsați din nou „{2}” pentru a continua. Pașii deja încheiați rămân neschimbați.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Fără conexiune la rețea</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Nu s-a putut procesa</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Operatorul Approval Box nu poate fi contactat</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Autentificarea și datele de pe acest dispozitiv au fost șterse. Operatorul BellTeam nu deține informații despre dvs. Conversațiile și setările serverului rămân. Contul Approval Box rămâne până când îl ștergeți din aplicația Approval Box.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Cont șters</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Abonamentul aparține furnizorului de unde l-ați cumpărat, precum Apple sau Google Play, deci această operație nu îl anulează. Anulați-l din gestionarea abonamentelor acelui furnizor.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Anulat.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Aprobarea s-a încheiat, dar acest dispozitiv nu a primit cheia de autentificare. Porniți din nou.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Autentificarea a eșuat deoarece contul nu aparține proprietarului acestui server.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Autentificarea a fost refuzată în aplicația deja conectată.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Autentificarea a fost refuzată pe smartphone.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Serverul a refuzat autentificarea. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Autentificarea nu a putut începe. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Numărul de autentificare nu a fost primit de la server.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>A expirat. Porniți din nou.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Timpul de autentificare a expirat. Porniți din nou.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Răspunsul serverului nu a putut fi citit. Se reconectează. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>chiar acum</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>acum {0} min</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>acum {0} h</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Conținutul a fost modificat. Verificați-l din nou.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Înainte de răspuns, {0} a modificat conținutul. Verificați-l din nou.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Instrucțiunea dvs.: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Răspunsul dvs.: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>De răspuns</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Amânat</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Răspuns</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Retras</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Urgent</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Modificat</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Extern</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Termen {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Recomandare</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Termen</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Trimiteți această instrucțiune? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Răspundeți cu „{0}”? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Dacă răspundeți, va ajunge la {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Dacă răspundeți, {1} va continua, iar sarcina „{2}” va fi finalizată.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Momentan, conexiunea la Approval Box a eșuat. Așteptați puțin și apăsați din nou.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Astăzi</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Ieri</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}.{0}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Livrare incertă</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Ajunge la revenirea în conversație</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Livrat</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Se verifică livrarea</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Răspuns trimis. Se verifică livrarea către {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Răspuns trimis. {0} îl va primi când revine la conversație.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Sarcina este finalizată, deci vom anunța următorul responsabil.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Răspunsul a fost salvat, dar livrarea către {0} nu a putut fi confirmată. {1}Pentru siguranță, lipiți mesajul de reluare în conversația cu {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Răspuns trimis și livrat către {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Accesul a fost refuzat. Se reconectează.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Contul Approval Box a fost șters</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Timpul pentru aprobare a expirat.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Aprobarea a eșuat. Solicitați-o din nou.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>În aplicația Approval Box, introduceți acest număr sau scanați codul QR.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Expiră în {0} min</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Expiră în curând</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Solicită aprobarea</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>În aplicația Approval Box, scanați din Setări, „Conectați alt dispozitiv”.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Conectare prin QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Se conectează acest dispozitiv la Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Acest dispozitiv nu este încă aprobat. Aprobați-l de pe un dispozitiv pe care este instalat Approval Box.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Este necesar un abonament Approval Box. Abonați-vă în aplicația Approval Box.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Sesiunea Approval Box s-a încheiat. Autentificați-vă din nou.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Se reconectează</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Acest dispozitiv a fost eliminat de pe alt dispozitiv.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Pentru a folosi Approval Box, conectați-vă la Approval Box. Este separat de autentificarea BellTeam.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Autentificare în browser…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Nu se știe dacă a ajuns. Așteptați rezultatul. Dacă apăsați din nou, răspunsul nu va fi duplicat.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Approval Box nu este încă disponibil în această versiune. Actualizați aplicația.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Nu există încă aprobări încheiate.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Nu există aprobări amânate.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Nu există solicitări. Când AI va cere o decizie, vor apărea aici.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Se așteaptă răspunsul dvs.</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Nu sunt aprobări în așteptare</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Indisponibil încă pe acest server</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Deschide Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, în așteptare: {0}</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Opțiuni</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Titlu</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Context</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Urgență</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Recomandare</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Dumneavoastră</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Au existat alte activități</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Solicitare trimisă de {0}</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>Conținut modificat de {0}{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Ați pus în așteptare</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Ai scos-o din așteptare</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Ai răspuns</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} a retras cererea</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Nu s-a putut schimba starea de așteptare. Așteaptă puțin și apasă din nou.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>În așteptare. Sarcina așteaptă până o reiei</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Nu este legată de plan</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>Nu s-a găsit în plan o sarcină potrivită acestei aprobări</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Se leagă la plan</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Sarcina este deja finalizată. Încă poți răspunde.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>Planul „{0}” așteaptă acest răspuns</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>O sarcină din plan așteaptă acest răspuns</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Nu este conectată</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>„{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} poate trece la „{1}”.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Se poate trece la sarcina următoare.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>După răspuns, se finalizează {0}. {1} Dacă răspunsul nu decide rezultatul, o nouă aprobare este inserată în plan.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Această cerere a venit din afara BellTeam. Nu se creează nicio sarcină.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Răspunsul ajunge direct la AI-ul care a trimis cererea ({0}). Sarcinile BellTeam nu sunt afectate.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Se leagă ca o aprobare obișnuită numai dacă AI-ul indică o sarcină dintr-un plan BellTeam (dacă numele sesiunii conține destinația sarcinii).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>Sarcina „{0}”</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>sarcina</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Ai răspuns. {0} este finalizată.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Se încarcă aprobarea…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Approval Box nu este încă disponibil pe acest dispozitiv. Răspunde în aplicația Approval Box.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Sursă necunoscută</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Altele</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Conexiune la distanță</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Conector</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>AI expeditor</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Se reconectează la Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Nu s-a putut trimite acum. Răspunsul este păstrat. Așteaptă puțin și apasă din nou.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Aprobă în Approval Box. După finalizare, această pagină se reîncarcă automat.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Rulează cu modelul și nivelul de raționament implicite din CLI</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Modelul folosește valoarea implicită din CLI</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Nivelul de raționament folosește valoarea implicită din CLI</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Rulează cu modelul și nivelul de raționament alese</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Pentru a alege altă imagine, renunță la selecția păstrată.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Salvarea imaginii a fost confirmată.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>Implicit CLI</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Imaginea de pe server nu corespunde selecției. Selecția este păstrată.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Selecția a fost eliminată.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Imagine mică</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Imagine mare</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Este necesară autentificarea. Selecția este păstrată.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Dacă imaginea originală nu mai există, exteriorul decupajului actual nu poate fi restaurat.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Selecția imaginii este păstrată deoarece salvarea nu a fost confirmată.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Imaginea a fost salvată, dar afișarea nu s-a putut actualiza.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Rezultatul salvării nu a putut fi confirmat. Selecția este păstrată.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Editarea separată a imaginilor va fi disponibilă după actualizarea serverului.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Imaginea a fost salvată.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Conectarea pentru actualizări a eșuat. Se reconectează.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Formatul exportului conversației nu a putut fi citit.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Rezultatul înregistrării nu a putut fi confirmat. Închide și verifică starea actuală.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Adresa imaginii diferă de cea BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Răspunsul primit nu este o imagine.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>Răspunsul BellTeam nu este JSON. Verifică adresa de conectare.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>Răspunsul BellTeam este gol.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Răspunsul BellTeam nu a putut fi citit. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Formatul noului răspuns este neașteptat.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Autentifică-te în Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Răspunsul BellTeam la trimitere nu a putut fi citit.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Răspunsul BellTeam nu a putut fi citit.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Conexiunea pentru actualizări s-a întrerupt. Se reconectează.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(JSON-ul răspunsului de eroare nu a putut fi citit)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Dacă ai Approval Box pe acest telefon, apasă „Deschide în Approval Box”. Pentru aprobare pe alt dispozitiv, scanează codul QR cu acel dispozitiv sau copiază codul și lipește-l în „Adaugă alt dispozitiv” din Approval Box.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Scanează codul QR cu telefonul care are Approval Box sau copiază codul și lipește-l în „Adaugă alt dispozitiv” din Approval Box.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Cod de asociere</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Dacă nu poți scana codul QR, copiază acest cod și lipește-l în aplicația Approval Box.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Deschide în Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Reconectează</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Conectează la Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Copiază codul</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Conectarea a eșuat. Încearcă din nou.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Conectat la Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Se conectează…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Acest dispozitiv va fi adăugat în Approval Box ca dispozitiv secundar.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Elimină</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Elimină legătura</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Conturile autentificate pe acest dispozitiv și pe dispozitivul principal diferă. Autentifică-te aici cu același cont (Apple sau Google), apoi afișează din nou codul QR.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>Cod QR pentru conectarea la Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Verifică din nou</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Legătura acestui dispozitiv a fost eliminată din Approval Box.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Încearcă acum</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Conectare la Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Se așteaptă aprobarea în Approval Box</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Nu există text sau imagini de trimis ori trimiterea sau încărcarea este în curs.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Automat</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Toți</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Către: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Către: {0} persoane</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Se verifică obiectivul</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>d.MM.yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} s</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>（claude-code）</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>（currentStatus）</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>（kind）</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Obiectiv anterior: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Niciun obiectiv setat</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Obținut {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Obiectivele întrerupte pot fi reluate.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Anularea șterge obiectivul.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Pentru a opri procesarea curentă, folosiți butonul de oprire din conversație.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Se planifică</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>În execuție</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Timp indisponibil</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>În curs</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Întrerupt</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Blocat</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Limită de utilizare</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Buget atins</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Finalizat</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Anulat</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Atins</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Editare</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Reluare</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Anulare</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Obiectivele nu sunt disponibile pentru acest membru.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Este în repaus. Se va relua când trimiteți un mesaj.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Starea obiectivului nu poate fi obținută.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Obiectivul curent nu poate fi verificat. Actualizați starea.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Starea obiectivului nu poate fi verificată</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Nespecificat</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Utilizare {0} / buget {1} · timp de lucru {2} s</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Tokenuri utilizate {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Durată {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Iterații {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>Ture afișate în CLI {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Utilizarea și timpul de lucru nu au fost încă obținute.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Tokenuri utilizate {0} · timp {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Răspunsul BellTeam nu a putut fi citit.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Salvați după finalizarea actualizării obiectivului.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Rezultatul modificării nu a putut fi verificat. Verificați starea curentă înainte de a continua.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Conversația s-a schimbat. Actualizați obiectivul curent înainte de a continua.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Rezultatul modificării și starea curentă nu au putut fi verificate. Actualizați pentru a verifica.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Răspunsul modificării nu a putut fi verificat. Este afișată starea obținută acum. Verificați-o înainte de a continua.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Răspunsul obiectivului nu a putut fi verificat. Actualizați pentru a verifica.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Introduceți un buget de tokenuri ca număr întreg de cel puțin 1.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>{0} pe ambele conturi</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Limită atinsă</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0}: limită atinsă</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Primul și al doilea cont sunt ambele {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity a atins limita de utilizare. Resetare: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・Revine la {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・Ora revenirii este necunoscută</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（acum rulează pe al doilea cont）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Doar {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Resetare la {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Oră de resetare necunoscută</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0}: limită atinsă ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>Folosit de {0}</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Al doilea cont</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>Primul cont</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>Primul cont</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>Al doilea cont</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Niciun membru nu rulează acum pe acest cont</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Acum rulează {0} membri pe acest cont</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Neutilizat</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Rezultatul operației nu a putut fi verificat. Închideți câmpul de introducere și actualizați starea autentificării.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Instalează ultima versiune</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Deconectează</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Codul consolei serverului</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Deconectare</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Doar acest dispozitiv este conectat</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} dispozitive conectate</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Această aplicație</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Conectat la {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Ultima utilizare: {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Dispozitive conectate la acest server</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Selectați o imagine PNG・JPEG・WebP・GIF.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>O imagine poate avea cel mult 25 MB.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Un fișier poate avea cel mult 20 MB.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Înregistrările planului nu coincid. Se afișează doar datele lizibile.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Se va actualiza automat după remediere.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Înregistrările curente nu pot fi citite. Se afișează ultima stare verificată{0}.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Se va comuta automat când datele devin lizibile.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, conexiuni {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, {2} lucrează{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Responsabil: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} lucrează</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>Planul lui {0}</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Plan fără nume</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>„{0}” ({1}):</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Depinde de rezultatul programării</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>Depinde de rezultatul programării {0}</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} spune că vrea să înceapă imediat ce poate</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Depinde de finalizarea acestei sarcini</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}„{1}” ({2}) trebuie finalizat. Lucrează {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Se recitesc ultimele înregistrări…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Se recitesc informațiile membrilor…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Început {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Încă neîncepută</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Următoarea sarcină: „{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Predecesor: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Alt plan</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Sarcină din alt plan</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Nu s-a putut citi</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d MMM HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Sarcină fără dată</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d MMM</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Datele planului nu au putut fi citite. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Nu există încă planuri. Când membrii creează sarcini în Lattice, vor apărea aici.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Actualizat {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, plan coordonator</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, mementouri active</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, activi: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, finalizate {2}/{3}, conexiuni {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Este necesară conectarea. După reconectare, va apărea automat.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Planurile sunt create de membri în Lattice. Oricine le poate deschide, fără permisiuni sau înscriere.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Acest plan nu are încă sarcini.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Acest plan nu a fost găsit.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Va fi disponibil după actualizarea serverului.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Planurile nu sunt încă disponibile pe acest server.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Coordonator</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: responsabil {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Se reconectează la plan…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>sub 1 min</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} min</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} h</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} zile</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Pregătită</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>În lucru</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blocată</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Neîncepută</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Sarcină fără nume</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Nealocată</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Va apărea automat când datele sunt gata.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Acest plan nu poate fi citit încă.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Membru nelistat</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Grup fără nume</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Eliminați această blocare?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Nu există sarcini blocate.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Nu s-a putut debloca acum. Încercați din nou peste puțin timp.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Se citesc blocările…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Lista blocărilor nu este încă disponibilă pe acest server.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Nu s-a putut debloca: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Nu s-a putut debloca</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Se recitește lista blocărilor…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, motiv: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Blocare: {0}, {1}, {2}{3}; de {4}{5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Astăzi {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Ieri {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Unele planuri nu au putut fi citite. Se afișează doar cele citite.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Afișează QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Scanați codul QR afișat pe dispozitivul pe care doriți să-l aprobați. Aprobați doar solicitările inițiate de dvs. Conectați ambele dispozitive la aceeași rețea (același LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Dacă răspunsul tot nu sosește, permiteți în programul de securitate comunicațiile BellTeam (conexiunile primite din aceeași rețea).</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>Abonament BellTeam</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Copiat</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Dacă nu puteți scana codul QR, copiați acest cod și lipiți-l în „Lipiți codul” pe dispozitivul părinte.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Celălalt dispozitiv nu a primit răspunsul. Afișați un cod QR nou pe ecranul lui.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Conectarea a eșuat. Încercați din nou.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nu s-a putut procesa ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Acest dispozitiv nu poate confirma. Scanați codul QR cu camera dispozitivului părinte.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Conexiunea cu celălalt dispozitiv s-a întrerupt. Încercați din nou cu un cod QR nou.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Achiziția nu a putut fi finalizată. Încercați din nou.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Achiziția nu a putut fi verificată ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Nu vă puteți conecta cu acel cont pe acest dispozitiv.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Conectarea a eșuat. Verificați rețeaua și încercați din nou.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Conectați-vă și încercați din nou.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Nu s-a primit rezultatul conectării. Încercați din nou.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Conectarea a eșuat ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Dacă Windows cere confirmarea firewallului, permiteți accesul.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Pentru a folosi această aplicație, trebuie să scanați codul QR afișat după conectare cu un dispozitiv abonat, precum iPhone, iPad, Mac sau Android.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Dacă folosiți deja BellTeam pe alt dispozitiv, conectați-vă cu același cont, apoi scanați următorul cod QR cu camera dispozitivului folosit deja.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>La schimbarea dispozitivului, acesta devine noul părinte (cât timp părintele actual este utilizabil)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Înapoi</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Vă recomandăm insistent să înregistrați cel puțin un dispozitiv copil iPhone, iPad, Mac sau Android. Chiar dacă pierdeți ori se strică dispozitivul părinte, aceste dispozitive copil pot fi promovate ca părinte. Dispozitivele copil Windows și Linux nu pot fi promovate.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Am înțeles; continuă la achiziție</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Dacă pierdeți dispozitivul părinte și toate dispozitivele copil înregistrate, datele de pe server nu pot fi recuperate. Motivul este politica noastră de confidențialitate: nu păstrăm pe serverul operat de noi nicio informație de identificare personală, criptată sau nu. Datele de pe un server pregătit de dvs. rămân pe acel server. Abonamentul nu se pierde, fiind gestionat de Google Play.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Citiți înainte de cumpărare</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Participă de pe alt dispozitiv</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Dacă folosiți deja BellTeam pe alt dispozitiv, selectați „Participă de pe alt dispozitiv”.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Afișează QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Pe acest dispozitiv va fi afișat un cod QR. Conectați ambele dispozitive la aceeași rețea (același LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Afișează QR nou</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Telefonul nu a putut contacta acest dispozitiv. Conectați-le la aceeași rețea (același LAN) și încercați din nou.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Telefonul nu a putut contacta acest dispozitiv. Conectați-le la aceeași rețea (același LAN) și încercați din nou. Setați rețeaua acestui computer la „Rețea privată”.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>Acest dispozitiv nu are abonament. Scanați cu un dispozitiv abonat.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Contul diferă. Conectați-vă cu același cont ca pe celălalt dispozitiv.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>Codul QR este incorect. Afișați un cod QR nou pe celălalt dispozitiv.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>Timpul de așteptare pentru QR (10 minute) a expirat. Afișați un cod QR nou.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>Codul QR este incorect sau versiunea BellTeam de pe celălalt dispozitiv este veche. Actualizați ambele dispozitive la cea mai nouă versiune, apoi afișați un cod QR nou pe celălalt dispozitiv.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Abonament confirmat.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Lipește codul</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Aprobă cu acest cod</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Abonamentul a expirat. Generează un cod QR nou.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Permite rețeaua locală pentru această aplicație în Setări, apoi încearcă cu un cod QR nou.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Rețeaua acestui PC este setată ca „Publică”, deci este posibil să nu primească răspunsul telefonului. În Windows, mergi la „Setări” → „Rețea și internet” și schimbă rețeaua conectată la „Privată”.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Poți da instrucțiuni echipei AI de pe telefon sau PC.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>Cod QR de confirmare</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Scanează codul QR cu dispozitivul părinte (se recomandă smartphone-ul cu cameră folosit pentru plată).</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Copiază linkul</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Nu a ajuns direct pe celălalt dispozitiv. Folosește linkul următor pentru a reveni la dispozitivul care afișează codul QR.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Deschide linkul</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Nu există încă un abonament.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Abonament activ (până la {0})</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Abonament activ.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Confirmă de pe telefonul abonat</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Valabil până la {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Se așteaptă aprobarea dispozitivului folosit</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Se așteaptă răspunsul telefonului (până la {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Se așteaptă răspunsul telefonului</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Acest cod QR poate fi folosit doar cât timp PC-ul așteaptă (10 minute).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Fișierul de setări al acestui PC este gol.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Setările au fost salvate. Se vor aplica după terminarea lucrării curente.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Cererea de ștergere a fost acceptată. Ștergerea nu poate fi confirmată până când membrul nu dispare din listă.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Rezultatul ștergerii nu a putut fi verificat.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Membrul este încă în listă. Ștergerea nu poate fi confirmată.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Rezultatul cererii de ștergere nu a putut fi verificat. Verifică lista înainte de a încerca din nou.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Rezultatul operației nu a putut fi verificat. Actualizează și verifică starea curentă înainte de a încerca din nou.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Introdu ID-ul modelului.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Se încarcă modelele disponibile.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Activarea consumă mai mult din limita de utilizare.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Modelele disponibile nu au putut fi încărcate.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Acest model nu acceptă modul rapid.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Compatibilitatea modelului implicit nu poate fi verificată.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Modul rapid nu este disponibil pentru acest cont.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Imaginea nu a putut fi încărcată.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Originalul imaginii mari nu mai există; exteriorul decupajului actual nu poate fi reajustat.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Se verifică modelele disponibile…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Dacă activezi, modificările făcute de AI pentru CLI, model și profunzimea raționamentului vor fi refuzate. Modificările de aici rămân disponibile.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Șterge proiectul, inclusiv conversațiile, programările și memoria membrului, și îl elimină din sală. Acțiunea este ireversibilă.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Oprește sesiunea AI și șterge proiectul, inclusiv setările, conversațiile, programările și memoria membrului. Membrul va fi eliminat și din sală. Acțiunea este ireversibilă.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Ștergi „{0}”?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Datele membrului au fost salvate.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Introdu un nume.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Șterge setările, istoricul conversațiilor și programările acestei săli. Membrii participanți nu vor fi șterși.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Setările, istoricul conversațiilor și programările acestei săli vor fi șterse ireversibil. Membrii și memoriile lor individuale vor rămâne.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Operația nu a putut fi finalizată</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Introdu numele sălii.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Conexiunea s-a întrerupt, iar salvarea nu a putut fi verificată. Verifică lista sălilor înainte de a încerca din nou.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Salvarea nu a putut fi verificată. Verifică lista sălilor înainte de a încerca din nou.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Conținutul salvat a fost verificat pe server.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Conținutul salvat pe server nu corespunde datelor introduse. Datele introduse au fost păstrate.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Salvarea nu a putut fi verificată. Datele introduse au fost păstrate.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Imaginea originală nu mai există; exteriorul decupajului actual nu poate fi reajustat.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Nu s-a putut verifica dacă folderul a fost creat. Verifică lista.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Creează și salvează folderul</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Niciun folder</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Introdu numele folderului.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Caracterul „/” nu este permis în nume.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Caracterul „\” nu este permis în nume.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Caracterul „:” nu este permis în nume.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>„.” și „..” nu pot fi folosite ca nume.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Numele conține caractere nepermise.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Numele este prea lung (maximum 255 de octeți).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Introdu un folder. Acolo va porni instanța pe dispozitiv.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Lista folderelor nu a putut fi încărcată. Verifică conexiunea și încearcă din nou.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Acest dispozitiv nu este înregistrat.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Acest folder nu poate fi folosit</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Există prea multe foldere; nu sunt afișate toate.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Acest dispozitiv nu este accesibil acum. Verifică dacă {0} este pornit și în aceeași rețea, apoi încearcă din nou.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Acest BellTeam nu acceptă încă ecranul de selectare a folderului. Introdu calea prin „Altă metodă”.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Acest folder nu există pe {0}. Creează-l sau alege unul existent</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Acesta este un fișier. Alege un folder</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Alege un folder în care utilizatorul acestui {0} poate scrie</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac nu permite deschiderea acestui folder. Alege un folder din afara Desktop, Documente și Descărcări sau activează „Permite acces complet la disc pentru utilizatorii la distanță” în Autentificare de la distanță</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} nu permite deschiderea acestui folder. Alege un folder accesibil utilizatorului acestui {1}</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Nu poate porni pe dispozitiv: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Nu poate porni pe dispozitiv.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Setările se vor aplica după terminarea lucrării curente. Aplicarea nu este încă confirmată.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI a acceptat modificarea setărilor.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Acestea sunt setările dorite salvate. Aplicarea lor în CLI activ nu este confirmată.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Setările dorite pentru următoarea pornire.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Sunt necesare informații secrete.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Trebuie să alegi ceva.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>A sosit un mesaj nou în sală.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>A sosit un răspuns.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Membru</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>În lucru · rezumat nesetat</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>În lucru · rezumat expirat</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Starea lucrării nu este disponibilă</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Parola de autentificare a acestui Mac (folosită o singură dată, fără salvare)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Se folosește o singură dată și apoi se șterge. Nu este salvată sau trimisă în conversație.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>A contactat alți membri</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Imagine</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Conectat</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Neconectat</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Eșec</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Conectat la 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Niciuna</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Seifuri accesibile: {0}　Chei SSH: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Seifuri accesibile: {0}　Nu s-a găsit nicio cheie SSH. Puneți o cheie SSH într-un seif accesibil sau acordați contului de serviciu acces la un seif cu chei.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Se verifică legătura cu 1Password…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Conectat. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Conectarea a eșuat. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Deconectat.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Lipiți tokenul contului de serviciu (începe cu ops_).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>d.M.yyyy H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d.M</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Nu s-a putut citi lista programărilor.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nu s-au putut citi setările funcțiilor suplimentare. Verificați conexiunea și autentificarea.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Nu s-a putut confirma salvarea și aplicarea setărilor. Închideți și verificați starea actuală.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Fusul orar al acestui PC nu poate fi convertit într-un nume regional (ex.: Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Următoarea: nesetată</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Nesetat</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Următoarea {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Introduceți ce se execută.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Selectați zilele.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Repetarea programării nu este acceptată.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Eroare la aplicare</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Activ</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Inactiv</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Nesetat</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Nu s-a putut citi proprietarul programării.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Programări</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>DLMmJVS</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} nu execută nimic acum. Puteți continua cu o cerere nouă în aceeași conversație.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>În curs</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Comanda de oprire a fost trimisă. Puteți continua conversația.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Rezultatul opririi nu a putut fi confirmat. Verificați starea înainte de a continua.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Nu există procese excluse din activitate.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Aprobare {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Aprobat</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, țintă {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Procesele de aici nu sunt considerate „în lucru”, chiar dacă rulează pe locul unui membru. Sunt adăugate doar când propunerea membrului este aprobată în Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Această versiune de server nu poate citi încă lista.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Proces absent din listă</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, țintă {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Propunere de eliminare: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Propunere de adăugare: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Autor necunoscut</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·Aprobat, așteaptă un loc liber</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Propunere {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Procesul nu mai era în listă.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Lista nu a putut fi citită, deci eliminarea a eșuat. Așteptați puțin și încercați din nou.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Nu s-a putut confirma eliminarea. Lista se reîncarcă. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Toți</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Nicio țintă</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>Loc copil al {0}{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Proces fără nume</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Ecranul s-a schimbat. Verificați din nou</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Răspundeți cu o tastă</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Locul nu este pornit</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Nu sunteți autentificat ca proprietar</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Trimiterea a eșuat</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Așteaptă aprobare</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>S-a răspuns în altă parte sau aprobarea nu mai este așteptată.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Permite o dată</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Nu permite</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Nu s-a putut trimite acum. Apăsați din nou.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Se așteaptă aprobarea</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Priviți ecranul Botului</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Se trimite răspunsul…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Alegeți dintre {0}</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>Nicio intrare de tip {1} nu corespunde cu „{0}”</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>Nu există chei SSH accesibile în 1Password.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>Nu există parole accesibile în 1Password.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Nu s-a putut citi lista pentru „{0}” din 1Password.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Lipiți aici</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Introduceți aici</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Se încarcă {0} din 1Password…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Elementul {0} ales este citit din 1Password când este folosit. {1} nu este trimisă în conversație.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Referința nu este trimisă în conversație. Valoarea este citită din 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Introduceți parola sudo. Dacă folosiți 1Password, finalizați „Integrare 1Password” în Setări pentru a o alege aici din listă. Valoarea nu este trimisă în conversație și este salvată în spațiul utilizatorului BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Lipiți cheia privată exact așa cum este (textul care începe cu „-----BEGIN OPENSSH PRIVATE KEY-----”). Dacă folosiți 1Password, finalizați „Integrare 1Password” în Setări pentru a alege cheia aici din listă. Valoarea nu este trimisă în conversație.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Valoarea nu este trimisă în conversație. Este salvată în spațiul utilizatorului BellTeam.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>cheie</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>parolă</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Alegeți din 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Citiți din 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Introduceți referința 1Password (începe cu op://).</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Furnizați parola</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Trimiteți și continuați</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Înregistrați și continuați</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Această versiune de server nu are lista cheilor din 1Password. Lipiți și salvați cheia.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Această versiune de server nu are lista parolelor din 1Password. Introduceți și salvați parola.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Introduceți un URL HTTPS sau HTTP pentru localhost/LAN. Nu sunt permise calea, datele de autentificare, interogarea sau fragmentul.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Se verifică</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Verifică</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Modificările nu au putut fi salvate. Se afișează starea actuală.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Rezultatul opririi nu a putut fi confirmat. Se afișează starea actuală.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Starea actuală a fost recitită după comunicare.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Neinstalat</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Se instalează</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Nu se poate instala</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Autentificat</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Vezi detalii</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Reautentifică-te</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Neautentificat</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Autentifică-te</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Se autentifică</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Continuă</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Selectați un CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Selectați un model.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Modelul salvat nu mai este disponibil. Alegeți altul.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Acest model nu permite alegerea nivelului de raționament.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Selectați un nivel de raționament disponibil pentru acest model.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Setările AI pentru rezumate nu au putut fi citite.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Oprit</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Nu se poate verifica</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>În funcțiune</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Acum toți pot lucra.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Se trimite tuturor comanda de oprire.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Comanda de oprire a fost trimisă tuturor. Pe OFF, primesc din nou cereri.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Oprirea nu a putut fi confirmată. Oprirea globală rămâne ON.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Membri fără oprire confirmată: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Starea autentificării AI nu poate fi verificată</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Se verifică autentificarea pentru {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0} este în curs de autentificare pe site-ul oficial{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} așteaptă codul de autentificare{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Starea {0} nu poate fi verificată{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} necesită autentificare{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentificarea {0} a eșuat{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(încă {0})</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Instalarea {0} a eșuat</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} nu este încă instalat</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Totul este autentificat</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Se verifică starea autentificării</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>În autentificare</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Așteaptă codul</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Autentificare necesară</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Nume, fotografie și prezentare</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Serverul conectat și metoda de autentificare</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Ce se întâmplă la deschiderea conversației</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Abonament lunar pentru AI în aplicație</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Actualizarea componentelor serverului</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Versiunea aplicației</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Oprirea AI pentru toți</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Se verifică starea oficială.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Starea nu a putut fi verificată. Reîncărcați cu „Actualizează starea”.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Procesul nu s-a încheiat. Deschideți „Deschide site-ul oficial” și autentificați-vă acolo.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Procesul nu s-a încheiat. Lipiți mai jos codul afișat pe site-ul oficial și apăsați „Trimite codul de autentificare”.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>Autentificarea conturilor AI și comutarea la limită</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Se trimite codul de autentificare.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Se așteaptă răspunsul oficial. Rămâneți pe acest ecran până la final.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Autentificarea este completă.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Nu a fost transmis niciun motiv.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Autentificarea a eșuat. Motiv: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Autentificați-vă din nou. Folosiți „Autentifică-te” pentru autentificarea pe site-ul oficial.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Rezumatul muncii și alegerea automată a respondentului din cameră</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Mac, Windows și Linux pentru posturile membrilor și cheile lor</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Procesele din post necontorizate ca muncă</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Accesul membrilor la cheile 1Password</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Mesajele membrilor pe acest dispozitiv</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Regulile tale pentru echipă</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Setări pentru notificări și altele</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Lista nu a putut fi citită</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Lista actuală nu a putut fi citită (ultima avea {0} elemente)</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} elemente · {1} propuneri așteaptă aprobarea</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} elemente</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Niciunul</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>Există {0} funcții neaplicate</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} active</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} neconfigurate</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} oprite</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Nicio funcție activă</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Scăzut</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Mediu</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Ridicat</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Maxim</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Dezactivate pe server</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Sosesc</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Dezactivate pe server</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Notificările dispozitivului sunt oprite</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Oprite în OS</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Înregistrarea a eșuat</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Nu sosesc pe acest dispozitiv</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Neînregistrat</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Sosesc pe acest dispozitiv</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>{0} seifuri · {1} chei SSH</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Conectat</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Neconectat încă</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Conectarea a eșuat</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Regulile nu au putut fi încărcate</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Nu există încă reguli</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} reguli</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} rânduri de reguli</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Starea opririi globale nu a putut fi încărcată</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Neselectat încă</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Necesită atenție</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Lista dispozitivelor nu poate fi verificată</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Nu există încă dispozitive</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} dispozitive</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0} · {1} dispozitive fără cheie</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Configurat</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Afișare</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Utilizare, plată și dispozitive</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Actualizare</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>Despre aplicație</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Oprire totală</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Interdicții</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrări externe</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Setări avansate</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Interdicții aplicate întregii echipe</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Apeluri, 1Password și alte servicii externe</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Procese necontorizate și integrări de diagnosticare</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Tu și echipa</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI și membri</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Notificări și afișare</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Conexiuni și integrări</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Administrarea serverului</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Cont și transferul dispozitivului</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>Autentificare și schimbare AI</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>AI de suport al echipei</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Dispozitive</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Procese necontorizate</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Notificări</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Regulile echipei</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Funcții suplimentare</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Conexiune</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Contul Claude</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Se actualizează</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Actualizare disponibilă</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>La zi</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Acest server nu a înregistrat această destinație. Adăugați-o din consola serverului sau selectați „Adaugă destinația actuală” dintr-o aplicație deja conectată.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Autentificare cu Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Autentificare cu Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Se va deschide browserul. După autentificare, veți reveni la această aplicație.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Rezultatul autentificării nu a ajuns la această aplicație. Autentificați-vă din nou în browserul acestui computer.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Serverul se pregătește.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Introduceți codul afișat în consola acestui server. Se folosește doar prima dată.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Codul de configurare este incorect sau a expirat. Introduceți noul cod afișat pe server.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Cod de configurare</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Pentru acest server este necesar codul de configurare afișat pe server.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Autentificare la BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Autentificare în browser…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Este necesară autentificarea.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Nu există nicio conversație pentru verificarea citirii.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Este necesar un obiect.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Datele noi nu au putut fi citite. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Poate fi folosit deja.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Verificați că numărul coincide cu cel de pe dispozitivul de conectat.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Închide</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Aprobați alt dispozitiv?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Dispozitiv: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Scanați QR-ul de pe dispozitivul de conectat sau introduceți codul.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Acest dispozitiv nu are abonament. Abonați-vă mai întâi.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Dovada abonamentului acestui dispozitiv va fi trimisă dispozitivului din QR. Aprobați doar dacă îl aveți în față și ați inițiat personal acțiunea.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>QR-ul nu a putut fi scanat. Introduceți codul.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Scanează QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Aprobă alt dispozitiv</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Aprobă</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Răspunsul de confirmare a fost trimis.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Cumpără ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Cumpără ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Primele {0} zile sunt gratuite.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Primele {0} săptămâni sunt gratuite.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Primele {0} luni sunt gratuite.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Primii {0} ani sunt gratuiți.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Permisiune refuzată.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Acest produs nu s-a încărcat încă. Încercați din nou.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Autentificați-vă din nou.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Autentificarea a fost anulată.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Datele de autentificare ale acestui dispozitiv nu pot fi citite. Deconectați-vă, apoi autentificați-vă din nou.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>A apărut o eroare ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Conectare la server</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transferă prin telefon</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transferul a fost anulat.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Verificați că numărul coincide cu cel afișat pe telefon.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Număr de confirmare</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Cod</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>În BellTeam pe telefonul cu abonament, scanați acest QR. Dacă nu îl puteți scana, introduceți codul de mai jos.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Transferă abonamentul prin telefon</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Se așteaptă aprobarea telefonului…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Nu există dispozitive autorizate.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Dispozitive autorizate</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Destinația abonamentului nu este încă configurată.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Acel dispozitiv poate fi folosit deja.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Săptămânal</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Lunar</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>La 3 luni</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>La 6 luni</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Anual</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Verifică din nou</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Deconectare</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Autentificat în browser</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Autentificat cu Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Nu sunteți autentificat.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Se așteaptă autentificarea în browser…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Abonament activ</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Fără abonament</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Oprește prin Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Anulează</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Oprește</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Oprește cu Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Oprește toate celelalte dispozitive conectate la acest cont. Acest dispozitiv va putea fi folosit în continuare. Conectați-vă din nou în browser. Alegeți metoda folosită la conectare.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Oprește toate celelalte dispozitive conectate la acest cont. Acest dispozitiv va putea fi folosit în continuare. Conectați-vă din nou cu Google.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Oprește toate celelalte dispozitive</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Cont și abonament</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>Nu puteți cumpăra aici pe un dispozitiv conectat prin browser. Preluați abonamentul de pe telefonul abonat.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Abonament activ ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Cumpărați pe iPhone, iPad sau Mac, apoi autentificați acest server.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Prima lună gratuită</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Gestionează/anulează</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Nu se va reînnoi. Îl puteți folosi până la {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Această aplicație necesită abonament. Pentru utilizare gratuită, folosiți o versiune compilată de dvs. din codul sursă public.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 ¥/lună (taxe incluse)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Cumpără</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Perioadă gratuită activă.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Nu puteți cumpăra pe acest dispozitiv. Abonamentul cumpărat prin {0} poate fi folosit în această aplicație pe același server.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Valabil până la: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Verifică achiziția</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Cheia a fost adăugată pe {0}, dar conexiunea nu a putut fi verificată. Apăsați „Verifică conexiunea”.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac a refuzat conexiunea. Verificați dacă „Autentificare de la distanță” este activată în „Configurări sistem &gt; General &gt; Partajare” pe Mac.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0} a refuzat conexiunea. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Este posibil ca această cheie să nu fie încă pe {0}.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>{0} nu a răspuns. Verificați dacă {1} este pornit și în aceeași rețea. Va relua automat când pornește.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Dispozitivul este oprit sau inaccesibil prin rețea. Va relua automat când pornește.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>Cheia SSH lipsește sau nu poate fi folosită. Verificați „Cheie” mai jos.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Cheia gazdă a acestui dispozitiv nu este încă aprobată sau s-a schimbat. Verificați amprenta din „Verifică cheia gazdă”.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Dispozitivul înregistrat nu a fost găsit. Reîncărcați lista.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Motivul eșecului conexiunii nu a putut fi identificat. Așteptați puțin și verificați din nou.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} nu este o valoare booleană.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Mașină Linux</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Dispozitivul nu este valid. Selectați-l din nou din listă.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Dosarul trebuie să fie o cale absolută pe dispozitiv, începând cu unitatea (ex. C:\Users\alice\work\app). Folosiți doar „\” ca separator; „/”, „.”, „..”, segmentele goale și „\” la final nu sunt permise.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Dosarul trebuie să fie o cale absolută pe dispozitiv, începând cu „/” (ex. /Users/alice/work/app). „.”, „..”, segmentele goale și „/” la final nu sunt permise.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Specificați atât dispozitivul, cât și dosarul. Pentru rulare în BellTeam, lăsați-le pe ambele goale.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Formatul gazdei este incorect. Introduceți doar adresa IP sau numele gazdei.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Lista dispozitivelor salvate în BellTeam nu a putut fi citită. Cereți administratorului să verifice.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Funcția pentru dispozitive nu rulează acum pe server. Așteptați puțin și reîncărcați.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Conținutul cheii nu este trimis din acest ecran. Introduceți-l doar în câmpul deschis.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Tipul cheii nu a putut fi identificat. Redeschideți ecranul.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Câmpul pentru cheie nu poate fi deschis acum. Așteptați puțin și încercați din nou.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam nu a putut pregăti conexiunea la dispozitiv. Actualizați serverul BellTeam și încercați din nou.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Destinația dispozitivului s-a schimbat în timpul configurării. Apăsați din nou „Configurează”.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Formatul utilizatorului este incorect. Introduceți numele folosit pentru conectarea la dispozitiv.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Portul trebuie să fie un număr între 1 și 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>ID-ul dispozitivului poate conține litere mici englezești, cifre și cratime.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Selectați din nou proprietarul dispozitivului.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Formatul datelor este incorect. Verificați fiecare câmp.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Același ID de dispozitiv este deja înregistrat. Folosiți alt ID.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Amprenta introdusă nu corespunde cheii gazdă actuale a dispozitivului. Încrederea nu a fost reînnoită. Verificați din nou amprenta pe dispozitiv.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Parola este incorectă.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>Acest {0} nu acceptă autentificarea prin parolă. Schimbați configurarea pentru {1} sau adăugați cheia prin altă metodă.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Nu s-a putut verifica dacă a fost adăugată. Încercați din nou</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Destinația dispozitivului s-a schimbat în timpul adăugării. Încercați din nou.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Conexiunea la {0} a eșuat. Verificați dacă {1} este pornit și în aceeași rețea, apoi încercați din nou.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>Cheia SSH nu a putut fi folosită. Reconfigurați-o din „Cheie” mai jos și încercați din nou.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Cheia nu a putut fi adăugată pe {0}. Încercați din nou.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Proprietarul dispozitivului</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Dispozitivul meu</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port nu este un număr întreg.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Introduceți amprenta citită pe dispozitiv.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Amprenta începe cu „SHA256:” și continuă cu 43 de caractere. Introduceți-o exact cum apare pe dispozitiv.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>ID-ul dispozitivului conține litere mici englezești, cifre și cratime și începe cu o literă mică sau cifră (ex. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Introduceți doar adresa IP sau numele gazdei (ex. 192.168.1.12). Nu includeți user@, portul sau calea.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Utilizatorul este numele folosit pentru conectarea la dispozitiv (ex. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Portul este un număr între 1 și 65535 (de obicei 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Starea nu a putut fi încărcată. Continuăm după reconectare…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Formatul dispozitivului este incorect.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>terminalId lipsește.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Verificați mai întâi {0}. Parola nu va fi cerută înainte de verificarea cheii gazdă.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Configurați mai întâi cheia SSH. Nu există încă nicio cheie de adăugat.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Câmpul pentru parolă nu poate fi deschis acum. Așteptați puțin și încercați din nou.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Acest BellTeam nu permite încă adăugarea unei chei pe {0} din aplicație.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Reconfigurează</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Configurează</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Cheie pe dispozitiv</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Cheie stocată în BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Adăugați OpenSSH Server din „Setări &gt; Sistem &gt; Caracteristici opționale” în Windows și porniți serviciul sshd.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Instalați openssh-server pe Linux și porniți sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Activați „Autentificare de la distanță” din „Configurări sistem &gt; General &gt; Partajare” pe Mac.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Conectat</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Neconectat</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Acest BellTeam nu permite încă configurarea cheii din aplicație</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Rezultatul actualizării Claude Code nu a putut fi citit</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} nu este un șir de caractere.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>În așteptarea configurării</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code este la zi{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code a fost actualizat{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Claude Code nu a putut fi actualizat. Se va folosi versiunea instalată</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>Cheie SSH</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>Cheie sudo</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Se adaugă cheia pe {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Adresa IPv4 a acestui PC nu a putut fi citită. Introduceți gazda.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Acest PC este conectat cu un cont de domeniu. La utilizator, introduceți numele folosit pentru conectarea prin SSH.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Fișierul cheii gazdă pentru acest PC lipsește ({0}). Adăugați OpenSSH Server, porniți o dată serviciul „OpenSSH SSH Server”, apoi verificați din nou. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Fișierul cheii gazdă pentru acest PC nu a putut fi citit (permisiune refuzată). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Fișierul cheii gazdă pentru acest PC nu a putut fi citit (nu poate fi deschis). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Fișierul cheii gazdă pentru acest PC nu este o cheie ed25519 ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Nu s-a putut citi formatul fișierului cheii gazdă a acestui PC. Nu s-a salvat nimic ca fiind de încredere. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Nu s-a putut citi cheia gazdă a acestui PC. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>În Windows, adăugați serverul OpenSSH din „Setări &gt; Sistem &gt; Caracteristici opționale”, apoi porniți serviciul „OpenSSH SSH Server”.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>Serverul OpenSSH nu este activ.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Nu s-a putut verifica dacă serverul OpenSSH este activ.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>Puteți verifica introducând amprenta la „Altă metodă”.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Dispozitivul care răspunde la această adresă nu este acest PC. Verificați gazda introdusă. Nu s-a salvat nimic ca fiind de încredere.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Destinația dispozitivului s-a schimbat în timpul verificării. Apăsați din nou „Verifică acest PC”.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam nu poate verifica acum acest PC. Asigurați-vă că PC-ul este pornit și în aceeași rețea, apoi apăsați din nou mai târziu.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Acceptat · finalizare neconfirmată</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Destinații cu finalizare neconfirmată</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Mesajele cu imagini nu pot fi încă redirecționate. Trimiteți doar textul ca mesaj nou.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Mesajul de redirecționat nu a fost găsit. Reîmprospătați ecranul și încercați din nou.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Fiecare fișier poate avea maximum 20MiB și puteți trimite cel mult 5 odată. Micșorați-le sau trimiteți-le separat.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Conținutul redirecționat nu a fost acceptat.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d MMM (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Redirecționat</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Partajat · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Partajat</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(imagine)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Mesajul original nu a fost găsit</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Fișierele care nu sunt imagini nu pot fi încă partajate. Eliminați-le și trimiteți doar text, adrese URL și imagini.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Conținutul partajat nu a fost acceptat. Textul poate avea maximum 20.000 de caractere și cel mult 20 de adrese URL.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Se verifică acceptarea</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Acceptat · aplicare în așteptare</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Întrerupt</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Livrat</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Livrare eșuată</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Mesajul original nu poate fi afișat</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Formatul răspunsului despre actualizări nu poate fi verificat.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Formatul răspunsului planului de actualizare nu poate fi verificat.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Ținta planului de actualizare nu poate fi verificată.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Nu se poate executa același plan ca pentru o cerere cu rezultat necunoscut. Consultați cererea inițială sau obțineți un plan nou.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Rezultatul aceleiași cereri de actualizare nu poate fi confirmat. Consultați-l fără a retrimite cererea.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Verificați planul de actualizare și acceptați repornirile necesare.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Actualizarea nu a fost acceptată. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Acceptarea nu a putut fi confirmată. Consultați rezultatul pentru ID-ul cererii {0}. Actualizarea nu va fi retrimisă automat. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>În curs</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Acceptată</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Neacceptată</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Neverificabil</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Versiune inutilizabilă</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Coincide cu versiunea publică</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Indisponibil</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Compatibilitate necunoscută</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Se verifică</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Actualizare eșuată</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Actualizarea nu s-a putut finaliza. Motivul este în „Detalii”.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Actualizat</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>Am actualizat {0} la versiunea nouă.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>Actualizare disponibilă pentru {0}</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Este disponibilă o versiune nouă.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} actualizări disponibile</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>Versiune nouă disponibilă pentru {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Se verifică dacă totul este la zi.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Totul este la zi</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Momentan nu există actualizări noi.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Tot ce poate fi actualizat este la zi</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>Pentru {0} nu există încă versiuni compatibile cu aplicația actuală. Când apar, le puteți actualiza aici.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Așteptați puțin, apoi verificați din nou.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Actualizările nu au putut fi verificate</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Verificați conexiunea și încercați din nou.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Se actualizează</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Puteți închide acest ecran până la finalizare.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Se verifică rezultatul actualizării</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Rezultatul actualizării nu poate fi confirmat încă.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Versiune inclusă </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Actualizat la {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d MMM H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Neconfirmat</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Succes</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Se pregătește</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Se trece la versiunea nouă</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Se reconectează</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Se verifică funcționarea</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Actualizare finalizată</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Se verifică rezultatul</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Înainte de revenire</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Revino</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Înainte de actualizare</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Începe actualizarea</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Verifică planul serverului</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Execută</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versiune necunoscută</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Versiune inclusă</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Versiunea {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Versiune publicată pe {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Cea mai nouă versiune publică</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Versiunea actuală</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Ești</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Scop</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Premisă</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Când</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Fă</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Poți face</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Nu face</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Motiv</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Implicit</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Clonă:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Este necesară autentificarea.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>imagine lipită.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Adăugați după încărcarea fișierelor.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Fișierul nu a putut fi citit. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Se verifică conexiunea…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Autentificați-vă pe acest server.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Autentificare refuzată. Verificați setările serverului.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Conectat</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Nu s-a putut conecta.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Online</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>Cameră cu {0} membri</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Editați camera</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Editați membrii</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Export eșuat ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Rapid</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Nu se poate redirecționa acum.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>Rezultatul operației nu a putut fi confirmat. Actualizați și verificați starea înainte de a încerca din nou.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Redirecționare acceptată. Actualizarea conversației a eșuat. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Cameră</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Conectat · se primesc mesaje noi</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Primirea mesajelor noi s-a oprit.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Se reconectează pentru mesaje noi…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Date simulate pentru previzualizare</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Se verifică aplicația Windows</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Partener tehnic</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Acestea sunt date simulate pentru previzualizare.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Dezvoltarea aplicației Windows</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex așteaptă aprobarea.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>Online: {0}</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Anulați fixarea</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Fixați</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Lucrează</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · în așteptare</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows版でも、会話を読みやすくしたい。</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**画像・カードの表示確認です。**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>確認用の入力</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>どちらから始めましょうか。</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>画像を確認</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>会話を書き出す</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profil
+
+Funcție
+{2}
+
+Context, aspect și relații
+{3}
+
+Personalitate și gândire
+{4}
+
+Stil de vorbire
+{5}
+
+Sarcini
+{6}
+
+AI
+Tip AI: {7}
+Model: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Activitate comună în această cameră
+{1}
+
+Membri participanți
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Selectați un membru sau o cameră din stânga pentru a începe conversația.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Setarea selectării automate a respondentului nu a putut fi citită. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Salvarea a fost acceptată, dar actualizarea listei nu a putut fi confirmată. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Eliminați imaginea atașată {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Actualizare la 1 s</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Trimitere acceptată. Actualizarea conversației a eșuat. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Se încarcă imaginea…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Se trimite…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Trimiteți</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Ecranul este gol</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Va porni la următorul mesaj</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Nu sunteți conectat la BellTeam. Deschideți BellTeam, conectați-vă și partajați din nou.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Nu există conținut de partajat.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Partajare acceptată. Actualizarea conversației a eșuat. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>V-ați deconectat.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Se oprește…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>Cu echipa, la același birou.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Configurați conexiunea.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Rezultatul autentificării nu a fost primit. Încercați din nou cu un cod nou.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Codul este incorect sau a fost deja folosit.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Datele de autentificare nu au putut fi verificate.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Așteptați puțin și încercați din nou.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam a refuzat autentificarea ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Schimbare mod de rulare</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Detalii despre loc</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>Stare MCP și reconectare</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Fluxul progresului conversației</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Implicit (coordonator)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Implicit: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Către {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Limita de memorie trebuie să fie între 1 și 1024 GB. Lăsați gol pentru limita containerului.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Procentul de suspendare timpurie trebuie să fie între 10 și 95%.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Procentul de amânare a solicitărilor trebuie să fie între 15 și 99%.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Procentul de suspendare timpurie trebuie să fie mai mic decât cel de amânare a solicitărilor.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Timpul până la repausul locului trebuie să fie între 1 și 1440 de minute.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Se pregătește.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Se aplică. BellTeam va reporni, deci conexiunea poate fi întreruptă.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Aplicare finalizată.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Aplicarea a eșuat.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Starea nu poate fi citită ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Limita inițială de memorie a fost restabilită.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Și restabilirea limitei inițiale de memorie a eșuat. Verificați starea serverului.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Limita inițială de memorie nu a putut fi restabilită. Verificați starea serverului.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Limita de memorie a containerului trebuie să fie între {0} și {1} GB. Lăsați gol pentru nelimitat.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Controlul memoriei</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Stabiliți memoria pentru locuri și limita de memorie a containerului.</value></data>
+</root>

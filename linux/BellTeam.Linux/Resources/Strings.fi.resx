@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Apple-palautuslokia ei voitu kirjoittaa. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Peruttu</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} perui pyynnön</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Vastaus</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Liite: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopioitu</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopioi jatkoteksti</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Tämä on pidossa. Palauta se, niin voit vastata.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Ohje AI:lle</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Vastaa ohjeella ilman valintaa</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Poista pidosta</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>Aseta pitoon</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Näytä kaaviossa</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Kommentti (valinnainen)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Liitä tiedosto</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Poista</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>Liittäminen epäonnistui. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Enintään 20 MB/tiedosto.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box ei hyväksy tätä tiedostotyyppiä.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>Kun valitset vaihtoehdon, myös kommentti ja liitteet lähetetään.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Avaa jäsenen {0} chat</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>Vastausta lähetetään…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Valitse vastaus</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Vastaa</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Vastaa ohjeella</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Kirjoita ohje AI:lle</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Lähetä ohje</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Yhteys tehtävään</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Avaa kaavion tehtävä</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Valitse hyväksyntä nähdäksesi liittyvän tehtävän.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Valitse hyväksyntä nähdäksesi tiedot.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>AI:n suositus: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Saapui {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Määräaika {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value> </value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value> {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Tausta</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Avaa linkki selaimessa</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Liitteet</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Hyväksyntä saapui BellTeam-järjestelmän ulkopuolelta</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Historia</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Vastattu. Tehtävä on valmis.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Hyväksynnän ja tehtävän tiedot eroavat. Tarkista kaaviosta.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>Vastatessa tehtävä valmistuu ja seuraava voi alkaa. Jos vastaus ei ratkaise asiaa, tehtävään lisätään uusi hyväksyntä.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Suositeltu</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, suositeltu</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Liitekuva {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Liitekuva</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Kokeile nyt</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Uudelleen</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Tarkista uudelleen</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>Kaavion tehtävä odottaa tätä vastausta</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Määräaika</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Listaan</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Ulkopuolelta</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Vastattu</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Kaavioyhteys on käytössä. Hyväksynnät linkittyvät kaavion tehtäviin.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Irrota</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Yhdistä</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Päivitä</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>Kaavioyhteyttä ei vielä ole. Yhdistä, niin hyväksynnät linkittyvät kaavion tehtäviin.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>Yhteyden tilaa ei voitu lukea. Odota hetki ja päivitä.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Kaavioyhteys</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Avaa uudelleen</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Approval Box ei ehkä avautunut. Paina ”Avaa uudelleen”.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Yhdistä uudelleen</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Takaisin</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Näytä kaikki</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>{0} ulkoista hyväksyntää piilotettu.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>{0} BellTeam-hyväksyntää piilotettu.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Ei suodatusta vastaavia hyväksyntöjä.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Näytä käsitellyt</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>Pidossa {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box ei vielä toimi tällä laitteella. Vastaa Approval Box -sovelluksessa.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Sulje</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Kaikki</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Ulkoiset</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Käsitellyt</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, {0} odottaa vastausta</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>Live</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Tänään vastattu</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Odottaa</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Kiire</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>Pidossa</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>Luvan odotus päättyi. Yhdistä uudelleen.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Tallennettua kuvaa ei voitu ladata.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Valitse jäsen.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Valitse {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Kuvaa ei voitu ladata.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Kuvatietoja ei voitu ladata.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Kuvaa odotetaan</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Nykyinen pieni kuva</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Nykyinen suuri kuva</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Vaihda kuva</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Säädä kuvaa</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Tarkistetaan kuvatietoja…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Tarkista tallennus</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Hylkää valinta</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Lataa kuvatiedot uudelleen</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Poista pieni kuva</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Poista suuri kuva (palauta pieneksi kuvaksi)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Vedä kuvaa ja sovita haluamasi alue kehykseen.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Suurenna tai pienennä</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Avatar-kuvan zoomaus</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Avatar-kuvan rajauskohta</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Poista kuva</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>Kuva poistetaan tallennettaessa.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Valitse kuva</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Kuvan muokkausta ei voi avata.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Avatarin muoto ei täsmää.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Kuvat</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Kuvaa ei voitu ladata. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Kuvaa ei voitu ladata.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Alkuperäistä kuvaa ei voitu tallentaa. Valitse toinen kuva.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravityssa poistettu rajoitus päivitetään myös BellTeamin tietoihin. Poistetaanko tällä tilillä todettu rajoitus?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Poista Antigravityn rajoitus</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Poista todennus</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Poistetaanko Claude {0} -todennus? Käynnissä olevat paikat käyttävät nykyistä todennusta uudelleenkäynnistykseen asti. Kirjaudu uudelleen käyttääksesi sitä taas.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Claude {0} -todennus poistettiin.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Todennusta ei voi poistaa tässä versiossa.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Todennusta ei voitu poistaa. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>Älä poista</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Poista rajoitustieto</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>Rajoitusmerkintöjä poistettu: {0}.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Claudessa poistettu rajoitus päivitetään myös BellTeamin tietoihin. Poistetaanko tälle paikalle todettu rajoitus?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>Poistettuja rajoitusmerkintöjä ei ole. Nykyinen rajoitus näytetään.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>Nykyisiä rajoitusmerkintöjä ei ole.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Poista Claude {0} -rajoitus</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Rajoitusmerkintää ei voi poistaa tässä versiossa.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Kirjaudu tälle palvelimelle</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Kirjaudu palvelimen koodilla</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Kirjaudu koodilla</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Vaihda palvelinta</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Palvelinkonsolin koodi</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>Kiinnitystä ei voitu muuttaa. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Poista kiinnitys</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Kiinnitä</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>D-Bus-istuntoväylää ei löydy.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>Työpöytäilmoitusta ei voitu näyttää. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>D-Bus-yhteyttä ei ole.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>Ilmoitukset pysäytettiin. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Päivitysilmoitusten ehdokkaita ei voitu tarkistaa.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Päivitys saatavilla. Tarkista Päivitys-kohdasta.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Ilmoitusasetusta ei voitu muuttaa. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Avaa</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Ilmoitukset vain sovelluksen ollessa käynnissä.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Ilmoitukset ovat pois päältä.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Tämän laitteen rooli</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>Laitehyväksynnän vastauksen QR</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Siirrä käyttökelvottomalta päälaitteelta</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Tämä laite on päälaite.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Toisen laitteen liittymiskoodi</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Hyväksy toinen laite</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Tarkistetaan…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Liittymiskoodin luonut laite rekisteröidään alilaitteeksi.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Hyväksy</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Aiemman päälaitteen rekisteröinti poistuu. Tästä tulee päälaite, ja muut alilaitteet säilyvät.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Siirrä Applella</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Siirrä Googlella</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Avaa tämä vastaus liittymiskoodin luoneella laitteella.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>Laitteen roolia ei voitu tarkistaa.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Toiminnon tulosta ei voitu tarkistaa. Tarkista nykyinen tila.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Lisää sääntö</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Lisää varavaihtoehto</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Kaikki päättelytasot</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>Palvelimen uusimpia asetuksia ei voitu ladata. Muokkaukset säilyivät.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Tarkistetaan palvelimen uusimpia asetuksia…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Valitse</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>Asetuksia päivitettiin toisessa näkymässä. Muokkaukset säilyivät.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Ei määritetty</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Poista</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Määritä varajärjestys, kun AI saavuttaa käyttörajan.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Sulje muokkaus</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Alas</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Tämän näkymän muokkaukset</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Kaikki säännöt poistetaan.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>Säännöissä {0} ja {1} ensisijaisen AI:n ehdot menevät päällekkäin.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Muokkaa</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Päättelyn taso</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Varajärjestystä ei ole vielä määritetty.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>Ensisijainen AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>Asetuksia ei voitu tallentaa. Tarkista valittu AI, malli, päättelyn taso ja sääntöjen määrä.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Palvelimen uusimmat asetukset</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Ladataan varajärjestystä…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Malli</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>Ensisijaisen AI:n ehdot menevät päällekkäin. Vaihda mallia tai päättelyn tasoa.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Kirjaudu Ownerina avataksesi tämän asetuksen.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Sääntö {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Sääntöjä voi olla enintään 10.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>Varajärjestystä tai mallivaihtoehtoja ei voitu ladata.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Latausta yritetään automaattisesti uudelleen.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Korvaa muokkauksilla</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>Asetuksia ei voitu tallentaa. Muokkaukset säilyvät.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>Varajärjestely tallennettu.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (tallennettu)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>Tallennetaan…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Valitse AI ja malli jokaiseen vaiheeseen.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Enintään 4 vaihtokohdetta mallia kohden.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Vaihtokohde {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Varajärjestely</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Varajärjestelyä ei voi vielä määrittää tällä palvelimella.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Tallennusvastausta ei voitu vahvistaa. Muokkaukset säilyvät.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Ylös</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Käytä palvelimen asetuksia</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Ladataan…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Lisäominaisuuden asetuksia ei voitu lukea. Tarkista yhteys ja tunnistautuminen.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Ota käyttöön</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Täytä vaaditut kentät ennen käyttöönottoa. Salaisia arvoja ei lähetetä keskusteluun.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Asetukset tallennettiin, mutta niitä ei voitu ottaa käyttöön. Tarkista asetukset ja tallenna uudelleen.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Asetukset</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Täytetty – syötä vain muuttaessasi</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Ei määritetty</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Poista tallennettu arvo tallennettaessa</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Asetukset tallennettiin, mutta niitä ei voitu ottaa käyttöön. Sulje ja tarkista uusin tila.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Kommentti (valinnainen)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Kommentti</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(kuva)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Välitettävä viesti</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Vastaanottaja</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Välitä</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 kuva</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} kuvaa</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>{0} muuta tiedostoa (tai liian suurta kuvaa) poistettiin, koska niitä ei voi vielä lähettää.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Jaettava sisältö</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Jaa kohteeseen</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Jaa</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Muokkaa</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Keskeytä</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Jatka</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Tavoiteasetukset eivät ole nyt käytettävissä tälle jäsenelle.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Nykyinen tavoite ei salli toimintoa {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Jäsenen {0} tavoite</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Muutettava kohta</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Tyhjä budjetti ei muuta nykyistä määritystä.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Tavoitteen muuttaminen nollaa käytön.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Keskustelu vaihtui. Sulje tämä muokkaus ja aloita uudelleen nykyisestä tavoitteesta.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Tavoite</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Tokenbudjetti</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Tallenna tavoite ja budjetti erikseen.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Tokenbudjetti (valinnainen)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Ei määritetty</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Päivitä tavoite</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Nykyistä tavoitetta ei voida tarkistaa. Päivitä tila.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>Tavoitteen tilaa ei voitu hakea.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Päivitä tila</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Aseta tavoite</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Tavoite</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Asetettu tavoite ja viimeksi haettu tila.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Tavoitetta ei voitu ladata</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Päivitä ja tarkista uudelleen.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Nykyistä tavoitetta ei voida tarkistaa</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Päivitä tila ja tarkista uudelleen.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Tavoitetta ei ole asetettu</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>Tavoitetta ei voitu hakea</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Tavoitetta tarkistetaan</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Tavoitetta ei tueta</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>Tauolla</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Palautettiin toisen AI:n tunnistautumistila.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Palautettiin toisen tilin tunnistautumistila.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Tunnistaudutaanko AI:hin uudelleen?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Älä aloita</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Luovu nykyisestä ja aloita</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>AI:n asennus</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Virallista sivustoa ei voitu avata. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Käyttäjäkoodi</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Virallisella sivulla näkyvä tunnistautumiskoodi</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Viimeistele tunnistautuminen</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Tunnistautumiseen vaadittava syöte</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Lähetä syöte</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Tunnistaudu uudelleen</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Tunnistaudu</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Tunnistautumistila</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Odotetaan tunnistautumista virallisella sivustolla.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Tunnistautuminen valmis.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Tarkista tunnistautumiseen vaadittavat toimet.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>Tunnistautuminen epäonnistui.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Tarkistetaan virallista tilaa.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>Tunnistautumistilaa ei voitu lukea.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Tunnistaudu virallisella sivustolla</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>Tilaa ei voitu lukea. Yritetään uudelleen. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>Aloitetaan…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>Leikepöytää ei voi käyttää.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>xdg-open ei käynnistynyt: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open päättyi koodilla {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>Kuvaa ei voitu avata toisessa sovelluksessa. Lataa kuva ja avaa tallennettu tiedosto.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Kuvaa ei voitu avata toisessa sovelluksessa. Sille sopivaa sovellusta ei löytynyt. Lataa kuva ja avaa tallennettu tiedosto.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Tallenna kuva</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Yhteydet {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeamin muistutusasetusten vastausta ei voitu lukea.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Kaavion asetukset</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Takaisin listaan</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Vapaille vastuuhenkilöille ilmoitetaan aloitettavista ja työn alla olevista tehtävistä.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Asetuksia ladataan.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Tällä palvelimella muistutusasetuksia ei voi muuttaa.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>Ei oikeutta lukea muistutusasetuksia.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>Palvelin ei vastaa.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>Palvelimelta saatuja asetuksia ei voitu lukea.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>Palvelimeen ei saada yhteyttä.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>Palvelimen vastaus aikakatkaistiin.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>Asetuksia ei voitu ladata palvelimelta.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Yritetään uudelleen.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Asetuksia tallennetaan.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>Asetuksia ei voitu tallentaa.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Päällä</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>Pois</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Muistutus 1 min välein</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Vahvistamatta</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, valmiina {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, valmiina {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Koord.</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Valmiina {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Muist.</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Viestitä koordinaattorille</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Sulje yhteydet</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Yhteydet</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Kaaviot</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Ei mitään</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, tuottaja {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Uusi kaavio</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Keskustelua ei voitu avata. Yritä uudelleen pääikkunasta.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Valmiita tehtäviä ei vielä ole.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>Lisää ei voitu ladata.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Takaisin: {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Kaikki kaaviot</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Estettyjä</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Korosta vain tämän jäsenen tehtävät painamalla.</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, koordinaattorin kaavio</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Takaisin listaan</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Yhdistetään</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Valmis</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>Työn alla</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Estetty</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} kpl</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>Yhdistettyjä tehtäviä ei ole.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Tuottaa</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Avaa keskustelu</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Keskustelua ei voi avata jäsenen kanssa, jota ei ole luettelossa.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Siirry tehtävään</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Sulje tiedot</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Suunnittelumuistio</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Valmistumisehdot</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Päätös</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Avaa päätös</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Edeltäjät</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Seuraavat</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, käytössä</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>-näkymä</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Puu</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Tekijä</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historia {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Avaa yhteydet ({0})</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Avaa yhteydet</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Peru tilaus sen kaupan tilausten hallinnassa, josta se ostettiin.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Tilaus kuuluu ostokauppaan eikä peruunnu tällä toiminnolla. Peru se sen kaupan tilausten hallinnassa, josta se ostettiin.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>Toiminnon tulosta ei voitu vahvistaa. Päivitä nykyinen tila ja tarkista.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Vastattu</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>Jäsen ei odota tätä vahvistusta</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Työkalu</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Sallittu</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Hylätty</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Salli</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Hylkää</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Muu (vastaa tekstillä)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Vastaus: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Lähetä</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Suorituksen vahvistus</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Valintapyyntö</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Lataa koko teksti</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Koko tekstiä ei voitu ladata. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Muutoksen jälkeen</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Ennen muutosta</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Tiedostomuutokset</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Poistumiskoodi {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Osa jätettiin pois, koska sisältö ylitti näyttörajan.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Kirjautuminen Approval Boxiin</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>BellTeam-tilauksen vahvistus</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Lisää</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Luo huone</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Käsitellään</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Lähetä ensimmäinen viesti.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>Keskustelua ei voitu ladata</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Lataa uudelleen.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Uusimpaan</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Pysäytyksen tulos</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Viesti</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Lähetä Enterillä, rivinvaihto Shift+Enterillä</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Keskustelu</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Peru vastaus</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>Tiimi saman pöydän ääressä.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Valitse vasemmalta jäsen tai huone ja aloita keskustelu.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Haku  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Lähetä  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Vie keskustelu</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Vastauskohde</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Sivupalkin leveys</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Kaavio (Ctrl+5)</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Asetukset (Ctrl+,)</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Jäsenet ja huoneet</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Hae jäseniä ja huoneita (Ctrl+K)</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Tilin rajat</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Ajastukset</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Ajastukset (Ctrl+2)</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Tavoite (Ctrl+3)</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Työkaavio</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Työkaavio (Ctrl+4)</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Päivitys saatavilla. Avaa päivitys</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Päivitys</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON-tiedosto</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Tietopaneeli</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Tietopaneeli (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Käytä</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Säädä kuvaa</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Lisää jäsen</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Luo huone</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Muokkaa huonetta</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Odota toiminnon päättymistä ennen näkymän vaihtoa.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Tyhjennä haku</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Liitä tiedosto</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Liitä tiedosto pudottamalla tähän tai liitä kuva syöttökenttään</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Pysäytä nykyinen toiminto</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Lähetä</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Lähetä (Enter)</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Yhdistä uudelleen</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Yhteyskohde</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Odota toiminnon päättymistä ennen yhteyskohteen vaihtoa.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Yhdistä ilmoituksen yhteyskohteeseen ja avaa sitten päivityskeskus.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Yhdistä ilmoituksen yhteyskohteeseen ja avaa sitten keskustelu.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>Ilmoituksen keskustelua ei löytynyt. Päivitä jäsen- ja huoneluettelo.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>Liitettyä kuvaa ei voitu lukea.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>Ikkunan sijaintia ei voitu tallentaa. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Käynnistyksen este</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Odota toiminnon päättymistä ennen keskustelun avaamista.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>Approval Box -jäsenen keskustelua ei löytynyt. Päivitä jäsen- ja huoneluettelo.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Uusia viestejä</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>Kaavion jäsenen keskustelua ei löytynyt. Päivitä jäsen- ja huoneluettelo.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} ei ole vielä käytettävissä Linux-versiossa.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Jäsenten yhteydenpito</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Palvelimen asennusopas</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Työkaavion jäsenen keskustelua ei löytynyt. Päivitä jäsen- ja huoneluettelo.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Pysäytä {0}:n nykyinen toiminto</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: vastaus viestin osaan</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: vastaus</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Jutellaan: {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Kirjoita viesti…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Uusimpaan</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>Ei löytynyt</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Hae jäseniä ja huoneita</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>Linkkiä ei voitu avata. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown-näkymä ei tue elementtiä: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Poista</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Nimi</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Laite ja kansio</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Tausta, ulkoasu ja suhteet</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Persoona ja ajattelu</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Puhetapa</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Työtehtävät</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Profiili</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Huoneen nimi</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Tässä huoneessa jaettava työ</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Huone</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rooli</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Oletusvastaanottaja</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Poista huone</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Teemaväri</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Violetti</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Roosa</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Vaihda pikkukuva</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Jäsen</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Mallivaihtoehtoja ei voitu ladata.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Muokkaa jäsentä</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (nykyinen asetus)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Malli</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Päättelyn syvyys</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>Malli-ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Lukitse AI-asetukset</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Valitse suurkuva</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Tarkista poistotulos</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Poista jäsen</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Säädä pikkukuvaa</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Vaihda suurkuva</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Säädä suurkuvaa</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Palauta iso kuva pienen kaltaiseksi</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI:n oletus</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Muu</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Yhteys katkesi.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Pikatila</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Lukittu</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Koti</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Ylös</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Nykyinen sijainti</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Valitse tämä kansio</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Kansion nimi</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Luo</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Uusi kansio</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Ladataan laiteluetteloa…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Hallitse laitteita</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Kansio</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Valitse kansio</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Syötä polku</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Muut tavat</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Tämä BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (rekisteröintiä ei löydy)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Tämä BellTeam ei vielä tue laitteiden rekisteröintiä</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Tämä BellTeam ei vielä tue jäsenten laiteasetuksia</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Tallennettua laitetta ”{0}” ei ole rekisteröity. Valitse toinen laite tai rekisteröi laite uudelleen.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Ei valittu</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Toimii tässä BellTeamissa (kuten ennenkin).</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Paikka käynnistyy valitun laitteen tässä kansiossa. Kansio on laitteen absoluuttinen polku. Sinne ei luoda BellTeam-tiedostoja.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Sijainti</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (vain konetilassa)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Klooni</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Vastaa lainaten</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Vastaa</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Kopioi</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Vastaus käyttäjälle {0}: {1}. Siirry alkuperäiseen viestiin painamalla.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Kopioi tämä viesti</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Välitä tämä viesti</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Vastaa tähän viestiin</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Todennus valmis. Tarkista ja aloita keskustelu oppaan kanssa.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Todennus epäonnistui. Tarkista näytetty syy.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Odotetaan virallisen todennuksen valmistumista.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Avaa virallinen sivusto</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>Virallisen sivuston URL-osoitetta ei voitu tarkistaa. Päivitä tila.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Lähetä todennuskoodi</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Toiminnon kohdetta ei voitu tarkistaa. Päivitä tila.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Aloita BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Valitse ensin käyttämäsi AI ja todenna se virallisella sivustolla. Sen jälkeen voit jatkaa määritystä keskustellen oppaan kanssa.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Virallinen todennus</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Tarkista todennus ja aloita</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Päivitä todennuksen tila</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Vaihda AI</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Todennusnäkymä päivittyi. Tarkista tila ennen toimintoa.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Viimeistele virallinen todennus ja tarkista uudelleen.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Todennuskoodi</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>1Password-integraation asetuksia ei löytynyt.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Palvelutilin token</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Katso luontiohje</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Liitettyä tokenia ei näytetä tallennuksen jälkeen eikä lähetetä keskusteluun.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Asetuksia ei voitu ladata</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Liitä ops_-alkuinen token</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Tarkistetaan integraatiota…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Tallennettu. Näkymää ei voitu päivittää ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Tallenna ja tarkista integraatio</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Yhdistä 1Passwordiin</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI ja ohjaus</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>AI-tyyppi</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Toivottu malli</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Toivottu päättelyn syvyys</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Tili</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Näytä Botin näyttö</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Käynnistä keskusteluistunto uudelleen</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Ison kuvan ohjaus</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Pienen kuvan ohjaus</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Verkossa</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Ei verkossa</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>Kaavioita ei voitu ladata. Yritetään uudelleen…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Avaa kaavio ”{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Käynnistetään uudelleen…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Isoa kuvaa ei voitu ladata.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Tallennetaan kuvaa…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Tarkista tallennus: {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Hylkää valinta: {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Valitse jäsen tai huone, niin tiedot näkyvät tässä.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Osallistujat</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Keskustelu käynnistettiin uudelleen.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>Tilauksen tilaa ei voitu tarkistaa. Tarkista uudelleen. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>Kuva kopioitu</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Edellinen kuva (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Seuraava kuva</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Seuraava kuva (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Sulje (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Lataa</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Lataa (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Avaa toisessa sovelluksessa</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Avaa toisessa sovelluksessa (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Kopioi kuva</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Kopioi kuva (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Edellinen kuva</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Kuvaa ei voitu ladata</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>Avattiin toisessa sovelluksessa</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Ladataan…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>Kuvaa ei ole ladattu.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Ikkunaa ei ole.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>{0} tallennettiin</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Avaa kuvat ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Avaa kuva</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Kuvia ladataan…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Suodata nimellä tai holvilla</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Syöttötapa</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Tallennusta ei voitu vahvistaa. Sulje ja tarkista nykytila.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Salaisen tiedon syöttö</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Tuntematon vastaustila: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Avaa suojattu syöttö</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Tallennettu</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Syöttö peruttu</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Tuntematon syöttötila: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI:lle ilmoittaminen epäonnistui. Ilmoita valmistumisesta chatissa.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Valintapyyntö</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Kieltäydy syötöstä</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Poistetaanko tämä ajastus?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Suorita nyt</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Valitse tekijä.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Anna suoritusajankohta.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>su</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>ma</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>ti</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>ke</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>to</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>pe</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>la</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Kerran</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Tunneittain</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Päivittäin</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Viikoittain</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Päivien välein</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Tuntien välein</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron-lauseke</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Muokkaa ajastusta</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Lisää ajastus</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Tiimin töiden tulevat ajot.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Ajastuksia ei voitu ladata</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Ei ajastuksia</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Lisää oikean yläkulman +-painikkeella.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Jäsen / huone</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Toisto</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Suorituspäivä</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Suoritusaika</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Suoritusajankohta</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minuutti yli</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Aika</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>{0} päivän välein</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Alkupäivä</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>{0} tunnin välein</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Alkaa klo {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Päättyy klo {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Suoritusminuutti</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Ajastuksen nimi</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Sisältö</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Ajankohta</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Tyyppi</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Komento</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Pyynnön sisältö</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Suoritettava komento</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Vähennä</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Lisää</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (h)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Lupaa pyydetään</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Numero {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>{0}:n näyttö</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>Vahvista</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Keskeytä</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>123</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Vasen</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Ylös</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Alas</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Oikea</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Takaisin profiiliin</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Botin näyttö</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Odottaa vastausta</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Käynnissä</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Pysäytetty</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>Ei voida vahvistaa</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Lue suoritushistoria</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Tarkista hyväksynnät ja vastaa</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Vastaa kysymys- ja hyväksyntäkortteihin</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Vaihda suoritustilaa</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Hae paikan tarkat tiedot</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Tiivistä keskustelu</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Katselmointi</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>MCP-toiminnot</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Kumoa muutokset</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Paikan toimintatila</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Toimintokohtainen tuki</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>Tätä jäsentä ei löytynyt.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>Paikan tietoja ei voi tarkistaa juuri nyt.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Tuettu</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>Ei tuettu</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Sulje</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Oletusmalli</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Käytössä: malli {0} · päättelysyvyys {1} · tila {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>Käynnissä olevan paikan asetuksia ei ole vahvistettu.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Paikan tila</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>{0}: paikan tila</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>Käynnissä olevan paikan asetuksia ei voi hakea.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Haetaan paikan tilaa…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>Paikan MCP-palvelimet</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0}: malliasetukset</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ei tue Plan-tilaa.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Yhdistä uudelleen</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Päivitä</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Tallennettu malli {0} · päättelysyvyys {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Tallennetut tilat {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Tila tallennettiin. Vaikutusta käynnissä olevaan paikkaan ei ole vahvistettu.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Malliasetukset tallennettiin.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan pois</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan päällä</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Tila tallennettiin ja lähetettiin käynnissä olevaan paikkaan.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Vahvistus käytössä</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>Paikan tilaa ei voitu hakea. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Vahvistamatta</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Profiili ja omat sääntösi</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Vain häivytys</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Alhaalta yksi kerrallaan</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Työn tiivistävä AI</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Tiimin säännöt</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Vaatii toimia</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Sinä</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Sovellusversio</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>AI-kirjautuminen</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Käytä tätä, kun AI-kirjautuminen vanhenee tai haluat kirjautua toisella tilillä.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Yksi tiimin AI tiivistää jäsenluettelossa näkyvän ”Nykyinen työ” -kohdan.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>BellTeamin käyttö</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Palvelin ja alkuasetusopas ovat maksuttomia. Palvelinta ja AI:ta käytät omilla sopimuksillasi.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Tuki</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Nykyinen yhteys</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Palvelin</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Kirjautumistapa</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Suoraan samasta verkosta</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Vaihda palvelinta</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Palataan palvelimen valintaan. Palvelimen keskustelut ja asetukset säilyvät.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Kirjaudu ulos</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Tämän PC:n asetuksia ei voitu lukea. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Keskustelun avaus</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Tätä asetusta ei voitu tallentaa. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Tulee voimaan, kun avaat keskustelun uudelleen.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Lisäominaisuudet</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Määrittämättömät ominaisuudet eivät ole käytössä. Voit määrittää ne myös opastajan kanssa keskustellen.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Claude-tiliä ei voitu tarkistaa.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Tililuettelossa ei ole Claude-tiliä.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Keskusteluhistoria on erillään ensimmäisestä tilistä</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Tarkistetaan AI-tyyppejä.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI-tyyppejä ei voitu tarkistaa.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Päivitä luettelo</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Tässä palvelinversiossa asetusta ei voi muuttaa.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Tila</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Tällä näytöllä ei voi määrittää ilmoituksia.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Tämä laite</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Vastaanota ilmoituksia tällä laitteella</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Tallennus ei välttämättä luo yhteenvetoa heti. Tarkista yhteenvedon tila jäsenluettelosta.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Tallennettu asetus: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>Tallennettu.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>Ladataan mallivaihtoehtoja…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Valitse</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (ei nykyisissä vaihtoehdoissa)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>CLI-oletus (päättelysyvyyttä ei määritetty)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Poista linkki</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Linkki</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Omat sääntösi</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Ohjeet, joita koko tiimi noudattaa sinua koskien.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Anna nimi.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>Profiili tallennettiin. Omien sääntöjesi tallennusta ei voitu vahvistaa.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>Tallennettu</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>X:n URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>GitHubin URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Lisää linkki</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Pysäytä kaikki AI:t</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Kaikkien pysäytyksen tilaa ei voitu ladata. Tarkista yhteys ja yritä uudelleen.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Tarkista tila uudelleen</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Toiminto epäonnistui. Odota hetki ja yritä uudelleen.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Tilaa ei voitu päivittää. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Kun asetus on käytössä, kaikille jäsenille lähetetään pysäytysohje eikä uusia pyyntöjä oteta vastaan. Keskusteluja voi silti lukea.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Kieltosäännöt</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI tarkistaa nämä säännöt ennen työkalun käyttöä. Vakiosääntöjä voi vain lukea, lisäsääntöjä voi muokata täällä. Tallennus vaikuttaa seuraavasta työkalukutsusta alkaen.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Ladataan kieltosääntöjä…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Vain omistaja voi nähdä kieltosäännöt.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Tämä palvelin ei vielä tue kieltosääntöjä.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Kieltosääntöpalvelu ei ole käytettävissä. Palvelinta valmistellaan.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Kieltosääntöjä ei voitu ladata: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Vakiosäännöt (vain luku)  {0} kpl</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Lisäsäännöt</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Kirjoita lisäsäännöt. Tyhjänä tallentaminen poistaa kaikki lisäsäännöt.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Tallennettuja lisäsääntöjä {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Ei tallennettuja lisäsääntöjä.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Tarkista</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Tarkistetaan…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Tarkistus läpäisty. Ei vielä tallennettu.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Rivi {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Tallennettu. Voimassa seuraavasta työkalukutsusta.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Ei tallennettu, koska tarkistus epäonnistui.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Kieltosääntöjä muutettiin toisessa näkymässä. Syöte säilyi.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Lataa uusin</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Korvaa tällä sisällöllä</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Tallennusta ei voitu vahvistaa. Syöte säilyi. Tallenna uudelleen.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Korjaus: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Estä</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Varoita</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Vain kirjaa</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Lähetys epäonnistui: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Lähetetään…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Ei voi avata tässä näkymässä.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Lisää laite</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>Tämän PC:n isäntäavainta ei lueta Linux-versiossa.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Nimi, kuva, esittely ja tiimisi noudattamat sääntösi</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Sovellusversio ja yhteysosoite</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Pysäytä kaikkien AI:iden toiminta</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI-tilit ja työn yhteenvetoja kirjoittava AI</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Jäsenten paikkoja ajavat laitteet ja avaimet</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Asetukset ilmoitusten lähetykseen ym.</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Toimita jäsenten viestit tälle laitteelle</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Yhdistetty palvelin ja kirjautumistapa</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Toiminta keskustelua avattaessa</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Hinnat sekä palvelin- ja AI-sopimukset</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Päivitä palvelimen osat</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>Sivua ei voitu avata. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>Tietoja sovelluksesta</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Pysäytä kaikki</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI-asetukset</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Laitteet</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Ilmoitukset</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Näyttö</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Käyttö ja laskutus</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Yhteys nykyisen ikkunan avaamiseen epäonnistui. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Yhden ikkunan yhteyttä käyttäjää kohti ei voitu luoda: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Haluan ottaa tämän käyttöön</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kopiointi epäonnistui. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Tiimisi aina mukanasi.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Kirjaudu ja aloita</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Yhdistä turvallisesti Cloudflare Access -palvelulla</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Selainkirjautuminen ei ole vielä käytettävissä Linux-versiossa.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Selainta ei voitu avata. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Sisäistä aineistoa {0} ei löytynyt.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Tarkista uudelleen</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json:stä puuttuu {0}.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Anna AI:n hoitaa asennus</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Avaa GitHub selaimessa</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Avaa PC-ohjeet ja jakelutiedostot</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Aja BellTeam omalla PC:llä tai palvelimella ja käytä sitä tämän sovelluksen kautta.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Ensimmäinen käyttökerta</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dockerista sovellusyhteyteen</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Palvelin on jo valmis</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Samalla koneella syötä http://localhost:18891, toisella koneella BellTeam-palvelun LAN-URL. Käytä ulkoisiin yhteyksiin HTTPS:ää.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Jatka</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Yhteys epäonnistui</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Yritä uudelleen</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam avautuu</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam-yhteysosoite</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopioi tämän ohjeen URL</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopioi GitHub-URL ja pyyntö</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Poistetaanko ”{0}”-kohteen {1}?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Poistamisen jälkeen laitteeseen ei voi yhdistää ennen avaimen uudelleenmääritystä. Myös odottava syöttökenttä perutaan.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Poistamisen jälkeen sudo-työt pysähtyvät, kunnes avain määritetään uudelleen. Myös odottava syöttökenttä perutaan.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Poistetaanko ”{0}”-rekisteröinti?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Tätä laitetta käyttävien jäsenten asetukset ja toimittamattomat viestit säilyvät. Valitse jäsenten ”Laite ja kansio” myöhemmin uudelleen.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Poista rekisteröinti</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Muuttunut</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Luotettu</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Jos kohteessa {0} ei ole BellTeam-sovellusta tai tarkistus ei onnistu, tarkista syöttämällä laitteella luettu sormenjälki.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Vahvista isäntäavain</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Varmista sormenjäljestä, että yhteyskohde on todella ”{0}”. Suorita seuraava komento laitteella ja syötä näytetty ”SHA256:”-alkuinen sormenjälki.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Vahvistusohje</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Palvelimen näkemä sormenjälki</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Laitteella luettu sormenjälki</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam lukee laitteen avaimen uudelleen ja luottaa siihen vain, jos se vastaa syötettyä sormenjälkeä. Jos ne eroavat, mitään ei muuteta.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Määritä ensin SSH-avain. Ilman sitä BellTeam ei voi lukea laitteen isäntäavainta.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Määritetty</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Pakollinen. Ilman sitä laitteeseen ei voi yhdistää.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Valinnainen. Ei tarvita omalla laitteella.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Odotetaan syötettä. Jos suljet kentän, avaa se uudelleen painamalla ”{0}”.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Poista</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Ei vielä tarkistettu</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Palvelimen ohje: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Yhteys: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Lisää tämä avain kohteeseen {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Tarkista yhteys</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Tarkistetaan…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Isäntä</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Käyttäjä</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Portti</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Omistaja</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Yhteystesti</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>SSH-yhteys avataan kerran ja suljetaan heti. Jäsenten paikkoja ei käynnistetä.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Isäntäavain</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>Isäntäavain osoittaa, onko yhteyskohde todella tämä laite. Luota vain, jos sormenjälki vastaa laitteella luettua.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Avain</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Anna avain vain sille varattuun kenttään. Voit ensin valita 1Password-viitteen. Sisältöä tai viitettä ei näytetä tässä eikä keskustelussa.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Tarkistusaika</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code -päivitys</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Poista laitteen rekisteröinti</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Laitteita ei vielä ole. Rekisteröi Mac, Windows PC tai Linux-kone, jolla jäsenten paikkoja ajetaan.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Rekisteröidyt laitteet</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Käytä tätä, kun jäsenten paikkoja ajetaan BellTeam-ympäristön ulkopuolisella Macilla, Windows PC:llä tai Linux-koneella. Avaimesta näytetään vain tila, ei sisältöä.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>Uusinta luetteloa ei voitu ladata. Näytetään aiemmin ladattu luettelo.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Tämän laitteen rekisteröintiä ei löydy. Palaa luetteloon ja lataa se uudelleen.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Korjaa punaisella merkityt kentät.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Luota</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Vastaa annettua sormenjälkeä</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Ei vastaa annettua sormenjälkeä</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam tarvitsee tätä SSH-yhteyteen.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Tämä {0} on omasi. Jäsenet voivat käyttää Claude-tiliäsi.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Tämä {0} kuuluu toiselle. Siinä käytetään laitteen Claude-kirjautumista, eikä tiliäsi välitetä.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>SSH- ja sudo-avaimet määritetään rekisteröinnin jälkeen laitteen näkymässä. Avainten sisältöä ei anneta tähän.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>SSH-avain määritetään rekisteröinnin jälkeen laitteen näkymässä. Windows ei käytä sudo-avainta. Avaimen sisältöä ei anneta tähän.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>Syöttökentän avaavaa ikkunaa ei ole.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Muokkaa laitetta</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Laitteen ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH-kohde</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Valitse laitteen OS. Kansiopolkujen muoto ja yhteysohjeet vaihtelevat OS:n mukaan.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Oma laite</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Laitteen omistaja</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Nimeä ei voi muuttaa myöhemmin. Käytä pieniä englannin kirjaimia, numeroita ja yhdysmerkkejä.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>Laitteen ID:tä ei voi muuttaa.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Osa toiminnoista vaatii vahvistuksen</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Päivityksen sisältö</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Mitä päivitetään?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Tätä päivitystä ei voi asentaa nykytilassa. Tarkista myöhemmin uudelleen.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Vahvistan, että keskustelut ja käsittely keskeytyvät hetkeksi</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Ilmoitus: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>Pyyntö-ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / vastaanotto: {1} / suoritus: {2} / tarkistus: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Tämä päivitys</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Edellinen päivitys</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>Suunnitelma-ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Vanhenee: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Tallennettu toiminnon tulos</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / vastaanotto: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Noutovirhe: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Tiedot</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Palvelin: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Käytössä: {0} / julkaistu: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Vertailu: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Päivitys: ei onnistu ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Käyttö: ei onnistu{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Uusin työ: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Töiden loki</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Toimintoa ei voitu suorittaa. Tarkista sisältö kohdasta ”Tiedot”.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Päivitä</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Päivitä uudelleen</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Tarkista tila</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Valitse muu päivitys</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Töiden tila</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Tila: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>Työ-ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Toiminto</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Päivityssuunnitelmaa ei voitu noutaa. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Toimintojen ongelmat</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Ratkaistu</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Ongelma</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · toistuvat uudelleenkäynnistykset · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Uudelleenkäynnistyksiä: {0} / koontijakso (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Ei havaittu</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Uusin poistumiskoodi: {0} / signaali: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Uusin syy: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Päivityksen tulosta ei voi tarkistaa. Sama pyyntö tarkistetaan uudelleen. Päivitystä ei lähetetä uudelleen. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, työssä {1} minuuttia</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, pyynnön saaja</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} pyytää {1}:ltä</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Yksikään jäsen ei ole nyt aktiivinen</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Yhteyskaaviossa tapahtui virhe: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Yhteyskaavio ei ole vielä käytettävissä tällä palvelimella</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Yhdistetään uudelleen…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Yhteyskaavion vastausta ei voitu lukea. Yhdistetään uudelleen…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Osa tiedoista puuttuu</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Pääikkunaa ei voitu avata: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Sinä ja tiimi</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI ja jäsenet</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Ilmoitukset ja näyttö</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Yhteydet ja integraatiot</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Palvelimen hallinta</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Tili ja laitesiirto</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AI-todennus ja vaihto</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>Tiimin apu-AI</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Integraatiot</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Lisäasetukset</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Käyttö, laskutus ja laitteen vaihto</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Omat sääntösi tiimille</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Koko tiimiä koskevat kiellot</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-tilien todennus ja vaihto käyttörajoilla</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Työn yhteenveto ja huoneen vastaajan automaattivalinta</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Puheluyhteydet, 1Password ja muut ulkoiset palvelut</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Diagnostiikkaintegraation lisäasetukset</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Huoneen vastaajan automaattivalinta</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Palvelinilmoitusten lähetys</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Ulkoiset yhteydet (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI:n ajattelun näyttö</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Diagnostiikka ja virheloki</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>Tallennetaan…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} käyttöönottovirhettä</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Epäonnistui</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} käytössä</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Ei määritetty</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Määritetty</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Käyttöönottovirhe</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>Tällä PC:llä toimiva BellTeam löytyi</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Yhdistä tämän PC:n BellTeamiin</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Muistin hallinta</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Määritä paikkojen käyttämä muisti ja kontin muistiraja.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Paikkojen muisti</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Kun käyttö ylittää rajan, toimettomat paikat siirtyvät lepotilaan aiemmin eikä nukkuvia paikkoja herätetä kehotuksista.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Paikkojen muistiraja (GB; tyhjä käyttää kontin rajaa)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Varhaisen lepotilan aloitusraja (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Kehotusherätyksen keskeytysraja (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Aika ennen toimettoman paikan lepotilaa (min)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>Tallennetaan…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>Tallennettu.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Anna numero.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>Ladataan…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>Yritetään uudelleen viivein, kunnes yhteys toimii.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>Muistin hallinta on käytettävissä vain omistajan asetuksissa.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>Muistin hallinta ei ole käytettävissä tällä palvelimella.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>Muistinhallinnan asetuksia ei voitu ladata.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Lataa uudelleen</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>Muistiasetuksia muutettiin muualla. Ladataan uusimmat arvot.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>Tallennusta ei voitu vahvistaa. Ladataan uusimmat arvot.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>Tallennus epäonnistui.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Kontin muistiraja</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>Tämä on koko kontin käytettävissä oleva muisti. Käyttöönotto käynnistää BellTeamin uudelleen.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Nykyinen raja</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Palvelimen muisti</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Ei rajaa</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Uusi raja (GB; tyhjä = ei rajaa)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>Kontin muistirajaa ei voi muuttaa asetuksista tällä palvelimella.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>Käynnistä BellTeam uudelleen ja ota käyttöön</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam käynnistyy uudelleen. Toimivat paikat pysähtyvät eikä yhteyttä ole ennen valmistumista. Jatketaanko?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Käynnistä uudelleen ja ota käyttöön</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>Käyttöönottoa ei voitu aloittaa.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>Muistirajan muutos ei ole alkanut.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Yhteyttä ei ole. Odotetaan uudelleenkäynnistyksen valmistumista.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Syy: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Ota yhteyttä</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Ylläpitäjä</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Viesti vastaanottajalle {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Kun emolaitteen vastauslinkki saapuu, liitä se tähän.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Vastaanota vastaus</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Liitä vastauslinkki</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Paina uudelleen peruuttaaksesi tavoitteen (tavoite poistetaan)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Paina uudelleen pysäyttääksesi työn ja käynnistääksesi uudelleen</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Tämän palvelimen keskusteluja ja asetuksia ei poisteta. Seuraava käyttökerta vaatii kirjautumisen.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Poistetaanko ”{0}”?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam on sovellus, jota käytetään omalla Docker-palvelimella ja omilla AI-tileillä (esim. Claude ja Codex). Palvelimesta ja AI:sta veloitetaan niiden omien sopimusten mukaan.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Anna LAN-verkossa olevan BellTeamin URL-osoite. Ulkoinen yhteys käyttää HTTPS:ää.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Jokin meni pieleen. Tarkista yhteys, odota hetki ja yritä uudelleen.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Estoluettelo</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Kaikki kaaviot</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Takaisin kaikkiin kaavioihin</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Vastuussa</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Syy</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Estäjä</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>Avaa {0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Poista</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>Poistetaan…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Peruuta</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Poista {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Aktiivisuudesta pois luetut</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Kohde {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>Poistetaan…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>Poistetaanko ”{0}” luettelosta? Sen jälkeen tätä prosessia ajavat paikat lasketaan työskenteleviksi.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>Luetteloa ei voitu ladata.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>Uusinta luetteloa ei voitu ladata. Näytetään aiemmin ladattu luettelo.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Pois laskettavat prosessit</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Hyväksyntää odottavat ehdotukset</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Kun vastaat Approval Boxissa, luettelo päivittyy.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Näytä ja muokkaa komentoa</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Työtila</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Työtilaa ei voitu avata: {0}</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>접속 대상 변경</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>외부 로그인에는 HTTPS 접속 대상을 지정하세요.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Access로 로그인하세요. 완료되면 자동 연결됩니다.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>로그인 후 연결을 확인하지 못했습니다. 접속 대상을 확인하세요.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>로그인 화면을 여는 중…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>구독을 중단하려면 Google Play 정기 결제 관리에서 해지하세요.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>첫 1개월은 무료입니다(Google Play 최초 무료 혜택). 무료 기간 후에는 버튼에 표시된 Google Play 요금으로 매월 자동 갱신됩니다. 갱신일 24시간 전까지 Google Play의 ‘정기 결제’에서 해지하지 않으면 계속됩니다.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>구독은 Google Play에서 관리되므로 이 작업으로 해지되지 않습니다. Google Play의 ‘정기 결제’에서 해지하세요.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>페이지를 열지 못했습니다. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>팀·AI·기기·표시 등의 설정</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>이 앱 정보</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>앱 버전</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>연결</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>연결된 서버</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>로그아웃</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>이용·결제·기기 변경</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>서버 본체와 초기 설정 안내는 무료입니다. 서버와 AI는 본인 계약으로 이용합니다.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>개인정보 처리방침</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>지원</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>알 수 없음</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>파일 첨부</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>이미지를 첨부하지 못했습니다. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>알림 등록</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box 로그인</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam 구독 확인</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>공정표</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>관계도</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>최신으로</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>설정</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>알림의 대화를 찾을 수 없습니다. 멤버와 룸 목록을 새로고침하세요.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Approval Box 멤버의 대화를 찾을 수 없습니다. 멤버와 룸 목록을 새로고침하세요.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>닫기</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>전달</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>새 메시지</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>공정표 멤버의 대화를 찾을 수 없습니다. 멤버와 룸 목록을 새로고침하세요.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>멤버 간 연락</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>관계도 멤버의 대화를 찾을 수 없습니다. 멤버와 룸 목록을 새로고침하세요.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>의 발언 일부에 답장</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>에게 답장</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>메시지</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>최신으로</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>멤버·룸 검색</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>전송</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>멤버의 답장·비밀 정보 입력·선택 요청</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>뒤로</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>설정 열기</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>멤버 설정 열기</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>파일 첨부</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>인용 취소</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>닫기</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>첨부 제거</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>이용약관</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>문의하기</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>운영</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>한 번 더 누르면 로그아웃됩니다(서버의 대화와 설정은 삭제되지 않습니다)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>매월 자동 갱신됩니다. 갱신일 24시간 전까지 Google Play의 ‘정기 결제’에서 해지하지 않으면 계속됩니다.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>정기 결제 관리·해지</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>확인했습니다. 구독이 유효합니다.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>확인했습니다. 유효한 구독이 없습니다.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>일정</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>목표</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>대화 내보내기</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ 멤버</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ 룸</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>프로필 및 작업</value></data>
+</root>

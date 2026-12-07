@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Odstrániť účet</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Ak chcete zrušiť predplatné, urobte to v správe predplatného u predajcu.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Odstráni sa prihlásenie do BellTeam a overenie prijatého predplatného v tomto zariadení. Odstráni sa aj prihlásenie a kľúč Approval Box, token servera a uložené kópie konverzácií. Potom sa zobrazí úvodná obrazovka. BellTeam neuchováva vaše meno, e-mail ani nákupy na serveri ani u prevádzkovateľa. V Approval Box sa iba odhlásite. Účet ani žiadosti v Approval Box sa neodstránia. Odstráňte ich cez aplikáciu Approval Box. Prevádzkovateľovi Approval Box môže náhodné číslo ukončeného prihlásenia zostať najviac 14 dní. Z ostatných zariadení sa odhláste priamo v nich.{0}Konverzácie ani nastavenia servera sa neodstránia.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Zrušiť</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Odstrániť účet?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Odstrániť</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Odstránenie účtu sa nepodarilo dokončiť</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Nepodarilo sa odstrániť {0} ({1}). Po pripojení znova stlačte „{2}“ a proces bude pokračovať. Dokončené kroky zostanú zachované.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Bez sieťového pripojenia</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Spracovanie zlyhalo</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Prevádzkovateľ Approval Box je nedostupný</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Prihlásenie a údaje v tomto zariadení boli odstránené. Prevádzkovateľ BellTeam o vás nemá žiadne údaje. Konverzácie a nastavenia na vašom serveri zostávajú. Účet Approval Box zostane, kým ho neodstránite v aplikácii Approval Box.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Účet bol odstránený</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Predplatné patrí predajcovi (napríklad Apple alebo Google Play), preto sa týmto krokom nezruší. Zrušte ho v správe predplatného u predajcu.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Zrušené.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Schválenie prebehlo, ale toto zariadenie nedostalo prihlasovací kľúč. Začnite znova.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Prihlásenie zlyhalo, pretože nejde o účet vlastníka tohto servera.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Prihlásená aplikácia žiadosť zamietla.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Žiadosť bola zamietnutá v smartfóne.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Server odmietol prihlásenie. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Prihlásenie sa nepodarilo spustiť. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Server neposlal prihlasovací kód.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Platnosť vypršala. Začnite znova.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Čas na prihlásenie vypršal. Začnite znova.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Odpoveď servera sa nedala prečítať. Obnovuje sa spojenie. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>Práve teraz</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>pred {0} min</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>pred {0} h</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Obsah bol upravený. Skontrolujte ho znova.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Pred vašou odpoveďou upravil obsah používateľ {0}. Skontrolujte ho znova.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Váš pokyn: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Vaša odpoveď: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Čaká na odpoveď</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Odložené</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Zodpovedané</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Stiahnuté</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Súrne</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Upravené</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Externé</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Termín {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>S odporúčaním</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Termín</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Odoslať tento pokyn? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Odpovedať „{0}“? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Odpoveď dostane {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Po odpovedi bude {1} pokračovať a úloha „{2}“ sa dokončí.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>K Approval Box sa teraz nedá pripojiť. Chvíľu počkajte a skúste znova.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Dnes</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Včera</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}. {0}.</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Doručenie neznáme</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Doručí sa po návrate do konverzácie</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Doručené</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Overuje sa doručenie</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Odpovedali ste. Overuje sa doručenie pre {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Odpovedali ste. {0} ju dostane po návrate do konverzácie.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Úloha je dokončená, preto upozorníme ďalšieho zodpovedného.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Odpoveď bola uložená, no doručenie pre {0} sa nepodarilo overiť.{1}Pre istotu vložte text na obnovenie do konverzácie s {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Odpovedali ste. Doručené pre {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Prístup bol zamietnutý. Pripája sa znova.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Účet Approval Box bol odstránený</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Čas na schválenie vypršal.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Schválenie zlyhalo. Požiadajte znova.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Zadajte tento kód alebo naskenujte QR v aplikácii Approval Box.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Platnosť vyprší o {0} min</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Platnosť čoskoro vyprší</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Požiadať o schválenie</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>V aplikácii Approval Box otvorte v nastaveniach „Prihlásiť iné zariadenie“ a naskenujte kód.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Prihlásiť cez QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Toto zariadenie sa pripája k Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Toto zariadenie ešte nie je schválené. Schváľte ho na svojom zariadení s aplikáciou Approval Box.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Vyžaduje sa predplatné Approval Box. Predplatíte si ho v aplikácii Approval Box.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Prihlásenie do Approval Box sa skončilo. Prihláste sa znova.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Obnovuje sa spojenie</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Toto zariadenie bolo odstránené z iného zariadenia.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Ak chcete používať Approval Box, prihláste sa doň. Toto prihlásenie je oddelené od BellTeam.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Prebieha prihlásenie v prehliadači…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Doručenie nie je známe. Počkajte na výsledok. Opätovné stlačenie nevytvorí duplicitnú odpoveď.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Táto verzia ešte nepodporuje Approval Box. Aktualizujte aplikáciu.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Zatiaľ žiadne vybavené rozhodnutia.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Žiadne odložené rozhodnutia.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Žiadne rozhodnutia. Keď AI požiada o rozhodnutie, zobrazí sa tu.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Čaká sa na vašu odpoveď</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Žiadne čakajúce rozhodnutia</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Na tomto serveri zatiaľ nedostupné</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Otvoriť Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, čaká: {0}</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Možnosti</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Názov</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Kontext</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Naliehavosť</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Odporúčanie</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Vy</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Došlo k ďalšej aktivite</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}: žiadosť odoslaná</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0}: obsah upravený{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Odložili ste rozhodnutie</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Pozastavenie ste zrušili</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Odpovedali ste</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} — žiadosť stiahnutá</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Stav pozastavenia teraz nemožno zmeniť. Chvíľu počkajte a skúste znova.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>Pozastavené</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>Pozastavené. Úloha počká na zrušenie pozastavenia</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Nie je prepojené s plánom</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>V pláne sa nenašla úloha zodpovedajúca tomuto schváleniu</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Prepája sa s plánom</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Úloha je už hotová. Na toto schválenie stále môžete odpovedať.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>Plán „{0}“ čaká na túto odpoveď</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>Úloha v pláne čaká na túto odpoveď</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Neprepojené</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>„{0}“</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} môže pokračovať na „{1}“.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Možno prejsť na ďalšiu úlohu.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>Odpoveď označí {0} za hotovú. {1}Ak odpoveď nerozhodne, do úlohy sa vloží nové schválenie.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Toto schválenie prišlo mimo BellTeam. Úloha sa nevytvorí.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Odpoveď dostane priamo AI ({0}), ktorá žiadosť odoslala. Úlohy BellTeam sa nezmenia.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Ako bežné schválenie sa prepojí iba vtedy, keď odosielajúca AI požiada s odkazom na úlohu v pláne BellTeam (keď názov relácie obsahuje cieľ úlohy).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>Úloha „{0}“</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>Úloha</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Odpovedané. {0} je hotová.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Načítavajú sa schválenia…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Na tomto zariadení zatiaľ Approval Box nemožno použiť. Odpovedzte v aplikácii Approval Box.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Neznámy pôvod</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Iné</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Vzdialené pripojenie</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Konektor</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Odosielajúca AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Obnovuje sa pripojenie k Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Teraz sa nepodarilo odoslať. Odpoveď zostala zachovaná. Chvíľu počkajte a skúste znova.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Povoľte to na obrazovke Approval Box. Po dokončení sa obsah automaticky načíta.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Model aj hĺbka uvažovania použijú predvolené nastavenia CLI</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Model použije predvolené nastavenie CLI</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Hĺbka uvažovania použije predvolené nastavenie CLI</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Použije sa vybraný model a hĺbka uvažovania</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Ak chcete vybrať iný obrázok, zahoďte zachovaný výber.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Uloženie obrázka bolo potvrdené.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>Predvolené CLI</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Obrázok na serveri nezodpovedá výberu. Výber zostal zachovaný.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Výber bol zahodený.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Malý obrázok</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Veľký obrázok</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Vyžaduje sa overenie. Výber zostal zachovaný.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Ak pôvodný obrázok už nie je uložený, obsah mimo aktuálneho výrezu nemožno obnoviť.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Výber obrázka bez potvrdenia uloženia zostal zachovaný.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Obrázok bol uložený, ale zobrazenie sa nepodarilo obnoviť.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Uloženie sa nepodarilo potvrdiť. Výber zostal zachovaný.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Samostatná úprava obrázkov bude dostupná po aktualizácii servera.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Obrázok bol uložený.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>K aktualizáciám sa nepodarilo pripojiť. Pripája sa znova.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Formát exportu konverzácie sa nepodarilo prečítať.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Výsledok registrácie sa nepodarilo overiť. Zavrite okno a skontrolujte aktuálny stav.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Obrázok používa iný cieľ pripojenia než BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Prijatá odpoveď nie je obrázok.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>Odpoveď z BellTeam nie je JSON. Skontrolujte cieľ pripojenia.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>Odpoveď z BellTeam je prázdna.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Odpoveď z BellTeam sa nepodarilo prečítať. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Formát novej odpovede je neočakávaný.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Prihláste sa do Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Odpoveď BellTeam na odoslanie sa nepodarilo prečítať.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Odpoveď z BellTeam sa nepodarilo prečítať.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Pripojenie k aktualizáciám sa prerušilo. Pripája sa znova.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(JSON chybovej odpovede sa nepodarilo prečítať)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Ak je Approval Box v tomto smartfóne, klepnite na „Otvoriť v Approval Box“. Ak schvaľujete na inom zariadení, naskenujte na ňom QR kód alebo skopírujte tento kód a vložte ho v Approval Box do „Pridať ďalšie zariadenie“.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Naskenujte QR kód smartfónom s Approval Box alebo skopírujte tento kód a vložte ho v Approval Box do „Pridať ďalšie zariadenie“.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Kód pripojenia</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Ak QR kód nemožno načítať, skopírujte tento kód a vložte ho do aplikácie Approval Box.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Otvoriť v Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Pripojiť znova</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Pripojiť k Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Kopírovať kód</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Pripojenie zlyhalo. Skúste sa pripojiť znova.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Pripojené k Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Pripája sa…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Toto zariadenie sa pridá do Approval Box ako podriadené zariadenie.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Odpojiť</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Zrušiť prepojenie</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Na tomto a rodičovskom zariadení sú prihlásené odlišné účty. Prihláste sa tu rovnakým účtom (Apple alebo Google) ako na rodičovskom zariadení a znova zobrazte QR kód.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>QR kód na pripojenie k Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Skontrolovať znova</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Approval Box odpojil toto zariadenie.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Skúsiť teraz</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Pripojenie k Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Čaká sa na schválenie v Approval Box</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Nie je čo odoslať: chýba text aj obrázok alebo prebieha odosielanie či načítanie.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Automatický výber</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Všetci</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Príjemca: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Počet príjemcov: {0}</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Kontroluje sa cieľ</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>(status)</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>d. M. yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} sek.</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>(claude-code)</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>(currentStatus)</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>(kind)</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Predchádzajúci cieľ: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Nie je nastavený žiadny cieľ</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Načítané {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Pozastavený cieľ možno obnoviť.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Zrušením sa cieľ odstráni.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Aktuálne spracovanie prerušíte tlačidlom zastavenia v konverzácii.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>(goals)</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>(availability)</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>(nativeHistory)</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Čaká</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Plánuje sa</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Čas nezistený</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Pozastavené</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Zablokované</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Limit používania</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Rozpočet vyčerpaný</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Dokončené</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>(terminal)</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Zrušenie</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Dosiahnuté</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Upraviť</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Obnoviť</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Zrušiť</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Tento člen nemôže používať ciele.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Je neaktívny. Po odoslaní správy sa obnoví.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Stav cieľa sa nepodarilo načítať.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Aktuálny cieľ nemožno overiť. Obnovte stav.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Stav cieľa nemožno overiť</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Neurčené</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Použitie {0} / rozpočet {1} · čas práce {2} s</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Použité tokeny {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Čas behu {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Počet iterácií {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>Počet kôl v CLI {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Použitie ani čas práce zatiaľ neboli načítané.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Použité tokeny {0} · uplynulo {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Odpoveď od BellTeam sa nepodarilo prečítať. (outcome)</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Pred uložením počkajte na dokončenie aktualizácie cieľa.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Výsledok zmeny sa nepodarilo overiť. Pred ďalšou akciou skontrolujte aktuálny stav.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Konverzácia sa zmenila. Najprv obnovte aktuálny cieľ.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Výsledok zmeny ani aktuálny stav sa nepodarilo overiť. Obnovte ich a skontrolujte.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Odpoveď na zmenu sa nepodarilo overiť. Zobrazuje sa načítaný stav. Pred akciou ho skontrolujte.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Odpoveď cieľa sa nepodarilo overiť. Obnovte ju a skontrolujte.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Rozpočet tokenov zadajte ako celé číslo aspoň 1.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Oba účty: {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Limit dosiahnutý</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0}: limit dosiahnutý</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Prvý aj druhý účet majú {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>·</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity dosiahol limit. Obnovenie: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>·Obnoví sa o {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>·Čas obnovenia nie je známy</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>(teraz sa používa druhý účet)</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Len {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Obnoví sa o {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Čas obnovenia neznámy</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0}: limit ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>Počet používateľov: {0}</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Druhý účet</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>Prvý účet</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1. účet</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2. účet</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Tento účet teraz nepoužíva žiadny člen</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Aktívni členovia na tomto účte: {0}</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Nepoužíva sa</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Výsledok akcie sa nepodarilo overiť. Zavrite vstupné pole, obnovte stav overenia a skontrolujte ho.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Nainštalovať najnovšiu verziu</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Odhlásiť zariadenie</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Kód zo serverovej konzoly</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone, iPad, Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Načítava sa…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Odhlásiť sa</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Prihlásené je len toto zariadenie</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>Prihlásené zariadenia: {0}</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Táto aplikácia</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Prihlásenie {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Naposledy použité {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Zariadenia prihlásené na tento server</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Vyberte obrázok PNG, JPEG, WebP alebo GIF.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Jeden obrázok môže mať najviac 25 MB.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Jeden súbor môže mať najviac 20 MB.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Záznamy grafu sa nezhodujú. Zobrazujú sa čitateľné údaje.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Po oprave sa automaticky obnoví aktuálny stav.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>({0} JST)</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Aktuálny záznam nemožno načítať. Zobrazuje sa posledný overený stav{0}.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Po sprístupnení sa zobrazenie prepne automaticky.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, prepojenia {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, tvorí {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Zodpovedá {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} na tom pracuje</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>Graf používateľa {0}</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Graf bez názvu</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>„{0}“ ({1}):</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Podmienkou je výsledok naplánovanej úlohy</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>{0}výsledok naplánovanej úlohy je podmienkou</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} chce začať hneď, ako to bude možné</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Podmienkou je dokončenie tejto úlohy</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}„{1}“ ({2}) musí byť dokončené. Tvorí: {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Čaká</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Znova načítavame najnovšie záznamy…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Znova načítavame údaje o členoch…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Začiatok {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Zatiaľ nezačaté</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Ďalšia úloha: „{0}“ ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Predchodca: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Iný plán</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Úloha z iného plánu</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Nenačítané</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d. M. HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Úloha bez známeho dátumu</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d. M.</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Údaje plánu sa nepodarilo načítať. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Zatiaľ tu nie sú žiadne plány. Keď člen vytvorí úlohy v Lattice, zobrazia sa tu.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Aktualizované {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, koordinačný plán</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, pripomienky zap.</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, aktívni: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, hotovo {2}/{3}, spojenia {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Vyžaduje sa prihlásenie. Po opätovnom prihlásení sa obsah zobrazí automaticky.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Plány vytvárajú členovia v Lattice. Otvoriť ich môže každý bez oprávnenia či registrácie.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Tento plán zatiaľ nemá žiadne úlohy.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Tento plán sa nenašiel.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Sprístupní sa po aktualizácii servera.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Tento server zatiaľ nepodporuje plány.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Veliteľ</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: rieši {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Znova sa pripájame k plánu…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>menej než 1 min</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} min</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} h</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} d</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Pripravené</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokované</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Nezačaté</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Úloha bez názvu</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Bez riešiteľa</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Po sprístupnení záznamov sa zobrazí automaticky.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Tento plán zatiaľ nemožno načítať.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Člen mimo zoznamu</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Skupina bez názvu</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Odblokovať túto úlohu?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Žiadne úlohy nie sú blokované.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Teraz sa nepodarilo odblokovať. Chvíľu počkajte a skúste to znova.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Načítavame blokovania…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Tento server zatiaľ nepodporuje zoznam blokovaní.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Odblokovanie zlyhalo: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Odblokovanie zlyhalo</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Znova načítavame zoznam blokovaní…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, dôvod: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>{5} {4} zablokoval(a): {0}, {1}, {2}{3}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>dnes {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>včera {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Niektoré plány sa nepodarilo načítať. Zobrazujeme len načítané.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Zobraziť QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Naskenujte QR zobrazený na zariadení, ktoré chcete schváliť. Schváľte len požiadavku, ktorú ste sami spustili. Obe zariadenia pripojte k rovnakej sieti (rovnakej LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Ak odpoveď stále neprichádza, povoľte v bezpečnostnom softvéri komunikáciu BellTeam (prichádzajúce spojenia v rovnakej sieti).</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>Predplatné BellTeam</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Skopírované</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Ak QR nemožno načítať, skopírujte tento kód a vložte ho do poľa „Vložiť kód“ na rodičovskom zariadení.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Druhé zariadenie nedostalo odpoveď. Zobrazte na ňom nový QR.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Prihlásenie zlyhalo. Skúste to znova.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Spracovanie zlyhalo ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Na tomto zariadení to nemožno overiť. Naskenujte QR kód fotoaparátom rodičovského zariadenia.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Spojenie s druhým zariadením sa prerušilo. Skúste to znova s novým QR.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nákup sa nepodarilo dokončiť. Skúste to znova.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nákup sa nepodarilo overiť ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Na tomto zariadení sa nemožno prihlásiť týmto účtom.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nemožno sa pripojiť. Skontrolujte sieť a skúste to znova.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Prihláste sa a skúste to znova.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Výsledok prihlásenia neprišiel. Skúste to znova.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Prihlásenie zlyhalo ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Ak Windows požiada o povolenie vo firewalle, povoľte ho.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Ak chcete používať túto aplikáciu, naskenujte QR kód zobrazený po prihlásení na zariadení s predplatným, napríklad iPhone, iPad, Mac alebo Android.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Ak BellTeam už používate na inom zariadení, prihláste sa rovnakým účtom a nasledujúci QR kód naskenujte fotoaparátom používaného zariadenia.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Pri zmene zariadenia nastaviť toto zariadenie ako nové rodičovské (kým je súčasné rodičovské zariadenie dostupné)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Späť</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Dôrazne odporúčame zaregistrovať aspoň jedno podriadené zariadenie iPhone, iPad, Mac alebo Android. Ak rodičovské zariadenie stratíte alebo poškodíte, tieto podriadené zariadenia možno povýšiť na rodičovské. Podriadené zariadenia Windows a Linux nemožno povýšiť na rodičovské.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Rozumiem, pokračovať k nákupu</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ak stratíte rodičovské zariadenie aj všetky zaregistrované podriadené zariadenia, údaje na strane servera nemožno obnoviť. Je to dôsledok zásad ochrany súkromia, podľa ktorých prevádzkový server neuchováva žiadne osobne identifikovateľné údaje bez ohľadu na ich šifrovanie. Údaje na vlastnom serveri na ňom zostanú. Samotné predplatné spravuje Google Play, takže sa nestratí.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Prečítajte si pred nákupom</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Pripojiť sa z iného zariadenia</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Ak BellTeam už používate na inom zariadení, vyberte „Pripojiť sa z iného zariadenia“.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Zobraziť QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Na tomto zariadení zobrazíme QR. Obe zariadenia pripojte k rovnakej sieti (rovnakej LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Zobraziť nový QR</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Telefón sa k tomuto zariadeniu nepripojil. Pripojte obe zariadenia k rovnakej sieti (rovnakej LAN) a skúste to znova.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Telefón sa k tomuto zariadeniu nepripojil. Pripojte obe zariadenia k rovnakej sieti (rovnakej LAN) a skúste to znova. Sieť tohto počítača nastavte na „Súkromná sieť“.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>Toto zariadenie nemá predplatné. Naskenujte QR zariadením s predplatným.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Ide o iný účet. Prihláste sa rovnakým účtom ako na druhom zariadení.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>QR nie je platný. Zobrazte na druhom zariadení nový QR.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>Čas na načítanie QR (10 minút) vypršal. Zobrazte nový QR.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR nie je platný alebo je BellTeam na druhom zariadení zastaraný. Aktualizujte obe zariadenia na najnovšiu verziu a zobrazte na druhom zariadení nový QR.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Predplatné overené.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Vložiť kód</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Schváliť týmto kódom</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Predplatné sa skončilo. Zobrazte nový QR kód.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>V Nastaveniach povoľte tejto aplikácii miestnu sieť a skúste nový QR kód.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Sieť tohto počítača je nastavená ako „Verejná“, takže nemusí prijať odpoveď smartfónu. Vo Windows otvorte „Nastavenia“ → „Sieť a internet“ a pripojenú sieť zmeňte na „Súkromná“.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Tímu AI môžete zadávať pokyny zo smartfónu alebo PC.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>Overovací QR kód</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Naskenujte QR kód fotoaparátom nadradeného zariadenia. Odporúčame smartfón s fotoaparátom používaný na platbu.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Kopírovať odkaz</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Do druhého zariadenia sa odpoveď priamo nedoručila. Nasledujúcim odkazom sa vráťte do zariadenia zobrazujúceho QR kód.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Otvoriť odkaz</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Zatiaľ nemáte predplatné.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Predplatné je aktívne. (do {0})</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Predplatné je aktívne.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Overiť predplateným smartfónom</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Platné do {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Čaká sa na schválenie tohto zariadenia</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Čaká sa na odpoveď smartfónu (do {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Čaká sa na odpoveď smartfónu</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Tento QR kód platí iba počas čakania počítača (10 minút).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Súbor nastavení tohto PC je prázdny.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Nastavenia boli uložené. Použijú sa po dokončení aktuálnej práce.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Odstránenie bolo prijaté. Dokončenie nemožno potvrdiť, kým člen nezmizne zo zoznamu.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Výsledok odstránenia sa nepodarilo overiť.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Člen je stále v zozname. Dokončenie odstránenia nemožno potvrdiť.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Výsledok žiadosti o odstránenie sa nepodarilo overiť. Pred opakovaním skontrolujte zoznam.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Výsledok operácie sa nepodarilo overiť. Pred opakovaním obnovte a skontrolujte aktuálny stav.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Zadajte ID modelu.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Načítavajú sa dostupné modely.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Po zapnutí sa využije viac limitu.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Modely sa nepodarilo načítať.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Tento model nepodporuje rýchly režim.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Podporu predvoleného modelu nemožno overiť.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Tento účet nemôže používať rýchly režim.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Obrázok sa nepodarilo načítať.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Pôvodný veľký obrázok už nie je dostupný, takže oblasť mimo aktuálneho výrezu nemožno upraviť.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Overujú sa dostupné modely…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Po zapnutí sa odmietnu zmeny CLI, modelu a hĺbky uvažovania od AI. Zmeny tu sa použijú.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Odstráni projekt tohto člena vrátane konverzácií, plánov a pamäte a odoberie ho z miestností. Nemožno to vrátiť.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Zastaví reláciu AI, odstráni projekt tohto člena vrátane nastavení, konverzácií, plánov a pamäte a odoberie ho z miestností. Nemožno to vrátiť.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Odstrániť „{0}“?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Údaje člena boli uložené.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Zadajte názov.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Odstráni nastavenia, históriu konverzácií a plány tejto miestnosti. Členovia sa neodstránia.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Nastavenia, história konverzácií a plány tejto miestnosti sa natrvalo odstránia. Členovia a ich osobná pamäť zostanú.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Operáciu sa nepodarilo dokončiť</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Zadajte názov miestnosti.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Pripojenie sa prerušilo a výsledok uloženia nemožno overiť. Pred opakovaním skontrolujte zoznam miestností.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Výsledok uloženia nemožno overiť. Pred opakovaním skontrolujte zoznam miestností.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Uložený obsah bol overený na serveri.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Obsah uložený na serveri sa nezhoduje so vstupom. Vstup zostal zachovaný.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Výsledok uloženia nemožno overiť. Vstup zostal zachovaný.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Pôvodný obrázok už nie je dostupný, takže oblasť mimo aktuálneho výrezu nemožno upraviť.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Vytvorenie priečinka nemožno overiť. Skontrolujte ho v zozname.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Vytvoriť a uložiť priečinok</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Žiadne priečinky</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Zadajte názov priečinka.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>V názve nemožno použiť „/“.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>V názve nemožno použiť „\“.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>V názve nemožno použiť „:“.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>Názov nemôže byť „.“ ani „..“.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Názov obsahuje nepovolený znak.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Názov je príliš dlhý (najviac 255 bajtov).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Vyberte priečinok, v ktorom sa na zariadení spúšťa inštancia Bota.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Zoznam priečinkov sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Toto zariadenie nie je zaregistrované.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Tento priečinok nemožno použiť</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Priečinkov je veľa, preto sa nezobrazujú všetky.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Toto zariadenie je momentálne nedostupné. Skontrolujte, či je zariadenie {0} zapnuté a v rovnakej sieti, a skúste to znova.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Táto verzia BellTeam zatiaľ nepodporuje výber priečinka. Zadajte cestu cez „Iný spôsob“.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Priečinok sa na zariadení {0} nenachádza. Vytvorte ho alebo vyberte existujúci priečinok</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Toto je súbor. Vyberte priečinok</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Vyberte priečinok, do ktorého môže zapisovať používateľ zariadenia {0}</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac neumožňuje otvoriť tento priečinok. Vyberte priečinok mimo Plochy, Dokumentov a Stiahnutých alebo vo Vzdialenom prihlásení zapnite „Povoliť vzdialeným používateľom úplný prístup k disku“</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>Zariadenie {0} neumožňuje otvoriť tento priečinok. Vyberte priečinok prístupný používateľovi zariadenia {1}</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Na zariadení sa nedá spustiť: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Na zariadení sa nedá spustiť.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavenia sa použijú po dokončení aktuálnej práce. Použitie zatiaľ nie je potvrdené.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI prijalo zmenu nastavení.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Uložené požadované nastavenie. Použitie v spustenom CLI nie je potvrdené.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Požadované nastavenie pre ďalšie spustenie.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Je potrebné zadať tajné údaje.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Čaká sa na váš výber.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>Do miestnosti prišla nová správa.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Prišla odpoveď.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Člen</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Pracuje · súhrn nenastavený</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Pracuje · súhrn vypršal</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Čaká</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Stav práce nezískaný</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Prihlasovacie heslo tohto Macu (použije sa raz a neuloží sa)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Použije sa iba raz a potom sa vymaže. Neuloží sa ani neodošle do konverzácie.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Kontaktoval iných členov</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Obrázok</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Prepojené</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Neprepojené</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Zlyhanie</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Pripojené k 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Žiadne</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Čitateľné trezory: {0}　Kľúče SSH: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Čitateľné trezory: {0}　Nenašli sa žiadne kľúče SSH. Pridajte kľúč SSH do čitateľného trezora alebo účtu služby sprístupnite trezor s kľúčom.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Pripája sa k 1Password a overuje…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Pripojenie úspešné. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Pripojenie zlyhalo. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Pripojenie bolo zrušené.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Vložte token účtu služby (reťazec začínajúci na ops_).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>d. M. yyyy H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d. M.</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Zoznam plánov sa nepodarilo načítať.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nastavenia ďalších funkcií sa nepodarilo načítať. Skontrolujte pripojenie a overenie.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Výsledok uloženia a použitia nastavení sa nepodarilo overiť. Zavrite okno a skontrolujte aktuálny stav.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}. {0}. ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Časové pásmo tohto PC sa nedá previesť na názov oblasti (napr. Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Ďalší termín neurčený</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Neurčené</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Najbližšie: {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Zadajte, čo sa má vykonať.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Vyberte dni v týždni.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Toto opakovanie plánu nie je podporované.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Chyba použitia</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Aktívne</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Neaktívne</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Nenastavené</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Vlastníka plánu sa nepodarilo načítať.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Plán</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>NPUSŠPS</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} teraz nič nespracúva. V rovnakej konverzácii môžete pokračovať novou požiadavkou.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Čaká na odoslanie</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Spracúva sa</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Príkaz na zastavenie bol odoslaný. V konverzácii môžete pokračovať.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Výsledok zastavenia sa nepodarilo overiť. Pred ďalšou akciou skontrolujte stav.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Žiadne procesy sa nevylučujú z aktívnej práce.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Schválenie {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Schválené</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, rozsah {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Procesy v tomto zozname sa nepočítajú ako „pracujúce“, ani keď bežia na mieste člena. Pridajú sa iba po schválení návrhu člena v Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Táto verzia servera ešte nevie načítať tento zoznam.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Proces nie je v zozname</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, rozsah {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Návrh na odstránenie: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Návrh na pridanie: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Navrhovateľ neznámy</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·schválené, čaká na voľné miesto</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Návrh {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Tento proces už nebol v zozname.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Proces sa nepodarilo odstrániť, pretože zoznam sa nedá načítať. Chvíľu počkajte a skúste to znova.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Odstránenie sa nepodarilo overiť. Zoznam sa načítava znova. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Všetci</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Bez rozsahu</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>Podriadené miesto {0}{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Proces bez názvu</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Obrazovka sa zmenila. Skontrolujte ju znova</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Odpovedzte klávesom</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Miesto nie je spustené</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Nie ste prihlásení ako Owner</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Nepodarilo sa odoslať</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Čaká na schválenie</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Odpoveď už mohla prísť inde alebo sa už na schválenie nečaká.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Povoliť raz</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Nepovoliť</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Teraz sa nepodarilo odoslať. Stlačte znova.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Čaká sa na schválenie</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Pozrite si obrazovku Bota</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Odosiela sa odpoveď…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Vyberte jednu z {0} možností</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>{1}: žiadna zhoda s „{0}“</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>V 1Password nie sú žiadne čitateľné kľúče SSH.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>V 1Password nie sú žiadne čitateľné heslá.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Z 1Password sa nepodarilo načítať {0}.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Vložiť sem</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Zadať sem</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Načítava sa {0} z 1Password…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Pri použití sa {0} načíta z 1Password. {1} sa do konverzácie neodošle.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Odkaz sa do konverzácie neodošle. Hodnota sa načíta z 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Zadajte heslo pre sudo. Ak používate 1Password, po nastavení položky „Prepojenie s 1Password“ ho tu môžete vybrať zo zoznamu. Hodnota sa neodošle do konverzácie a uloží sa do používateľského priestoru BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Prilepte celý súkromný kľúč (text začínajúci na „-----BEGIN OPENSSH PRIVATE KEY-----“). Ak používate 1Password, po nastavení položky „Prepojenie s 1Password“ tu môžete vybrať kľúč zo zoznamu. Hodnota sa do konverzácie neodošle.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Hodnota sa do konverzácie neodošle. Uloží sa do používateľského priestoru BellTeam.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>kľúč</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>heslo</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Vybrať z 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Načítať z 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Zadajte odkaz 1Password (začínajúci na op://).</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Odovzdať heslo</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Odovzdať a pokračovať</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Uložiť a pokračovať</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Táto verzia servera nemá zoznam kľúčov z 1Password. Vložte kľúč a uložte ho.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Táto verzia servera nemá zoznam hesiel z 1Password. Zadajte heslo a uložte ho.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Zadajte cieľovú URL pripojenia HTTPS alebo HTTP pre localhost či LAN. Cesta, prihlasovacie údaje, dopyt ani fragment nie sú povolené.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Kontroluje sa</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Skontrolovať</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Zmeny sa nepodarilo uložiť. Zobrazuje sa aktuálny stav.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Výsledok zastavenia sa nepodarilo overiť. Zobrazuje sa aktuálny stav.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Po komunikácii sa znova načítal aktuálny stav.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Nenainštalované</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Inštaluje sa</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Nedá sa nainštalovať</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Overené</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Zobraziť podrobnosti</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Znova overiť</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Neoverené</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Overiť</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Overuje sa</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Pokračovať</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Vyberte CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Vyberte model.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Uložený model nie je medzi aktuálnymi možnosťami. Vyberte model znova.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Tento model nepodporuje nastavenie hĺbky uvažovania.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Vyberte hĺbku uvažovania dostupnú pre tento model.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Nastavenia AI súhrnu sa nepodarilo načítať.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Zastavené</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Nedá sa overiť</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Aktívne</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Teraz môžu pracovať všetci.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Všetkým sa odosiela pokyn na zastavenie.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Všetkým bol odoslaný pokyn na zastavenie. Po prepnutí na OFF budú znova prijímať požiadavky.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Zastavenie sa nepodarilo overiť. Globálne zastavenie ostáva ON.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Počet členov s nepotvrdeným zastavením: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Stav overenia AI sa nedá skontrolovať</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Kontroluje sa overenie {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0}: prebieha overenie na oficiálnom webe{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} čaká na zadanie overovacieho kódu{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Stav {0} sa nedá overiť{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} vyžaduje prihlásenie{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Overenie {0} zlyhalo{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(ďalších {0})</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Inštalácia {0} zlyhala</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>Inštalácia {0} ešte chýba</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Všetko overené</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Kontroluje sa stav overenia</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Prebieha overenie</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Čaká na kód</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Treba sa prihlásiť</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Meno, fotka a profil</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Pripojený server a spôsob prihlásenia</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Správanie pri otvorení konverzácie</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Mesačné predplatné AI v aplikácii</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Aktualizácia súčastí servera</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Verzia aplikácie</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Zastavenie AI všetkých členov</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Kontroluje sa oficiálny stav.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Stav sa nepodarilo overiť. Načítajte ho znova cez „Aktualizovať stav“.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Ešte to nie je hotové. Overte sa na oficiálnom webe cez „Otvoriť oficiálny web“.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Ešte to nie je hotové. Vložte nižšie overovací kód z oficiálneho webu a stlačte „Odoslať overovací kód“.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>Overenie účtov AI a prepnutie pri limite</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Overovací kód sa odosiela.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Čaká sa na oficiálnu odpoveď. Počkajte na tejto obrazovke do dokončenia.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Overené.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Nebol uvedený dôvod.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Overenie zlyhalo. Dôvod: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Prihláste sa znova. Na oficiálnom webe sa overte cez „Overiť“.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Súhrn práce a automatický výber respondenta v miestnosti</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Počítače Mac, Windows a Linux pre miesta členov a ich kľúče</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Procesy na mieste, ktoré sa nepočítajú ako práca</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Sprístupnenie kľúčov 1Password členom</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Doručovanie správ členov do tohto zariadenia</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Vaše pravidlá pre tím</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Nastavenia upozornení a ďalších funkcií</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Zoznam sa nepodarilo načítať</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Najnovší zoznam sa nepodarilo načítať (predtým {0} položiek)</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} položiek · návrhy čakajúce na schválenie: {1}</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} položiek</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Žiadne</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>Nepodarilo sa použiť {0} funkcií</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>Používané: {0}</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>Nenastavené: {0}</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>Vypnuté: {0}</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Nepoužívajú sa žiadne funkcie</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Nízka</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Stredná</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Vysoká</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Najvyššia</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Zakázané na serveri</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Doručujú sa</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Na serveri vypnuté</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Upozornenia zariadenia sú vypnuté</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Vypnuté v OS</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Registrácia zlyhala</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Do tohto zariadenia sa nedoručujú</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Nezaregistrované</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Doručujú sa do tohto zariadenia</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>Trezory: {0} · kľúče SSH: {1}</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Pripojené</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Zatiaľ neprepojené</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Prepojenie zlyhalo</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Pravidlá sa nepodarilo načítať</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Zatiaľ bez pravidiel</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>Počet pravidiel: {0}</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>Počet riadkov pravidiel: {0}</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Stav globálneho zastavenia sa nepodarilo načítať</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Zatiaľ nevybrané</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Vyžaduje zásah</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Zoznam zariadení sa nedá skontrolovať</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Zatiaľ bez zariadení</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>Počet zariadení: {0}</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・bez kľúča: {1}</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Nastavené</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Zobrazenie</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Používanie, platby, prenos</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Aktualizácia</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>O tejto aplikácii</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Zastaviť všetko</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Zákazy</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrácie</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Rozšírené</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Zákazy platné pre celý tím</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Prepojenie hovorov, 1Password a ďalšie služby</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Nezapočítané procesy a diagnostické prepojenie</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Vy a tím</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI a členovia</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Oznámenia a zobrazenie</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Pripojenia a integrácie</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Správa servera</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Účet a prenos zariadenia</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>Overenie a prepínanie AI</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Pomocná AI tímu</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Zariadenia</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Nezapočítané procesy</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Oznámenia</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Pravidlá tímu</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Ďalšie funkcie</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Pripojenie</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Účet Claude</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Aktualizuje sa</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Dostupná aktualizácia</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Aktuálne</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Tento server nemá tento cieľ pripojenia zaregistrovaný. Pridajte ho v konzole servera alebo v už pripojenej aplikácii vyberte „Pridať aktuálne pripojenie“.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Prihlásiť cez Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Prihlásiť cez Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Otvorí sa prehliadač. Po prihlásení sa vrátite do tejto aplikácie.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Výsledok prihlásenia sa nevrátil do tejto aplikácie. Prihláste sa znova v prehliadači na tomto počítači.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Server sa pripravuje.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Zadajte kód zobrazený v konzole tohto servera. Používa sa iba raz.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Kód nastavenia je nesprávny alebo vypršal. Zadajte nový kód zobrazený na serveri.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Kód nastavenia</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Tento server vyžaduje kód nastavenia zobrazený na serveri.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Prihlásenie do BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Prihlasovanie v prehliadači…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Vyžaduje sa overenie.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Nie je konverzácia na overenie čítania.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Vyžaduje sa objekt.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Nové údaje sa nepodarilo načítať. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Už ho môžete používať.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Porovnajte ho s overovacím číslom na prihlasovanom zariadení.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Zavrieť</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Schváliť iné zariadenie?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Zariadenie: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Oskenujte QR na prihlasovanom zariadení alebo zadajte kód.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Toto zariadenie nemá predplatné. Najprv si ho predplaťte.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Potvrdenie predplatného z tohto zariadenia odošleme zariadeniu z QR. Schváľte len vlastnú žiadosť na zariadení, ktoré máte pred sebou.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>QR sa nepodarilo načítať. Zadajte kód.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Oskenovať QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Schváliť iné zariadenie</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Schváliť</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Odpoveď na overenie bola odoslaná.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Kúpiť ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Kúpiť ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Prvých {0} dní zdarma.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Prvých {0} týždňov zdarma.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Prvých {0} mesiacov zdarma.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Prvých {0} rokov zdarma.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Nebolo povolené.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Tento produkt ešte nie je načítaný. Skúste to znova.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Prihláste sa znova.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Prihlásenie bolo zrušené.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Prihlasovacie údaje tohto zariadenia sa nedajú načítať. Odhláste sa a potom sa znova prihláste.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Akcia zlyhala ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Pripojiť k serveru</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Preniesť telefónom</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Prenos bol zrušený.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Porovnajte s overovacím číslom v telefóne.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Overovacie číslo</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Kód</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>V BellTeam na telefóne s predplatným oskenujte tento QR. Ak to nejde, zadajte kód nižšie.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Preniesť predplatné telefónom</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Čaká sa na schválenie v telefóne…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Žiadne povolené zariadenia.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Povolené zariadenia</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Pripojenie predplatného ešte nie je nastavené.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Toto zariadenie už možno používať.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Týždenne</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Mesačne</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>Každé 3 mesiace</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>Každých 6 mesiacov</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Ročne</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Overiť znova</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Odhlásiť sa</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Ste prihlásení cez prehliadač</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Ste prihlásení cez Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Nie ste prihlásení.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Čaká sa na prihlásenie v prehliadači…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Máte predplatné</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Nemáte predplatné</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Zrušiť cez Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Zrušiť</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Zastaviť</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Zastaviť cez Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Zastaví všetky ostatné zariadenia prihlásené do tohto účtu. Toto zariadenie môžete používať ďalej. Znova sa prihlásite v prehliadači. Vyberte spôsob, ktorým ste sa prihlásili.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Zastaví všetky ostatné zariadenia prihlásené do tohto účtu. Toto zariadenie môžete používať ďalej. Znova sa prihlásite cez Google.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Zastaviť všetky ostatné zariadenia</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Účet a predplatné</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>Na zariadení prihlásenom cez prehliadač tu nemožno nakupovať. Prevezmite prístup zo smartfónu s predplatným.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Aktívne predplatné ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Kúpte ho na zariadení iPhone, iPad alebo Mac a prihláste tento server.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Prvý mesiac zdarma</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Spravovať alebo zrušiť predplatné</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Predplatné sa už neobnoví. Môžete ho používať do {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Táto aplikácia vyžaduje predplatné. Ak ju chcete používať zdarma, zostavte si ju z verejne dostupného zdrojového kódu.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 jenov mesačne (s DPH)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Kúpiť</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Prebieha bezplatné obdobie.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Na tomto zariadení nemožno nakupovať. Predplatné kúpené cez {0} možno v tejto aplikácii použiť s rovnakým serverom.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Platné do: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Overiť nákup</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Kľúč bol pridaný do zariadenia {0}. Pripojenie sa nepodarilo overiť. Stlačte „Overiť pripojenie“.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac odmietol pripojenie. Skontrolujte, či je v „Systémové nastavenia &gt; Všeobecné &gt; Zdieľanie“ zapnuté „Vzdialené prihlásenie“.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>Zariadenie {0} odmietlo pripojenie. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Tento kľúč možno ešte nie je v zariadení {0}.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>Zariadenie {0} nebolo dostupné. Skontrolujte, či je zariadenie {1} zapnuté a v rovnakej sieti. Po zapnutí sa pripojenie automaticky obnoví.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Zariadenie spí alebo nie je dostupné cez sieť. Po prebudení sa pripojenie automaticky obnoví.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH kľúč ešte neexistuje alebo ho nemožno použiť. Skontrolujte nižšie položku „Kľúč“.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Hostiteľský kľúč tohto zariadenia ešte nie je dôveryhodný alebo sa zmenil. Overte odtlačok cez „Overiť hostiteľský kľúč“.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Registrácia tohto zariadenia sa nenašla. Znova načítajte zoznam.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Dôvod zlyhania pripojenia sa nepodarilo zistiť. Chvíľu počkajte a skúste overenie znova.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} nie je logická hodnota.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Počítač s Linuxom</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Zariadenie nie je zadané správne. Vyberte ho znova zo zoznamu.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Priečinok musí byť absolútna cesta v zariadení začínajúca jednotkou (napr. C:\Users\alice\work\app). Oddeľujte iba znakom „\“; nemožno použiť „/“, „.“, „..“, prázdny segment ani koncové „\“.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Priečinok musí byť absolútna cesta v zariadení začínajúca znakom „/“ (napr. /Users/alice/work/app). Nemožno použiť „.“, „..“, prázdny segment ani koncové „/“.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Zadajte zariadenie aj priečinok. Ak sa má spúšťať v BellTeam, nechajte obe polia prázdne.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Hostiteľ má nesprávny formát. Zadajte iba IP adresu alebo názov hostiteľa.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Zoznam zariadení uložený v BellTeam sa nepodarilo načítať. Požiadajte správcu o kontrolu.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Funkcia zariadení momentálne na serveri nefunguje. Chvíľu počkajte a načítajte ju znova.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Obsah kľúča sa z tejto obrazovky neodosiela. Zadajte ho iba do otvoreného poľa.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Typ kľúča sa nepodarilo zistiť. Znova otvorte obrazovku.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Pole na zadanie kľúča teraz nemožno otvoriť. Chvíľu počkajte a skúste to znova.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam nedokázal pripraviť pripojenie k zariadeniu. Aktualizujte server BellTeam a skúste to znova.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Počas nastavovania sa zmenil cieľ pripojenia zariadenia. Znova stlačte „Nastaviť“.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Používateľ má nesprávny formát. Zadajte meno používané na prihlásenie do zariadenia.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Port musí byť číslo od 1 do 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>ID zariadenia môže obsahovať iba malé anglické písmená, číslice a spojovníky.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Znova vyberte vlastníka zariadenia.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Vstup má nesprávny formát. Skontrolujte jednotlivé polia.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Rovnaké ID zariadenia je už zaregistrované. Zadajte iné ID.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Zadaný odtlačok sa nezhoduje s aktuálnym hostiteľským kľúčom zariadenia. Dôvera nebola obnovená. Znova overte odtlačok na zariadení.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Nesprávne heslo.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>Zariadenie {0} neprijíma prihlásenie heslom. Zmeňte nastavenie zariadenia {1} alebo pridajte kľúč iným spôsobom.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Pridanie sa nepodarilo overiť. Skúste to znova</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Počas pridávania sa zmenil cieľ pripojenia zariadenia. Skúste to znova.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>K zariadeniu {0} sa nepodarilo pripojiť. Skontrolujte, či je zariadenie {1} zapnuté a v rovnakej sieti, a skúste to znova.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>SSH kľúč sa nepodarilo použiť. Znova ho nastavte nižšie v položke „Kľúč“ a skúste to znova.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Kľúč sa nepodarilo pridať do zariadenia {0}. Skúste to znova.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Vlastník zariadenia</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Moje zariadenie</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port nie je celé číslo.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Zadajte odtlačok načítaný na zariadení.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Odtlačok sa začína „SHA256:“ a pokračuje 43 znakmi. Zadajte ho presne tak, ako je zobrazený na zariadení.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>ID zariadenia môže obsahovať malé anglické písmená, číslice a spojovníky a musí sa začínať písmenom alebo číslicou (napr. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Ako hostiteľa zadajte iba IP adresu alebo názov hostiteľa (napr. 192.168.1.12). Nezadávajte user@, port ani cestu.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Používateľ je meno na prihlásenie do zariadenia (napr. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Port je číslo od 1 do 65535 (zvyčajne 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Stav sa nepodarilo načítať. Pokračujeme po obnovení pripojenia…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Neplatný formát zariadenia.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>Chýba terminalId.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Najprv overte zariadenie {0}. Pred overením hostiteľského kľúča si heslo nevyžiadame.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Najprv nastavte SSH kľúč. Zatiaľ nie je čo pridať.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Pole na zadanie hesla teraz nemožno otvoriť. Chvíľu počkajte a skúste to znova.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Táto verzia BellTeam zatiaľ nepodporuje pridanie kľúča do zariadenia {0} z aplikácie.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Nastaviť znova</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Nastaviť</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Kľúč v zariadení</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Kľúč uložený v BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>V „Nastavenia &gt; Systém &gt; Voliteľné funkcie“ systému Windows pridajte server OpenSSH a spustite službu sshd.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>V systéme Linux nainštalujte openssh-server a spustite sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Na Macu zapnite v „Systémové nastavenia &gt; Všeobecné &gt; Zdieľanie“ možnosť „Vzdialené prihlásenie“.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Pripojené</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Nepripojené</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Táto verzia BellTeam zatiaľ nepodporuje nastavenie kľúča z aplikácie</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Výsledok aktualizácie Claude Code sa nepodarilo načítať</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} nie je reťazec.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Čaká na nastavenie</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code je aktuálny{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code bol aktualizovaný{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Claude Code sa nepodarilo aktualizovať. Použije sa nainštalovaná verzia</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH kľúč</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo kľúč</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Pridáva sa kľúč do zariadenia {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>IPv4 adresu tohto PC sa nepodarilo načítať. Zadajte hostiteľa.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Tento PC je prihlásený doménovým účtom. Ako používateľa zadajte meno na prihlásenie cez SSH.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Súbor hostiteľského kľúča tohto PC neexistuje ({0}). Pridajte server OpenSSH, raz spustite službu „OpenSSH SSH Server“ a potom vykonajte kontrolu znova. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Súbor hostiteľského kľúča tohto PC sa nepodarilo načítať (chýba oprávnenie na čítanie). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Súbor hostiteľského kľúča tohto PC sa nepodarilo načítať (nemožno ho otvoriť). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Súbor hostiteľského kľúča tohto PC neobsahuje kľúč ed25519 ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Nepodarilo sa prečítať formát súboru hostiteľského kľúča tohto PC. Do dôveryhodných kľúčov sa nič nezapísalo. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Nepodarilo sa prečítať hostiteľský kľúč tohto PC. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>V systéme Windows otvorte „Nastavenia &gt; Systém &gt; Voliteľné funkcie“, pridajte OpenSSH Server a spustite službu „OpenSSH SSH Server“.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH Server nie je zapnutý.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Nepodarilo sa overiť, či je OpenSSH Server zapnutý.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>Odtlačok môžete zadať a overiť cez „Iný spôsob“.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Na tejto adrese neodpovedá tento PC. Skontrolujte zadaného hostiteľa. Do dôveryhodných kľúčov sa nič nezapísalo.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Počas overovania sa zmenil cieľ pripojenia zariadenia. Znova stlačte „Overiť tento PC“.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam teraz nemôže overiť tento PC. Skontrolujte, či je PC zapnutý a v rovnakej sieti, a skúste to znova neskôr.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Prijaté · dokončenie neoverené</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Niektoré ciele nepotvrdili dokončenie</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Správy s obrázkami zatiaľ nemožno preposielať. Pošlite len text ako novú správu.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Správa na preposlanie sa nenašla. Obnovte obrazovku a skúste to znova.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Každý súbor môže mať najviac 20 MiB a naraz možno poslať najviac 5 súborov. Zmenšite ich alebo ich pošlite oddelene.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Obsah na preposlanie nebolo možné prijať.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d. M. (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Preposlané</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Zdieľané · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Zdieľané</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(obrázok)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Pôvodná správa sa nenašla</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Súbory, ktoré nie sú obrázkami, zatiaľ nemožno zdieľať. Odstráňte ich a pošlite len text, URL a obrázky.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Zdieľaný obsah nebolo možné prijať. Text môže mať najviac 20 000 znakov a najviac 20 URL.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Overuje sa prijatie</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Prijaté · čaká na spracovanie</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Prerušené</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Doručené</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Doručenie zlyhalo</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Pôvodnú správu nemožno zobraziť</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Nemožno overiť formát odpovede s informáciami o aktualizáciách.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Nemožno overiť formát odpovede s plánom aktualizácie.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Nemožno overiť ciele plánu aktualizácie.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Nemožno spustiť rovnaký plán ako pri požiadavke s neznámym výsledkom. Zistite stav pôvodnej požiadavky alebo načítajte nový plán.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Výsledok rovnakej požiadavky na aktualizáciu nemožno overiť. Neodosielajte ju znova; zistite jej stav.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Skontrolujte plán aktualizácie a potvrďte potrebné reštartovanie.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Aktualizácia nebola prijatá. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Prijatie nemožno overiť. Zistite výsledok požiadavky s ID {0}. Aktualizácia sa automaticky neodošle znova. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Prijíma sa</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Prijaté</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Neprijaté</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Neoveriteľné</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Nepoužiteľná verzia</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Zhodná s vydanou verziou</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Nemožno načítať</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Nemožno overiť kompatibilitu</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Kontroluje sa</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Aktualizácia zlyhala</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Aktualizáciu sa nepodarilo dokončiť. Dôvod nájdete v časti „Podrobnosti“.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Aktualizované</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>Aktualizované na novú verziu: {0}.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>Pre {0} je dostupná aktualizácia</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Je dostupná nová verzia.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>Dostupné aktualizácie: {0}</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>Nová verzia je dostupná pre: {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Kontroluje sa, či je všetko aktuálne.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Všetko je aktuálne</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Momentálne nie sú dostupné nové aktualizácie.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Všetko, čo možno aktualizovať, je aktuálne</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>Pre {0} zatiaľ nie je verzia kompatibilná s aktuálnym systémom. Keď vyjde, budete ju môcť aktualizovať tu.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Počkajte a skúste kontrolu znova.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Nepodarilo sa vyhľadať aktualizácie</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Skontrolujte pripojenie a skúste to znova.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Prebieha aktualizácia</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Kým sa dokončí, túto obrazovku môžete zavrieť.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Overuje sa výsledok aktualizácie</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Výsledok aktualizácie ešte nie je overený.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Vstavaná verzia </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Aktualizované {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d. M. H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Neoverené</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Úspech</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Pripravuje sa</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Prepína sa na novú verziu</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Znova sa pripája</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Overuje sa funkčnosť</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Aktualizácia dokončená</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Overuje sa výsledok</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Kontrola pred návratom</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Vrátiť</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Pred aktualizáciou</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Spustiť aktualizáciu</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Skontrolovať plán servera</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Vykonať</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Verziu nemožno zistiť</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Pôvodne nainštalovaná verzia</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Verzia {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Verzia vydaná {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Najnovšia vydaná verzia</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Aktuálna verzia</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Ste</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Účel</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Predpoklad</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Kedy</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Urobiť</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Možno urobiť</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Nerobiť</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Dôvod</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Predvolené</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Kópia:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Vyžaduje sa prihlásenie.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>Prilepený obrázok.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Pridajte ich až po načítaní súborov.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Súbory sa nepodarilo načítať. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Kontrola pripojenia…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Prihláste sa na tento server.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Cieľ odmietol overenie. Skontrolujte nastavenia servera.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Pripojené</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Nepodarilo sa pripojiť.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Online</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>Miestnosť ({0})</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Upraviť miestnosť</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Upraviť členov</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Export zlyhal ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Rýchlo</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Teraz nemožno preposlať.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>Výsledok operácie sa nepodarilo overiť. Pred opakovaním obnovte a skontrolujte aktuálny stav.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Preposlanie bolo prijaté. Aktualizácia konverzácie zlyhala. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Miestnosť</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Pripojené · prijímanie noviniek</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Prijímanie noviniek sa zastavilo.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Obnovuje sa príjem noviniek…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Umelé údaje na náhľad</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Kontrola aplikácie pre Windows</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Technická partnerka</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Toto sú umelé údaje na kontrolu zobrazenia.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Vývoj aplikácie pre Windows</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex čaká na schválenie.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>Online: {0}</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Odopnúť</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Pripnúť</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Pracuje</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · čaká</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Aj vo verzii pre Windows chcem ľahko čitateľné konverzácie.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Kontrola zobrazenia obrázkov a kariet.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Skúšobný vstup</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Čím začneme?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Skontrolovať obrázok</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Exportovať konverzáciu</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profil
+
+Pozícia
+{2}
+
+Zázemie, vzhľad a vzťahy
+{3}
+
+Osobnosť a uvažovanie
+{4}
+
+Spôsob vyjadrovania
+{5}
+
+Zverená práca
+{6}
+
+AI
+Typ AI: {7}
+Model: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Práca zdieľaná v tejto miestnosti
+{1}
+
+Členovia
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Vyberte vľavo člena alebo miestnosť a začnite konverzáciu.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Nastavenie automatického výberu respondenta sa nepodarilo načítať. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Uloženie bolo prijaté, ale aktualizáciu zoznamu sa nepodarilo overiť. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Odstrániť priložený obrázok {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Aktualizácia každú sekundu</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Odoslanie bolo prijaté. Aktualizácia konverzácie zlyhala. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Načítava sa obrázok…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Odosiela sa…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Odoslať</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Obrazovka je prázdna</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Spustí sa pri ďalšej správe</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Nie ste pripojení k BellTeam. Otvorte BellTeam, pripojte sa a skúste zdieľanie znova.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Nie je čo zdieľať.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Zdieľanie bolo prijaté. Aktualizácia konverzácie zlyhala. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Boli ste odhlásení.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Zastavuje sa…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>S tímom pri jednom stole.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Nastavte cieľ pripojenia.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Výsledok prihlásenia neprišiel. Skúste to znova s novým kódom.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Kód je nesprávny alebo už bol použitý.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Údaje prihlásenia sa nepodarilo overiť.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Chvíľu počkajte a skúste to znova.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam odmietol prihlásenie ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Prepnúť režim spustenia</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Podrobnosti miesta</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>Stav MCP a opätovné pripojenie</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Prúd priebehu konverzácie</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Predvolené (koordinátor)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Predvolené: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Komu: {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Zadajte limit pamäte 1 – 1024 GB. Prázdne pole použije limit kontajnera.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Zadajte podiel skorého uspania 10 – 95 %.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Zadajte podiel odloženia pripomenutia 15 – 99 %.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Podiel skorého uspania musí byť nižší než podiel odloženia pripomenutia.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Zadajte čas do uspania miesta 1 – 1440 minút.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Pripravuje sa.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Používajú sa zmeny. BellTeam sa reštartuje a môže byť dočasne nedostupný.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Zmeny boli použité.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Zmeny sa nepodarilo použiť.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Stav sa nepodarilo načítať ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Pôvodný limit pamäte bol obnovený.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Zlyhalo aj obnovenie pôvodného limitu pamäte. Skontrolujte stav servera.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Obnovenie pôvodného limitu pamäte sa nepodarilo spustiť. Skontrolujte stav servera.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Zadajte limit pamäte kontajnera {0} – {1} GB. Prázdne pole znamená bez limitu.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Správa pamäte</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Nastavuje pamäť pre miesta a limit pamäte kontajnera.</value></data>
+</root>

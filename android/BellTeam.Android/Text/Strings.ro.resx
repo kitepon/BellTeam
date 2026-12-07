@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Schimbă conexiunea</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Pentru autentificarea externă, indicați o adresă HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Autentificați-vă prin Cloudflare Access. Conexiunea se va face automat după finalizare.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Conexiunea nu a putut fi verificată după autentificare. Verificați serverul.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Se deschide pagina de autentificare…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Pentru a opri abonamentul, anulați-l din gestionarea abonamentelor Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Prima lună este gratuită (oferta introductivă Google Play). După perioada gratuită, abonamentul se reînnoiește automat lunar la prețul Google Play afișat pe buton. Continuă dacă nu îl anulați din „Abonamente” în Google Play cu cel puțin 24 de ore înainte de data reînnoirii.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Abonamentul este gestionat de Google Play și nu va fi anulat prin această acțiune. Anulați-l din „Abonamente” în Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Pagina nu a putut fi deschisă. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Setări: echipă, AI, dispozitive și afișare</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Despre aplicație</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Versiunea aplicației</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Conexiune</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Server conectat</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Deconectare</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Utilizare, plăți și dispozitiv nou</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Serverul și ghidul de configurare inițială sunt gratuite. Serverul și serviciile AI se folosesc cu abonamentele proprii.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Politica de confidențialitate</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Asistență</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Necunoscut</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Atașează un fișier</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Imaginea nu a putut fi atașată. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Înregistrare notificări</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Autentificare în Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Verificarea abonamentului BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Relații</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>La cele noi</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Setări</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Conversația din notificare nu a fost găsită. Actualizați lista membrilor și camerelor.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Conversația membrului pentru aprobări nu a fost găsită. Actualizați lista membrilor și camerelor.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Închide</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Redirecționare</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Mesaje noi</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Conversația membrului pentru plan nu a fost găsită. Actualizați lista membrilor și camerelor.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Comunicare între membri</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Conversația membrului pentru relații nu a fost găsită. Actualizați lista membrilor și camerelor.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: răspuns la un fragment</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: răspuns</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>La cele noi</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Caută membri sau camere</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Trimite</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Răspunsuri de la membri, solicitări de informații secrete și de decizii</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Înapoi</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Deschide setările</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Deschide setările membrului</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Atașează un fișier</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Renunță la citare</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Închide</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Elimină atașamentul</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Condiții de utilizare</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Apăsați din nou pentru a vă deconecta (conversațiile și setările serverului nu se șterg)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Se reînnoiește automat lunar și continuă dacă nu îl anulați din „Abonamente” în Google Play cu cel puțin 24 de ore înainte de data reînnoirii.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Gestionează/anulează abonamentul</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Verificare finalizată. Abonamentul este activ.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Verificare finalizată. Nu s-a găsit niciun abonament activ.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Planificări</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Obiective</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Exportă conversația</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Membru</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Cameră</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil și acțiuni</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Ganti server</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Untuk login eksternal, tentukan server HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Masuk dengan Cloudflare Access. Setelah selesai, koneksi otomatis.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Koneksi setelah login tidak dapat diperiksa. Periksa server.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Membuka halaman login…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Untuk berhenti berlangganan, batalkan lewat pengelolaan langganan di Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Bulan pertama gratis (promo gratis pertama Google Play). Setelah masa gratis, langganan diperpanjang otomatis tiap bulan dengan harga Google Play yang tertera di tombol. Langganan berlanjut kecuali dibatalkan lewat “Langganan” di Google Play paling lambat 24 jam sebelum tanggal perpanjangan.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Langganan dikelola Google Play, jadi tindakan ini tidak membatalkannya. Batalkan lewat “Langganan” di Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Halaman tidak dapat dibuka. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Setelan tim, AI, perangkat, tampilan, dll.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Tentang aplikasi ini</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Versi aplikasi</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Koneksi</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Server terhubung</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Keluar</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Pemakaian, tagihan &amp; ganti perangkat</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Server dan panduan penyiapan awal gratis. Server dan AI digunakan dengan langganan Anda sendiri.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Kebijakan Privasi</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Dukungan</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Tidak diketahui</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Lampirkan file</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Gambar tidak dapat dilampirkan. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Daftarkan notifikasi</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Masuk ke Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Periksa langganan BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Bagan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Peta relasi</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Terbaru</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Setelan</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Percakapan notifikasi tidak ditemukan. Perbarui daftar anggota dan ruang.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Percakapan anggota yang menangani persetujuan tidak ditemukan. Perbarui daftar anggota dan ruang.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Tutup</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Teruskan</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Pesan baru</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Percakapan anggota Bagan tidak ditemukan. Perbarui daftar anggota dan ruang.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Antaranggota</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Percakapan anggota Peta Relasi tidak ditemukan. Perbarui daftar anggota dan ruang.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: balas sebagian pesan</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: balas</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Pesan</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Terbaru</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Cari anggota atau ruang</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Kirim</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Balasan anggota, input rahasia, dan hal yang perlu dipilih</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Kembali</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Buka setelan</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Buka setelan anggota</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Lampirkan file</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Batalkan kutipan</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Tutup</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Hapus lampiran</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Ketentuan Penggunaan</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Hubungi Kami</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Pengelola</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tekan lagi untuk keluar (percakapan dan setelan server tidak akan dihapus)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Diperpanjang otomatis tiap bulan. Berlanjut kecuali dibatalkan di “Langganan” Google Play paling lambat 24 jam sebelum tanggal perpanjangan.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Kelola/batalkan langganan</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Sudah diperiksa. Langganan aktif.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Sudah diperiksa. Tidak ada langganan aktif.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Jadwal</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Sasaran</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Ekspor percakapan</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Anggota</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Ruang</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil dan tindakan</value></data>
+</root>

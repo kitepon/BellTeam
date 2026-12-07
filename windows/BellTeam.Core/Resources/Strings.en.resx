@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Delete Account</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>To stop your subscription, cancel it where you purchased it under subscription management.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>This will delete this device's BellTeam sign-in and subscription verification. It will also delete the Approval Box sign-in and key, server token, and saved conversation copies, then return to the first screen. BellTeam stores no name, email address, or purchase records on either your server or its operator's systems. This only signs you out of Approval Box. Your Approval Box account and requests will not be deleted. To delete them, delete your account in the Approval Box app. The Approval Box operator may retain the random ID from the ended sign-in for up to 14 days. Sign out separately on your other devices. {0}Your server conversations and settings will not be deleted.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Delete your account?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Delete</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Account deletion could not be completed</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>Could not delete {0} ({1}). When connected, press “{2}” again to continue. Completed steps will remain complete.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>No network connection</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Could not process</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Could not reach the Approval Box operator</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>This device's sign-in and data were deleted. BellTeam's operator holds no information about you. Your server conversations and settings remain. Your Approval Box account remains until you delete it in the Approval Box app.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Account Deleted</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Your subscription belongs to where you purchased it, such as Apple or Google Play, so this action will not cancel it. Cancel it there under subscription management.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Canceled.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Approval was completed, but this device could not receive the login key. Start again.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Login failed because this is not the server Owner's account.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Declined in an app that is already logged in.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Declined on the smartphone.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>The server rejected the login. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Could not start login. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Could not receive the login code from the server.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Expired. Start again.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Login timed out. Start again.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Could not read the server response. Reconnecting. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>Just now</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} hr ago</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>The request was revised. Please review it again.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Before you answered, {0} revised the request. Please review it again.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Your instructions: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Your answer: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Awaiting response</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Held</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Answered</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Canceled</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Urgent</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Amended</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>External</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Due {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Due</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Send these instructions? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Answer with “{0}”? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Your answer will be sent to {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Your answer will let {1} continue and mark task “{2}” complete.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Could not connect to Approval Box. Wait a moment, then try again.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Today</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Delivery unknown</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Delivers on return</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Checking delivery</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Answered. Checking delivery to {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Answered. {0} will receive it upon returning to the conversation.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>The task is complete, so we'll notify the next assignee.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Your answer was saved, but delivery to {0} could not be verified. {1}To be safe, paste the resume message into your conversation with {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Answered. Delivered to {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Permission denied. Reconnecting.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>The Approval Box account was deleted</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>The approval request expired.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Approval failed. Request it again.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>In the Approval Box app, enter this code or scan the QR.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Expires in {0} min</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Expires soon</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Request Approval</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>In the Approval Box app, open Settings, select “Sign in another device,” and scan this.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Sign in with QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Connecting this device to Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>This device is not yet approved. Approve it from a device with Approval Box installed.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>An Approval Box subscription is required. Subscribe in the Approval Box app.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Your Approval Box sign-in ended. Sign in again.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Reconnecting</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>This device was removed from another device.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>To use Approval Box, sign in to Approval Box. This is separate from your BellTeam sign-in.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Signing in through the browser…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Delivery is unknown. Wait for the result. Pressing again will not duplicate your answer.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>This version cannot use Approval Box yet. Update the app.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>No completed approvals yet.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>No held approvals.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>No approvals. When AI needs a decision, it will appear here.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Waiting for your answer</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>No approvals waiting</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Not yet available on this server</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Open Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, {0} awaiting response</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Options</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Title</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Background</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Urgency</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Recommendation</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>You</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Other activity occurred</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} submitted a request</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0} revised the request{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>You put it on hold</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Resumed</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>You answered</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>Withdrawn by {0}</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Couldn’t change the hold status. Wait a moment, then try again.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>On hold</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>On hold. The task will wait until resumed</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Not linked to a chart</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>No matching task was found on the chart</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Linking to the chart</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>The task is already complete. You can still answer this approval.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>Chart “{0}” is waiting for this answer</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>A chart task is waiting for this answer</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Not linked</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} can proceed to “{1}”.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>The next task can proceed.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>Answering marks {0} complete. {1} If the answer does not resolve it, a new approval is inserted into the task.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>This approval came from outside BellTeam. No task will be created.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>The answer goes directly to the requesting AI ({0}). Nothing happens to BellTeam tasks.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>It links like a normal approval only when the requesting AI specifies a BellTeam chart task—that is, when the session name contains a task destination.</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>Task “{0}”</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>Task</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Answered. {0} is complete.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Loading approvals…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Approval Box is not yet available on this device. Please answer in the Approval Box app.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Unknown source</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Other</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Remote connection</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Connector</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Requesting AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Reconnecting to Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Couldn’t send it. Your answer is saved. Wait a moment, then try again.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Allow it in Approval Box. This screen will reload automatically when done.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Uses the CLI defaults for model and reasoning effort</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Uses the CLI’s default model</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Uses the CLI’s default reasoning effort</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Uses the selected model and reasoning effort</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Discard the retained selection before choosing another image.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Confirmed that the image was saved.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI default</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>The server image does not match your selection. Your selection is retained.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Selection discarded.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Small image</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Large image</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Authentication required. Your selection is retained.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>If the source image is unavailable, areas outside the current crop cannot be restored.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>The unconfirmed image selection is retained.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>The image was saved, but the display could not be refreshed.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Couldn’t confirm the save result. Your selection is retained.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Separate image editing will be available after the server is updated.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Image saved.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Can’t connect for updates. Reconnecting.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Couldn’t read the conversation export format.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Couldn’t confirm registration. Close this and check the latest status.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>The image endpoint does not match BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Received a response that is not an image.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>The response from BellTeam is not JSON. Check the connection destination.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>The response from BellTeam is empty.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Couldn’t read the response from BellTeam. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>The new-response format was unexpected.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Please sign in to Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Couldn’t read the send response from BellTeam.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Couldn’t read the response from BellTeam.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>The update connection was lost. Reconnecting.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(Couldn’t read the JSON error response)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>If Approval Box is on this phone, tap “Open in Approval Box.” To approve on another device, scan the QR code there, or copy this code and paste it into “Add Another Device” in Approval Box.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Scan the QR code with a phone that has Approval Box, or copy this code and paste it into “Add Another Device” in Approval Box.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Join Code</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>If you can’t scan the QR code, copy this code and paste it into the Approval Box app.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Open in Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Connect again</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Connect to Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Copy code</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Couldn’t connect. Please try again.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Connected to Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Add this device to your Approval Box as a child device.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Remove</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>This device and the parent device are signed in to different accounts. Sign in on this device with the same account (Apple or Google) as the parent device, then display the QR code again.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>QR code to connect to Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Check again</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>This device was disconnected in Approval Box.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Try now</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Connect to Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Waiting for Approval Box approval</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>There is no text or image to send, or a send or load is in progress.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Auto</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Everyone</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Recipient: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Recipients: {0}</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Checking goal</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>(status)</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>MMM d, yyyy, H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} sec</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>(claude-code)</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>(currentStatus)</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>(kind)</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Previous goal: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>No goal set</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Fetched {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Paused goals can be resumed.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Canceling deletes the goal.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}To stop the current process, use the conversation stop button.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>(goals)</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>(availability)</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>(nativeHistory)</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Waiting</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Planning</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Running</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Time unavailable</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Active</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Paused</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Blocked</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Usage limit</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Budget reached</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Complete</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>(terminal)</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Canceled</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Achieved</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Edit</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Resume</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Cancel</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Goals are unavailable for this member.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Inactive. Send a message to resume.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Could not retrieve goal status.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Could not check the current goal. Refresh its status.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Could not check goal status</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Not set</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Usage {0} / budget {1} · work time {2}s</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Tokens used {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Runtime {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Iterations {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI turns shown {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Usage and work time are not yet available.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Tokens used {0} · elapsed {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Could not read the BellTeam response. (outcome)</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Wait for the goal update to finish before saving.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Could not confirm the change result. Check the current status before trying again.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>The conversation changed. Refresh the current goal before trying again.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Could not confirm the change result or current status. Refresh to check.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Could not confirm the change response. Showing the latest status retrieved. Check before taking action.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Could not confirm the goal response. Refresh to check.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Enter the token budget as an integer of 1 or more.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Both accounts: {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>At limit</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0} at limit</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Both accounts are {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>·</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity is at its usage limit. Resets: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>·Returns at {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>·Reset time unknown</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>(currently running on the second account)</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>{0} only</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Resets at {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Reset time unknown</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0} at limit ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0} in use</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Second account</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>First account</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1st account</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2nd account</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>No members are currently using this account</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Members currently using this account: {0}</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Not in use</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Could not confirm the result. Close the input field, then refresh and check the authentication status.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Install latest</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Log out</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Server console code</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone, iPad, and Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Loading…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Log out</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Only this device is signed in</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} devices are signed in</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>This app</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Signed in {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Last used {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Devices signed in to this server</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Choose a PNG, JPEG, WebP, or GIF image.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Each image must be 25 MB or less.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Each file must be 20 MB or less.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Chart records conflict. Showing only readable data.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Will update automatically once fixed.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>({0} JST)</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Current records cannot be read. Showing the last verified state{0}.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Will switch automatically when readable.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, connections {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, built by {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Assigned to {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} is building it</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>{0}'s chart</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Unnamed chart</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>“{0}” ({1}) depends on:</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Depends on the schedule result</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>Depends on {0}'s schedule result</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} wants to start as soon as it is ready</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Depends on this task's completion</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}“{1}” ({2}) must be completed. Built by {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Pending</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Reloading latest records…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Reloading member info…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Started {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Not started yet</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Next task: “{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Predecessor: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Other chart</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Task on another chart</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Not loaded</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>MMM d HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Tasks with unknown dates</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>MMM d</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Could not read chart data. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>No charts yet. Charts created by members in Lattice will appear here.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Updated {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, coordinator chart</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, reminders on</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, active: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, completed {2}/{3}, connections {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Sign in again to display this automatically.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Members create charts in Lattice. Anyone can open them without permission or registration.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>This chart has no tasks yet.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>This chart was not found.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Available after the server is updated.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Charts are not yet available on this server.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Coordinator</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: Assigned to {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Reconnecting to chart…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>Under 1 min</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} min</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} hr {1} min</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} hr</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} d</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Ready</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>In Progress</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blocked</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Not Started</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Untitled task</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>It will appear automatically when records are ready.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>This chart cannot be read yet.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Unlisted member</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Untitled phase</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Unblock this task?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>No blocked tasks.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Couldn’t unblock it. Try again shortly.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Loading blocked tasks…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Blocked tasks are not yet available on this server.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Couldn’t unblock: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Couldn’t unblock</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Reloading blocked tasks…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, reason: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>at {0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Blocked, {0}, {1}, {2}{3}, {4} blocked {5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Today {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Yesterday {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Some charts could not be loaded. Showing those available.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Show QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Scan the QR shown on the device you want to approve. Approve only requests you initiated. Connect both devices to the same network (LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>If there is still no response, allow BellTeam communications (incoming traffic on the same network) in your security software.</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam Subscription</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Copied</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>If you cannot scan the QR, copy this code and paste it into “Paste Code” on the parent device.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>The other device did not receive the response. Show a new QR on it.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Couldn’t sign in. Try again.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Couldn’t process request ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Verification is not available on this device. Scan the QR code with the parent device’s camera.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>The connection was interrupted. Try again with a new QR.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Couldn’t complete the purchase. Try again.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Couldn’t verify the purchase ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>You cannot sign in to that account on this device.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Couldn’t connect. Check your network and try again.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Sign in, then try again.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>No sign-in result was returned. Try again.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Couldn’t sign in ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>If Windows asks about the firewall, allow access.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>To use this app, scan the QR code shown after signing in on a subscribed device such as an iPhone, iPad, Mac, or Android device.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>If you already use BellTeam on another device, sign in with the same account, then scan the next QR code using that device’s camera.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Make this the new parent device during a device change (while the current parent is available)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Back</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>We strongly recommend registering at least one iPhone, iPad, Mac, or Android child device. If the parent device is lost or damaged, these child devices can be promoted to parent. Windows and Linux child devices cannot be promoted.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>I Understand and Continue to Purchase</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>If you lose the parent device and all registered child devices, server-side data cannot be recovered. This is because our privacy policy is to store no personally identifiable information on our service servers, encrypted or otherwise. Data on servers you provide remains there. Your subscription will not be lost because it is managed by Google Play.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Please Read Before Purchase</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Join from Another Device</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>If you already use BellTeam on another device, select “Join from Another Device.”</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Show QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>A QR will appear on this device. Connect both devices to the same network (LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Show New QR</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>This device did not receive the message from your phone. Connect both devices to the same network (LAN), then try again.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>This device did not receive the message from your phone. Connect both devices to the same network (LAN), then try again. Set this PC’s network to “Private network.”</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>That device has no subscription. Scan with a subscribed device.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>This is a different account. Sign in with the same account as the other device.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>The QR is invalid. Show a new QR on the other device.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>The QR expired after 10 minutes. Show a new QR.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>The QR may be invalid, or BellTeam may be outdated on the other device. Update both devices to the latest version, then show a new QR on the other device.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Subscription verified.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Paste the code</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Approve with this code</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>The subscription has ended. Please generate a new QR code.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Allow local network access for this app in Settings, then try a new QR code.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>This PC’s network is set to “Public,” so it may not receive the phone’s response. In Windows, go to Settings → Network &amp; internet and change the connected network to “Private.”</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Control your AI team from your phone or PC.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>Verification QR code</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Scan the QR code with the parent device’s camera. A camera-equipped smartphone used for purchases is recommended.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Copy link</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>It did not reach the other device directly. Use this link to return to the device displaying the QR code.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Open link</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>No subscription yet.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Subscribed (until {0})</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Subscribed.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Verify on a subscribed phone</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Valid until {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Waiting for approval from your device</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Waiting for the phone’s response (until {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Waiting for the phone’s response</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>This QR code works only while this PC is waiting (10 minutes).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>This PC’s settings file is empty.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Settings saved. They will be applied after the current work finishes.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Deletion accepted. Completion cannot be confirmed until the Member disappears from the list.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Could not confirm the deletion result.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>The Member is still listed. Deletion cannot be confirmed.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Could not confirm the deletion request. Check the list before trying again.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Could not confirm the result. Refresh and check the current state before trying again.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Enter a model ID.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Loading model options.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Uses more of your allowance when enabled.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Could not load model options.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>This model does not support Fast mode.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Could not confirm whether the default model is supported.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Fast mode is unavailable for this account.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Could not load the image.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>The large original image is unavailable, so areas outside the current crop cannot be readjusted.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Checking available models…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>When enabled, AI requests to change the CLI, model, or reasoning level are rejected. Changes made here still apply.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Deletes this Member’s project, including conversations, Schedules, and memory, and removes them from Rooms. This cannot be undone.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Stops the AI session and deletes this Member’s project, including settings, conversations, Schedules, and memory. They will also be removed from Rooms. This cannot be undone.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Member details saved.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Deletes this Room’s settings, conversation history, and Schedules. Participating Members will not be deleted.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>This Room’s settings, conversation history, and Schedules will be deleted and cannot be restored. Participating Members and their individual memories will remain.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Could not complete the operation</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Enter a Room name.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>The connection was lost, so the save result could not be confirmed. Check the Room list before trying again.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Could not confirm the save result. Check the Room list before trying again.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>The saved content was confirmed on the server.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>The content saved on the server does not match your input. Your input has been kept.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Could not confirm the save result. Your input has been kept.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>The original image is unavailable, so areas outside the current crop cannot be readjusted.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Could not confirm that the folder was created. Check the list.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Create and save this folder</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>No folders</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Enter a folder name.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Names cannot contain “/”.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Names cannot contain “\”.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Names cannot contain “:”.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>“.” and “..” cannot be used as names.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>The name contains invalid characters.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>The name is too long (255 bytes max).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Enter a folder. This is where the Seat starts on the Machine.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Could not load the folder list. Check the connection and try again.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>This Machine is not registered.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>This folder cannot be used</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>There are too many folders to show them all.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>This Machine cannot be reached right now. Make sure {0} is awake and on the same network, then try again.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>This BellTeam does not yet support the folder picker. Enter the path under “Other Method.”</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>This folder does not exist on {0}. Create it or select an existing folder</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>This is a file. Select a folder</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Select a folder the user on this {0} can write to</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac will not allow this folder to be opened. Select a folder outside Desktop, Documents, or Downloads, or enable “Allow full disk access for remote users” under Remote Login</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} will not allow this folder to be opened. Select a folder the user on this {1} can open</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Cannot start on the Machine: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Cannot start on the Machine.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Settings will be applied after the current work finishes. Application has not yet been confirmed.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>The CLI accepted the settings change.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>These are the saved preferred settings. Application to the running CLI is unconfirmed.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Preferred settings for the next launch.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Secret information is required.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>A decision is needed.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>A new message arrived in the Room.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>A reply arrived.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Member</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Working · Summary not set</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Working · Summary expired</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Idle</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Work status unavailable</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>This Mac’s login password (used once, never saved)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Used once, then deleted. It is not saved or sent in conversation.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Contacted another Member</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Image</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Connected</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Not connected</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Failed</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Connected to 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>None</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Readable vaults: {0}  SSH keys: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Readable vaults: {0}  No SSH keys found. Add an SSH key to a readable vault or give the service account access to a vault containing one.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Checking the 1Password connection…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Connected. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Couldn’t connect. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Disconnected.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Paste the service account token (the string beginning with ops_).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>M/d/yyyy h:mm tt</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>M/d</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>h:mm tt</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>hh:mm tt</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Couldn’t load the Schedule list.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Couldn’t load the add-on settings. Check the connection and authentication.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Couldn’t confirm that the settings were saved and applied. Close this and check the latest status.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}/{1} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>This PC’s time zone couldn’t be converted to a region name such as Asia/Tokyo.</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Next run TBD</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>TBD</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Enter what to run.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Select the days of the week.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>This Schedule recurrence isn’t supported.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Apply error</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Enabled</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Disabled</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Not set</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Couldn’t load the Schedule owner.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Schedule</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>SMTWTFS</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} isn’t running a task now. You can continue with a new request in the same conversation.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Queued</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Running</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Stop requested. You can continue the conversation.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Couldn’t confirm the result of the stop request. Check the status before trying again.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>No processes are excluded from “working.”</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Approved {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Approved</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, target {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Processes here don’t count as “working” even when running in a Member’s Seat. They are added only when a Member’s proposal is approved in the Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>This server version can’t read this list yet.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Unlisted process</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, target {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Proposed removal: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Proposed addition: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Proposer unknown</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>·{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>·Approved, waiting for availability</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Proposed by {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>This process was no longer on the list.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Couldn’t remove it because the list couldn’t be loaded. Wait a moment and try again.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Couldn’t confirm whether it was removed. Reloading the list. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Everyone</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>No target</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>{0}’s child Seat{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Unnamed process</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>The screen changed. Check it again</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Answer using a key</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>The Seat isn’t running</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Not signed in as Owner</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Couldn’t send</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Awaiting approval</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>It was answered elsewhere or is no longer awaiting approval.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Allow once</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Deny</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Couldn’t send now. Try again.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Awaiting approval</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Check the Bot’s screen</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Sending answer…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Choose from {0}</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>No {1} matches “{0}”</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>No readable SSH keys in 1Password.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>No readable passwords in 1Password.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Couldn’t load the 1Password {0} list.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Paste here</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Enter here</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Loading 1Password {0}…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>The selected {0} is retrieved from 1Password when used. The {1} isn’t sent to the conversation.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>The reference isn’t sent to the conversation. The value is retrieved from 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Enter the sudo password. If you use 1Password, complete “1Password Integration” in Settings to select it from a list here. The value isn’t sent to the conversation and is saved in BellTeam’s user storage.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Paste the private key exactly as-is (starting with “-----BEGIN OPENSSH PRIVATE KEY-----”). If you use 1Password, complete “1Password Integration” in Settings to select a key from a list here. The value isn’t sent to the conversation.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>The value isn’t sent to the conversation. It is saved in BellTeam’s user storage.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>key</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>password</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Choose from 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Retrieve from 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Enter a 1Password reference beginning with op://.</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Provide Password</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Provide &amp; Continue</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Save &amp; Continue</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>This server version has no 1Password key list. Paste and save the key.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>This server version has no 1Password password list. Enter and save the password.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Enter an HTTPS URL or an HTTP URL for localhost or LAN. Paths, credentials, queries, and fragments aren’t allowed.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Checking</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Check</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Couldn’t save the changes. Showing the current status.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Couldn’t confirm the result of the stop request. Showing the current status.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Reloaded the current status after communicating.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Not installed</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Installing</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Installation failed</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Authenticated</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>View details</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Re-authenticate</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Not authenticated</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Authenticate</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Authenticating</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Continue</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Select a CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Select a model.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>The saved model is no longer available. Select another.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>This model does not support reasoning effort.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Select a reasoning effort supported by this model.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Could not load the summary AI settings.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Stopped</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Cannot verify</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Running</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>All members are ready to work.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Sending a stop command to all members.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Stop command sent to all members. Turn this OFF to accept requests again.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Could not verify that all members stopped. Global Stop remains ON.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Members not confirmed stopped: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>Cannot verify AI authentication status</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Checking {0} authentication{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0} authentication is in progress on the official site{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} is awaiting an authentication code{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Cannot verify {0} status{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} requires login{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0} authentication failed{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>({0} more)</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Could not install {0}</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} is not installed yet</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>All authenticated</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Checking authentication status</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Authenticating</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Awaiting code</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Login required</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Name, photo, and bio</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Connected server and login method</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Behavior when opening conversations</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Monthly subscription for using AI in the app</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Update server components</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>App version</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Stop all members’ AI at once</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Checking the official status.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Could not check the status. Use “Refresh Status” to try again.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Not finished yet. Use “Open Official Site” to authenticate on the official site.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Not finished yet. Paste the authentication code shown on the official site below, then select “Send Authentication Code.”</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI account authentication and switching at usage limits</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Sending the authentication code.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Waiting for the official response. Stay on this screen until it finishes.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Authenticated.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>No reason was provided.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Authentication failed. Reason: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Log in again. Use “Authenticate” to authenticate on the official site.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Work summaries and automatic Room respondent selection</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Mac, Windows, and Linux machines that run member Seats, and their keys</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Processes that run in Seats but do not count as work</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Allow members to use 1Password keys</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Deliver member messages to this Device</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Your rules that the team follows</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Settings for notifications and more</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Could not load the list</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Could not load the latest list ({0} on last load)</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} total · {1} proposals awaiting approval</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} total</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>None</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>{0} features could not be applied</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} in use</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} not set</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} off</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>No features in use</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Low</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Medium</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>High</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Maximum</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Disabled on server</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Receiving</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Server disabled</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Device notifications are off</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Off in OS</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Registration failed</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Not delivered to this Device</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Not registered</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Delivered to this Device</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>{0} vaults · {1} SSH keys</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Connected</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Not connected yet</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Connection failed</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Could not load rules</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>No rules yet</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} rules</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} lines of rules</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Could not load Global Stop status</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Not selected yet</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Cannot check the machine list</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>No machines yet</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} machines</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0} · {1} devices missing keys</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Configured</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profile</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Display</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Usage, Billing &amp; Transfer</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Update</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>About</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Stop All</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Restrictions</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrations</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Advanced</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Restrictions for the whole team</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call integration, 1Password, and more</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Activity exclusions and diagnostics</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>You &amp; Your Team</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI &amp; Members</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Notifications &amp; Display</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Connections &amp; Integrations</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Server Management</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Account &amp; Device Transfer</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI Sign-In &amp; Switching</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Team Support AI</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Devices</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Activity Exclusions</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Notifications</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Team Rules</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Extra Features</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Connection</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude Account</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Updating</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Update Available</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Up to Date</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>This server has not registered this address. Add it from the server console, or select “Add Current Address” in an app that is already connected.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Sign in with Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Sign in with Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>A browser will open. You’ll return to this app after signing in.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>The sign-in result did not reach this app. Sign in again using this computer’s browser.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>The server is still starting.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Enter the code shown in this server’s console. It is only used once.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>The setup code is incorrect or expired. Enter the new code shown on the server.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Setup Code</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>This server requires the setup code shown on the server.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Sign in to BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Signing in via browser…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Authentication required.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>No conversation is available to test reading.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>An object is required.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Could not read new data. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Already available.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Check that it matches the confirmation number shown on the device signing in.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Close</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Approve another device?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Device: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Scan the QR shown on the device signing in, or enter its code.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>This device has no subscription. Subscribe first.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>This sends proof of this device’s subscription to the device whose QR you scanned. Approve only if that device is in front of you and you initiated this.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>Could not scan the QR. Enter the code instead.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Scan QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Approve Another Device</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Approve</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Approval sent.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Buy ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Buy ({0} {1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>Free for the first {0} days.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Free for the first {0} weeks.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Free for the first {0} months.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Free for the first {0} years.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Not approved.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>This product has not loaded yet. Try again.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Sign-in was canceled.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>This device’s sign-in details could not be read. Sign out, then sign in again.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Something went wrong ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Connect to Server</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transfer from Phone</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transfer canceled.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Check that it matches the confirmation number shown on your phone.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Confirmation Number</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Code</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>Scan this QR in BellTeam on your subscribed phone. If you cannot scan it, enter the code below.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Transfer Subscription from Phone</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Waiting for phone approval…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>No approved devices.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Approved Devices</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>The subscription endpoint is not configured yet.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>That device already has access.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Weekly</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Monthly</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>Every 3 months</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>Every 6 months</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Yearly</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Recheck</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Sign Out</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Signed in via browser</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Signed in with Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Not signed in.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Waiting for browser sign-in…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Subscribed</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Not Subscribed</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Cancel via Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Cancel</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Stop</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Stop with Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>This stops all other devices signed in to this account. You can keep using this device. Sign in again in your browser. Choose the method you used to sign in.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>This stops all other devices signed in to this account. You can keep using this device. Sign in with Google again.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Stop All Other Devices</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Account &amp; Subscription</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>You can’t purchase here on a device signed in through a browser. Transfer access from the phone with the subscription.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Subscribed ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Purchase on an iPhone, iPad, or Mac, then sign in to this server.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>First month free</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Manage or Cancel</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Will not renew. Available until {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>This app requires a subscription. To use it for free, build it yourself from the public source code.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>¥980/month (tax included)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Purchase</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Free trial active.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Purchases aren’t available on this device. A subscription purchased through {0} can also be used with this app on the same server.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Valid until: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Verify Purchase</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>The key was added to {0}, but the connection could not be verified. Select “Check Connection.”</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>The Mac refused the connection. Make sure “Remote Login” is on under Mac “System Settings &gt; General &gt; Sharing.”</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0} refused the connection. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>This key may not have been added to {0} yet.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>{0} could not be reached. Make sure {1} is awake and on the same network. It will resume automatically when it wakes.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>The device is asleep or unreachable over the network. It will resume automatically when the device wakes.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>The SSH key is missing or unusable. Check “Key” below.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>This device’s host key is not trusted yet, or it changed. Check the fingerprint under “Verify Host Key.”</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>This device registration was not found. Reload the list.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Couldn’t determine why it can’t connect. Wait a moment and check again.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} is not a Boolean.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux machine</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>The device selection is invalid. Select the device again from the list.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>The folder must be an absolute path on the device starting with a drive (e.g. C:\Users\alice\work\app). Use only “\” as the separator; “/”, “.”, “..”, empty segments, and a trailing “\” are not allowed.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>The folder must be an absolute path on the device starting with “/” (e.g. /Users/alice/work/app). “.”, “..”, empty segments, and a trailing “/” are not allowed.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Specify both the device and folder. Leave both empty to run inside BellTeam.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Invalid host. Enter only an IP address or hostname.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Couldn’t read the device list stored in BellTeam. Ask the administrator to check it.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>The device feature is not running on the server right now. Wait a moment and reload.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>The key contents are not sent from this screen. Enter them only in the input field that opens.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Couldn’t determine the key type. Reopen this screen.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>The key input field can’t be opened right now. Wait a moment and try again.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam couldn’t prepare the connection to the device. Update the BellTeam server and try again.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>The device connection changed during setup. Select “Set Up” again.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Invalid user. Enter the name used to sign in to the device.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>The port must be a number from 1 to 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>The device ID may contain lowercase letters, numbers, and hyphens.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Select the device owner again.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Invalid input. Check each field.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>That device ID is already registered. Use a different ID.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>The fingerprint entered did not match the device’s current host key. Trust was not renewed. Check the fingerprint on the device again.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Incorrect password.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>This {0} does not accept password sign-in. Change the settings on {1}, or add the key another way.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Couldn’t verify that it was added. Try again</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>The device connection changed while the key was being added. Try again.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Couldn’t connect to {0}. Make sure {1} is awake and on the same network, then try again.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>The SSH key could not be used. Set it up again under “Key” below, then try again.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Couldn’t add the key to {0}. Try again.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Device owner</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>My device</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port is not an integer.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Enter the fingerprint shown on the device.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>The fingerprint must start with “SHA256:” followed by 43 characters. Enter it exactly as shown on the device.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>The device ID may contain lowercase letters, numbers, and hyphens, and must start with a lowercase letter or number (e.g. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Enter only an IP address or hostname for the host (e.g. 192.168.1.12). Do not include user@, a port, or a path.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>The user is the name used to sign in to the device (e.g. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>The port is a number from 1 to 65535 (usually 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Couldn’t load the status. Will continue after reconnecting…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Invalid device format.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>terminalId is missing.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Verify this {0} first. A password will not be requested until the host key is verified.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Set up the SSH key first. There is no key to add yet.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>The password input field can’t be opened right now. Wait a moment and try again.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>This BellTeam does not yet support adding a key to {0} from the app.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Set Up Again</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Set Up</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Key on Device</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Key Stored in BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Add OpenSSH Server under Windows “Settings &gt; System &gt; Optional Features,” then start the sshd service.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Install openssh-server on Linux, then start sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Turn on “Remote Login” under Mac “System Settings &gt; General &gt; Sharing.”</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Connected</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Can’t Connect</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>This BellTeam does not yet support setting up keys from the app</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Couldn’t read the Claude Code update result</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} is not a string.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Awaiting Setup</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code is up to date{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Updated Claude Code{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Couldn’t update Claude Code. The installed version will remain in use</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH Key</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo Key</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Adding the key to {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Couldn’t read this PC’s IPv4 address. Enter the host.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>This PC is signed in with a domain account. For the user, enter the name used to sign in through SSH.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>This PC’s host key file is missing ({0}). Add OpenSSH Server, start the “OpenSSH SSH Server” service once, then check again. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Couldn’t read this PC’s host key file (permission denied). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Couldn’t read this PC’s host key file (couldn’t open it). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>This PC’s host key file is not an ed25519 key ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Could not read this PC's host key file format. No trust data was saved. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Could not read this PC's host key. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>Add OpenSSH Server under “Settings &gt; System &gt; Optional features” in Windows, then start the “OpenSSH SSH Server” service.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH Server is not enabled.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Could not determine whether OpenSSH Server is enabled.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>You can verify it by entering the fingerprint under “Other method.”</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>The device responding at this address is not this PC. Check the host entry. No trust data was saved.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>The Device's connection target changed during verification. Select “Verify this PC” again.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam cannot verify this PC right now. Make sure the PC is awake and on the same network, then try again later.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Accepted · Completion unconfirmed</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Completion unconfirmed for some recipients</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Messages with images cannot be forwarded yet. Send the text only as a new message.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>The message to forward was not found. Refresh the screen and try again.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Files must be 20 MiB or less each, with up to 5 per message. Reduce their size or send them separately.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>The forwarded content was not accepted.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>MMM d (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Forwarded</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Shared · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Shared</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(Image)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Original message not found</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Non-image files cannot be shared yet. Remove them and send only text, URLs, and images.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>The shared content was not accepted. Text is limited to 20,000 characters and 20 URLs.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Confirming receipt</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Accepted · Pending</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Canceled</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Delivery failed</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Original message unavailable</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Could not verify the update information response format.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Could not verify the update plan response format.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Could not verify the update plan targets.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>The same plan cannot be run while a request result is unknown. Check the original request or get a new plan.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Could not confirm the result of the same update request. Check it without resending.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Review the update plan and agree to any required restart.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>The update was not accepted. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Could not confirm acceptance. Check the result for request ID {0}. The update will not be resent automatically. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Submitting</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Accepted</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Not accepted</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Unsupported version</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Matches release</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Compatibility unconfirmed</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Checking</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Update failed</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Could not complete the update. See “Details” for the reason.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Updated</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>Updated {0}.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>Update available for {0}</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>A new version is available.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} updates available</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>New versions are available for {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Checking if everything is up to date.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Everything is up to date</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>No new updates are available right now.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>All available updates are installed</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>No version compatible with the current system is available for {0} yet. You can update here when one is available.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Wait a while, then check again.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Could not check for updates</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Check your connection and try again.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Updating</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. You can close this screen while it finishes.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Checking update result</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>The update result has not been confirmed yet.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Built-in </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Updated {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>MMM d H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Successful</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Preparing</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Switching to the new version</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Reconnecting</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Verifying operation</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Update complete</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Checking result</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Review before rollback</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Roll Back</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Before Updating</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Start Update</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Review Server Plan</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Run</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Unknown version</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Built-in version</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Released {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Latest release</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Current version</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>You are</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Purpose</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Context</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>When</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Do</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>May</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Do not</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Reason</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Default</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Subagent:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Login required.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>Pasted image.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Wait for the files to finish loading before adding more.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Couldn't load the files. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Checking connection…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Log in to this server.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>The server rejected authentication. Check the server settings.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Connected</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Couldn't connect.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Online</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>{0}-member Room</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Edit Room</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Edit Members</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Export failed ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Fast</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Forwarding is not available.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>The result could not be confirmed. Refresh and check the current state before trying again.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Forwarding was accepted, but the conversation could not be refreshed. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Room</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Connected · Receiving updates</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Receiving updates stopped.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Reconnecting for updates…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Synthetic preview data</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Previewing the Windows app</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Technical Partner</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>This is synthetic preview data.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Windows app development</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex is waiting for approval.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} online</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Pin</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Working</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · Idle</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>I want conversations to be easy to read on Windows too.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Previewing images and cards.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Preview input</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Where should we start?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>View image</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Export conversation</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profile
+
+Position
+{2}
+
+Background, appearance, and relationships
+{3}
+
+Personality and mindset
+{4}
+
+Speaking style
+{5}
+
+Responsibilities
+{6}
+
+AI
+AI type: {7}
+Model: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Work shared in this Room
+{1}
+
+Members
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Select a Member or Room on the left to start a conversation.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Couldn't load the automatic responder setting. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>The save was accepted, but the list refresh could not be confirmed. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Remove attached image {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Refreshes every second</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>The send was accepted, but the conversation could not be refreshed. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Loading image…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Sending…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Send</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Screen is blank</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Starts with the next message</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Not connected to BellTeam. Open BellTeam, connect, and share again.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Nothing to share.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>The share was accepted, but the conversation could not be refreshed. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Logged out.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Stopping…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>At the same desk as your team.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Set up a connection.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>No login result was received. Try again with a new code.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>The code is incorrect or has already been used.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Couldn't verify the login details.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Wait a moment and try again.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam rejected the login ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Switch run mode</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>View Seat details</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP status and reconnect</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Conversation progress stream</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Default (Coordinator)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Default: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>To {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Enter a memory limit from 1 to 1024 GB. Leave blank to use the container limit.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Enter an early sleep percentage from 10% to 95%.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Enter a nudge hold percentage from 15% to 99%.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>The early sleep percentage must be lower than the nudge hold percentage.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Enter a Seat idle time from 1 to 1440 minutes.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Preparing.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Applying. BellTeam will restart and may be unavailable briefly.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Applied.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Failed to apply.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Couldn't read the status ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Restored the original memory limit.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Restoring the original memory limit also failed. Check the server status.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Couldn't restore the original memory limit. Check the server status.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Enter a container memory limit from {0} to {1} GB. Leave blank for no limit.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Memory Control</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Set memory for Seats and the container memory limit.</value></data>
+</root>
