@@ -129,6 +129,15 @@ enum AvatarPortraitCache {
 }
 
 @MainActor
+/// A list of names read aloud or shown inline: Japanese keeps its historical joiner, other languages follow the OS list style.
+enum ListJoiner { case comma, dot }
+extension Array where Element == String {
+    func listJoined(_ joiner: ListJoiner = .comma) -> String {
+        if Locale.current.language.languageCode?.identifier == "ja" { return joined(separator: joiner == .dot ? "・" : "、") }
+        return ListFormatter.localizedString(byJoining: self)
+    }
+}
+
 enum BellDate {
     private static let parsed = NSCache<NSString, NSDate>()
     private static let precise: ISO8601DateFormatter = {

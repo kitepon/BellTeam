@@ -27,9 +27,8 @@ Language follows the OS setting; there is no in-app picker.
 ## Layout fit data (Owner 11/28: layout never changes)
 `scripts/apple-string-sites.py <build dir> <out.json>` records, for each catalog key, every call site (file, line) and the layout limits written on that view chain (`lineLimit`, `minimumScaleFactor`, fixed frame width, `fixedSize`, `truncationMode`). The translation step reads it to fit each string. Limits that come from a parent container are not seen (limits is empty then); the per-language screenshot check catches overflow.
 
-## Joiners (step 2 plan)
-Twelve sites still join pieces with 「、」 or 「・」 in code (RunningExclusions:68, ApprovalsView:197/744, SettingsStatus:281, GoalsView:381, MachineEventView:263, UpdateView:154/157/164/230, LatticeListView:498, ConversationView:343/1343). Plan, one change per kind, ja output kept identical where the ja source says so:
-- **Lists of names** (members, fields, components, labels): `ListFormatter.localizedString(byJoining:)` (OS locale; ja gives 「A、B、C」, en gives "A, B, and C"). Sites that today join with 「・」 (ApprovalsView:744, GoalsView:381, UpdateView:157, SettingsStatus:281) keep 「・」 in ja through a catalog format string per list kind (`"\(a)・\(b)"` placeholders) and take the list formatter in other languages.
-- **Meta separators** (ConversationView:1343 name · time): one catalog format string `"\(name)・\(time)"`.
-- **Fragments with a leading 「、」** (LatticeListView:498 accessibility label): one catalog format string for the whole label instead of appended pieces.
-After the change the entries leave string-literals-allowed.txt (SettingsStatus:281 and ConversationView:1343).
+## Joiners
+Lists of names go through `[String].listJoined(_:)` (Design/BellTheme.swift): Japanese keeps its historical joiner (`.comma` 「、」 or `.dot` 「・」, output byte-identical), every other language uses `ListFormatter.localizedString(byJoining:)` (OS locale). Pieces that are not a list of names are whole catalog strings: name・time (ConversationView, `"%@・%@"`), and the Lattice chart accessibility label (a list of separately localized parts, LatticeListView).
+
+## Translations (step 2)
+All 42 target LTR locales of `config/i18n-locales.json` (`apple` ids) are filled in the four catalogs from the shared glossary (`docs/i18n-glossary.md`) and the slot limits from `apple-string-sites.py`. Language follows `Locale.current` only. `scripts/check-apple-strings.py` is unchanged; key and placeholder parity per locale is checked by `scripts/check-apple-catalogs.py`.

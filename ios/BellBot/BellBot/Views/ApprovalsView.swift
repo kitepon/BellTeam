@@ -196,7 +196,7 @@ private struct ApprovalCard: View {
         parts += [decision.title, ApprovalText.originCaption(decision)]
         if let deadline = ApprovalText.deadline(decision.deadline) { parts.append(deadline) }
         if !done { parts.append(decision.linkNote) }
-        return parts.joined(separator: "、")
+        return parts.listJoined()
     }
 }
 
@@ -677,7 +677,7 @@ private struct ApprovalDetailView: View {
                         .background(o.recommended ? AnyShapeStyle(BellTheme.violet) : AnyShapeStyle(LatticePalette.lane), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(o.recommended ? String(localized: "\(o.label)、推奨") : o.label)
+                    .accessibilityLabel(o.recommended ? [o.label, String(localized: "推奨")].listJoined() : o.label)
                 }
                 Button { choice = .text } label: { Label("選ばずに、指示を書いて返す", systemImage: "pencil") }
                     .font(.system(size: 13.5, weight: .semibold)).padding(.top, 2)
@@ -803,7 +803,7 @@ private struct ApprovalDetailView: View {
         case "created": return String(localized: "依頼を受け付けました")
         case "amended":
             let fields = (entry.fields ?? []).compactMap { fieldWords[$0] }
-            return fields.isEmpty ? String(localized: "内容を直しました（修正あり）") : String(localized: "内容を直しました（修正あり）：\(fields.joined(separator: "・"))")
+            return fields.isEmpty ? String(localized: "内容を直しました（修正あり）") : String(localized: "内容を直しました（修正あり）：\(fields.listJoined(.dot))")
         case "held": return String(localized: "保留にしました")
         case "unheld": return String(localized: "保留を戻しました")
         case "answered": return String(localized: "答えました")

@@ -157,7 +157,7 @@ enum SettingsSummary {
         if let onePass, OnePasswordState(onePass) == .connected { active.append("1Password") }
         if let callBridge, callBridge.status == "enabled" { active.append(callBridge.title) }
         if !active.isEmpty {
-            return SettingsStatus(line: String(localized: "\(active.joined(separator: "・"))を連携中"), badge: String(localized: "連携中"), tone: .green)
+            return SettingsStatus(line: String(localized: "\(active.listJoined(.dot))を連携中"), badge: String(localized: "連携中"), tone: .green)
         }
         return SettingsStatus(line: String(localized: "まだ連携していません"), badge: String(localized: "未連携"), tone: .gray)
     }

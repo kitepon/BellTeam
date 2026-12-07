@@ -298,7 +298,8 @@ struct HarnessAuthenticationView: View {
             Button("削除しない", role: .cancel) { }
             Button("認証を削除", role: .destructive) { run(.remove) { try await flow.remove() } }
         } message: {
-            Text("\(title)の保存された認証を削除します。認証し直すまで、このAIは使えません。" + (flow.harness.id == "claude" ? "動いているメンバーは、再起動するまで今の認証で動き続けます。" : ""))
+            let removal = String(localized: "\(title)の保存された認証を削除します。認証し直すまで、このAIは使えません。")
+            Text(flow.harness.id == "claude" ? removal + String(localized: "動いているメンバーは、再起動するまで今の認証で動き続けます。") : removal)
         }
         .task { if installFlow.install?.isMissing != true { await perform(method: "GET") { try await flow.refresh() } } }
         // The press ended and the CLI is there: the login can be read now.

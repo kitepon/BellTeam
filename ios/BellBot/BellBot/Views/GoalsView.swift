@@ -384,7 +384,7 @@ private struct GoalCard: View {
                         .font(.footnote).foregroundStyle(BellTheme.muted)
                 }
                 if !unavailableActions.isEmpty {
-                    Text("今のゴールでは\(unavailableActions.joined(separator: "・"))を操作できません。")
+                    Text("今のゴールでは\(unavailableActions.listJoined(.dot))を操作できません。")
                         .font(.footnote).foregroundStyle(BellTheme.muted)
                 }
                 if presentation == .page && snapshot.goal != nil {

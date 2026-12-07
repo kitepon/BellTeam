@@ -151,17 +151,17 @@ struct UpdateContent: View {
         case .failed: ("xmark.circle", String(localized: "更新できませんでした"), String(localized: "更新を完了できませんでした。理由は「詳細」で確認できます。"), BellTheme.muted)
         case .completed: ("checkmark.circle.fill", String(localized: "更新しました"), String(localized: "\(updatedNames)を新しい版にしました。"), BellTheme.mint)
         case .available: ("arrow.down.circle.fill", candidates.count == 1 ? String(localized: "\(candidates[0].name)を更新できます") : String(localized: "\(candidates.count)つ更新できます"),
-                          candidates.count == 1 ? String(localized: "新しい版を使えます。") : String(localized: "\(candidates.map(\.name).joined(separator: "・"))に新しい版があります。"), BellTheme.violet)
+                          candidates.count == 1 ? String(localized: "新しい版を使えます。") : String(localized: "\(candidates.map(\.name).listJoined(.dot))に新しい版があります。"), BellTheme.violet)
         case .upToDate: ("checkmark.seal.fill", String(localized: "すべて最新です"), String(localized: "今のところ、新しい更新はありません。"), BellTheme.mint)
         case .waiting(let names): ("checkmark.seal.fill", String(localized: "更新できるものはすべて最新です"),
-                                   String(localized: "\(names.joined(separator: "・"))は、いまの本体に合う版がまだありません。合う版が出ると、ここで更新できます。"), BellTheme.mint)
+                                   String(localized: "\(names.listJoined(.dot))は、いまの本体に合う版がまだありません。合う版が出ると、ここで更新できます。"), BellTheme.mint)
         case .unknown: ("questionmark.circle", String(localized: "更新を確認できませんでした"), String(localized: "時間をおいて、もう一度確認してください。"), BellTheme.muted)
         }
     }
 
     private var updatedNames: String {
         let ids = operation?.plan.targets.map(\.componentId) ?? []
-        return ids.map { id in updates.inventory?.components.first { $0.id == id }?.name ?? id }.joined(separator: "、")
+        return ids.map { id in updates.inventory?.components.first { $0.id == id }?.name ?? id }.listJoined()
     }
 
     @ViewBuilder private var primaryButton: some View {
@@ -227,7 +227,7 @@ struct UpdateContent: View {
         let wording = Self.planWording(plan)
         return VStack(alignment: .leading, spacing: 12) {
             Text(wording.title).font(.headline)
-            Text(names.joined(separator: "、")).font(.body.weight(.semibold))
+            Text(names.listJoined()).font(.body.weight(.semibold))
             if let raw = wording.serverPlan {
                 Text(raw).font(.caption.monospaced()).foregroundStyle(BellTheme.muted).textSelection(.enabled)
                     .accessibilityIdentifier("update-server-plan")
