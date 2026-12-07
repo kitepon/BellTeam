@@ -285,7 +285,7 @@ test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ�
   assert.match(js, /\(curSpecial\(\) \|\| tab\) && \(state\.rail \|\| window\.innerWidth <= 820\)\) \$\('sidebar'\)\.classList\.add\('hidden'\)/)
   assert.match(js, /async function surfaceBrowserTab/)
   assert.match(js, /await surfaceBrowserTab\(\)/)
-  const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
+  const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n          <div class="browser-tabs"/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
 })
 
@@ -492,4 +492,29 @@ test('ホームボタン: ≡の直下、インラインSVG、Welcomeに戻る�
   assert.match(js, /\$\('homeBtn'\)\.onclick = \(\) => \{ state\.home = true; showActive\(\) \}/)
   for (const s of ['state.home = false\n  showActive()', "() => { state.home = false; state.activeSpecial = ''", 'curSpecial() === kind, () => { state.home = false;', "state.activeSpecial = ''\n  state.home = false"]) assert.ok(js.includes(s), s)
   assert.doesNotMatch(/function showActive[\s\S]*?\n\}\n/.exec(js)[0], /state\.tabs = |state\.special = /) // Home never closes a tab
+})
+
+test('DOMミラー: 2枚のスクリプト無しsandbox iframe、判定理由はサーバー契約と一致、パネルCSPは画像/CSS/フォントだけ緩め、スクリプトは許さない', async t => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const { FALLBACK_REASONS } = await import('../src/browser/dom-mirror.mjs')
+  const body = renderWorkspacePanelHtml().split('<body')[1]
+  const frames = [...body.matchAll(/<iframe id="domFrame[AB]"[^>]*>/g)].map(m => m[0])
+  assert.equal(frames.length, 2)
+  for (const f of frames) { assert.match(f, /sandbox="allow-same-origin"/); assert.doesNotMatch(f, /allow-scripts|allow-forms|allow-popups|allow-top-navigation/) }
+  // client list == server list, so a reason the client sends is always one the server accepts
+  const client = JSON.parse(/const DOM_FALLBACK_REASONS = (\[[^\]]*\])/.exec(js)[1].replaceAll("'", '"'))
+  assert.deepEqual(client, FALLBACK_REASONS)
+  for (const type of ['renderMode', 'dom_snapshot', 'dom_scroll']) assert.ok(js.includes("msg.type === '" + type + "'"), type)
+  for (const sent of ["type: 'setRenderMode'", "type: 'domFallback'", "type: 'domInput', action: 'click'", "action: 'input'", "action: 'key'", "action: 'scroll'"]) assert.ok(js.includes(sent), sent)
+  assert.match(js, /Math\.max\(errors, broken\) >= 5/); assert.match(js, /setTimeout\(\(\) => \{[\s\S]*?\}, 2000\)/)
+  assert.match(js, /docHeight > 800 && Math\.abs\(height - docHeight\) \/ docHeight > 0\.4/)
+  assert.doesNotMatch(js, /\.srcdoc = .*\+/) // the snapshot is assigned as is, never concatenated into markup
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const { openPath } = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  const open = await fetch(ownerBase + openPath, { redirect: 'manual' })
+  const page = await fetch(ownerBase + '/api/workspace/panel/', { headers: { cookie: open.headers.get('set-cookie').split(';')[0] } })
+  const csp = page.headers.get('content-security-policy')
+  assert.match(csp, /script-src 'self';/); assert.match(csp, /img-src 'self' data: blob: https: http:;/); assert.match(csp, /font-src 'self' data: https: http:;/)
+  assert.doesNotMatch(csp, /script-src[^;]*(https?:|\*|unsafe)/)
 })

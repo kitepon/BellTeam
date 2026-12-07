@@ -153,6 +153,13 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 #pane-browser .instruct-bar button { flex-shrink: 0; }
 .browser-tabs { display: flex; gap: 4px; padding: 4px 10px; background: var(--inset); border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; }
 .browser-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--stage); overflow: hidden; position: relative; }
+.dom-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; display: none; }
+.browser-stage.dom-on .dom-frame { display: block; }
+.browser-stage.dom-on .dom-frame.front { visibility: visible; }
+.browser-stage.dom-on .browser-canvas { display: none; }
+#renderPill { flex-shrink: 0; }
+#renderPill button { padding: 1px 8px; font-size: 11px; white-space: nowrap; }
+#renderPill button:disabled { opacity: 0.4; }
 .browser-canvas { max-width: 100%; max-height: 100%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; }
 .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
 .modal-backdrop.open { display: flex; }
@@ -289,6 +296,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
         <div class="pane" id="pane-browser">
           <div class="browser-bar">
             <select id="browserSessionSelect" title="稼働中ブラウザセッション"></select>
+            <div class="pill" id="renderPill" title="表示方式"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">映像</button></div>
             <button id="navBackBtn" title="戻る">←</button>
             <button id="navForwardBtn" title="進む">→</button>
             <button id="navReloadBtn" title="再読込">↻</button>
@@ -300,6 +308,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
           <div class="browser-tabs" id="browserTabStrip"></div>
           <div class="browser-stage">
+            <iframe id="domFrameA" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
+            <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <div id="browserEmptyHint" style="position:absolute;color:var(--muted);text-align:center;padding:16px;">
               「👤 オーナー用ブラウザ起動」を押すか、Botからの操作引き継ぎセッションを選択してください。
