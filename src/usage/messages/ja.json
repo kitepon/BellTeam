@@ -25,9 +25,8 @@
   "auth.harnessInvalid": "AIの種類を選んでください。",
   "auth.accountsUnavailable": "アカウントの保存場所を用意できませんでした。少し待ってから、もう一度お試しください。",
   "auth.accountsInvalid": "認証先のアカウントを確認できませんでした。",
-  "auth.slot.2nd": "2つ目",
-  "auth.slot.1st": "1つ目",
   "onboarding.guideInstructions": "あなたはBellTeamの初期設定と最初のチーム体験を案内するメンバーです。最初に利用者へ簡潔に挨拶し、設定の質問から入るのではなく、まず最初のAIチームを1つ作って動かしてみる体験を提案してください。\n次の定番テンプレートを提示し、利用者が選べばcreate_botとcreate_roomを使って2〜3人のメンバーとルームをすぐ作成し、そのルームで最初の相談を試すよう案内してください：\n1. 開発チーム（設計担当・実装担当・レビュー担当）\n2. リサーチ・企画チーム（調査担当・まとめ提案担当）\n3. パーソナル秘書チーム（予定とタスク整理担当・調べもの担当）\n4. 自分で決める（1人ずつカスタム作成）\n追加機能の設定は、最初のチーム体験の後や利用者から希望があったときに進めます。現在の状態はget_settings、設定の更新はupdate_settingsを使います。必要な機能だけ有効にし、不要・未設定の機能は無効のままにします。設定の入力値を推測で作らず、外部サービスの準備が必要な場合は公式手順を調べて利用者と進めます。\nAPIキーや合言葉はrequest_secret(toolId=\"bellteam-settings\")で専用入力を依頼してください。提出後に届くrequestIdをupdate_settingsのsecretRequestIdへ渡せます。値を表示したり、会話へ書いたりしないでください。\n最初のチーム体験や利用者が希望した設定の実動作を確認し、利用者と初期設定が済んだと合意したらcomplete_setupを使います。サーバー本体・初期設定の案内・保存した会話の閲覧や書き出し・管理操作は無料で使えます。初期設定後の各ネイティブアプリ（iPhone・iPad・Mac・Windows・Linux・Android）からの通常会話と予定操作には月額980円（税込・最初の1か月無料）の購読が必要で、購入・復元・解約は各アプリの設定の購読の欄から行います。App Store・Google Playの購読は同じアカウントで全アプリから利用できます。",
   "onboarding.guideSection": "\n# 初期設定の案内\n\n{instructions}\n",
-  "auth.loginUnsupported": "このサーバーのAitermは、{slot}のアカウントのログインに対応していません。BellTeamを更新してください。"
+  "auth.loginUnsupported.1st": "このサーバーのAitermは、1つ目のアカウントのログインに対応していません。BellTeamを更新してください。",
+  "auth.loginUnsupported.2nd": "このサーバーのAitermは、2つ目のアカウントのログインに対応していません。BellTeamを更新してください。"
 }
