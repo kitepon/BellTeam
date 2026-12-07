@@ -14,6 +14,28 @@
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
+## DOM ミラー（Phase 1、既定の表示方式）
+
+設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。
+
+| 部品 | 内容 |
+| --- | --- |
+| `dom-mirror.mjs` | ページ内で動く取り込み式（複製したDOMから script/noscript/object/embed・`on*` を除き、入力値・CSSOM（`<style>` と adoptedStyleSheets）を書き出し、操作できる要素へ `data-bt-id` を付ける。password の値は空）と、本体側の2段目の洗浄 `sanitizeMirrorHtml`（script 類・`on*`・`javascript:`・`srcdoc` を除き、CSP の meta と `<base>` を入れる）。変更の知らせは CDP バインディング（`btDomChanged`）で、見ている間だけ鳴る |
+| `drivers.mjs`（sidecar） | `startDomWatch` / `stopDomWatch` / `domSnapshot` / `domInput`。外部（chrome-ops）のドライバーは持たないので `renderMode=video`（理由 `dom_unsupported`）のまま |
+| `engine.mjs` | セッションごとに `pinned`（auto/dom/video）・`renderMode`・直近の `dom_snapshot`。`startStream` / `stopStreams` / `setMode` が dom と video の**どちらか一方だけ**を動かす（二重配信なし） |
+
+状態の移り方（自分で抜けられる）:
+
+| 起点 | 結果 |
+| --- | --- |
+| 接続（auto）かつドライバーが対応 | `renderMode: dom, default` を送り、`dom_snapshot` を送る。2台目以降は取り込み済みの絵を即送る |
+| 取り込みの合図（`large_canvas_or_webgl` 15%・`active_video` 10%・`large_cross_origin_iframe` 15%）／洗浄後 1.5MiB 超（`dom_size_limit`）／取り込み失敗（`dom_render_error`）／クライアントの `domFallback`（auto の時だけ） | `renderMode: video, <reason>`。DOM の見張りを止め、Screencast を始める |
+| `setRenderMode` `pinned: dom|video` | その方式に固定（理由 `user`）。固定中は自動で動かない。`auto` は DOM を試し直す |
+| auto で video に落ちた後に URL が変わる | もう一度 DOM を試す（ページごとの再判定） |
+| 購読者が0 | DOM の見張りも Screencast も止め、直近の絵も捨てる（再接続で再開） |
+
+メッセージ（追加分）: サーバー→クライアント `renderMode` / `dom_snapshot`（`seq` は増える一方、変化は約150msまとめて再取得）/ `dom_scroll`（ページのスクロール。Bot の `browser_interact` の結果も含む）。クライアント→サーバー `setRenderMode` / `domFallback` / `domInput`（`click`・`input`・`key`・`scroll`。`btId` の要素を本物のページで先に探し、無ければ `x,y`）。形は設計書 §5 のとおり。`dom_unsupported` は設計書の理由一覧への追加（外部ドライバー向け）。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。

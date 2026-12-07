@@ -36,7 +36,7 @@ test('2台目以降の接続へ直近フレームを即送り、タブ切替・�
   assert.equal(frames(first).length, 0)
   emit({ type: 'frame', targetId: activeTargetId, data: 'AAA', mime: 'image/jpeg' })
   const second = sub(); browser.attachLiveSubscriber(sessionId, second)
-  assert.deepEqual(second.got.map(m => m.type), ['state', 'frame'])
+  assert.deepEqual(second.got.map(m => m.type), ['state', 'renderMode', 'frame'])
   assert.equal(frames(second)[0].data, 'AAA')
 
   // 別タブへ切り替えると古いフレームは使わない

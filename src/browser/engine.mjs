@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createCdpSidecarDriver, createExternalChromeOpsDriver } from './drivers.mjs'
+import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 
 export function profileSlotKey(profileMode, botId) {
@@ -57,6 +58,82 @@ export function createBrowserService({
     for (const sub of session.subscribers) sub.send(payload)
   }
 
+  // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
+  const supportsDom = session => typeof session.driver.domSnapshot === 'function'
+  const modeMessage = session => ({ type: 'renderMode', mode: session.renderMode, reason: session.renderReason, pinned: session.pinned })
+  const quiet = promise => Promise.resolve(promise).catch(() => {})
+
+  function startStream(session) {
+    const id = session.activeTargetId
+    if (!id || session.subscribers.size === 0) return
+    if (session.renderMode === 'dom') {
+      void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
+      requestSnapshot(session, 0)
+    } else void quiet(session.driver.startScreencast(id))
+  }
+
+  function stopStreams(session, targetId) {
+    clearTimeout(session.domTimer)
+    session.domTimer = null
+    session.lastFrame = null
+    session.lastSnapshot = null
+    if (!targetId) return
+    void quiet(session.driver.stopScreencast(targetId))
+    void quiet(session.driver.stopDomWatch?.(targetId))
+  }
+
+  function switchStream(session, previous) {
+    stopStreams(session, previous)
+    startStream(session)
+  }
+
+  function setMode(session, mode, reason) {
+    const changed = session.renderMode !== mode
+    session.renderMode = mode
+    session.renderReason = reason
+    for (const sub of session.subscribers) sub.send(modeMessage(session))
+    if (changed) switchStream(session, session.activeTargetId)
+  }
+
+  function requestSnapshot(session, delay = 150) {
+    if (session.renderMode !== 'dom' || session.subscribers.size === 0 || !session.activeTargetId) return
+    if (session.domBusy) { session.domDirty = true; return }
+    if (session.domTimer) return
+    session.domTimer = setTimeout(() => { session.domTimer = null; void sendSnapshot(session) }, delay)
+  }
+
+  async function sendSnapshot(session) {
+    const targetId = session.activeTargetId
+    session.domBusy = true
+    try {
+      const raw = await session.driver.domSnapshot(targetId)
+      if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || session.subscribers.size === 0) return
+      const html = sanitizeMirrorHtml(raw.html, raw.baseUrl)
+      const signal = raw.signals?.[0] ?? (Buffer.byteLength(html) > DOM_SIZE_LIMIT_BYTES ? 'dom_size_limit' : null)
+      if (signal && session.pinned === 'auto') {
+        session.fallbackUrl = session.currentUrl
+        setMode(session, 'video', signal)
+        return
+      }
+      session.lastSnapshot = { type: 'dom_snapshot', targetId, seq: ++session.domSeq, baseUrl: raw.baseUrl, viewport: raw.viewport,
+        docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
+      for (const sub of session.subscribers) sub.send(session.lastSnapshot)
+    } catch {
+      if (session.pinned === 'auto' && session.renderMode === 'dom') setMode(session, 'video', 'dom_render_error')
+    } finally {
+      session.domBusy = false
+      if (session.domDirty) { session.domDirty = false; requestSnapshot(session) }
+    }
+  }
+
+  // Automatic fallback is per navigation: a new URL gets another DOM try (a pinned or unsupported mode never retries).
+  function retryDomOnNavigation(session) {
+    if (session.pinned === 'auto' && session.renderMode === 'video' && supportsDom(session) && session.fallbackUrl && session.currentUrl !== session.fallbackUrl) {
+      session.fallbackUrl = null
+      setMode(session, 'dom', 'default')
+    }
+  }
+
   function handleDriverEvent(driverKey, event) {
     if (event.type === 'closed') {
       drivers.delete(driverKey)
@@ -80,10 +157,7 @@ export function createBrowserService({
           session.activeTargetId = targetId
           session.lastFrame = null
           session.currentUrl = url || session.currentUrl
-          if (session.subscribers.size > 0) {
-            void session.driver.stopScreencast(previous).catch(() => {})
-            void session.driver.startScreencast(targetId).catch(() => {})
-          }
+          if (session.subscribers.size > 0) switchStream(session, previous)
           broadcastState(session)
           break
         }
@@ -95,7 +169,7 @@ export function createBrowserService({
           const entry = session.allowedTargets.get(targetId)
           if (url) entry.url = url
           if (title) entry.title = title
-          if (session.activeTargetId === targetId && url) session.currentUrl = url
+          if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session) }
           broadcastState(session)
         }
       }
@@ -112,15 +186,24 @@ export function createBrowserService({
             session.lastFrame = null
             if (fallback) {
               session.currentUrl = session.allowedTargets.get(fallback)?.url ?? session.currentUrl
-              if (session.subscribers.size > 0) void session.driver.startScreencast(fallback).catch(() => {})
+              if (session.subscribers.size > 0) switchStream(session, event.targetId)
             }
           }
           broadcastState(session)
         }
       }
+    } else if (event.type === 'domChanged' && event.targetId) {
+      for (const session of sessions.values()) {
+        if (session.driverKey !== driverKey || session.activeTargetId !== event.targetId || session.renderMode !== 'dom') continue
+        const scroll = /^s:(-?\d+),(-?\d+)$/u.exec(event.payload ?? '')
+        if (!scroll) { requestSnapshot(session); continue }
+        const [scrollX, scrollY] = [Number(scroll[1]), Number(scroll[2])]
+        if (session.lastSnapshot) Object.assign(session.lastSnapshot, { scrollX, scrollY })
+        for (const sub of session.subscribers) sub.send({ type: 'dom_scroll', targetId: event.targetId, scrollX, scrollY })
+      }
     } else if (event.type === 'frame' && event.targetId) {
       for (const session of sessions.values()) {
-        if (session.driverKey === driverKey && session.activeTargetId === event.targetId) {
+        if (session.driverKey === driverKey && session.activeTargetId === event.targetId && session.renderMode === 'video') {
           // Kept so a device attaching later to a static page sees the page at once instead of a blank until it changes.
           session.lastFrame = { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data }
           for (const sub of session.subscribers) sub.send(session.lastFrame)
@@ -147,7 +230,7 @@ export function createBrowserService({
     const session = sessions.get(sessionId)
     if (!session) return false
     sessions.delete(sessionId)
-    session.lastFrame = null
+    stopStreams(session, null)
     for (const sub of session.subscribers) sub.close()
     session.subscribers.clear()
     for (const targetId of session.allowedTargets.keys()) {
@@ -235,6 +318,10 @@ export function createBrowserService({
         }]]),
         subscribers: new Set(),
         lastFrame: null,
+        pinned: 'auto',
+        renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
+        renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
+        lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
         lastActiveAt: now(),
       }
       const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
@@ -316,11 +403,13 @@ export function createBrowserService({
     attachLiveSubscriber(sessionId, wsConn) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
       session.subscribers.add(wsConn)
-      if (session.subscribers.size === 1 && session.activeTargetId) {
-        void session.driver.startScreencast(session.activeTargetId).catch(() => {})
-      }
+      if (session.subscribers.size === 1) startStream(session)
       broadcastState(session)
-      if (session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+      wsConn.send(modeMessage(session))
+      if (session.renderMode === 'dom') {
+        if (session.lastSnapshot?.targetId === session.activeTargetId) wsConn.send(session.lastSnapshot)
+        else requestSnapshot(session, 0)
+      } else if (session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
 
       wsConn.on('message', raw => {
         let msg
@@ -337,16 +426,33 @@ export function createBrowserService({
           } else if (msg.type === 'activateTab' && typeof msg.targetId === 'string') {
             if (!session.allowedTargets.has(msg.targetId)) return
             const prev = session.activeTargetId
-            if (prev && prev !== msg.targetId) await session.driver.stopScreencast(prev).catch(() => {})
             session.activeTargetId = msg.targetId
-            session.lastFrame = null
             session.currentUrl = session.allowedTargets.get(msg.targetId)?.url ?? session.currentUrl
-            await session.driver.startScreencast(msg.targetId).catch(() => {})
+            switchStream(session, prev)
             broadcastState(session)
           } else if (msg.type === 'history' && Number.isInteger(msg.delta)) {
             await session.driver.history(session.activeTargetId, msg.delta)
           } else if (msg.type === 'reload') {
             await session.driver.reload(session.activeTargetId)
+          } else if (msg.type === 'setRenderMode' && ['auto', 'dom', 'video'].includes(msg.pinned)) {
+            if (msg.pinned !== 'video' && !supportsDom(session)) throw browserError('BROWSER_DOM_UNSUPPORTED', 409, 'This browser engine cannot mirror the DOM; use video')
+            session.pinned = msg.pinned
+            if (msg.pinned === 'auto') session.fallbackUrl = null
+            if (msg.pinned === 'video') setMode(session, 'video', 'user')
+            else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
+          } else if (msg.type === 'domFallback') {
+            if (session.pinned === 'auto' && session.renderMode === 'dom' && FALLBACK_REASONS.includes(msg.reason)) {
+              session.fallbackUrl = session.currentUrl
+              setMode(session, 'video', msg.reason)
+            }
+          } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
+            if (session.renderMode !== 'dom' || !supportsDom(session)) return
+            const num = value => Number.isFinite(value) ? value : undefined
+            await session.driver.domInput(session.activeTargetId, { action: msg.action,
+              btId: typeof msg.btId === 'string' ? msg.btId : undefined, x: num(msg.x), y: num(msg.y),
+              value: typeof msg.value === 'string' ? msg.value : '', key: typeof msg.key === 'string' ? msg.key : '',
+              scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
+            requestSnapshot(session, 250)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
             await session.driver.dispatchLiveInput(session.activeTargetId, msg)
           }
@@ -357,10 +463,7 @@ export function createBrowserService({
 
       wsConn.on('close', () => {
         session.subscribers.delete(wsConn)
-        if (session.subscribers.size === 0) session.lastFrame = null
-        if (session.subscribers.size === 0 && session.activeTargetId) {
-          void session.driver.stopScreencast(session.activeTargetId).catch(() => {})
-        }
+        if (session.subscribers.size === 0) stopStreams(session, session.activeTargetId)
       })
     },
 
