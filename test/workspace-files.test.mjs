@@ -581,3 +581,26 @@ test('フォルダへのAPI応答: 読めないフォルダは403+コード、�
   const above = await get('tree?botId=bot-cinderella&path=/srv')
   assert.equal(above.status, 403); assert.equal((await above.json()).error, 'WORKSPACE_PATH_ABOVE_ROOT')
 })
+
+test('ブラウザのログイン方式UI: PATCH+revision、開く時に選択中の方式を使う（ownerを固定しない）、パネルcookieは設定APIだけ追加', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const { isPanelCookieAllowedPath } = await import('../src/workspace/tickets.mjs')
+  const { BROWSER_PROFILE_MODES } = await import('../src/browser/settings.mjs')
+  const body = renderWorkspacePanelHtml().split('<body')[1]
+  assert.equal(body.match(/class="profile-select"/g).length, 2) // the ... menu and the empty Browser view
+  assert.match(/<div id="browserEmptyHint"[\s\S]*?class="profile-select"/.exec(body)[0], /./)
+  assert.deepEqual([...body.matchAll(/data-open="(\w+)"/g)].map(m => m[1]).sort(), ['google', 'google', 'url', 'url'])
+  // the three modes in the UI are exactly the server's
+  const labels = new Function('return ' + /const PROFILE_LABELS = (\{[^}]*\})/.exec(js)[1])()
+  assert.deepEqual(Object.keys(labels).sort(), [...BROWSER_PROFILE_MODES].sort())
+  assert.deepEqual(Object.values(labels), ['共有（全Bot共通）', 'オーナー専用', 'Botごと'])
+  assert.match(js, /api\('\/api\/settings\/browser', \{ method: 'PATCH', body: JSON\.stringify\(\{ expectedRevision: profile\.revision, profileMode: mode \}\) \}\)/)
+  assert.match(js, /if \(err\.status !== 409\) throw err/)
+  assert.match(js, /if \(profile\.mode\) \{ body\.profileMode = profile\.mode; if \(profile\.mode === 'per_bot'\) body\.botId = state\.botId \}/)
+  assert.doesNotMatch(js, /profileMode: 'owner'/) // no hardcoded owner any more
+  assert.match(js, /body\.url = 'https:\/\/accounts\.google\.com\/'/)
+  // the panel cookie reaches the settings endpoint and nothing else new
+  assert.ok(isPanelCookieAllowedPath('/api/settings/browser'))
+  for (const p of ['/api/settings', '/api/settings/browser/x', '/api/settings/cloudflare', '/api/bots/b1/browser', '/api/updates', '/api/session']) assert.ok(!isPanelCookieAllowedPath(p), p)
+})
