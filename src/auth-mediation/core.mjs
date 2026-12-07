@@ -14,15 +14,16 @@ import { sendMail } from './mail.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
+const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
 // A reason the caller may see (a server's status code or one of our fixed words): never a value from the item or the request.
 const SAFE_DETAIL = /^(?:unknown|smtp [2-5]\d\d|imap (?:NO|BAD|BYE)|token \d{3}|token request|no AUTH PLAIN|no archive folder|no MOVE|no such message|keywords do not persist|uidvalidity|connect|timeout|connection|io|item|request|keywords|nothing|date|control|q|id|labels|max_results|page_token|format|action)$/u
 const ENTRY_ONLY = ['grant', 'revoke', 'import'], DECISION_KEYS = ['id', 'role', 'record', 'need', 'reason']
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
-export function createAuthCore({ store, items: itemCache, tokenState = null, runner = startRun, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, mailConnect, imapConnect }) {
+export function createAuthCore({ store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, mailConnect, imapConnect }) {
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
-  const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name) } }
+  const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
   const record = (rec, outcome, extra = {}) => { void Promise.resolve(audit({ ...rec, outcome, ...extra })).catch(() => {}) }
 
@@ -142,10 +143,32 @@ export function createAuthCore({ store, items: itemCache, tokenState = null, run
     const found = await items.get(item, policy.vault, policy.cache_seconds)
     if (!found) { record(rec, 'not-registered'); return { outcome: 'not-registered', error: NOT_REGISTERED } }
     try {
-      await runner(planRun(found.fields), { item, stream: request.stream, onEnd: end => record({ ...rec, request_id: randomUUID() }, 'run-ended', end) })
+      const plan = planRun(found.fields)
+      if (plan.survive) { // README F25: the run lives in the run host, outside the Body's lifecycle; no fallback into the child (that would put it back into the Body's lifecycle silently)
+        if (!runHost) throw refuse('The run host is not configured.')
+        await reconcileRuns()
+        const fields = Object.fromEntries(Object.entries(found.fields).filter(([label]) => label.startsWith('run_')))
+        const out = await runHost.run({ item, fields, stream: request.stream, holder: JSON.stringify({ caller, cwd: request.cwd ?? request.unit }) })
+        record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss', run: out.outcome })
+        return { outcome: 'granted' }
+      }
+      await runner(plan, { item, stream: request.stream, onEnd: end => record({ ...rec, request_id: randomUUID() }, 'run-ended', end) })
       record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss' })
       return { outcome: 'granted' }
     } catch (error) { record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code === 'RUN_REFUSED' ? error.message : 'The run failed.' } }
+  }
+  // Survive runs (F25) live on without the child. Each time the child serves a run, and once at its start: write the host's end records into the audit, and stop every live run whose
+  // holder no longer holds a grant (a revoke or stop made while the child was away takes effect at the first moment the child can decide).
+  async function reconcileRuns() {
+    if (!runHost) return
+    try {
+      for (const ended of await runHost.drain()) { let h = {}; try { h = JSON.parse(ended.holder) } catch {} record({ time: ended.at, request_id: randomUUID(), caller: h.caller ? callerKey(h.caller) : null, item: ended.item, via: 'run-host', cwd: h.cwd }, 'run-ended', ended.summary) }
+      const policy = await store.read(), at = now().getTime()
+      for (const live of await runHost.list()) {
+        let h = null; try { h = JSON.parse(live.holder) } catch {}
+        if (!h?.caller || authorize(policy, h.caller, live.item, h.cwd, at) !== 'granted') await runHost.stop(live.item)
+      }
+    } catch {}
   }
   // Mail read (F17): the module logs in to the item's IMAP server, opens mailboxes read-only (EXAMINE, BODY.PEEK: nothing is ever marked seen) and answers with folders or messages.
   async function readMail(fields, request) {
@@ -213,5 +236,6 @@ export function createAuthCore({ store, items: itemCache, tokenState = null, run
       return { outcome: 'granted', ...result }
     } catch (error) { const code = error?.code?.startsWith?.('GMAIL_') ? error.code : 'GMAIL_FAILED'; record(rec, 'error', { cache: found.hit ? 'hit' : 'miss', class: code, why: error?.why }); return { outcome: 'error', error: code, ...(SAFE_DETAIL.test(error?.why ?? '') ? { detail: error.why } : {}) } }
   }
-  return { resolve, admin, keyuse, http, mail, gmail, run }
+  void reconcileRuns()
+  return { resolve, admin, keyuse, http, mail, gmail, run, reconcileRuns }
 }
