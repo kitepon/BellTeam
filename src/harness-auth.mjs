@@ -219,7 +219,7 @@ export class HarnessAuth {
     const receipt = authReceipt(result, session, () => new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid')))
     // An older Aiterm drops login/token_file and would run `claude auth login`, which never makes the slot usable for seats.
     if (tokenLogin.login && receipt.login !== 'oauth_token')
-      throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, message('auth.loginUnsupported', { slot: message(`auth.slot.${slot}`) }))
+      throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, message(`auth.loginUnsupported.${slot}`))
     if (harness === 'claude' && receipt.account_label !== undefined && receipt.account_label !== null && typeof receipt.account_label !== 'string')
       throw new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid'))
     const active = action !== 'cancel' && receipt.status !== 'authenticated' && Boolean(session || receipt.session_id)
