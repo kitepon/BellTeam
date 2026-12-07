@@ -796,9 +796,13 @@ async function init() {
   sel.value = state.botId
   // The Bot picker is only for a panel opened with no Bot and no room; 1:1 and room panels already know who they are about.
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
-  await loadTree(state.roomId && !boot.initialPath ? MEMBERS : state.currentDir)
+  // A chat link may point at a file: open it (and jump to its line) and show its folder in the tree; otherwise treat the path as a folder.
+  let opened = false
+  if (boot.initialPath) { try { await openFile(boot.initialPath, boot.initialLine || null); opened = true } catch { /* a folder, or missing */ } }
+  const startDir = opened ? (activeTab().path.split('/').slice(0, -1).join('/') || '/') : state.currentDir
+  await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir).catch(() => loadTree(''))
   if (boot.tab === 'browser') addSpecial('browser')
-  else showActive()
+  else if (!opened) showActive()
   await surfaceBrowserTab()
 }
 

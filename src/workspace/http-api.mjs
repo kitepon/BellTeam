@@ -1,5 +1,6 @@
 import { json, readJson } from '../http-response.mjs'
 import { requireRoom } from '../room-access.mjs'
+import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
@@ -77,6 +78,7 @@ export function createWorkspacePublicRoutes({ workspace, internal = false }) {
       const params = new URLSearchParams()
       if (exchanged.botId) params.set('botId', exchanged.botId)
       if (exchanged.path) params.set('path', exchanged.path)
+      if (exchanged.line) params.set('line', String(exchanged.line))
       if (exchanged.roomId) params.set('roomId', exchanged.roomId)
       if (url.searchParams.get('rail') === 'right') params.set('rail', 'right')
       if (url.searchParams.get('tab') === 'browser') params.set('tab', 'browser')
@@ -135,7 +137,16 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           try { members = workspace.roomMemberIds(roomId) } catch { return json(response, 404, { error: 'ROOM_NOT_FOUND' }) }
           if (!botId || !members.includes(botId)) botId = members[0] ?? null
         }
-        const issued = workspace.sessions.issueTicket({ botId, path: typeof body?.path === 'string' ? body.path : null, roomId })
+        // A chat link may carry file:///..., a relative path (resolved in the Bot's project root) and a #L10-L20 fragment.
+        const raw = typeof body?.path === 'string' ? body.path : null
+        let root = null
+        if (raw && isRelativeWorkspaceInput(raw)) {
+          const bot = await workspace.backend.resolveBot(botId)
+          root = workspace.backend.botDefaultRoot(bot)
+          botId ??= bot.id
+        }
+        const target = parseWorkspacePathInput(raw, root)
+        const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId })
         return json(response, 200, { ...issued, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
       }
 
@@ -144,6 +155,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         const html = renderWorkspacePanelHtml({
           initialBotId: url.searchParams.get('botId') ?? '',
           initialPath: url.searchParams.get('path') ?? '',
+          initialLine: Number(url.searchParams.get('line')) || 0,
           initialRoomId: url.searchParams.get('roomId') ?? '',
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
           tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
@@ -184,7 +196,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
         const defaultRoot = workspace.backend.botDefaultRoot(bot)
-        const targetPath = url.searchParams.get('path') || defaultRoot
+        const targetPath = parseWorkspacePathInput(url.searchParams.get('path'), defaultRoot).path || defaultRoot
         const depth = Number(url.searchParams.get('depth') || 1)
         const showHidden = url.searchParams.get('showHidden') !== 'false'
         const tree = await workspace.backend.execute(bot, 'tree', { path: targetPath, depth, showHidden })
@@ -200,7 +212,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
       if (url.pathname === '/api/workspace/content') {
         if (request.method === 'GET') {
           const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
-          const targetPath = url.searchParams.get('path')
+          const targetPath = parseWorkspacePathInput(url.searchParams.get('path'), workspace.backend.botDefaultRoot(bot)).path
           if (!targetPath) return json(response, 400, { error: 'WORKSPACE_PATH_INVALID' })
           return json(response, 200, await workspace.backend.execute(bot, 'read', { path: targetPath }))
         }

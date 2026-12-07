@@ -139,8 +139,8 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 }
 `
 
-export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialRoomId = '', rail = '', tab = '' } = {}) {
-  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialRoomId: initialRoomId || '', rail: rail === 'right' ? 'right' : '', tab: tab === 'browser' ? 'browser' : '' }).replaceAll('<', '\\u003c')
+export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialLine = 0, initialRoomId = '', rail = '', tab = '' } = {}) {
+  const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialLine: Number(initialLine) || 0, initialRoomId: initialRoomId || '', rail: rail === 'right' ? 'right' : '', tab: tab === 'browser' ? 'browser' : '' }).replaceAll('<', '\\u003c')
   return `<!doctype html>
 <html lang="ja">
 <head>

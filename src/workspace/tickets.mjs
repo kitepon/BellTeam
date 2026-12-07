@@ -62,12 +62,12 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
   }
 
   return {
-    issueTicket({ botId = null, path = null, roomId = null } = {}) {
+    issueTicket({ botId = null, path = null, roomId = null, line = null } = {}) {
       sweep()
       while (tickets.size >= 128) tickets.delete(tickets.keys().next().value)
       const ticket = tokenString(32)
       const expiresAt = now() + ticketTtlMs
-      tickets.set(ticket, { botId, path, roomId, expiresAt })
+      tickets.set(ticket, { botId, path, roomId, line, expiresAt })
       return { ticket, expiresAt: new Date(expiresAt).toISOString() }
     },
 
@@ -83,7 +83,7 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
       sessions.set(sessionId, { expiresAt })
       const maxAge = Math.max(1, Math.floor(sessionTtlMs / 1000))
       const cookie = `${PANEL_COOKIE_NAME}=${sessionId}; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
-      return { cookie, botId: record.botId, path: record.path, roomId: record.roomId, expiresAt: new Date(expiresAt).toISOString() }
+      return { cookie, botId: record.botId, path: record.path, roomId: record.roomId, line: record.line, expiresAt: new Date(expiresAt).toISOString() }
     },
 
     verifyRequest(request) {
