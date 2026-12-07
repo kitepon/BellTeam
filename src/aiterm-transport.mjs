@@ -2900,10 +2900,38 @@ export class AitermTransport {
     try { return await this.#followTurn(receipt, signal, session, job) } finally { release() }
   }
 
+  // Audit F9: an Aiterm that lists `agent_wait` (>= 0.70.154) waits for the turn over the existing MCP connection: no sudo, run-seat-command or
+  // aiterm-wait-cli process per running turn (about 60-70 MB each). Only a local seat whose wait command is exactly the known flags; anything else,
+  // an older Aiterm, or any error of the call keeps the process path, so the receipt and the turn-end rules are the same.
+  // The call goes through the delivery job's own pinned Aiterm generation (aiterm-generation-pin.md), like its pty_send; a wait without a job
+  // (seat-turn watch, fork) has no pinned client here and keeps the process path (shortcut: move those when their lease exposes its client).
+  async waitStep(receipt, signal, session, client = null) {
+    const input = client ? agentWaitInput(receipt) : null
+    if (input && await this.agentWaitListed(client)) {
+      try { return await abortable(client.call('agent_wait', input).then(result => result.structuredContent), signal) } catch (error) {
+        if (signal?.aborted) throw error
+        this.agentWaitSeen = { at: Date.now(), value: false } // process path for the next 10 minutes
+      }
+    }
+    // The session goes along: a remote seat's wait is `ssh ... '<aiterm-wait command>'` (one string, or base64 on Windows), so --session is not an argument of it.
+    return this.waitProcess(receipt.wait_process, signal, { session })
+  }
+
+  // Does the connected Aiterm list agent_wait? One tool-list read per 10 minutes; a failed read is not remembered.
+  async agentWaitListed(client) {
+    const seen = this.agentWaitSeen
+    if (seen && Date.now() - seen.at < 600_000) return seen.value
+    try {
+      const tools = await client.readToolSchemas?.()
+      if (!Array.isArray(tools)) return false
+      this.agentWaitSeen = { at: Date.now(), value: tools.some(tool => tool.name === 'agent_wait') }
+      return this.agentWaitSeen.value
+    } catch { return false }
+  }
+
   async #followTurn(receipt, signal, session, job) {
     while (!signal?.aborted) {
-      // The session goes along: a remote seat's wait is `ssh ... '<aiterm-wait command>'` (one string, or base64 on Windows), so --session is not an argument of it.
-      const result = await this.waitProcess(receipt.wait_process, signal, { session: receipt.session_id })
+      const result = await this.waitStep(receipt, signal, receipt.session_id, job?.native?.client ?? null)
       const recoveryFailure = recoverableTurnFailure(receipt, result)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
@@ -3373,6 +3401,38 @@ export class AitermTransport {
 }
 
 
+
+// wait_process -> agent_wait input (audit F9). null = not a plain local aiterm-wait command: keep the process.
+const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms']])
+export function agentWaitInput(receipt) {
+  const args = receipt?.wait_process?.args
+  if (!Array.isArray(args) || args.length < 2 || args.length % 2 === 0 || args.some(value => typeof value !== 'string')) return null
+  // args = [script, --flag, value, ...]: the script path is whatever Aiterm gave; only the flags are read.
+  const input = {}
+  for (let i = 1; i < args.length; i += 2) {
+    const key = args[i] === '--session' ? 'session_id' : WAIT_FLAGS.get(args[i])
+    if (!key || Object.hasOwn(input, key)) return null
+    input[key] = args[i + 1]
+  }
+  if (input.session_id !== receipt.session_id) return null
+  for (const key of ['cursor', 'wait_ms']) if (Object.hasOwn(input, key)) {
+    if (!/^\d{1,9}$/u.test(input[key])) return null
+    input[key] = Number(input[key]) * (key === 'wait_ms' ? 1000 : 1)
+  }
+  input.wait_ms ??= 600_000 // the process path's own restart interval
+  return input.wait_ms <= 600_000 ? input : null
+}
+
+function abortable(promise, signal) {
+  if (!signal) return promise
+  const abort = () => Object.assign(new Error('The operation was aborted'), { name: 'AbortError', code: 'ABORT_ERR' })
+  if (signal.aborted) { promise.catch(() => {}); return Promise.reject(abort()) }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(abort())
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
 
 // 差し込みの返りにある、その文を取ったターンを追う手がかり（Aiterm 0.60.0、ADR 0122）。
 // Aitermは、差し込みの控えを取れた時だけ、完了の位置・待ち・合間の言葉の読み始めをそろえて返す。

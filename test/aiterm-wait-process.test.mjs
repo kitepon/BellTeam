@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import childProcess from 'node:child_process'
 import { syncBuiltinESMExports } from 'node:module'
 import test from 'node:test'
-import { AitermTransport, runWaitProcess } from '../src/aiterm-transport.mjs'
+import { AitermTransport, agentWaitInput, runWaitProcess } from '../src/aiterm-transport.mjs'
 import { createSeatProcessRunner } from '../src/seat-process.mjs'
 
 const seatProject = '/synthetic-seat'
@@ -111,3 +111,46 @@ test('seat timeout and running keep the watch busy until done before configure',
     ['agent_configure', { session_id: 'bot-a', model: 'new-model', reasoning_effort: 'high' }],
   ])
 })
+
+const receiptOf = args => ({ session_id: 'bot-a', wait_process: { executable: '/node', args: ['/lib/aiterm-wait-cli.js', ...args] } })
+
+test('F9: agentWaitInput maps a plain local aiterm-wait command and refuses anything else', () => {
+  assert.deepEqual(agentWaitInput(receiptOf(['--session', 'bot-a', '--cursor', '7', '--operation', 'sha256:' + 'a'.repeat(64)])),
+    { session_id: 'bot-a', cursor: 7, operation_id: 'sha256:' + 'a'.repeat(64), wait_ms: 600_000 })
+  assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '30'])).wait_ms, 30_000)
+  assert.equal(agentWaitInput(receiptOf(['--session', 'other'])), null, 'another session')
+  assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--surprise', 'x'])), null, 'unknown flag')
+  assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '9999'])), null, 'longer than agent_wait takes')
+  assert.equal(agentWaitInput({ session_id: 'bot-a', wait_process: { executable: 'ssh', args: ['host', 'aiterm-wait --session bot-a'] } }), null, 'remote ssh string')
+  assert.equal(agentWaitInput({ session_id: 'bot-a', wait_process: {} }), null)
+})
+
+test('F9: waitStep waits over the MCP connection when the Aiterm lists agent_wait; else, or on any error, the process path', async () => {
+  const calls = [], spawned = []
+  const done = { schema: 'aiterm.agent-wait-result.v1', outcome: 'done' }
+  let listed = true, fail = false
+  const client = { readToolSchemas: async () => (listed ? [{ name: 'pty_list' }, { name: 'agent_wait' }] : [{ name: 'pty_list' }]),
+    call: async (name, input) => { calls.push([name, input]); if (fail) throw new Error('boom'); return { structuredContent: done } } }
+  const transport = new AitermTransport({ waitProcess: async () => { spawned.push(1); return { outcome: 'done', via: 'process' } } })
+  const receipt = receiptOf(['--session', 'bot-a', '--cursor', '3'])
+  assert.deepEqual(await transport.waitStep(receipt, null, 'bot-a', client), done)
+  assert.deepEqual(calls, [['agent_wait', { session_id: 'bot-a', cursor: 3, wait_ms: 600_000 }]])
+  assert.equal(spawned.length, 0, 'no process')
+  assert.equal((await transport.waitStep(receipt, null, 'bot-a', null)).via, 'process', 'no pinned client (seat-turn watch)')
+  transport.agentWaitSeen = null; listed = false
+  assert.equal((await transport.waitStep(receipt, null, 'bot-a', client)).via, 'process', 'older Aiterm')
+  transport.agentWaitSeen = null; listed = true; fail = true
+  assert.equal((await transport.waitStep(receipt, null, 'bot-a', client)).via, 'process', 'an error of the call')
+  assert.equal((await transport.waitStep(receipt, null, 'bot-a', client)).via, 'process', 'and not tried again for a while')
+  assert.equal(spawned.length, 4)
+})
+
+test('F9: an abort ends the agent_wait wait at once', async () => {
+  const controller = new AbortController()
+  const client = { readToolSchemas: async () => [{ name: 'agent_wait' }], call: () => new Promise(() => {}) }
+  const transport = new AitermTransport({ waitProcess: async () => { throw new Error('process path must not run') } })
+  const waiting = transport.waitStep(receiptOf(['--session', 'bot-a']), controller.signal, 'bot-a', client)
+  setTimeout(() => controller.abort(), 5)
+  await assert.rejects(waiting, { code: 'ABORT_ERR' })
+})
+

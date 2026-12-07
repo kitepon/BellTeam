@@ -285,7 +285,9 @@ export class AitermClient {
     }
     admissionCheck?.()
     const issue = async () => {
-      try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS } : undefined) }
+      try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS }
+        // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
+        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
       catch (error) {
         throw captureMcpRequest(error, 'call', name)
       }

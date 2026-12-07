@@ -6,6 +6,8 @@
 
 `wait_process`はreceiptを返したAiterm世代のもの。待つ間、その配送jobか席ターンのwatchがその世代をpinする（[aiterm-generation-pin.md](aiterm-generation-pin.md)）。
 
+**agent_wait（監査F9、aiterm-mcp 0.70.154）**: 配送jobの待ちは、そのjobがpinしたAitermのMCP接続で `agent_wait` を呼ぶ（`AitermTransport.waitStep`）。席ごとに待ち1本・timeout/runningは待ち直す・結果の項目と終わりの規則は、processの待ちと同じ（`aiterm.agent-wait-result.v1`）。使うのは、`wait_process` が `aiterm-wait` のflag（`--session --cursor --input --input-ref --operation --timeout`）だけで、sessionがreceiptと一致するlocalの席。`agent_wait` を持たないAiterm、remoteのssh文字列、job無しの待ち（席ターンのwatch・fork）、呼び出しの失敗は、今までのprocess（sudo→seat-exec→aiterm-wait-cli）に戻る。効果: 走っているターン1つにつき約60〜70MB（本番実測）。待ち中の取り消しは、呼び出しを待たずに終える。`agent_wait` の有無は、pinしたclientの `readToolSchemas`（nativeの許可リストに `agent_wait` を足した）で読み、10分間覚える。失敗した呼び出しも、10分はprocessに戻す。呼び出しの待ち時間は `wait_ms`+60秒（`AitermClient.call`）。
+
 ```mermaid
 flowchart TD
   Descriptor["nativeが返したwait_process"] --> Share["席ごとに待ちのprocessは同時に1つ<br/>後から来た配送の待ちと、席ターンのwatchの待ち（seat_turnsの行にsession_idは無く、watchが席を渡す）は、前の待ちが終わってから始める"]
