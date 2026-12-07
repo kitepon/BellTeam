@@ -122,6 +122,8 @@ final class LocalAccount: ObservableObject {
     private var registeredRecovery: RegisteredDeviceRecovery?
     let rules: LocalRules
     private var updates: Task<Void, Never>?
+    /// The purchase this session just made and verified itself: the Store's entitlement list can lag behind it (Sandbox, 4G), so `start()` keeps it until it ends or the device signs out.
+    private var verifiedPurchase: Paid?
     private static let log = Logger(subsystem: "app.bellteam.bellbot", category: "billing")
     let productId: String
     /// 「サインアウト」で立てる。立っている間は、この端末のStoreの購入を読まない（購入そのものは消えない）。購読する・購入を復元・スマホの返事で下ろす。
@@ -230,17 +232,24 @@ final class LocalAccount: ObservableObject {
     func start() async {
         let now = Date()
         var found: Paid?
-        let own = UserDefaults.standard.bool(forKey: Self.signedOutKey) ? [] : await form.ownPurchases()
+        var refusal: String?
+        let signedOut = UserDefaults.standard.bool(forKey: Self.signedOutKey)
+        let own = signedOut ? [] : await form.ownPurchases()
         for purchase in own {
             do {
                 let proof = try verifyAppleTransaction(purchase.jws, rules: rules.apple, now: now)
                 Self.log.notice("own purchase product=\(proof.productId, privacy: .public) until=\(String(describing: proof.until), privacy: .public)")
-                guard proof.productId == productId else { continue }
+                guard proof.productId == productId else { refusal = String(localized: "購入を確かめられませんでした（\("product_unknown")）。"); continue }
                 found = Paid(productId: proof.productId, until: proof.until, store: "apple")
             } catch {
                 Self.log.notice("own purchase product=\(purchase.productId, privacy: .public) refused code=\((error as? LoginBillingError)?.code ?? "unknown", privacy: .public)")
+                refusal = Self.words(error)
             }
         }
+        if signedOut { verifiedPurchase = nil }
+        if found == nil, let own = verifiedPurchase, own.until.map({ $0 > now }) ?? true { found = own }
+        // A purchase the device holds but this app refuses is shown with its code, not only logged (Owner 2026-12-08).
+        if found == nil, errorText == nil, let refusal { errorText = refusal }
         if found == nil, let accepted = await form.paidUntil(), accepted.productId == productId {
             found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store)
         }
@@ -252,7 +261,13 @@ final class LocalAccount: ObservableObject {
     func purchase() async {
         await run {
             switch try await self.form.purchaseLocal(self.productId) {
-            case .purchased: UserDefaults.standard.removeObject(forKey: Self.signedOutKey); self.message = String(localized: "購読が有効になりました。")
+            case .purchased(let own):
+                UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
+                // Verify the purchase the Store just returned instead of waiting for the entitlement list; a refusal throws its code to the screen.
+                let proof = try verifyAppleTransaction(own.jws, rules: self.rules.apple, now: Date())
+                guard proof.productId == self.productId else { throw LoginBillingError(code: "product_unknown") }
+                self.verifiedPurchase = Paid(productId: proof.productId, until: proof.until, store: "apple")
+                self.message = String(localized: "購読が有効になりました。")
             case .cancelled: break
             case .pending: self.message = String(localized: "Appleで購入の承認を待っています。")
             }

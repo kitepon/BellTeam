@@ -36,8 +36,6 @@ struct FirstApprovalView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         if let request = account.request { waiting(request) } else { signIn }
-                        if let message = account.message { Text(message).font(BellTheme.secondaryFont) }
-                        if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red) }
                         purchase
                         AccountExitButtons(account: account)
                         if store.serverURL != nil {
@@ -141,6 +139,10 @@ struct FirstApprovalView: View {
                     .buttonStyle(.bordered).controlSize(.large).disabled(account.busy)
                     .accessibilityIdentifier("first-screen-purchase")
                 Button("購入を復元") { Task { await account.restore() } }.buttonStyle(.bordered).disabled(account.busy)
+                // The result of a press stands right under the buttons: above the card it scrolled out of sight (Owner 2026-12-08, build 246).
+                if account.busy { ProgressView().accessibilityIdentifier("first-screen-busy") }
+                if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("first-screen-message") }
+                if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("first-screen-error") }
                 HStack(spacing: 16) {
                     Link("利用規約", destination: BillingStore.configuration.termsUrl)
                     Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
