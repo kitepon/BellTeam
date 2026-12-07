@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T04:54:45Z",
-  "expiresAt": "2026-12-14T04:54:45Z",
+  "publishedAt": "2026-12-07T05:34:20Z",
+  "expiresAt": "2026-12-14T05:34:20Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
-      "versionId": "717193505dd33626623c57b63d24c6b91ce567d3f0520903789f31703f85c5bf",
+      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
+      "versionId": "b9db2819224222f3019e028c12ffadd053402c6bce9e542053e6d3890897db47",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-amd64.tar.gz",
-          "bytes": 4785253,
-          "sha256": "717193505dd33626623c57b63d24c6b91ce567d3f0520903789f31703f85c5bf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-amd64.tar.gz",
+          "bytes": 4790762,
+          "sha256": "b9db2819224222f3019e028c12ffadd053402c6bce9e542053e6d3890897db47"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10970,
-          "sha256": "b39b252740f0a726dc4764c8f7f5679093bf3d413c8be999ec83124d21039729"
+          "sha256": "218db56f8b8fde614cc99c50f2f0da9b1ae9ef853fdbb79ecd00ec35f8e4f87d"
         },
-        "signerCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d"
+        "signerCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルに、ページ構造の表示と映像の切り替え、ホームボタンを配信します。"
+        "ワークスペースのパネルに、WebRTCの映像の受信と、受信できないときのJPEGへの切り替えを配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
-      "versionId": "dada1886fa608c5f9e0ceca7ea4f81da5cb2eef9499bfdaefb7d20ef987cc376",
+      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
+      "versionId": "daf8cb73308bcf7259295b8fc6a5df6a0b09aa7cf8bc2718d54a1fc237ac549d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-arm64.tar.gz",
-          "bytes": 4785253,
-          "sha256": "dada1886fa608c5f9e0ceca7ea4f81da5cb2eef9499bfdaefb7d20ef987cc376"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-arm64.tar.gz",
+          "bytes": 4790762,
+          "sha256": "daf8cb73308bcf7259295b8fc6a5df6a0b09aa7cf8bc2718d54a1fc237ac549d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "6a437a15689567822c91c38ae38a1d4f34c9d2d56a338cb03726e8c048c59f11"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11068,
+          "sha256": "aa74294f8c6ef5bf79131750e2daad78cfbc49cb4b45ae723292a0b6cf4e6e53"
         },
-        "signerCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d"
+        "signerCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルに、ページ構造の表示と映像の切り替え、ホームボタンを配信します。"
+        "ワークスペースのパネルに、WebRTCの映像の受信と、受信できないときのJPEGへの切り替えを配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
-      "versionId": "sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060",
+      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
+      "versionId": "sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を、映像のほかにページの構造そのままでも見られるようにします。2台目以降にも直前の画面をすぐ送り、右のレールにホームボタンを付けます。"
+        "ブラウザの映像をWebRTCでも送れるようにします。初期状態ではオフで、これまでと同じ動きです。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
-      "versionId": "sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060",
+      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
+      "versionId": "sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を、映像のほかにページの構造そのままでも見られるようにします。2台目以降にも直前の画面をすぐ送り、右のレールにホームボタンを付けます。"
+        "ブラウザの映像をWebRTCでも送れるようにします。初期状態ではオフで、これまでと同じ動きです。"
       ]
     },
     {
