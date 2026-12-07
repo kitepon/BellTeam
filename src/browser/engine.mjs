@@ -78,6 +78,7 @@ export function createBrowserService({
           })
           const previous = session.activeTargetId
           session.activeTargetId = targetId
+          session.lastFrame = null
           session.currentUrl = url || session.currentUrl
           if (session.subscribers.size > 0) {
             void session.driver.stopScreencast(previous).catch(() => {})
@@ -108,6 +109,7 @@ export function createBrowserService({
               ? removed.openerId
               : session.allowedTargets.keys().next().value ?? null
             session.activeTargetId = fallback
+            session.lastFrame = null
             if (fallback) {
               session.currentUrl = session.allowedTargets.get(fallback)?.url ?? session.currentUrl
               if (session.subscribers.size > 0) void session.driver.startScreencast(fallback).catch(() => {})
@@ -119,9 +121,9 @@ export function createBrowserService({
     } else if (event.type === 'frame' && event.targetId) {
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.activeTargetId === event.targetId) {
-          for (const sub of session.subscribers) {
-            sub.send({ type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data })
-          }
+          // Kept so a device attaching later to a static page sees the page at once instead of a blank until it changes.
+          session.lastFrame = { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data }
+          for (const sub of session.subscribers) sub.send(session.lastFrame)
         }
       }
     }
@@ -145,6 +147,7 @@ export function createBrowserService({
     const session = sessions.get(sessionId)
     if (!session) return false
     sessions.delete(sessionId)
+    session.lastFrame = null
     for (const sub of session.subscribers) sub.close()
     session.subscribers.clear()
     for (const targetId of session.allowedTargets.keys()) {
@@ -231,6 +234,7 @@ export function createBrowserService({
           isPopup: false,
         }]]),
         subscribers: new Set(),
+        lastFrame: null,
         lastActiveAt: now(),
       }
       const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
@@ -316,6 +320,7 @@ export function createBrowserService({
         void session.driver.startScreencast(session.activeTargetId).catch(() => {})
       }
       broadcastState(session)
+      if (session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
 
       wsConn.on('message', raw => {
         let msg
@@ -334,6 +339,7 @@ export function createBrowserService({
             const prev = session.activeTargetId
             if (prev && prev !== msg.targetId) await session.driver.stopScreencast(prev).catch(() => {})
             session.activeTargetId = msg.targetId
+            session.lastFrame = null
             session.currentUrl = session.allowedTargets.get(msg.targetId)?.url ?? session.currentUrl
             await session.driver.startScreencast(msg.targetId).catch(() => {})
             broadcastState(session)
@@ -351,6 +357,7 @@ export function createBrowserService({
 
       wsConn.on('close', () => {
         session.subscribers.delete(wsConn)
+        if (session.subscribers.size === 0) session.lastFrame = null
         if (session.subscribers.size === 0 && session.activeTargetId) {
           void session.driver.stopScreencast(session.activeTargetId).catch(() => {})
         }
