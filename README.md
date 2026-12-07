@@ -8,7 +8,7 @@
 
 **English** · [日本語](README.ja.md)
 
-[Product Page](https://kitepon.dev/products/bellteam/) · [Quick Start](#quick-start-3-steps) · [Server Installation (JA)](docs/server-installation.md) · [Onboarding & Features (JA)](docs/onboarding.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License](LICENSE)
+[Product Page](https://kitepon.dev/products/bellteam/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License](LICENSE)
 
 **Run an autonomous team of AI coding & operations agents on your own machine — and direct conversations, code diffs, live browser handoffs, and approvals from native apps across phone, tablet, and desktop.**
 
@@ -78,7 +78,7 @@ Prebuilt `amd64` and `arm64` container images are published on **GitHub Containe
    curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
    sh install.sh
    ```
-   *(To build a public distribution image from source instead, follow [Building from Source](distribution/server/README.md#ソースから構築する); the root `compose.yaml` is for BellTeam core development.)*
+   *(To build a public distribution image from source instead, follow [Building from Source](docs/server-administration.en.md#building-from-source); the root `compose.yaml` is for BellTeam core development.)*
 2. **Connect from a native app**: Enter `http://localhost:18891` on the same machine, or scan/enter `http://<LAN-IP>:18891` printed by `install.sh` from a phone, tablet, or another PC on the same Wi-Fi/LAN.
 3. **Authenticate your first AI & launch a starter team**: Pick your initial AI CLI, complete official vendor sign-in, and let the built-in Guide Bot spin up your first 2–3 member team and room from ready-made templates (Development, Research & Planning, Personal Secretary, or Custom).
 
@@ -163,6 +163,6 @@ Bots call `request_secret` to render a masked secret-entry card in the native ap
 
 ### Installation, AI CLIs & Production Deployment
 
-- **Public Server Setup**: Use the [public server installer](distribution/server/README.md). Direct LAN connections work out of the box (`http://localhost:18891` or `http://<LAN-IP>:18891`); public domains protected by Cloudflare Access verify `Cf-Access-Jwt-Assertion` signatures, issuer, audience, and expiry while preserving LAN direct access.
+- **Public Server Setup**: Follow the [Server Installation Guide](docs/server-installation.en.md) and [Server Administration Guide](docs/server-administration.en.md). Direct LAN connections work out of the box (`http://localhost:18891` or `http://<LAN-IP>:18891`); public domains protected by Cloudflare Access verify `Cf-Access-Jwt-Assertion` signatures, issuer, audience, and expiry while preserving LAN direct access.
 - **Unbundled AI CLIs (`a451`)**: Vendor AI CLIs are not baked into the server image. Users install and update latest official CLIs into `/home/bell/.local` from the app's onboarding or `AI Authentication` screen and sign in on official vendor pages via Aiterm (`agent_auth`). Base runtime tools (Node.js, Corepack, Aiterm, Throughline, GitHub CLI, 1Password CLI, RTK, `mcp-lazy`) are verified and installed at image build time (`Dockerfile`).
 - **Production Deploy**: Commit changes and run `scripts/deploy.sh` **only after explicit Owner approval** (container replacement stops active Bot turns). It pushes `main`, fast-forwards production, applies the accepted image digest, and verifies `/healthz`, CLI versions, and active seat counts before cutting over.

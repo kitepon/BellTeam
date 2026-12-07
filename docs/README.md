@@ -19,7 +19,7 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 
 | カテゴリ | ドキュメント |
 | --- | --- |
-| 導入・初期設定 | [server-installation.md](server-installation.md)、[onboarding.md](onboarding.md)、[../distribution/server/README.md](../distribution/server/README.md) |
+| 導入・初期設定 | EN: [server-installation.en.md](server-installation.en.md)、[onboarding.en.md](onboarding.en.md)、[server-administration.en.md](server-administration.en.md) / JA: [server-installation.md](server-installation.md)、[onboarding.md](onboarding.md)、[../distribution/server/README.md](../distribution/server/README.md) |
 | 商用配布・本番反映 | [commercial-release.md](commercial-release.md)、[deploy-commercial.md](deploy-commercial.md)、[server-distribution.md](server-distribution.md)、[host-ssh.md](host-ssh.md) |
 | 課金・購読 | [subscription.md](subscription.md)、[billing-client-contract.md](billing-client-contract.md)、[subscription-setup.json](subscription-setup.json) |
 | 機能別契約 | [ai-control.md](ai-control.md)、[secret-input.md](secret-input.md)、[push-notifications.md](push-notifications.md)、[communication-notifications.md](communication-notifications.md)、[bot-environment.md](bot-environment.md)、[delivery-recovery.md](delivery-recovery.md)、[memory-boundary.md](memory-boundary.md)、[profile-avatars.md](profile-avatars.md)、[terminal-history.md](terminal-history.md) |
