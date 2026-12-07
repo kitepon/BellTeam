@@ -18,12 +18,14 @@ public abstract class LenientObjectReader<T> : JsonConverter<T?> where T : class
 }
 
 // Bot item `seatLaunch` (execution remote-seat.md "Launch notice"): why a terminal member did not start.
-public sealed record SeatLaunch(string? Code, string? Action)
+public sealed record SeatLaunch(string? Code, string? Action, string? TerminalId = null)
 {
+    // The notice asks the Owner to log in to the AI on the terminal (Aiterm's launch refusal, terminals' C8 check, Claude's preflight); the login screen is `?terminalId=` of the harness-auth contract.
+    public bool LoginRequired => Code is "AGENT_AUTH_REQUIRED" or "CLAUDE_AUTH_NOT_AUTHENTICATED" or "VENDOR_ONBOARDING_REQUIRED";
     // The one plain line (same as Web and the Mac SeatLaunch.line): the action, or the code when the action is blank.
     public string Line => new[] { Action, Code }.Select(text => text?.Trim()).FirstOrDefault(text => !string.IsNullOrEmpty(text)) is { } reason ? CoreStrings.MemberState_Line_1(reason) : CoreStrings.MemberState_Line_2;
 }
-public sealed class SeatLaunchReader : LenientObjectReader<SeatLaunch> { protected override SeatLaunch From(JsonElement element) => new(Text(element, "code"), Text(element, "action")); }
+public sealed class SeatLaunchReader : LenientObjectReader<SeatLaunch> { protected override SeatLaunch From(JsonElement element) => new(Text(element, "code"), Text(element, "action"), Text(element, "terminalId")); }
 
 // Bot item `configurationApplication` (execution configuration-requests.md "Application view"): what happened to the last settings change of a running member.
 public sealed record ConfigurationApplication(string? State, string? Message)
