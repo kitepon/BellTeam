@@ -96,6 +96,11 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 
 Play Console の「読み込んでいます」が `snapshot.text` の先頭に残る件は、ページ側の表示がそのまま出ているもので、今回は直していない。
 
+## タブを閉じる・セッション一覧の順
+
+- **`closeTab`**（追加の WS メッセージ）: `{ type: 'closeTab', targetId }`。オーナーが1枚のタブを閉じる。`allowedTargets` に無い `targetId` は無視。閉じる時は `driver.closeTab` のあと `dropTarget`（Chromium 側で閉じた時の `destroyed` と同じ処理）で、開き元（`openerId`）があればそこへ、無ければ先頭のタブへ戻し、`state` を配る。**最後の1枚ならセッションごと閉じる**（購読者の WS も閉じる）。
+- **`GET /api/browser/sessions`**: `createdAt` を持つ。並びは**ハンドオフ待ちが先頭、そのあとは新しい順**（パネルは先頭へつなぐので、Bot が新しく開いたセッションが選ばれる）。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。

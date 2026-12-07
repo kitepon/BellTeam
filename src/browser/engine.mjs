@@ -212,6 +212,25 @@ export function createBrowserService({
     }
   }
 
+  // A tab is gone (closed by Chromium or by the Owner): fall back to its opener, else the first tab. Idempotent.
+  function dropTarget(session, targetId) {
+    if (!session.allowedTargets.has(targetId)) return
+    const removed = session.allowedTargets.get(targetId)
+    session.allowedTargets.delete(targetId)
+    if (session.activeTargetId === targetId) {
+      const fallback = (removed?.openerId && session.allowedTargets.has(removed.openerId))
+        ? removed.openerId
+        : session.allowedTargets.keys().next().value ?? null
+      session.activeTargetId = fallback
+      session.lastFrame = null
+      if (fallback) {
+        session.currentUrl = session.allowedTargets.get(fallback)?.url ?? session.currentUrl
+        if (session.subscribers.size > 0) switchStream(session, targetId)
+      }
+    }
+    broadcastState(session)
+  }
+
   function handleDriverEvent(driverKey, event) {
     if (event.type === 'closed') {
       drivers.delete(driverKey)
@@ -253,22 +272,7 @@ export function createBrowserService({
       }
     } else if (event.type === 'destroyed' && event.targetId) {
       for (const session of sessions.values()) {
-        if (session.driverKey === driverKey && session.allowedTargets.has(event.targetId)) {
-          const removed = session.allowedTargets.get(event.targetId)
-          session.allowedTargets.delete(event.targetId)
-          if (session.activeTargetId === event.targetId) {
-            const fallback = (removed?.openerId && session.allowedTargets.has(removed.openerId))
-              ? removed.openerId
-              : session.allowedTargets.keys().next().value ?? null
-            session.activeTargetId = fallback
-            session.lastFrame = null
-            if (fallback) {
-              session.currentUrl = session.allowedTargets.get(fallback)?.url ?? session.currentUrl
-              if (session.subscribers.size > 0) switchStream(session, event.targetId)
-            }
-          }
-          broadcastState(session)
-        }
+        if (session.driverKey === driverKey) dropTarget(session, event.targetId)
       }
     } else if (event.type === 'webrtcIce' && event.targetId) {
       let data
@@ -363,9 +367,9 @@ export function createBrowserService({
       reaperTimer.unref?.()
     },
 
-    // Sessions waiting for the Owner come first: the panel connects to the first one, so the Owner signs in where the Bot is waiting.
+    // Sessions waiting for the Owner come first (the panel connects to the first one), then newest first.
     listSessions() {
-      return [...sessions.values()].sort((a, b) => Boolean(b.handoffReason) - Boolean(a.handoffReason)).map(s => ({
+      return [...sessions.values()].reverse().sort((a, b) => Boolean(b.handoffReason) - Boolean(a.handoffReason)).map(s => ({
         sessionId: s.sessionId,
         ownerBotId: s.ownerBotId,
         engine: s.engine,
@@ -375,6 +379,7 @@ export function createBrowserService({
         title: s.allowedTargets.get(s.activeTargetId)?.title ?? '',
         handoffReason: s.handoffReason,
         tabCount: s.allowedTargets.size,
+        createdAt: new Date(s.createdAt).toISOString(),
         lastActiveAt: new Date(s.lastActiveAt).toISOString(),
       }))
     },
@@ -409,6 +414,7 @@ export function createBrowserService({
         }]]),
         subscribers: new Set(),
         lastFrame: null,
+        createdAt: now(),
         pinned: 'auto',
         viewport: { width: 1280, height: 800 },
         viewportSet: false, viewportTimer: null, viewportWanted: null,
@@ -561,6 +567,12 @@ export function createBrowserService({
             closePeer(session, msg.peerId)
             syncScreencast(session)
             if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+          } else if (msg.type === 'closeTab' && typeof msg.targetId === 'string') {
+            if (!session.allowedTargets.has(msg.targetId)) return
+            // The last tab takes the session with it; otherwise the usual fallback picks the next tab.
+            if (session.allowedTargets.size === 1) return void await closeSessionInternal(session.sessionId)
+            await quiet(session.driver.closeTab(msg.targetId))
+            dropTarget(session, msg.targetId)
           } else if (msg.type === 'resize') {
             requestResize(session, msg.width, msg.height)
           } else if (msg.type === 'domFallback') {
