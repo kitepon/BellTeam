@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T02:51:15Z",
-  "expiresAt": "2026-12-14T02:51:15Z",
+  "publishedAt": "2026-12-07T03:19:01Z",
+  "expiresAt": "2026-12-14T03:19:01Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c",
+      "sourceCommit": "9df3d749310e057be1b28782575ba4ccbeafd5ac",
+      "versionId": "b770ab5df25f148cb35b8b96d49399255f56aeaf9f9241671db6e557c029ec02",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz",
-          "bytes": 4765197,
-          "sha256": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T031850Z/web-gateway-9df3d749310e057be1b28782575ba4ccbeafd5ac-linux-amd64.tar.gz",
+          "bytes": 4770075,
+          "sha256": "b770ab5df25f148cb35b8b96d49399255f56aeaf9f9241671db6e557c029ec02"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "ab9004e94a5dac7d2eccd756b90d71ebf1c2339851862cab2c1b163f36b29fdd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T031850Z/web-gateway-9df3d749310e057be1b28782575ba4ccbeafd5ac-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "1514da38ffc0e42ccedd7f87cb1bc32759371e7c06f7a3fd936822cd52e50331"
         },
-        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
+        "signerCommit": "9df3d749310e057be1b28782575ba4ccbeafd5ac"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの新しい画面と、ファイルを開く機能を配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0",
+      "sourceCommit": "9df3d749310e057be1b28782575ba4ccbeafd5ac",
+      "versionId": "f777bf8818262c84ab3f9f2b15f2cee147240a942aeb0e8aa4b3b4f095158c7d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz",
-          "bytes": 4765197,
-          "sha256": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T031850Z/web-gateway-9df3d749310e057be1b28782575ba4ccbeafd5ac-linux-arm64.tar.gz",
+          "bytes": 4770075,
+          "sha256": "f777bf8818262c84ab3f9f2b15f2cee147240a942aeb0e8aa4b3b4f095158c7d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10782,
-          "sha256": "8ae49c04774ffa483f18ac7cd61fa0a259c8c372d89e2969f571016b0e3a97af"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T031850Z/web-gateway-9df3d749310e057be1b28782575ba4ccbeafd5ac-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10833,
+          "sha256": "760055e3b9c8f1271420de570441b8438e76cf17c31b56ec690a183031ee5356"
         },
-        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
+        "signerCommit": "9df3d749310e057be1b28782575ba4ccbeafd5ac"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルの新しい画面と、ファイルを開く機能を配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
+      "sourceCommit": "4b07c20dbe30bfcb91cbaadde9c967120b49ed22",
+      "versionId": "sha256:e175d135d6a0ac360e2e4e7bec59beb529430ce7ec6bf930a0d28dcc5faa31bc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e175d135d6a0ac360e2e4e7bec59beb529430ce7ec6bf930a0d28dcc5faa31bc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
+        "ワークスペースとブラウザの機能をまとめて更新します。ブラウザのタブを直接開け、ブラウザの開始を知らせ、ファイルのリンクと行の指定を開け、エクスプローラーにBotの名前を出し、最初にウェルカム画面を出します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
-      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
+      "sourceCommit": "4b07c20dbe30bfcb91cbaadde9c967120b49ed22",
+      "versionId": "sha256:e175d135d6a0ac360e2e4e7bec59beb529430ce7ec6bf930a0d28dcc5faa31bc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e175d135d6a0ac360e2e4e7bec59beb529430ce7ec6bf930a0d28dcc5faa31bc"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
+        "ワークスペースとブラウザの機能をまとめて更新します。ブラウザのタブを直接開け、ブラウザの開始を知らせ、ファイルのリンクと行の指定を開け、エクスプローラーにBotの名前を出し、最初にウェルカム画面を出します。"
       ]
     },
     {
