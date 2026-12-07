@@ -16,6 +16,7 @@ const state = {
   lastSessions: [],
   freshCount: null, // non-dismissed scoped browser sessions at the last poll; null before the first one
   activeSpecial: '',
+  home: false, // Welcome shown while tabs stay open; any tab activation clears it
   sideBySide: window.innerWidth >= 900,
   diffData: null,
   selectedDiffFile: '',
@@ -88,7 +89,7 @@ async function surfaceBrowserTab() {
     const has = state.special.includes('browser')
     if (has && !focus) return
     if (!has) state.special.push('browser')
-    if (focus) state.activeSpecial = 'browser'
+    if (focus) { state.activeSpecial = 'browser'; state.home = false }
     showActive()
   } catch { /* browser module not mounted */ }
 }
@@ -148,9 +149,13 @@ function svgDataUrl(text) {
 }
 
 // One strip, one active thing: a file, or the Live Browser / Git Diff tab, or nothing (empty state).
+// What is on screen: Home hides the active tab without closing anything.
+function curSpecial() { return state.home ? '' : state.activeSpecial }
+function curTab() { return state.home ? null : activeTab() }
+
 function showActive() {
-  const tab = activeTab()
-  if (state.activeSpecial) setMode(state.activeSpecial)
+  const tab = curTab()
+  if (curSpecial()) setMode(curSpecial())
   else if (tab) {
     if (!tab.view) tab.view = isPreviewable(tab) ? 'preview' : 'code' // html/htm and md open rendered; a line jump or the pill switches to code
     if (tab.view === 'preview' && isPreviewable(tab)) setMode('preview')
@@ -159,9 +164,10 @@ function showActive() {
     setMode('empty')
     $('sidebar').classList.add('hidden') // welcome screen first; the tree opens from a card or the toggle
   }
-  document.querySelector('.app').classList.toggle('is-empty', !state.activeSpecial && !tab)
+  document.querySelector('.app').classList.toggle('is-empty', !curSpecial() && !tab)
+  $('homeBtn').classList.toggle('active', !curSpecial() && !tab)
   // Narrow or rail: the tree is a drawer over the content, so any opened/activated tab (file, browser, diff) closes it; ≡ reopens.
-  if ((state.activeSpecial || tab) && (state.rail || window.innerWidth <= 820)) $('sidebar').classList.add('hidden')
+  if ((curSpecial() || tab) && (state.rail || window.innerWidth <= 820)) $('sidebar').classList.add('hidden')
   renderTabs()
   syncPills()
   syncInstructBar()
@@ -169,8 +175,8 @@ function showActive() {
 }
 
 function syncPills() {
-  const tab = activeTab()
-  const show = !state.activeSpecial && tab && isPreviewable(tab) && !isPdfTab(tab) // a PDF has no text to edit
+  const tab = curTab()
+  const show = !curSpecial() && tab && isPreviewable(tab) && !isPdfTab(tab) // a PDF has no text to edit
   document.querySelectorAll('[data-htmlpill]').forEach(p => {
     p.style.display = show ? '' : 'none'
     p.querySelectorAll('button').forEach(b => b.classList.toggle('active', show && b.dataset.view === (tab.view || 'code')))
@@ -186,6 +192,7 @@ function syncInstructBar() {
 function addSpecial(kind) {
   if (!state.special.includes(kind)) state.special.push(kind)
   state.activeSpecial = kind
+  state.home = false
   showActive()
 }
 
@@ -226,12 +233,12 @@ function renderTabs() {
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
     const name = tab.path.split('/').pop() || tab.path
-    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !state.activeSpecial && tab.path === state.activeTabPath,
-      () => { state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
+    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
+      () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
   const SPECIAL = { browser: 'ブラウザ', diff: '変更差分' }
   for (const kind of state.special)
-    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], state.activeSpecial === kind, () => { state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
+    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => { state.home = false; state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
@@ -291,6 +298,7 @@ async function openFile(path, jumpLine = null) {
   }
   state.activeTabPath = tab.path
   state.activeSpecial = ''
+  state.home = false
   if (jumpLine) tab.view = 'code'
   showActive()
   if (jumpLine && !tab.isBinary) {
@@ -483,7 +491,7 @@ async function refreshChanges() {
 
 function renderDock() {
   const dock = $('changeDock'), files = state.diffData?.isGitRepo ? state.diffData.files : []
-  const show = files.length > 0 && state.activeSpecial !== 'diff'
+  const show = files.length > 0 && curSpecial() !== 'diff'
   dock.style.display = show ? 'flex' : 'none'
   if (!show) return
   dock.classList.toggle('collapsed', state.dockCollapsed)
@@ -719,6 +727,7 @@ function wireEvents() {
       else addSpecial(b.dataset.welcome === 'diff' ? 'diff' : 'browser')
     }
   })
+  $('homeBtn').onclick = () => { state.home = true; showActive() }
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }
   $('sideMore').addEventListener('click', e => { if (e.target.closest('button')) $('sideMore').open = false })
