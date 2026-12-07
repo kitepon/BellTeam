@@ -153,23 +153,38 @@ struct DesktopWorkspaceView: View {
                         }
                     }
                     #else
-                    GeometryReader { area in
-                        let half = (area.size.width - 1) / 2
-                        ConversationView(target: selection, onOpenWorkspace: openWorkspace)
-                            .inspector(isPresented: $inspectorVisible) {
-                                DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
-                                    .id(selection)
-                                    // S2 gives the workspace half the detail column (rail on its right edge); otherwise the profile width.
-                                    .inspectorColumnWidth(min: wideWorkspace ? half : 260, ideal: wideWorkspace ? half : 300, max: wideWorkspace ? half : 360)
-                            }
-                    }
+                    // No GeometryReader around this: it rebuilt the whole conversation on every width tick (build 240 watchdog hang).
+                    ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                        .inspector(isPresented: $inspectorVisible) {
+                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: $workspaceRequest)
+                                .id(selection)
+                                // shortcut: fixed widths (about half of an 11-13 inch landscape iPad), not a measured 50%; measure without re-rendering the chat if exact halves are needed.
+                                .inspectorColumnWidth(min: wideWorkspace ? 380 : 260, ideal: wideWorkspace ? 640 : 300, max: wideWorkspace ? 800 : 360)
+                        }
                     #endif
                 } else { welcome }
             }
         }
         .toolbar {
+            if wideWorkspace {
+                // S2 collapses the member list and the system toggle is absent from the detail bar: S2 -> S0.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all } label: { Image(systemName: "sidebar.left") }
+                        .accessibilityLabel("メンバー一覧")
+                        .accessibilityIdentifier("conversation-sidebar")
+                }
+            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
+                    if let selection, inspectorVisible {
+                        Picker("表示", selection: panel) {
+                            Text("プロフィール").tag(InspectorPanel.profile)
+                            Text("ワークスペース").tag(InspectorPanel.workspace)
+                            if !selection.isRoom { Text("画面").tag(InspectorPanel.screen) }
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                        .accessibilityIdentifier("inspector-panel-picker")
+                    }
                     if selection != nil {
                         Button { if inspectorVisible && workspaceRequest != nil { workspaceRequest = nil } else { openWorkspace(nil) } } label: { Image(systemName: "folder") }
                             .accessibilityLabel("ワークスペース")
@@ -183,6 +198,14 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
+    }
+
+    private var panel: Binding<InspectorPanel> {
+        Binding(get: { workspaceRequest != nil ? .workspace : inspectorScreenVisible ? .screen : .profile },
+                set: { new in
+                    workspaceRequest = new == .workspace ? (workspaceRequest ?? WorkspaceRequest(path: nil)) : nil
+                    inspectorScreenVisible = new == .screen
+                })
     }
 
     private func openWorkspace(_ path: String?) {
@@ -343,6 +366,8 @@ struct DesktopWorkspaceView: View {
     }
 }
 
+private enum InspectorPanel: Hashable { case profile, workspace, screen }
+
 private struct DesktopInspector: View {
     let target: ChatTarget
     @Binding var showingScreen: Bool
@@ -368,28 +393,8 @@ private struct DesktopInspector: View {
         #endif
     }
 
-    private enum Panel: Hashable { case profile, workspace, screen }
-    private var panel: Binding<Panel> {
-        Binding(get: { workspace != nil ? .workspace : showingScreen ? .screen : .profile },
-                set: { new in
-                    workspace = new == .workspace ? (workspace ?? WorkspaceRequest(path: nil)) : nil
-                    showingScreen = new == .screen
-                })
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
-            Picker("表示", selection: panel) {
-                Text("プロフィール").tag(Panel.profile)
-                Text("ワークスペース").tag(Panel.workspace)
-                if bot != nil { Text("画面").tag(Panel.screen) }
-            }
-            .pickerStyle(.segmented).labelsHidden()
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .accessibilityIdentifier("inspector-panel-picker")
-            content
-        }
-        .botProfileImageActions(bot: bot, images: images)
+        content.botProfileImageActions(bot: bot, images: images)
     }
 
     private var content: some View {
