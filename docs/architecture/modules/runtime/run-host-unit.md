@@ -20,9 +20,8 @@ host (compose project)
 ## Data flow and mounts (state ownership)
 | Path in the run host | Source (public install) | Mode | Why |
 | --- | --- | --- | --- |
-| /srv/bellteam/shared/tools | ./runtime/data/shared/tools | ro | the commands (cloudflared/bin, age/bin); the host runs only argv[0] under this folder |
+| /srv/bellteam/shared/tools | ./runtime/data/shared/tools | ro | the commands (cloudflared/bin, age/bin); the host runs only argv[0] under this folder. It also shows auth-mediation/runs/<uuid>.sock, the relay's one-shot stream sockets: the relay (uid 1000) creates that folder on its first run (not at start), so it is NOT a separate bind (a bind would fail on a fresh install); connecting to a unix socket works on a read-only mount |
 | /srv/bellteam/shared/tools/auth-mediation/run-sockets | same folder in ./runtime/data | rw | service sockets of items with run_socket_dir (1777, reachable from the host OS) |
-| /srv/bellteam/shared/tools/auth-mediation/runs | same folder in ./runtime/data | rw | the relay's one-shot stream sockets (0666 in a 0711 folder) that the run host connects to |
 | /srv/bellteam/state/auth-mediation/run-state | server-state volume, subpath state/auth-mediation/run-state | rw | persistent per-item STATE_DIR (0700 uid 1001) |
 | /srv/bellteam/state/auth-mediation/run-host-control | server-state volume, subpath state/auth-mediation/run-host-control | rw | control socket run-host.sock and spool ended.jsonl (0700 uid 1001); the Body sees the same folder through its existing state mount |
 | /run/bellteam-server | tmpfs uid 1001 mode 0700 | rw | run folders, secret files, per-run ssh-agent: exist only in this container's memory |

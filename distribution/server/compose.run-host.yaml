@@ -1,6 +1,8 @@
 # Opt-in run host (auth-mediation README F25, docs/architecture/modules/runtime/run-host-unit.md): a small long-lived sibling container that runs the run_survive items
 # (run cloudflared), so a Body swap does not end them. Add it to COMPOSE_FILE in .env (README), after the body has started once, then run sh install.sh:
 #   COMPOSE_FILE=compose.yaml:compose.run-host.yaml
+# The relay's one-shot stream sockets (shared/tools/auth-mediation/runs/<uuid>.sock, made by the relay on its first run) are reached through the read-only tools mount:
+# connecting to a unix socket needs no write access to the file system (like a read-only docker.sock), and the folder does not have to exist at start.
 # Without it nothing changes (run_survive is off by default). The body gets no new mount and no environment value: the updater's storage check reads only the
 # bellteam service, and the module child finds the control socket by its fixed path inside the state mount the body already has.
 services:
@@ -52,11 +54,6 @@ services:
       - type: bind
         source: ./runtime/data/shared/tools/auth-mediation/run-sockets
         target: /srv/bellteam/shared/tools/auth-mediation/run-sockets
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ./runtime/data/shared/tools/auth-mediation/runs
-        target: /srv/bellteam/shared/tools/auth-mediation/runs
         bind:
           create_host_path: false
       - type: volume

@@ -24,8 +24,9 @@ test('the run host is pinned down: own uid, no capability, read-only, nothing pu
 
 test('mounts: tools read-only, only the folders the code writes are writable, never the whole state or policy.json', () => {
   assert.match(host, /source: \.\/runtime\/data\/shared\/tools\n\s+target: \/srv\/bellteam\/shared\/tools\n\s+read_only: true/u)
-  for (const path of ['auth-mediation/run-sockets', 'auth-mediation/runs']) assert.match(host, new RegExp(`target: /srv/bellteam/shared/tools/${path}\\n\\s+bind:`, 'u'))
+  for (const path of ['auth-mediation/run-sockets']) assert.match(host, new RegExp(`target: /srv/bellteam/shared/tools/${path}\\n\\s+bind:`, 'u'))
   for (const path of ['run-state', 'run-host-control']) assert.match(host, new RegExp(`target: /srv/bellteam/state/auth-mediation/${path}\\n[\\s\\S]*?subpath: state/auth-mediation/${path}\\n`, 'u'))
+  assert.ok(!/auth-mediation\/runs/u.test(host.replace(/^#.*$/gmu, '')), 'runs/ is made by the relay on its first run: no separate bind that would need it at start')
   assert.ok(!/subpath: state\n/u.test(host) && !/target: \/srv\/bellteam(\/state)?\n/u.test(host), 'neither the data root nor the whole state is mounted')
   assert.match(host, /\/run\/bellteam-server:uid=1001,gid=1001,mode=0700/u)
 })
