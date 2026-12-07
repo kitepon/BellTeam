@@ -9,6 +9,7 @@ const path = value => {
   return posix.resolve(value)
 }
 const overlaps = (a, b) => a === b || a.startsWith(b === '/' ? '/' : b + '/') || b.startsWith(a === '/' ? '/' : a + '/')
+const runHostDirs = ['auth-mediation/run-state', 'auth-mediation/run-host-control']
 const stateTargets = ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns'].map(name => '/srv/bellteam/' + name)
 // A snapshot finds existing writers; maintenance locks and the sealed data root cover the mutation interval.
 const participates = (plan, c) => c.running || c.restarting || !['', 'no'].includes(c.restartPolicy)
@@ -175,7 +176,10 @@ export function assertStateWritersStopped(plan, containers, canonical, volumes =
   const roots = [...plan.roots.slice(1), ...(backing.get(plan.stateVolume) ?? []),
     ...(plan.resumeVolumes ?? []).flatMap(name => backing.get(name) ?? [])].map(source => aliases.get(source))
   roots.push(...[...stateTargets.map(target => target.slice('/srv/bellteam/'.length)), ...legacyFiles].map(name => posix.join(data, name)))
+  // The run host (cloudflared keeper) stays up across Body swaps; it writes only these two directories of the state device.
+  const exempt = (backing.get(plan.stateVolume) ?? []).flatMap(root => runHostDirs.map(name => posix.join(aliases.get(root), 'state', name)))
   const touchesState = source => {
+    if (exempt.some(dir => source === dir || source.startsWith(dir + '/'))) return false
     if (roots.some(root => overlaps(root, source))) return true
     const [group, id] = posix.relative(data, source).split('/')
     if (group !== 'bots' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id ?? '')) return false
