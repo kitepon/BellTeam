@@ -749,18 +749,15 @@ export class AitermTransport {
     const keepCodexMachine = harness === 'codex-cli' && !crossedProvider && activeRecord?.harness === harness && activeRecord.machine === true
     const acp = OPTIONAL_ACP.get(harness)
     const firstWake = allowFreshAcp && !setupTest && !activeRecord && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-    const cursorFixture = !setupTest && acp === 'cursor-machine' && bot.id === 'bot-641bbcc8'
-      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-      && bot.terminalId === 'macbook' && bot.projectRoot === '/Users/kite/BellTeam/cursor-110-fixture-20261129-f8a3cb'
     const sharedObservation = (acp || (harness === 'codex-cli' && !legacyResume)) && !activeRecord && !setupTest
       && allowFreshAcp && (!boundSession || boundSession === currentSession) && !isRemoteBot(bot)
       ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
       : null
     const observed = acp ? sharedObservation : null
     const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
-    const freshAcp = acp && firstWake && (cursorFixture || observed?.exists === false && observed.state === 'missing')
+    const freshAcp = acp && firstWake && (observed?.exists === false && observed.state === 'missing')
     const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
-    const strictAcp = antigravity || keepAcp || cursorFixture && freshAcp
+    const strictAcp = antigravity || keepAcp
     const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
       && currentSession === bot.id && (!boundSession || boundSession === bot.id)
       && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
@@ -794,7 +791,6 @@ export class AitermTransport {
         ...claudeLaunch(harness),
         ...(useCodexMachine ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
-        ...(cursorFixture && selectedAcp ? { write_scope: 'read-only' } : {}),
         ...this.localSeatMcpArgs(bot, selectedAcp),
         ...(antigravity && !setupTest ? { auto_approve: bot.runtimeMode !== 'supervised' } : {}),
       }
