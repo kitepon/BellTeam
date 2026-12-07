@@ -339,7 +339,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         model.Entries.CollectionChanged += (_, _) => QueueListRebuild();
         model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
-        MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
+        MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path); WorkspacePanel.AutoOpenBrowser(model);
         // These events come from the connection's thread.
         model.UpdatesChanged += () => Dispatcher.UIThread.Post(() => _ = RefreshUpdateNoticeAsync());
         if (notifications is not null) notifications.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.UIThread.Post(() => model.ReportActionError(error)); };
