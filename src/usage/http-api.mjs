@@ -1,11 +1,11 @@
 import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-settings.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
-import { harnessAuthSlot, HarnessAuthError } from '../harness-auth.mjs'
+import { harnessAuthSlot, harnessAuthTerminalValid, HarnessAuthError } from '../harness-auth.mjs'
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
-import { errorText, localizeJsonText, resolveLocale } from './messages.mjs'
+import { errorText, localizeJsonText, message, resolveLocale } from './messages.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE, harnessNoticeFor } from '../retired-harness.mjs'
 
@@ -50,13 +50,22 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (!harnessAuth) return json(response, 404, { error: 'NOT_FOUND' })
       const [, harness, action] = harnessAuthMatch
       if (internal && request.method !== 'GET') return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
-      if (!internal && (harness === 'antigravity' || !harness && request.method === 'GET'))
+      // Remote-terminal login (2026-12-08 ruling): ?terminalId=<id> names a registered terminal; Owner only, never with ?slot=, never for install/remove.
+      const terminalIds = url.searchParams.getAll('terminalId')
+      if (terminalIds.length) {
+        if (internal) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
+        if (terminalIds.length > 1 || !harness || !harnessAuthTerminalValid(terminalIds[0]) || ['install'].includes(action))
+          throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_INVALID', 400, message('auth.terminalInvalid'))
+        if (url.searchParams.has('slot')) throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_SLOT_CONFLICT', 400, message('auth.terminalSlotConflict'))
+        if (action === 'remove') throw new HarnessAuthError('HARNESS_AUTH_REMOVE_TERMINAL', 400, message('auth.removeTerminal'))
+      }
+      if (!internal && !terminalIds.length && (harness === 'antigravity' || !harness && request.method === 'GET'))
         await harnessAuth.prepareAntigravity?.(() => context('harnessCli.recheck'))
-      if (harness === 'antigravity' && !harnessAuth.list().harnesses.some(item => item.id === harness))
+      if (harness === 'antigravity' && !terminalIds.length && !harnessAuth.list().harnesses.some(item => item.id === harness))
         throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, 'このBellTeamの本体は、Antigravityの導入にまだ対応していません。')
       const slots = url.searchParams.getAll('slot')
       if (slots.length > 1 || slots.length && !harness) throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, '認証するアカウントを選んでください。')
-      const options = slots.length ? { slot: harnessAuthSlot(harness, slots[0]) } : {}
+      const options = terminalIds.length ? { terminalId: terminalIds[0] } : slots.length ? { slot: harnessAuthSlot(harness, slots[0]) } : {}
       if (action === 'install') {
         const entry = () => harnessAuth.list().harnesses.find(item => item.id === harness)
         if (!entry()) throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, 'AIの種類を選んでください。')
@@ -69,6 +78,8 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const plain = async run => {
         try { return await run() } catch (error) {
           if (error?.code === 'HARNESS_NOT_INSTALLED') error.publicMessage = cliNotice(harness, harnessAuth.list().harnesses.find(item => item.id === harness)?.install?.state) ?? error.message
+          const text = { HARNESS_AUTH_TERMINAL_UNAVAILABLE: 'auth.terminalUnavailable', HARNESS_AUTH_REMOTE_TARGET_CHANGED: 'auth.remoteTargetChanged' }[error?.code]
+          if (text) error.publicMessage = message(text, {}, request.headers?.['accept-language'])
           if (error?.code === 'HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED')
             error.publicMessage = '再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。'
           throw error
@@ -89,6 +100,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         return json(response, 200, await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
           async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list))
       }
+      // A terminal's Aiterm decides relogin support itself (the parent checks its version and answers 409 HARNESS_AUTH_RELOGIN_UNSUPPORTED).
+      if (terminalIds.length && request.method === 'POST' && action === 'start' && harness === 'antigravity')
+        return json(response, 200, await plain(async () => harnessAuth.start(harness, await context('auth.start'), { ...options, antigravityRelogin: true })))
       if (request.method === 'POST' && action === 'start' && harness === 'antigravity') {
         const start = async selected => harnessAuth.start(harness, await context('auth.start'), selected)
         return json(response, 200, await plain(() => withRelogin(harnessAuth.listWithAntigravityRelogin,

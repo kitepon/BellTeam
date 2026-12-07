@@ -16,7 +16,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       throw error
     }
   }
-  const authTarget = (harness, options) => ({ harness, ...(options.slot === undefined ? {} : { slot: options.slot }) })
+  const authTarget = (harness, options) => ({ harness, ...(options.slot === undefined ? {} : { slot: options.slot }), ...(options.terminalId === undefined ? {} : { terminalId: options.terminalId }) })
   const cards = kind => ({
     get: id => projection.get(kind, id),
     read: (id, context) => call(kind === 'secret' ? 'secrets.get' : 'questions.get', { id }, context),

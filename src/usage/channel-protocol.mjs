@@ -59,10 +59,14 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (context.kind !== 'root') return false
   if (method === 'auth.prepareAccount') return (exact(params, 'harness,slot') || exact(params, 'harness,slot,tokenFile') && params.tokenFile === true) && params.harness === 'claude'
     && ['1st', '2nd'].includes(params.slot) && params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st')
-    && ['auth.start', 'auth.status', 'auth.input', 'auth.cancel'].includes(context.method)
+    && ['auth.start', 'auth.status', 'auth.input', 'auth.cancel'].includes(context.method) && !Object.hasOwn(rootParams, 'terminalId')
   if (method === 'auth.listAccounts') return exact(params, '')
-    && ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude'
-  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file'])
+    && ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude' && !Object.hasOwn(rootParams, 'terminalId')
+  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId'])
+    // A terminal call is the Owner's, names exactly the root's terminal, and carries no server path; a root without a terminal never names one.
+    && Object.hasOwn(params, 'terminalId') === Object.hasOwn(rootParams, 'terminalId')
+    && (!Object.hasOwn(params, 'terminalId') || text(params.terminalId) && params.terminalId === rootParams.terminalId && context.actor.kind === 'owner'
+      && !['configuration_root', 'login', 'token_file'].some(key => Object.hasOwn(params, key)))
     && Object.hasOwn(params, 'login') === Object.hasOwn(params, 'token_file')
     && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && rootParams.harness === 'claude'
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
@@ -107,7 +111,8 @@ export function usageEffectResultValid(method, value) {
       && row.slots.every(slot => exact(slot, 'slot,loggedIn,label') && ['1st', '2nd'].includes(slot.slot)
         && (slot.loggedIn === null || typeof slot.loggedIn === 'boolean') && (slot.label === null || typeof slot.label === 'string'))
       && new Set(row.slots.map(slot => slot.slot)).size === row.slots.length)
-  if (method === 'auth.call') return named(value, ['structuredContent'], ['isError']) && object(value.structuredContent) && (!Object.hasOwn(value, 'isError') || typeof value.isError === 'boolean')
+  if (method === 'auth.call') return named(value, ['structuredContent'], ['isError', 'reloginSupported']) && object(value.structuredContent) && (!Object.hasOwn(value, 'isError') || typeof value.isError === 'boolean')
+    && (!Object.hasOwn(value, 'reloginSupported') || typeof value.reloginSupported === 'boolean')
   if (method === 'subscription.setupTest') return text(value) && value.trim().length > 0
   return Object.hasOwn(allowed, method) && value === null
 }

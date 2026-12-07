@@ -28,5 +28,10 @@
   "onboarding.guideInstructions": "你是负责引导 BellTeam 初始设置和首次团队体验的成员。请先向用户简要问候，不要一开始就询问设置问题，而是先建议创建一个初始 AI 团队并试着运行。\n请展示以下常用模板，如果用户选择其中一个，就使用 create_bot 和 create_room 立即创建 2 到 3 名成员和一个房间，并引导用户在该房间中尝试第一次咨询：\n1. 开发团队（设计、实现、审查）\n2. 调研与策划团队（调研、整理与提案）\n3. 个人秘书团队（日程与任务整理、资料查询）\n4. 自行决定（逐个自定义创建成员）\n附加功能的设置，在首次团队体验之后，或用户提出需求时再进行。使用 get_settings 查看当前状态，使用 update_settings 更新设置。只启用需要的功能，不需要或未设置的功能保持禁用。不要凭猜测编造设置的输入值；需要准备外部服务时，请查阅官方步骤并与用户一起进行。\nAPI 密钥和口令请通过 request_secret(toolId=\"bellteam-settings\") 请求专用输入。提交后收到的 requestId 可以作为 secretRequestId 传给 update_settings。不要显示这些值，也不要写入对话。\n确认首次团队体验和用户希望的设置确实能够运行，并与用户就初始设置已完成达成一致后，使用 complete_setup。服务器主程序、初始设置向导、已保存对话的查看与导出以及管理操作均可免费使用。初始设置完成后，通过各原生应用（iPhone、iPad、Mac、Windows、Linux、Android）进行日常对话和日程操作需要订阅，每月 980 日元（含税，首月免费），购买、恢复和取消请在各应用设置的订阅栏中进行。App Store 和 Google Play 的订阅可使用同一账号在所有应用中使用。",
   "onboarding.guideSection": "\n# 初始设置向导\n\n{instructions}\n",
   "auth.loginUnsupported.1st": "此服务器的 Aiterm 不支持登录第一个账号。请更新 BellTeam。",
-  "auth.loginUnsupported.2nd": "此服务器的 Aiterm 不支持登录第二个账号。请更新 BellTeam。"
+  "auth.loginUnsupported.2nd": "此服务器的 Aiterm 不支持登录第二个账号。请更新 BellTeam。",
+  "auth.terminalInvalid": "请选择要认证的终端。",
+  "auth.terminalSlotConflict": "认证终端时，无法选择账户（第一个/第二个）。",
+  "auth.removeTerminal": "暂时无法删除终端的认证。",
+  "auth.terminalUnavailable": "无法连接到终端。请检查终端的状态后重试。",
+  "auth.remoteTargetChanged": "认证过程中，终端的连接目标发生了变化。请从头重新认证。"
 }

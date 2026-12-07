@@ -12,6 +12,9 @@ const feature = value => ['routing', 'callBridge', 'cloudflare', 'diagnostics', 
 const harness = value => Object.hasOwn(HARNESS, value)
 const settingsHarness = value => CLI_IDS.includes(value)
 const accountSlot = value => ['1st', '2nd'].includes(value)
+// A remote terminal (registry id) is named instead of a slot: the two never travel together.
+const terminalId = value => typeof value === 'string' && /^[\w.:-]{1,200}$/u.test(value)
+const authTarget = (required, extra = {}) => value => shape(required, { slot: accountSlot, terminalId, ...extra })(value) && !(Object.hasOwn(value, 'slot') && Object.hasOwn(value, 'terminalId'))
 export const terminalOs = value => ['macos', 'linux', 'windows'].includes(value)
 const none = value => object(value) && Object.keys(value).length === 0
 const shape = (required, optional = {}) => value => object(value)
@@ -43,11 +46,11 @@ export const usageMethods = {
   'onboarding.start': spec(none),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
-  'auth.list': spec(shape({}, { antigravityRelogin: value => value === true })), 'auth.status': spec(shape({ harness: settingsHarness }, { slot: accountSlot })),
-  'auth.start': spec(value => shape({ harness: settingsHarness }, { slot: accountSlot, antigravityRelogin: enabled => enabled === true })(value)
+  'auth.list': spec(shape({}, { antigravityRelogin: value => value === true })), 'auth.status': spec(authTarget({ harness: settingsHarness })),
+  'auth.start': spec(value => authTarget({ harness: settingsHarness }, { antigravityRelogin: enabled => enabled === true })(value)
     && (!value.antigravityRelogin || value.harness === 'antigravity'), kinds.owner),
-  'auth.input': spec(shape({ harness: settingsHarness, input: object }, { slot: accountSlot }), kinds.owner),
-  'auth.cancel': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'auth.input': spec(authTarget({ harness: settingsHarness, input: object }), kinds.owner),
+  'auth.cancel': spec(authTarget({ harness: settingsHarness }), kinds.owner),
   'auth.remove': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
   'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
