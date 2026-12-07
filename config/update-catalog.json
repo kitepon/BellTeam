@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T07:05:33Z",
-  "expiresAt": "2026-12-14T07:05:33Z",
+  "publishedAt": "2026-12-07T07:18:27Z",
+  "expiresAt": "2026-12-14T07:18:27Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625",
-      "versionId": "12b3885ab1d1f61f8cc26651324ef7a92ef67070d36e5754d4a8feb7f2bb8c39",
+      "sourceCommit": "18f3cdd208413337dd082558e4e9778095232e68",
+      "versionId": "28935464a8933261199e8cca81d1829a6c14c7f823f146857d96d6c656a0b2ad",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T070516Z/web-gateway-8d3aa188222bf6ced31ca7a30c6d11f8f9312625-linux-amd64.tar.gz",
-          "bytes": 4793908,
-          "sha256": "12b3885ab1d1f61f8cc26651324ef7a92ef67070d36e5754d4a8feb7f2bb8c39"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T071813Z/web-gateway-18f3cdd208413337dd082558e4e9778095232e68-linux-amd64.tar.gz",
+          "bytes": 4796063,
+          "sha256": "28935464a8933261199e8cca81d1829a6c14c7f823f146857d96d6c656a0b2ad"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T070516Z/web-gateway-8d3aa188222bf6ced31ca7a30c6d11f8f9312625-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10782,
-          "sha256": "a359e27fe338d7ee4b02e7ad4bbfdc2589dd0e7544ba7da44b853e28d6ef15fd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T071813Z/web-gateway-18f3cdd208413337dd082558e4e9778095232e68-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11052,
+          "sha256": "d2d05b92b3a48695fea2159b5bb522ebb85664d8cd212a56dc46b68ba9769120"
         },
-        "signerCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625"
+        "signerCommit": "18f3cdd208413337dd082558e4e9778095232e68"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "フォルダのリンクでファイルの木を開き、読めないときの日本語の知らせを配信します。"
+        "フォルダのリンクの扱いと、ブラウザのプロファイルの選択、Googleにログインするボタンを配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625",
-      "versionId": "cbe62479c9a453c5239ee67eeed012dfa2830d1b8b9cfed5e228997c85d0aa7b",
+      "sourceCommit": "18f3cdd208413337dd082558e4e9778095232e68",
+      "versionId": "44e8748d94e0167efe97cd1a7295f5b3692937843b8bef533c5d80f8fcd27394",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T070516Z/web-gateway-8d3aa188222bf6ced31ca7a30c6d11f8f9312625-linux-arm64.tar.gz",
-          "bytes": 4793908,
-          "sha256": "cbe62479c9a453c5239ee67eeed012dfa2830d1b8b9cfed5e228997c85d0aa7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T071813Z/web-gateway-18f3cdd208413337dd082558e4e9778095232e68-linux-arm64.tar.gz",
+          "bytes": 4796063,
+          "sha256": "44e8748d94e0167efe97cd1a7295f5b3692937843b8bef533c5d80f8fcd27394"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T070516Z/web-gateway-8d3aa188222bf6ced31ca7a30c6d11f8f9312625-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10864,
-          "sha256": "062305332f245fd55e1e302ce34e61d823827b29cded2209c3b36005fbf4b4fa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T071813Z/web-gateway-18f3cdd208413337dd082558e4e9778095232e68-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10829,
+          "sha256": "81c62fd81509ff85c1196bf6628a54af22003b8c32cdae7c87693038cd904a92"
         },
-        "signerCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625"
+        "signerCommit": "18f3cdd208413337dd082558e4e9778095232e68"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "フォルダのリンクでファイルの木を開き、読めないときの日本語の知らせを配信します。"
+        "フォルダのリンクの扱いと、ブラウザのプロファイルの選択、Googleにログインするボタンを配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625",
-      "versionId": "sha256:2cb0ddb3bf9c1e9240220f01465e0e060d39e7bc21aadd4dab5af7d0fbdfab77",
+      "sourceCommit": "18f3cdd208413337dd082558e4e9778095232e68",
+      "versionId": "sha256:44861e2ace82be844dd2340c79a0dba400f66e07d555f6718ee5558ddc2a94f0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2cb0ddb3bf9c1e9240220f01465e0e060d39e7bc21aadd4dab5af7d0fbdfab77"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:44861e2ace82be844dd2340c79a0dba400f66e07d555f6718ee5558ddc2a94f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。"
+        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。ブラウザのログイン用プロファイルを、共有、オーナー専用、Botごとから選べるようにし、Googleにログインするボタンを出します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8d3aa188222bf6ced31ca7a30c6d11f8f9312625",
-      "versionId": "sha256:2cb0ddb3bf9c1e9240220f01465e0e060d39e7bc21aadd4dab5af7d0fbdfab77",
+      "sourceCommit": "18f3cdd208413337dd082558e4e9778095232e68",
+      "versionId": "sha256:44861e2ace82be844dd2340c79a0dba400f66e07d555f6718ee5558ddc2a94f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2cb0ddb3bf9c1e9240220f01465e0e060d39e7bc21aadd4dab5af7d0fbdfab77"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:44861e2ace82be844dd2340c79a0dba400f66e07d555f6718ee5558ddc2a94f0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。"
+        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。ブラウザのログイン用プロファイルを、共有、オーナー専用、Botごとから選べるようにし、Googleにログインするボタンを出します。"
       ]
     },
     {
