@@ -282,7 +282,7 @@ test('パネルのサイドバーは1行ヘッダー、ルームのメンバー�
 test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ、既存ブラウザセッションをタブに出し、ブラウザ操作列は1行', async () => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
-  assert.match(js, /\(state\.activeSpecial \|\| tab\) && \(state\.rail \|\| window\.innerWidth <= 820\)\) \$\('sidebar'\)\.classList\.add\('hidden'\)/)
+  assert.match(js, /\(curSpecial\(\) \|\| tab\) && \(state\.rail \|\| window\.innerWidth <= 820\)\) \$\('sidebar'\)\.classList\.add\('hidden'\)/)
   assert.match(js, /async function surfaceBrowserTab/)
   assert.match(js, /await surfaceBrowserTab\(\)/)
   const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
@@ -476,9 +476,20 @@ test('下部の変更ファイルドック: Diffタブ・0件・非git・折り�
   assert.match(body, /<div class="change-dock" id="changeDock" style="display:none">/) // hidden until there is something to show
   assert.ok(body.indexOf('id="changeDock"') > body.indexOf('id="pane-browser"') && body.indexOf('id="changeDock"') < body.indexOf('</section>')) // last child of the canvas column
   assert.match(WORKSPACE_PANEL_CSS, /\.change-dock \{[^}]*max-height: 35%/)
-  assert.match(js, /const show = files\.length > 0 && state\.activeSpecial !== 'diff'/)
+  assert.match(js, /const show = files\.length > 0 && curSpecial\(\) !== 'diff'/)
   assert.match(js, /state\.diffData\?\.isGitRepo \? state\.diffData\.files : \[\]/)
   assert.match(js, /row\.onclick = \(\) => \{ state\.selectedDiffFile = f\.relPath; addSpecial\('diff'\) \}/)
   for (const trigger of ['void refreshChanges()\n  const tree', "toast('保存しました')\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
   assert.match(js, /const data = await refreshChanges\(\)/) // Diff tab load and discard (which calls loadDiff) share the refresh
+})
+
+test('ホームボタン: ≡の直下、インラインSVG、Welcomeに戻るがタブは閉じない', async () => {
+  const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const header = /<header[\s\S]*?<\/header>/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
+  assert.ok(header.indexOf('id="toggleSidebarBtn"') < header.indexOf('id="homeBtn"') && header.indexOf('id="homeBtn"') < header.indexOf('id="openTabs"'))
+  assert.match(/<button id="homeBtn"[\s\S]*?<\/button>/.exec(header)[0], /<svg /)
+  assert.match(js, /\$\('homeBtn'\)\.onclick = \(\) => \{ state\.home = true; showActive\(\) \}/)
+  for (const s of ['state.home = false\n  showActive()', "() => { state.home = false; state.activeSpecial = ''", 'curSpecial() === kind, () => { state.home = false;', "state.activeSpecial = ''\n  state.home = false"]) assert.ok(js.includes(s), s)
+  assert.doesNotMatch(/function showActive[\s\S]*?\n\}\n/.exec(js)[0], /state\.tabs = |state\.special = /) // Home never closes a tab
 })

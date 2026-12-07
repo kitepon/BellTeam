@@ -23,6 +23,13 @@ stateDiagram-v2
   note right of Empty: Welcome screen with the tree CLOSED; an opened tree fills the width; in a room it starts at the member list
   Empty --> Browser: card 内蔵ブラウザ
   Empty --> Diff: card Diff
+  FileTab --> Home: Home button (tabs stay open)
+  Browser --> Home: Home button
+  Diff --> Home: Home button
+  Home --> FileTab: tap a file chip / open a file
+  Home --> Browser: tap the browser chip / card / +
+  Home --> Diff: tap the Diff chip / card / dock row
+  note right of Home: Welcome + changed-files dock, no chip highlighted
 ```
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
@@ -96,3 +103,7 @@ flowchart LR
 | Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
 | Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
 | Cap | Same as the Diff API: the first 100 changed files. |
+
+## Home button
+
+`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows even if Diff was the remembered tab, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).

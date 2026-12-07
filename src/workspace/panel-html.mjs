@@ -79,6 +79,8 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .app.rail-right { display: grid; grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: auto minmax(0, 1fr); }
 .rail-right .topbar { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; width: 52px; height: auto; padding: 6px 4px; border-bottom: none; border-left: 1px solid var(--border); }
 .rail-right .topbar > button { width: 40px; }
+#homeBtn { display: inline-flex; align-items: center; justify-content: center; }
+#homeBtn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
 .rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }
 .rail-right .tab-chip { position: relative; flex-direction: column; justify-content: center; gap: 0; width: 44px; height: 44px; max-width: none; padding: 2px; border-radius: 10px; }
 .rail-right .tab-chip .ic { display: block; font-size: 16px; line-height: 1; }
@@ -188,6 +190,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
   <div class="app${rail === 'right' ? ' rail-right' : ''}">
     <header class="topbar">
       <button id="toggleSidebarBtn" title="ファイルツリー">≡</button>
+      <button id="homeBtn" title="ホーム" aria-label="ホーム"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
       <select id="botSelect" title="対象Bot" style="display:none"></select>
       <div class="tab-strip" id="openTabs"></div>
       <button id="addTabBtn" title="タブを追加">+</button>
