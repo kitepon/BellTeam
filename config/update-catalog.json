@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T00:33:33Z",
-  "expiresAt": "2026-12-14T00:33:33Z",
+  "publishedAt": "2026-12-07T02:51:15Z",
+  "expiresAt": "2026-12-14T02:51:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f",
-      "versionId": "564713b8f6702360283971fadf714af82d59ca7169e95d92246d870cdc2f1fe5",
+      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
+      "versionId": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T003322Z/web-gateway-09308a3902004d5bbc2417e7f731d9733b0ed84f-linux-amd64.tar.gz",
-          "bytes": 4764523,
-          "sha256": "564713b8f6702360283971fadf714af82d59ca7169e95d92246d870cdc2f1fe5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz",
+          "bytes": 4765197,
+          "sha256": "9b822035e7b93ac78554faf418b177c17903a3ea76914a899d42ee596452b39c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T003322Z/web-gateway-09308a3902004d5bbc2417e7f731d9733b0ed84f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10927,
-          "sha256": "2f6b1d077bd8c065c2fd5e09bf83a369465a1d65db6055542f5624881dfc5cc4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "ab9004e94a5dac7d2eccd756b90d71ebf1c2339851862cab2c1b163f36b29fdd"
         },
-        "signerCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f"
+        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -455,8 +455,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f",
-      "versionId": "d2729d351272564b034e33a9024a541500e446a9fd6f159db73140bb9851ffd6",
+      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
+      "versionId": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T003322Z/web-gateway-09308a3902004d5bbc2417e7f731d9733b0ed84f-linux-arm64.tar.gz",
-          "bytes": 4764523,
-          "sha256": "d2729d351272564b034e33a9024a541500e446a9fd6f159db73140bb9851ffd6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz",
+          "bytes": 4765197,
+          "sha256": "883b558c6d8152548f4ae54fd7f2a990689e52b3717543468994dbdb1f0512f0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T003322Z/web-gateway-09308a3902004d5bbc2417e7f731d9733b0ed84f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10927,
-          "sha256": "8749d4b532927e845f0d3223aa437ce5c5e392a36fa0759a2e242d9d5678554e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T025105Z/web-gateway-dfafdc8b680ba51471c47df8e9a9da421448dd39-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10782,
+          "sha256": "8ae49c04774ffa483f18ac7cd61fa0a259c8c372d89e2969f571016b0e3a97af"
         },
-        "signerCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f"
+        "signerCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f",
-      "versionId": "sha256:72424cd5873e4ed7f690be7f708c75eebe5bea9e65000ce26adfb2f1f7d60b59",
+      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
+      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:72424cd5873e4ed7f690be7f708c75eebe5bea9e65000ce26adfb2f1f7d60b59"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルで、メンバーごとのフォルダを木の中に出し、見出しを1行にし、選択中の縦タブが自動で見える所へ動くようにします。"
+        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "09308a3902004d5bbc2417e7f731d9733b0ed84f",
-      "versionId": "sha256:72424cd5873e4ed7f690be7f708c75eebe5bea9e65000ce26adfb2f1f7d60b59",
+      "sourceCommit": "dfafdc8b680ba51471c47df8e9a9da421448dd39",
+      "versionId": "sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:72424cd5873e4ed7f690be7f708c75eebe5bea9e65000ce26adfb2f1f7d60b59"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:61bbb302966f9e10bb9c7053d62d7612770e1e7faaa064903600c0f0ec2c178d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ワークスペースのパネルで、メンバーごとのフォルダを木の中に出し、見出しを1行にし、選択中の縦タブが自動で見える所へ動くようにします。"
+        "iPadのワークスペースのパネルで、タブを開くとファイルの木が自動で閉じ、動いているブラウザがタブとして出て、ブラウザの道具の列が1行に収まるようにします。"
       ]
     },
     {
