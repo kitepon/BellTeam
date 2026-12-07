@@ -23,8 +23,8 @@ function supportsAntigravityRelogin(connection) {
   return Boolean(version && (+version[1] > 0 || +version[2] > 70 || +version[2] === 70 && +version[3] >= 128))
 }
 
-// A terminal's own Aiterm: relogin needs 0.70.129 on Linux/macOS; the Windows floor is Elegg's number (null = not published yet, so refused).
-export const REMOTE_RELOGIN_MIN = Object.freeze({ unix: [0, 70, 129], windows: null })
+// A terminal's own Aiterm: relogin needs 0.70.129 on Linux/macOS; Windows needs 0.70.155 (Elegg, aiterm-mcp 0.70.155 on npm). Aiterm also refuses too-old terminals itself (REMOTE_AITERM_TOO_OLD).
+export const REMOTE_RELOGIN_MIN = Object.freeze({ unix: [0, 70, 129], windows: [0, 70, 155] })
 export function remoteSupportsRelogin({ os, aitermVersion } = {}) {
   const minimum = os === 'windows' ? REMOTE_RELOGIN_MIN.windows : ['linux', 'macos'].includes(os) ? REMOTE_RELOGIN_MIN.unix : null
   const version = /^(\d+)\.(\d+)\.(\d+)/u.exec(typeof aitermVersion === 'string' ? aitermVersion : '')

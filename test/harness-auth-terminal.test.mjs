@@ -107,8 +107,8 @@ test('the parent resolves the terminal on every call, passes remote and no cwd, 
 })
 
 test('antigravity relogin on a terminal follows that terminal\'s os and Aiterm version', async () => {
-  assert.deepEqual([['linux', '0.70.129'], ['macos', '0.70.130'], ['linux', '0.70.128'], ['macos', '1.0.0'], ['windows', '9.9.9'], [undefined, '0.70.129'], ['linux', 'x']]
-    .map(([os, aitermVersion]) => remoteSupportsRelogin({ os, aitermVersion })), [true, true, false, true, false, false, false])
+  assert.deepEqual([['linux', '0.70.129'], ['macos', '0.70.130'], ['linux', '0.70.128'], ['macos', '1.0.0'], ['windows', '0.70.154'], ['windows', '0.70.155'], ['windows', '0.71.0'], [undefined, '0.70.129'], ['linux', 'x']]
+    .map(([os, aitermVersion]) => remoteSupportsRelogin({ os, aitermVersion })), [true, true, false, true, false, true, true, false, false])
   const services = { terminals: { connection: { resolveAuthTarget: async () => target('r1', { aitermVersion: '0.70.100' }) } },
     transport: { client: { authOptions: () => ({}), call: async () => ({ structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'blocked', session_id: null } }) } } }
   const effect = createUsageParentEffects({ getServices: () => services })
