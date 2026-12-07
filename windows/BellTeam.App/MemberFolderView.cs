@@ -117,7 +117,7 @@ internal sealed class MemberTerminalSection : IDisposable
         Show(missingRow, usable && SavedMissing); missing.Text = AppStrings.MemberFolderView_Render_3(TerminalId);
         Show(folderRow, bound && !typedOnly); Show(chooseRow, bound && !typedOnly); Show(otherRow, bound && !typedOnly); Show(directRow, bound && typedOnly);
         folderValue.Text = ProjectRoot.Length == 0 ? AppStrings.MemberFolderView_Render_4 : ProjectRoot; folderValue.Foreground = ProjectRoot.Length == 0 ? Secondary : Ink;
-        var example = Os == TerminalOS.Windows ? @"C:\Users\kite\work\app" : "/Users/kite/work/app"; otherHint.Text = example; directHint.Text = example;
+        var example = Os == TerminalOS.Windows ? @"C:\Users\alice\work\app" : "/Users/alice/work/app"; otherHint.Text = example; directHint.Text = example;
         var wrong = bound && ProjectRoot.Length != 0 ? MemberBinding.Problem(TerminalId, ProjectRoot, Os) : null;
         problem.Text = wrong ?? ""; Show(problemRow, wrong is not null); Show(manageRow, usable);
         Footer.Visibility = usable ? Visibility.Visible : Visibility.Collapsed;

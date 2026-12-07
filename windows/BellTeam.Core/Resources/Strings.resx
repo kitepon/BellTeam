@@ -845,8 +845,8 @@
   <data name="Terminals_Flag_1" xml:space="preserve"><value>{0}が真偽値ではありません。</value><comment>{0} = name;  | sites: Terminals.cs:143 Flag: new JsonException() | ja chars: 15</comment></data>
   <data name="Terminals_Machine_1" xml:space="preserve"><value>Linuxマシン</value><comment> | sites: Terminals.cs:22 Machine: - | ja chars: 8</comment></data>
   <data name="Terminals_Member_1" xml:space="preserve"><value>端末の指定が正しくありません。一覧から端末を選び直してください。</value><comment> | sites: Terminals.cs:343 Member: - | ja chars: 32</comment></data>
-  <data name="Terminals_Member_2" xml:space="preserve"><value>フォルダはドライブから始まる端末上の絶対パスにします（例 C:\Users\kite\work\app）。区切りは「\」だけで、「/」「.」「..」や空の区切り、末尾の「\」は使えません。</value><comment> | sites: Terminals.cs:344 Member: - | ja chars: 94</comment></data>
-  <data name="Terminals_Member_3" xml:space="preserve"><value>フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/kite/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。</value><comment> | sites: Terminals.cs:345 Member: - | ja chars: 76</comment></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>フォルダはドライブから始まる端末上の絶対パスにします（例 C:\Users\alice\work\app）。区切りは「\」だけで、「/」「.」「..」や空の区切り、末尾の「\」は使えません。</value><comment> | sites: Terminals.cs:344 Member: - | ja chars: 95</comment></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/alice/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。</value><comment> | sites: Terminals.cs:345 Member: - | ja chars: 77</comment></data>
   <data name="Terminals_Member_4" xml:space="preserve"><value>端末とフォルダは両方を指定します。BellTeamの中で動かす時は、両方を空にします。</value><comment> | sites: Terminals.cs:346 Member: - | ja chars: 43</comment></data>
   <data name="Terminals_Message_1" xml:space="preserve"><value>ホストの形が違います。IPアドレスかホスト名だけを入れてください。</value><comment> | sites: Terminals.cs:360 Message: statement | ja chars: 33</comment></data>
   <data name="Terminals_Message_10" xml:space="preserve"><value>BellTeamに保存された端末の一覧を読めませんでした。管理者に確かめてもらってください。</value><comment> | sites: Terminals.cs:370 Message: statement | ja chars: 46</comment></data>
@@ -877,7 +877,7 @@
   <data name="Terminals_Problem_2" xml:space="preserve"><value>指紋は「SHA256:」で始まり、続けて43文字です。端末に表示されたとおりに入れてください。</value><comment> | sites: Terminals.cs:239 Problem: statement | ja chars: 47</comment></data>
   <data name="Terminals_Problems_1" xml:space="preserve"><value>端末IDは英小文字・数字・ハイフンで、先頭は英小文字か数字です（例 owner-macbook）。</value><comment> | sites: Terminals.cs:259 Problems: result[TerminalField.TerminalId] = ...;  | ja chars: 49</comment></data>
   <data name="Terminals_Problems_2" xml:space="preserve"><value>ホストはIPアドレスかホスト名だけを入れます（例 192.168.1.12）。user@・ポート・パスは含めません。</value><comment> | sites: Terminals.cs:260 Problems: result[TerminalField.Host] = ...;  | ja chars: 58</comment></data>
-  <data name="Terminals_Problems_3" xml:space="preserve"><value>ユーザーは端末にログインする名前です（例 kite）。</value><comment> | sites: Terminals.cs:261 Problems: result[TerminalField.User] = ...;  | ja chars: 27</comment></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>ユーザーは端末にログインする名前です（例 alice）。</value><comment> | sites: Terminals.cs:261 Problems: result[TerminalField.User] = ...;  | ja chars: 28</comment></data>
   <data name="Terminals_Problems_4" xml:space="preserve"><value>ポートは1から65535の数字です（ふつうは22）。</value><comment> | sites: Terminals.cs:262 Problems: result[TerminalField.Port] = ...;  | ja chars: 26</comment></data>
   <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>状態を読み込めませんでした。つながり直したら続けます…</value><comment> | sites: Terminals.cs:290 ReadFailedText: - | ja chars: 27</comment></data>
   <data name="Terminals_Read_1" xml:space="preserve"><value>端末の形が違います。</value><comment> | sites: Terminals.cs:123 Read: new JsonException() | ja chars: 10</comment></data>
