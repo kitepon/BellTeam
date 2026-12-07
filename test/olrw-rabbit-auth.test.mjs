@@ -39,6 +39,8 @@ test('固定SSH/Node/entryを使い一接続だけで公開authを組み、remot
     assert.equal(Object.hasOwn(call, '_meta'), false)
   }
   assert.deepEqual(f.calls[0].arguments.env_vars, ['HOME'])
+  assert.equal(f.calls[0].arguments.relogin, true)
+  assert.equal(Object.hasOwn(f.calls[0].arguments, 'cwd'), false) // no developer path in shipped source: aiterm's own cwd (the SSH login home) is used
   assert.equal(f.calls[2].arguments.response.value, 'synthetic-code')
   await auth.close()
   await assert.rejects(auth.start(), /CONNECTION_CLOSED/)

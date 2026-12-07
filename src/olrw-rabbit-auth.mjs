@@ -46,7 +46,8 @@ export function createOlrwRabbitAuth({ nodePath, entryPath, sessionId, protected
   }
   return {
     prepare,
-    start: (_input, issue) => invoke('start', { cwd: '/home/kite', env_vars: ['HOME'], relogin: true }, issue),
+    // No cwd: the remote aiterm starts in the SSH login's own home, which is what this call used to name by a hardcoded path.
+    start: (_input, issue) => invoke('start', { env_vars: ['HOME'], relogin: true }, issue),
     status: ({ binding: expected }, issue) => invoke('status', { expected_binding: binding(expected) }, issue),
     cleanup: ({ binding: expected }, issue) => invoke('cancel', { expected_binding: binding(expected) }, issue),
     respond: ({ binding: expected, prompt_digest, response }, issue) => {
