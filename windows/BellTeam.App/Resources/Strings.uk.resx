@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Цілей не задано</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Отримано стан входу для іншого ШІ.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Отримано стан входу для іншого акаунта.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Отримано стан входу іншого пристрою.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Увійти до ШІ повторно?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Скасувати</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Вийти й увійти знову</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Ширина бічної панелі</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Причина збою запуску</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Чат</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Увійти тут</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Обробка</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>З’єднати знову</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Використати</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Час перевірки</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Оновлення Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Скасувати реєстрацію пристрою</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Вхід у ШІ</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Вхід в офіційний CLI цього пристрою. Відкривати SSH чи PowerShell не потрібно.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Пристроїв ще немає. Зареєструйте Mac, ПК з Windows або пристрій з Linux для запуску місць учасників.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Зареєстровані пристрої</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Запускайте місця учасників поза BellTeam на пристроях із macOS, Windows або Linux. Для ключів видно лише стан.</value></data>

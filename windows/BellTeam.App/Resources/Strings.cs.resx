@@ -253,6 +253,7 @@ Ukončení oznámení se také nezdařilo. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Žádné nastavené cíle</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Odpověď obsahuje stav ověření jiné AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Odpověď obsahuje stav ověření jiného účtu.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Vrácen stav ověření jiného zařízení.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Znovu ověřit AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Zrušit</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Zrušit ověření a začít znovu</value></data>
@@ -380,6 +381,7 @@ Ukončení oznámení se také nezdařilo. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Šířka postranního panelu</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Důvod selhání spuštění</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Přihlásit se zde</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Zpracovává se</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Připojit znovu</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Použít</value></data>
@@ -894,6 +896,8 @@ Chci to nastavit</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Čas ověření</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aktualizace Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Zrušit registraci zařízení</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Přihlášení k AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Přihlásíte se do oficiálního CLI na tomto zařízení. SSH ani PowerShell nemusíte otevírat.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Zatím žádná zařízení. Zaregistrujte Mac, PC s Windows nebo zařízení s Linux pro místa členů.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrovaná zařízení</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Místa členů můžete spouštět mimo BellTeam na Mac, PC s Windows nebo zařízení s Linux. U klíčů se zobrazuje jen stav.</value></data>

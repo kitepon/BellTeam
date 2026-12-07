@@ -253,6 +253,7 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Nincs beállított cél</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Egy másik AI hitelesítési állapota érkezett.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Egy másik fiók hitelesítési állapota érkezett.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Másik eszköz hitelesítési állapota érkezett.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Újra hitelesíti az AI-t?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Mégse</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Hitelesítés törlése és újrakezdés</value></data>
@@ -380,6 +381,7 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Oldalsáv szélessége</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Indítási hiba oka</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Beszélgetés</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Belépés itt</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Feldolgozás</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Újracsatlakozás</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Használat</value></data>
@@ -894,6 +896,8 @@ Szeretném ezt beállítani.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ellenőrzés ideje</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code frissítése</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Eszközregisztráció törlése</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-belépés</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Bejelentkezés az eszköz hivatalos CLI-jébe. Nem kell megnyitni az SSH-t vagy a PowerShellt.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Még nincs eszköz. Regisztráljon egy Mac, Windows PC vagy Linux gépet a tagok helyeinek futtatásához.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Regisztrált eszközök</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>A tagok helyei a BellTeam környezetén kívüli Mac, Windows PC vagy Linux gépen is futtathatók. A kulcsoknak csak az állapota látható.</value></data>

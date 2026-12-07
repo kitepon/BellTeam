@@ -187,6 +187,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     private readonly string id;
     private readonly CancellationToken token;
     private readonly Action<SecretRequest, Action<SecretRequest>> openSecret;
+    private readonly Action<string>? openLogin;
     private readonly StackPanel body = new() { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
     private readonly Grid alertLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), Visibility = Visibility.Collapsed };
     private string? errorText;
@@ -197,9 +198,9 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     internal bool OtherWaysOpen { get => otherWaysOpen; set { otherWaysOpen = value; Render(); } }
 
     // openSecret opens the secret input window for a request and calls the callback when it was submitted or declined; the default is the modal window.
-    public TerminalDetailView(Workspace workspace, string id, CancellationToken token, Action<SecretRequest, Action<SecretRequest>>? openSecret = null)
+    public TerminalDetailView(Workspace workspace, string id, CancellationToken token, Action<SecretRequest, Action<SecretRequest>>? openSecret = null, Action<string>? openLogin = null)
     {
-        this.workspace = workspace; model = workspace.Terminals; this.id = id; this.token = token;
+        this.openLogin = openLogin; this.workspace = workspace; model = workspace.Terminals; this.id = id; this.token = token;
         this.openSecret = openSecret ?? ((request, completed) => new SecretInputWindow(request, submission => workspace.FinishSecretAsync(request.Id, submission), () => workspace.SecretKeysAsync(request.Id), completed) { Owner = Window.GetWindow(this) }.ShowDialog());
         EditButton = Capsule(AppStrings.GoalViews_Build_2, Brushes.White, Ink, 16, 13, new Thickness(14, 6, 14, 6)); System.Windows.Automation.AutomationProperties.SetName(EditButton, AppStrings.GoalViews_Build_2);
         EditButton.Click += (_, _) => { if (model.Find(id) is { } terminal) OpenSheet(AppStrings.TerminalsView_TerminalDetailView_3, new TerminalEditorView(workspace, model, terminal)); };
@@ -248,6 +249,8 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         if (ReachabilityGroup(terminal) is { } reach) body.Children.Add(FormSection(AppStrings.TerminalsView_Render_20, reach));
         body.Children.Add(FormSection(AppStrings.App_xaml_OnStartup_19, HostKeyGroup(terminal), AppStrings.TerminalsView_Render_22));
         body.Children.Add(FormSection(AppStrings.TerminalsView_Render_23, KeyGroup(terminal), terminal.KeysRouteAvailable && !keysRouteMissing ? AppStrings.TerminalsView_Render_24 : null));
+        // remote-terminal login: the terminal's own official CLI of each AI, logged in through the server, never through SSH or PowerShell.
+        if (openLogin is not null) body.Children.Add(FormSection(AppStrings.TerminalsView_Render_28, LoginGroup(), AppStrings.TerminalsView_Render_29));
         if (terminal.Maintenance is { } maintenance)
         {
             var group = new GroupCard(Row(Text(maintenance.Text, 13, maintenance.Outcome == "failed" ? Orange : Ink)));
@@ -256,6 +259,14 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         }
         body.Children.Add(FormSection(null, new GroupCard(Row(TerminalParts.IconRow(TerminalParts.Trash, AppStrings.TerminalsView_Render_27, Red, working ? null : AskRemove)))));
         if (errorText is not null) body.Children.Add(FormSection(null, new GroupCard(Row(Banner(errorText)))));
+    }
+
+    private GroupCard LoginGroup()
+    {
+        var group = new GroupCard();
+        foreach (var harness in new[] { "claude", "codex", "grok", "cursor", "antigravity" })
+            group.Add(Row(TerminalParts.IconRow("", BotProfileText.HarnessName(harness), Ink, () => openLogin!(harness))));
+        return group;
     }
 
     // The head of the page: tile, name, OS and owner, and the state badges in a wrapping row (every terminal shows them in the same order).

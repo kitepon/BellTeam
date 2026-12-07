@@ -253,6 +253,7 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Belum ada sasaran</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Status autentikasi yang diterima milik AI lain.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Status autentikasi yang diterima milik akun lain.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Status autentikasi berasal dari perangkat lain.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Ulangi autentikasi AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Batal</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Lepas autentikasi dan mulai</value></data>
@@ -380,6 +381,7 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Lebar panel samping</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Alasan gagal memulai</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Masuk di sini</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Diproses</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Sambung lagi</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Pakai</value></data>
@@ -894,6 +896,8 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Waktu cek</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Pembaruan Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Hapus pendaftaran perangkat</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Login AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Masuk ke CLI resmi di perangkat ini. Tak perlu membuka SSH atau PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Belum ada perangkat. Daftarkan Mac, PC Windows, atau perangkat Linux untuk menjalankan sesi anggota.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Perangkat terdaftar</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Jalankan sesi anggota di Mac, PC Windows, atau perangkat Linux di luar BellTeam. Hanya status kunci yang ditampilkan.</value></data>

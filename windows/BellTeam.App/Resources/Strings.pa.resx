@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>ਕੋਈ ਟੀਚਾ ਤੈਅ ਨਹੀਂ ਹੈ</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ AI ਦੀ ਤਸਦੀਕ ਸਥਿਤੀ ਮਿਲੀ।</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਖਾਤੇ ਦੀ ਤਸਦੀਕ ਸਥਿਤੀ ਮਿਲੀ।</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਦੀ ਪ੍ਰਮਾਣੀਕਰਨ ਸਥਿਤੀ ਵਾਪਸ ਆਈ।</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI ਦੀ ਮੁੜ ਤਸਦੀਕ ਕਰਨੀ ਹੈ?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>ਸ਼ੁਰੂ ਨਾ ਕਰੋ</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ਮੌਜੂਦਾ ਤਸਦੀਕ ਹਟਾ ਕੇ ਸ਼ੁਰੂ ਕਰੋ</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>ਸਾਈਡਬਾਰ ਦੀ ਚੌੜਾਈ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>ਸ਼ੁਰੂ ਨਾ ਹੋਣ ਦਾ ਕਾਰਨ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>ਚੈਟ</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>ਇੱਥੇ ਲੌਗ ਇਨ ਕਰੋ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>ਪ੍ਰਕਿਰਿਆ ਜਾਰੀ</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>ਮੁੜ ਜੁੜੋ</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>ਵਰਤੋ</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>ਜਾਂਚ ਦਾ ਸਮਾਂ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code ਅੱਪਡੇਟ</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਹਟਾਓ</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI ਲੌਗਇਨ</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਦੀ ਅਧਿਕਾਰਤ CLI ਵਿੱਚ ਲੌਗ ਇਨ ਕਰੋ। SSH ਜਾਂ PowerShell ਖੋਲ੍ਹਣ ਦੀ ਲੋੜ ਨਹੀਂ।</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>ਹਾਲੇ ਕੋਈ ਡਿਵਾਈਸ ਨਹੀਂ। ਮੈਂਬਰਾਂ ਦੀਆਂ ਸੀਟਾਂ ਚਲਾਉਣ ਲਈ Mac, Windows PC ਜਾਂ Linux ਮਸ਼ੀਨ ਰਜਿਸਟਰ ਕਰੋ।</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>ਰਜਿਸਟਰ ਕੀਤੀਆਂ ਡਿਵਾਈਸਾਂ</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>ਇੱਥੋਂ ਮੈਂਬਰਾਂ ਦੀਆਂ ਸੀਟਾਂ BellTeam ਤੋਂ ਬਾਹਰਲੇ Mac, Windows PC ਜਾਂ Linux ਮਸ਼ੀਨ ’ਤੇ ਚਲਾ ਸਕਦੇ ਹੋ। ਇੱਥੇ ਸਿਰਫ਼ ਕੁੰਜੀਆਂ ਦੀ ਸਥਿਤੀ ਦਿਸਦੀ ਹੈ।</value></data>

@@ -21,9 +21,22 @@ public sealed partial class SettingsWindow
 
     internal void OpenTerminal(string id)
     {
-        var view = new TerminalDetailView(workspace, id, lifetime?.Token ?? Token); terminalDetail = view;
+        var view = new TerminalDetailView(workspace, id, lifetime?.Token ?? Token, openLogin: harness => _ = OpenTerminalLoginAsync(id, harness)); terminalDetail = view;
         ShowSubPage(id, view, Reopen);
         toolbarRight.Content = view.EditButton;
+    }
+
+    // The AI login of one harness on a registered terminal (a launch notice's button comes here too); going back returns to that terminal.
+    internal async Task OpenTerminalLoginAsync(string terminalId, string harnessId)
+    {
+        try
+        {
+            if (selected != SettingsPage.Terminals || !inSubPage) await SelectAsync(SettingsPage.Terminals);
+            var option = new HarnessAuthenticationOption(harnessId, BotProfileText.HarnessName(harnessId), 0, null);
+            await OpenLoginAsync(option, null, $"{option.Name} ({terminalId})", null, null, false, terminalId);
+        }
+        catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        catch (Exception error) { workspace.ReportActionError(ErrorText(error)); }
     }
 
     private void OpenTerminalEditor()

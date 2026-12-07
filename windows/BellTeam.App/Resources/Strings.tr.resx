@@ -253,6 +253,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Belirlenmiş hedef yok</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Başka bir AI için kimlik doğrulama durumu döndü.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Başka bir hesabın kimlik doğrulama durumu döndü.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Başka bir cihazın kimlik doğrulama durumu döndürüldü.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI kimliği yeniden doğrulansın mı?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Vazgeç</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Oturumu kapat ve başla</value></data>
@@ -380,6 +381,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Kenar çubuğu genişliği</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Başlatılamama nedeni</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Sohbet</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Bu cihazda oturum aç</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>İşleniyor</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Yeniden bağlan</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Kullan</value></data>
@@ -894,6 +896,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Kontrol zamanı</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code güncellemesi</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Cihaz kaydını sil</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI oturumu</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Bu cihazın resmî CLI’sinde oturum açın. SSH veya PowerShell açmanız gerekmez.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Henüz cihaz yok. Üye koltuklarını çalıştırmak için bir Mac, Windows PC veya Linux cihaz kaydedin.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Kayıtlı cihazlar</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Üye koltuklarını BellTeam dışındaki bir Mac, Windows PC veya Linux cihazda çalıştırmak için kullanılır. Yalnızca anahtarların durumu gösterilir.</value></data>

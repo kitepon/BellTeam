@@ -253,6 +253,7 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Geen doelen ingesteld</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Aanmeldstatus van een andere AI ontvangen.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Aanmeldstatus van een ander account ontvangen.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Aanmeldstatus van een ander apparaat ontvangen.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Opnieuw aanmelden bij de AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annuleren</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Afmelden en opnieuw beginnen</value></data>
@@ -380,6 +381,7 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Zijbalkbreedte</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Reden waarom starten niet lukt</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Gesprek</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Hier inloggen</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Bezig</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Opnieuw verbinden</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Gebruiken</value></data>
@@ -894,6 +896,8 @@ Dit wil ik instellen</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Gecheckt op</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code updaten</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Apparaat afmelden</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-login</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Log in bij de officiële CLI op dit apparaat. Je hoeft SSH of PowerShell niet te openen.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Nog geen apparaten. Registreer een Mac, Windows-pc of Linux-machine voor de sessies van je leden.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Geregistreerde apparaten</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Draai sessies van leden op een Mac, Windows-pc of Linux-machine buiten BellTeam. Alleen de status van sleutels is zichtbaar.</value></data>

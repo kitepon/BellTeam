@@ -253,6 +253,7 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Keine Ziele festgelegt</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Anmeldestatus einer anderen KI erhalten.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Anmeldestatus eines anderen Kontos erhalten.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Anmeldestatus eines anderen Geräts erhalten.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>KI neu anmelden?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Abmelden und neu starten</value></data>
@@ -380,6 +381,7 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Breite der Seitenleiste</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Grund für Startfehler</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Hier anmelden</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>In Bearbeitung</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Neu verbinden</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Übernehmen</value></data>
@@ -894,6 +896,8 @@ Das möchte ich einrichten</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Geprüft am</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code aktualisieren</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Gerät deregistrieren</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>KI-Login</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Anmeldung in der offiziellen CLI auf diesem Gerät. Sie müssen weder SSH noch PowerShell öffnen.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Noch keine Geräte. Registrieren Sie einen Mac, Windows-PC oder Linux-Rechner für die Sitze der Mitglieder.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrierte Geräte</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Hier verwalten Sie Mac, Windows-PC und Linux-Rechner, auf denen Sitze der Mitglieder außerhalb von BellTeam laufen. Schlüssel werden nur mit ihrem Status angezeigt.</value></data>

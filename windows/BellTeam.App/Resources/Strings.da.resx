@@ -253,6 +253,7 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Ingen mål angivet</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Fik loginstatus for en anden AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Fik loginstatus for en anden konto.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Loginstatus fra en anden enhed.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Vil du logge ind på AI'en igen?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annuller</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Log ud og start forfra</value></data>
@@ -380,6 +381,7 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Sidepanelets bredde</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Årsag til startfejl</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Samtale</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Log ind her</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Behandler</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Forbind igen</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Brug</value></data>
@@ -894,6 +896,8 @@ Jeg vil gerne sætte det op</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Tjekket den</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Opdatering af Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Fjern enhed</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-login</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Log ind via den officielle CLI på enheden. Du behøver ikke åbne SSH eller PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Ingen enheder endnu. Registrer en Mac, Windows-pc eller Linux-maskine til medlemmernes pladser.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrerede enheder</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Kør medlemmernes pladser på en Mac, Windows-pc eller Linux-maskine uden for BellTeam. Kun nøglernes status vises.</value></data>

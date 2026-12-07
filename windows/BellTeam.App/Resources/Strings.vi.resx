@@ -253,6 +253,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Chưa đặt mục tiêu</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Nhận được trạng thái xác thực của AI khác.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Nhận được trạng thái xác thực của tài khoản khác.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Nhận được trạng thái xác thực của thiết bị khác.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Xác thực lại AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Không</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Bỏ xác thực cũ và bắt đầu</value></data>
@@ -380,6 +381,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Độ rộng thanh bên</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Lý do không thể khởi động</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Trò chuyện</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Đăng nhập tại đây</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Đang xử lý</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Kết nối lại</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Dùng ảnh</value></data>
@@ -894,6 +896,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Lần kiểm tra</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Cập nhật Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Xóa đăng ký thiết bị</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Đăng nhập AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Đăng nhập vào CLI chính thức trên thiết bị này. Không cần mở SSH hay PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Chưa có thiết bị. Đăng ký máy Mac, PC Windows hoặc máy Linux để chạy các ghế của thành viên.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Thiết bị đã đăng ký</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Dùng để chạy các ghế của thành viên trên máy Mac, PC Windows hoặc máy Linux bên ngoài BellTeam. Chỉ trạng thái khóa được hiển thị.</value></data>

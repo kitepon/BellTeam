@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>लक्ष्य ठरवलेले नाही</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>दुसऱ्या AI ची प्रमाणीकरण स्थिती मिळाली.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>दुसऱ्या खात्याची प्रमाणीकरण स्थिती मिळाली.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>दुसऱ्या डिव्हाइसची प्रमाणीकरण स्थिती मिळाली.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI चे प्रमाणीकरण पुन्हा करायचे?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>सुरू करू नका</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>सध्याचे प्रमाणीकरण सोडून सुरू करा</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>साइडबारची रुंदी</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>सुरू न होण्याचे कारण</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>संवाद</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>इथे लॉग इन करा</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>प्रक्रिया सुरू</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>पुन्हा जोडा</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>वापरा</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>तपासणीची वेळ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code अपडेट</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>उपकरणाची नोंदणी हटवा</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI लॉगिन</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>या डिव्हाइसच्या अधिकृत CLI मध्ये लॉग इन केले जाईल. SSH किंवा PowerShell उघडण्याची गरज नाही.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>अजून उपकरणे नाहीत. सदस्यांच्या सीट चालवण्यासाठी Mac, Windows PC किंवा Linux उपकरण नोंदवा.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>नोंदणीकृत उपकरणे</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam च्या बाहेर Mac, Windows PC किंवा Linux उपकरणावर सदस्यांच्या सीट चालवण्यासाठी हे वापरा. फक्त कीची स्थिती दिसते. तिचा मजकूर दिसत नाही.</value></data>

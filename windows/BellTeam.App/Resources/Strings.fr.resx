@@ -253,6 +253,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Aucun objectif défini</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>État d’authentification reçu pour une autre IA.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>État d’authentification reçu pour un autre compte.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>État de connexion reçu d’un autre appareil.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Refaire l’authentification de l’IA ?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annuler</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Déconnecter et recommencer</value></data>
@@ -380,6 +381,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Largeur du volet latéral</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motif de l’échec du démarrage</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Conversation</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Se connecter ici</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Traitement en cours</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconnecter</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Utiliser</value></data>
@@ -894,6 +896,8 @@ Je veux installer ça</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Dernière vérification</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Mise à jour de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Retirer l’appareil</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Connexion IA</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Connectez-vous à la CLI officielle de cet appareil. Inutile d’ouvrir SSH ou PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Aucun appareil. Ajoutez un Mac, un PC Windows ou une machine Linux pour y lancer les sièges des membres.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Appareils enregistrés</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Lancez les sièges des membres hors de BellTeam, sur un Mac, un PC Windows ou une machine Linux. Seul l’état des clés est affiché.</value></data>

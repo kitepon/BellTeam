@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>இலக்குகள் எதுவும் அமைக்கப்படவில்லை</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>வேறொரு AI-க்கான அங்கீகார நிலை வந்தது.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>வேறொரு கணக்கின் அங்கீகார நிலை வந்தது.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>வேறொரு சாதனத்தின் அங்கீகார நிலை கிடைத்தது.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI அங்கீகாரத்தை மீண்டும் செய்யவா?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>தொடங்க வேண்டாம்</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>தற்போதைய அங்கீகாரத்தை நீக்கித் தொடங்கு</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>பக்கப்பட்டை அகலம்</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>தொடங்க முடியாத காரணம்</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>உரையாடல்</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>இங்கே உள்நுழை</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>செயலாக்கம்</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>மீண்டும் இணை</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>பயன்படுத்து</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>சரிபார்த்த நேரம்</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code புதுப்பிப்பு</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>சாதனப் பதிவை நீக்கு</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI உள்நுழைவு</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>இச்சாதனத்தின் அதிகாரப்பூர்வ CLI-இல் உள்நுழையலாம். SSH அல்லது PowerShell திறக்கத் தேவையில்லை.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>சாதனங்கள் இல்லை. உறுப்பினர்களின் இருக்கைகளை இயக்க Mac, Windows PC அல்லது Linux சாதனத்தைப் பதிவு செய்யுங்கள்.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>பதிவான சாதனங்கள்</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeamக்கு வெளியே உள்ள Mac, Windows PC அல்லது Linux சாதனத்தில் உறுப்பினர்களின் இருக்கைகளை இயக்கப் பயன்படும். சாவியின் நிலை மட்டுமே காட்டப்படும்.</value></data>

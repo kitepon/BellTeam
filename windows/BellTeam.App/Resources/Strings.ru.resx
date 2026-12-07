@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Нет заданных целей</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Получен статус входа для другого ИИ.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Получен статус входа для другого аккаунта.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Получен статус входа с другого устройства.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Войти в ИИ заново?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Отмена</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Выйти и начать заново</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Ширина боковой панели</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Причина сбоя запуска</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Чат</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Войти здесь</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Обработка</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Подключить снова</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Применить</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Дата и время проверки</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Обновление Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Удалить регистрацию</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Вход в AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Вход через официальный CLI на этом устройстве. Открывать SSH или PowerShell не нужно.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Устройств пока нет. Зарегистрируйте Mac, ПК с Windows или Linux для запуска мест участников.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Устройства</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Используйте Mac, ПК с Windows или Linux для запуска мест участников вне BellTeam. Видно только состояние ключей.</value></data>

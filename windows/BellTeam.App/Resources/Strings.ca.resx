@@ -253,6 +253,7 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Cap objectiu definit</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>S'ha rebut l'estat d'autenticació d'una altra IA.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>S'ha rebut l'estat d'autenticació d'un altre compte.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>S’ha rebut l’estat d’autenticació d’un altre dispositiu.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Vols tornar a autenticar la IA?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancel·la</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Descarta l'autenticació actual i comença</value></data>
@@ -380,6 +381,7 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Amplada de la barra lateral</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motiu de l’error d’inici</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Conversa</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Inicia sessió aquí</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Processant</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconnecta</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Fes servir</value></data>
@@ -894,6 +896,8 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data i hora de verificació</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualització de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Elimina el registre del dispositiu</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Accés a la IA</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Inicia sessió a la CLI oficial del dispositiu. No cal obrir SSH ni PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Encara no hi ha dispositius. Registra un Mac, un PC Windows o un equip Linux per executar-hi els llocs dels membres.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispositius registrats</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Executa els llocs dels membres en un Mac, un PC Windows o un equip Linux extern a BellTeam. De les claus, només se’n mostra l’estat.</value></data>

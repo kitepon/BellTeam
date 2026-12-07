@@ -253,6 +253,7 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>No goals set</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Received auth status for a different AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Received auth status for a different account.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>The response contained another device’s login status.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Reauthenticate the AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancel</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Sign out and restart</value></data>
@@ -380,6 +381,7 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Sidebar width</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Why the seat can't start</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Log in here</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Processing</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconnect</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Use</value></data>
@@ -894,6 +896,8 @@ I'd like to set this up</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Last checked</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code updates</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Unregister device</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI login</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Sign in to the official CLI on this device. No need to open SSH or PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>No devices yet. Register a Mac, Windows PC, or Linux machine to run member seats.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registered devices</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Run member seats on a Mac, Windows PC, or Linux machine outside BellTeam. Only key status is shown.</value></data>

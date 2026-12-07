@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>કોઈ લક્ષ્ય સેટ નથી</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>બીજા AIની પ્રમાણીકરણ સ્થિતિ મળી.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>બીજા ખાતાની પ્રમાણીકરણ સ્થિતિ મળી.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>બીજા ઉપકરણની પ્રમાણીકરણ સ્થિતિ પાછી મળી.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AIનું પ્રમાણીકરણ ફરી કરવું છે?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>રદ કરો</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>હાલનું પ્રમાણીકરણ દૂર કરી શરૂ કરો</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>સાઇડબારની પહોળાઈ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>શરૂ ન થવાનું કારણ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>ચેટ</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>આ ઉપકરણ પર લૉગિન</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>પ્રક્રિયા ચાલુ</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>ફરી જોડો</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>વાપરો</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>તપાસની તારીખ અને સમય</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code અપડેટ</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ઉપકરણની નોંધણી કાઢો</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI લૉગિન</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>આ ઉપકરણના અધિકૃત CLIમાં લૉગિન કરો. SSH કે PowerShell ખોલવાની જરૂર નથી.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>હજી કોઈ ઉપકરણ નથી. સભ્યોની બેઠકો ચલાવવા Mac, Windows PC કે Linux મશીન નોંધાવો.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>નોંધાયેલાં ઉપકરણો</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeamની બહાર Mac, Windows PC કે Linux મશીન પર સભ્યોની બેઠકો ચલાવવા આ વાપરો. કીની ફક્ત સ્થિતિ દેખાય છે.</value></data>

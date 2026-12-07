@@ -250,6 +250,7 @@ internal static class AppStrings
     public static string GoalViews_Render_9 => Get("GoalViews_Render_9");
     public static string HarnessAuthenticationWindow_Apply_1 => Get("HarnessAuthenticationWindow_Apply_1");
     public static string HarnessAuthenticationWindow_Apply_2 => Get("HarnessAuthenticationWindow_Apply_2");
+    public static string HarnessAuthenticationWindow_Apply_3 => Get("HarnessAuthenticationWindow_Apply_3");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4");
@@ -376,6 +377,7 @@ internal static class AppStrings
     public static string MainWindow_AutomationProperties_Name_1_6 => Get("MainWindow_AutomationProperties_Name_1_6");
     public static string MainWindow_AutomationProperties_Name_1_7 => Get("MainWindow_AutomationProperties_Name_1_7");
     public static string MainWindow_AutomationProperties_Name_1_8 => Get("MainWindow_AutomationProperties_Name_1_8");
+    public static string MainWindow_SeatLogin_1 => Get("MainWindow_SeatLogin_1");
     public static string MainWindow_AutomationProperties_Name_1_9 => Get("MainWindow_AutomationProperties_Name_1_9");
     public static string MainWindow_Content_1 => Get("MainWindow_Content_1");
     public static string MainWindow_Content_1_2 => Get("MainWindow_Content_1_2");
@@ -902,6 +904,8 @@ internal static class AppStrings
     public static string TerminalsView_Render_25 => Get("TerminalsView_Render_25");
     public static string TerminalsView_Render_26 => Get("TerminalsView_Render_26");
     public static string TerminalsView_Render_27 => Get("TerminalsView_Render_27");
+    public static string TerminalsView_Render_28 => Get("TerminalsView_Render_28");
+    public static string TerminalsView_Render_29 => Get("TerminalsView_Render_29");
     public static string TerminalsView_Render_4 => Get("TerminalsView_Render_4");
     public static string TerminalsView_Render_6 => Get("TerminalsView_Render_6");
     public static string TerminalsView_Render_7 => Get("TerminalsView_Render_7");

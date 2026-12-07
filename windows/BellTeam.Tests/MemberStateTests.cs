@@ -35,6 +35,11 @@ public sealed class MemberStateTests
     [InlineData(",'seatLaunch':{'code':'','action':''}", "端末で起動できません。")]
     [InlineData(",'seatLaunch':{'terminalId':'mac'}", "端末で起動できません。")]
     public void SeatLaunchLineNamesTheActionThenTheCode(string fields, string line) => Assert.Equal(line, ReadBot(fields).SeatLaunch!.Line);
+    [Theory]
+    [InlineData(",'seatLaunch':{'code':'AGENT_AUTH_REQUIRED','terminalId':'fox'}", true)]
+    [InlineData(",'seatLaunch':{'code':'AGENT_AUTH_REQUIRED'}", false)]
+    [InlineData(",'seatLaunch':{'code':'TARGET_MISMATCH','terminalId':'fox'}", false)]
+    public void OnlyALoggedOutCliOnATerminalOffersTheLogin(string fields, bool offered) => Assert.Equal(offered, ReadBot(fields).SeatLaunch!.LoginRequired && ReadBot(fields).SeatLaunch!.TerminalId is { Length: > 0 });
 
     [Theory]
     [InlineData("")]
