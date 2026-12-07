@@ -29,7 +29,8 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 | --- | --- |
 | No dead screen | Every close goes through `showActive()`; with no tab it shows `pane-empty` and un-hides the tree. |
 | `≡` and `+` always reachable | They are `flex-shrink: 0` siblings of the tab strip; only the strip scrolls (`overflow-x` on top, `overflow-y` in the right rail). |
-| Narrow width | Picking a file hides the tree drawer (`openFile`, width ≤ 820px), so the content gets the full width. |
+| Narrow width / rail | Opening or activating ANY tab (file, Live Browser, Git Diff) hides the tree drawer in `showActive()` when width ≤ 820px or `rail=right`, so the tab gets the full width; `≡` reopens it. |
+| Browser tab surfaces itself | On load and every 5 s `surfaceBrowserTab()` reads `GET /api/browser/sessions` (this Bot + owner sessions; room: members + owner). A live session adds the Browser tab (activated only if nothing else is open). Closing the tab marks the current sessions dismissed, so they do not come back; new sessions do. |
 | Empty = full-width tree | With no tab, `.app.is-empty` makes the tree 100% width and hides the content pane (the pane returns when the tree is hidden with `≡`). |
 | Room panel has no member bar | A room opens on a member list (`atMembers`): each member is a folder; entering one sets `botId`, `←` at that member's root returns to the list. Every file tab carries its own `botId`, so members' tabs share the one strip/rail. |
 | Active tab visible | `renderTabs` calls `scrollIntoView({ block: 'nearest', inline: 'nearest' })` on the active chip (bar and rail). |

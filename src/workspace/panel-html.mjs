@@ -107,7 +107,13 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .diff-del { background: var(--diff-del); }
 .preview-frame { flex: 1; border: none; width: 100%; background: #fff; }
 .md-preview { flex: 1; overflow: auto; padding: 20px 28px; line-height: 1.65; max-width: 960px; }
-.browser-bar { display: flex; gap: 6px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+.browser-bar { display: flex; gap: 4px; padding: 4px 6px; background: var(--panel); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: nowrap; }
+.browser-bar > button { flex-shrink: 0; padding: 4px 8px; }
+.browser-bar select { flex: 0 1 96px; min-width: 0; }
+.browser-bar input { flex: 1; min-width: 0; font-family: var(--font-mono); }
+#pane-browser .instruct-bar { flex-wrap: nowrap; padding: 4px 6px; }
+#pane-browser .instruct-bar input { min-width: 0; }
+#pane-browser .instruct-bar button { flex-shrink: 0; }
 .browser-tabs { display: flex; gap: 4px; padding: 4px 10px; background: var(--inset); border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; }
 .browser-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--stage); overflow: hidden; position: relative; }
 .browser-canvas { max-width: 100%; max-height: 100%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; }
@@ -121,6 +127,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 /* no tab open: the tree is the screen, full width */
 .app.is-empty .sidebar:not(.hidden) { position: static; width: 100%; max-width: none; box-shadow: none; border-right: none; flex: 1; }
 .app.is-empty .sidebar:not(.hidden) ~ .workspace-body { display: none; }
+@media (max-width: 900px) { .hint-wide { display: none; } }
 @media (max-width: 520px) {
   .topbar { gap: 4px; padding: 4px 6px; }
   .mode-tabs button { padding: 4px 7px; }
@@ -230,14 +237,14 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
         <div class="pane" id="pane-browser">
           <div class="browser-bar">
-            <button id="openOwnerBrowserBtn" class="primary" title="プロファイル1(owner)を起動してGoogle等に直接ログイン">👤 ログイン用</button>
             <select id="browserSessionSelect" title="稼働中ブラウザセッション"></select>
-            <button id="navBackBtn">←</button>
-            <button id="navForwardBtn">→</button>
-            <button id="navReloadBtn">↻</button>
-            <input id="browserUrlInput" style="flex:1;min-width:180px;font-family:var(--font-mono);" placeholder="https://accounts.google.com/ ..." />
-            <button id="browserGoBtn">移動</button>
-            <button id="handoffDoneBtn" title="Botへ操作完了を通知">引き継ぎ完了</button>
+            <button id="navBackBtn" title="戻る">←</button>
+            <button id="navForwardBtn" title="進む">→</button>
+            <button id="navReloadBtn" title="再読込">↻</button>
+            <input id="browserUrlInput" placeholder="https://..." />
+            <button id="browserGoBtn" title="移動">⏎</button>
+            <button id="handoffDoneBtn" class="primary" title="Botへ操作完了を通知" style="display:none">引き継ぎ完了</button>
+            <details class="more"><summary>…</summary><div><button id="openOwnerBrowserBtn" title="プロファイル1(owner)を起動してGoogle等に直接ログイン">👤 ログイン用ブラウザ</button></div></details>
           </div>
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
           <div class="browser-tabs" id="browserTabStrip"></div>
@@ -248,7 +255,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             </div>
           </div>
           <div class="instruct-bar">
-            <span style="font-size:11px;color:var(--muted);">文字流し込み（iPhone IME / ペースト対応）:</span>
+            <span class="hint-wide" style="font-size:11px;color:var(--muted);">文字流し込み:</span>
             <input id="browserInsertText" placeholder="ここに入力・ペーストして送信するとフォーカス要素へ直接入力されます" />
             <button id="browserSendTextBtn">文字送信</button>
             <button id="browserEnterKeyBtn">Enter</button>
