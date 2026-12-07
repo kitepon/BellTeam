@@ -69,6 +69,17 @@
 
 クライアントは `{ type: 'resize', width, height }` を送る（追加メッセージ。既存は変えない）。`engine.mjs` は 360..1920 × 400..1600 の整数へ丸め、約200ms まとめて最後の大きさだけを `setViewport`（CDP `Emulation.setDeviceMetricsOverride`、`deviceScaleFactor: 1`、幅600未満は `mobile: true`）で本物のページへ適用する。同じ大きさは再適用しない。適用後は `session.viewport` を更新して `state` の `viewport` へ流し、`dom` 中は新しい `dom_snapshot`（`viewport` はページの実寸）、`video` 中は Screencast をその大きさで撮り直す（WebRTC 中の購読者は撮り直しの対象外で、タブそのものが映る）。複数のパネルがつながっている時は最後に送った大きさが勝つ。`resize` を一度も受けていないセッションは従来どおり 1280×800 のまま。`setViewport` を持たない外部（chrome-ops）ドライバーでは何も変えない。
 
+## ログインページ（パスキーと自動 video）
+
+| 部品 | 内容 |
+| --- | --- |
+| `login.mjs` | パスキーの shim `PASSKEY_SHIM_SOURCE` と、認証ホストの判定 `isAuthUrl`（accounts.google.com・appleid.apple.com・idmsa.apple.com・login.microsoftonline.com・github.com/login） |
+| `drivers.mjs`（sidecar） | 接続した全タブへ `Page.addScriptToEvaluateOnNewDocument` で shim を入れる。`createTab` は about:blank で開いて shim を入れてから `Page.navigate`（最初のページが shim より先に読み込まれて固まるのを防ぐ） |
+
+shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable` / `isConditionalMediationAvailable` を `false` にし、`navigator.credentials.get` / `create` は `publicKey` 付きなら即 `NotAllowedError` で断る（それ以外は素通し）。サイドカーの Chromium には認証器が無く、ネイティブのパスキー画面がページの操作を全部止めるため。これで Google などはパスキーを飛ばして、パスワード・電話の確認へ進む。
+
+自動 video: `auto` で認証ホスト、またはページに見えている `input[type=password]` がある時は、DOM を取らずに `renderMode: video`、理由 `login_page`（サーバー専用の理由。`dom_unsupported` と同じで、パネルの固定一覧 `DOM_FALLBACK_REASONS` には入れず、`FALLBACK_REASONS` も変えない）。パスワード欄をミラーに載せない。同じ認証ホストの中の遷移では戻らず、認証ホストを離れると DOM を試し直す。ユーザーが `dom` に固定した時は従わない。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。

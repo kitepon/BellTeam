@@ -19,6 +19,7 @@ function capturePage() {
     return (w * h) / (vw * vh)
   }
   const signals = []
+  if ([...document.querySelectorAll('input[type=password]')].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')) signals.push('login_page')
   if ([...document.querySelectorAll('canvas')].some(el => shown(el) >= 0.15)) signals.push('large_canvas_or_webgl')
   if ([...document.querySelectorAll('video')].some(el => shown(el) >= 0.1)) signals.push('active_video')
   if ([...document.querySelectorAll('iframe')].some(el => {
