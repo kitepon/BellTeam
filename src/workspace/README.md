@@ -36,3 +36,15 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 | Active tab visible | `renderTabs` calls `scrollIntoView({ block: 'nearest', inline: 'nearest' })` on the active chip (bar and rail). |
 | One live browser socket | Unchanged: only the selected browser session holds the WebSocket (`connectBrowserSession`). |
 | Rail is presentation only | `rail=right` changes CSS layout (`.rail-right`), not state or API; the horizontal bar stays the default. |
+
+## Opening a chat link
+
+`POST /api/workspace/panel-ticket` takes `path` as written in chat: `file:///abs/x.md#L10-L20`, an absolute path, or a relative one (`docs/plan.md`). `src/workspace/path-input.mjs` strips the `#L10` / `#L10-L20` (also `C5`) fragment into `line`, decodes `file://` URLs, resolves a relative path against the Bot's project root and rejects anything that leaves it (`400 WORKSPACE_PATH_ESCAPES_ROOT`). Absolute paths keep today's behaviour (the Owner may open any absolute path the worker can read, e.g. `/home/bell/.gemini/...`). `GET /content` and `GET /tree` accept the same input. `path` and `line` ride the `/panel/open` redirect into the panel boot; at load the panel opens the file (code view, cursor on `line`) and shows its folder in the tree, or treats a folder path as the tree root.
+
+```mermaid
+flowchart LR
+  chat["chat link"] --> ticket["panel-ticket {botId, path}"]
+  ticket --> parse["path-input: file:// / #L / relative -> {path, line}"]
+  parse -->|relative| root["Bot projectRoot (escape = 400)"]
+  parse --> open["/panel/open?path&line"] --> panel["panel init: openFile(path, line) + tree of its folder"]
+```

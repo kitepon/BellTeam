@@ -301,3 +301,46 @@ test('tab=browserはチケット交換とパネルbootへ引き継がれ、既�
   const cookie = open.headers.get('set-cookie').split(';')[0]
   assert.match(await (await fetch(ownerBase + '/api/workspace/panel/?tab=browser', { headers: { cookie } })).text(), /"tab":"browser"/)
 })
+
+test('チャットのリンク入力: file:// と #L行、相対パス、ルート外への..を解釈する', async () => {
+  const { parseWorkspacePathInput: parse } = await import('../src/workspace/path-input.mjs')
+  assert.deepEqual(parse('file:///home/bell/.gemini/antigravity/brain/x/plan.md#L10-L20'), { path: '/home/bell/.gemini/antigravity/brain/x/plan.md', line: 10, endLine: 20 })
+  assert.deepEqual(parse('file:///srv/a%20b/notes.md#L7'), { path: '/srv/a b/notes.md', line: 7, endLine: null })
+  assert.deepEqual(parse('/srv/x/notes.md#L3C2-L4C9'), { path: '/srv/x/notes.md', line: 3, endLine: 4 })
+  assert.equal(parse('/srv/x/a#b.md').path, '/srv/x/a#b.md') // a # that is not a line fragment stays in the name
+  assert.equal(parse('docs/plan.md#L5', '/srv/bellteam/bots/bot-1').path, '/srv/bellteam/bots/bot-1/docs/plan.md')
+  assert.equal(parse('./src/../src/foo.mjs', '/srv/r').path, '/srv/r/src/foo.mjs')
+  for (const bad of ['../x', 'a/../../x', '..', 'docs/../../../etc/passwd']) assert.throws(() => parse(bad, '/srv/r'), { code: 'WORKSPACE_PATH_ESCAPES_ROOT' })
+  assert.throws(() => parse('docs/x.md'), { code: 'WORKSPACE_PATH_INVALID' })
+  assert.throws(() => parse('file://%E0%A4%A'), { code: 'WORKSPACE_PATH_INVALID' })
+  assert.equal(parse('').path, null)
+})
+
+test('パネルチケット: 相対パスはBotのprojectRootで解決し、行を引き継ぎ、ルート外は400、/home/bell/.gemini風の絶対パスも開ける', async t => {
+  const { ownerBase, authHeaders, botDir, root } = await setupServer(t)
+  await mkdir(join(root, 'gem', '.gemini', 'brain'), { recursive: true })
+  await writeFile(join(root, 'gem', '.gemini', 'brain', 'plan.md'), '# plan\nline2\n')
+  const ticket = body => fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: JSON.stringify(body) })
+  const open = async body => {
+    const { openPath } = await (await ticket(body)).json()
+    const res = await fetch(ownerBase + openPath, { redirect: 'manual' })
+    return { loc: new URL(res.headers.get('location'), ownerBase), cookie: res.headers.get('set-cookie').split(';')[0] }
+  }
+  const rel = await open({ botId: 'bot-cinderella', path: 'hello.mjs#L1-L2' })
+  assert.equal(rel.loc.searchParams.get('path'), join(botDir, 'hello.mjs')); assert.equal(rel.loc.searchParams.get('line'), '1')
+  assert.equal(rel.loc.searchParams.get('botId'), 'bot-cinderella')
+  const noBot = await open({ path: 'hello.mjs' }) // no botId: the first Bot's root, and that Bot is pinned
+  assert.equal(noBot.loc.searchParams.get('botId'), 'bot-cinderella')
+  assert.equal((await ticket({ botId: 'bot-cinderella', path: '../outside.md' })).status, 400)
+  const url = 'file://' + join(root, 'gem', '.gemini', 'brain', 'plan.md') + '#L2'
+  const abs = await open({ botId: 'bot-cinderella', path: url })
+  assert.equal(abs.loc.searchParams.get('line'), '2')
+  const content = await (await fetch(ownerBase + '/api/workspace/content?botId=bot-cinderella&path=' + encodeURIComponent(abs.loc.searchParams.get('path')), { headers: { cookie: abs.cookie } })).json()
+  assert.match(content.content, /# plan/)
+  // the content/tree endpoints accept the same chat-style input
+  const viaRel = await (await fetch(ownerBase + '/api/workspace/content?botId=bot-cinderella&path=' + encodeURIComponent('hello.mjs#L1'), { headers: { cookie: rel.cookie } })).json()
+  assert.match(viaRel.content, /answer = 42/)
+  assert.equal((await fetch(ownerBase + '/api/workspace/content?botId=bot-cinderella&path=' + encodeURIComponent('../x'), { headers: { cookie: rel.cookie } })).status, 400)
+  const panel = await (await fetch(ownerBase + '/api/workspace/panel/?path=' + encodeURIComponent('/a/b.md') + '&line=9', { headers: { cookie: rel.cookie } })).text()
+  assert.match(panel, /"initialLine":9/)
+})
