@@ -218,7 +218,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     {
         var titleRow = new DockPanel { Margin = new Thickness(2, 0, 0, 20) };
         DockPanel.SetDock(addMenu, Dock.Right); titleRow.Children.Add(addMenu);
-        titleRow.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { Icons.Draw(Icons.Sparkle, 26, BellTheme.Violet, filled: true, thickness: 0), new TextBlock { Text = "BellTeam", FontSize = 22, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center }, updateBadge } });
+        titleRow.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(7), ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, Child = new Image { Source = EmbeddedAsset.Icon(56), Stretch = Stretch.UniformToFill } }, new TextBlock { Text = "BellTeam", FontSize = 22, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center }, updateBadge } });
         var searchRight = new Grid { Children = { searchHint, clearSearch } }; DockPanel.SetDock(searchRight, Dock.Right);
         var magnifier = Icons.Draw(Icons.Search, 18, BellTheme.Muted); magnifier.Margin = new Thickness(0, 0, 8, 0); DockPanel.SetDock(magnifier, Dock.Left);
         AutomationProperties.SetName(search, LinuxStrings.MainWindow_search_1); ToolTip.SetTip(search, LinuxStrings.MainWindow_BuildSidebar_2);
