@@ -162,3 +162,18 @@ stateDiagram-v2
 - **Resize.** `reportViewport()` measures `.browser-stage` and sends `{type:'resize', width, height}` over the live WS (server clamps and applies it, Ink's `requestResize`). Triggers: a `ResizeObserver` on the stage, window resize, WS open (forced, so each connection is told once) and the Browser tab becoming visible. Debounced 200 ms, deduped per connection by the last sent size; a hidden pane (0 x 0) or a socket that is not open sends nothing. The server answers with a `state` carrying the new `viewport`, which sets the canvas size; the canvas/video have no border, so their CSS box has the viewport's aspect ratio and `coords()` maps clicks 1:1 (DOM mirror clicks are scaled by `dom.viewport.width / innerWidth`).
 - **Return to a Bot's browser.** At load `surfaceBrowserTab({ atLoad: true })` focuses the Browser tab when a non-dismissed session is in scope (this Bot + owner sessions; a room: members + owner) and no explicit `?path` was opened, so Bot A (browser open) -> Bot B -> Bot A lands on A's browser. It depends on the client loading the panel again per Bot (as the Windows app does, #3648); a client that keeps one page alive across Bot switches does not get this. Afterwards the 0 -> 1 rule applies as before.
 - **No flash.** `<aside class="sidebar hidden">` is in the server HTML, so the tree is never visible before the script runs; the script only opens it from the Welcome card, `≡`, or beside a file opened from a link on a wide screen.
+
+## Opening a link target that is a folder, or cannot be opened
+
+`init()` first tries `openFile(path, line)`. The codes of that try and of the tree load decide the rest:
+
+| Link target | `/content` | `/tree` | Result |
+| --- | --- | --- | --- |
+| readable file | 200 | (its folder; failure is ignored) | file tab, folder beside it on a wide screen |
+| readable folder | 400 `WORKSPACE_IS_DIRECTORY` | 200 | Home behind, **explorer open at once** (also on rail / narrow) |
+| folder without permission | 400 or 403 | 403 `WORKSPACE_PERMISSION_DENIED` | toast 「このフォルダは権限がないため開けません」, tree of the Bot root |
+| missing path | 404 | 404 `WORKSPACE_NOT_FOUND` | toast 「パスが見つかりません」 |
+| file that fails (403 / 404 / 413) | that error | 400 `WORKSPACE_NOT_DIRECTORY` | toast for the **file's** error (the tree's "not a directory" is not the reason) |
+| above the explorer ceiling | – | 403 `WORKSPACE_PATH_ABOVE_ROOT` | toast 「このフォルダはここからは開けません」 |
+
+A file that opened never toasts about its folder (a parent that cannot be listed is not the user's problem). Any other failure says 「開けませんでした: <message>」. The fallback tree is the Bot root, as before; it only stops being silent.

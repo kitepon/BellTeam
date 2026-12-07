@@ -553,3 +553,31 @@ test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポー�
   assert.match(js, /\(atLoad && !boot\.initialPath && !state\.activeSpecial\)/)
   assert.match(WORKSPACE_PANEL_CSS, /\.browser-canvas \{[^}]*border: 0;/) // no border: the box is the video box, so coordinates map exactly
 })
+
+test('フォルダのリンク: 読めるフォルダはエクスプローラを開き、開けない理由は日本語で出す（黙ってホームへ戻さない）', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(js, /if \(boot\.initialPath && !opened && treeOk\) \$\('sidebar'\)\.classList\.remove\('hidden'\)/)
+  assert.match(js, /if \(boot\.initialPath && !opened\) toast\(openFailureMessage\(/) // a file that opened never toasts about its folder
+  const src = /function openFailureMessage[\s\S]*?\n\}\n/.exec(js)[0]
+  const msg = new Function(src + '; return openFailureMessage')()
+  assert.equal(msg({ status: 403, data: { error: 'WORKSPACE_PERMISSION_DENIED' } }), 'このフォルダは権限がないため開けません')
+  assert.equal(msg({ status: 403, data: { error: 'WORKSPACE_PATH_ABOVE_ROOT' } }), 'このフォルダはここからは開けません')
+  assert.equal(msg({ status: 404, data: { error: 'WORKSPACE_NOT_FOUND' } }), 'パスが見つかりません')
+  assert.equal(msg({ status: 413, data: { error: 'FILE_TOO_LARGE' } }), 'ファイルが大きすぎて開けません')
+  assert.equal(msg({ status: 500, message: 'boom' }), '開けませんでした: boom')
+  assert.equal(msg(null), '開けませんでした: 不明なエラー')
+  assert.match(js, /treeErr\.data\?\.error === 'WORKSPACE_NOT_DIRECTORY' && fileErr && !isFolder \? fileErr : treeErr/) // a failed file reports its own error, not 'not a directory'
+})
+
+test('フォルダへのAPI応答: 読めないフォルダは403+コード、無い所は404、フォルダをcontentで開くと400 IS_DIRECTORY', async t => {
+  const { ownerBase, authHeaders, botDir } = await setupServer(t)
+  const get = path => fetch(ownerBase + '/api/workspace/' + path, { headers: authHeaders })
+  const dir = await get('content?botId=bot-cinderella&path=' + encodeURIComponent(join(botDir, 'docs')))
+  assert.equal(dir.status, 400); assert.equal((await dir.json()).error, 'WORKSPACE_IS_DIRECTORY')
+  const none = await get('tree?botId=bot-cinderella&path=' + encodeURIComponent(join(botDir, 'nope')))
+  assert.equal(none.status, 404); assert.equal((await none.json()).error, 'WORKSPACE_NOT_FOUND')
+  const asFile = await get('tree?botId=bot-cinderella&path=' + encodeURIComponent(join(botDir, 'hello.mjs')))
+  assert.equal(asFile.status, 400); assert.equal((await asFile.json()).error, 'WORKSPACE_NOT_DIRECTORY')
+  const above = await get('tree?botId=bot-cinderella&path=/srv')
+  assert.equal(above.status, 403); assert.equal((await above.json()).error, 'WORKSPACE_PATH_ABOVE_ROOT')
+})
