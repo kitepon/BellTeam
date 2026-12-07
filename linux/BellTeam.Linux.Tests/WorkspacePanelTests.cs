@@ -52,4 +52,19 @@ public sealed class WorkspacePanelTests
     [InlineData("https://host/a/b tail", null)]
     public void AnAbsolutePathOfTwoSegmentsOrARelativeFileIsALink(string text, string? expected)
         => Assert.Equal(expected, PathLinks.Path.Match(text) is { Success: true } match ? match.Value : null);
+
+    [Fact]
+    public async Task AConversationLeftOpenReopensOnReturnAndClosingByHandForgetsIt()
+    {
+        var server = new Tickets(); var shown = 0; WorkspacePanel.Show = _ => shown++;
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:8788/", listen: false);
+        await workspace.SelectAsync(workspace.Entries.Single(item => !item.Target.IsRoom));
+        await WorkspacePanel.OpenAsync(workspace, null);
+        var key = WorkspacePanel.ShownFor; Assert.Equal("b1", key); Assert.Equal(1, shown);
+        WorkspacePanel.Closed(key, byUser: false);               // closed by switching conversations
+        await WorkspacePanel.RestoreAsync(workspace); Assert.Equal(2, shown);
+        WorkspacePanel.Closed(key, byUser: true);                // closed by hand
+        await WorkspacePanel.RestoreAsync(workspace); Assert.Equal(2, shown);
+    }
 }

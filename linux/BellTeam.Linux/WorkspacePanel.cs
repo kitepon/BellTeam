@@ -11,6 +11,12 @@ public static class WorkspacePanel
     // Set once the panel was shown. Android clears it when its window closes; Linux hands the address to the browser and cannot see it close, so Linux auto-opens once per run.
     // shortcut: no close signal from the external browser, upgrade when the panel reports its own close to the app.
     public static bool IsOpen { get; set; }
+    // Conversations (Bot or room id) whose panel the user left open: returning to one reopens it; closing the panel by hand forgets it.
+    // shortcut: kept in memory for this run, upgrade when the Owner wants it to survive an app restart.
+    private static readonly HashSet<string> Remembered = [];
+    public static string? ShownFor { get; private set; }
+    public static void Closed(string? key, bool byUser) { IsOpen = false; if (byUser && key is not null) Remembered.Remove(key); }
+    public static Task RestoreAsync(LinuxWorkspace workspace) => !IsOpen && workspace.Selected?.Target.Id is { } id && Remembered.Contains(id) ? OpenAsync(workspace, null) : Task.CompletedTask;
     // A Bot's browser sessions went 0 -> 1 while the user views that Bot (or a room with it): open the panel on the Browser tab unless it is already open (same rule as the Windows window).
     public static void AutoOpenBrowser(LinuxWorkspace workspace) => workspace.BrowserSessionOpened += opened => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
     {
@@ -28,6 +34,7 @@ public static class WorkspacePanel
         {
             var address = await workspace.WorkspacePanelAsync(botId, path, workspace.ConnectionToken, roomId);
             // tab=browser rides the ticket redirect and focuses the Browser tab at load.
+            ShownFor = target?.Id; if (ShownFor is not null) Remembered.Add(ShownFor);
             Show(browser ? new Uri(address.AbsoluteUri + (address.Query.Length == 0 ? "?" : "&") + "tab=browser") : address); IsOpen = true;
         }
         catch (OperationCanceledException) when (workspace.ConnectionToken.IsCancellationRequested) { }
