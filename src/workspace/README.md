@@ -129,3 +129,30 @@ stateDiagram-v2
 | Input out | `click` (closest `[data-bt-id]` + x/y scaled to the server viewport; default prevented except on form fields so links never navigate the mirror), `input` (debounced 150 ms), `key` (Enter / Escape / Tab on a tagged element), `scroll` (debounced, ignoring our own scrollTo) all go as `domInput` over the existing live WS. |
 | Client fallback (pinned auto, once per page) | `asset_error_burst`: >= 5 broken images / stylesheets within 2 s; `height_mismatch`: `docHeight > 800` and the rendered `scrollHeight` off by > 40 %; `dom_render_error`: an exception while applying a snapshot. The panel sends `{type:'domFallback', reason}` and shows the video canvas immediately; the server's `renderMode` confirms. A pinned mode never falls back; the other mode is always one tap away in the `[DOM | 映像]` pill (`setRenderMode`). |
 | Panel CSP | The mirror document inherits the panel CSP, so `img-src`, `style-src` and `font-src` now also allow `https:`/`http:` for the page's own assets. `script-src` stays `'self'` and the mirror carries its own `script-src 'none'`. |
+
+## Live Browser: WebRTC video (phase 2)
+
+Server side is Ink's `src/browser/webrtc.mjs` (default off; `webrtcAvailable` and `iceServers` ride `renderMode` / `state`). The panel is the offerer: only while the mode is `video`, `webrtcAvailable` is true, `RTCPeerConnection` exists and the Browser tab is on screen, it creates `RTCPeerConnection({ iceServers })` with a recvonly video transceiver, sends `webrtc_offer` with a fresh `peerId`, applies `webrtc_answer`, and exchanges `webrtc_ice` (candidates that arrive before the answer wait in a queue). The track goes into `<video id="rtcVideo" autoplay playsinline muted>`, which replaces the JPEG canvas on the first frame; pointer, wheel and keys use the same handler on the canvas and the video (`bindLive`, positions scaled to the server viewport).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Jpeg: video mode, WebRTC not offered
+  Jpeg --> Negotiating: webrtcAvailable and RTCPeerConnection and Browser tab shown
+  Negotiating --> Live: first frame (playing / loadeddata) within 3 s
+  Negotiating --> Jpeg: 3 s without a frame -> webrtc_fallback ice_timeout
+  Negotiating --> Jpeg: ICE failed / answer rejected -> webrtc_fallback ice_failed
+  Live --> Jpeg: connection failed -> webrtc_fallback ice_failed
+  Live --> Negotiating: server webrtc_close navigated (up to 3 times)
+  Live --> Jpeg: server webrtc_close other / stream_stopped
+  Live --> Jpeg: DOM mode, another tab, session switch -> webrtc_close
+  Jpeg --> [*]: WS close (peer closed locally)
+  note right of Jpeg: after a failure there is no retry until the render mode changes or the session is reopened
+```
+
+| Invariant | How it holds |
+| --- | --- |
+| Self-exit | The 3 s timer starts at the offer; any failure, a refusal (`webrtc_close`) or a missing `RTCPeerConnection` ends on the JPEG canvas, which the server keeps feeding (and replays the last frame on `webrtc_fallback`). |
+| No idle encoding | `webrtc_close` is sent when the mode leaves `video`, when the Browser tab is no longer shown, before switching to another session and on page teardown; a WS close drops the peer locally (the server already ends it). |
+| No retry loop | `rtc.failed` stays set until `renderMode` changes mode or the session reconnects; `state` messages never restart it. |
+| Toolbar | The video pill label is `映像 (WebRTC)` while live, `映像 (自動)` after an automatic DOM -> video fallback on JPEG, otherwise `映像`. |
+| Shortcut | Pointer scaling assumes the captured video has the viewport's aspect ratio (the canvas and the video share the same CSS box); if the capture size ever differs, scale by `videoWidth/videoHeight`. |
