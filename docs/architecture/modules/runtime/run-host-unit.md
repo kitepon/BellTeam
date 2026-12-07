@@ -40,5 +40,11 @@ The Body gets NO new mount and no new environment value: the updater's storage c
 ## Production (not part of this file)
 Production uses bind mounts from the host (developer overlay) in the updater model normal.json, not volume subpaths. The same service is added there by Tronie after the Owner approval (t5, t6), with the same targets and modes as the table, `./runtime/server-only/state-data/state/auth-mediation/{run-state,run-host-control}` as the two state sources (created before the first start), and a 2 s probe by Nero (t6).
 
+## Deploy order (production)
+1. A train that carries #3670 (body + the auth-mediation module row: core.mjs, run.mjs, runhost-client.mjs are module payload) goes live first. It changes nothing by itself: run_survive is off by default and without a run host a survive item answers an error.
+2. Then the run host unit is created from THAT body image (the run host runs /app/src/auth-mediation-runhost.mjs from its own image, so its image must contain it; the older Latest does not).
+3. Then the item gets run_survive=1 (Sakura). The first start after that moves the connector once (one short drop), every later Body swap does not drop it.
+A change of RUN_HOST_PROTOCOL reverses 1 and 2 for that train: run host first, Body second.
+
 ## Lab (public install)
-`COMPOSE_FILE=compose.yaml:compose.run-host.yaml` then `sh install.sh`, after the Body has started once (the relay creates run-sockets and runs). Fixture and steps: integrations/run-host-lab-20261207/ in Molly's project (probe.mjs: start, list, attach, stop through the control socket; a Body restart between the steps).
+`COMPOSE_FILE=compose.yaml:compose.run-host.yaml` then `sh install.sh`, after the Body has started once (the relay creates run-sockets and runs). Fixture and steps: integrations/run-host-lab-20261207/ in Molly's project (lab.sh: start, list, attach, stop through the control socket with probe.mjs, a Body restart and a run host restart between the steps, and a reach comparison of the tunnel origins). For the lab the body image is pinned with BELLTEAM_SERVER_IMAGE to a build that contains the run host.
