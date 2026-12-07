@@ -4,6 +4,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { seatCommandSpec } from '../seat-command.mjs'
 import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
 import { browserError } from './settings.mjs'
+import { WEBRTC_BINDING, WEBRTC_HOST_SOURCE, WEBRTC_WORLD, webrtcCall } from './webrtc.mjs'
 import { connectWebSocketClient } from './ws-protocol.mjs'
 
 function sidecarJsonRequest(endpoint, method, path, body = null) {
@@ -73,6 +74,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
 
   const targetSessions = new Map() // targetId -> cdpSessionId
   const domWatched = new Set() // targets with the watcher script installed
+  const rtcWorlds = new Map() // targetId -> isolated-world execution context holding the WebRTC peers
   await sendCdp('Target.setDiscoverTargets', { discover: true })
 
   async function ensureAttached(targetId) {
@@ -91,7 +93,13 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
         else if (msg.method === 'Target.targetCreated') handler({ type: 'created', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetInfoChanged') handler({ type: 'changed', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetDestroyed') handler({ type: 'destroyed', targetId: msg.params?.targetId })
-        else if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === 'btDomChanged') {
+        else if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === WEBRTC_BINDING) {
+          const targetId = [...targetSessions.entries()].find(([, s]) => s === msg.sessionId)?.[0]
+          if (targetId) handler({ type: 'webrtcIce', targetId, payload: String(msg.params.payload ?? '') })
+        } else if (msg.method === 'Page.frameNavigated' && !msg.params?.frame?.parentId) {
+          const targetId = [...targetSessions.entries()].find(([, s]) => s === msg.sessionId)?.[0]
+          if (targetId && rtcWorlds.delete(targetId)) handler({ type: 'webrtcLost', targetId })
+        } else if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === 'btDomChanged') {
           const targetId = [...targetSessions.entries()].find(([, s]) => s === msg.sessionId)?.[0]
           if (targetId) handler({ type: 'domChanged', targetId, payload: String(msg.params.payload ?? '') })
         } else if (msg.method === 'Page.screencastFrame') {
@@ -200,6 +208,33 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
         if (!at) throw browserError('BROWSER_DOM_TARGET_NOT_FOUND', 404, 'Element not found in the live page')
         for (const type of ['mousePressed', 'mouseReleased']) await sendCdp('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 }, sid)
       }
+    },
+
+    // WebRTC video (Phase 2): peers live in an isolated world of the tab, so page scripts cannot see or alter them.
+    async webrtcAnswer(targetId, peerId, sdp, iceServers) {
+      const sid = await ensureAttached(targetId)
+      let contextId = rtcWorlds.get(targetId)
+      if (!contextId) {
+        const { frameTree } = await sendCdp('Page.getFrameTree', {}, sid)
+        await sendCdp('Runtime.addBinding', { name: WEBRTC_BINDING, executionContextName: WEBRTC_WORLD }, sid)
+        contextId = (await sendCdp('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: WEBRTC_WORLD }, sid)).executionContextId
+        await sendCdp('Runtime.evaluate', { expression: WEBRTC_HOST_SOURCE, contextId }, sid)
+        rtcWorlds.set(targetId, contextId)
+      }
+      // userGesture: getDisplayMedia needs user activation.
+      const res = await sendCdp('Runtime.evaluate', { expression: webrtcCall('offer', peerId, sdp, iceServers), contextId, awaitPromise: true, returnByValue: true, userGesture: true }, sid)
+      if (res?.exceptionDetails || typeof res?.result?.value !== 'string') throw browserError('BROWSER_WEBRTC_OFFER_FAILED', 502, 'Chromium could not answer the WebRTC offer')
+      return res.result.value
+    },
+
+    async webrtcIce(targetId, peerId, candidate) {
+      const contextId = rtcWorlds.get(targetId)
+      if (contextId) await sendCdp('Runtime.evaluate', { expression: webrtcCall('ice', peerId, candidate), contextId, awaitPromise: true }, targetSessions.get(targetId))
+    },
+
+    async webrtcClose(targetId, peerId) {
+      const contextId = rtcWorlds.get(targetId)
+      if (contextId) await sendCdp('Runtime.evaluate', { expression: webrtcCall('close', peerId), contextId }, targetSessions.get(targetId)).catch(() => {})
     },
 
     async screenshot(targetId) {

@@ -36,6 +36,35 @@
 
 メッセージ（追加分）: サーバー→クライアント `renderMode` / `dom_snapshot`（`seq` は増える一方、変化は約150msまとめて再取得）/ `dom_scroll`（ページのスクロール。Bot の `browser_interact` の結果も含む）。クライアント→サーバー `setRenderMode` / `domFallback` / `domInput`（`click`・`input`・`key`・`scroll`。`btId` の要素を本物のページで先に探し、無ければ `x,y`）。形は設計書 §5 のとおり。`dom_unsupported` は設計書の理由一覧への追加（外部ドライバー向け）。
 
+## WebRTC 映像（Phase 2、既定オフ）
+
+`video` 表示のうち JPEG Screencast を WebRTC に置き換える追加経路。設計書 §8 の追加メッセージだけで、既存の `frame` 経路は残る（クライアントが3秒で諦めたら戻る先）。
+
+| 部品 | 内容 |
+| --- | --- |
+| `webrtc.mjs` | `webrtcConfig(env)`（`BELLTEAM_BROWSER_WEBRTC=1` と `BELLTEAM_BROWSER_ICE_SERVERS`（JSON 配列）。宣言が無ければ無効）と、タブの**隔離ワールド**で動く peer（`getDisplayMedia` の `preferCurrentTab` でタブ自身を映像にする。ページのスクリプトは触れない） |
+| `drivers.mjs`（sidecar） | `webrtcAnswer` / `webrtcIce` / `webrtcClose`。サーバー側の ICE 候補は CDP バインディング `btRtc` で受ける。ページが遷移したら peer を捨て `webrtcLost` |
+| `engine.mjs` | 購読者ごとに peer を1つ。`renderMode` と `state` に `webrtcAvailable` / `iceServers` を足す。`webrtc_offer`→`webrtc_answer`、`webrtc_ice` は双方向、クライアントの `webrtc_fallback` / `webrtc_close` はその peer だけ壊す |
+| `launcher.mjs` | `BELLTEAM_BROWSER_WEBRTC=1` の時だけ Chromium に `--auto-accept-this-tab-capture` を足す |
+
+動き:
+
+| 起点 | 結果 |
+| --- | --- |
+| `webrtcAvailable=false`（宣言なし・外部ドライバー）／`video` 以外／不正な `peerId`（8〜64 文字の英数とハイフン）・SDP が大きい・peer が4を超える | `webrtc_close`（`reason`: `unavailable` / `invalid_offer`）で断る。クライアントは待たずに JPEG |
+| `webrtc_offer`（`video` 中） | peer を作り `webrtc_answer`。**その購読者へは JPEG の `frame` を送らない**。全員が WebRTC なら Screencast も止める（二重の映像なし） |
+| `webrtc_fallback` / `webrtc_close`／offer 失敗（`offer_failed`）／ページ遷移（`navigated`） | その peer だけ壊す。JPEG が要る購読者がいれば Screencast を再開し、直近の絵を送り直す |
+| `dom` へ戻る／タブ切替／購読者が0／セッション終了 | 全 peer を壊す（通知は `reason: stream_stopped`）。エンコードもキャプチャも止まる |
+
+### ICE の到達性（ネットワークの正直な評価）
+
+**今の標準構成では届かない。だから既定は `webrtcAvailable=false` で、待たずに JPEG になる。** サーバーはクライアントの到達性を調べられないので「届く」と推測しない。
+
+- サイドカーの `entrypoint.sh` は OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10（Tailscale）・127/8 などへ**新規の通信を拒否**する（SSRF の守り。許すのは lo と確立済み）。LAN・Tailscale のクライアントへ UDP を送り出す WebRTC は、この守りに止められる。
+- サイドカーは Docker のブリッジ網の中にあり、Chromium が出す host 候補はコンテナ内のアドレス。LAN・Tailscale のクライアントからは届かない。Chromium は ICE-TCP の host 候補も既定では出さない。
+- 使うために要るもの（モリーとトロニーの調整事項。オーナーの判断が要る）: ① サイドカーの UDP をクライアントから届くようにする（`network_mode: host`、または UDP 範囲の公開と、その公開アドレスを候補に載せる設定／TURN サーバー）② クライアントのネットワークへの送出を許す例外（SSRF の守りを弱めるので、宛先を TURN/クライアント網に絞る）③ `BELLTEAM_BROWSER_WEBRTC=1` と必要なら `BELLTEAM_BROWSER_ICE_SERVERS`。
+- 実機の確認は未了。ページ内の peer（隔離ワールド＋ `getDisplayMedia`）は実 Chromium で動かしていない。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。

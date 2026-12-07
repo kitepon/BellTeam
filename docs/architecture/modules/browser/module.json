@@ -48,6 +48,7 @@
     "src/browser/settings.mjs",
     "src/browser/drivers.mjs",
     "src/browser/dom-mirror.mjs",
+    "src/browser/webrtc.mjs",
     "src/browser/engine.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",
