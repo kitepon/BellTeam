@@ -41,6 +41,17 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .side-header { padding: 6px 8px; border-bottom: 1px solid var(--border); display: flex; gap: 4px; align-items: center; }
 .tree { flex: 1; overflow-y: auto; padding: 4px 0; font-family: var(--font-mono); font-size: 12px; }
 .tree-row { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.change-dock { flex: 0 0 auto; max-height: 35%; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); background: var(--panel); }
+.dock-head { display: flex; align-items: center; gap: 10px; width: 100%; border: none; border-radius: 0; background: var(--panel-alt); padding: 5px 10px; text-align: left; font-weight: 600; }
+.dock-head #dockTitle { flex: 1; }
+.dock-list { overflow-y: auto; min-height: 0; }
+.change-dock.collapsed .dock-list { display: none; }
+.dock-row { display: flex; align-items: center; gap: 8px; padding: 4px 10px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; }
+.dock-row:hover { background: var(--accent-bg); }
+.dock-row .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st { display: inline-block; width: 16px; text-align: center; font-weight: 700; color: var(--muted); }
+.st-M { color: var(--yellow); } .st-A, .st-\? { color: var(--green); } .st-D { color: var(--red); }
+.cnt-add { color: var(--green); font-weight: 600; } .cnt-del { color: var(--red); font-weight: 600; }
 .tree-row:hover { background: var(--panel-alt); }
 .tree-row.active { background: var(--accent-bg); color: var(--accent); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -301,6 +312,10 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <button id="browserSendTextBtn">文字送信</button>
             <button id="browserEnterKeyBtn">Enter</button>
           </div>
+        </div>
+        <div class="change-dock" id="changeDock" style="display:none">
+          <button class="dock-head" id="dockHead" title="折りたたみ / 展開"><span id="dockTitle">変更ファイル (0)</span><span id="dockSum"></span><span class="dock-caret" id="dockCaret">▾</span></button>
+          <div class="dock-list" id="dockList"></div>
         </div>
       </section>
     </div>

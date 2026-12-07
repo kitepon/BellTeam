@@ -389,6 +389,14 @@ async function searchText({ root, query, glob = '', caseSensitive = false, limit
   return { root: dir, engine: 'node-fallback', matches }
 }
 
+// Line counts for a file's hunks; null when git printed no hunks for a binary file.
+export function countDiffLines(patchText, hunks) {
+  if (/^Binary files .* differ$/mu.test(patchText ?? '') || /^GIT binary patch/mu.test(patchText ?? '')) return { added: null, deleted: null }
+  let added = 0, deleted = 0
+  for (const h of hunks) for (const l of h.lines) { if (l.type === 'add') added++; else if (l.type === 'del') deleted++ }
+  return { added, deleted }
+}
+
 export function parseUnifiedDiff(patchText) {
   const hunks = []
   if (!patchText) return hunks
@@ -474,6 +482,8 @@ async function gitDiff({ path: targetPath, file = '' }) {
         }
       } catch {}
       const addLines = text ? text.split('\n') : []
+      const readable = text !== '' || (await stat(fullPath).then(s => s.isFile() && s.size === 0).catch(() => false))
+      const lineCount = text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
       const synthPatch = text
         ? [`--- /dev/null`, `+++ b/${item.relPath}`, `@@ -0,0 +1,${addLines.length} @@`, ...addLines.map(l => `+${l}`)].join('\n')
         : ''
@@ -484,6 +494,9 @@ async function gitDiff({ path: targetPath, file = '' }) {
         xy: item.xy,
         patch: synthPatch,
         hunks: parseUnifiedDiff(synthPatch),
+        // untracked: every line is an addition; null when the file is binary or too large to have been read
+        added: readable ? lineCount : null,
+        deleted: readable ? 0 : null,
       }
     }
     const { stdout: patch } = await execFile('git', ['-C', topLevel, 'diff', 'HEAD', '--', item.relPath], { maxBuffer: 4 * 1024 * 1024 })
@@ -496,6 +509,7 @@ async function gitDiff({ path: targetPath, file = '' }) {
       xy: item.xy,
       patch,
       hunks: parseUnifiedDiff(patch),
+      ...countDiffLines(patch, parseUnifiedDiff(patch)),
     }
   }))
 
