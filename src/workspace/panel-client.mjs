@@ -284,6 +284,7 @@ const MEMBERS = '@members'
 
 function renderMemberTree() {
   state.atMembers = true
+  $('upDirBtn').style.visibility = 'hidden'
   $('curDirName').textContent = 'メンバー'
   $('curDirName').title = ''
   const tree = $('fileTree')
@@ -297,6 +298,9 @@ function renderMemberTree() {
   }
 }
 
+// Mirrors http-api ABOVE_BOT_LIST: the explorer cannot go above /srv/bellteam/bots, so the up button is hidden when the parent would be one of these.
+const ABOVE_BOT_LIST = ['/', '/srv', '/srv/bellteam']
+
 async function loadTree(dirPath) {
   if (dirPath === MEMBERS) return renderMemberTree()
   state.atMembers = false
@@ -304,7 +308,10 @@ async function loadTree(dirPath) {
   const data = await api(q)
   state.currentDir = data.path
   state.botRoot = data.quickRoots?.[0]?.path || ''
-  $('curDirName').textContent = data.path === '/' ? '/' : data.path.replace(/\\/+$/, '').split('/').pop()
+  const parentDir = data.path.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+  const atMemberRoot = state.roomId && data.path.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '') // in a room, up from a member's root returns to the member list
+  $('upDirBtn').style.visibility = !atMemberRoot && ABOVE_BOT_LIST.includes(parentDir) ? 'hidden' : ''
+  $('curDirName').textContent = data.label || (data.path === '/' ? '/' : data.path.replace(/\\/+$/, '').split('/').pop())
   $('curDirName').title = data.path
   const rootsBox = $('quickRoots')
   rootsBox.innerHTML = ''
@@ -319,7 +326,8 @@ async function loadTree(dirPath) {
   for (const item of data.items) {
     const row = document.createElement('div')
     row.className = 'tree-row' + (item.path === state.activeTabPath ? ' active' : '')
-    row.textContent = (item.type === 'dir' ? '📁 ' : '📄 ') + item.name
+    row.textContent = (item.type === 'dir' ? '📁 ' : '📄 ') + (item.label || item.name)
+    if (item.label) row.title = item.name
     row.onclick = () => item.type === 'dir' ? void loadTree(item.path) : void openFile(item.path)
     tree.appendChild(row)
   }
@@ -595,7 +603,7 @@ function wireEvents() {
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }
   $('sideMore').addEventListener('click', e => { if (e.target.closest('button')) $('sideMore').open = false })
   $('upDirBtn').onclick = () => {
-    if (state.atMembers) return
+    if (state.atMembers || $('upDirBtn').style.visibility === 'hidden') return
     if (state.roomId && state.currentDir.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '')) return void loadTree(MEMBERS)
     const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
     void loadTree(parent)

@@ -344,3 +344,41 @@ test('パネルチケット: 相対パスはBotのprojectRootで解決し、行�
   const panel = await (await fetch(ownerBase + '/api/workspace/panel/?path=' + encodeURIComponent('/a/b.md') + '&line=9', { headers: { cookie: rel.cookie } })).text()
   assert.match(panel, /"initialLine":9/)
 })
+
+test('/botsの一覧ではbot-<id>フォルダをBot名で表示し、名前順に並べ、パスはそのまま。未登録は生の名前', async t => {
+  const { labelBotFolders } = await import('../src/workspace/http-api.mjs')
+  const bots = new Map([['bot-0a1', { id: 'bot-0a1', name: 'ミルク' }], ['bot-0b2', { id: 'bot-0b2', name: 'アニス' }]])
+  const d = n => ({ name: n, path: '/srv/bellteam/bots/' + n, type: 'dir' })
+  const tree = { path: '/srv/bellteam/bots', items: [d('bot-0a1'), d('bot-ffff'), d('bot-0b2'), { name: 'x.txt', path: '/srv/bellteam/bots/x.txt', type: 'file' }] }
+  const out = labelBotFolders(tree, bots)
+  assert.deepEqual(out.items.map(i => i.label ?? i.name), ['アニス', 'ミルク', 'bot-ffff', 'x.txt'])
+  assert.equal(out.items[1].path, '/srv/bellteam/bots/bot-0a1')
+  assert.equal(out.items[2].label, undefined)
+  assert.equal(labelBotFolders({ path: '/srv/bellteam/bots/bot-0a1', items: [d('bot-0b2')] }, bots).label, 'ミルク')
+  assert.equal(labelBotFolders({ path: '/srv/other', items: [d('bot-0a1')] }, bots).items[0].label, undefined) // only under /bots
+  assert.equal(labelBotFolders({ path: '/srv/bellteam/bots/bot-0a1/docs', items: [] }, bots).label, undefined)
+})
+
+test('treeのHTTP応答でbotsフォルダにlabelが付く', async t => {
+  const { ownerBase, authHeaders, root } = await setupServer(t)
+  const res = await (await fetch(ownerBase + '/api/workspace/tree?botId=bot-cinderella&path=' + encodeURIComponent(join(root, 'bots')), { headers: authHeaders })).json()
+  assert.equal(res.items.find(i => i.name === 'bot-cinderella').label, 'シンデレラ')
+  const inner = await (await fetch(ownerBase + '/api/workspace/tree?botId=bot-cinderella&path=' + encodeURIComponent(join(root, 'bots', 'bot-cinderella')), { headers: authHeaders })).json()
+  assert.equal(inner.label, 'シンデレラ')
+})
+
+test('エクスプローラは/srv/bellteam/botsより上を一覧しない（API）が、パス指定のファイルは開ける', async t => {
+  const { ownerBase, authHeaders, root } = await setupServer(t)
+  for (const p of ['/', '/srv', '/srv/bellteam', '/srv/bellteam/']) {
+    const res = await fetch(ownerBase + '/api/workspace/tree?botId=bot-cinderella&path=' + encodeURIComponent(p), { headers: authHeaders })
+    assert.equal(res.status, 403); assert.equal((await res.json()).error, 'WORKSPACE_PATH_ABOVE_ROOT')
+  }
+  const ok = await fetch(ownerBase + '/api/workspace/tree?botId=bot-cinderella&path=' + encodeURIComponent(join(root, 'bots')), { headers: authHeaders })
+  assert.equal(ok.status, 200)
+  const quick = (await ok.json()).quickRoots.map(r => r.path)
+  assert.ok(!quick.includes('/') && quick.includes('/srv/bellteam/bots'))
+  const file = await fetch(ownerBase + '/api/workspace/content?botId=bot-cinderella&path=' + encodeURIComponent(join(root, 'bots', 'bot-cinderella', 'hello.mjs')), { headers: authHeaders })
+  assert.equal(file.status, 200)
+  const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
+  assert.match(WORKSPACE_PANEL_JS, /const ABOVE_BOT_LIST = \['\/', '\/srv', '\/srv\/bellteam'\]/)
+})
