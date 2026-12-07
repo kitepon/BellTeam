@@ -690,6 +690,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     sidecarEndpoint: environment.BELLTEAM_BROWSER_SIDECAR ?? '/run/bellteam-browser/sidecar.sock',
     externalClientFactory: seatRuntime ? createChromeOpsMcpClientFactory({ project: root, terminals: () => terminals }) : null,
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),
+    onSessionOpened: payload => notify?.({ type: 'browser_session_opened', ...payload }),
   })
   await browser.initialize()
   const updateClients = hostClient ? { container: hostClient, module: hostClient } : await createUpdateClients()

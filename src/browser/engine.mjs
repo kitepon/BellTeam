@@ -16,6 +16,7 @@ export function createBrowserService({
   externalClientFactory = null,
   driverFactory = null,
   onHandoff = null,
+  onSessionOpened = null,
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
 } = {}) {
@@ -232,7 +233,15 @@ export function createBrowserService({
         subscribers: new Set(),
         lastActiveAt: now(),
       }
+      const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
+      const previousCountForBot = countFor(session.ownerBotId)
+      const previousTotalCount = sessions.size
       sessions.set(sessionId, session)
+      // Additive owner-stream hint (0 -> 1 per Bot lets clients auto-open once); a listener failure must not fail the open.
+      try {
+        onSessionOpened?.({ sessionId, ownerBotId: session.ownerBotId, currentUrl: session.currentUrl,
+          previousCountForBot, activeCountForBot: previousCountForBot + 1, previousTotalCount, activeTotalCount: previousTotalCount + 1 })
+      } catch {}
       return {
         sessionId,
         engine: session.engine,
