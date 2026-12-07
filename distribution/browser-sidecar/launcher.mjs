@@ -76,6 +76,8 @@ async function ensureProfileInstance(rawSlot) {
     '--no-first-run',
     '--no-default-browser-check',
     '--window-size=1280,800',
+    // WebRTC video only when the deployment opted in (BELLTEAM_BROWSER_WEBRTC=1): lets the tab capture itself without a prompt.
+    ...(process.env.BELLTEAM_BROWSER_WEBRTC === '1' ? ['--auto-accept-this-tab-capture'] : []),
     '--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0',
     'about:blank',

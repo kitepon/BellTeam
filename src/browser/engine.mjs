@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { createCdpSidecarDriver, createExternalChromeOpsDriver } from './drivers.mjs'
 import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
+import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 
 export function profileSlotKey(profileMode, botId) {
@@ -18,6 +19,7 @@ export function createBrowserService({
   driverFactory = null,
   onHandoff = null,
   onSessionOpened = null,
+  webrtc = webrtcConfig(),
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
 } = {}) {
@@ -54,13 +56,34 @@ export function createBrowserService({
       handoffReason: session.handoffReason,
       viewport: { width: 1280, height: 800 },
       tabs: [...session.allowedTargets.values()],
+      ...rtcFields(session),
     }
     for (const sub of session.subscribers) sub.send(payload)
   }
 
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
   const supportsDom = session => typeof session.driver.domSnapshot === 'function'
-  const modeMessage = session => ({ type: 'renderMode', mode: session.renderMode, reason: session.renderReason, pinned: session.pinned })
+  const webrtcOk = session => webrtc.enabled && typeof session.driver.webrtcAnswer === 'function'
+  const rtcFields = session => ({ webrtcAvailable: webrtcOk(session), iceServers: webrtcOk(session) ? webrtc.iceServers : [] })
+  const modeMessage = session => ({ type: 'renderMode', mode: session.renderMode, reason: session.renderReason, pinned: session.pinned, ...rtcFields(session) })
+
+  // WebRTC peers (one per subscriber). A subscriber with a peer gets no JPEG frames; JPEG screencast runs only while someone still needs it.
+  function closePeer(session, peerId, { notify = false, reason = 'closed' } = {}) {
+    const peer = session.peers.get(peerId)
+    if (!peer) return
+    session.peers.delete(peerId)
+    void quiet(session.driver.webrtcClose?.(peer.targetId, peerId))
+    if (notify) { try { peer.sub.send({ type: 'webrtc_close', peerId, reason }) } catch {} }
+  }
+  const closeAllPeers = (session, reason) => { for (const id of [...session.peers.keys()]) closePeer(session, id, { notify: true, reason }) }
+  const subscriberHasPeer = (session, sub) => [...session.peers.values()].some(p => p.sub === sub)
+  function syncScreencast(session) {
+    const id = session.activeTargetId
+    if (session.renderMode !== 'video' || !id || session.subscribers.size === 0) return
+    const needed = [...session.subscribers].some(sub => !subscriberHasPeer(session, sub))
+    if (needed && !session.screencasting) { session.screencasting = true; void quiet(session.driver.startScreencast(id)) }
+    else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
+  }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
 
   function startStream(session) {
@@ -69,10 +92,12 @@ export function createBrowserService({
     if (session.renderMode === 'dom') {
       void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
       requestSnapshot(session, 0)
-    } else void quiet(session.driver.startScreencast(id))
+    } else { session.screencasting = true; void quiet(session.driver.startScreencast(id)) }
   }
 
   function stopStreams(session, targetId) {
+    closeAllPeers(session, 'stream_stopped')
+    session.screencasting = false
     clearTimeout(session.domTimer)
     session.domTimer = null
     session.lastFrame = null
@@ -192,6 +217,19 @@ export function createBrowserService({
           broadcastState(session)
         }
       }
+    } else if (event.type === 'webrtcIce' && event.targetId) {
+      let data
+      try { data = JSON.parse(event.payload) } catch { return }
+      for (const session of sessions.values()) {
+        const peer = session.driverKey === driverKey ? session.peers.get(data?.peerId) : null
+        if (peer) { try { peer.sub.send({ type: 'webrtc_ice', peerId: data.peerId, candidate: data.candidate }) } catch {} }
+      }
+    } else if (event.type === 'webrtcLost' && event.targetId) {
+      for (const session of sessions.values()) {
+        if (session.driverKey !== driverKey) continue
+        for (const [id, peer] of [...session.peers]) if (peer.targetId === event.targetId) closePeer(session, id, { notify: true, reason: 'navigated' })
+        syncScreencast(session)
+      }
     } else if (event.type === 'domChanged' && event.targetId) {
       for (const session of sessions.values()) {
         if (session.driverKey !== driverKey || session.activeTargetId !== event.targetId || session.renderMode !== 'dom') continue
@@ -206,7 +244,7 @@ export function createBrowserService({
         if (session.driverKey === driverKey && session.activeTargetId === event.targetId && session.renderMode === 'video') {
           // Kept so a device attaching later to a static page sees the page at once instead of a blank until it changes.
           session.lastFrame = { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data }
-          for (const sub of session.subscribers) sub.send(session.lastFrame)
+          for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sub.send(session.lastFrame)
         }
       }
     }
@@ -319,6 +357,8 @@ export function createBrowserService({
         subscribers: new Set(),
         lastFrame: null,
         pinned: 'auto',
+        peers: new Map(),
+        screencasting: false,
         renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
         renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
         lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
@@ -440,6 +480,29 @@ export function createBrowserService({
             if (msg.pinned === 'auto') session.fallbackUrl = null
             if (msg.pinned === 'video') setMode(session, 'video', 'user')
             else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
+          } else if (msg.type === 'webrtc_offer') {
+            const refuse = reason => wsConn.send({ type: 'webrtc_close', peerId: isPeerId(msg.peerId) ? msg.peerId : null, reason })
+            if (session.renderMode !== 'video' || !webrtcOk(session)) return refuse('unavailable')
+            if (!isPeerId(msg.peerId) || typeof msg.sdp !== 'string' || msg.sdp.length > 100_000 || session.peers.has(msg.peerId) || session.peers.size >= 4 || !session.activeTargetId) return refuse('invalid_offer')
+            for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
+            session.peers.set(msg.peerId, { sub: wsConn, targetId: session.activeTargetId })
+            try {
+              const sdp = await session.driver.webrtcAnswer(session.activeTargetId, msg.peerId, msg.sdp, webrtc.iceServers)
+              if (!session.peers.has(msg.peerId)) return
+              wsConn.send({ type: 'webrtc_answer', peerId: msg.peerId, sdp })
+              syncScreencast(session)
+            } catch {
+              closePeer(session, msg.peerId, { notify: true, reason: 'offer_failed' })
+              syncScreencast(session)
+            }
+          } else if (msg.type === 'webrtc_ice') {
+            const peer = session.peers.get(msg.peerId)
+            if (peer?.sub === wsConn && msg.candidate && typeof msg.candidate === 'object') await session.driver.webrtcIce(peer.targetId, msg.peerId, msg.candidate)
+          } else if (msg.type === 'webrtc_fallback' || msg.type === 'webrtc_close') {
+            if (session.peers.get(msg.peerId)?.sub !== wsConn) return
+            closePeer(session, msg.peerId)
+            syncScreencast(session)
+            if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
           } else if (msg.type === 'domFallback') {
             if (session.pinned === 'auto' && session.renderMode === 'dom' && FALLBACK_REASONS.includes(msg.reason)) {
               session.fallbackUrl = session.currentUrl
@@ -463,6 +526,8 @@ export function createBrowserService({
 
       wsConn.on('close', () => {
         session.subscribers.delete(wsConn)
+        for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
+        syncScreencast(session)
         if (session.subscribers.size === 0) stopStreams(session, session.activeTargetId)
       })
     },
