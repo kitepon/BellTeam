@@ -669,6 +669,134 @@ function sendBrowserWs(msg) {
   if (state.browserWs?.readyState === WebSocket.OPEN) state.browserWs.send(JSON.stringify(msg))
 }
 
+// ---- DOM mirror (docs: browser-dom-webrtc-hybrid-design.md). The server sends sanitised snapshots; they are shown in a
+// script-less sandboxed iframe (no allow-scripts, CSP script-src none inside the document), never executed. Two frames
+// alternate so a refresh swaps in without a flash and keeps the scroll position. Input is sent back as domInput. ----
+const DOM_FALLBACK_REASONS = ['large_canvas_or_webgl', 'active_video', 'large_cross_origin_iframe', 'dom_size_limit', 'asset_error_burst', 'height_mismatch', 'dom_render_error']
+const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, viewport: { width: 1280, height: 800 } }
+const domFrames = () => [$('domFrameA'), $('domFrameB')]
+
+function resetDom() {
+  dom.mode = null; dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
+  for (const f of domFrames()) { f.removeAttribute('srcdoc'); f.classList.remove('front') }
+  setRenderUi({ mode: null, pinned: 'auto', reason: '' })
+}
+
+function setRenderUi(msg) {
+  dom.mode = msg.mode; dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
+  if (msg.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
+  document.querySelector('.browser-stage').classList.toggle('dom-on', msg.mode === 'dom')
+  const unsupported = dom.reason === 'dom_unsupported'
+  const auto = msg.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
+  $('rmVideoBtn').textContent = auto ? '映像 (自動)' : '映像'
+  $('rmVideoBtn').title = auto ? '自動で映像に切り替えました: ' + dom.reason : ''
+  document.querySelectorAll('[data-rm]').forEach(b => {
+    b.classList.toggle('active', b.dataset.rm === msg.mode)
+    if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? 'このブラウザ方式はDOM表示に対応していません' : '' }
+  })
+}
+
+function domFallback(reason) {
+  if (dom.pinned !== 'auto' || dom.mode !== 'dom') return
+  sendBrowserWs({ type: 'domFallback', reason })
+  setRenderUi({ mode: 'video', pinned: 'auto', reason })
+}
+
+function frameScroll(frame) {
+  try { return { x: frame.contentWindow.scrollX || 0, y: frame.contentWindow.scrollY || 0 } } catch { return { x: 0, y: 0 } }
+}
+
+function applyDomSnapshot(msg) {
+  if (dom.mode !== 'dom' || typeof msg.html !== 'string') return
+  const frames = domFrames(), front = frames[dom.front], back = frames[1 - dom.front]
+  const key = msg.targetId + ' ' + msg.baseUrl
+  const fresh = key !== dom.key
+  const token = ++dom.token
+  dom.viewport = msg.viewport || dom.viewport
+  const scroll = dom.pendingScroll || (fresh ? { x: msg.scrollX || 0, y: msg.scrollY || 0 } : frameScroll(front))
+  dom.pendingScroll = null
+  let focusId = null, sel = null
+  try {
+    const active = front.contentDocument?.activeElement
+    focusId = active?.closest?.('[data-bt-id]')?.getAttribute('data-bt-id') || null
+    if (focusId && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd]
+  } catch { /* no document yet */ }
+  back.onload = () => {
+    back.onload = null // swap exactly once per snapshot
+    if (token !== dom.token || dom.mode !== 'dom') return
+    try {
+      const doc = back.contentDocument, win = back.contentWindow
+      dom.scrollUntil = Date.now() + 400
+      win.scrollTo(scroll.x, scroll.y)
+      attachDomListeners(doc, win)
+      front.classList.remove('front'); back.classList.add('front')
+      dom.front = 1 - dom.front
+      dom.key = key
+      $('browserEmptyHint').style.display = 'none'
+      if (focusId) {
+        const el = doc.querySelector('[data-bt-id="' + focusId + '"]')
+        if (el) { el.focus?.(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]) } catch { /* not a text input */ } }
+      }
+      if (fresh) watchDomHealth(doc, key, msg.docHeight)
+    } catch { domFallback('dom_render_error') }
+  }
+  try { back.srcdoc = msg.html } catch { domFallback('dom_render_error') }
+}
+
+// Client fallback signals, checked once per page (not on every refresh): a burst of broken images/stylesheets, or a layout whose height is far off the server's.
+function watchDomHealth(doc, key, docHeight) {
+  let errors = 0
+  doc.addEventListener('error', e => { const tag = e.target?.tagName; if (tag === 'IMG' || tag === 'LINK') errors++ }, true)
+  setTimeout(() => {
+    if (dom.mode !== 'dom' || dom.key !== key) return
+    const broken = [...doc.images].filter(i => i.complete && i.getAttribute('src') && !i.naturalWidth).length
+    if (Math.max(errors, broken) >= 5) domFallback('asset_error_burst')
+  }, 2000)
+  setTimeout(() => {
+    if (dom.mode !== 'dom' || dom.key !== key) return
+    const height = doc.documentElement.scrollHeight
+    if (docHeight > 800 && Math.abs(height - docHeight) / docHeight > 0.4) domFallback('height_mismatch')
+  }, 400)
+}
+
+function attachDomListeners(doc, win) {
+  if (doc.btAttached) return // one set of listeners per mirrored document, whatever fires load
+  doc.btAttached = true
+  const idOf = target => target?.closest?.('[data-bt-id]')?.getAttribute('data-bt-id') || undefined
+  const isField = target => /^(INPUT|TEXTAREA|SELECT|OPTION|LABEL)$/.test(target?.tagName || '')
+  doc.addEventListener('click', ev => {
+    if (!isField(ev.target)) ev.preventDefault() // links must not navigate inside the mirror
+    const ratio = dom.viewport.width / Math.max(1, win.innerWidth)
+    sendBrowserWs({ type: 'domInput', action: 'click', btId: idOf(ev.target), x: Math.round(ev.clientX * ratio), y: Math.round(ev.clientY * ratio) })
+  })
+  let inputTimer = null
+  doc.addEventListener('input', ev => {
+    const btId = idOf(ev.target)
+    if (!btId) return
+    clearTimeout(inputTimer)
+    inputTimer = setTimeout(() => sendBrowserWs({ type: 'domInput', action: 'input', btId, value: String(ev.target.value ?? '') }), 150)
+  })
+  doc.addEventListener('keydown', ev => {
+    const btId = idOf(ev.target)
+    if (!btId || !['Enter', 'Escape', 'Tab'].includes(ev.key)) return
+    if (ev.key !== 'Tab') ev.preventDefault()
+    sendBrowserWs({ type: 'domInput', action: 'key', btId, key: ev.key })
+  })
+  let scrollTimer = null
+  win.addEventListener('scroll', () => {
+    if (Date.now() < dom.scrollUntil) return // our own scrollTo, not the user
+    clearTimeout(scrollTimer)
+    scrollTimer = setTimeout(() => sendBrowserWs({ type: 'domInput', action: 'scroll', scrollX: Math.round(win.scrollX), scrollY: Math.round(win.scrollY) }), 150)
+  })
+}
+
+function applyDomScroll(msg) {
+  const win = domFrames()[dom.front].contentWindow
+  dom.pendingScroll = { x: msg.scrollX || 0, y: msg.scrollY || 0 } // also used by a snapshot that is still loading
+  dom.scrollUntil = Date.now() + 400
+  try { win.scrollTo(dom.pendingScroll.x, dom.pendingScroll.y) } catch { /* no document yet */ }
+}
+
 function connectBrowserSession(sessionId) {
   if (state.browserWs) { state.browserWs.close(); state.browserWs = null }
   state.browserSessionId = sessionId
@@ -677,6 +805,7 @@ function connectBrowserSession(sessionId) {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
   const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
   state.browserWs = ws
+  resetDom()
   const canvas = $('browserCanvas')
   const ctx = canvas.getContext('2d')
   ws.onmessage = ev => {
@@ -699,7 +828,13 @@ function connectBrowserSession(sessionId) {
         chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: t.targetId })
         strip.appendChild(chip)
       }
-    } else if (msg.type === 'frame' && msg.data) {
+    } else if (msg.type === 'renderMode') {
+      setRenderUi(msg)
+    } else if (msg.type === 'dom_snapshot') {
+      applyDomSnapshot(msg)
+    } else if (msg.type === 'dom_scroll') {
+      applyDomScroll(msg)
+    } else if (msg.type === 'frame' && msg.data && dom.mode !== 'dom') {
       $('browserEmptyHint').style.display = 'none'
       const img = new Image()
       img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
@@ -727,6 +862,7 @@ function wireEvents() {
       else addSpecial(b.dataset.welcome === 'diff' ? 'diff' : 'browser')
     }
   })
+  document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => sendBrowserWs({ type: 'setRenderMode', pinned: b.dataset.rm }) })
   $('homeBtn').onclick = () => { state.home = true; showActive() }
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }

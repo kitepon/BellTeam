@@ -107,3 +107,25 @@ flowchart LR
 ## Home button
 
 `#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows even if Diff was the remembered tab, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+
+## Live Browser: DOM mirror renderer
+
+Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unknown: connectBrowserSession (resetDom)
+  Unknown --> DOM: renderMode dom
+  Unknown --> Video: renderMode video
+  DOM --> Video: renderMode video (server signal / pill)
+  DOM --> Video: client signal -> send domFallback, switch at once (pinned auto only)
+  Video --> DOM: renderMode dom (pill DOM, or new page under auto)
+  note right of Video: reason in the fallback list and pinned auto -> the pill says 映像 (自動); dom_unsupported -> DOM button disabled
+```
+
+| Piece | Behaviour |
+| --- | --- |
+| Two frames | `domFrameA/B` alternate: a snapshot loads in the hidden one, then it becomes `front` (no flash). Scroll: a refresh of the same page keeps the current scroll; a new page (targetId + baseUrl) starts at the server's scrollX/Y; `dom_scroll` sets it (and applies to a snapshot still loading). Focus and caret of the focused `data-bt-id` field are restored. |
+| Input out | `click` (closest `[data-bt-id]` + x/y scaled to the server viewport; default prevented except on form fields so links never navigate the mirror), `input` (debounced 150 ms), `key` (Enter / Escape / Tab on a tagged element), `scroll` (debounced, ignoring our own scrollTo) all go as `domInput` over the existing live WS. |
+| Client fallback (pinned auto, once per page) | `asset_error_burst`: >= 5 broken images / stylesheets within 2 s; `height_mismatch`: `docHeight > 800` and the rendered `scrollHeight` off by > 40 %; `dom_render_error`: an exception while applying a snapshot. The panel sends `{type:'domFallback', reason}` and shows the video canvas immediately; the server's `renderMode` confirms. A pinned mode never falls back; the other mode is always one tap away in the `[DOM | 映像]` pill (`setRenderMode`). |
+| Panel CSP | The mirror document inherits the panel CSP, so `img-src`, `style-src` and `font-src` now also allow `https:`/`http:` for the page's own assets. `script-src` stays `'self'` and the mirror carries its own `script-src 'none'`. |

@@ -6,7 +6,7 @@ import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
 import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
 
-const PANEL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src 'self' ws: wss:; form-action 'none'; base-uri 'self'"
+const PANEL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https: http:; img-src 'self' data: blob: https: http:; font-src 'self' data: https: http:; frame-src 'self'; connect-src 'self' ws: wss:; form-action 'none'; base-uri 'self'"
 const PREVIEW_CSP = "default-src 'self' http: https: data: blob: 'unsafe-inline' 'unsafe-eval'; form-action 'none'; frame-ancestors 'self'"
 
 function sendStatic(response, status, contentType, body, extraHeaders = {}) {
