@@ -457,6 +457,15 @@ test('authSign speaks the caller-socket line protocol and maps every answer to a
   reply = 'hang'
   await assert.rejects(sign('apns-test', Buffer.from('x')), { code: 'APNS_SIGN_FAILED' })
   await assert.rejects(authSign({ socket: join(dir, 'missing.sock') })('apns-test', Buffer.from('x')), { code: 'APNS_SIGN_FAILED' })
+  // no shipped default: an unset/relative path stops the start, and the environment variable is what names the socket
+  const saved = process.env.BELLTEAM_AUTH_CALLER_SOCKET
+  t.after(() => { saved === undefined ? delete process.env.BELLTEAM_AUTH_CALLER_SOCKET : process.env.BELLTEAM_AUTH_CALLER_SOCKET = saved })
+  delete process.env.BELLTEAM_AUTH_CALLER_SOCKET
+  await assert.rejects(authSign()('apns-test', Buffer.from('x')), { code: 'APNS_SIGN_SOCKET_UNSET' })
+  await assert.rejects(authSign({ prefix: 'FCM', lengths: [256] })('fcm-test', Buffer.from('x')), { code: 'FCM_SIGN_SOCKET_UNSET' })
+  process.env.BELLTEAM_AUTH_CALLER_SOCKET = path
+  reply = JSON.stringify({ outcome: 'granted', data: good.toString('base64') })
+  assert.deepEqual(await authSign()('apns-test', Buffer.from('x')), good)
 })
 
 test('a relay status failure keeps only the HTTP status and a fixed class in the diagnostic', async t => {

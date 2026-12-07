@@ -279,10 +279,12 @@ const base64url = value => Buffer.from(value).toString('base64url')
 // The auth-mediation module signs; the relay never holds the key (2026-11-28). It speaks the module's caller-socket line protocol itself:
 // {"op":"sign","name":<item>,"data":<base64 bytes>} -> {"outcome":"granted","data":<base64 raw r||s>}. "denied" / "unknown-caller" / "not-registered" = refused,
 // any other answer, no answer within the timeout, or a signature that is not 64 bytes = failed.
-export const AUTH_CALLER_SOCKET = '/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/callers/bellteam-push/bellteam-push.sock'
 // FCM (RS256, 2026-12-02) uses the same door: lengths [256, 384, 512] (RSA 2048/3072/4096) and prefix 'FCM' give FCM_SIGN_REFUSED / FCM_SIGN_FAILED.
-export function authSign({ socket = process.env.BELLTEAM_AUTH_CALLER_SOCKET ?? AUTH_CALLER_SOCKET, timeoutMs = 10000, lengths = [64], prefix = 'APNS' } = {}) {
+// The caller socket path is deployment-specific (a host path for the relay service), so no default is shipped: BELLTEAM_AUTH_CALLER_SOCKET must name it.
+// A missing value fails the first sign with a fixed code, which stops the start like a missing grant (systemd retries once the unit sets it).
+export function authSign({ socket = process.env.BELLTEAM_AUTH_CALLER_SOCKET, timeoutMs = 10000, lengths = [64], prefix = 'APNS' } = {}) {
   return (name, bytes) => new Promise((resolve, reject) => {
+    if (typeof socket !== 'string' || !socket.startsWith('/')) return reject(pushError(`${prefix}_SIGN_SOCKET_UNSET`))
     const done = (error, value) => { clearTimeout(timer); connection.destroy(); error ? reject(pushError(`${prefix}_${error}`)) : resolve(value) }
     const connection = netConnect(socket)
     const timer = setTimeout(() => done('SIGN_FAILED'), timeoutMs)
