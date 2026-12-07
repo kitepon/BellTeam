@@ -265,3 +265,16 @@ test('rail=rightは右端の縦レール配置にし、既定は横バーのま�
   const page = await (await fetch(ownerBase + '/api/workspace/panel/?rail=right', { headers: { cookie } })).text()
   assert.match(page, /class="app rail-right"/)
 })
+
+test('パネルのサイドバーは1行ヘッダー、ルームのメンバー帯は無く、タブ0枚ではツリーが全幅', async () => {
+  const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
+  const body = renderWorkspacePanelHtml({ initialRoomId: 'r' }).split('<body')[1]
+  const side = /<aside[\s\S]*?<\/aside>/.exec(body)[0]
+  assert.equal(side.match(/class="side-header"/g).length, 1)
+  assert.doesNotMatch(body, /dirInput|goDirBtn|id="roomMembers"/)
+  for (const id of ['upDirBtn', 'refreshTreeBtn', 'newFileBtn', 'newFolderBtn', 'quickOpenBtn', 'globalSearchBtn', 'quickRoots']) assert.match(side, new RegExp('id="' + id + '"'))
+  assert.match(WORKSPACE_PANEL_CSS, /\.app\.is-empty \.sidebar:not\(\.hidden\) \{[^}]*width: 100%/)
+  assert.match(WORKSPACE_PANEL_JS, /scrollIntoView\?\.\(\{ block: 'nearest'/)
+  assert.doesNotMatch(WORKSPACE_PANEL_JS, /renderRoomMembers|switchBot/)
+})
