@@ -102,7 +102,7 @@ internal static partial class Launcher
                 folderWindow.UpdateLayout();
                 if (scene == "folder-new-missing") folderView.ScrollToEndForRender(); else folderView.ShowTerminalSectionForRender();
             }
-            else await folderView.OpenPickerForRender(scene switch { "folder-picker-sub" => "/Users/kite/work", "folder-picker-created" => "/Users/kite/work/scratch", _ => null });
+            else await folderView.OpenPickerForRender(scene switch { "folder-picker-sub" => "/Users/alice/work", "folder-picker-created" => "/Users/alice/work/scratch", _ => null });
             folderWindow.UpdateLayout();
             if (folderWindow == window) await window.PrepareRenderAsync();
             WriteSettledPng(folderWindow, output); folderWindow.Close(); if (folderWindow != window) window.Close(); return;
