@@ -22,6 +22,7 @@ BellTeam は各 OSS の公開 CLI / MCP / API を使うアプリケーション�
 - 公開入口は `web-gateway`（[modules/web/README.md](architecture/modules/web/README.md)。ブラウザ版 Web UI は 2026-11-22 に終了済みで、ネイティブアプリ向け `/api/*` と `/healthz` を本体へ転送し、それ以外は 410 を返す）と、`src/http-server.mjs` の `createBellTeamServer`（認証・要求ログ・共通失敗応答・接続終了）。
 - 機能受付は `http-application-api.mjs`（設定・初期設定・認証・利用契約・オーナー・共通イベント）、`http-bot-api.mjs`、`http-room-api.mjs`、`http-delivery-api.mjs`、`http-schedule-api.mjs`、`http-conversation-api.mjs`、および `usage/http-api.mjs`（`createUsageApi`）・`usage/mcp-tools.mjs` へ分ける。HTTP と MCP へ業務判断や保存処理を二重実装しない。
 - 入出力表現は `http-response.mjs`、要求ログは `http-request-log.mjs`、画像配信は `http-assets.mjs`、失敗写像は `http-errors.mjs`、会話統合・ページ・画像 URL 表現は `http-messages.mjs`、SSE 接続・通知集約・監視解除は `http-events.mjs` が持つ。
+- 独立モジュール化された主要機能の詳細契約は各モジュール正本（[ワークスペース](architecture/modules/workspace/README.md)・[内蔵ブラウザ](architecture/modules/browser/README.md)・[認証仲介](architecture/modules/auth-mediation/README.md)・[相関図](architecture/modules/work-graph/README.md)・[Lattice 工程表](architecture/modules/lattice/README.md)・[決裁箱拡張](architecture/modules/approval-box-extension/README.md)・[端末接続](architecture/modules/terminals/README.md)）に置く。
 
 ### Bot 設定適用・削除・実行状態
 - **設定変更と停止**：`bot-administration.mjs` の `BotAdministration` が持つ。稼働中への設定適用は保存した希望値と区別し、`configurationApplication`（`pending` / `failed` / `accepted`）を HTTP と MCP（`get_self` / `get_bot`）へ公開する。`accepted` は CLI による変更受付であり実ターンの測定証明ではない。本体再起動後に状態が無い時も希望値を適用済みと表示しない。`not_applied` / `not_started` は開始前拒否のみを表し、`outcome_unknown` / `possible` は結果不明として保存したファスト希望を無条件に戻さず自動再送しない。
@@ -85,15 +86,15 @@ Mac Catalyst で iPhone 版と機能・通信を共有し、一覧・会話・�
 
 ## 公開版の購読
 
-サーバー本体は無料で、Bot 間配送・予定実行・初期設定（案内役との会話）・閲覧・書き出し・管理に購読を求めない（ブラウザ版 Web UI は 2026-11-22 終了）。各ネイティブアプリからの通常会話と予定操作は共通の月額購読（月 980 円・税込、初回 1 か月無料）を利用する。ログイン・課金確認に運営の自前サーバー（Worker）は持たない方針へ移行済み（2026-11-24）。詳細・準備状況は [subscription.md](subscription.md)・[billing-client-contract.md](billing-client-contract.md) を参照。
+サーバー本体は無料で、Bot 間配送・予定実行・初期設定（案内役との会話）・閲覧・書き出し・管理に購読を求めない（ブラウザ版 Web UI は 2026-11-22 終了）。各ネイティブアプリからの通常会話と予定操作は **App Store・Google Play の共通月額購読（月 980 円・税込、初回 1 か月無料、Stripe 不使用）** を利用する。顧客の個人情報や決済状態を自前サーバー・運営サーバーに一切持たないゼロ PII 方針（`kitepon/login-billing` ローカル形式、`a540` / `a485`）へ移行済みであり、サーバー本体は初期設定の完了（`setupComplete`）のみを保持し、課金の検証とマルチ端末の QR / 参加コード承認はすべてクライアント端末間で行う。詳細・準備状況は [subscription.md](subscription.md)・[billing-client-contract.md](billing-client-contract.md) を参照。
 
 ---
 
 ## 共通処理とハーネス固有処理
 
 - UI・MCP・メッセージ・Bot 管理の操作とデータ形式は全 CLI 共通とし、CLI 固有の起動引数・入力方法・完了検出・確定回答取得は Aiterm のハーネスアダプタへ委ねる。
-- **対応ハーネス**：Claude Code・Codex・Grok・Cursor の 4 種（新 CLI 追加時も共通側へ条件分岐を足さずアダプタ追加で対応）。
-- **Antigravity の取り外し（a353、2026-11-17）**：規約リスクのため新規選択・認証・モデル一覧・起動から除外済み。保存済みデータに `antigravity` が残る環境でも本体は起動継続し、`src/retired-harness.mjs` を正本として読み取り側のみ許容しつつ、HTTP 境界で読み取り専用 `harnessNotice`（および `backgroundAgentNotice`）を返して利用者が 4 ハーネスへ変更できるようにする。起動試行時は `HARNESS_RETIRED`（`effect: not_started`）を返す。移行・新旧 IPC 互換の詳細経緯は [current-design-history-202611.md](archive/current-design-history-202611.md) を参照。
+- **対応ハーネス**：メンバー台帳（`BotRegistry` / `loadBots`）・実行制御（`AitermTransport`）・設定の「AI の認証」（`HarnessAuth`）・モデル一覧では **Claude Code・Codex・Grok・Cursor・Antigravity の 5 種**に対応する（新 CLI 追加時も共通側へ条件分岐を足さずアダプタ追加で対応）。
+- **Antigravity（公式 `agy acp` 接続）と初回オンボーディングの境界**：Antigravity は未改変の公式 CLI（`agy acp`）へ ACP クライアント（`antigravity-machine`）として接続し、個人利用上限の記録と早期解除リセットも `/api/accounts`（`claude` と共通のアカウント台帳）で管理する（詳細：[harness-accounts.md](architecture/modules/execution/harness-accounts.md)、[members/registry.md](architecture/modules/members/registry.md)）。空環境での初回オンボーディング（`POST /api/setup/harness`、`src/onboarding.mjs`）はコンテナ内へ自動導入できる **Claude・Codex・Grok・Cursor の 4 種**から選択して開始する（旧一時除外期 `a353` の未開始データ読取互換として `src/retired-harness.mjs` が残るが、メンバーの作成・編集・実行では `antigravity` を通常ハーネスとして扱う）。過去の移行経緯は [current-design-history-202611.md](archive/current-design-history-202611.md) を参照。
 - **AI の認証と再ログイン**：初期設定後も設定の「AI の認証」から `/api/harness-auth`・`/api/harness-auth/<AI>`（`start` / `input` / `cancel`）経由で Aiterm の `agent_auth`（`relogin` 対応）を使い公式認証をやり直せる（購読不要）。開始時点で既存資格情報が消える AI（Codex 等）は `startWarning` で事前警告する。席の起動失敗時は Aiterm に残った端末を閉じ、自動再起動・再送はせず 500 に「認証が切れている可能性」を添える。
 
 ---
@@ -102,7 +103,7 @@ Mac Catalyst で iPhone 版と機能・通信を共有し、一覧・会話・�
 
 ### コンテナ・イメージ構成と更新
 - 本体は `read_only: true` のコンテナで `node src/supervisor.mjs`（固定 C 入口 `/usr/local/libexec/bellteam-server-start` 経由、UID 1001）を起動する。書込可能領域は割り当てた外部保存先（`/home/bell`、`/home/bell/.local`、`/srv/bellteam`）と tmpfs（`/tmp`、`/run`）のみ。
-- **AI CLI 非同梱（a451、2026-11-19）**：Claude Code・Codex・Grok・Cursor の CLI 本体はサーバー image に同梱せず、利用者がアプリの「AI の認証」から `/home/bell/.local`（`cursor-cli` volume）へ最新版を導入・更新する。`bellteam-update-cursor` は互換のため空入口として残る（SEC-014 先行段の旧 Cursor 更新履歴は [archive/current-design-history-202611.md](archive/current-design-history-202611.md)）。
+- **AI CLI 非同梱（a451、2026-11-19）**：各 AI CLI 本体はサーバー image に同梱せず、利用者がアプリの初期設定または「AI の認証」から `/home/bell/.local`（`cursor-cli` volume）へ最新版を導入・更新する。`bellteam-update-cursor` は互換のため空入口として残る（SEC-014 先行段の旧 Cursor 更新履歴は [archive/current-design-history-202611.md](archive/current-design-history-202611.md)）。
 - 一般配布 image は amd64 / arm64 ネイティブ CI で installer・初期設定・モデル候補・公式認証入口・個人設定非包含を検証後、`latest` / `preview` を公開する。installer は初回 pull 後 `--pull never` を維持する。
 - 本番反映前の quiet 確認（`check-deploy-quiet`）は、ターン途中の席（`seatTurns` running / `observe` / Linux `/proc` による CLI 子孫プロセス・配送キュー確認）を保留対象（exit 2）とし、入力待ちの待機席自体は除外する。
 
@@ -156,7 +157,7 @@ Bot が自分を描く時の正本は、オーナーが決定した設定画（`
 ## Bot間の会話
 
 - **共通入口**：`sendmessage(target, message, image?)`。非同期直接メッセージであり、Aiterm の継続セッション受理をもって送信完了とする（返答待ちしない）。通常最終回答は自動転送せず、返信したい Bot が自分で `sendmessage` を呼ぶ。
-- **通話ブリッジ（GrokBot 等）**：全 4 CLI へ `call-bridge` MCP を標準登録し、内部入口 `/mcp/call-bridge` から認証ヘッダー（権限 600 ファイル）と `X-Call-Bridge-Caller-Id` を付与して中継する（上流 401 / 鍵欠落は 502 `CALL_BRIDGE_AUTH_FAILED` / `CALL_BRIDGE_AUTH_UNAVAILABLE`）。着信は UNIX ソケット経由で受け、外部送信者の所属と ID を保ったまま通常配送する。
+- **通話ブリッジ（GrokBot 等）**：対応全ハーネスへ `call-bridge` MCP を標準登録し、内部入口 `/mcp/call-bridge` から認証ヘッダー（権限 600 ファイルまたは認証仲介）と `X-Call-Bridge-Caller-Id` を付与して中継する（上流 401 / 鍵欠落は 502 `CALL_BRIDGE_AUTH_FAILED` / `CALL_BRIDGE_AUTH_UNAVAILABLE`）。着信は UNIX ソケット経由で受け、外部送信者の所属と ID を保ったまま通常配送する。
 - **BugHub セキュリティ所見 MCP**：全 Bot が使える 6 ツール（`bughub_{list,get,create,update,resolve,reopen}_security_finding`）を提供。`/srv/bellteam/state/bughub/{headers,endpoint}`（親 UID/GID 1001 0711、ファイル 0600）を呼び出しごとに読み、`x-bughub-security-token` と `x-bughub-actor` を付けて `/api/security/v1`（担当フラジャイル）へ中継する（未設定時は `BUGHUB_SECURITY_NOT_CONFIGURED`）。
 - **一覧表示と未読**：Bot 間メッセージは会話本文へ複製せず 1 行の活動記録（タップ展開）として表示。メンバー欄とルーム欄は混ぜず、最後のアクション日時降順（状態変化・既読で並べ替えない）。未読は Bot からユーザーへの返答のみを対象とし、Bot 間活動や自己送信では未読にしない。
 

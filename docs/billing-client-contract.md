@@ -1,76 +1,52 @@
-# Billing client contract (a358)
+# 課金クライアント契約（ゼロ PII・`login-billing` ローカル形式 / `a540`・`a485`）
 
-What every BellTeam app shows on its purchase page and how it reads the result. The server side is in [subscription.md](subscription.md); BellTeam runs no operator Worker since 2026-11-24 (no own server for login or billing). Owner ruling 2026-11-17: all stores cost the same, every app can sign in to the same account, each platform lists its own store first, and the options are shown at the same size and as equals.
+全 BellTeam クライアント（iPhone・iPad・Mac・Android・Windows・Linux）が従うログイン・購読確認・マルチ端末承認・機種変更の共通契約。サーバー側の仕様は [subscription.md](subscription.md)、共通ライブラリの正本は `kitepon/login-billing`（契約 1.68〜1.70）を参照。2026-11-24 以前の運営 Worker および旧 Stripe 3 行表示（旧 `a358` / `a389` / `a460`）は廃止済みであり、当時の経緯は [archive/subscription-worker-history.md](archive/subscription-worker-history.md) に退避している。
 
-## Terms
+## 基本条件
 
-- Price: 980 yen per month, tax included, in every store. First month free in every store (Apple introductory offer, Google Play free trial, Stripe `trial_period_days=30`).
-- A self-hosted server never requires a subscription. The browser Web UI was retired on 2026-11-22 ([web-gateway](architecture/modules/web/README.md)).
-- "Same account" means the same BellTeam server (or local-form peer confirmation over LAN under a540; no operator Worker since 2026-11-24). A subscription bought in any store unlocks every app connected to that server.
-- Legacy server-side Google Play / Stripe verify routes (`POST /api/subscription/google/verify`, `POST /api/subscription/stripe/*`) remain documented below for compatibility with the pre-2026-11-24 Worker flow; new desktop/Android clients confirm subscriptions locally via QR (`login-billing` local form, [subscription.md](subscription.md)).
+- **価格と無料試用**：**月額 980 円（税込）・最初の 1 か月無料**（App Store 初回無料特典 / Google Play 無料試用）。
+- **購入元は 2 ストアのみ（Stripe 廃止）**：新規購入・復元は **App Store（iPhone・iPad・Mac）** と **Google Play（Android）** のみで行う。クレジットカードや決済アカウントと利用者 ID の紐付けを自前サーバーへ残さないため、Stripe による Web / デスクトップ直接決済は提供しない。
+- **1 つの購読で全 6 OS 利用可能**：App Store または Google Play のいずれか 1 つの購読で、iPhone・iPad・Mac・Android・Windows・Linux の全ネイティブアプリを台数制限なく解錠できる。自己ホストのサーバー本体は無料（ブラウザ版 Web UI は 2026-11-22 に終了し `410` を返す）。
+- **クライアント完結の検証**：BellTeam サーバーも運営も課金状態を判定・保存しない（`GET /api/subscription` は `setupComplete` の確認にのみ使用）。有料操作の可否は各クライアントが自身のストア取引（親）または親端末から受け取った署名付き承認結果（子）で判定する。
 
-## Options each app lists
+## プラットフォーム別の購入・参加の扱い
 
-Every app lists all three purchase sources, in this order: its own platform's store first, then the other two in the order App Store, Google Play, Stripe.
-
-| App | 1st | 2nd | 3rd |
+| クライアント | この端末での購入・復元 | 別端末（親）からの承認参加 | 役割と備考 |
 | --- | --- | --- | --- |
-| iPhone / Mac (Apple) | App Store | Google Play | Stripe |
-| Android | Google Play | App Store | Stripe |
-| Windows / Linux | Stripe | App Store | Google Play |
-| Web (retired 2026-11-22) | retired; gateway returns 410 | | |
+| iPhone / iPad / Mac（Apple） | **App Store**（StoreKit） | 対応（Apple 親・Android 親の両方へ参加可） | 購入済みの場合は親端末として他端末の QR / 参加コードを承認できる（[apple/login-billing.md](architecture/modules/apple/login-billing.md)） |
+| Android | **Google Play**（Play Billing） | 対応（Android 親・Apple 親の両方へ参加可） | 購入済みの場合は親端末として他端末の QR / 参加コードを承認できる（[android-architecture.md](android-architecture.md)） |
+| Windows / Linux | 購入入口なし（直接販売しない） | **必須**（購読済みの親スマホ・Mac 等で承認） | 購入・管理ボタンは置かず、親端末での購入・承認案内と現在の有効期限・状態のみを表示する（[windows-architecture.md](windows-architecture.md)・[linux-architecture.md](linux-architecture.md)） |
+| Web（2026-11-22 終了） | 廃止（`web-gateway` が 410 応答） | — | — |
 
-Only the first row of each app can be bought on that device. The other two are information rows (Apple and Google Play rules forbid steering to another payment method inside their apps; Windows and Linux have no store of the others).
+## 初回画面の階層ルール（契約 1.68 §11.12：親は一層、子は二層）
 
-## Layout rules
+未購入・未承認の端末では、サーバー接続設定より前の最初の画面に承認・購読ゲート（`FirstApprovalView` 等）を表示する。
 
-1. One row per source, same height, same font size and weight, same icon size, same spacing. No row is highlighted by size, color weight or badge. The only difference is the button.
-2. Each row says: store name, `月980円（税込）`, `最初の1か月無料`.
-3. The buyable row has the purchase button (`購入`, or `購入を復元` for Apple and Google Play).
-4. A row that cannot be bought on this device has no button and no link. It shows the line `この端末では購入できません。{store}で購入した購読も、同じサーバーでこのアプリに使えます。` ({store} is `App Store`, `Google Play` or `Stripe`).
-5. If the server reports `entitled: true`, show the active state for every row's source: `購読中（{store}）` on the row of `source`, and keep the others as in rule 4.
-6. Show a purchase button only while `canPurchase` is `true`. The server sets it to `false` whenever any store still bills this server (`billingSources` is not empty), also while the subscription is cancelled but paid until `validUntil`, and while a payment is being retried. This is how nobody is charged twice: the Apple and Google Play apps cannot be stopped by the server, so they must read this field before they show or run a purchase. A client that cannot read it (the server is unreachable) shows no purchase button.
-7. While `isTrial: true` show `無料期間中`, with the date from `validUntil`.
-8. The row of every source in `billingSources` has one manage button, `購読を管理・解約`, at the same place and size in every app (see Cancel and manage).
+1. **初回無料特典の明示**：Layer 1 主カードの先頭に、ストアの初回無料特典（最初の 1 か月無料）を明示する（製品側に独自の試用状態は持たず、ストア特典と一致させる）。
+2. **Layer 1（親は一層）**：その OS のストアで親になれるサインイン（「はじめて使う」）と、子として参加する「別の端末から参加する」を並べる。たとえば Apple 端末は Google Play で購入できないため Layer 1 に Google 親ボタンを置かず、Windows / Linux はストアを持たないため親購入ボタンを置かない。
+3. **Layer 2（子は二層）**：「別の端末から参加する」を押した次の階層でアカウント種別（Apple / Google）を選び、1 回の操作（`makeRequest`）でサインインと承認待ち QR コード・参加コード表示まで進める（参加ボタンの前後で二重にサインインシートを出さない）。
 
-## Confirmation panel before Stripe (a460)
+## QR コード・参加コード・戻りリンク（契約 1.60・1.61・1.70）
 
-Windows and Linux (the Stripe row) show this panel when the person presses 購入, before the app asks the server for the Checkout page (特定商取引法12条の6: the contract terms must be shown on the screen right before the order, in a way the person can check and correct). The wording is Poli's (kitepon.dev legal); the app shows it exactly, with one dynamic date. Rows for the other stores keep the rules above and never show this panel.
+カメラのない PC や同一スマホ内での操作、LAN の端末間通信が遮断されているネットワークでも確実に承認を完了できるよう、全 OS で以下を揃える。
 
-| Line | Text |
-| --- | --- |
-| Title | `購入内容の確認` |
-| Plan | `BellTeamの月額購読（解約するまで毎月自動で更新）` |
-| Price | `月額980円（税込）。1年続けた場合の合計の目安：11,760円` |
-| Payment method | `クレジットカード、Apple Pay、Google Pay（Stripe）` |
-| First charge | `最初の1か月は無料です。{date}に初回の980円を決済し、以後は毎月の更新日に自動で決済します。` ({date} = today + 30 days, local date, `yyyy年M月d日`) |
-| Start | `支払い手続きの完了後、サーバーが契約を確認した時点から使えます（無料期間中も使えます）。` |
-| Cancel | `いつでも「設定 > BellTeamの購読」→「購読を管理・解約」から解約できます。支払い済みの期間の終わりに終了します。無料期間中に解約すれば料金はかかりません。` |
-| Refund | `デジタルサービスのため、申込み後の返金・撤回はできません。ただし二重請求などは返金します。詳しくは特定商取引法に基づく表記をご覧ください。` |
-| Link | `特定商取引法に基づく表記` → `https://kitepon.dev/specified-commercial-transactions/#bellteam` (system browser) |
-| Terms notice | `申し込むと、利用規約とBellTeam付属規約に同意したことになります。` with links to `https://kitepon.dev/terms/` and `https://kitepon.dev/apps/bellteam/terms/` |
-| Buttons | `申し込む（Stripeの支払い画面へ進む）` (asks the server for the Checkout page and opens it) and `戻る` (closes the panel, nothing is sent) |
+- **待つ側（子端末）**：承認待ち QR コードの下に、同じ内容を表す文字の **「参加コード」** と「コードをコピー」ボタンを常時併記する。
+- **承認する側（購読済みの親端末）**：「別の端末を承認する」画面にカメラの QR スキャナ（利用可能な端末のみ）と、カメラ有無を問わず使える **「コードを貼り付ける」→「このコードで承認する」** 欄を置く。承認完了・失敗時は必ず結果のアラートを 1 回表示する。
+- **LAN 未到達時の戻りリンク**：親端末から子端末へ LAN 直接送信が届かなかった場合は、封印された戻りリンク（`returnLink`）のシート（「リンクを開く」「リンクをコピー」）を表示し、子端末側でそのリンクを受け取って承認を完了できるようにする。
 
-The panel is a step inside the same row, not a second page: `SUBSCRIPTION_ALREADY_ACTIVE` and the other errors are handled as before after 申し込む. The Checkout page (Worker `STRIPE_REQUIRE_TERMS`) asks for the same consent again on Stripe's side.
+## 機種変更・端末紛失に備える必須 3 要件（契約 1.69 §11.13）
 
-## Cancel and manage (a389)
+個人を特定できる情報をサーバーへ一切保存しない設計とのトレードオフを正直に伝え、安全に端末を引き継げるよう以下の 3 点を全購入・設定導線で必須とする。
 
-The subscriber cancels from the product, never by email. The button sits on the row of each store in `billingSources`:
+1. **購入直前の強い免責と子端末登録の推奨（`PurchaseWarning`）**：購入ボタン（「購読する」）の真上に常時表示し、ストア決済シートが開く前に読める位置へ置く（①登録端末をすべて同時に失うとサーバー側から復元できないこと、②個人情報を一切持たない方針のためであること、③子端末を 1 台以上登録しておく推奨、④機種変更時は QR で引き継ぐことの 4 点）。
+2. **QR による親端末の引き継ぎ**：Layer 2 の「機種変更で親を引き継ぐ」（`handOver: true`）から新しい親端末で QR / 参加コードを出し、旧親端末の「別の端末を承認する」で引き継ぐ。
+3. **登録済み子端末からの親への昇格**：旧親端末を紛失・故障した場合でも、サーバーの鍵穴台帳（`/api/device-roles`）に登録済みの子端末から設定の「利用と課金・機種変更」内の `recoverParent` で親へ昇格し、以後の端末承認を引き継げるようにする。
 
-| Source | What the button does |
-| --- | --- |
-| `stripe` | Calls `POST /api/subscription/stripe/manage` (no body). It returns `{url}`; open `url` in the system browser. Stripe's page lets the subscriber cancel, undo a cancellation, change the card and read invoices. Cancelling keeps the subscription usable until `validUntil`; the app learns of it on the next `GET /api/subscription` (use `POST /api/subscription/refresh` after the person comes back). |
-| `apple` | Opens the platform's own subscription settings (iPhone/Mac: the existing manage-subscriptions link). No server call. |
-| `google` | Opens Google Play's subscriptions page. No server call. |
+## 解約・管理・サインアウト
 
-While `autoRenewing` is `false` and `entitled` is `true`, also show `次回の更新はありません。{validUntil}まで使えます。` on that row. To buy again before that date, the subscriber undoes the cancellation through the same button; no second purchase is offered (rule 6).
+- **購読の管理・解約**：メール等の手作業ではなく、購入したプラットフォーム標準の購読管理画面（App Store のサブスクリプション管理／Google Play の定期購入管理）を直接開く。サーバー API は呼ばない。
+- **サインアウトとアカウント削除**：設定画面の「アカウントと端末引き継ぎ ＞ 利用と課金・機種変更」に全 OS 共通の言葉で「サインアウト」（ストアの購入自体は消さず、この端末の承認状態を終了して初回画面へ戻る）と「アカウントを削除」を配置する。
 
-Errors: `NO_STRIPE_SUBSCRIPTION` (409) means the server has no Stripe subscription, so show no manage button for Stripe. `SUBSCRIPTION_ALREADY_ACTIVE` (409) from `POST /api/subscription/stripe/checkout` means the server refused a second purchase: show its `message` and refresh the status. Other errors show their `message` as for every call.
+## 担当と変更手続き
 
-## Reading the result
-
-All apps read `GET /api/subscription`: `entitled`, `source` (`apple`, `stripe` or `google`; `null` when none), `isTrial`, `state`, `autoRenewing`, `validUntil`, `error`, and since a389 (older servers omit them: then treat `canPurchase` as true only when `state` is `not_purchased`, `expired` or `revoked`, and `billingSources` as empty) `billingSources` (stores that still bill: `active`, `grace` or `billing_retry`) and `canPurchase` (`true` only when `billingSources` is empty and the server is not in developer mode). Windows and Linux open the Stripe page with `POST /api/subscription/stripe/checkout` (returns `{url, sessionId}`; open `url` in the system browser; pressing it again while that page is still open returns the same `url`; it is refused with `SUBSCRIPTION_ALREADY_ACTIVE` when any store already bills this server) and send the returned session id to `POST /api/subscription/stripe/verify` after the user comes back. Apple apps keep StoreKit and `POST /api/subscription/verify` with the signed transaction. The Android app sends `{purchaseToken, productId}` to `POST /api/subscription/google/verify` (`productId` is accepted but not used: the Worker checks the product on the Play purchase itself and answers `INVALID_PRODUCT` for another product; a purchase Play still marks pending returns `GOOGLE_PURCHASE_PENDING` (409) and is not stored; a developer-mode server answers `SUBSCRIPTION_NOT_REQUIRED` (409)); the answer has the same `{subscription}` shape as the Apple call. `canUseAI` stays true; each app decides its own paid operations from `entitled`.
-
-## Who follows this
-
-Rapi (iPhone/Mac, a359), Anis (Windows, a360), Neon (Linux a337, Android a350). A client that needs a different option, wording or order asks Bready first; the contract changes here, not in the client.
+Apple（iPhone / iPad / Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン、共通ライブラリ設計・ガイドライン適合確認＝ミント（実装＝プリカ、監査＝クレイ）、BellTeam 課金契約窓口＝ブレッディ。表示順・文言・階層を変更する場合はクライアント単独で変えず、ミントの共通ガイドラインおよび本契約を先に更新する。
