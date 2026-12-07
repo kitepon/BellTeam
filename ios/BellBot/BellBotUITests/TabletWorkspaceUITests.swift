@@ -78,6 +78,32 @@ final class TabletWorkspaceUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["conversation-workspace-pane"].firstMatch.waitForExistence(timeout: 10), "tapping the path opens the workspace pane")
     }
 
+    func testWorkspaceIsRememberedPerConversationUntilClosedByHand() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview"]
+        app.launch()
+        let pane = app.descendants(matching: .any)["conversation-workspace-pane"].firstMatch
+        let one = app.buttons["conversation-bot-one"], two = app.buttons["conversation-bot-two"]
+        XCTAssertTrue(one.waitForExistence(timeout: 10))
+        one.tap()
+        app.buttons["conversation-workspace"].tap()
+        XCTAssertTrue(pane.waitForExistence(timeout: 10))
+        // A -> list -> B -> A: A's workspace comes back; B never had one.
+        app.buttons["conversation-sidebar"].tap()
+        XCTAssertTrue(two.waitForExistence(timeout: 5))
+        two.tap()
+        XCTAssertFalse(pane.waitForExistence(timeout: 2), "B has no workspace")
+        one.tap()
+        XCTAssertTrue(pane.waitForExistence(timeout: 10), "A's workspace is restored")
+        // Closed by hand: it stays closed on return.
+        app.buttons["conversation-workspace"].tap()
+        XCTAssertFalse(pane.waitForExistence(timeout: 2))
+        two.tap()
+        one.tap()
+        XCTAssertFalse(pane.waitForExistence(timeout: 2), "a manual close is forgotten")
+    }
+
     func testWorkspaceWideSplitSidebarRoundTripAndRotation() {
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = XCUIApplication()
