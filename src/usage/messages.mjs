@@ -47,6 +47,21 @@ const ERROR_MESSAGE_KEY = Object.freeze({
 })
 // shortcut: HARNESS_AUTH_LOGIN_UNSUPPORTED names no slot in its code, so it stays Japanese; carry the slot in the error when it matters.
 const keyByText = new Map(Object.entries(ja).filter(([, text]) => !/\{\w+\}/u.test(text)).map(([key, text]) => [text, key]))
+// Texts with named values ({version}, {reason}, {name}) are matched as templates, longest fixed text first, and their values are carried over
+// (a value that is itself a catalog text, such as an install reason, is localized too).
+const templates = Object.entries(ja).filter(([, text]) => /\{\w+\}/u.test(text) && text.replace(/\{\w+\}/gu, '').trim().length >= 6).map(([key, text]) => {
+  const names = [...text.matchAll(/\{(\w+)\}/gu)].map(match => match[1])
+  const source = text.split(/\{\w+\}/u).map(part => part.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('(.+?)')
+  return { key, names, pattern: new RegExp(`^${source}$`, 'su'), weight: text.replace(/\{\w+\}/gu, '').length }
+}).sort((a, b) => b.weight - a.weight)
+function localizeText(text, locale) {
+  if (keyByText.has(text)) return message(keyByText.get(text), {}, locale)
+  for (const { key, names, pattern } of templates) {
+    const match = pattern.exec(text)
+    if (match) return message(key, Object.fromEntries(names.map((name, index) => [name, keyByText.has(match[index + 1]) ? message(keyByText.get(match[index + 1]), {}, locale) : match[index + 1]])), locale)
+  }
+  return text
+}
 
 // The localized text of a typed error, or undefined when its message is a dynamic one (an Aiterm text) that no catalog entry covers.
 export function errorText(error, locale) {
@@ -58,7 +73,7 @@ export function errorText(error, locale) {
 export function localizeJsonText(body, locale) {
   if (resolveLocale(locale) === 'ja') return body
   let changed = false
-  const walk = value => typeof value === 'string' ? (keyByText.has(value) ? (changed = true, message(keyByText.get(value), {}, locale)) : value)
+  const walk = value => typeof value === 'string' ? (text => (text !== value && (changed = true), text))(localizeText(value, locale))
     : Array.isArray(value) ? value.map(walk) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item)])) : value
   const localized = walk(JSON.parse(body))
   return changed ? JSON.stringify(localized) : body

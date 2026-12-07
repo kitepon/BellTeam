@@ -2,16 +2,17 @@
 // The box answers through two parent effects (probe / install); this class holds the answers, queues presses and says it in plain words.
 // Nothing here is written to disk: the facts are on the box and a probe re-reads them.
 import { CLI_IDS, cliNotice } from './usage/harness-cli-notice.mjs'
+import { message } from './usage/messages.mjs'
 export { CLI_IDS, cliNotice }
 const REASON = {
-  CLI_INSTALL_NETWORK: '通信できませんでした。',
-  CLI_INSTALL_TIMEOUT: '時間内に終わりませんでした。',
-  CLI_INSTALL_UNSUPPORTED: 'このBellTeamの本体は、入れる機能にまだ対応していません。BellTeamを更新してください。',
-  CLI_INSTALL_FAILED: '入れる途中で失敗しました。',
+  CLI_INSTALL_NETWORK: message('cli.reason.network'),
+  CLI_INSTALL_TIMEOUT: message('cli.reason.timeout'),
+  CLI_INSTALL_UNSUPPORTED: message('onboarding.installUnsupported'),
+  CLI_INSTALL_FAILED: message('cli.reason.failed'),
 }
 // A body that does not know the effects refuses them in one of these ways (Molly: ship order body first, then usage).
 const UNSUPPORTED = new Set(['USAGE_IPC_INVALID', 'USAGE_EFFECT_UNSUPPORTED', 'USAGE_EFFECT_RESULT_INVALID', 'USAGE_EFFECT_INVALID'])
-export const LABEL = '最新版を入れる'
+export const LABEL = message('cli.label.install')
 
 const factValid = fact => fact && typeof fact === 'object' && typeof fact.installed === 'boolean'
   && (fact.version === null || typeof fact.version === 'string') && ['user', 'image', null].includes(fact.source)
@@ -58,17 +59,17 @@ export class HarnessCli {
   #build(id) {
     const now = this.get(id), error = this.#errors.get(id) ?? null
     const reason = error ? REASON[error] : ''
-    const message = now.state === 'checking' ? '確認しています。'
-      : now.state === 'not_installed' ? 'まだ入っていません。「最新版を入れる」で入れてください。'
-        : now.state === 'installing' ? '入れています。数分かかることがあります。'
-          : now.state === 'failed' ? `入れられませんでした。${reason}もう一度「最新版を入れる」を押してください。`
-            : now.busy ? '最新版を入れています。今の版はそのまま使えます。'
-              : error ? `前回、最新版を入れられませんでした。${reason}今の版はそのまま使えます。`
-                : now.source === 'image' ? `入っています（バージョン ${now.version}）。BellTeamに最初から入っている物です。「最新版を入れる」で、最新版をあなたの領域へ入れてそちらを使います。`
-                  : `入っています（バージョン ${now.version}）。「最新版を入れる」で最新版にできます。`
+    const text = now.state === 'checking' ? message('cli.state.checking')
+      : now.state === 'not_installed' ? message('cli.state.notInstalled')
+        : now.state === 'installing' ? message('cli.state.installing')
+          : now.state === 'failed' ? message('cli.state.failed', { reason })
+            : now.busy ? message('cli.state.busy')
+              : error ? message('cli.state.previousFailed', { reason })
+                : now.source === 'image' ? message('cli.state.installedImage', { version: now.version })
+                  : message('cli.state.installed', { version: now.version })
     const action = now.busy || now.state === 'checking' ? null : 'install'
     return { state: now.state, version: now.version, source: now.source, busy: now.busy,
-      lastError: error ? { code: error, message: reason } : null, message, action, label: action ? LABEL : null }
+      lastError: error ? { code: error, message: reason } : null, message: text, action, label: action ? LABEL : null }
   }
 
   watch(listener) { this.#listeners.add(listener); return () => this.#listeners.delete(listener) }
