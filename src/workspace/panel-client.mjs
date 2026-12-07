@@ -111,7 +111,7 @@ function showActive() {
     else { setMode('editor'); renderEditor() }
   } else {
     setMode('empty')
-    $('sidebar').classList.remove('hidden')
+    $('sidebar').classList.add('hidden') // welcome screen first; the tree opens from a card or the toggle
   }
   document.querySelector('.app').classList.toggle('is-empty', !state.activeSpecial && !tab)
   // Narrow or rail: the tree is a drawer over the content, so any opened/activated tab (file, browser, diff) closes it; ≡ reopens.
@@ -598,6 +598,12 @@ function wireEvents() {
   })
   document.querySelectorAll('[data-htmlpill] button').forEach(b => {
     b.onclick = () => { const tab = activeTab(); if (tab) { tab.view = b.dataset.view; showActive() } }
+  })
+  document.querySelectorAll('[data-welcome]').forEach(b => {
+    b.onclick = () => {
+      if (b.dataset.welcome === 'files') $('sidebar').classList.remove('hidden')
+      else addSpecial(b.dataset.welcome === 'diff' ? 'diff' : 'browser')
+    }
   })
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }

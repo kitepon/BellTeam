@@ -8,6 +8,7 @@ export const WORKSPACE_PANEL_CSS = `
   --danger-border: rgba(248,113,113,0.4); --warn-bg: rgba(251,191,36,0.16);
   --diff-add: rgba(60,203,180,0.16); --diff-del: rgba(248,113,113,0.16);
   --tok-kw: #F47A9C; --tok-str: #9AD7FF; --tok-com: #8A8FA8; --tok-num: #B7A9FF;
+  --hero-a: #5B47C9; --hero-b: #7A67E4; --bd-violet-bg: rgba(138,118,242,0.22); --bd-violet: #B7A9FF; --bd-mint-bg: rgba(60,203,180,0.18); --bd-mint: #3CCBB4; --bd-warm-bg: rgba(255,143,76,0.18); --bd-warm: #FF9A5C;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 @media (prefers-color-scheme: light) {
@@ -18,6 +19,7 @@ export const WORKSPACE_PANEL_CSS = `
     --green: #2EB39E; --red: #C62F3A; --yellow: #A16207;
     --danger-border: rgba(198,47,58,0.4); --warn-bg: rgba(161,98,7,0.12);
     --diff-add: rgba(46,179,158,0.16); --diff-del: rgba(198,47,58,0.12);
+    --hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #1E9480; --bd-warm-bg: #FFF1E6; --bd-warm: #D96B27;
     --tok-kw: #B4235F; --tok-str: #0B6BB5; --tok-com: #7A7E92; --tok-num: #5B3FD0;
   }
 }
@@ -77,7 +79,22 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .more .roots { flex-direction: column; align-items: stretch; border: none; padding: 4px 0 0; }
 .more > div button { text-align: left; white-space: nowrap; }
 .tab-chip .ic { font-size: 13px; line-height: 1; }
-.empty { margin: auto; padding: 24px; text-align: center; color: var(--muted); line-height: 1.8; }
+.welcome { margin: auto; width: 100%; max-width: 920px; padding: 28px 20px; text-align: center; overflow-y: auto; max-height: 100%; }
+.hero { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); box-shadow: 0 8px 20px var(--shadow); }
+.welcome h1 { margin: 0 0 6px; font-size: 22px; }
+.welcome .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+.welcome-cards { display: grid; grid-template-columns: 1fr; gap: 12px; text-align: left; }
+.welcome-card { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 2px 8px var(--shadow); cursor: pointer; }
+.welcome-card:hover { border-color: var(--accent); }
+.welcome-card .badge { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.badge.violet { background: var(--bd-violet-bg); color: var(--bd-violet); }
+.badge.mint { background: var(--bd-mint-bg); color: var(--bd-mint); }
+.badge.warm { background: var(--bd-warm-bg); color: var(--bd-warm); }
+.wc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wc-text strong { font-size: 15px; }
+.wc-text span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.welcome .hint { margin: 20px 0 0; color: var(--muted); font-size: 12px; }
+@media (min-width: 900px) { .welcome-cards { grid-template-columns: repeat(3, 1fr); } .welcome-card { flex-direction: column; align-items: flex-start; } }
 .banner { padding: 8px 12px; background: var(--warn-bg); border-bottom: 1px solid var(--yellow); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .banner.hidden { display: none; }
 .pane { flex: 1; display: none; flex-direction: column; min-height: 0; min-width: 0; }
@@ -210,7 +227,19 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           </div>
         </div>
 
-        <div class="pane active" id="pane-empty"><div class="empty">≡ からファイルを選ぶか、+ から内蔵ブラウザ・変更差分を開けます。<br>⌘P でファイル検索。</div></div>
+        <div class="pane active" id="pane-empty">
+          <div class="welcome">
+            <div class="hero"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 9v11"/></svg></div>
+            <h1>ワークスペース</h1>
+            <p class="sub">Botと一緒に作業する場所だよ。使いたい機能を選んで開けるよ。</p>
+            <div class="welcome-cards">
+          <button class="welcome-card" data-welcome="files"><span class="badge violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="wc-text"><strong>ファイルを見る</strong><span>Botの計画書やコードを開いて読んだり編集できるよ</span></span></button>
+          <button class="welcome-card" data-welcome="browser"><span class="badge mint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><span class="wc-text"><strong>内蔵ブラウザ</strong><span>AIが操作できるよ</span><span>Webページを一緒に見て動かせるよ</span></span></button>
+          <button class="welcome-card" data-welcome="diff"><span class="badge warm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h2M7.5 8v2M15.5 15h2"/></svg></span><span class="wc-text"><strong>Diff</strong><span>差分が見れるよ</span><span>追加や削除された行を色分け表示</span></span></button>
+            </div>
+            <p class="hint">チャット内の 計画書.md をタップしてもここからすぐ開けるよ</p>
+          </div>
+        </div>
 
         <div class="pane" id="pane-diff">
           <div class="editor-toolbar">
