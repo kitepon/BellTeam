@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T08:10:13Z",
-  "expiresAt": "2026-12-14T08:10:13Z",
+  "publishedAt": "2026-12-07T08:54:03Z",
+  "expiresAt": "2026-12-14T08:54:03Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e430386e85452bc81eab762488120b7c0d1eda15",
-      "versionId": "725dda068ff08bc8b91302044096ca71a6b664e805c2ccd3b56da2fcbeb0b584",
+      "sourceCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf",
+      "versionId": "e9b7eddbd218df59b65db5a37ed86c8cc6d55fe8d714b721e805eb297553b3f9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T072458Z/web-gateway-e430386e85452bc81eab762488120b7c0d1eda15-linux-amd64.tar.gz",
-          "bytes": 4797017,
-          "sha256": "725dda068ff08bc8b91302044096ca71a6b664e805c2ccd3b56da2fcbeb0b584"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T085352Z/web-gateway-7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf-linux-amd64.tar.gz",
+          "bytes": 4799716,
+          "sha256": "e9b7eddbd218df59b65db5a37ed86c8cc6d55fe8d714b721e805eb297553b3f9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T072458Z/web-gateway-e430386e85452bc81eab762488120b7c0d1eda15-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10817,
-          "sha256": "48960675a00ff70baea6d67cc10fd08f2917d4c2a07801efee163d0cedc7ada3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T085352Z/web-gateway-7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10927,
+          "sha256": "cc666d7e0b9adbb2ef1af843697da02554aa5ad7cb84228dfd982a98dd5e3771"
         },
-        "signerCommit": "e430386e85452bc81eab762488120b7c0d1eda15"
+        "signerCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "フォルダのリンクの扱いと、ブラウザのプロファイルの選択、Googleにログインするボタンを配信します。"
+        "ブラウザの操作の入口を、新しい動きに合わせます。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e430386e85452bc81eab762488120b7c0d1eda15",
-      "versionId": "7f9a3518fd4a2df3812241682c61fe72bbcf114471258024fa3aa0a15bd5759e",
+      "sourceCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf",
+      "versionId": "99ce82e9c69bb3f8668b37efdf51b558ad7f6727ee2ebc46c6fbf0d3179c11c3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T072458Z/web-gateway-e430386e85452bc81eab762488120b7c0d1eda15-linux-arm64.tar.gz",
-          "bytes": 4797017,
-          "sha256": "7f9a3518fd4a2df3812241682c61fe72bbcf114471258024fa3aa0a15bd5759e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T085352Z/web-gateway-7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf-linux-arm64.tar.gz",
+          "bytes": 4799716,
+          "sha256": "99ce82e9c69bb3f8668b37efdf51b558ad7f6727ee2ebc46c6fbf0d3179c11c3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T072458Z/web-gateway-e430386e85452bc81eab762488120b7c0d1eda15-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10786,
-          "sha256": "470bf26734d3d10265324924b96f3f4eb5cdaaff0606b546145fbba70aa9bec9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T085352Z/web-gateway-7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10868,
+          "sha256": "798e6d2b35886850c1e8f81df3b50ea903a326cd906d097ec69fc5a3e79f61be"
         },
-        "signerCommit": "e430386e85452bc81eab762488120b7c0d1eda15"
+        "signerCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "フォルダのリンクの扱いと、ブラウザのプロファイルの選択、Googleにログインするボタンを配信します。"
+        "ブラウザの操作の入口を、新しい動きに合わせます。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f2ddfb5aec0dea6d4b95363e665d3623d9102cb2",
-      "versionId": "sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103",
+      "sourceCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf",
+      "versionId": "sha256:4b238ad04e3b54d4ab51c5166279214f9290e0ec55094d27a4f5d50981b0069c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4b238ad04e3b54d4ab51c5166279214f9290e0ec55094d27a4f5d50981b0069c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、chrome-ops-mcpを本体の中の呼び出し元として加えます。"
+        "ブラウザがPlay Consoleで固まる問題を直し、クリックの失敗を黙って流さずに知らせ、映像への切り替え後に再読み込みします。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f2ddfb5aec0dea6d4b95363e665d3623d9102cb2",
-      "versionId": "sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103",
+      "sourceCommit": "7dca1a3acf11e85b30a04f1e95a9b2a49ac54aaf",
+      "versionId": "sha256:4b238ad04e3b54d4ab51c5166279214f9290e0ec55094d27a4f5d50981b0069c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4b238ad04e3b54d4ab51c5166279214f9290e0ec55094d27a4f5d50981b0069c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、chrome-ops-mcpを本体の中の呼び出し元として加えます。"
+        "ブラウザがPlay Consoleで固まる問題を直し、クリックの失敗を黙って流さずに知らせ、映像への切り替え後に再読み込みします。"
       ]
     },
     {
