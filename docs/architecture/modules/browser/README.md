@@ -78,7 +78,11 @@
 
 shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable` / `isConditionalMediationAvailable` を `false` にし、`navigator.credentials.get` / `create` は `publicKey` 付きなら即 `NotAllowedError` で断る（それ以外は素通し）。サイドカーの Chromium には認証器が無く、ネイティブのパスキー画面がページの操作を全部止めるため。これで Google などはパスキーを飛ばして、パスワード・電話の確認へ進む。
 
-自動 video: `auto` で認証ホスト、またはページに見えている `input[type=password]` がある時は、DOM を取らずに `renderMode: video`、理由 `login_page`（サーバー専用の理由。`dom_unsupported` と同じで、パネルの固定一覧 `DOM_FALLBACK_REASONS` には入れず、`FALLBACK_REASONS` も変えない）。パスワード欄をミラーに載せない。同じ認証ホストの中の遷移では戻らず、認証ホストを離れると DOM を試し直す。ユーザーが `dom` に固定した時は従わない。
+自動 video: `auto` で認証ホスト（`appstoreconnect.apple.com/login` も含む。ここは `idmsa.apple.com` を別オリジンの iframe に埋めるので、DOM だと最初から空になる）、またはページに見えている `input[type=password]` がある時は、DOM を取らずに `renderMode: video`、理由 `login_page`（サーバー専用の理由。`dom_unsupported` と同じで、パネルの固定一覧 `DOM_FALLBACK_REASONS` には入れず、`FALLBACK_REASONS` も変えない）。パスワード欄をミラーに載せない。同じ認証ホストの中の遷移では戻らず、認証ホストを離れると DOM を試し直す。ユーザーが `dom` に固定した時は従わない。
+
+## 映像に入った直後の1枚目
+
+`Page.startScreencast` は Chromium が再描画するまで最初のフレームを出さず、静止ページでは長く空白のままになる。そこで `engine.mjs` の `beginScreencast` は、Screencast を始める全ての場面（DOM→映像の切替、映像モードでの最初の接続、映像中のリサイズの撮り直し）で、同時に `driver.screenshot(targetId, { quality: 80 })` を1枚撮り、`frame` として配り `lastFrame` に残す（WebRTC 中の購読者には送らない）。撮っている間にモード・タブ・Screencast が変わった時、または本物の Screencast のフレームが先に届いた時（`frameSeq` が進んだ時）は、その1枚を捨てる。`screenshot` を持たないドライバーでは何もしない。
 
 ## Chromium サイドカー（任意の配布、モリー）
 
