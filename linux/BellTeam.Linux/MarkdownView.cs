@@ -165,10 +165,14 @@ public sealed class MarkdownView : ContentControl
     private static AvInline Link(string? address, LinkMap map, Func<Span> content)
     {
         var start = map.Length; var span = content();
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return span;
-        span.Foreground = LinkBrush; span.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, () => Open(uri)));
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri)) return span;
+        Action? click = uri.Scheme is "https" or "http" or "mailto" ? () => Open(uri) : OpenPath is { } open && FilePath(uri) is { } path ? () => open(path) : null;
+        if (click is null) return span;
+        span.Foreground = LinkBrush; span.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, click));
         return span;
     }
+    // A file:/// link names a path on the server; the "#L10" fragment is not part of the path (Uri.LocalPath drops it and decodes %20).
+    internal static string? FilePath(Uri uri) => uri.IsFile && uri.LocalPath.StartsWith('/') ? uri.LocalPath : null;
     private static AvInline Paths(string text, LinkMap map)
     {
         if (OpenPath is not { } open || !WorkspacePanel.ServerPath.IsMatch(text)) { map.Length += text.Length; return new Run(text); }
