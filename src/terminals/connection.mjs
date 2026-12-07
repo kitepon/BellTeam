@@ -415,6 +415,25 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) throw runError('TERMINAL_UNAVAILABLE')
     return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
   })
+  // Owner-approved harness auth on a registered terminal (2026-12-07): the pinned remote, the OS and the receiver's Aiterm version for usage's
+  // agent_auth(remote=...), by terminal id only. remoteForNow's conditions plus one aiterm-remote probe (reachable, version >= the route minimum).
+  // Fixed reasons only; the key never leaves (the agent holds it).
+  const resolveAuthTarget = ({ terminalId } = {}) => track(async () => {
+    if (disposed || typeof terminalId !== 'string' || typeof native.connectRemote !== 'function') return { reason: 'TERMINAL_UNAVAILABLE' }
+    const generation = generations.get(terminalId) ?? 0
+    const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
+    const built = await remoteForNow(terminalId)
+    if (!built.remote) return { reason: built.reason }
+    const record = await registry.target(terminalId).catch(() => null)
+    if (!record || !current()) return { reason: 'TERMINAL_UNAVAILABLE' }
+    let session
+    try { session = await native.connectRemote({ remote: built.remote }) } catch (error) { return { reason: error?.code === 'REMOTE_AITERM_TOO_OLD' ? 'AITERM_TOO_OLD' : 'TERMINAL_UNAVAILABLE' } }
+    const aitermVersion = session?.remoteVersion
+    await Promise.resolve(session?.close?.()).catch(() => {})
+    if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
+    if (!atLeast(aitermVersion, REMOTE_ROUTE_MINIMUM)) return { reason: 'AITERM_TOO_OLD' }
+    return { remote: built.remote, os: record.os, accountOwner: record.accountOwner, revision: built.revision, aitermVersion }
+  })
   // One run per terminal at a time: overlapping callers share the answer, so two reloads of the agent (delete, then add) never race and
   // a caller never sees AGENT_EMPTY for a moment after a body restart (Epinel, #2426).
   const remoteForRuns = new Map()
@@ -603,6 +622,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   return {
     target,
     remoteFor,
+    resolveAuthTarget,
     runOnTerminalStdin,
     check,
     folder,
