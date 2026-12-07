@@ -387,6 +387,25 @@ test('overlapping remoteFor calls for one terminal share one run: the agent is r
   assert.ok((await connection.remoteFor('owner-macbook')).remote, 'the next call after the run starts a new one')
 })
 
+test('resolveAuthTarget: pinned remote + os + accountOwner + version for a switched, reachable terminal; fixed reasons otherwise; no key in the answer', async t => {
+  const closed = []
+  const probe = (version, fail) => async ({ remote }) => { if (fail) throw Object.assign(new Error('secret-native-text'), { code: fail }); assert.equal(remote.ssh.strict_host_key, true); return { remoteVersion: version, close: async () => closed.push(1) } }
+  const ask = async (extra, setup) => { const { connection } = await switchedSetup(t, { native: switched(extra), ...setup }); return connection.resolveAuthTarget({ terminalId: 'owner-macbook' }) }
+  const ok = await ask({ connectRemote: probe('0.70.114') })
+  assert.deepEqual(Object.keys(ok).sort(), ['accountOwner', 'aitermVersion', 'os', 'remote', 'revision'])
+  assert.equal(ok.os, base.os); assert.equal(ok.accountOwner, base.accountOwner); assert.equal(ok.aitermVersion, '0.70.114')
+  assert.equal(ok.remote.ssh.identity_agent, '/tmp/bellteam-terminals/agent/owner-macbook.sock')
+  assert.equal(JSON.stringify(ok).includes('KEY'), false); assert.equal(closed.length, 1)
+  assert.deepEqual(await ask({ connectRemote: probe('0.70.100') }), { reason: 'AITERM_TOO_OLD' })
+  assert.deepEqual(await ask({ connectRemote: probe(null, 'REMOTE_AITERM_TOO_OLD') }), { reason: 'AITERM_TOO_OLD' })
+  assert.deepEqual(await ask({ connectRemote: probe(null, 'CONNECTION_LOST') }), { reason: 'TERMINAL_UNAVAILABLE' })
+  assert.deepEqual(await ask({ connectRemote: probe('0.70.114') }, { launchInput: null }), { reason: 'NOT_SWITCHED' })
+  assert.deepEqual(await ask({ connectRemote: probe('0.70.114') }, { trustCopy: false }), { reason: 'TRUST_COPY_MISSING' })
+  const { connection } = await switchedSetup(t, { native: switched({ connectRemote: probe('0.70.114') }) })
+  assert.deepEqual(await connection.resolveAuthTarget({ terminalId: 'nope' }), { reason: 'TERMINAL_NOT_FOUND' })
+  assert.deepEqual(await connection.resolveAuthTarget({}), { reason: 'TERMINAL_UNAVAILABLE' })
+})
+
 test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own terminal and folder; any other terminal or folder is refused before a connection', async t => {
   const runs = []
   const native = switched({ async runRemote(request) { runs.push(request); return { exitCode: 0, stdout: 'ok', stderr: '' } } })
