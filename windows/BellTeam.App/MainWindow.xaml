@@ -45,7 +45,13 @@
       <StackPanel Grid.Row="0" Margin="0,52,0,0" VerticalAlignment="Top">
       <Border x:Name="SeatLaunchBar" Padding="16,6" Background="#CCFFFFFF" VerticalAlignment="Top" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_7}">
         <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding Selected.SeatLaunchLine}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
-        <TextBlock Text="{Binding Selected.SeatLaunchLine}" Foreground="#FF3B30" FontSize="13" LineHeight="18" LineStackingStrategy="BlockLineHeight" MaxHeight="54" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+        <StackPanel>
+          <TextBlock Text="{Binding Selected.SeatLaunchLine}" Foreground="#FF3B30" FontSize="13" LineHeight="18" LineStackingStrategy="BlockLineHeight" MaxHeight="54" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+          <!-- remote-terminal login: a logged-out CLI on the member's terminal is logged in from the app, not through SSH or PowerShell. -->
+          <Button x:Name="SeatLoginButton" Content="{x:Static i18n:AppStrings.MainWindow_SeatLogin_1}" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="12,4" Click="SeatLogin_Click" AutomationProperties.AutomationId="seat-login">
+            <Button.Style><Style TargetType="Button"><Style.Triggers><DataTrigger Binding="{Binding Selected.SeatLaunchLogin}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+          </Button>
+        </StackPanel>
       </Border>
         <!-- seat-approval-clients: the tool approvals the selected Bot's seats wait on, answered here (Kiro's contract seat-approvals.md). -->
         <local:SeatApprovalBar x:Name="SeatApprovals" Workspace="{Binding}"/>

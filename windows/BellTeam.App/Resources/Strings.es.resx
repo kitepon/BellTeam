@@ -253,6 +253,7 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>No hay metas fijadas</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Se recibió el estado de autenticación de otra IA.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Se recibió el estado de autenticación de otra cuenta.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Se recibió el estado de acceso de otro dispositivo.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>¿Volver a autenticar la IA?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Cerrar sesión y empezar</value></data>
@@ -380,6 +381,7 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Ancho de la barra lateral</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivo del fallo de inicio</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Entrar aquí</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Procesando</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconectar</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Usar</value></data>
@@ -894,6 +896,8 @@ Quiero configurar esto</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Última verificación</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualización de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Dar de baja el equipo</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Acceso a la IA</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Inicia sesión en la CLI oficial de este dispositivo. No hace falta abrir SSH ni PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Aún no hay equipos. Registra un Mac, un PC con Windows o un equipo Linux para ejecutar los puestos de los miembros.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Equipos registrados</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Ejecuta los puestos de los miembros fuera de BellTeam, en un Mac, un PC con Windows o un equipo Linux. Solo se muestra el estado de las claves.</value></data>

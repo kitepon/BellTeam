@@ -253,6 +253,7 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Nenhuma meta definida</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>O status de autenticação recebido é de outra IA.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>O status de autenticação recebido é de outra conta.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>A resposta trouxe o status de autenticação de outro dispositivo.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Refazer a autenticação da IA?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Sair e autenticar de novo</value></data>
@@ -380,6 +381,7 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Largura da barra lateral</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivo da falha ao iniciar</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Conversa</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Entrar aqui</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Processando</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconectar</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Usar</value></data>
@@ -894,6 +896,8 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data e hora do teste</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Atualizar Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Remover dispositivo</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Login da IA</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Entre na CLI oficial deste dispositivo sem abrir SSH ou PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Sem dispositivos. Cadastre um Mac, PC com Windows ou máquina Linux para rodar os assentos dos membros.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispositivos cadastrados</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Rode os assentos dos membros em um Mac, PC com Windows ou máquina Linux fora do BellTeam. As chaves aparecem apenas pelo status.</value></data>

@@ -253,6 +253,7 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Inga mål angivna</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Fick autentiseringsstatus för en annan AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Fick autentiseringsstatus för ett annat konto.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Svaret innehöll inloggningsstatus för en annan enhet.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Vill du logga in på AI:n igen?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Avbryt</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Logga ut och börja om</value></data>
@@ -380,6 +381,7 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Sidofältets bredd</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Orsak till startfel</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Samtal</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Logga in här</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Bearbetar</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Återanslut</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Använd</value></data>
@@ -894,6 +896,8 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Kontrollerad</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Uppdatera Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Avregistrera enhet</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-inloggning</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Logga in i enhetens officiella CLI. Du behöver inte öppna SSH eller PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Inga enheter än. Registrera en Mac, Windows-dator eller Linux-maskin för medlemmarnas platser.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrerade enheter</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Kör medlemmarnas platser på en Mac, Windows-dator eller Linux-maskin utanför BellTeam. För nycklar visas bara status.</value></data>

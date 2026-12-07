@@ -253,6 +253,7 @@ Nie udało się też zakończyć obsługi powiadomień. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Brak ustawionych celów</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Zwrócono stan logowania innego AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Zwrócono stan logowania innego konta.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Zwrócono stan logowania innego urządzenia.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Zalogować AI ponownie?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Anuluj</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Wyloguj i zacznij</value></data>
@@ -380,6 +381,7 @@ Nie udało się też zakończyć obsługi powiadomień. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Szerokość paska bocznego</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Przyczyna błędu uruchomienia</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Rozmowa</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Zaloguj tutaj</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Przetwarzanie</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Połącz ponownie</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Użyj</value></data>
@@ -894,6 +896,8 @@ Chcę to skonfigurować</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data sprawdzenia</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aktualizacja Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Wyrejestruj urządzenie</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Logowanie AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Zalogujesz się w oficjalnym CLI tego urządzenia. Nie musisz otwierać SSH ani PowerShella.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Brak urządzeń. Zarejestruj Mac, Windows PC lub urządzenie z Linux, by uruchamiać na nich instancje AI członków.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Zarejestrowane urządzenia</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Na tych urządzeniach (Mac, Windows PC lub Linux) możesz uruchamiać instancje AI członków poza BellTeam. Widoczny jest tylko stan kluczy.</value></data>

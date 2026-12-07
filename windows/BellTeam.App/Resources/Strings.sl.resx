@@ -253,6 +253,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Ni nastavljenih ciljev</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Prejeto je bilo stanje prijave za drug AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Prejeto je bilo stanje prijave za drug račun.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Vrnjeno je stanje prijave druge naprave.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Ponoviti prijavo v AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Prekliči</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Odjavi se in začni</value></data>
@@ -380,6 +381,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Širina stranske vrstice</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Vzrok za neuspešen zagon</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Pogovor</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Prijava tukaj</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Obdelava</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Poveži znova</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Uporabi</value></data>
@@ -894,6 +896,8 @@ To želim nastaviti</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Zadnji pregled</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Posodobi Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Odstrani napravo</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Prijava v AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Prijava v uradni CLI te naprave. SSH ali PowerShell ni treba odpreti.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Ni še naprav. Dodajte računalnik z macOS (Mac), Windows ali Linux za zagon sedežev članov.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrirane naprave</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Za zagon sedežev članov zunaj BellTeam, na napravah Mac ali računalnikih z Windows ali Linux. Prikazano je le stanje ključev.</value></data>

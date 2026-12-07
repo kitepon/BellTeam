@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>ലക്ഷ്യമൊന്നും സജ്ജമാക്കിയിട്ടില്ല</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>മറ്റൊരു AI-യുടെ പ്രാമാണീകരണ നില ലഭിച്ചു.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>മറ്റൊരു അക്കൗണ്ടിന്റെ പ്രാമാണീകരണ നില ലഭിച്ചു.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിന്റെ പ്രാമാണീകരണ നിലയാണ് ലഭിച്ചത്.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI പ്രാമാണീകരണം വീണ്ടും ചെയ്യണോ?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>വേണ്ട</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>നിലവിലെ പ്രാമാണീകരണം റദ്ദാക്കി തുടങ്ങുക</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>സൈഡ്‌ബാറിന്റെ വീതി</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>തുടങ്ങാനാകാത്തതിന്റെ കാരണം</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>സംഭാഷണം</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ ലോഗിൻ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>പ്രോസസ്സ് ചെയ്യുന്നു</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുക</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>ഉപയോഗിക്കുക</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>പരിശോധനാ സമയം</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code അപ്‌ഡേറ്റ്</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ഉപകരണ രജിസ്ട്രേഷൻ നീക്കുക</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI ലോഗിൻ</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>ഈ ഉപകരണത്തിലെ ഔദ്യോഗിക CLI-യിൽ ലോഗിൻ ചെയ്യുന്നു. SSH അല്ലെങ്കിൽ PowerShell തുറക്കേണ്ടതില്ല.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>ഉപകരണങ്ങളൊന്നുമില്ല. അംഗങ്ങളുടെ സീറ്റുകൾ പ്രവർത്തിപ്പിക്കാൻ Mac, Windows PC അല്ലെങ്കിൽ Linux മെഷീൻ രജിസ്റ്റർ ചെയ്യുക.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>രജിസ്റ്റർ ചെയ്ത ഉപകരണങ്ങൾ</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam-ന് പുറത്തുള്ള Mac, Windows PC, Linux മെഷീനുകളിൽ അംഗങ്ങളുടെ സീറ്റുകൾ പ്രവർത്തിപ്പിക്കാൻ ഉപയോഗിക്കുക. കീകളുടെ നില മാത്രം കാണിക്കും.</value></data>

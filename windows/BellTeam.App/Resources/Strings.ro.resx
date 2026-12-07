@@ -253,6 +253,7 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Niciun obiectiv setat</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Răspunsul conține starea autentificării altei AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Răspunsul conține starea autentificării altui cont.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>S-a primit starea de autentificare a altui dispozitiv.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Reluați autentificarea AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Anulează</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Renunță la sesiunea curentă și începe</value></data>
@@ -380,6 +381,7 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Lățimea barei laterale</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivul eșecului la pornire</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Conversație</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Conectare aici</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>În procesare</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconectează</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Folosește</value></data>
@@ -894,6 +896,8 @@ Vreau să configurez asta</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Verificat la</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualizare Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Elimină dispozitivul</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Conectare AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Te conectezi în CLI-ul oficial al acestui dispozitiv, fără să deschizi SSH sau PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Niciun dispozitiv. Adaugă un Mac, un PC cu Windows sau un sistem Linux pentru sesiunile membrilor.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispozitive înregistrate</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Rulează sesiunile membrilor pe un Mac, un PC cu Windows sau un sistem Linux din afara BellTeam. Se afișează doar starea cheilor.</value></data>

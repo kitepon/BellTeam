@@ -253,6 +253,7 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Nessun obiettivo impostato</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Lo stato di autenticazione ricevuto riguarda un’altra AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Lo stato di autenticazione ricevuto riguarda un altro account.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Ricevuto lo stato di autenticazione di un altro dispositivo.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Rifare l’autenticazione dell’AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annulla</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Revoca e ricomincia</value></data>
@@ -380,6 +381,7 @@ Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Larghezza barra laterale</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivo del mancato avvio</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Accedi qui</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>In elaborazione</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Riconnetti</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Usa</value></data>
@@ -894,6 +896,8 @@ Vorrei configurarlo</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ultima verifica</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aggiornamento di Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Rimuovi dispositivo</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Accesso AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Accedi alla CLI ufficiale su questo dispositivo, senza aprire SSH o PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Nessun dispositivo registrato. Registra un Mac, un PC Windows o un computer Linux per avviare le postazioni dei membri.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispositivi registrati</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Avvia le postazioni dei membri su Mac, PC Windows o computer Linux esterni a BellTeam. Delle chiavi si mostra solo lo stato.</value></data>

@@ -253,6 +253,7 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Tavoitteita ei ole asetettu</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Vastauksessa oli toisen tekoälyn tunnistautumistila.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Vastauksessa oli toisen tilin tunnistautumistila.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Palautettiin toisen laitteen todennustila.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Tunnistaudutaanko tekoälyyn uudelleen?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Peru</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Poista nykyinen tunnistus ja aloita</value></data>
@@ -380,6 +381,7 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Sivupalkin leveys</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Käynnistyseste</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Keskustelu</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Kirjaudu tässä</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Käsitellään</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Yhdistä uudelleen</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Käytä</value></data>
@@ -894,6 +896,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Tarkistettu</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code -päivitys</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Poista laitteen rekisteröinti</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-kirjautuminen</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Kirjaudu laitteen viralliseen CLI:hin. SSH:ta tai PowerShelliä ei tarvitse avata.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Ei vielä laitteita. Rekisteröi Mac, Windows-PC tai Linux-kone jäsenten paikkoja varten.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Rekisteröidyt laitteet</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Näillä laitteilla voit ajaa jäsenten paikkoja BellTeam-ympäristön ulkopuolella Macilla, Windows-PC:llä tai Linux-koneella. Avaimista näkyy vain tila.</value></data>

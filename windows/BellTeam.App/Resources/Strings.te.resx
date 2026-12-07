@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>లక్ష్యాలేవీ సెట్ కాలేదు</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>వేరే AI ప్రమాణీకరణ స్థితి వచ్చింది.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>వేరే ఖాతా ప్రమాణీకరణ స్థితి వచ్చింది.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>వేరే పరికరం ప్రామాణీకరణ స్థితి వచ్చింది.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI ప్రమాణీకరణ మళ్లీ చేయాలా?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>రద్దు</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ప్రస్తుత ప్రమాణీకరణ రద్దు చేసి మొదలుపెట్టు</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>సైడ్‌బార్ వెడల్పు</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>ప్రారంభం కాని కారణం</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>సంభాషణ</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>ఈ పరికరంలో లాగిన్</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>ప్రాసెస్ అవుతోంది</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>మళ్లీ కనెక్ట్</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>వాడండి</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>తనిఖీ తేదీ, సమయం</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code అప్‌డేట్</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>పరికరం నమోదు తొలగించు</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI లాగిన్</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>ఈ పరికరంలోని అధికారిక CLIలో లాగిన్ అవుతుంది. SSH లేదా PowerShell తెరవక్కర్లేదు.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>ఇంకా పరికరాలు లేవు. సభ్యుల సీట్లు నడపడానికి Mac, Windows PC లేదా Linux పరికరాన్ని నమోదు చేయండి.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>నమోదైన పరికరాలు</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam వెలుపల Mac, Windows PC లేదా Linux పరికరంలో సభ్యుల సీట్లు నడపడానికి వీటిని వాడండి. కీ స్థితి మాత్రమే కనిపిస్తుంది.</value></data>

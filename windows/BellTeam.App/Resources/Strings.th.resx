@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>ยังไม่มีเป้าหมาย</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>ได้รับสถานะการยืนยันตัวตนของ AI อื่น</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>ได้รับสถานะการยืนยันตัวตนของบัญชีอื่น</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>ได้รับสถานะการยืนยันตัวตนของเครื่องอื่น</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>ยืนยันตัวตน AI ใหม่ไหม?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>ยกเลิก</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ยกเลิกการยืนยันเดิมแล้วเริ่มใหม่</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>ความกว้างแถบข้าง</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>สาเหตุที่เริ่มไม่ได้</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>แชต</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>ล็อกอินเครื่องนี้</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>กำลังประมวลผล</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>เชื่อมใหม่</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>ใช้</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>เวลาที่ตรวจ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>อัปเดต Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ลบการลงทะเบียนเครื่อง</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>ล็อกอิน AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>ล็อกอิน CLI ทางการบนเครื่องนี้ได้โดยไม่ต้องเปิด SSH หรือ PowerShell</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>ยังไม่มีเครื่อง ลงทะเบียน Mac, Windows PC หรือเครื่อง Linux เพื่อรันที่นั่งของสมาชิก</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>เครื่องที่ลงทะเบียน</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>ใช้รันที่นั่งของสมาชิกบน Mac, Windows PC หรือเครื่อง Linux ภายนอก BellTeam ระบบจะแสดงเฉพาะสถานะคีย์</value></data>

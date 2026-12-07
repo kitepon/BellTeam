@@ -253,6 +253,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Ingen mål angitt</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Fikk autentiseringsstatus for en annen AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Fikk autentiseringsstatus for en annen konto.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Fikk innloggingsstatus for en annen enhet.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Autentisere AI på nytt?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Avbryt</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Fjern gjeldende autentisering og start</value></data>
@@ -380,6 +381,7 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Sidefeltets bredde</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Årsak til oppstartsfeil</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Samtale</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Logg inn her</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Behandler</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Koble til igjen</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Bruk</value></data>
@@ -894,6 +896,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Sist sjekket</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Oppdatering av Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Fjern enhet</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI-pålogging</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Logg inn i den offisielle CLI-en på denne enheten. Du trenger ikke åpne SSH eller PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Ingen enheter ennå. Registrer en Mac, Windows-PC eller Linux-maskin for å kjøre medlemmenes plasser.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrerte enheter</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Kjør medlemmenes plasser på en Mac, Windows-PC eller Linux-maskin utenfor BellTeam. Bare nøkkelstatus vises.</value></data>

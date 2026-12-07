@@ -253,6 +253,7 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Tiada matlamat ditetapkan</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Status pengesahan yang diterima adalah untuk AI lain.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Status pengesahan yang diterima adalah untuk akaun lain.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Status log masuk peranti lain diterima.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Ulang pengesahan AI?</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Batal</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Lepaskan pengesahan dan mula</value></data>
@@ -380,6 +381,7 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Lebar bar sisi</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Sebab gagal dimulakan</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Sembang</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Log masuk di sini</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Memproses</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Sambung semula</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Guna</value></data>
@@ -894,6 +896,8 @@ Saya mahu sediakan ini</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Masa semakan</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Kemas kini Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Padam pendaftaran peranti</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Log masuk AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Log masuk ke CLI rasmi pada peranti ini. Tak perlu buka SSH atau PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Belum ada peranti. Daftar Mac, Windows PC atau mesin Linux untuk menjalankan slot ahli.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Peranti berdaftar</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Gunakan ini untuk menjalankan slot ahli pada Mac, Windows PC atau mesin Linux di luar BellTeam. Hanya status kunci dipaparkan.</value></data>

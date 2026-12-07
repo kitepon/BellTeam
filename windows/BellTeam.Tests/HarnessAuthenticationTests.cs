@@ -184,6 +184,44 @@ public sealed class HarnessAuthenticationTests
             Await(window.StartAsync()); response = Authenticated; Await(window.InitializeAsync()); Assert.False(window.Started); Assert.Empty(Find<PasswordBox>(window)); window.Close();
         });
     }
+    // remote-terminal login: ?terminalId= on every call, never with a slot; only that terminal's own snapshot is accepted.
+    [Fact]
+    public async Task TerminalIdRidesTheQueryAndNeverSharesItWithSlot()
+    {
+        var seen = new List<string>();
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { seen.Add(request.Method + " " + request.RequestUri!.PathAndQuery); return Task.FromResult(StubHandler.Json("""{"harness":"codex","terminalId":"fox","reloginSupported":false,"auth":null}""")); }));
+        var auth = new HarnessAuthenticationApi(api); const string fox = "fox:1";
+        Assert.Equal("fox", (await auth.StatusAsync("codex", slot: "2nd", terminalId: fox)).TerminalId); await auth.StartAsync("codex", terminalId: fox); await auth.InputAsync("codex", "x", null, terminalId: fox); await auth.CancelAsync("codex", terminalId: fox);
+        Assert.All(seen, line => Assert.EndsWith("?terminalId=fox%3A1", line)); Assert.Equal(4, seen.Count);
+    }
+    [Fact]
+    public void TerminalLoginShowsTheServerRefusalAndOnlyTheTerminalsOwnSnapshotAndCancelsOnExit()
+    {
+        Sta(() =>
+        {
+            var paths = new List<string>(); var mode = "waiting";
+            using var workspace = CreateWorkspace((request, _) =>
+            {
+                paths.Add(request.Method + " " + request.RequestUri!.PathAndQuery);
+                return Task.FromResult(mode switch
+                {
+                    "waiting" => StubHandler.Json("""{"harness":"codex","terminalId":"fox","reloginSupported":true,"auth":{"status":"waiting","url":"https://example.com/login","input_required":false}}"""),
+                    "own" => StubHandler.Json("""{"harness":"codex","auth":{"status":"waiting","input_required":false}}"""),
+                    _ => StubHandler.Json("""{"error":"HARNESS_AUTH_REMOTE_TARGET_CHANGED","message":"端末が変わりました。"}""", HttpStatusCode.Conflict),
+                });
+            });
+            var window = new HarnessAuthenticationWindow(workspace, Option, _ => throw new InvalidOperationException("端末では警告を確認しない"), terminalId: "fox");
+            Await(window.InitializeAsync()); Assert.Equal("GET /api/harness-auth/codex?terminalId=fox", paths[^1]); Assert.DoesNotContain(Find<TextBlock>(window), text => text.Text == Option.StartWarning);
+            // An older server ignores ?terminalId= and answers this BellTeam's own login: refused, not shown as the terminal's.
+            var status = (TextBlock)typeof(EditorWindow).GetField("Status", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+            mode = "own"; Await(window.InitializeAsync()); Assert.NotEmpty(status.Text);
+            // A refusal shows the server's sentence and forgets the started session.
+            mode = "waiting"; Await(window.InitializeAsync()); Await(window.StartAsync()); Assert.True(window.Started);
+            mode = "changed"; Await(window.StartAsync()); Assert.Contains("端末が変わりました。", status.Text); Assert.False(window.Started);
+            mode = "waiting"; Await(window.InitializeAsync()); Await(window.StartAsync()); Assert.True(window.Started); paths.Clear();
+            window.Close(); Pump(); Assert.Contains("POST /api/harness-auth/codex/cancel?terminalId=fox", paths);
+        });
+    }
     private static Workspace CreateWorkspace(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> authentication)
     {
         var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, token) => request.RequestUri!.AbsolutePath.StartsWith("/api/harness-auth") ? authentication(request, token) : Task.FromResult(StubHandler.Json(request.RequestUri.AbsolutePath switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/rooms" => ApiTests.Rooms, "/api/queue" => """{"items":[]}""", "/api/owner" => """{"owner":{"name":"利用者"}}""", _ => ApiTests.Page })))));

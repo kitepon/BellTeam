@@ -32,6 +32,8 @@ public sealed class HarnessAuthenticationApi(BellApi api)
         if (action != "input") return await api.PostAsync<HarnessAuthenticationResponse>(Path(harness, slot, action, terminalId), body, token);
         try { return await api.PostAsync<HarnessAuthenticationResponse>(Path(harness, slot, action, terminalId), body, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        // A terminal refusal (409/503, its own code and localized message) is the answer the screen shows; the generic line would hide it.
+        catch (BellApiException refusal) when (terminalId is not null && refusal.Code?.StartsWith("HARNESS_AUTH_", StringComparison.Ordinal) == true) { throw; }
         catch (Exception error) { throw new BellApiException(CoreStrings.HarnessAuthenticationApi_WriteAsync_1, (error as BellApiException)?.Status); }
     }
 }

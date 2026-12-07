@@ -121,10 +121,10 @@ public sealed partial class SettingsWindow : EditorWindow
         catch (Exception) { /* the AI page shows its own read failure; the band stays as read */ }
     }
     // The login of one AI as a page in the right pane; going back re-reads the AI rows and the home.
-    private async Task OpenLoginAsync(HarnessAuthenticationOption harness, string? slot, string name, string? accountLabel, string? limitLine, bool signedOut)
+    private async Task OpenLoginAsync(HarnessAuthenticationOption harness, string? slot, string name, string? accountLabel, string? limitLine, bool signedOut, string? terminalId = null)
     {
-        var login = new HarnessAuthenticationWindow(workspace, harness, slot: slot, name: name, accountLabel: accountLabel, limitLine: limitLine, signedOut: signedOut); embedded = login;
-        void Back() { Reopen(); _ = ReloadHomeAsync(); }
+        var login = new HarnessAuthenticationWindow(workspace, harness, slot: slot, name: name, accountLabel: accountLabel, limitLine: limitLine, signedOut: signedOut, terminalId: terminalId); embedded = login;
+        void Back() { if (terminalId is not null) { embedded?.Close(); embedded = null; OpenTerminal(terminalId); } else { Reopen(); _ = ReloadHomeAsync(); } }
         ShowSubPage(name, new ScrollViewer { Content = login.AsPage(Back), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, Back);
         await login.InitializeAsync();
     }

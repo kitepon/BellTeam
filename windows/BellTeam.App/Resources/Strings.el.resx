@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>Δεν έχουν οριστεί στόχοι</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Επιστράφηκε κατάσταση σύνδεσης για άλλο AI.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Επιστράφηκε κατάσταση σύνδεσης για άλλον λογαριασμό.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Επιστράφηκε η κατάσταση ταυτοποίησης άλλης συσκευής.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Νέα σύνδεση στο AI;</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Ακύρωση</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Αποσύνδεση και νέα σύνδεση</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Πλάτος πλαϊνής στήλης</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Λόγος αδυναμίας εκκίνησης</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Συνομιλία</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>Σύνδεση εδώ</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Επεξεργασία</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>Επανασύνδεση</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Χρήση</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ώρα ελέγχου</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Ενημέρωση Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Κατάργηση συσκευής</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>Σύνδεση AI</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>Συνδεθείτε στο επίσημο CLI αυτής της συσκευής. Δεν χρειάζεται να ανοίξετε SSH ή PowerShell.</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>Δεν υπάρχουν συσκευές. Καταχωρίστε Mac, Windows PC ή μηχάνημα Linux για τις θέσεις των μελών.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Καταχωρισμένες συσκευές</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>Εκτελέστε τις θέσεις μελών εκτός BellTeam, σε Mac, Windows PC ή μηχανήματα Linux. Εμφανίζεται μόνο η κατάσταση των κλειδιών.</value></data>

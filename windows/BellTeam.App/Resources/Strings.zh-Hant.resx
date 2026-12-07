@@ -253,6 +253,7 @@
   <data name="GoalViews_Render_9" xml:space="preserve"><value>尚未設定目標</value></data>
   <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>收到其他 AI 的驗證狀態。</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>收到其他帳號的驗證狀態。</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>傳回了其他裝置的驗證狀態。</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>要重新驗證 AI 嗎？</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>取消</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>解除目前的驗證並開始</value></data>
@@ -380,6 +381,7 @@
   <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>側邊欄寬度</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>無法啟動的原因</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>對話</value></data>
+  <data name="MainWindow_SeatLogin_1" xml:space="preserve"><value>在此裝置登入</value></data>
   <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>處理中</value></data>
   <data name="MainWindow_Content_1" xml:space="preserve"><value>重新連線</value></data>
   <data name="MainWindow_Content_1_2" xml:space="preserve"><value>使用</value></data>
@@ -894,6 +896,8 @@
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>確認時間</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code 更新</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>取消裝置註冊</value></data>
+  <data name="TerminalsView_Render_28" xml:space="preserve"><value>AI 登入</value></data>
+  <data name="TerminalsView_Render_29" xml:space="preserve"><value>登入此裝置上的官方 CLI。無需開啟 SSH 或 PowerShell。</value></data>
   <data name="TerminalsView_Render_4" xml:space="preserve"><value>尚無裝置。請註冊用來執行成員席位的 Mac、Windows PC 或 Linux 電腦。</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>已註冊裝置</value></data>
   <data name="TerminalsView_Render_7" xml:space="preserve"><value>用於在 BellTeam 以外的 Mac、Windows PC 或 Linux 電腦上執行成員席位。只顯示金鑰狀態，不顯示內容。</value></data>

@@ -406,6 +406,15 @@ public partial class MainWindow : Window, IInspectorHost
     internal SchedulesWindow? SchedulesPage => page as SchedulesWindow;
     internal SettingsWindow? SettingsPageWindow => page as SettingsWindow;
     public void ShowSettings(SettingsPage page = SettingsPage.Profile) { if (!model.Connected) return; var editor = new SettingsWindow(model, OpenConnectionSettings, notifications, () => _ = SignOutAsync(), () => _ = DeleteAccountAsync()); if (ShowPage(editor)) PageReady = editor.InitializeAsync(page); }
+    // The seat launch notice's button: the settings login of the member's harness on its terminal.
+    private async void SeatLogin_Click(object sender, RoutedEventArgs e)
+    {
+        if (model.Selected?.SeatLaunchLogin is not var (terminalId, harness)) return;
+        var before = page; ShowSettings(SettingsPage.Terminals);
+        if (page == before || SettingsPageWindow is not { } settings) return;
+        try { await PageReady; await settings.OpenTerminalLoginAsync(terminalId, harness); }
+        catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(UserError.Text(error)); }
+    }
     private bool ShowPage(EditorWindow editor)
     {
         if (page?.CanNavigateAway == false) { editor.Close(); model.ReportActionError(AppStrings.MainWindow_xaml_ShowPage_1); return false; }
