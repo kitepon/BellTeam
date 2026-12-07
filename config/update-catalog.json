@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T04:32:12Z",
-  "expiresAt": "2026-12-14T04:32:12Z",
+  "publishedAt": "2026-12-07T04:54:45Z",
+  "expiresAt": "2026-12-14T04:54:45Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42",
-      "versionId": "be25d604ab48b08466dde0fc67b268f8e577844ce6012c15e228874761934d88",
+      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
+      "versionId": "717193505dd33626623c57b63d24c6b91ce567d3f0520903789f31703f85c5bf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T035016Z/web-gateway-e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42-linux-amd64.tar.gz",
-          "bytes": 4775697,
-          "sha256": "be25d604ab48b08466dde0fc67b268f8e577844ce6012c15e228874761934d88"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-amd64.tar.gz",
+          "bytes": 4785253,
+          "sha256": "717193505dd33626623c57b63d24c6b91ce567d3f0520903789f31703f85c5bf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T035016Z/web-gateway-e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10868,
-          "sha256": "cdcdac5030a9f207f09e9ab5907384ab056dfc12cbf24a8db31b610c59e3ea29"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10970,
+          "sha256": "b39b252740f0a726dc4764c8f7f5679093bf3d413c8be999ec83124d21039729"
         },
-        "signerCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42"
+        "signerCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルに、ページ構造の表示と映像の切り替え、ホームボタンを配信します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42",
-      "versionId": "8a88795294aca013f7adf40d2e591b3fc326170945312133cd816f0281e67275",
+      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
+      "versionId": "dada1886fa608c5f9e0ceca7ea4f81da5cb2eef9499bfdaefb7d20ef987cc376",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T035016Z/web-gateway-e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42-linux-arm64.tar.gz",
-          "bytes": 4775697,
-          "sha256": "8a88795294aca013f7adf40d2e591b3fc326170945312133cd816f0281e67275"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-arm64.tar.gz",
+          "bytes": 4785253,
+          "sha256": "dada1886fa608c5f9e0ceca7ea4f81da5cb2eef9499bfdaefb7d20ef987cc376"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T035016Z/web-gateway-e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10829,
-          "sha256": "a50f3fb4b346244b9bee2482e6330ea861322339ae671d39413628dae4d5cfa6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T045433Z/web-gateway-d615d8ce159320f15fac80f3ca2234b2e66c654d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "6a437a15689567822c91c38ae38a1d4f34c9d2d56a338cb03726e8c048c59f11"
         },
-        "signerCommit": "e8e134a2bfb7ae7f6295c2d39985e2bc63b5ae42"
+        "signerCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルの新しい画面を配信します。"
+        "ワークスペースのパネルに、ページ構造の表示と映像の切り替え、ホームボタンを配信します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6e0a3d1d79a26950b985815cbeff38ef4329727a",
-      "versionId": "sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff",
+      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
+      "versionId": "sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を複数で見るとき、2人目以降にも直前の画面をすぐに送ります。"
+        "ブラウザの画面を、映像のほかにページの構造そのままでも見られるようにします。2台目以降にも直前の画面をすぐ送り、右のレールにホームボタンを付けます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6e0a3d1d79a26950b985815cbeff38ef4329727a",
-      "versionId": "sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff",
+      "sourceCommit": "d615d8ce159320f15fac80f3ca2234b2e66c654d",
+      "versionId": "sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6e45e307c6691b60db3e4121233775c51c676ff4cc355acebada51f34b9811ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a756b070f0a9beac85758d5868811cb9f0b8b2930d27f232db63a1b943f87060"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を複数で見るとき、2人目以降にも直前の画面をすぐに送ります。"
+        "ブラウザの画面を、映像のほかにページの構造そのままでも見られるようにします。2台目以降にも直前の画面をすぐ送り、右のレールにホームボタンを付けます。"
       ]
     },
     {
