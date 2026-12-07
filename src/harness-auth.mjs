@@ -6,6 +6,7 @@ import { isAbsolute, join } from 'node:path'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { HARNESS, HARNESSES } from './onboarding.mjs'
 import { authUi, authResponse, authReceipt } from './auth-ui.mjs'
+import { message } from './usage/messages.mjs'
 
 const SETTINGS_HARNESS = { ...HARNESS, antigravity: 'antigravity-cli' }
 const SETTINGS_HARNESSES = [...HARNESSES, { id: 'antigravity', name: 'Antigravity' }]
@@ -13,18 +14,18 @@ const SETTINGS_HARNESSES = [...HARNESSES, { id: 'antigravity', name: 'Antigravit
 // 認証し直しを始める前に、利用者へ知らせる事。公式CLIの動きで、Aiterm 0.53.1 で確かめた範囲（エレグ、2026-10-06）。
 // Codexの公式ログインは、始めた時点で今の資格情報を消す。ClaudeとCursorは、途中でやめれば残る。Grokは確かめられていない。
 const START_WARNING = {
-  codex: 'Codexは、認証し直しを始めた時点で今の認証が消えます。途中でやめても元に戻りません。認証が済むまで、Codexを使うメンバーは起動できません。',
-  grok: 'Grokは、認証し直しを途中でやめた時に今の認証が残るかを確かめられていません。認証が済むまで、Grokを使うメンバーが起動できなくなる事があります。',
-  antigravity: 'BellTeamは公式Antigravity CLI（agy acp）にACPクライアントとして接続します。個人向けのGoogle OAuthで認証する場合は、普段使うGoogleアカウントと分け、Antigravity専用のGoogleアカウントを使うことをおすすめします。',
+  codex: message('auth.startWarning.codex'),
+  grok: message('auth.startWarning.grok'),
+  antigravity: message('auth.startWarning.antigravity'),
 }
 
 // 公式の状態を見ただけの時に、利用者へ出す文。Aitermの文は道具を呼ぶ側（AI）へ向けた物なので、設定の画面にはこちらを出す。
 const STATUS_MESSAGE = {
-  blocked: 'このAIは認証されていないか、認証の期限が切れています。「認証する」から公式サイトで認証してください。',
-  failed: '認証の状態を確かめられませんでした（通信できないか、認証の期限が切れています）。「認証し直す」で入り直せます。',
+  blocked: message('auth.status.blocked'),
+  failed: message('auth.status.failed'),
 }
 // Claudeの公式CLIは、期限が切れた後も認証済みと答える（Aiterm 0.53.1 でも見分けられない）。
-const CLAUDE_AUTHENTICATED_MESSAGE = 'Claudeは、認証の期限切れを見分けられない事があります。Claudeのメンバーが認証の誤りで止まる時は、認証し直してください。'
+const CLAUDE_AUTHENTICATED_MESSAGE = message('auth.claudeAuthenticated')
 
 export class HarnessAuthError extends Error {
   constructor(code, status, message) { super(message); this.code = code; this.status = status }
@@ -32,7 +33,7 @@ export class HarnessAuthError extends Error {
 
 export function harnessAuthSlot(harness, slot = '1st') {
   if (!['1st', '2nd'].includes(slot) || harness !== 'claude' && slot !== '1st')
-    throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, '認証するアカウントを選んでください。')
+    throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, message('auth.slotInvalid'))
   return slot
 }
 export const harnessAuthKey = (harness, slot) => slot === '2nd' ? `${harness}:2nd` : harness
@@ -82,7 +83,7 @@ export class HarnessAuth {
       const receipt = await this.call(harness, 'start', relogin ? { relogin: true } : {}, slot, previous)
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
       if (relogin && receipt.status === 'authenticated' && !receipt.session_id)
-        throw new HarnessAuthError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409, 'このサーバーのAitermは、認証済みのAIの認証のやり直しに対応していません。BellTeamを更新してください。')
+        throw new HarnessAuthError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409, message('auth.reloginUnsupported'))
       if (receipt.session_id) this.sessions.set(key, receipt.session_id)
       return this.snapshot(harness, receipt, slot)
     })
@@ -93,12 +94,12 @@ export class HarnessAuth {
       this.require(harness)
       const slot = harnessAuthSlot(harness, selected?.slot), key = harnessAuthKey(harness, slot)
       const session = this.sessions.get(key)
-      if (!session) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, '認証のやり直しを開始してください。')
+      if (!session) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, message('auth.notRunning'))
       const responseOptions = authResponse(input, session, authUi(this.receipts.get(key) ?? {}, session))
       let receipt
       try { receipt = await this.call(harness, 'respond', responseOptions, slot) }
       catch (cause) {
-        const error = new HarnessAuthError('HARNESS_AUTH_RESPONSE_UNCONFIRMED', 502, '認証結果を確認できませんでした。状態を更新してください。')
+        const error = new HarnessAuthError('HARNESS_AUTH_RESPONSE_UNCONFIRMED', 502, message('auth.responseUnconfirmed'))
         error.cause = cause
         error.effect = cause.effect ?? 'unknown'
         if (cause.code === 'AUTH_RESPONSE_NOT_ISSUED') { error.code = cause.code; error.status = 409; error.message = cause.message }
@@ -127,7 +128,7 @@ export class HarnessAuth {
     return this.change(async () => {
       this.require(harness)
       if (harness === 'claude')
-        throw new HarnessAuthError('HARNESS_AUTH_REMOVE_CLAUDE', 400, 'Claudeの認証は、アカウントの画面から削除してください。')
+        throw new HarnessAuthError('HARNESS_AUTH_REMOVE_CLAUDE', 400, message('auth.removeClaude'))
       this.requireInstalled(harness)
       const slot = harnessAuthSlot(harness, selected?.slot)
       if (this.sessions.has(harnessAuthKey(harness, slot))) await this.end(harness, slot)
@@ -136,14 +137,14 @@ export class HarnessAuth {
       catch (cause) {
         // shortcut: an older Aiterm's refusal of an unknown action is recognised by its message, not a code; tighten when Aiterm names one.
         if (/action/iu.test(String(cause?.message)) && !/LOGOUT_REJECTED/u.test(String(cause?.code))) {
-          const error = new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, 'このサーバーのAitermは、認証の削除に対応していません。BellTeamを更新してください。')
+          const error = new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, message('auth.logoutUnsupported'))
           error.cause = cause
           throw error
         }
         throw cause
       }
       if (receipt.status === 'failed')
-        throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_FAILED', 502, receipt.message ?? '認証を削除できませんでした。')
+        throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_FAILED', 502, receipt.message ?? message('auth.logoutFailed'))
       return this.snapshot(harness, receipt, slot)
     })
   }
@@ -155,7 +156,7 @@ export class HarnessAuth {
 
   require(harness) {
     if (!Object.hasOwn(SETTINGS_HARNESS, harness) || harness === 'antigravity' && !this.cli?.view(harness))
-      throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, 'AIの種類を選んでください。')
+      throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
   }
 
   // 公式の状態を見る。進行中の認証が通っていたら、その端末を閉じる。
@@ -182,17 +183,17 @@ export class HarnessAuth {
     let configurationRoot, tokenFile
     if (harness === 'claude') {
       try {
-        if (!this.accounts?.prepare) throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, 'アカウントの保存場所を用意できませんでした。少し待ってから、もう一度お試しください。')
+        if (!this.accounts?.prepare) throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
         const prepared = await this.accounts.prepare(harness, slot)
         if (typeof prepared?.configurationRoot !== 'string' || !isAbsolute(prepared.configurationRoot) || prepared.configurationRoot.includes('\0'))
-          throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_INVALID', 502, '認証先のアカウントを確認できませんでした。')
+          throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_INVALID', 502, message('auth.accountsInvalid'))
         if (prepared.tokenFile !== undefined && (typeof prepared.tokenFile !== 'string' || !isAbsolute(prepared.tokenFile) || prepared.tokenFile.includes('\0')))
-          throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_INVALID', 502, '認証先のアカウントを確認できませんでした。')
+          throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_INVALID', 502, message('auth.accountsInvalid'))
         configurationRoot = prepared.configurationRoot
         tokenFile = prepared.tokenFile
       } catch (error) {
         if (slot === '1st' && ['HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 'EXECUTION_REQUEST_INVALID'].includes(error?.code)) configurationRoot = undefined
-        else throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, 'アカウントの保存場所を用意できませんでした。少し待ってから、もう一度お試しください。')
+        else throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
       }
     }
     let account
@@ -215,12 +216,12 @@ export class HarnessAuth {
       ...(session ? { session_id: session } : {}),
       ...(cwd ? { cwd } : {}),
     }, this.client.authOptions?.() ?? { env: runtimeEnvironment() })
-    const receipt = authReceipt(result, session, () => new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, 'Aitermの公式認証の応答を読み取れません。'))
+    const receipt = authReceipt(result, session, () => new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid')))
     // An older Aiterm drops login/token_file and would run `claude auth login`, which never makes the slot usable for seats.
     if (tokenLogin.login && receipt.login !== 'oauth_token')
-      throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, `このサーバーのAitermは、${slot === '2nd' ? '2つ目' : '1つ目'}のアカウントのログインに対応していません。BellTeamを更新してください。`)
+      throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, message('auth.loginUnsupported', { slot: message(`auth.slot.${slot}`) }))
     if (harness === 'claude' && receipt.account_label !== undefined && receipt.account_label !== null && typeof receipt.account_label !== 'string')
-      throw new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, 'Aitermの公式認証の応答を読み取れません。')
+      throw new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid'))
     const active = action !== 'cancel' && receipt.status !== 'authenticated' && Boolean(session || receipt.session_id)
     const loggedIn = account?.loggedIn === true || active && (previous?.status === 'authenticated'
       || account?.loggedIn !== false && previous?.loggedIn === true)

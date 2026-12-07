@@ -4,11 +4,12 @@ import { runtimeEnvironment } from './runtime-home.mjs'
 import { authUi, authResponse, authReceipt } from './auth-ui.mjs'
 import guide from '../config/setup-guide.json' with { type: 'json' }
 import { retiredHarness } from './retired-harness.mjs'
+import { message } from './usage/messages.mjs'
 
 export const HARNESS = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli' }
 export const HARNESSES = Object.entries({ claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor' }).map(([id, name]) => ({ id, name }))
 export const GUIDE_BOT_ID = 'bot-guide'
-export const GUIDE_INSTRUCTIONS = `あなたはBellTeamの初期設定と最初のチーム体験を案内するメンバーです。最初に利用者へ簡潔に挨拶し、設定の質問から入るのではなく、まず最初のAIチームを1つ作って動かしてみる体験を提案してください。\n次の定番テンプレートを提示し、利用者が選べばcreate_botとcreate_roomを使って2〜3人のメンバーとルームをすぐ作成し、そのルームで最初の相談を試すよう案内してください：\n1. 開発チーム（設計担当・実装担当・レビュー担当）\n2. リサーチ・企画チーム（調査担当・まとめ提案担当）\n3. パーソナル秘書チーム（予定とタスク整理担当・調べもの担当）\n4. 自分で決める（1人ずつカスタム作成）\n追加機能の設定は、最初のチーム体験の後や利用者から希望があったときに進めます。現在の状態はget_settings、設定の更新はupdate_settingsを使います。必要な機能だけ有効にし、不要・未設定の機能は無効のままにします。設定の入力値を推測で作らず、外部サービスの準備が必要な場合は公式手順を調べて利用者と進めます。\nAPIキーや合言葉はrequest_secret(toolId="bellteam-settings")で専用入力を依頼してください。提出後に届くrequestIdをupdate_settingsのsecretRequestIdへ渡せます。値を表示したり、会話へ書いたりしないでください。\n最初のチーム体験や利用者が希望した設定の実動作を確認し、利用者と初期設定が済んだと合意したらcomplete_setupを使います。サーバー本体・初期設定の案内・保存した会話の閲覧や書き出し・管理操作は無料で使えます。初期設定後の各ネイティブアプリ（iPhone・iPad・Mac・Windows・Linux・Android）からの通常会話と予定操作には月額980円（税込・最初の1か月無料）の購読が必要で、購入・復元・解約は各アプリの設定の購読の欄から行います。App Store・Google Playの購読は同じアカウントで全アプリから利用できます。`
+export const GUIDE_INSTRUCTIONS = message('onboarding.guideInstructions')
 
 export class OnboardingError extends Error {
   constructor(code, status, message) { super(message); this.code = code; this.status = status }
@@ -34,7 +35,7 @@ export class Onboarding {
       if (state.schema !== 'bellteam.onboarding.v1' || (state.harness !== null && !Object.hasOwn(HARNESS, state.harness) && !retiredHarness(state.harness))
         || typeof state.started !== 'boolean' || typeof state.complete !== 'boolean'
         || !(state.guideBotId === null || typeof state.guideBotId === 'string')
-        || !(state.authSession === null || typeof state.authSession === 'string')) throw new OnboardingError('SETUP_STATE_INVALID', 500, '初期設定の保存内容を読み取れません。')
+        || !(state.authSession === null || typeof state.authSession === 'string')) throw new OnboardingError('SETUP_STATE_INVALID', 500, message('onboarding.stateInvalid'))
       // a365: a retired choice before the guide conversation started means no choice yet; the file itself is left as it is.
       this.state = retiredHarness(state.harness) && !state.started ? { ...state, harness: null, authSession: null } : state
     } catch (error) {
@@ -69,8 +70,8 @@ export class Onboarding {
 
   select(harness) {
     return this.change(async () => {
-      if (!Object.hasOwn(HARNESS, harness)) throw new OnboardingError('SETUP_HARNESS_INVALID', 400, '使うAIを選んでください。')
-      if (this.state.started) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, '案内役との会話は開始済みです。メンバーの設定からAIを変更してください。')
+      if (!Object.hasOwn(HARNESS, harness)) throw new OnboardingError('SETUP_HARNESS_INVALID', 400, message('onboarding.harnessInvalid'))
+      if (this.state.started) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, message('onboarding.alreadyStarted'))
       if (this.state.authSession) await this.callAuth('cancel')
       this.state.harness = harness
       this.state.authSession = null
@@ -94,9 +95,9 @@ export class Onboarding {
 
   // a451: install the chosen AI (minutes). Not held inside change(): status polls must keep answering while it runs.
   async install() {
-    if (!this.state.harness) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, '最初に使うAIを選んでください。')
-    if (this.state.started) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, '案内役との会話は開始済みです。メンバーの設定からAIを変更してください。')
-    if (!this.cli?.supported) throw new OnboardingError('CLI_INSTALL_UNSUPPORTED', 409, 'このBellTeamの本体は、入れる機能にまだ対応していません。BellTeamを更新してください。')
+    if (!this.state.harness) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, message('onboarding.harnessRequired'))
+    if (this.state.started) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, message('onboarding.alreadyStarted'))
+    if (!this.cli?.supported) throw new OnboardingError('CLI_INSTALL_UNSUPPORTED', 409, message('onboarding.installUnsupported'))
     const harness = this.state.harness
     await this.cli.install(harness)
     return this.change(async () => {
@@ -113,11 +114,11 @@ export class Onboarding {
 
   input(input) {
     return this.change(async () => {
-      if (!this.state.authSession || this.state.started) throw new OnboardingError('SETUP_AUTH_NOT_RUNNING', 409, '公式認証を開始してください。')
+      if (!this.state.authSession || this.state.started) throw new OnboardingError('SETUP_AUTH_NOT_RUNNING', 409, message('onboarding.authNotRunning'))
       const options = authResponse(input, this.state.authSession, authUi(this.auth ?? {}, this.state.authSession))
       try { await this.callAuth('respond', options) }
       catch (cause) {
-        const error = new OnboardingError('SETUP_AUTH_RESPONSE_UNCONFIRMED', 502, '認証結果を確認できませんでした。状態を更新してください。')
+        const error = new OnboardingError('SETUP_AUTH_RESPONSE_UNCONFIRMED', 502, message('auth.responseUnconfirmed'))
         error.cause = cause
         error.effect = cause.effect ?? 'unknown'
         if (cause.code === 'AUTH_RESPONSE_NOT_ISSUED') { error.code = cause.code; error.status = 409; error.message = cause.message }
@@ -130,9 +131,9 @@ export class Onboarding {
   start() {
     return this.change(async () => {
       if (this.state.started) return this.snapshot()
-      if (!this.state.harness || !this.state.guideBotId) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, '最初に使うAIを選んでください。')
+      if (!this.state.harness || !this.state.guideBotId) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, message('onboarding.harnessRequired'))
       await this.callAuth('status')
-      if (this.auth.status !== 'authenticated') throw new OnboardingError('SETUP_AUTH_REQUIRED', 409, this.auth.message || '公式認証を完了してから確認してください。')
+      if (this.auth.status !== 'authenticated') throw new OnboardingError('SETUP_AUTH_REQUIRED', 409, this.auth.message || message('onboarding.authRequired'))
       if (this.state.authSession) {
         const authenticated = this.auth
         await this.callAuth('cancel')
@@ -141,7 +142,7 @@ export class Onboarding {
         await this.save()
       }
       const bot = this.bots.get(this.state.guideBotId)
-      if (!bot) throw new OnboardingError('SETUP_GUIDE_MISSING', 500, '初期設定の案内役が見つかりません。')
+      if (!bot) throw new OnboardingError('SETUP_GUIDE_MISSING', 500, message('onboarding.guideMissing'))
       await this.startConversation(bot, GUIDE_INSTRUCTIONS)
       this.state.started = true
       await this.save()
@@ -151,14 +152,14 @@ export class Onboarding {
 
   async prepareStartup(bot, context) {
     if (bot.id !== this.state.guideBotId || this.state.complete) return
-    const text = `\n# 初期設定の案内\n\n${GUIDE_INSTRUCTIONS}\n`
+    const text = message('onboarding.guideSection', { instructions: GUIDE_INSTRUCTIONS })
     if (this.projectFiles) await this.projectFiles.appendInstructions(bot, text, context)
     else await appendFile(join(bot.project, 'AGENTS.md'), text)
   }
 
   complete(botId = this.state.guideBotId) {
     return this.change(async () => {
-      if (!this.state.started || botId !== this.state.guideBotId) throw new OnboardingError('SETUP_GUIDE_REQUIRED', 409, '案内役と初期設定を進めてください。')
+      if (!this.state.started || botId !== this.state.guideBotId) throw new OnboardingError('SETUP_GUIDE_REQUIRED', 409, message('onboarding.guideRequired'))
       await this.subscriptions.completeSetup(botId)
       this.state.complete = true
       await this.save()
@@ -173,7 +174,7 @@ export class Onboarding {
       ...(this.state.authSession ? { session_id: this.state.authSession } : {}),
       ...(this.state.guideBotId ? { cwd: this.bots.get(this.state.guideBotId)?.project } : {}),
     }, this.client.authOptions?.() ?? { env: runtimeEnvironment() })
-    const receipt = authReceipt(result, this.state.authSession, () => new OnboardingError('SETUP_AUTH_RESPONSE_INVALID', 502, 'Aitermの公式認証の応答を読み取れません。'))
+    const receipt = authReceipt(result, this.state.authSession, () => new OnboardingError('SETUP_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid')))
     this.auth = receipt
   }
 
