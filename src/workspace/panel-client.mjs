@@ -1,5 +1,7 @@
 export const WORKSPACE_PANEL_JS = `
 const boot = JSON.parse(document.body.dataset.boot || '{}')
+const I18N = JSON.parse(document.body.dataset.i18n || '{}')
+const t = (key, params) => (I18N[key] ?? key).replace(/\\{(\\w+)\\}/g, (m, name) => (params && name in params ? params[name] : m))
 const state = {
   bots: [],
   botId: boot.initialBotId || '',
@@ -130,15 +132,15 @@ const TABLE_MAX_ROWS = 2000, TABLE_MAX_COLS = 100
 
 function renderTable(text, delim) {
   const all = parseDelimited(text, delim)
-  if (!all.length) return '<div class="table-note">空のファイルです</div>'
+  if (!all.length) return '<div class="table-note">' + t('table.empty') + '</div>'
   const rows = all.slice(0, TABLE_MAX_ROWS)
   const cols = Math.min(TABLE_MAX_COLS, Math.max(...rows.map(r => r.length)))
   const cell = (tag, v) => '<' + tag + '>' + escapeHtml(v ?? '') + '</' + tag + '>'
   const line = (r, tag) => '<tr>' + Array.from({ length: cols }, (_, k) => cell(tag, r[k])).join('') + '</tr>'
   const cut = []
-  if (all.length > rows.length) cut.push('先頭 ' + rows.length + ' 行のみ表示（全 ' + all.length + ' 行）')
-  if (Math.max(...rows.map(r => r.length)) > cols) cut.push('先頭 ' + cols + ' 列のみ表示')
-  return (cut.length ? '<div class="table-note">' + cut.join(' / ') + '。全体はコードで見られます</div>' : '') +
+  if (all.length > rows.length) cut.push(t('table.cutRows', { rows: rows.length, total: all.length }))
+  if (Math.max(...rows.map(r => r.length)) > cols) cut.push(t('table.cutCols', { cols }))
+  return (cut.length ? '<div class="table-note">' + t('table.note', { cuts: cut.join(' / ') }) + '</div>' : '') +
     '<div class="table-wrap"><table class="data-table"><thead>' + line(rows[0], 'th') + '</thead><tbody>' + rows.slice(1).map(r => line(r, 'td')).join('') + '</tbody></table></div>'
 }
 
@@ -239,7 +241,7 @@ function renderTabs() {
     chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
       () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
-  const SPECIAL = { browser: 'ブラウザ', diff: '変更差分' }
+  const SPECIAL = { browser: t('special.browser'), diff: t('special.diff') }
   for (const kind of state.special)
     chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => { state.home = false; state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
@@ -258,7 +260,7 @@ function renderEditor() {
   $('conflictBanner').classList.add('hidden')
   const tab = activeTab()
   if (!tab) {
-    $('activeFilePath').textContent = 'ファイルを選択してください'
+    $('activeFilePath').textContent = t('editor.noFile')
     $('codeInput').value = ''
     $('editorWrap').style.display = 'flex'
     $('imagePreviewBox').style.display = 'none'
@@ -272,7 +274,7 @@ function renderEditor() {
     box.style.display = 'flex'
     box.innerHTML = tab.imageDataUrl
       ? '<img src="' + tab.imageDataUrl + '" style="max-width:100%;max-height:100%;object-fit:contain;" />'
-      : '<div style="color:var(--muted);">バイナリファイル (' + tab.size + ' bytes)</div>'
+      : '<div style="color:var(--muted);">' + t('editor.binary', { size: tab.size }) + '</div>'
     return
   }
   $('editorWrap').style.display = 'flex'
@@ -327,15 +329,15 @@ async function saveActiveFile(force = false) {
     $('conflictBanner').classList.add('hidden')
     renderTabs()
     syncInstructBar()
-    toast('保存しました')
+    toast(t('toast.saved'))
     void refreshChanges()
   } catch (err) {
     if (err.status === 409) {
       $('conflictBanner').classList.remove('hidden')
-      toast('競合を検知しました（409 FILE_MODIFIED）')
+      toast(t('toast.conflict'))
       return
     }
-    toast('保存失敗: ' + err.message)
+    toast(t('toast.saveFailed', { message: err.message }))
   }
 }
 
@@ -345,7 +347,7 @@ function renderMemberTree() {
   state.atMembers = true
   void refreshChanges()
   $('upDirBtn').style.visibility = 'hidden'
-  $('curDirName').textContent = 'メンバー'
+  $('curDirName').textContent = t('tree.members')
   $('curDirName').title = ''
   const tree = $('fileTree')
   tree.innerHTML = ''
@@ -472,7 +474,7 @@ async function refreshPreview() {
     })
     frame.src = res.previewUrl
   } catch (err) {
-    toast('プレビュー失敗: ' + err.message)
+    toast(t('toast.previewFailed', { message: err.message }))
   }
 }
 
@@ -498,7 +500,7 @@ function renderDock() {
   dock.style.display = show ? 'flex' : 'none'
   if (!show) return
   dock.classList.toggle('collapsed', state.dockCollapsed)
-  $('dockTitle').textContent = '変更ファイル (' + files.length + ')'
+  $('dockTitle').textContent = t('dock.title', { n: files.length })
   $('dockCaret').textContent = state.dockCollapsed ? '▴' : '▾'
   const sum = files.reduce((s, f) => ({ a: s.a + (f.added ?? 0), d: s.d + (f.deleted ?? 0) }), { a: 0, d: 0 })
   $('dockSum').innerHTML = '<span class="cnt-add">+' + sum.a + '</span> <span class="cnt-del">-' + sum.d + '</span>'
@@ -519,7 +521,7 @@ function renderDock() {
 async function loadDiff() {
   const data = await refreshChanges()
   if (!data) return
-  $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : 'Gitリポジトリではありません'
+  $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : t('git.notRepo')
   if (!state.selectedDiffFile || !data.files.some(f => f.relPath === state.selectedDiffFile)) {
     state.selectedDiffFile = data.files[0]?.relPath || ''
   }
@@ -530,7 +532,7 @@ function renderDiff() {
   const list = $('diffFileList'), view = $('diffContent')
   list.innerHTML = ''; view.innerHTML = ''
   if (!state.diffData?.files?.length) {
-    view.innerHTML = '<div style="color:var(--muted);padding:16px;">変更差分はありません。</div>'
+    view.innerHTML = '<div style="color:var(--muted);padding:16px;">' + t('diff.none') + '</div>'
     return
   }
   for (const f of state.diffData.files) {
@@ -546,18 +548,18 @@ function renderDiff() {
   topActions.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px;'
   topActions.innerHTML = '<strong style="flex:1;">' + escapeHtml(file.relPath) + '</strong>'
   const openBtn = document.createElement('button')
-  openBtn.textContent = 'Editorで開く'
+  openBtn.textContent = t('diff.openEditor')
   openBtn.onclick = () => void openFile(file.path)
   const discardFileBtn = document.createElement('button')
   discardFileBtn.className = 'danger'
-  discardFileBtn.textContent = 'ファイル変更を破棄 (Discard)'
+  discardFileBtn.textContent = t('diff.discardFile')
   discardFileBtn.onclick = async () => {
-    if (!confirm(file.relPath + ' の未コミット変更を破棄しますか？')) return
+    if (!confirm(t('diff.confirmDiscard', { path: file.relPath }))) return
     await api('/api/workspace/git-discard', {
       method: 'POST',
       body: JSON.stringify({ botId: state.botId, root: state.diffData.root, relPath: file.relPath, untracked: file.status === 'untracked' }),
     })
-    toast('変更を破棄しました')
+    toast(t('toast.discarded'))
     await loadDiff()
   }
   topActions.append(openBtn, discardFileBtn)
@@ -570,24 +572,24 @@ function renderDiff() {
     head.className = 'hunk-head'
     head.innerHTML = '<span>' + escapeHtml(hunk.header) + '</span>'
     const askHunkBtn = document.createElement('button')
-    askHunkBtn.textContent = 'このDiffハンクをBotへ指摘送信'
+    askHunkBtn.textContent = t('diff.askHunk')
     askHunkBtn.onclick = async () => {
-      const note = prompt('対象Botへのコメントを入力してください:')
+      const note = prompt(t('diff.promptComment'))
       if (!note) return
       await api('/api/workspace/instruct', {
         method: 'POST',
         body: JSON.stringify({ botId: state.botId, path: file.path, startLine: hunk.newStart, endLine: hunk.newStart + hunk.newLines, diffHunk: hunk.rawPatch, instruction: note }),
       })
-      toast('BotへDiff指摘を送信しました')
+      toast(t('toast.hunkSent'))
     }
     head.appendChild(askHunkBtn)
     if (file.status !== 'untracked' && hunk.rawPatch) {
       const revBtn = document.createElement('button')
       revBtn.className = 'danger'
-      revBtn.textContent = 'ハンク破棄'
+      revBtn.textContent = t('diff.revertHunk')
       revBtn.onclick = async () => {
         await api('/api/workspace/git-discard', { method: 'POST', body: JSON.stringify({ botId: state.botId, root: state.diffData.root, patch: hunk.rawPatch }) })
-        toast('ハンクを巻き戻しました')
+        toast(t('toast.hunkReverted'))
         await loadDiff()
       }
       head.appendChild(revBtn)
@@ -627,14 +629,14 @@ async function refreshBrowserSessions() {
   try {
     const data = await api('/api/browser/sessions')
     const sel = $('browserSessionSelect')
-    sel.innerHTML = '<option value="">-- セッション選択 --</option>'
+    sel.innerHTML = '<option value="">' + t('browser.sessionPlaceholder') + '</option>'
     const sessions = scopedBrowserSessions(data.sessions || [])
     state.lastSessions = sessions.map(s => s.sessionId)
     renderBrowserSessionStrip(sessions)
     for (const s of sessions) {
       const opt = document.createElement('option')
       opt.value = s.sessionId
-      opt.textContent = '[' + s.profileMode + '] ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)) + (s.handoffReason ? ' ⚠️要操作' : '')
+      opt.textContent = '[' + s.profileMode + '] ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)) + (s.handoffReason ? t('browser.needsAction') : '')
       sel.appendChild(opt)
     }
     if (state.browserSessionId && sessions.some(s => s.sessionId === state.browserSessionId)) {
@@ -659,7 +661,7 @@ function renderBrowserSessionStrip(sessions) {
   strip.style.display = state.roomId ? 'flex' : 'none'
   strip.innerHTML = ''
   for (const s of sessions) {
-    const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? 'オーナー'
+    const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? t('browser.owner')
     const chip = document.createElement('button')
     chip.textContent = owner + ' · ' + (s.title || s.currentUrl || s.sessionId.slice(0, 8)).slice(0, 24) + (s.handoffReason ? ' ⚠️' : '')
     if (s.sessionId === state.browserSessionId) chip.className = 'primary'
@@ -693,8 +695,8 @@ const rtc = { available: false, iceServers: [], pc: null, peerId: '', live: fals
 
 function updateVideoLabel() {
   const btn = $('rmVideoBtn')
-  btn.textContent = rtc.live ? '映像 (WebRTC)' : rtc.autoLabel ? '映像 (自動)' : '映像'
-  btn.title = rtc.live ? 'WebRTCで受信中' : rtc.autoLabel ? '自動で映像に切り替えました: ' + rtc.autoLabel : ''
+  btn.textContent = rtc.live ? t('browser.videoWebrtc') : rtc.autoLabel ? t('browser.videoAuto') : t('browser.video')
+  btn.title = rtc.live ? t('browser.titleWebrtc') : rtc.autoLabel ? t('browser.titleAuto', { label: rtc.autoLabel }) : ''
 }
 
 function newPeerId() {
@@ -805,7 +807,7 @@ function setRenderUi(msg) {
   updateVideoLabel()
   document.querySelectorAll('[data-rm]').forEach(b => {
     b.classList.toggle('active', b.dataset.rm === msg.mode)
-    if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? 'このブラウザ方式はDOM表示に対応していません' : '' }
+    if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? t('browser.domUnsupported') : '' }
   })
 }
 
@@ -933,8 +935,8 @@ function reportViewport({ force = false } = {}) {
 
 // ---- Browser login profile (shared / owner / per_bot). Server: GET/PATCH /api/settings/browser (revision-checked). The selection decides which
 // profile the next browser opens with; it is also the default Bots get, so the label says so. ----
-const PROFILE_LABELS = { shared: '共有（全Bot共通）', owner: 'オーナー専用', per_bot: 'Botごと' }
-const PROFILE_NOTES = { shared: '全Botで同じログインを使います', owner: 'オーナーのログインを使います', per_bot: 'Botごとに別々のログインを持ちます' }
+const PROFILE_LABELS = { shared: t('profile.shared'), owner: t('profile.owner'), per_bot: t('profile.perBot') }
+const PROFILE_NOTES = { shared: t('profile.noteShared'), owner: t('profile.noteOwner'), per_bot: t('profile.notePerBot') }
 const profile = { mode: '', revision: null, error: false }
 
 function renderProfile() {
@@ -943,7 +945,7 @@ function renderProfile() {
     sel.value = profile.mode || 'shared'
     sel.disabled = profile.error || !profile.mode
   })
-  const note = profile.error ? '設定を読み込めません（サーバーの既定で開きます）' : profile.mode ? '現在: ' + PROFILE_LABELS[profile.mode] + ' — ' + PROFILE_NOTES[profile.mode] : '読み込み中…'
+  const note = profile.error ? t('profile.noteError') : profile.mode ? t('profile.noteCurrent', { label: PROFILE_LABELS[profile.mode], note: PROFILE_NOTES[profile.mode] }) : t('profile.noteLoading')
   document.querySelectorAll('.profile-note').forEach(el => { el.textContent = note })
 }
 
@@ -968,8 +970,8 @@ async function saveProfile(mode) {
       data = await send()
     }
     profile.mode = data.browser.settings.profileMode; profile.revision = data.browser.revision; profile.error = false
-    toast('ブラウザのログイン方式を「' + PROFILE_LABELS[profile.mode] + '」にしました')
-  } catch (err) { toast('ログイン方式を保存できませんでした: ' + err.message) }
+    toast(t('toast.profileSaved', { label: PROFILE_LABELS[profile.mode] }))
+  } catch (err) { toast(t('toast.profileSaveFailed', { message: err.message })) }
   renderProfile()
 }
 
@@ -984,7 +986,7 @@ async function openBrowser(kind) {
     document.querySelectorAll('details.more').forEach(d => { d.open = false })
     await refreshBrowserSessions()
     connectBrowserSession(res.session.sessionId)
-  } catch (err) { toast('ブラウザ起動失敗: ' + err.message) }
+  } catch (err) { toast(t('toast.browserStartFailed', { message: err.message })) }
 }
 
 function connectBrowserSession(sessionId) {
@@ -1073,7 +1075,7 @@ function wireEvents() {
   }
   $('refreshTreeBtn').onclick = () => void loadTree(state.atMembers ? MEMBERS : state.currentDir)
   $('newFileBtn').onclick = async () => {
-    const name = prompt('新規ファイル名:')
+    const name = prompt(t('prompt.newFile'))
     if (!name) return
     const p = (state.currentDir === '/' ? '' : state.currentDir) + '/' + name
     await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'touch', path: p }) })
@@ -1081,7 +1083,7 @@ function wireEvents() {
     await openFile(p)
   }
   $('newFolderBtn').onclick = async () => {
-    const name = prompt('新規フォルダ名:')
+    const name = prompt(t('prompt.newFolder'))
     if (!name) return
     const p = (state.currentDir === '/' ? '' : state.currentDir) + '/' + name
     await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'mkdir', path: p }) })
@@ -1102,7 +1104,7 @@ function wireEvents() {
   })
   const updateSel = () => {
     const sel = getSelectedLines()
-    $('selectionBadge').textContent = sel ? ('選択中: L' + sel.startLine + '-L' + sel.endLine) : '行未選択（ファイル全体または選択行をBotへ送信）'
+    $('selectionBadge').textContent = sel ? (t('selection.selected', { start: sel.startLine, end: sel.endLine })) : t('selection.none')
     syncInstructBar()
   }
   $('codeInput').addEventListener('select', updateSel)
@@ -1121,7 +1123,7 @@ function wireEvents() {
   $('renameFileBtn').onclick = async () => {
     const tab = activeTab()
     if (!tab) return
-    const next = prompt('新しいパス:', tab.path)
+    const next = prompt(t('prompt.newPath'), tab.path)
     if (!next || next === tab.path) return
     await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: tab.botId, action: 'rename', path: tab.path, newPath: next }) })
     tab.path = next
@@ -1130,7 +1132,7 @@ function wireEvents() {
   }
   $('deleteFileBtn').onclick = async () => {
     const tab = activeTab()
-    if (!tab || !confirm(tab.path + ' を削除しますか？')) return
+    if (!tab || !confirm(t('confirm.delete', { path: tab.path }))) return
     await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: tab.botId, path: tab.path }) })
     state.tabs = state.tabs.filter(t => t.path !== tab.path)
     state.activeTabPath = state.tabs.at(-1)?.path || ''
@@ -1139,7 +1141,7 @@ function wireEvents() {
   $('sendInstructBtn').onclick = async () => {
     const note = $('instructInput').value.trim()
     const tab = activeTab()
-    if (!note || !tab) return toast('対象ファイルと指示内容を入力してください')
+    if (!note || !tab) return toast(t('toast.instructNeedsInput'))
     const sel = getSelectedLines()
     await api('/api/workspace/instruct', {
       method: 'POST',
@@ -1153,7 +1155,7 @@ function wireEvents() {
       }),
     })
     $('instructInput').value = ''
-    toast('Botへ修正・確認指示を送信しました')
+    toast(t('toast.instructSent'))
   }
   $('diffLayoutBtn').onclick = () => { state.sideBySide = !state.sideBySide; renderDiff() }
   $('refreshDiffBtn').onclick = () => void loadDiff()
@@ -1163,7 +1165,7 @@ function wireEvents() {
     state.modalKind = kind
     $('searchModal').classList.add('open')
     $('modalSearchInput').value = ''
-    $('modalSearchInput').placeholder = kind === 'jump' ? 'ファイル名ファジー検索 (Cmd/Ctrl+P)...' : 'ripgrep 全文検索キーワード...'
+    $('modalSearchInput').placeholder = kind === 'jump' ? t('search.placeholderJump') : t('search.placeholderGrep')
     $('modalResults').innerHTML = ''
     $('modalSearchInput').focus()
     if (kind === 'jump') void runModalQuery('')
@@ -1215,7 +1217,7 @@ function wireEvents() {
   $('handoffDoneBtn').onclick = async () => {
     if (!state.browserSessionId) return
     await api('/api/browser/sessions/' + encodeURIComponent(state.browserSessionId) + '/handoff-complete', { method: 'POST', body: '{}' }).catch(() => {})
-    toast('引き継ぎ完了をBotへ通知しました')
+    toast(t('toast.handoffDone'))
   }
   $('browserSendTextBtn').onclick = () => {
     const text = $('browserInsertText').value
@@ -1254,10 +1256,10 @@ function wireEvents() {
 // Why a link target did not open, in words the Owner can act on.
 function openFailureMessage(err) {
   const code = err?.data?.error, status = err?.status
-  if (code === 'WORKSPACE_PERMISSION_DENIED' || status === 403) return code === 'WORKSPACE_PATH_ABOVE_ROOT' ? 'このフォルダはここからは開けません' : 'このフォルダは権限がないため開けません'
-  if (code === 'WORKSPACE_NOT_FOUND' || status === 404) return 'パスが見つかりません'
-  if (code === 'FILE_TOO_LARGE' || status === 413) return 'ファイルが大きすぎて開けません'
-  return '開けませんでした: ' + (err?.message || '不明なエラー')
+  if (code === 'WORKSPACE_PERMISSION_DENIED' || status === 403) return code === 'WORKSPACE_PATH_ABOVE_ROOT' ? t('err.aboveRoot') : t('err.noPermission')
+  if (code === 'WORKSPACE_NOT_FOUND' || status === 404) return t('err.notFound')
+  if (code === 'FILE_TOO_LARGE' || status === 413) return t('err.tooLarge')
+  return t('err.openFailed', { message: err?.message || t('err.unknown') })
 }
 
 async function init() {
@@ -1302,5 +1304,5 @@ async function init() {
   void loadProfile()
 }
 
-void init().catch(err => toast('初期化エラー: ' + err.message))
+void init().catch(err => toast(t('toast.initError', { message: err.message })))
 `

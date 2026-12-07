@@ -1,3 +1,5 @@
+import { catalogFor, format, resolveLocale } from './i18n.mjs'
+
 export const WORKSPACE_PANEL_CSS = `
 :root {
   color-scheme: light dark;
@@ -192,42 +194,49 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 }
 `
 
-export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialLine = 0, initialRoomId = '', rail = '', tab = '' } = {}) {
+const escHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+
+export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialLine = 0, initialRoomId = '', rail = '', tab = '', acceptLanguage = '' } = {}) {
+  const locale = resolveLocale(acceptLanguage)
+  const catalog = catalogFor(locale)
+  const t = (key, params) => escHtml(format(catalog[key] ?? key, params))
+  // JSON escaped so it can sit in a single-quoted attribute and cannot close a tag.
+  const i18n = JSON.stringify(catalog).replaceAll('&', '\\u0026').replaceAll('<', '\\u003c').replaceAll("'", '\\u0027')
   const boot = JSON.stringify({ initialBotId: initialBotId || '', initialPath: initialPath || '', initialLine: Number(initialLine) || 0, initialRoomId: initialRoomId || '', rail: rail === 'right' ? 'right' : '', tab: tab === 'browser' ? 'browser' : '' }).replaceAll('<', '\\u003c')
   return `<!doctype html>
-<html lang="ja">
+<html lang="${locale}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <title>BellTeam Workspace</title>
   <link rel="stylesheet" href="/api/workspace/panel/styles.css" />
 </head>
-<body data-boot='${boot}'>
+<body data-boot='${boot}' data-i18n='${i18n}'>
   <div class="app${rail === 'right' ? ' rail-right' : ''}">
     <header class="topbar">
-      <button id="toggleSidebarBtn" title="ファイルツリー">≡</button>
-      <button id="homeBtn" title="ホーム" aria-label="ホーム"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
-      <select id="botSelect" title="対象Bot" style="display:none"></select>
+      <button id="toggleSidebarBtn" title="${t('topbar.fileTree')}">≡</button>
+      <button id="homeBtn" title="${t('topbar.home')}" aria-label="${t('topbar.home')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
+      <select id="botSelect" title="${t('topbar.targetBot')}" style="display:none"></select>
       <div class="tab-strip" id="openTabs"></div>
-      <button id="addTabBtn" title="タブを追加">+</button>
+      <button id="addTabBtn" title="${t('topbar.addTab')}">+</button>
       <div class="popover" id="addMenu">
-        <button data-add="pick">📁 ファイルを選ぶ</button>
-        <button data-add="browser">🌐 内蔵ブラウザを開く</button>
-        <button data-add="diff">± 変更差分 (Git Diff) を見る</button>
+        <button data-add="pick">${t('add.pick')}</button>
+        <button data-add="browser">${t('add.browser')}</button>
+        <button data-add="diff">${t('add.diff')}</button>
       </div>
     </header>
 
     <div class="main">
       <aside class="sidebar hidden" id="sidebar">
         <div class="side-header">
-          <button id="upDirBtn" title="上へ">←</button>
+          <button id="upDirBtn" title="${t('tree.up')}">←</button>
           <span id="curDirName" class="cur-dir"></span>
-          <button id="refreshTreeBtn" title="更新">↻</button>
+          <button id="refreshTreeBtn" title="${t('tree.refresh')}">↻</button>
           <details class="more" id="sideMore"><summary>…</summary><div>
-            <button id="newFileBtn">+ ファイル</button>
-            <button id="newFolderBtn">+ フォルダ</button>
-            <button id="quickOpenBtn" title="Cmd/Ctrl+P">🔎 ファイルジャンプ</button>
-            <button id="globalSearchBtn" title="ripgrep">全文検索</button>
+            <button id="newFileBtn">${t('tree.newFile')}</button>
+            <button id="newFolderBtn">${t('tree.newFolder')}</button>
+            <button id="quickOpenBtn" title="Cmd/Ctrl+P">${t('tree.quickOpen')}</button>
+            <button id="globalSearchBtn" title="ripgrep">${t('tree.globalSearch')}</button>
             <div class="roots" id="quickRoots"></div>
           </div></details>
         </div>
@@ -236,18 +245,18 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
       <section class="workspace-body">
         <div class="banner hidden" id="conflictBanner">
-          <span>⚠️ 他のプロセス（またはBot）がこのファイルを更新しました（409 FILE_MODIFIED）。</span>
-          <button id="conflictReloadBtn">ディスク版を読み直す</button>
-          <button id="conflictForceBtn" class="danger">自分の編集で強制上書き</button>
+          <span>${t('conflict.message')}</span>
+          <button id="conflictReloadBtn">${t('conflict.reload')}</button>
+          <button id="conflictForceBtn" class="danger">${t('conflict.force')}</button>
         </div>
 
         <div class="pane" id="pane-editor">
           <div class="editor-toolbar">
-            <span id="activeFilePath" style="font-family:var(--font-mono);color:var(--muted);">ファイルを選択してください</span>
+            <span id="activeFilePath" style="font-family:var(--font-mono);color:var(--muted);">${t('editor.noFile')}</span>
             <div class="spacer"></div>
-            <div class="pill" data-htmlpill style="display:none"><button data-view="preview">プレビュー</button><button data-view="code">コード</button></div>
-            <button id="saveFileBtn" class="primary">保存</button>
-            <details class="more"><summary>⋯</summary><div><button id="renameFileBtn">名前変更</button><button id="deleteFileBtn" class="danger">削除</button></div></details>
+            <div class="pill" data-htmlpill style="display:none"><button data-view="preview">${t('editor.preview')}</button><button data-view="code">${t('editor.code')}</button></div>
+            <button id="saveFileBtn" class="primary">${t('editor.save')}</button>
+            <details class="more"><summary>⋯</summary><div><button id="renameFileBtn">${t('editor.rename')}</button><button id="deleteFileBtn" class="danger">${t('editor.delete')}</button></div></details>
           </div>
           <div class="editor-wrap" id="editorWrap">
             <div class="gutter" id="lineGutter">1</div>
@@ -258,20 +267,20 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
           </div>
           <div id="imagePreviewBox" style="display:none;flex:1;align-items:center;justify-content:center;overflow:auto;padding:16px;"></div>
           <div class="instruct-bar" id="instructBar" style="display:none">
-            <span id="selectionBadge" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">行未選択（選択範囲をBotへ送信可）</span>
-            <input id="instructInput" placeholder="選択行について対象Botへ直接修正・確認指示を送る..." />
-            <button id="sendInstructBtn" class="primary">Botへ指示送信</button>
+            <span id="selectionBadge" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">${t('selection.hint')}</span>
+            <input id="instructInput" placeholder="${t('instruct.placeholder')}" />
+            <button id="sendInstructBtn" class="primary">${t('instruct.send')}</button>
           </div>
         </div>
 
         <div class="pane active" id="pane-empty">
           <div class="welcome">
             <div class="hero"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 9v11"/></svg></div>
-            <h1>ワークスペース</h1>
+            <h1>${t('welcome.title')}</h1>
             <div class="welcome-cards">
-          <button class="welcome-card" data-welcome="files"><span class="badge violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="wc-text"><strong>ファイルを見る</strong><span>資料やコードを開いて編集</span></span></button>
-          <button class="welcome-card" data-welcome="browser"><span class="badge mint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><span class="wc-text"><strong>内蔵ブラウザ</strong><span>AIが操作できるよ</span></span></button>
-          <button class="welcome-card" data-welcome="diff"><span class="badge warm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h2M7.5 8v2M15.5 15h2"/></svg></span><span class="wc-text"><strong>Diff</strong><span>差分が見れるよ</span></span></button>
+          <button class="welcome-card" data-welcome="files"><span class="badge violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="wc-text"><strong>${t('welcome.filesTitle')}</strong><span>${t('welcome.filesSub')}</span></span></button>
+          <button class="welcome-card" data-welcome="browser"><span class="badge mint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><span class="wc-text"><strong>${t('welcome.browserTitle')}</strong><span>${t('welcome.browserSub')}</span></span></button>
+          <button class="welcome-card" data-welcome="diff"><span class="badge warm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h2M7.5 8v2M15.5 15h2"/></svg></span><span class="wc-text"><strong>Diff</strong><span>${t('welcome.diffSub')}</span></span></button>
             </div>
           </div>
         </div>
@@ -279,8 +288,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
         <div class="pane" id="pane-diff">
           <div class="editor-toolbar">
             <span id="gitBranchLabel" style="font-family:var(--font-mono);">branch: -</span>
-            <button id="diffLayoutBtn">表示切替: Side-by-Side / Unified</button>
-            <button id="refreshDiffBtn">↻ Diff更新</button>
+            <button id="diffLayoutBtn">${t('diff.layout')}</button>
+            <button id="refreshDiffBtn">${t('diff.refresh')}</button>
           </div>
           <div class="diff-layout">
             <div class="diff-files" id="diffFileList"></div>
@@ -290,9 +299,9 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
         <div class="pane" id="pane-preview">
           <div class="editor-toolbar">
-            <span id="previewTargetLabel" style="font-family:var(--font-mono);color:var(--muted);">プレビュー対象未選択</span>
+            <span id="previewTargetLabel" style="font-family:var(--font-mono);color:var(--muted);">${t('preview.noTarget')}</span>
             <div class="spacer"></div>
-            <div class="pill" data-htmlpill><button data-view="preview">プレビュー</button><button data-view="code">コード</button></div>
+            <div class="pill" data-htmlpill><button data-view="preview">${t('editor.preview')}</button><button data-view="code">${t('editor.code')}</button></div>
             <button id="reloadPreviewBtn">↻</button>
           </div>
           <iframe id="htmlSandboxFrame" class="preview-frame" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
@@ -304,19 +313,19 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
         <div class="pane" id="pane-browser">
           <div class="browser-bar">
-            <select id="browserSessionSelect" title="稼働中ブラウザセッション"></select>
-            <div class="pill" id="renderPill" title="表示方式"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">映像</button></div>
-            <button id="navBackBtn" title="戻る">←</button>
-            <button id="navForwardBtn" title="進む">→</button>
-            <button id="navReloadBtn" title="再読込">↻</button>
+            <select id="browserSessionSelect" title="${t('browser.sessionTitle')}"></select>
+            <div class="pill" id="renderPill" title="${t('browser.renderMode')}"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">${t('browser.video')}</button></div>
+            <button id="navBackBtn" title="${t('browser.back')}">←</button>
+            <button id="navForwardBtn" title="${t('browser.forward')}">→</button>
+            <button id="navReloadBtn" title="${t('browser.reload')}">↻</button>
             <input id="browserUrlInput" placeholder="https://..." />
-            <button id="browserGoBtn" title="移動">⏎</button>
-            <button id="handoffDoneBtn" class="primary" title="Botへ操作完了を通知" style="display:none">引き継ぎ完了</button>
+            <button id="browserGoBtn" title="${t('browser.go')}">⏎</button>
+            <button id="handoffDoneBtn" class="primary" title="${t('browser.handoffTitle')}" style="display:none">${t('browser.handoffDone')}</button>
             <details class="more"><summary>…</summary><div>
-              <label class="menu-row">ログイン方式<select class="profile-select" title="ブラウザのログイン方式"></select></label>
+              <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
               <span class="profile-note"></span>
-              <button id="openOwnerBrowserBtn" data-open="url" title="選んだログイン方式でブラウザを開く">ブラウザを開く</button>
-              <button data-open="google" title="Googleのログイン画面を開く">Googleにログイン</button>
+              <button id="openOwnerBrowserBtn" data-open="url" title="${t('browser.openWithProfileTitle')}">${t('browser.open')}</button>
+              <button data-open="google" title="${t('browser.googleTitle')}">${t('browser.googleLogin')}</button>
             </div></details>
           </div>
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
@@ -327,22 +336,22 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
             <div id="browserEmptyHint" class="browser-empty">
-              <div class="be-title">ブラウザはまだ開いていません</div>
-              <label class="menu-row">ログイン方式<select class="profile-select" title="ブラウザのログイン方式"></select></label>
+              <div class="be-title">${t('browser.emptyTitle')}</div>
+              <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
               <div class="profile-note"></div>
-              <div class="be-actions"><button class="primary" data-open="google">Googleにログイン</button><button data-open="url">ブラウザを開く</button></div>
-              <div class="be-sub">Botが開いたブラウザは、タブに自動で出ます。</div>
+              <div class="be-actions"><button class="primary" data-open="google">${t('browser.googleLogin')}</button><button data-open="url">${t('browser.open')}</button></div>
+              <div class="be-sub">${t('browser.emptySub')}</div>
             </div>
           </div>
           <div class="instruct-bar">
-            <span class="hint-wide" style="font-size:11px;color:var(--muted);">文字流し込み:</span>
-            <input id="browserInsertText" placeholder="ここに入力・ペーストして送信するとフォーカス要素へ直接入力されます" />
-            <button id="browserSendTextBtn">文字送信</button>
+            <span class="hint-wide" style="font-size:11px;color:var(--muted);">${t('browser.insertLabel')}</span>
+            <input id="browserInsertText" placeholder="${t('browser.insertPlaceholder')}" />
+            <button id="browserSendTextBtn">${t('browser.sendText')}</button>
             <button id="browserEnterKeyBtn">Enter</button>
           </div>
         </div>
         <div class="change-dock" id="changeDock" style="display:none">
-          <button class="dock-head" id="dockHead" title="折りたたみ / 展開"><span id="dockTitle">変更ファイル (0)</span><span id="dockSum"></span><span class="dock-caret" id="dockCaret">▾</span></button>
+          <button class="dock-head" id="dockHead" title="${t('dock.toggle')}"><span id="dockTitle">${t('dock.title', { n: 0 })}</span><span id="dockSum"></span><span class="dock-caret" id="dockCaret">▾</span></button>
           <div class="dock-list" id="dockList"></div>
         </div>
       </section>
@@ -352,8 +361,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
   <div class="modal-backdrop" id="searchModal">
     <div class="modal">
       <div class="side-header">
-        <input id="modalSearchInput" style="flex:1;" placeholder="ファイル名または全文検索キーワード..." />
-        <button id="closeModalBtn">閉じる</button>
+        <input id="modalSearchInput" style="flex:1;" placeholder="${t('search.placeholder')}" />
+        <button id="closeModalBtn">${t('search.close')}</button>
       </div>
       <div class="modal-list" id="modalResults"></div>
     </div>

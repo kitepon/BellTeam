@@ -185,3 +185,12 @@ The Live Browser's `…` menu and its empty view (no session open) carry the sam
 `openBrowser(kind)` replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
 
 **Scope note.** The panel session cookie (`isPanelCookieAllowedPath`) now also reaches `/api/settings/browser` (exact path), because the panel authenticates with that cookie, not the owner token. That endpoint also holds engine, externalTerminalId and limits; the panel only sends `profileMode`, but the cookie could send more. Same trust level as the browser sessions it already reaches (an owner-profile session is a logged-in Google account).
+
+## UI text catalog (i18n)
+
+All user-facing text of the panel lives in `i18n-ja.mjs` (`JA`, flat dotted keys, `{name}` placeholders). Japanese is the source language and the only file under `src/workspace/panel-*.mjs` that may contain it; `panel-html.mjs` and `panel-client.mjs` only reference keys (`t('key', { name })`).
+
+- **Locale resolution:** `renderWorkspacePanelHtml({ acceptLanguage })` calls `resolveLocale` on the `Accept-Language` header (q-values; exact tag, then primary subtag, against `CATALOGS`; otherwise `ja`). There is no language picker and no `?lang`. The catalog (`{...JA, ...CATALOGS[locale]}`, so a partial locale falls back to ja per key) is embedded as JSON in `<body data-i18n>`; the client reads it into `t()`. `<html lang>` follows the locale.
+- **Layout never changes per language.** Ids, classes, structure and CSS are shared; a locale only replaces strings.
+- **Adding a locale:** add `src/workspace/i18n-<locale>.mjs` exporting the translated subset of `JA`, register it in `CATALOGS` (`i18n.mjs`), and add it to `module.json` `source`. Only translate; do not restructure markup or code.
+- **Guard:** `test/workspace-i18n.test.mjs` fails if Japanese (kana, kanji, full-width punctuation) appears in `panel-html.mjs` / `panel-client.mjs` outside comments, if a `t('key')` is missing from `JA`, or if a `JA` key is unused.
