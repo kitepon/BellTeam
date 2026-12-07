@@ -74,3 +74,25 @@ flowchart LR
 ```
 
 `GET /api/workspace/raw?botId&path` (owner / panel cookie) serves ONLY `.pdf` files whose bytes start with `%PDF-` (`415 WORKSPACE_RAW_TYPE_UNSUPPORTED` otherwise), `Content-Type: application/pdf`, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, within the 8 MiB read limit and the same path resolution as `/content`. Remote SSH seats answer `501 WORKSPACE_RAW_REMOTE_UNSUPPORTED` (their helper has no binary read yet). SVG/CSV/TSV/MD are rendered from the text already in the tab, so unsaved edits show in the preview.
+
+## Changed-files dock
+
+`GET /api/workspace/diff` returns, per file, `added` and `deleted` line counts (`countDiffLines` on the parsed hunks; an untracked text file counts all its lines as added; `null` for binary or unread files). The panel keeps one response in `state.diffData`; `refreshChanges()` fetches it and feeds both the Diff tab and the dock.
+
+```mermaid
+flowchart LR
+  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff"]
+  rc --> dd["state.diffData"]
+  dd --> dock["bottom dock: 変更ファイル (N), rows = status letter, path, +N -M"]
+  dd --> dtab["Diff tab list: same badges"]
+  dock -->|row click| sel["selectedDiffFile = relPath; open + focus Diff tab"]
+```
+
+| Invariant | How it holds |
+| --- | --- |
+| Dock hidden when empty | `renderDock()` shows it only for a git repo with at least one changed file; 0 files, not a repo, or the member list hides it. |
+| Never over the Diff tab | The dock is hidden while `activeSpecial === 'diff'` and returns when another tab is active (`showActive()` calls `renderDock()`). |
+| Visible on Welcome and normal views | It is the last child of the canvas column, so it sits under the Welcome page and under file / browser tabs alike. |
+| Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
+| Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
+| Cap | Same as the Diff API: the first 100 changed files. |

@@ -446,3 +446,38 @@ test('SVGはimg+data URLで表示し（DOMへインライン展開しない）�
   assert.equal((await raw('../x.pdf')).status, 400)
   assert.equal((await fetch(ownerBase + '/api/workspace/raw?botId=bot-cinderella&path=doc.pdf')).status, 401)
 })
+
+test('GET /diffは各ファイルの追加・削除行数を返す（untrackedは全行追加、バイナリはnull）', async t => {
+  const { ownerBase, authHeaders, botDir } = await setupServer(t)
+  const git = (...a) => execFile('git', ['-C', botDir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a])
+  await git('init', '-q'); await writeFile(join(botDir, 'a.txt'), '1\n2\n3\n'); await writeFile(join(botDir, 'gone.txt'), 'x\ny\n')
+  await git('add', '-A'); await git('commit', '-q', '-m', 'init')
+  await writeFile(join(botDir, 'a.txt'), '1\nTWO\n3\n4\n') // +2 -1
+  await rm(join(botDir, 'gone.txt')) // -2
+  await writeFile(join(botDir, 'new.txt'), 'p\nq\nr\n') // untracked +3
+  await writeFile(join(botDir, 'bin.dat'), Buffer.from([0, 1, 2, 3])) // untracked binary
+  await writeFile(join(botDir, 'empty.txt'), '') // untracked empty
+  const res = await (await fetch(ownerBase + '/api/workspace/diff?botId=bot-cinderella&path=' + encodeURIComponent(botDir), { headers: authHeaders })).json()
+  const by = Object.fromEntries(res.files.map(f => [f.relPath, f]))
+  assert.deepEqual([by['a.txt'].added, by['a.txt'].deleted], [2, 1])
+  assert.deepEqual([by['gone.txt'].added, by['gone.txt'].deleted], [0, 2])
+  assert.deepEqual([by['new.txt'].added, by['new.txt'].deleted], [3, 0])
+  assert.deepEqual([by['bin.dat'].added, by['bin.dat'].deleted], [null, null])
+  assert.deepEqual([by['empty.txt'].added, by['empty.txt'].deleted], [0, 0])
+  const { countDiffLines } = await import('../src/workspace/fs-worker.mjs')
+  assert.deepEqual(countDiffLines('Binary files a/x and b/x differ\n', []), { added: null, deleted: null })
+})
+
+test('下部の変更ファイルドック: Diffタブ・0件・非git・折りたたみの規則と更新の契機', async () => {
+  const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const body = renderWorkspacePanelHtml().split('<body')[1]
+  assert.match(body, /<div class="change-dock" id="changeDock" style="display:none">/) // hidden until there is something to show
+  assert.ok(body.indexOf('id="changeDock"') > body.indexOf('id="pane-browser"') && body.indexOf('id="changeDock"') < body.indexOf('</section>')) // last child of the canvas column
+  assert.match(WORKSPACE_PANEL_CSS, /\.change-dock \{[^}]*max-height: 35%/)
+  assert.match(js, /const show = files\.length > 0 && state\.activeSpecial !== 'diff'/)
+  assert.match(js, /state\.diffData\?\.isGitRepo \? state\.diffData\.files : \[\]/)
+  assert.match(js, /row\.onclick = \(\) => \{ state\.selectedDiffFile = f\.relPath; addSpecial\('diff'\) \}/)
+  for (const trigger of ['void refreshChanges()\n  const tree', "toast('保存しました')\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
+  assert.match(js, /const data = await refreshChanges\(\)/) // Diff tab load and discard (which calls loadDiff) share the refresh
+})

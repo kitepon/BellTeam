@@ -9,6 +9,7 @@ const state = {
   mode: 'editor',
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
+  dockCollapsed: false,
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
@@ -164,6 +165,7 @@ function showActive() {
   renderTabs()
   syncPills()
   syncInstructBar()
+  renderDock()
 }
 
 function syncPills() {
@@ -315,6 +317,7 @@ async function saveActiveFile(force = false) {
     renderTabs()
     syncInstructBar()
     toast('保存しました')
+    void refreshChanges()
   } catch (err) {
     if (err.status === 409) {
       $('conflictBanner').classList.remove('hidden')
@@ -329,6 +332,7 @@ const MEMBERS = '@members'
 
 function renderMemberTree() {
   state.atMembers = true
+  void refreshChanges()
   $('upDirBtn').style.visibility = 'hidden'
   $('curDirName').textContent = 'メンバー'
   $('curDirName').title = ''
@@ -366,6 +370,7 @@ async function loadTree(dirPath) {
     btn.onclick = () => void loadTree(r.path)
     rootsBox.appendChild(btn)
   }
+  void refreshChanges()
   const tree = $('fileTree')
   tree.innerHTML = ''
   for (const item of data.items) {
@@ -460,9 +465,49 @@ async function refreshPreview() {
   }
 }
 
+const STATUS_LETTER = { modified: 'M', added: 'A', deleted: 'D', untracked: '?' }
+
+function countBadges(f) {
+  if (f.added == null) return ''
+  return '<span class="cnt-add">+' + f.added + '</span> <span class="cnt-del">-' + f.deleted + '</span>'
+}
+
+// The changed-files dock reads the same /diff response as the Diff tab: one fetch feeds both.
+async function refreshChanges() {
+  if (state.atMembers) { state.diffData = null; renderDock(); return null }
+  try { state.diffData = await api('/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir)) }
+  catch { state.diffData = null }
+  renderDock()
+  return state.diffData
+}
+
+function renderDock() {
+  const dock = $('changeDock'), files = state.diffData?.isGitRepo ? state.diffData.files : []
+  const show = files.length > 0 && state.activeSpecial !== 'diff'
+  dock.style.display = show ? 'flex' : 'none'
+  if (!show) return
+  dock.classList.toggle('collapsed', state.dockCollapsed)
+  $('dockTitle').textContent = '変更ファイル (' + files.length + ')'
+  $('dockCaret').textContent = state.dockCollapsed ? '▴' : '▾'
+  const sum = files.reduce((s, f) => ({ a: s.a + (f.added ?? 0), d: s.d + (f.deleted ?? 0) }), { a: 0, d: 0 })
+  $('dockSum').innerHTML = '<span class="cnt-add">+' + sum.a + '</span> <span class="cnt-del">-' + sum.d + '</span>'
+  const list = $('dockList')
+  list.innerHTML = ''
+  for (const f of files) {
+    const row = document.createElement('div')
+    row.className = 'dock-row'
+    const letter = STATUS_LETTER[f.status] || '?'
+    row.innerHTML = '<span class="st st-' + letter + '">' + letter + '</span><span class="path"></span><span>' + countBadges(f) + '</span>'
+    row.querySelector('.path').textContent = f.relPath
+    row.title = f.relPath
+    row.onclick = () => { state.selectedDiffFile = f.relPath; addSpecial('diff') }
+    list.appendChild(row)
+  }
+}
+
 async function loadDiff() {
-  const data = await api('/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir))
-  state.diffData = data
+  const data = await refreshChanges()
+  if (!data) return
   $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : 'Gitリポジトリではありません'
   if (!state.selectedDiffFile || !data.files.some(f => f.relPath === state.selectedDiffFile)) {
     state.selectedDiffFile = data.files[0]?.relPath || ''
@@ -480,7 +525,8 @@ function renderDiff() {
   for (const f of state.diffData.files) {
     const row = document.createElement('div')
     row.className = 'tree-row' + (f.relPath === state.selectedDiffFile ? ' active' : '')
-    row.textContent = '[' + f.xy.trim() + '] ' + f.relPath
+    row.innerHTML = '<span class="st st-' + (STATUS_LETTER[f.status] || '?') + '">' + (STATUS_LETTER[f.status] || '?') + '</span> <span class="path"></span> ' + countBadges(f)
+    row.querySelector('.path').textContent = f.relPath
     row.onclick = () => { state.selectedDiffFile = f.relPath; renderDiff() }
     list.appendChild(row)
   }
@@ -768,6 +814,7 @@ function wireEvents() {
   }
   $('diffLayoutBtn').onclick = () => { state.sideBySide = !state.sideBySide; renderDiff() }
   $('refreshDiffBtn').onclick = () => void loadDiff()
+  $('dockHead').onclick = () => { state.dockCollapsed = !state.dockCollapsed; renderDock() }
 
   const openModal = kind => {
     state.modalKind = kind
