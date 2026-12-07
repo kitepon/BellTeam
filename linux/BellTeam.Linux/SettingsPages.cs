@@ -178,7 +178,7 @@ public sealed partial class SettingsWindow
                 if (harness.Id == "claude") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadClaudeAsync(host, harness, api, token, panel)); continue; }
                 if (harness.Id == "antigravity") { var host = new StackPanel(); list.Children.Add(host); states.Add(LoadAntigravityAsync(host, harness, api, token, panel)); continue; }
                 var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
-                var (row, ready) = AuthRow(names, harness, api, null, null, token, panel); list.Children.Add(row); states.Add(ready);
+                var (row, ready) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, api, null, null, token, panel); list.Children.Add(row); states.Add(ready);
             }
             await Task.WhenAll(states);
         }
@@ -241,7 +241,7 @@ public sealed partial class SettingsWindow
         catch (Exception) { /* the plain row stays; the limit is only shown when it can be read */ }
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; names.Children.Add(Text(harness.Name, 14, Ink)); names.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
         if (slot is not null && AccountText.AntigravityLimitLine(slot, DateTimeOffset.Now) is { } limit) names.Children.Add(Text(limit, 12, Orange, null, new Thickness(0, 2, 0, 0)));
-        var (row, ready) = AuthRow(names, harness, auth, null, null, token, panel);
+        var (row, ready) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, null, null, token, panel);
         var observed = slot?.ObserveLimits() ?? [];
         if (slot is not null && observed.Length != 0)
         {
@@ -294,7 +294,7 @@ public sealed partial class SettingsWindow
         if (list is null)
         {
             var oldNames = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; oldNames.Children.Add(Text(harness.Name, 14, Ink)); oldNames.Children.Add(Text(harness.UsageText, 12, Muted, null, new Thickness(0, 2, 0, 0)));
-            var (single, oldReady) = AuthRow(oldNames, harness, auth, null, null, token, panel); host.Children.Add(single); await oldReady; return;
+            var (single, oldReady) = AuthRow(HarnessBadge.Row(harness.Id, oldNames), harness, auth, null, null, token, panel); host.Children.Add(single); await oldReady; return;
         }
         if (list.Claude is not { } claude) { Failed(LinuxStrings.SettingsPages_LoadClaudeAsync_3); return; }
         var now = DateTimeOffset.Now;
@@ -322,7 +322,7 @@ public sealed partial class SettingsWindow
             // The contract asks that the Owner sees a slot whose history could not be shared (harness-accounts `history: separate`); the Mac has no line for it yet.
             if (slot.History == "separate") lines.Add((LinuxStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             foreach (var (value, color) in lines) names.Children.Add(Text(value, 12, color, null, new Thickness(0, 2, 0, 0)));
-            var (row, state) = AuthRow(names, harness, auth, slot.Slot, Reload, token); row.Margin = new Thickness(0, 8, 0, 0);
+            var (row, state) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, slot.Slot, Reload, token); row.Margin = new Thickness(0, 8, 0, 0);
             var observed = slot.ObserveLimits();
             if (observed.Length != 0 && observed.Length == slot.Limits.Length)
             {
