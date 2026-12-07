@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T07:49:25Z",
-  "expiresAt": "2026-12-14T07:49:25Z",
+  "publishedAt": "2026-12-07T08:10:13Z",
+  "expiresAt": "2026-12-14T08:10:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "30c80fc7aeab6fcc49357589f87bc86e65f22f4c",
-      "versionId": "sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109",
+      "sourceCommit": "f2ddfb5aec0dea6d4b95363e665d3623d9102cb2",
+      "versionId": "sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を映像に切り替えたとき、最初の1枚をすぐ送ります。App Storeコネクトのログイン画面では、自動で映像に切り替えます。"
+        "認証の呼び出し元に、chrome-ops-mcpを本体の中の呼び出し元として加えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "30c80fc7aeab6fcc49357589f87bc86e65f22f4c",
-      "versionId": "sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109",
+      "sourceCommit": "f2ddfb5aec0dea6d4b95363e665d3623d9102cb2",
+      "versionId": "sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ad4f1dfe82712391836b71e4525646c8f0fccfded65c94f3912da9459bf0f103"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの画面を映像に切り替えたとき、最初の1枚をすぐ送ります。App Storeコネクトのログイン画面では、自動で映像に切り替えます。"
+        "認証の呼び出し元に、chrome-ops-mcpを本体の中の呼び出し元として加えます。"
       ]
     },
     {
