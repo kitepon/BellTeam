@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T07:25:13Z",
-  "expiresAt": "2026-12-14T07:25:13Z",
+  "publishedAt": "2026-12-07T07:49:25Z",
+  "expiresAt": "2026-12-14T07:49:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e430386e85452bc81eab762488120b7c0d1eda15",
-      "versionId": "sha256:2c2d17ae439bcc34c41c25a966a90e6591660cb786542611909caaf3ec272136",
+      "sourceCommit": "30c80fc7aeab6fcc49357589f87bc86e65f22f4c",
+      "versionId": "sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2c2d17ae439bcc34c41c25a966a90e6591660cb786542611909caaf3ec272136"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。ブラウザのログイン用プロファイルを、共有、オーナー専用、Botごとから選べるようにし、Googleにログインするボタンを出します。ブラウザのログインを止めていた制限を外し、パスキーと映像への切り替えを調整します。"
+        "ブラウザの画面を映像に切り替えたとき、最初の1枚をすぐ送ります。App Storeコネクトのログイン画面では、自動で映像に切り替えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e430386e85452bc81eab762488120b7c0d1eda15",
-      "versionId": "sha256:2c2d17ae439bcc34c41c25a966a90e6591660cb786542611909caaf3ec272136",
+      "sourceCommit": "30c80fc7aeab6fcc49357589f87bc86e65f22f4c",
+      "versionId": "sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2c2d17ae439bcc34c41c25a966a90e6591660cb786542611909caaf3ec272136"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efd4511ea1b7ea511f8bdc225da7d635b4feea066fb7fe5c99fea71aa9048109"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "認証の呼び出し元に、ライセンスサーバーを本体の中の呼び出し元として加えます。フォルダが作られるまでは動きません。フォルダのリンクでファイルの木が開き、読めないときは分かりやすい日本語の知らせを出します。ブラウザのログイン用プロファイルを、共有、オーナー専用、Botごとから選べるようにし、Googleにログインするボタンを出します。ブラウザのログインを止めていた制限を外し、パスキーと映像への切り替えを調整します。"
+        "ブラウザの画面を映像に切り替えたとき、最初の1枚をすぐ送ります。App Storeコネクトのログイン画面では、自動で映像に切り替えます。"
       ]
     },
     {
