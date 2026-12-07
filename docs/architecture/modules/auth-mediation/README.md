@@ -97,7 +97,7 @@ The helper is a body file (`/app/scripts/auth-mediation/opend-unlock.mjs`, with 
 
 ## Body-hosted caller sockets (books, bellteam-push, moomoo-live, moomoo-japan, moomoo-manual, license-server)
 
-Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the authorized workers and the relay are all uid:gid 1000:1000, the shared callers parent is 1000:1000 0755 (the seat sees it rw), and the Body and this module's child are 1001:1001. No file under a 1000-owned path can be kept from a seat, so these five callers are served by the body from a separate protected root.
+Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the authorized workers and the relay are all uid:gid 1000:1000, the shared callers parent is 1000:1000 0755 (the seat sees it rw), and the Body and this module's child are 1001:1001. No file under a 1000-owned path can be kept from a seat, so these six callers are served by the body from a separate protected root.
 
 | Piece | Contract |
 | --- | --- |
