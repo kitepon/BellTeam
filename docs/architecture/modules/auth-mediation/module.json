@@ -64,6 +64,8 @@
     "src/auth-mediation/queue-store.mjs",
     "src/auth-mediation/http.mjs",
     "src/auth-mediation/mcp.mjs",
+    "src/auth-mediation/runhost-client.mjs",
+    "src/auth-mediation-runhost.mjs",
     "src/auth-mediation-caller-sockets.mjs",
     "src/auth-mediation-protocol.mjs",
     "src/auth-mediation-ipc.mjs",
