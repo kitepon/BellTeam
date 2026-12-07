@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { seatCommandSpec } from '../seat-command.mjs'
 import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
+import { CLICK_ERRORS, clickTargetExpression } from './interact.mjs'
 import { PASSKEY_SHIM_SOURCE } from './login.mjs'
 import { browserError } from './settings.mjs'
 import { WEBRTC_BINDING, WEBRTC_HOST_SOURCE, WEBRTC_WORLD, webrtcCall } from './webrtc.mjs'
@@ -36,7 +37,7 @@ function sidecarJsonRequest(endpoint, method, path, body = null) {
   })
 }
 
-export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
+export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
   const launched = await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/ensure', { profileSlot })
   if (!launched?.wsEndpoint) throw browserError('BROWSER_SIDECAR_INVALID', 502, 'Sidecar did not return a CDP WebSocket endpoint')
   // The sidecar's Chromium listens on its own loopback only; the parent reaches CDP through the sidecar: its unix socket, or http://host:port on the project network.
@@ -56,6 +57,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
       if (msg.error) reject(new Error(msg.error.message || 'CDP error'))
       else resolve(msg.result)
     } else if (msg.method) {
+      // An open JS dialog freezes every CDP call on the tab (Play Console's "leave site?" hung navigate and snapshot for good): answer it.
+      if (msg.method === 'Page.javascriptDialogOpening') {
+        const accept = ['beforeunload', 'alert'].includes(msg.params?.type)
+        void sendCdp('Page.handleJavaScriptDialog', { accept }, msg.sessionId).catch(() => {})
+      }
       for (const fn of eventListeners) { try { fn(msg) } catch {} }
     }
   })
@@ -68,7 +74,13 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   function sendCdp(method, params = {}, sessionId = undefined) {
     const id = nextId++
     return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject })
+      // A CDP call that never answers must end in an error the caller can read, not in the tool's own 60s timeout.
+      const timer = setTimeout(() => {
+        pending.delete(id)
+        reject(browserError('BROWSER_CDP_TIMEOUT', 504, `Chromium did not answer ${method} within ${cdpTimeoutMs / 1000}s (page busy or blocked)`))
+      }, cdpTimeoutMs)
+      timer.unref?.()
+      pending.set(id, { resolve: value => { clearTimeout(timer); resolve(value) }, reject: error => { clearTimeout(timer); reject(error) } })
       ws.send({ id, method, params, ...(sessionId ? { sessionId } : {}) })
     })
   }
@@ -158,22 +170,32 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
       if (sid) await sendCdp('Page.stopScreencast', {}, sid).catch(() => {})
     },
 
-    async snapshot(targetId) {
+    // Visible elements first, so a heavy SPA's hidden controls do not crowd the real buttons out of the cap.
+    async snapshot(targetId, { maxInteractive = 80, maxText = 12000 } = {}) {
       const sid = await ensureAttached(targetId)
+      const limit = Math.min(300, Math.max(1, Math.round(Number(maxInteractive) || 80)))
+      const textLimit = Math.min(50_000, Math.max(200, Math.round(Number(maxText) || 12000)))
       const evalRes = await sendCdp('Runtime.evaluate', {
-        expression: `(() => ({
-          url: location.href,
-          title: document.title,
-          text: (document.body?.innerText || '').slice(0, 12000),
-          interactive: Array.from(document.querySelectorAll('a,button,input,select,textarea,[role="button"]')).slice(0, 80).map((el, i) => ({
-            index: i,
-            tag: el.tagName.toLowerCase(),
-            type: el.getAttribute('type') || '',
-            text: (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 80),
-            id: el.id || '',
-            name: el.getAttribute('name') || ''
-          }))
-        }))()`,
+        expression: `(() => {
+          const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+          const all = Array.from(document.querySelectorAll('a,button,input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="checkbox"],[onclick]'))
+          const picked = all.filter(shown).concat(all.filter(el => !shown(el))).slice(0, ${limit})
+          return {
+            url: location.href,
+            title: document.title,
+            text: (document.body?.innerText || '').slice(0, ${textLimit}),
+            totalInteractive: all.length,
+            interactive: picked.map((el, i) => ({
+              index: i,
+              tag: el.tagName.toLowerCase(),
+              type: el.getAttribute('type') || '',
+              text: (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 80),
+              id: el.id || '',
+              name: el.getAttribute('name') || '',
+              visible: shown(el)
+            }))
+          }
+        })()`,
         returnByValue: true,
       }, sid)
       return evalRes?.result?.value ?? { url: '', title: '', text: '', interactive: [] }
@@ -256,21 +278,27 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
 
     async interact(targetId, payload) {
       const sid = await ensureAttached(targetId)
+      // A page-side exception or a target that matched nothing is an error the Bot must see, never {ok:true}.
+      const evaluate = async expression => {
+        const res = await sendCdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sid)
+        if (res?.exceptionDetails) throw browserError('BROWSER_INTERACT_FAILED', 422, res.exceptionDetails.exception?.description ?? res.exceptionDetails.text ?? 'Page script failed')
+        return res?.result?.value
+      }
+      const clickAt = async (x, y) => {
+        for (const type of ['mousePressed', 'mouseReleased']) await sendCdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, sid)
+      }
       if (payload.action === 'click') {
-        if (typeof payload.selector === 'string' && payload.selector) {
-          await sendCdp('Runtime.evaluate', {
-            expression: `(() => { const el = document.querySelector(${JSON.stringify(payload.selector)}); if (!el) throw new Error('Selector not found'); el.focus?.(); el.click(); return true })()`,
-            awaitPromise: true,
-          }, sid)
+        if ((typeof payload.selector === 'string' && payload.selector) || (typeof payload.text === 'string' && payload.text)) {
+          const target = await evaluate(clickTargetExpression(payload))
+          if (!target || target.error) throw browserError(`BROWSER_INTERACT_${target?.error ?? 'NOT_FOUND'}`, 404, CLICK_ERRORS[target?.error] ?? CLICK_ERRORS.NOT_FOUND)
+          await clickAt(target.x, target.y)
         } else if (typeof payload.x === 'number' && typeof payload.y === 'number') {
-          await sendCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: payload.x, y: payload.y, button: 'left', clickCount: 1 }, sid)
-          await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: payload.x, y: payload.y, button: 'left', clickCount: 1 }, sid)
-        }
+          await clickAt(payload.x, payload.y)
+        } else throw browserError('BROWSER_INTERACT_NO_TARGET', 400, 'click needs selector, text, or x and y')
       } else if (payload.action === 'type') {
         if (typeof payload.selector === 'string' && payload.selector) {
-          await sendCdp('Runtime.evaluate', {
-            expression: `(() => { const el = document.querySelector(${JSON.stringify(payload.selector)}); if (!el) throw new Error('Selector not found'); el.focus(); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); })()`,
-          }, sid)
+          const found = await evaluate(`(() => { let el; try { el = document.querySelector(${JSON.stringify(payload.selector)}) } catch { return 'INVALID_SELECTOR' } if (!el) return 'NOT_FOUND'; el.focus(); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()`)
+          if (found !== 'ok') throw browserError(`BROWSER_INTERACT_${found}`, 404, CLICK_ERRORS[found] ?? CLICK_ERRORS.NOT_FOUND)
         }
         if (typeof payload.text === 'string') await sendCdp('Input.insertText', { text: payload.text }, sid)
       } else if (payload.action === 'press') {

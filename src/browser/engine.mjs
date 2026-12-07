@@ -363,8 +363,9 @@ export function createBrowserService({
       reaperTimer.unref?.()
     },
 
+    // Sessions waiting for the Owner come first: the panel connects to the first one, so the Owner signs in where the Bot is waiting.
     listSessions() {
-      return [...sessions.values()].map(s => ({
+      return [...sessions.values()].sort((a, b) => Boolean(b.handoffReason) - Boolean(a.handoffReason)).map(s => ({
         sessionId: s.sessionId,
         ownerBotId: s.ownerBotId,
         engine: s.engine,
@@ -450,10 +451,10 @@ export function createBrowserService({
       return { sessionId, currentUrl: safeUrl }
     },
 
-    async snapshot({ actorKind, botId = null, sessionId }) {
+    async snapshot({ actorKind, botId = null, sessionId, maxInteractive, maxText }) {
       const session = requireSessionForActor(sessionId, { actorKind, botId })
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
-      return session.driver.snapshot(session.activeTargetId)
+      return session.driver.snapshot(session.activeTargetId, { maxInteractive, maxText })
     },
 
     async interact({ actorKind, botId = null, sessionId, ...payload }) {
@@ -486,6 +487,8 @@ export function createBrowserService({
       const ownerBotId = session.ownerBotId
       session.handoffReason = null
       broadcastState(session)
+      // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
+      if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
       return { ok: true, sessionId, ownerBotId }
     },
 
