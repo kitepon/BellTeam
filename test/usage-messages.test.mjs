@@ -18,10 +18,10 @@ test('message returns the Japanese source text, fills named values and refuses a
 })
 
 test('every catalog key is used by the onboarding or harness-auth source, and no user text stays in code', () => {
-  const code = ['onboarding.mjs', 'harness-auth.mjs', 'usage/http-api.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n')
+  const code = ['onboarding.mjs', 'harness-auth.mjs', 'usage/http-api.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs', 'retired-harness.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n')
   for (const key of Object.keys(catalog))
     assert.ok(code.includes(`'${key}'`) || key.startsWith('auth.loginUnsupported.') && code.includes('auth.loginUnsupported.'), `unused catalog key ${key}`)
-  const literals = ['onboarding.mjs', 'harness-auth.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n').split('\n').filter(line => !/^\s*\/\//u.test(line)).join('\n').match(/'[^'\n]*[\u3040-\u30ff\u4e00-\u9fff][^'\n]*'/gu)
+  const literals = ['onboarding.mjs', 'harness-auth.mjs', 'harness-cli.mjs', 'usage/harness-cli-notice.mjs', 'retired-harness.mjs'].map(name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')).join('\n').split('\n').filter(line => !/^\s*\/\//u.test(line)).join('\n').match(/'[^'\n]*[\u3040-\u30ff\u4e00-\u9fff][^'\n]*'/gu)
   assert.equal(literals, null)
 })
 
@@ -88,4 +88,38 @@ test('setup and harness-auth answers follow Accept-Language; ja, no header, othe
   assert.equal(errorText(Object.assign(new Error('Aiterm says no'), { code: 'SETUP_AUTH_REQUIRED' }), 'fr'), undefined, 'a dynamic Aiterm message is never replaced')
   assert.equal(errorText(typed('UNKNOWN_CODE', 500), 'fr'), undefined)
   assert.equal(localizeJsonText('{"a":"x"}', 'fr'), '{"a":"x"}')
+})
+
+test('install sentences with a version, a reason or an AI name come back in the locale, with the values carried over', async () => {
+  const { cliNotice } = await import('../src/usage/harness-cli-notice.mjs')
+  const body = JSON.stringify({ install: { message: catalog['cli.state.installed'].replace('{version}', '1.2.3'), lastError: { message: catalog['cli.reason.network'] } },
+    failed: catalog['cli.state.failed'].replace('{reason}', catalog['cli.reason.timeout']), notice: cliNotice('codex', 'installing') })
+  const fr = JSON.parse(localizeJsonText(body, 'fr-FR'))
+  assert.equal(fr.install.message, message('cli.state.installed', { version: '1.2.3' }, 'fr'))
+  assert.ok(fr.install.message.includes('1.2.3') && !/[\u3040-\u30ff]/u.test(fr.install.message))
+  assert.equal(fr.install.lastError.message, message('cli.reason.network', {}, 'fr'))
+  assert.equal(fr.failed, message('cli.state.failed', { reason: message('cli.reason.timeout', {}, 'fr') }, 'fr'), 'the install reason is localized inside the sentence')
+  assert.equal(fr.notice, message('cli.notice.installing', { name: 'Codex' }, 'fr'))
+  assert.equal(JSON.parse(localizeJsonText(body, 'ja')).install.message, catalog['cli.state.installed'].replace('{version}', '1.2.3'))
+  assert.equal(localizeJsonText('{"x":"なにか別の文です。"}', 'fr'), '{"x":"なにか別の文です。"}', 'an unknown sentence is left alone')
+})
+
+test('GET /api/setup returns the install sentence in the app language (the Centi finding)', async () => {
+  const { HarnessCli } = await import('../src/harness-cli.mjs')
+  const cli = new HarnessCli({ probe: async () => ({ installed: true, version: '1.2.3', source: 'image' }), install: async () => {}, onChange: () => {} })
+  await cli.recheck('claude')
+  const install = cli.view('claude')
+  const onboarding = { status: async () => ({ phase: 'select_harness', harness: null, harnesses: [{ id: 'claude', name: 'Claude', install }], guideBotId: null, complete: false, auth: null }) }
+  const api = createUsageApi({ onboarding, captureUsageContext: () => ({ kind: 'owner', botId: null }) })
+  const call = async language => {
+    const req = Object.assign(Readable.from([Buffer.from('{}')]), { method: 'GET', headers: { ...(language ? { 'accept-language': language } : {}) } })
+    const res = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
+    await api(req, res, new URL('/api/setup', 'http://fixture.local'))
+    return res.body.harnesses[0].install.message
+  }
+  const ja = await call(undefined)
+  assert.match(ja, /バージョン/u)
+  const de = await call('de,en;q=0.5')
+  assert.ok(!/[\u3040-\u30ff]/u.test(de), de)
+  assert.ok(de.includes('1.2.3'))
 })

@@ -62,16 +62,16 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (!internal && !terminalIds.length && (harness === 'antigravity' || !harness && request.method === 'GET'))
         await harnessAuth.prepareAntigravity?.(() => context('harnessCli.recheck'))
       if (harness === 'antigravity' && !terminalIds.length && !harnessAuth.list().harnesses.some(item => item.id === harness))
-        throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, 'このBellTeamの本体は、Antigravityの導入にまだ対応していません。')
+        throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, message('auth.antigravityInstallUnsupported'))
       const slots = url.searchParams.getAll('slot')
-      if (slots.length > 1 || slots.length && !harness) throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, '認証するアカウントを選んでください。')
+      if (slots.length > 1 || slots.length && !harness) throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, message('auth.slotInvalid'))
       const options = terminalIds.length ? { terminalId: terminalIds[0] } : slots.length ? { slot: harnessAuthSlot(harness, slots[0]) } : {}
       if (action === 'install') {
         const entry = () => harnessAuth.list().harnesses.find(item => item.id === harness)
-        if (!entry()) throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, 'AIの種類を選んでください。')
+        if (!entry()) throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
         if (request.method === 'POST') await started(harnessAuth.install(harness, await context('harnessCli.install')))
         else if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        if (!entry().install) throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, 'このBellTeamの本体は、入れる機能にまだ対応していません。BellTeamを更新してください。')
+        if (!entry().install) throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, message('onboarding.installUnsupported'))
         return json(response, 200, { harness, install: entry().install })
       }
       // The module IPC carries only the code, so the parent writes the plain sentence from the state it already holds.
@@ -81,7 +81,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
           const text = { HARNESS_AUTH_TERMINAL_UNAVAILABLE: 'auth.terminalUnavailable', HARNESS_AUTH_REMOTE_TARGET_CHANGED: 'auth.remoteTargetChanged' }[error?.code]
           if (text) error.publicMessage = message(text, {}, request.headers?.['accept-language'])
           if (error?.code === 'HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED')
-            error.publicMessage = '再認証を始める前にAitermの接続が切り替わりました。もう一度「認証し直す」を押してください。'
+            error.publicMessage = message('auth.reloginConnectionChanged')
           throw error
         }
       }
@@ -205,12 +205,12 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (request.method === 'POST' && url.pathname === '/api/subscription/refresh')
         return json(response, 200, { subscription: await subscriptions.refresh({}, await context('subscriptions.refresh')) })
       if (request.method === 'POST' && url.pathname === '/api/subscription/setup-test') {
-        if (onboarding && !onboarding.snapshot().complete) return json(response, 409, { error: 'SETUP_GUIDE_REQUIRED', message: '案内役との会話で初期設定を進めてください。' })
+        if (onboarding && !onboarding.snapshot().complete) return json(response, 409, { error: 'SETUP_GUIDE_REQUIRED', message: message('setup.guideRequired') })
         const { botId } = await readJson(request, 4096)
         await bots.refresh?.()
         const bot = bots.get(botId)
         if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
-        if (!transport.isIdle(bot.id)) throw new SubscriptionAccessError('SETUP_BOT_BUSY', 409, 'メンバーが作業中です。完了してから動作確認してください。')
+        if (!transport.isIdle(bot.id)) throw new SubscriptionAccessError('SETUP_BOT_BUSY', 409, message('setup.botBusy'))
         return json(response, 200, await subscriptions.runSetupTest(bot.id, () => transport.setupTest(bot), await context('subscriptions.runSetupTest')))
       }
       return json(response, 404, { error: 'NOT_FOUND' })
