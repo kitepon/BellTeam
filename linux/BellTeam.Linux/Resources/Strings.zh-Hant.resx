@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>無法寫入 Apple 返回記錄。{0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>撤回</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0}已撤回</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>答覆</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>、</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>附件：{0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>已複製</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>複製續行文字</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>目前保留中。取消保留後可再次回覆。</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>給 AI 的指示</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>不選選項，撰寫指示後回覆</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>取消保留</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>設為保留</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>在計畫圖查看</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>留言（選填）</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>附加檔案</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>無法附加檔案。{0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>每個檔案上限為20MB。</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>核准箱不接受此類檔案。</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>選取選項後，這裡的留言與附件也會一併送出。</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>開啟與{0}的聊天</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>正在傳送答覆…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>選擇答覆</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>回覆</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>取消</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>撰寫指示後回覆</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>請輸入給 AI 的指示</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>傳送指示</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>與工作的連結</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>開啟計畫圖工作</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>選取核准項目後會顯示相連工作。</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>選取核准項目後會在此顯示詳細資料。</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>AI 建議：{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>收到 {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>期限 {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>背景</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>在瀏覽器開啟連結</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>附件</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>這是從 BellTeam 外部送來的核准項目</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>進度</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>已回覆。工作已完成。</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>此核准項目與工作內容不一致。請在計畫圖確認。</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>回覆後工作會完成，並可繼續下一項工作。若答覆無法決定，工作中會插入新的核准項目。</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>建議</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>、建議</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>附件圖片 {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>附件圖片</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>立即嘗試</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>再試一次</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>重新確認</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>計畫圖工作正等待此答覆</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>期限</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>返回列表</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>來自外部</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>已回覆</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}、{1}、{2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>已與計畫圖連動。核准項目會連結至計畫圖工作。</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>解除</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>連結</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>重新載入</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>尚未連結計畫圖。連結後，核准項目會連結至計畫圖工作。</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>無法讀取連動狀態。請稍候再重新載入。</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>計畫圖連動</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>重新開啟</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>核准箱畫面似乎未開啟。請按「重新開啟」。</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>重新連結</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>返回</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>查看全部</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>已隱藏 {0} 個外部核准項目。</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>已隱藏 {0} 個 BellTeam 核准項目。</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>沒有符合篩選條件的核准項目。</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>查看已完成</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>保留 {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>此裝置尚無法使用核准箱。請用 Approval Box 應用程式回覆。</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>關閉</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>全部</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>外部</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}項</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>完成</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>核准箱</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>核准箱，{0}項待回覆</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>即時</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>今日答覆</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>待回覆</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>急件</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>保留</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>授權等候逾時。請重新連線。</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>無法載入保留中的圖片。</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>請選擇成員。</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>選擇{0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>無法載入圖片。</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>無法載入圖片資訊。
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>等待顯示圖片</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>目前的小圖</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>目前的大圖</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>變更圖片</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>調整圖片</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>正在確認圖片資訊…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>確認儲存結果</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>捨棄選擇</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>重新載入圖片資訊</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>刪除小圖</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>刪除大圖（恢復為小圖）</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>拖曳圖片，將要使用的部分對準框內。</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>縮放</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>縮放大頭貼圖片</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>大頭貼圖片裁切位置</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>移除照片</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>儲存後將移除照片。</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>選擇圖片</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>無法開啟圖片調整畫面。</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>大頭貼格式不符。</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>圖片</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>無法載入圖片。{0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>無法載入照片。</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>無法儲存原始圖片。請選擇其他圖片。</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>將 Antigravity 已解除的上限同步至 BellTeam 的記錄。要解除此帳號已確認的上限嗎？</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>解除 Antigravity 上限</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>刪除驗證</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>要刪除 Claude 的{0}驗證嗎？執行中的席位在重新啟動前會繼續使用目前的驗證。若要再次使用，請重新登入。</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>已刪除 Claude 的{0}驗證。</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>此版本無法刪除驗證。</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>無法刪除驗證。{0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>不要刪除</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>解除上限記錄</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>已解除 {0} 筆上限記錄。</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>將 Claude 已解除的上限同步至 BellTeam 的記錄。要解除此時段已確認的上限嗎？</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>沒有已解除的上限記錄。目前顯示現有上限。</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>目前沒有上限記錄。</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>解除 Claude {0} 的上限</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>此主程式無法解除上限記錄。</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>登入此伺服器</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>用伺服器代碼進入</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>用代碼登入</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>變更連線目標</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>伺服器主控台代碼</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>無法變更釘選狀態。{0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>取消釘選</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>釘選</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>找不到 D-Bus 工作階段匯流排。</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>無法顯示桌面通知。{0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>尚未連線至 D-Bus。</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>通知已停止。{0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>無法確認更新通知候選項目。</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>有可用更新。請在 Update 中查看。</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>無法變更通知設定。{0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+通知的結束處理也未能完成。{0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>開啟</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>僅在應用程式執行時通知。</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>通知已關閉。</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>此裝置的角色</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>裝置核准回覆的 QR</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>從無法使用的父裝置接手</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>此裝置是父裝置。</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>其他裝置的加入代碼</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>核准其他裝置</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>正在確認…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>將產生加入代碼的裝置登記為子裝置。</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>核准</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>原有父裝置將取消登記。此裝置會成為父裝置，其他子裝置則會保留。</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>使用 Apple 接手</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>使用 Google 接手</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>請在產生加入代碼的裝置上開啟此回覆。</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>無法確認裝置角色。</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>取消</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>儲存</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>無法確認操作結果。請確認目前狀態。
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>新增模式</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>新增切換目標</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>所有強度</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>無法載入伺服器最新設定。編輯內容仍保留。</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>正在確認伺服器最新設定…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>請選擇</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>設定已在其他畫面更新。編輯內容仍保留。</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>不指定</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>刪除</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>設定 AI 達到使用上限時的切換順序。</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>關閉編輯</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>下移</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>此畫面的編輯內容</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>將刪除所有模式。</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>模式{0}與{1}的常用 AI 條件重疊。</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>編輯</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>推理強度</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>尚未設定備援切換。</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>常用 AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>無法儲存設定。請確認所選 AI、模型、推理強度及模式數量。</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>伺服器最新設定</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>正在載入備援設定…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>模型</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>常用 AI 的條件重疊。請變更模型或推理強度。</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>請以 Owner 身分登入以開啟此設定。</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>模式 {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>模式最多 10 個。</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>無法載入備援設定或模型選項。</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>重新載入</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>將自動重試載入。</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>以編輯內容覆寫</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>無法儲存設定。編輯內容仍保留。</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>已儲存備援設定。</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0}（已儲存）</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>正在儲存…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>請為各階段選擇AI與模型。</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>每種模式最多可設4個切換目標。</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>切換目標 {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>備援</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>此伺服器尚無法設定備援。</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>無法確認儲存回應。編輯內容仍保留。</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>上移</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>使用伺服器設定</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>正在載入…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>無法讀取附加功能設定。請確認連線與驗證。</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>啟用</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>請先登錄必要項目再啟用。機密值不會傳送至對話。</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>設定已儲存，但無法套用。請確認設定後再次儲存。</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>設定</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>已登錄；僅變更時輸入</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>未設定</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>儲存時刪除已登錄的值</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>設定已儲存，但無法套用。請關閉後確認最新狀態。</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>留言（選填）</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>留言</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>（圖片）</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>要轉寄的發言</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>轉寄至</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>轉寄</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>正在{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1張圖片</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0}張圖片</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>已排除{0}個非圖片檔案（或過大的圖片），目前尚無法傳送。</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>分享內容</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>分享至</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>分享</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>編輯</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>暫停</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>繼續</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>取消</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>目前無法為此成員設定目標。</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>目前的目標無法操作{0}。</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>{0}的目標</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>要變更的項目</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>若預算留空，將不變更目前的設定。</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>變更目的會重設使用量。</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>對話已變更。請關閉此編輯畫面，從目前的目標重新編輯。</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>目的</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Token預算</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>請逐項儲存目的與預算。</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Token預算（選填）</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>不指定</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>更新目標</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>無法確認目前的目標。請更新狀態。</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>無法取得目標狀態。</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>更新狀態</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>設定目標</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>目標</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>已設定的目標與目前取得的狀態。</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>無法載入目標</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>請更新後再確認。</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>無法確認目前的目標</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>請更新狀態後再確認。</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>尚未設定目標</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>無法取得目標</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>正在確認目標</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>不支援目標</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>休止中</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>傳回了其他AI的驗證狀態。</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>傳回了其他帳號的驗證狀態。</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>要重新驗證AI嗎？</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>不要開始</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>放棄目前的驗證並開始</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>安裝AI</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>無法開啟官方網站。{0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>使用者代碼</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>官方頁面顯示的驗證碼</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>完成驗證</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>驗證所需輸入</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>送出輸入</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>重新驗證</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>驗證</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>驗證狀態</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>正在等待於官方網站完成驗證。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>已驗證。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>請確認驗證所需的操作。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>驗證失敗。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>正在確認官方狀態。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>無法讀取驗證狀態。</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>前往官方網站驗證</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>無法讀取狀態，將重新讀取。{0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>正在開始…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>無法使用剪貼簿。</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>無法啟動 xdg-open：{0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open 以 {0} 結束：{1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>無法用其他應用程式開啟。請下載後開啟已儲存的圖片。</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>無法用其他應用程式開啟。找不到可開啟此圖片的應用程式。請下載後開啟已儲存的圖片。</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>儲存圖片</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>連線 {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>無法讀取 BellTeam 的催辦設定回應。</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>計畫圖設定</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>返回列表</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>有可開始或進行中的任務時，通知有空的負責人。</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>正在載入設定。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>此伺服器無法變更催辦設定。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>沒有讀取催辦設定的權限。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>伺服器無法回應。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>無法讀取伺服器傳來的設定。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>無法連線至伺服器。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>未在時限內收到伺服器回應。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>無法從伺服器載入設定。</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} 將重試。</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>正在儲存設定。</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>無法儲存設定。</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>開啟</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>關閉</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>每分鐘催辦</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>未確認</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}、{1}、完成 {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}、完成 {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>統籌</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>完成 {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>催辦</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>與統籌對話</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>關閉連線</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>連線</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>計畫圖</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>無</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0}・{1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}、{1}、由 {2} 製作</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>新增計畫圖</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>無法開啟對話。請從主視窗重試。</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>尚無已完成的任務。</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>無法繼續讀取。</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>返回{0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>所有計畫圖</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>有阻擋</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>，{0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}。按下後僅醒目顯示此成員的任務</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>，統籌的計畫圖</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}。返回列表</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>重新連線中</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>完成</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>進行中</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>阻擋</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} 項</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>沒有已連線的任務。</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>製作者</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>開啟對話</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>無法與名單外的成員開啟對話。</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>前往任務</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>關閉詳細資料</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>設計備註</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>完成條件</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>核准</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>開啟核准</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>前置任務</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>後續任務</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>，顯示中</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>檢視</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>樹狀</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>負責人</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>記錄 {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>開啟連線，{0} 項</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>開啟連線</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>若要停止訂閱，請至購買商店的訂閱管理取消。</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>訂閱來自購買的商店，此操作不會取消。請至該商店的訂閱管理取消。</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>無法確認操作結果。請更新目前狀態後確認。
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>已回覆</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>成員未等待此確認</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>工具</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>已允許</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>已拒絕</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>允許</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>拒絕</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>其他（文字回答）</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>回答：{0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>傳送</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · 執行確認</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · 請選擇</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>載入全文</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>無法載入全文。{0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>變更後</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>變更前</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>檔案變更</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>結束代碼 {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>因超過顯示長度，已省略部分內容。</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>登入 Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>確認 BellTeam 訂閱</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>新增</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>建立房間</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>處理中</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>傳送第一則訊息吧。</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>無法載入對話</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>請重新載入。</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>重新載入</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>最新</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>停止結果</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>訊息</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter 傳送・Shift+Enter 換行</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>對話</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>取消回覆</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>與團隊，同桌共事。</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>選擇左側的成員或房間，開始對話。</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>搜尋  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>傳送  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>匯出對話</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>回覆對象</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>側邊欄寬度</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>計畫圖（Ctrl+5）</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>設定（Ctrl+,）</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>成員與房間</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>搜尋成員與房間（Ctrl+K）</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>帳戶上限</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>排程</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>排程（Ctrl+2）</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>目標（Ctrl+3）</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>關聯圖</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>關聯圖（Ctrl+4）</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>有可用更新。開啟更新</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>更新</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON 檔案</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>詳細面板</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>詳細面板（Ctrl+Shift+I）</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>使用</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>調整圖片</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>新增成員</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>建立房間</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>編輯房間</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>請先完成操作，再切換畫面。</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>清除搜尋</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>附加檔案</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>附加檔案。拖曳至此，圖片也可貼到輸入框</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>停止目前操作</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>傳送</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>傳送（Enter）</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>重新連線</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>連線目標</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>請先完成操作，再變更連線目標。</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>請先連線到通知的連線目標，再開啟更新中心。</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>請先連線到通知的連線目標，再開啟對話。</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>找不到通知的對話。請重新整理成員與房間清單。</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>無法載入貼上的圖片。</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>無法儲存視窗位置。{0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>無法啟動的原因</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>請先完成操作，再開啟對話。</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>找不到 Approval Box 成員的對話。請重新整理成員與房間清單。</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>新訊息</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>找不到計畫圖成員的對話。請重新整理成員與房間清單。</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>Linux 版尚未支援{0}。</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>成員間聯絡</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>伺服器安裝指南</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>找不到關聯圖成員的對話。請重新整理成員與房間清單。</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>停止{0}目前的操作</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>的訊息片段回覆</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>的回覆</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>與{0}聊聊</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>輸入訊息…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>最新</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>找不到</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>搜尋成員與房間</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>無法開啟連結。{0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown 顯示含不支援的元素：{0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>刪除</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>名稱</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>裝置與資料夾</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>背景・外觀・關係</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>個性・思維</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>語氣</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>負責的工作</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>個人資料</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>房間名稱</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>此房間共享的工作</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>房間</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>職稱</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>預設傳送對象</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>刪除房間</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>主題色</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>紫色</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>玫瑰色</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>靛藍色</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>更換小圖</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>成員</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>無法載入模型候選項目。</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>編輯成員</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0}（目前設定）</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>模型</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>思考深度</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>模型 ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>固定 AI 設定</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>選擇大圖</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>確認刪除結果</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>刪除成員</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>重新調整小圖</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>更換大圖</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>重新調整大圖</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>將大圖還原為小圖</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI 預設值</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>其他</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>連線已中斷。</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>快速模式</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>固定</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>首頁</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>上一層</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>目前位置</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>選擇此資料夾</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>資料夾名稱</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>建立</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>新增資料夾</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>正在載入裝置清單…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>管理裝置</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>重新載入</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>資料夾</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>選擇資料夾</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>輸入路徑</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>其他方式</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>此 BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0}（找不到登錄）</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>此 BellTeam 尚不支援裝置登錄</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>此 BellTeam 尚不支援成員裝置設定</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>已儲存的裝置「{0}」不在登錄中。請選擇其他裝置或重新登錄裝置。</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>未選擇</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>在此 BellTeam 內執行（與以往相同）。</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>席位會在所選裝置的此資料夾中啟動。資料夾須為該裝置上的絕對路徑。不會在其中建立 BellTeam 檔案。</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>執行位置</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity（僅限機器模式）</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>分身</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>引用回覆</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>回覆</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>複製</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>回覆給 {0}：{1}。按下可前往原始訊息。</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}。{1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>複製此訊息</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>轉寄此訊息</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>回覆此訊息</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>驗證完成。請確認後開始與引導員對話。</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>驗證失敗。請查看顯示的原因。</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>正在等待官方驗證完成。</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>開啟官方網站</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>無法確認官方網站 URL。請更新狀態。</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>傳送驗證碼</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>無法確認操作對象。請更新狀態。</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>開始使用 BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>先選擇要使用的 AI，並在官方網站驗證。之後可一邊與引導員對話，一邊完成設定。</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>官方驗證</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>確認驗證並開始</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>更新驗證狀態</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>變更使用的 AI</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>驗證畫面已更新。請確認狀態後再操作。</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>請完成官方驗證後再確認一次。</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>驗證碼</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>找不到 1Password 整合設定。</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>服務帳號權杖</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>查看建立方式</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>貼上的權杖儲存後不會顯示在畫面上，也不會傳送到對話中。</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>無法載入設定</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>貼上以 ops_ 開頭的權杖</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>正在確認整合…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>已儲存，但無法更新畫面（{0}）</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>儲存並確認整合</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>與 1Password 整合</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI 與操作</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>AI 類型</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>偏好模型</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>偏好思考深度</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>帳號</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>查看 Bot 畫面</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>重新啟動對話工作階段</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>大圖操作</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>小圖操作</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>上線</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>離線</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>無法載入計畫圖清單。正在重試…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>開啟計畫圖「{0}」</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>正在重新啟動…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>無法載入大圖。</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>正在儲存圖片…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>查看{0}的儲存結果</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>捨棄{0}的選擇</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>選擇成員或房間後，詳細資料會顯示在此處。</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>參與成員</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>已重新啟動對話。</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>無法確認訂閱狀態。請再確認一次。{0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>已複製圖片</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>上一張（←）</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>下一張</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>下一張（→）</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>關閉（Esc）</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>下載</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>下載（Ctrl+S）</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>以其他應用程式開啟</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>以其他應用程式開啟（Ctrl+O）</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>複製圖片</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>複製圖片（Ctrl+C）</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>上一張</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>無法載入圖片</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>已用其他 App 開啟</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>載入中…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>尚未載入圖片。</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>找不到視窗。</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>已儲存 {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>開啟 {0} 張圖片</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>開啟圖片</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>正在載入圖片…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>依名稱或保管庫篩選</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>輸入方式</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>無法確認登錄結果。請關閉後查看最新狀態。</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · 輸入機密資訊</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>未知的回覆狀態：{0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>開啟安全輸入欄</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>已登錄</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>已取消輸入</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>未知的輸入狀態：{0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>無法通知 AI。請在聊天中告知已完成。</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · 請選擇</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>拒絕輸入</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>要刪除此排程嗎？</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>立即執行</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>{0}的排程 {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>請選擇負責人。</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>請輸入執行日期時間。</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>日</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>一</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>二</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>三</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>四</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>五</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>六</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>僅一次</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>每小時</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>每天</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>每週</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>每隔數天</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>每隔數小時</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron 式</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} 分</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>編輯排程</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>新增排程</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>團隊受託工作的後續安排。</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>無法載入排程</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>尚無排程</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>可從右上角的＋新增。</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>成員／房間</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>重複</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>執行日</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>執行時間</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>執行日期時間</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>每小時第幾分</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>時間</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>每隔 {0} 天</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>開始日</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>每隔 {0} 小時</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>開始 {0} 時</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>結束 {0} 時</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>執行分鐘</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>排程名稱</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>執行內容</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>執行時機</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>類型</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>指令</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>委託內容</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>要執行的指令</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>減少</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>增加</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0}（時）</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0}（分）</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>正在要求權限</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>數字{0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>{0}的畫面</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>取消</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>確定</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>中斷</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>數字</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>左</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>上</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>下</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>右</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>返回個人資料</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot 畫面</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>等待回應</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>運作中</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>已停止</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>無法確認</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>讀取執行記錄</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>確認並回覆核准</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>回覆問題與核准卡片</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>切換執行模式</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>取得席位詳細資訊</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>壓縮對話</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>審查</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>操作 MCP</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>還原變更</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>席位運作狀態</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>各操作的支援狀態</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>找不到此成員。</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>目前無法查看席位詳細資訊。</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>支援</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>不支援</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>關閉</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>預設模型</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>實際模型 {0} · 推理深度 {1} · 模式 {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>尚未確認執行中席位的設定。</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>席位狀態</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>{0} 的席位狀態</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>無法取得此席位執行中的設定。</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>正在取得席位狀態…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>席位的 MCP 伺服器</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} 的模型設定</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok 不支援 Plan 模式。</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>重新連線</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>更新</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>已儲存模型 {0} · 推理深度 {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>已儲存模式 {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>已儲存模式。尚未確認是否套用至執行中的席位。</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>已儲存模型設定。</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan 關閉</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan 開啟</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>已儲存模式並傳送至執行中的席位。</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>需確認</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>無法取得席位狀態。{0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>未確認</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>個人檔案與你的規則</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>僅淡入</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>依序由下浮現</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>撰寫工作摘要的 AI</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>團隊規則</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>待處理</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>你</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>App 版本</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>AI 驗證</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>AI 驗證失效或要改用其他帳號登入時使用。</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>成員清單中的「目前工作」由團隊中的一位 AI 彙整。</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>使用 BellTeam</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>伺服器本體與初始設定指南免費。伺服器與 AI 使用你自己的訂閱。</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>隱私權政策</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>支援</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>目前連線</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>伺服器</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>登入方式</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>從相同網路直接連線</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>重新連線至其他伺服器</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>將返回重新選擇連線目標的畫面。伺服器上的對話與設定不會消失。</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>登出</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>無法讀取此電腦的設定。{0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>開啟對話方式</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>無法儲存此設定。{0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>重新開啟對話後生效。</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>附加功能</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>未設定的功能會停用。也可透過與引導員對話設定。</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>無法確認 Claude 帳號。
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>帳號清單中沒有 Claude 項目。</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>對話記錄與第一個帳號分開</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>正在確認 AI 類型。</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>無法確認 AI 類型。
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>更新清單</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>此伺服器版本無法設定。</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>狀態</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>無法在此畫面設定通知。</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>此裝置</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>在此裝置接收通知</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>儲存後不一定會立即產生摘要。請在成員清單確認摘要狀態。</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>已儲存的設定：{0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>已儲存。</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>正在載入模型選項…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>請選擇</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0}（不在目前選項中）</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>CLI 預設（未指定推理深度）</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>刪除連結</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>連結</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>你的規則</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>全體團隊都會遵守的個人相關指示。</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>請輸入名稱。</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>個人檔案已完成儲存。無法確認你的規則是否儲存成功。
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>已儲存</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>X 的 URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>GitHub 的 URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>新增連結</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>停止所有成員的 AI</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>無法載入全體停止狀態。請確認連線後再試。</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>重新確認狀態</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>操作失敗。請稍候再試。</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>無法更新狀態。{0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>設為 ON 後會向所有成員發送停止指示，並停止接受新要求。仍可閱讀對話。</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>禁止規則</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI 使用工具前會檢查的規則。標準規則僅供閱讀，附加規則可在此修改。儲存後會從下次呼叫工具起生效。</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>正在載入禁止規則…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>只有 Owner 可查看禁止規則。</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>此伺服器尚不支援禁止規則。</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>禁止規則介面無法使用。正在等待伺服器端完成準備。</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>無法載入禁止規則：{0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>標準規則（唯讀）  {0} 條</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>附加規則</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>在此輸入附加規則。空白儲存會刪除所有附加規則。</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>已儲存的附加規則  {0} 條：{1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>沒有已儲存的附加規則。</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>驗證</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>正在驗證…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>驗證通過。尚未儲存。</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>第 {0} 行：{1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>已儲存。下次呼叫工具時生效。</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>驗證未通過，因此未儲存。</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>另一個畫面已變更禁止規則。輸入內容仍保留。</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>載入最新內容</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>以此內容覆寫儲存</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>無法確認是否已儲存。輸入內容仍保留。請再次儲存。</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>處理方式：{0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>阻止</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>警告</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>僅記錄</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>無法傳送：{0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>重新載入</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>傳送中…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>無法在此畫面開啟。</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>新增裝置</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>Linux 版不會讀取這台電腦的主機金鑰。</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>姓名、照片、簡介，以及團隊須遵守的個人規則</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>應用程式版本與連線目標</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>一次停止所有 AI 運作</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI 帳號與撰寫工作摘要的 AI</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>執行成員席位的裝置及其金鑰</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>使用傳送通知等功能的設定</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>將成員的聯絡傳送到此裝置</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>已連線的伺服器與登入方式</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>開啟對話時的行為</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>費用與伺服器、AI 的合約</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>更新伺服器元件</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>無法開啟頁面。{0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>關於此應用程式</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>全部停止</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI 設定</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>裝置</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>通知</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>顯示</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>使用與計費</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>連線以開啟現有視窗失敗。{0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>無法建立每位使用者單一視窗的連線：{0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+これセットアップしたい</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>無法複製。{0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>隨時與你的團隊同行。</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>登入並開始</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>透過 Cloudflare Access 安全連線</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Linux 版尚無法使用瀏覽器登入。</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>無法開啟瀏覽器。{0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>找不到內建資料 {0}。</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>重新確認</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json 中沒有 {0}。</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>交給 AI 設定</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>在瀏覽器開啟 GitHub</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>開啟電腦用步驟與發佈檔案</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>在自己的電腦或伺服器執行 BellTeam，再從此應用程式連線使用。</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>首次使用</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>從準備 Docker 到連接應用程式</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>已備妥伺服器</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>若在同一台機器，請輸入 http://localhost:18891；若為其他機器，請輸入 LAN 上 BellTeam 的 URL。外部連線請使用 HTTPS。</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>繼續</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>無法連線</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>再試一次</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>正在開啟 BellTeam</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam 連線 URL</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>複製此步驟的 URL</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>複製 GitHub URL 與請求文字</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>要移除「{0}」的{1}嗎？</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>移除後，在重新設定金鑰前將無法連線到此裝置。也會取消等待設定的輸入欄位。</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>移除後，需要 sudo 的工作會停止，直到重新設定金鑰。也會取消等待設定的輸入欄位。</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>要刪除「{0}」的註冊嗎？</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>使用此裝置的成員設定與尚未送達的訊息會保留。請稍後重新選擇成員的「裝置與資料夾」。</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>刪除註冊</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>已變更</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>已信任</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>若該{0}沒有 BellTeam 應用程式，或無法順利驗證，請輸入從裝置讀取的指紋進行驗證。</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>驗證主機金鑰</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>透過指紋確認連線對象確實是「{0}」。請在該裝置執行以下命令，並輸入顯示的、以「SHA256:」開頭的指紋。</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>驗證方式</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>伺服器看到的指紋</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>裝置讀取的指紋</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam 會重新讀取裝置金鑰，只有與輸入的指紋相同時才重新信任。不同時不會變更任何內容。</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>請先設定 SSH 金鑰。沒有金鑰，BellTeam 就無法讀取裝置的主機金鑰。</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>已設定</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>必填。沒有此項就無法連線到裝置。</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>選填。自己的裝置不需要。</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>正在等待輸入。若關閉輸入欄，可用「{0}」再次開啟。</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>移除</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>尚未驗證</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>伺服器指引：{0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>能否連線：{0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>將此金鑰輸入這台{0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>檢查能否連線</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>正在檢查…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>主機</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>使用者</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>連接埠</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>擁有者</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>是否能連線</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>只透過SSH連線一次，隨即中斷。不會啟動成員席位。</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>主機金鑰</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>主機金鑰是辨識連線對象是否真為此裝置的憑證。只有與裝置上讀取的指紋相同時才信任。</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>金鑰</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>金鑰只能輸入專用欄位。可先選擇1Password參照。內容與參照不會顯示在此畫面或對話中。</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>確認日期時間</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>更新Claude Code</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>刪除裝置登錄</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>尚無裝置。請登錄用來執行成員席位的Mac、Windows PC或Linux機器。</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>已登錄裝置</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>用於在BellTeam外部的Mac、Windows PC或Linux機器上執行成員席位。金鑰只顯示狀態，不顯示內容。</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>無法載入最新清單。目前顯示先前載入的清單。</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>找不到此裝置的登錄資料。請返回清單重新載入。</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>請修正紅字欄位。</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>信任</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>與輸入的指紋相符</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>與輸入的指紋不符</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam透過SSH連線時需要此項。</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>這是您自己的{0}。成員可使用您的Claude帳號。</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>這是其他人的{0}。將使用該裝置的Claude登入，不會交出您的帳號。</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>SSH金鑰與sudo金鑰請在登錄後於裝置畫面設定。請勿在此輸入金鑰內容。</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>SSH金鑰請在登錄後於裝置畫面設定。Windows不使用sudo金鑰。請勿在此輸入金鑰內容。</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>沒有可開啟輸入欄位的視窗。</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>編輯裝置</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>裝置ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH連線目標</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>請選擇裝置的OS。資料夾路徑格式與連線指引會依OS而異。</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>自己的裝置</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>該裝置的擁有者</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>名稱之後無法變更。請使用小寫英文字母、數字及連字號。</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>無法變更裝置ID。</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>有功能需要確認</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>更新內容</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>要更新哪一項？</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>目前無法套用此更新。請稍後再確認。</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>我已確認對話與處理會暫停</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>通知：{0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>要求ID：{0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / 受理：{1} / 執行：{2} / 運作確認：{3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>本次更新</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>上次更新</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>計畫ID：{0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>有效期限：{0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>保留的操作結果</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / 受理：{1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>取得錯誤：{0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>詳細資訊</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>伺服器：{0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>運作中：{0} / 公開版：{1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>比較：{0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>更新：無法更新（{0}）</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>使用：無法使用{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>最新工作：{0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>工作記錄</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>無法完成操作。可在「詳細資訊」中確認內容。</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>更新</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>再次更新</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>確認狀況</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>選擇其他更新</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>工作狀態</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>狀態：{0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>工作ID：{0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>功能</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>無法取得更新計畫。{0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>功能問題</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>已解決</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>有問題</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · 重複重新啟動 · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>重新啟動次數：{0} / 統計期間（秒）：{1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>尚未觀測</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>最近的結束代碼：{0} / 訊號：{1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>最近的原因：{0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>無法確認更新結果。將重新查詢相同要求，不會再次傳送更新。{0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}，工作中，自{1}分鐘前起</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}，委託對象</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>由{0}委託給{1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>目前沒有運作中的成員</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>關聯圖發生錯誤：{0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>此伺服器尚無法使用關聯圖</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>正在重新連線…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>無法讀取關聯圖回應。正在重新連線…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>部分資訊尚未取得</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>無法開啟主視窗：{0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>您與團隊</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI與成員</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>通知與顯示</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>連線與外部整合</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>伺服器管理</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>帳號與裝置移轉</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AI驗證與切換</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>團隊輔助AI</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>外部整合</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>進階設定</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>使用、計費與換機</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>團隊遵守的自訂規則</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>套用全團隊的禁止規則</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI帳號驗證與受限時切換</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>工作摘要與自動選擇Room回覆者</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話整合、1Password等外部服務</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>診斷整合等進階設定</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>自動選擇房間回覆者</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>傳送伺服器通知</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>外部連線（Cloudflare Access）</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>顯示AI思考</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>診斷與問題記錄</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>正在儲存…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0}項套用錯誤</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>已啟用{0}項</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>未設定</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>已設定</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>套用錯誤</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>找到正在這台電腦執行的BellTeam</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>連線至這台電腦的BellTeam</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>記憶體控制</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>設定席位使用的記憶體及容器記憶體上限。</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>席位記憶體</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>用量超過比例時，會讓閒置席位提早休眠，並暫緩因催促而喚醒休眠席位。</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>席位可用記憶體上限（GB；留白則依容器上限）</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>開始提前休眠的比例（%）</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>暫緩催促喚醒的比例（%）</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>閒置席位休眠前的時間（分鐘）</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>正在儲存…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>已儲存。</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>請輸入數字。</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>正在載入…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>將間隔重試，直到連線為止。</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>記憶體控制只能從擁有者的設定畫面使用。</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>此伺服器無法使用記憶體控制。</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>無法載入記憶體控制設定。</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>重新載入</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>記憶體設定已在別處變更。將載入最新值。</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>無法確認是否已儲存。將載入最新值。</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>無法儲存。</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>容器記憶體上限</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>這是整個容器可用的記憶體。套用後BellTeam會重新啟動。</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>目前上限</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>伺服器記憶體</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>無上限</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>新上限（GB；留白則無上限）</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>此伺服器無法從設定畫面變更容器記憶體上限。</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>重新啟動BellTeam並套用</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam將重新啟動。運作中的席位會停止，完成前將無法連線。要繼續嗎？</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>重新啟動並套用</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>取消</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>無法開始套用。</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>尚未開始變更記憶體上限。</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>無法連線。正在等待重新啟動完成。</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>原因：{0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>使用條款</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>聯絡我們</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>營運</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>輸入要傳給{0}的訊息…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>收到父裝置的回覆連結後，請貼到這裡。</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>接收回覆</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>貼上回覆連結</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>再按一次即可取消目標（目標將消失）</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>再按一次將停止執行中的工作並重新啟動</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>此伺服器的對話與設定不會消失。再次使用時需要登入。</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>要刪除「{0}」嗎？</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam需自行準備Docker伺服器，並連接自己的AI帳號（Claude、Codex等）使用。伺服器與AI費用依各自方案計費。</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>請輸入LAN上BellTeam的URL。外部連線使用HTTPS。</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>發生問題。請確認連線，稍候再試。</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>受阻清單</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>所有計畫圖</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>返回所有計畫圖</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>負責人</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>原因</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>設為受阻者</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>開啟{0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>正在移除…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>移除，{0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>不計為工作中的處理</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>對象 {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>正在移除…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>要從清單移除「{0}」嗎？移除後，執行此處理的席位會計為工作中。</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>無法載入清單。</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>無法載入最新清單。目前顯示先前載入的清單。</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>不計數的處理</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>待核准的提案</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>在Approval Box回覆後會套用至清單。</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>顯示並編輯命令</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>工作區</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>無法開啟工作區：{0}</value></data>
+</root>

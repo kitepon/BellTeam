@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>更改连接地址</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>外部登录请指定HTTPS连接地址。</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>请通过Cloudflare Access登录。完成后将自动连接。</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>无法确认登录后的连接。请检查连接地址。</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>正在打开登录页面…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>如需停止订阅，请前往Google Play的“订阅”管理中取消。</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>首月免费（Google Play首次免费优惠）。免费期结束后，将按按钮所示的Google Play价格每月自动续订。除非在续订日前至少24小时通过Google Play“订阅”取消，否则将继续续订。</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>订阅由Google Play管理，此操作不会取消。请前往Google Play“订阅”取消。</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>无法打开页面。{0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>团队、AI、设备和显示等设置</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>关于本应用</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>应用版本</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>连接</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>当前连接的服务器</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>退出登录</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>使用、付费与更换设备</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>服务器本体及初始设置指南免费。服务器和AI使用您自己的合约。</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>隐私政策</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>支持</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>未知</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>添加附件</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>无法附加图片。{0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>通知注册</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>审批箱登录</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>确认BellTeam订阅</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>计划图</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>关系图</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>转到最新</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>设置</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>找不到通知对应的对话。请刷新成员和房间列表。</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>找不到审批成员的对话。请刷新成员和房间列表。</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>关闭</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>转发</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>新消息</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>找不到计划图成员的对话。请刷新成员和房间列表。</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>成员间联系</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>找不到关系图成员的对话。请刷新成员和房间列表。</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>审批箱 {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>审批箱</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>的部分消息回复</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>的回复</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>消息</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>转到最新</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>搜索成员或房间</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>发送</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>成员回复、输入敏感信息及需要选择的事项</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>返回</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>打开成员设置</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>添加附件</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>取消引用</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>移除附件</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>使用条款</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>联系我们</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>运营方</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>再按一次即可退出登录（服务器上的对话和设置不会删除）</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>每月自动续订。除非在续订日前至少24小时通过Google Play“订阅”取消，否则将继续续订。</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>管理或取消订阅</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>已确认。订阅有效。</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>已确认。未找到有效订阅。</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>日程</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>目标</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>导出对话</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ 成员</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ 房间</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>个人资料与操作</value></data>
+</root>

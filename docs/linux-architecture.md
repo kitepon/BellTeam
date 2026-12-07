@@ -327,6 +327,7 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 - 言語はOSの設定に従う（`CultureInfo.CurrentUICulture`。アプリ内の言語選択は置かない）。他の言語の訳は`Strings.<言語>.resx`として足す（第2段）。足されるまでは、どのOSの言語でも日本語が出る。
 - 日付・時刻・数値は`CurrentCulture`の書式で出す。書式の型（`H:mm`・`M/d`・`yyyy/M/d H:mm`など）は資源（`Pattern_*`、`*_Date_*`）に置き、言語ごとに訳せる。日本語OSの出力は今までと同じ。JSTで見せる所（`LatticeChart.FormatJst`など）は時刻帯をJSTのままにし、型だけを資源にした。
 - 文言を組み立てる連結・補間は、`{0}`・`{1}`の書式文字列（`string.Format`）にした。各項目の`<comment>`に、`{n}`の中身、使われている場所（ファイル・行・メンバー・受け取る部品と隣の数値）、日本語の文字数を`scripts/i18n --annotate`で書く（訳す側が枠に収める手がかり。実測の幅は含まない）。
+- 他言語は`Strings.<文化>.resx`（`config/i18n-locales.json`の42言語）を各原文の隣に置く。`node scripts/i18n/translate.mjs <Strings.resx>`が`docs/i18n-glossary.md`に沿って機械翻訳し（書式`{n}`・URLの一致を検査、書いてある行は再実行で保つ）、`LocaleParityTests`が全言語・全キー・書式の一致を見る。表示言語はOSの`CurrentUICulture`だけで決まり、言語の選択画面はない。サーバー導入の手引きは日本語以外で`docs/server-installation.en.md`を出す。Androidは`BellTeam.Android.csproj`がLinux側の衛星資源もリンクする。
 - 比較・照合に使う日本語（比較の相手、正規表現など）は文言ではなくデータなので、`scripts/i18n/allowlist.txt`に理由つきで置く。新しい日本語の文字列がコードに入ると`NoHardCodedTextTests`が失敗する（置き場は資源か、許可表）。
 - 見た目は変えない：描画の場面（`--render-*`の46場面）を変更前後で重ねて、時計の数字と回転する輪の位相以外の差が無いことを確かめた。
 

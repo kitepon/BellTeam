@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Hesabı sil</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Aboneliği durdurmak için satın aldığınız yerdeki abonelik yönetiminden iptal edin.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Bu cihazdaki BellTeam oturumunu ve alınan abonelik doğrulamasını siler. Approval Box oturumu ve anahtarı, sunucu belirteci ve kayıtlı sohbet kopyaları da silinir; başlangıç ekranına dönülür. BellTeam ne sunucuda ne de işletmecide adınızı, e-posta adresinizi veya satın alma kaydınızı tutar. Approval Box yalnızca oturumu kapatır. Approval Box hesabı ve talepler silinmez. Bunları silmek için Approval Box uygulamasında hesabınızı silin. Approval Box işletmecisinde, kapatılan oturumun rastgele numarası en fazla 14 gün daha kalır. Diğer cihazlardaki oturumları o cihazlardan kapatın. {0}Sunucudaki sohbetler ve ayarlar silinmez.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Hesap silinsin mi?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Sil</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Hesap silme tamamlanamadı</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>{0} silinemedi ({1}). Bağlantı olan bir yerde “{2}” düğmesine yeniden basınca kaldığı yerden tamamlanır. Tamamlanan adımlar korunur.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Ağ bağlantısı yok</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>İşlenemedi</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Approval Box işletmecisine ulaşılamıyor</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Bu cihazdaki oturum ve veriler silindi. BellTeam işletmecisi sizinle ilgili bilgi tutmaz. Sunucunuzdaki sohbetler ve ayarlar kalır. Approval Box hesabınız, Approval Box uygulamasından silene kadar kalır.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Hesap silindi</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Abonelik, satın aldığınız yere (Apple, Google Play vb.) ait olduğundan bu işlemle iptal edilmez. Satın aldığınız yerdeki abonelik yönetiminden iptal edin.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>İptal edildi.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Onay tamamlandı ancak bu cihaz oturum anahtarını alamadı. Yeniden başlatın.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Bu sunucunun sahibine ait hesap olmadığı için oturum açılamadı.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Oturumun zaten açık olduğu uygulamada reddedildi.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Akıllı telefonda reddedildi.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Sunucu oturum açmayı reddetti. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Oturum açma başlatılamadı. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Sunucudan oturum açma numarası alınamadı.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Süresi doldu. Yeniden başlatın.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Oturum açma süresi doldu. Yeniden başlatın.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Sunucunun yanıtı okunamadı. Yeniden bağlanılıyor. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>Şimdi</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} dk önce</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} sa önce</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>İçerik düzeltildi. Yeniden kontrol edin.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Siz yanıtlamadan önce {0} içeriği düzeltti. Yeniden kontrol edin.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Talimatınız: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Yanıtınız: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Yanıt bekliyor</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Beklemede</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Yanıtlandı</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Geri çekildi</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Acil</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Düzeltildi</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Dışarıdan</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Son tarih {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Öneri var</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>, </value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Son tarih</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Bu talimat gönderilsin mi? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>“{0}” yanıtı verilsin mi? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}Yanıtlarsanız {1} alır.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}Yanıtlarsanız {1} devam eder ve “{2}” görevi tamamlanır.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Şu anda Approval Box'a bağlanılamadı. Biraz bekleyip yeniden basın.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>Dün</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}.{0}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Ulaştığı belirsiz</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Sohbete dönünce ulaşır</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Ulaştı</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Ulaşması doğrulanıyor</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Yanıtlandı. {0} kişisine ulaşıp ulaşmadığı doğrulanıyor.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Yanıtlandı. {0} sohbete dönünce alacak.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Görev tamamlandı; sıradaki sorumluya biz bildireceğiz.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Yanıt kaydedildi ancak {0} kişisine ulaştığı doğrulanamadı. {1}Emin olmak için devam metnini {2} sohbetine yapıştırın.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Yanıtlandı. {0} kişisine ulaştı.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>İzin verilmedi. Yeniden bağlanılıyor.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Approval Box hesabı silindi</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Onay bekleme süresi doldu.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Onaylanamadı. Yeniden isteyin.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Bu numarayı Approval Box uygulamasına girin veya QR kodunu tarayın.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>{0} dk sonra sona erer</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Yakında sona erer</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Onay iste</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>Approval Box uygulamasında Ayarlar'daki “Başka bir cihazda oturum aç” seçeneğinden tarayın.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>QR ile giriş</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Bu cihaz Approval Box'a bağlanıyor…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Bu cihaz henüz onaylanmadı. Approval Box yüklü cihazınızdan onaylayın.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Approval Box aboneliği gerekir. Approval Box uygulamasından abone olun.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Approval Box oturumu sona erdi. Yeniden oturum açın.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Yeniden bağlanılıyor</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Bu cihaz başka bir cihazdan kaldırıldı.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Approval Box'ı kullanmak için Approval Box'ta oturum açın. Bu, BellTeam oturumundan ayrıdır.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Tarayıcıda oturum açılıyor…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Ulaştığı bilinmiyor. Sonuç çıkana kadar bekleyin. Yeniden bassanız da yanıt yinelenmez.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Bu sürüm henüz Approval Box'ı desteklemiyor. Uygulamayı güncelleyin.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Henüz tamamlanan karar yok.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Beklemede karar yok.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Karar yok. AI karar istediğinde burada görünür.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Yanıtınız bekleniyor</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Bekleyen karar yok</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Bu sunucuda henüz kullanılamıyor</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Approval Box'ı aç</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, {0} yanıt bekliyor</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Seçenekler</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Başlık</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Arka plan</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Aciliyet</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Öneri</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Siz</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Başka hareketler oldu</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} talep etti</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0} içeriği düzeltti{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Beklemeye aldınız</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Bekletme kaldırıldı</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Siz yanıtladınız</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} geri çekti</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Bekletme şu anda değiştirilemedi. Biraz bekleyip yeniden basın.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>Beklemede</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>Beklemede. Sürdürülene kadar görev bekler</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Plan grafiğine bağlı değil</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>Bu onaya uygun görev plan grafiğinde bulunamadı</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Plan grafiğine bağlanıyor</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Görev zaten tamamlandı. Bu onay yine de yanıtlanabilir.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>“{0}” plan grafiği bu yanıtı bekliyor</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>Plan grafiğindeki görev bu yanıtı bekliyor</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0}, “{1}” görevine geçebilir.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>Sonraki göreve geçilebilir.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>Yanıtlayınca {0} tamamlanır ve {1} Yanıt yeterli olmazsa göreve yeni bir onay eklenir.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Bu onay BellTeam dışından geldi. Görev oluşturulmaz.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Yanıt doğrudan gönderen AI'a ({0}) ulaşır. BellTeam görevlerinde hiçbir şey değişmez.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Gönderen AI ancak BellTeam plan grafiğindeki bir görevi belirterek başvurduysa (oturum adında görev hedefi varsa) normal bir onay gibi bağlanır.</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>“{0}” görevi</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>Görev</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Yanıtlandı. {0} tamamlandı.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Onay okunuyor…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Bu cihazda Approval Box henüz kullanılamıyor. Approval Box uygulamasından yanıtlayın.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Kaynak bilinmiyor</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Uzak bağlantı</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Bağlayıcı</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Gönderen AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Approval Box'a yeniden bağlanılıyor…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Şu anda gönderilemedi. Yanıtınız korundu. Biraz bekleyip yeniden basın.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Approval Box ekranında izin verin. Bitince burası otomatik yüklenir.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Model ve düşünme düzeyi CLI varsayılanlarını kullanır</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Model CLI varsayılanını kullanır</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Düşünme düzeyi CLI varsayılanını kullanır</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Seçilen model ve düşünme düzeyi kullanılır</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Başka bir görsele geçmek için korunan seçimi silin.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Görselin kaydedildiği doğrulandı.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI varsayılanı</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Sunucudaki görsel seçiminizle eşleşmiyor. Seçiminiz korunuyor.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Seçim silindi.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Küçük görsel</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Büyük görsel</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Kimlik doğrulama gerekli. Seçiminiz korunuyor.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Kaynak görsel yoksa mevcut kırpmanın dışı geri yüklenemez.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Kaydı doğrulanamayan görsel seçimi korunuyor.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Görsel kaydedildi ancak görünüm yenilenemedi.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Kaydetme sonucu doğrulanamadı. Seçiminiz korunuyor.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Görselleri ayrı düzenleme, sunucu güncellemesinden sonra kullanılabilir.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Görsel kaydedildi.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Güncellemelere bağlanılamıyor. Yeniden bağlanılıyor.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Konuşma dışa aktarma biçimi okunamadı.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Kayıt sonucu doğrulanamadı. Kapatıp son durumu kontrol edin.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Görsel bağlantı hedefi BellTeam'den farklı.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Görsel olmayan bir yanıt alındı.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>BellTeam yanıtı JSON değil. Bağlantı hedefini kontrol edin.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>BellTeam yanıtı boş.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>BellTeam yanıtı okunamadı. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Yeni yanıtın biçimi beklenenden farklı.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Cloudflare Access'te oturum açın.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>BellTeam'in gönderim yanıtı okunamadı.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>BellTeam yanıtı okunamadı.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Güncelleme bağlantısı koptu. Yeniden bağlanılıyor.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(Hata yanıtındaki JSON okunamadı)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Bu akıllı telefonda Approval Box varsa “Approval Box'ta aç”a basın. Başka bir cihazda onaylayacaksanız o cihazla QR kodunu tarayın veya bu kodu kopyalayıp Approval Box'taki “Başka cihaz ekle” alanına yapıştırın.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Approval Box olan akıllı telefonla QR kodunu tarayın veya bu kodu kopyalayıp Approval Box'taki “Başka cihaz ekle” alanına yapıştırın.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Katılım kodu</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>QR taranamıyorsa bu kodu kopyalayıp Approval Box uygulamasına yapıştırın.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Approval Box'ta aç</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Yeniden bağlan</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Approval Box'a bağlan</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Kodu kopyala</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Bağlanılamadı. Yeniden bağlanın.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Approval Box'a bağlı</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Bağlanılıyor…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Bu cihaz, Approval Box'ınıza alt cihaz olarak eklenir.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Bağlantıyı kaldır</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Bu cihazda ve ana cihazda oturum açılan hesaplar farklı. Bu cihazda ana cihazla aynı hesapla (Apple veya Google) oturum açıp QR kodunu yeniden gösterin.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>Approval Box bağlantı QR kodu</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Yeniden kontrol et</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Bu cihazın Approval Box bağlantısı kaldırıldı.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Şimdi dene</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Approval Box'a bağlan</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Approval Box onayı bekleniyor</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Gönderilecek metin veya görsel yok ya da gönderme/yükleme sürüyor.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Herkes</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Alıcı: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Alıcı: {0} kişi</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Hedef kontrol ediliyor</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>(status)</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>d.MM.yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>(claude-code)</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>(currentStatus)</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>(kind)</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Önceki hedef: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Hedef ayarlanmadı</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Alındı {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Duraklatılan hedefler sürdürülebilir.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>İptal edilirse hedef silinir.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Geçerli işlemi kesmek için sohbetin durdur düğmesini kullanın.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Planlanıyor</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Süre alınamadı</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Devam ediyor</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Engellendi</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Kullanım sınırı</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Bütçe doldu</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>İptal</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Başarıldı</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Sürdür</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>İptal et</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Bu üye hedef özelliğini kullanamaz.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Beklemede. Mesaj gönderince devam eder.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Hedef durumu alınamadı.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Geçerli hedef doğrulanamıyor. Durumu güncelleyin.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Hedef durumu doğrulanamıyor</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Belirtilmedi</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Kullanım {0} / bütçe {1} · çalışma {2} sn</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Kullanılan token {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Çalışma süresi {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Yineleme {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI turu {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Kullanım ve çalışma süresi henüz alınmadı.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Token {0} · geçen {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>BellTeam yanıtı okunamadı.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Kaydetmeden önce hedef güncellemesinin bitmesini bekleyin.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Değişiklik sonucu doğrulanamadı. İşlemden önce geçerli durumu kontrol edin.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Konuşma değişti. İşlemden önce geçerli hedefi güncelleyin.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Değişiklik sonucu ve geçerli durum doğrulanamadı. Güncelleyip kontrol edin.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Değişiklik yanıtı doğrulanamadı. Alınabilen geçerli durum gösteriliyor. İşlemden önce kontrol edin.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Hedef yanıtı doğrulanamadı. Güncelleyip kontrol edin.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Token bütçesi için 1 veya daha büyük bir tam sayı girin.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>İki hesapta da {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Sınırda</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0} sınırda</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>1. ve 2. hesap da {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity kullanım sınırında. Sıfırlanma: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・Sıfırlanma: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・Sıfırlanma saati bilinmiyor</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>(şu anda 2. hesap kullanılıyor)</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Yalnız {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>Sıfırlanma: {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>Sıfırlanma saati bilinmiyor</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0} sınırda ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0} üye kullanıyor</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>2. hesap</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>1. hesap</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1. hesap</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2. hesap</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Şu anda bu hesabı kullanan üye yok</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>Şu anda {0} üye bu hesabı kullanıyor</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Kullanılmıyor</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>İşlem sonucu doğrulanamadı. Giriş alanını kapatıp kimlik doğrulama durumunu güncelleyin ve kontrol edin.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Son sürümü yükle</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Oturumu kapat</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Sunucu konsolu kodu</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Çıkış yap</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Yalnızca bu cihaz giriş yaptı</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} cihaz giriş yaptı</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Bu uygulama</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Giriş zamanı {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Son kullanım {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Bu sunucuda oturum açmış cihazlar</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>PNG, JPEG, WebP veya GIF görseli seçin.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>Bir görsel en fazla 25MB olabilir.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>Bir dosya en fazla 20MB olabilir.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Plan grafiği kayıtlarında çelişki var. Yalnız okunabilenler gösteriliyor.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Düzelince otomatik olarak güncele döner.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Geçerli kayıt okunamadığı için son doğrulanan durum{0} gösteriliyor.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Okununca otomatik geçiş yapılır.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, bağlantı {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, oluşturan {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Sorumlu {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} oluşturuyor</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>{0} plan grafiği</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Adsız plan grafiği</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>“{0}” ({1}) için,</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Zamanlama sonucu gerekli</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>{0}: zamanlama sonucu gerekli</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0}, hazır olur olmaz başlamak istiyor</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Bu görevin tamamlanması gerekli</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}“{1}” ({2}) tamamlanmalı. Oluşturan: {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Son kayıtlar yeniden okunuyor…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Üye bilgileri yeniden okunuyor…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Başladı {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Henüz başlanmadı</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Sonraki görev: “{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Öncül: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Diğer plan</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Diğer plandaki görev</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Okunamadı</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d MMM HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Tarihi bilinmeyen görev</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d MMM</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Plan verileri okunamadı. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Henüz plan yok. Üyeler Lattice'te görev oluşturduğunda burada görünür.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Güncellendi {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, koordinasyon planı</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, hatırlatma açık</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, çalışan: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, tamamlanan {2}/{3}, bağlantı {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Oturum açmanız gerekiyor. Yeniden açınca otomatik gösterilir.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Planları üyeler Lattice'te oluşturur. İzin veya katılım kaydı gerekmez; herkes açabilir.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Bu planda henüz görev yok.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Bu plan bulunamadı.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Sunucu güncellenince kullanılabilir.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Bu sunucuda planlar henüz kullanılamıyor.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Koordinatör</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: Sorumlu {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Plana yeniden bağlanılıyor…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>1 dk'dan az</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} sa {1} dk</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} sa</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Hazır</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Engelli</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Başlamadı</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Adsız görev</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Atanmamış</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Kayıtlar hazır olunca otomatik gösterilir.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Bu plan henüz okunamıyor.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Listede olmayan üye</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Adsız grup</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Bu engel kaldırılsın mı?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Engellenen görev yok.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Şimdi kaldırılamadı. Biraz bekleyip yeniden deneyin.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Engeller okunuyor…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Bu sunucuda engel listesi henüz kullanılamıyor.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Kaldırılamadı: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Kaldırılamadı</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Engel listesi yeniden okunuyor…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, neden: {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>{0}'te</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Engel: {0}, {1}, {2}{3}; {4}, {5} engelledi</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Bugün {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Dün {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Bazı planlar okunamadı. Yalnızca okunabilenler gösteriliyor.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR göster (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Onaylamak istediğiniz cihazdaki QR'ı tarayın. Yalnızca kendinizin başlattığı işlemleri onaylayın. İki cihazı aynı ağa (aynı LAN'a) bağlayın.</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Yine de yanıt gelmezse güvenlik yazılımınızda BellTeam iletişimine (aynı ağdan gelen bağlantılara) izin verin.</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam aboneliği</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Kopyalandı</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR okunamıyorsa bu kodu kopyalayıp ana cihazdaki “Kodu yapıştır” alanına yapıştırın.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Diğer cihaz yanıtı almadı. O cihazda yeni bir QR gösterin.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Oturum açılamadı. Yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>İşlenemedi ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Bu cihazda doğrulanamaz. QR kodunu ana cihazın kamerasıyla tarayın.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Diğer cihazla bağlantı kesildi. Yeni bir QR ile yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Satın alma tamamlanamadı. Yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Satın alma doğrulanamadı ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Bu cihazda o hesapla oturum açılamıyor.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Bağlanılamıyor. Ağı kontrol edip yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Oturum açıp yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Oturum açma sonucu alınamadı. Yeniden deneyin.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Oturum açılamadı ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows güvenlik duvarı sorarsa izin verin.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>Bu uygulamayı kullanmak için aboneliği olan iPhone, iPad, Mac veya Android cihazda oturum açtıktan sonra gösterilen QR kodunu taramanız gerekir.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Başka bir cihazda zaten kullanıyorsanız aynı hesapla oturum açın, ardından gösterilen QR kodunu kullandığınız cihazın kamerasıyla tarayın.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Cihaz değiştirirken bunu yeni ana cihaz yap (mevcut ana cihaz kullanılabilirken)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Geri</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>En az bir iPhone, iPad, Mac veya Android cihazı bağlı cihaz olarak kaydetmenizi önemle öneririz. Ana cihaz kaybolur veya bozulursa bu cihazlar ana cihaz yapılabilir. Windows ve Linux bağlı cihazları ana cihaz yapılamaz.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Anladım, satın almaya geç</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Ana cihazı ve kayıtlı tüm bağlı cihazları kaybederseniz sunucudaki veriler geri yüklenemez. Bunun nedeni, şifreli olsun olmasın, kimliğinizi belirleyebilecek hiçbir bilgiyi hizmet sunucularında tutmama gizlilik politikamızdır. Kendi sunucunuzdaki veriler o sunucuda kalır. Abonelik Google Play tarafından yönetildiği için kaybolmaz.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Satın almadan önce okuyun</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Başka cihazdan katıl</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Başka bir cihazda zaten kullanıyorsanız “Başka cihazdan katıl”ı seçin.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>QR göster (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Bu cihazda bir QR gösterilir. İki cihazı aynı ağa (aynı LAN'a) bağlayın.</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Yeni QR göster</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Telefondan bu cihaza ulaşılamadı. İki cihazı aynı ağa (aynı LAN'a) bağlayıp yeniden deneyin.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Telefondan bu cihaza ulaşılamadı. İki cihazı aynı ağa (aynı LAN'a) bağlayıp yeniden deneyin. Bu bilgisayarın ağını “Özel ağ” olarak ayarlayın.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>O cihazda abonelik yok. Aboneliği olan bir cihazla tarayın.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Hesap farklı. Diğer cihazla aynı hesapta oturum açın.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>QR geçersiz. Diğer cihazda yeni bir QR gösterin.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>QR'ın 10 dakikalık süresi doldu. Yeni bir QR gösterin.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR geçersiz veya diğer cihazdaki BellTeam eski olabilir. İki cihazı da en son sürüme güncelleyip diğer cihazda yeni bir QR gösterin.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Abonelik doğrulandı.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Kodu yapıştır</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Bu kodla onayla</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Abonelik süresi doldu. Yeni bir QR oluşturun.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Ayarlarda bu uygulamaya yerel ağ izni verip yeni bir QR ile tekrar deneyin.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Bu PC'nin ağı “Genel” olarak ayarlandığından telefonun yanıtı alınamayabilir. Windows'ta “Ayarlar” → “Ağ ve İnternet” bölümünden bağlı ağı “Özel” olarak değiştirin.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>AI ekibine telefon veya PC'den talimat verebilirsiniz.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>Doğrulama QR kodu</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Ana aygıtın kamerasıyla QR kodunu tarayın (ödeme işlemi için kameralı bir akıllı telefon önerilir).</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Bağlantıyı kopyala</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Diğer aygıta doğrudan ulaşılamadı. Aşağıdaki bağlantıyla QR'ı gösteren aygıta dönün.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Bağlantıyı aç</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Henüz abonelik yok.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Abonelik etkin. ({0} tarihine kadar)</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Abonelik etkin.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Abone telefondan doğrula</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>{0}'a kadar geçerli</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Kullandığınız aygıtın onayı bekleniyor</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Telefonun yanıtı bekleniyor ({0}'a kadar)</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Telefonun yanıtı bekleniyor</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>Bu QR yalnızca bu PC beklerken kullanılabilir (10 dakika).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Bu PC'nin ayar dosyası boş.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Ayarlar kaydedildi. Mevcut iş bitince uygulanacak.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Silme isteği alındı. Üye listeden kaybolana kadar silme doğrulanamaz.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Silme sonucu doğrulanamadı.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Üye hâlâ listede. Silme doğrulanamıyor.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Silme isteğinin sonucu doğrulanamadı. Yeniden denemeden önce listeyi kontrol edin.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>İşlemin sonucu doğrulanamadı. Yeniden denemeden önce mevcut durumu yenileyip kontrol edin.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Model kimliğini girin.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Model seçenekleri yükleniyor.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>Açıldığında kullanım kotasını daha çok tüketir.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Model seçenekleri yüklenemedi.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Bu model hızlı modu desteklemiyor.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Varsayılan modelin desteği doğrulanamadı.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Bu hesapta hızlı mod kullanılamıyor.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Görsel yüklenemedi.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Büyük görselin aslı kalmadığından mevcut kırpmanın dışı yeniden ayarlanamaz.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Kullanılabilir modeller kontrol ediliyor…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>Açıldığında AI'nın CLI, model veya düşünme düzeyini değiştirmesi reddedilir. Buradaki değişiklikler uygulanır.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Bu üyenin konuşma, plan ve belleğini içeren proje silinir ve üye odadan çıkarılır. Geri alınamaz.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>AI oturumu durdurulup bu üyenin ayar, konuşma, plan ve belleğini içeren proje silinecek. Üye odadan da çıkarılacak. Geri alınamaz.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>“{0}” silinsin mi?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Üye bilgileri kaydedildi.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Adı girin.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Bu odanın ayarları, konuşma geçmişi ve planları silinir. Katılan üyeler silinmez.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Bu odanın ayarları, konuşma geçmişi ve planları silinecek ve geri alınamayacak. Katılan üyeler ve kişisel bellekler korunacak.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>İşlem tamamlanamadı</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Oda adını girin.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Bağlantı kesildi ve kaydetme sonucu doğrulanamadı. Yeniden denemeden önce oda listesini kontrol edin.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Kaydetme sonucu doğrulanamadı. Yeniden denemeden önce oda listesini kontrol edin.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Kaydedilen içerik sunucuda doğrulandı.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Sunucudaki kayıt, girdinizle eşleşmiyor. Girdiniz korundu.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Kaydetme sonucu doğrulanamadı. Girdiniz korundu.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Görselin aslı kalmadığından mevcut kırpmanın dışı yeniden ayarlanamaz.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Klasörün oluşturulduğu doğrulanamadı. Listeden kontrol edin.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Bu klasörü oluştur ve kaydet</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Klasör yok</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Klasör adını girin.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Ad içinde “/” kullanılamaz.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Ad içinde “\” kullanılamaz.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Ad içinde “:” kullanılamaz.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>“.” ve “..” ad olarak kullanılamaz.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Ad geçersiz karakter içeriyor.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Ad çok uzun (en fazla 255 bayt).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Bir klasör ekleyin. Bot oturumu aygıtta burada başlatılır.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Klasör listesi yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Bu aygıt kayıtlı değil.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Bu klasör kullanılamıyor</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Çok fazla klasör olduğundan tümü gösterilmiyor.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Şu anda bu aygıta ulaşılamıyor. {0} açık ve aynı ağda mı kontrol edip tekrar deneyin.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Bu BellTeam henüz klasör seçim ekranını desteklemiyor. Yolu “Diğer yöntem” ile girin.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Bu klasör {0} üzerinde yok. Oluşturun veya mevcut bir klasör seçin</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Bu bir dosya. Bir klasör seçin</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Bu {0} üzerindeki kullanıcının yazabildiği bir klasör seçin</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac bu klasörü açmaya izin vermiyor. Masaüstü, Belgeler ve İndirilenler dışında bir klasör seçin veya Uzaktan Oturum Açma'da “Uzak kullanıcılara tam disk erişimi izni ver” seçeneğini açın</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} bu klasörü açmaya izin vermiyor. Bu {1} üzerindeki kullanıcının açabildiği bir klasör seçin</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Aygıtta başlatılamıyor: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Aygıtta başlatılamıyor.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Ayarlar mevcut iş bittikten sonra uygulanacak. Uygulama henüz doğrulanmadı.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ayar değişikliğini kabul etti.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Kaydedilen tercih edilen ayarlar. Çalışan CLI'ya uygulandığı doğrulanmadı.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Sonraki başlatmada kullanılacak tercih edilen ayarlar.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Gizli bilgi girmeniz gerekiyor.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Bir seçim yapmanız gerekiyor.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>Odaya yeni bir mesaj geldi.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Yanıt geldi.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Üye</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Çalışıyor · özet ayarlanmamış</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Çalışıyor · özet süresi dolmuş</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>İş durumu alınamadı</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Bu Mac'in oturum açma parolası (yalnızca bir kez kullanılır, kaydedilmez)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Yalnızca bir kez kullanılır ve ardından silinir. Kaydedilmez veya konuşmaya gönderilmez.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Diğer üyelerle iletişim kurdu</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Görsel</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>1Password'a bağlı.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Yok</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Okunabilir kasalar: {0}　SSH anahtarları: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Okunabilir kasalar: {0}　SSH anahtarı bulunamadı. Okunabilir bir kasaya SSH anahtarı ekleyin veya hizmet hesabına anahtarı içeren kasayı ekleyin.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>1Password bağlantısı denetleniyor…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Bağlantı kuruldu. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Bağlantı kurulamadı. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Bağlantı kesildi.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Hizmet hesabı tokenını (ops_ ile başlayan metin) yapıştırın.</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>d.MM.yyyy HH:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d.MM</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Schedule listesi okunamadı.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Ek özellik ayarları okunamadı. Bağlantı ve kimlik doğrulamayı kontrol edin.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Ayarların kaydedilip uygulandığı doğrulanamadı. Kapatıp güncel durumu kontrol edin.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Bu PC'nin saat dilimi bölge adına (örn. Asia/Tokyo) dönüştürülemiyor.</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Sonraki belirsiz</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Belirsiz</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Sonraki {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Çalıştırılacak içeriği girin.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Haftanın gününü seçin.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Bu Schedule tekrarı desteklenmiyor.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Uygulama hatası</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Etkin</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Devre dışı</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Ayarlanmadı</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Schedule sahibi okunamadı.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Schedule</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>PzPtSaÇaPeCuCt</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} şu anda işlem yürütmüyor. Aynı konuşmada yeni bir isteğe devam edebilirsiniz.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Gönderilmeyi bekliyor</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>İşleniyor</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Durdurma işlemi gönderildi. Konuşmaya devam edebilirsiniz.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Durdurma işleminin sonucu doğrulanamadı. İşlem yapmadan önce durumu kontrol edin.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Çalışıyor sayılmayan işlem yok.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Onay {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, hedef {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Buradaki işlemler, bir üyenin Seat'inde çalışsa bile “çalışıyor” sayılmaz. Yalnızca bir üyenin önerisi Approval Box'ta onaylandığında eklenir.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Bu sunucu sürümü henüz bu listeyi okuyamıyor.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Listede olmayan işlem</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, hedef {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Çıkarma önerisi: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Ekleme önerisi: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Öneren bilinmiyor</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>・{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>・Onaylandı, boş yer bekleniyor</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Öneri {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Bu işlem artık listede yok.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Liste okunamadığı için kaldırılamadı. Biraz bekleyip yeniden deneyin.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Kaldırıldığı doğrulanamadı. Liste yeniden okunuyor. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Herkes</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Hedef yok</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>{0} alt Seat'i{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Adsız işlem</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Ekran değişti. Yeniden kontrol edin</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Tuşla yanıtlayın</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Seat çalışmıyor</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Owner olarak oturum açılmadı</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Gönderilemedi</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Onay bekliyor</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Başka yerde yanıtlanmış veya artık onay beklemiyor.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Bir kez izin ver</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>İzin verme</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Şu anda gönderilemedi. Yeniden basın.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Onay bekleniyor</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Bot ekranına bakın</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Yanıt gönderiliyor…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>{0} öğeden seçin</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>“{0}” ile eşleşen {1} yok</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>1Password'dan okunabilir SSH anahtarı yok.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>1Password'dan okunabilir parola yok.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>1Password {0} listesi okunamadı.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Buraya yapıştır</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Buraya gir</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password {0} listesi yükleniyor…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Seçilen {0}, kullanılacağı zaman 1Password'dan alınır. {1} sohbete gönderilmez.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Referans sohbete gönderilmez. Değer 1Password'dan alınır.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo parolasını girin. 1Password kullanıyorsanız Ayarlar'daki “1Password bağlantısı”nı tamamlayarak buradaki listeden seçebilirsiniz. Değer sohbete gönderilmez ve BellTeam kullanıcı alanına kaydedilir.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Özel anahtarı (“-----BEGIN OPENSSH PRIVATE KEY-----” ile başlayan metin) olduğu gibi yapıştırın. 1Password kullanıyorsanız Ayarlar'daki “1Password bağlantısı”nı tamamlayarak anahtarı buradaki listeden seçebilirsiniz. Değer sohbete gönderilmez.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Değer sohbete gönderilmez. BellTeam kullanıcı alanına kaydedilir.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>anahtar</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>parola</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>1Password'dan seç</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>1Password'dan al</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>1Password referansını (op:// ile başlayan) girin.</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Parolayı ilet</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>İlet ve devam et</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Kaydet ve devam et</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Bu sunucu sürümünde 1Password anahtar listesi yok. Anahtarı yapıştırıp kaydedin.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Bu sunucu sürümünde 1Password parola listesi yok. Parolayı girip kaydedin.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>HTTPS ya da localhost veya LAN için HTTP bağlantı URL'si girin. Yol, kimlik bilgileri, sorgu ve parça belirtilemez.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Kontrol ediliyor</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Kontrol et</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Değişiklikler kaydedilemedi. Mevcut durum gösteriliyor.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Durdurma işleminin sonucu doğrulanamadı. Mevcut durum gösteriliyor.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>İletişim sonrası güncel durum yeniden okundu.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Kurulmadı</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Yükleniyor</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Yüklenemedi</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Doğrulandı</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Ayrıntılar</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Yeniden doğrula</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Doğrulanmadı</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Doğrula</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Doğrulanıyor</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Devam</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>CLI seçin.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Model seçin.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Kayıtlı model artık seçenekler arasında değil. Yeniden seçin.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Bu modelde düşünme derinliği ayarlanamaz.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Bu model için düşünme derinliğini seçin.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Özet AI ayarları okunamadı.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Durdu</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Kontrol edilemiyor</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Şu anda herkes çalışabilir.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Herkese durma komutu gönderiliyor.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Herkese durma komutu gönderildi. OFF yapınca istekler yeniden kabul edilir.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Durdukları doğrulanamadı. Tümünü durdurma ON kaldı.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Durduğu doğrulanamayan üye: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>AI doğrulama durumu kontrol edilemiyor</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>{0} doğrulaması kontrol ediliyor{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0}, resmî sitede doğrulanıyor{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0}, doğrulama kodu bekliyor{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0} durumu kontrol edilemiyor{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} için giriş gerekli{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0} doğrulaması başarısız{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>（{0} tane daha）</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} yüklenemedi</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} henüz yüklenmedi</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Tümü doğrulandı</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Doğrulama durumu kontrol ediliyor</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Doğrulanıyor</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Kod bekliyor</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Giriş gerekli</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Ad, fotoğraf ve tanıtım</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Bağlı sunucu ve giriş yöntemi</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Konuşma açma davranışı</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Uygulamada AI için aylık abonelik</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Sunucu bileşenlerini güncelle</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Uygulama sürümü</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Tüm AI işlemlerini birlikte durdur</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Resmî durum kontrol ediliyor.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Durum kontrol edilemedi. “Durumu güncelle” ile yeniden okuyun.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Henüz tamamlanmadı. “Resmî siteyi aç” ile resmî sitede doğrulayın.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Henüz tamamlanmadı. Resmî sitedeki doğrulama kodunu aşağıya yapıştırıp “Doğrulama kodunu gönder”e basın.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI hesabı doğrulaması ve kullanım sınırında geçiş</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Doğrulama kodu gönderiliyor.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Resmî yanıt bekleniyor. Tamamlanana dek bu ekranda bekleyin.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Doğrulandı.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Bir neden belirtilmedi.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Doğrulanamadı. Neden: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Yeniden giriş yapın. “Doğrula” ile resmî sitede doğrulayın.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>İş özeti ve Room yanıtlayıcısını otomatik seçme</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Üye Seat'lerini çalıştıran Mac, Windows ve Linux makineleri ile anahtarları</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Seat'te çalışsa da iş sayılmayan işlemler</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Üyelerin 1Password anahtarlarını kullanmasını sağlama</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Üye bildirimlerini bu cihaza iletme</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Takımın uyacağı kurallarınız</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Bildirim gönderme gibi özelliklerin ayarları</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Liste okunamadı</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Güncel liste okunamadı (önceki okumada {0} öğe)</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} öğe · Onay bekleyen {1} öneri</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} öğe</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Yok</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>Uygulanamayan {0} özellik var</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} etkin</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} ayarsız</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} kapalı</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Etkin özellik yok</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Düşük</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Orta</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Yüksek</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>En yüksek</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Sunucuda devre dışı</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Ulaşır</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Sunucuda kapalı</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Cihaz bildirimleri kapalı</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>OS'de kapalı</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Kaydedilemedi</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Bu cihaza ulaşmaz</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Kayıtsız</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Bu cihaza ulaşır</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>{0} kasa · {1} SSH anahtarı</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Henüz bağlanmadı</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Bağlanamadı</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Kurallar yüklenemedi</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Henüz kural yok</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} kural</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} satır kural</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Tümünü durdurma durumu yüklenemedi</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Henüz seçilmedi</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>İşlem gerekli</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Cihaz listesi kontrol edilemiyor</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Henüz cihaz yok</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} cihaz</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・{1} cihazın anahtarı ayarlı değil</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Yapılandırıldı</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Kullanım, ödeme ve cihaz değişimi</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Güncelleme</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>Bu uygulama hakkında</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Tümünü durdur</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Yasak kuralları</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Entegrasyonlar</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Gelişmiş ayarlar</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Tüm takıma uygulanan yasak kuralları</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Arama entegrasyonu, 1Password ve diğer hizmetler</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Aktif sayılmayan işlemler ve tanı entegrasyonu</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Siz ve takımınız</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ve üyeler</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Bildirim ve görünüm</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Bağlantı ve entegrasyonlar</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Sunucu yönetimi</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Hesap ve cihaz aktarımı</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI kimlik doğrulama ve geçiş</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Takım destek AI'ı</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Cihazlar</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Aktif sayılmayan işlemler</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Takım kuralları</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Ek özellikler</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude hesabı</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Güncelleniyor</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Güncelleme var</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Güncel</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Bu sunucuda bu bağlantı hedefi kayıtlı değil. Sunucu konsolundan ekleyin veya bağlı bir uygulamada “Geçerli bağlantıyı ekle”yi seçin.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Apple ile oturum aç</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Google ile oturum aç</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Tarayıcı açılacak. Oturum açınca bu uygulamaya döneceksiniz.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Oturum açma sonucu bu uygulamaya ulaşmadı. Bu bilgisayarın tarayıcısında tekrar oturum açın.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Sunucu hazırlanıyor.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Bu sunucunun konsolundaki kodu girin. Yalnızca ilk seferde kullanılır.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Kurulum kodu yanlış veya süresi dolmuş. Sunucuda gösterilen yeni kodu girin.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Kurulum kodu</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Bu sunucu için sunucuda gösterilen kurulum kodu gerekir.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>BellTeam'de oturum aç</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Tarayıcıda oturum açılıyor…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Kimlik doğrulama gerekli.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Okumayı doğrulayacak konuşma yok.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Nesne gerekli.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Yeni veri okunamadı. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Zaten kullanılabilir.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Giriş yapılacak cihazdaki doğrulama numarasıyla aynı olduğunu kontrol edin.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Kapat</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Başka bir cihaz onaylansın mı?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Cihaz: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Giriş yapılacak cihazdaki QR kodunu tarayın veya kodu girin.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Bu cihazda abonelik yok. Önce abone olun.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Bu cihazın abonelik kanıtı, QR kodu taranan cihaza gönderilecek. Yalnızca cihaz yanınızdaysa ve işlemi siz başlattıysanız onaylayın.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>QR okunamadı. Kodu girin.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>QR tara</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Başka cihazı onayla</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Onayla</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Onay yanıtı gönderildi.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Satın al ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Satın al ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>İlk {0} gün ücretsiz.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>İlk {0} hafta ücretsiz.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>İlk {0} ay ücretsiz.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>İlk {0} yıl ücretsiz.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>İzin verilmedi.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Bu ürün henüz yüklenemedi. Tekrar deneyin.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Tekrar oturum açın.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Oturum açma iptal edildi.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Bu cihazın oturum bilgileri okunamıyor. Oturumu kapatıp tekrar açın.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>İşlem başarısız oldu ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Sunucuya bağlan</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Telefonla aktar</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Aktarım iptal edildi.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Telefondaki doğrulama numarasıyla aynı olduğunu kontrol edin.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Doğrulama numarası</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Kod</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>Abone olduğunuz telefondaki BellTeam ile bu QR kodunu tarayın. Tarayamıyorsanız aşağıdaki kodu girin.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Aboneliği telefondan aktar</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Telefon onayı bekleniyor…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>İzin verilen cihaz yok.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>İzin verilen cihazlar</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Abonelik bağlantısı henüz ayarlanmadı.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Bu cihaz zaten kullanılabilir.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>Aylık</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>3 aylık</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>6 aylık</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>Yıllık</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Tekrar kontrol et</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Oturumu kapat</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Tarayıcıda oturum açık</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Google ile oturum açık</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Oturum açık değil.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Tarayıcıda oturum açılması bekleniyor…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Abonelik etkin</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Abonelik yok</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Apple ile durdur</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>İptal</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Durdur</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Google ile durdur</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Bu hesapla oturum açılan diğer tüm cihazlar durdurulur. Bu cihazı kullanmaya devam edebilirsiniz. Tarayıcıda yeniden oturum açacaksınız. Oturum açarken kullandığınız seçeneği seçin.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Bu hesapla oturum açılan diğer tüm cihazlar durdurulur. Bu cihazı kullanmaya devam edebilirsiniz. Google ile yeniden oturum açacaksınız.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Diğer tüm cihazları durdur</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Hesap ve abonelik</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>Tarayıcıdan oturum açılan cihazlarda buradan satın alamazsınız. Aboneliği olan telefonunuzdan devralın.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Abonelik etkin ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad veya Mac’te satın alıp bu sunucuda oturum açın.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>İlk ay ücretsiz</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Aboneliği yönet veya iptal et</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Yenilenmeyecek. {0:yyyy年M月d日 H:mm} tarihine kadar kullanılabilir.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Bu uygulama abonelik gerektirir. Ücretsiz kullanmak için yayımlanan kaynak koddan kendiniz derleyin.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>Aylık 980 yen (vergi dâhil)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Satın al</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Ücretsiz deneme sürüyor.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Bu cihazda satın alınamaz. {0} üzerinden alınan abonelik de aynı sunucuda bu uygulamayla kullanılabilir.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Geçerlilik: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Satın almayı doğrula</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Anahtar {0} cihazına eklendi. Bağlantı doğrulanamadı. “Bağlantıyı kontrol et” düğmesine basın.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac bağlantıyı reddetti. Mac’te “Sistem Ayarları &gt; Genel &gt; Paylaşım” bölümünde “Uzaktan Oturum Açma”nın açık olduğunu doğrulayın.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0} bağlantıyı reddetti. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Bu anahtar henüz {0} cihazına eklenmemiş olabilir.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>{0} cihazına ulaşılamadı. {1} cihazının açık ve aynı ağda olduğunu doğrulayın. Açıldığında otomatik devam eder.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Cihaz uyuyor veya ağdan erişilemiyor. Uyandığında otomatik devam eder.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH anahtarı yok veya kullanılamıyor. Aşağıdaki “Anahtar”ı kontrol edin.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Bu cihazın ana bilgisayar anahtarına henüz güvenilmemiş veya anahtar değişmiş. “Ana bilgisayar anahtarını doğrula”dan parmak izini doğrulayın.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Bu cihazın kaydı bulunamadı. Listeyi yenileyin.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Bağlantı sorununun nedeni okunamadı. Biraz bekleyip tekrar kontrol edin.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} bir Boole değeri değil.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux makinesi</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Cihaz seçimi geçersiz. Listeden yeniden seçin.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Klasör, cihazda sürücüyle başlayan mutlak bir yol olmalıdır (ör. C:\Users\alice\work\app). Yalnızca “\” ayırıcısını kullanın; “/”, “.”, “..”, boş bölümler veya sonda “\” kullanılamaz.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Klasör, cihazda “/” ile başlayan mutlak bir yol olmalıdır (ör. /Users/alice/work/app). “.”, “..”, boş bölümler veya sonda “/” kullanılamaz.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Cihaz ve klasör birlikte belirtilmelidir. BellTeam içinde çalıştırırken ikisini de boş bırakın.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Ana bilgisayar biçimi geçersiz. Yalnızca IP adresi veya ana bilgisayar adı girin.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>BellTeam’de kayıtlı cihaz listesi okunamadı. Yöneticinize danışın.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Cihaz özelliği şu anda ana sistemde çalışmıyor. Biraz bekleyip yeniden yükleyin.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Anahtarın içeriği bu ekrandan gönderilmez. Yalnızca açılan alana girin.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Anahtar türü okunamadı. Ekranı yeniden açın.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Anahtar giriş alanı şu anda açılamıyor. Biraz bekleyip tekrar deneyin.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam cihaza bağlantıyı hazırlayamadı. BellTeam sunucusunu güncelleyip tekrar deneyin.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Kurulum sırasında cihazın bağlantı hedefi değişti. “Ayarla”ya tekrar basın.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Kullanıcı biçimi geçersiz. Cihazda oturum açma adını girin.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Port, 1 ile 65535 arasında bir sayı olmalıdır.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>Cihaz kimliğinde küçük İngilizce harf, rakam ve kısa çizgi kullanın.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Cihaz sahibini yeniden seçin.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Giriş biçimi geçersiz. Alanları kontrol edin.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Aynı cihaz kimliği zaten kayıtlı. Başka bir kimlik seçin.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Girdiğiniz parmak izi cihazın mevcut ana bilgisayar anahtarıyla eşleşmedi. Anahtara yeniden güvenilmedi. Parmak izini cihazda tekrar doğrulayın.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Parola yanlış.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>{0}, parolayla oturum açmayı kabul etmiyor. {1} ayarını değiştirin veya anahtarı başka bir yolla ekleyin.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Eklenip eklenmediği doğrulanamadı. Tekrar deneyin</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Anahtar eklenirken cihazın bağlantı hedefi değişti. Tekrar deneyin.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>{0} cihazına bağlanılamadı. {1} cihazının açık ve aynı ağda olduğunu doğrulayıp tekrar deneyin.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>SSH anahtarı kullanılamadı. Aşağıdaki “Anahtar”dan yeniden ayarlayıp tekrar deneyin.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Anahtar {0} cihazına eklenemedi. Tekrar deneyin.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Cihazın sahibi</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Cihazım</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port bir tam sayı değil.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Cihazda okunan parmak izini girin.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Parmak izi “SHA256:” ile başlamalı ve ardından 43 karakter gelmelidir. Cihazda gösterildiği gibi girin.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>Cihaz kimliği küçük İngilizce harf, rakam ve kısa çizgiden oluşmalı; harf veya rakamla başlamalıdır (ör. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Ana bilgisayar olarak yalnızca IP adresi veya ad girin (ör. 192.168.1.12). user@, port veya yol eklemeyin.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Kullanıcı, cihazda oturum açma adıdır (ör. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Port, 1 ile 65535 arasında bir sayıdır (genelde 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Durum yüklenemedi. Yeniden bağlanınca devam edilecek…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Cihaz biçimi geçersiz.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>terminalId yok.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Önce {0} cihazını doğrulayın. Ana bilgisayar anahtarı doğrulanmadan parola istenmez.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Önce SSH anahtarını ayarlayın. Eklenecek anahtar henüz yok.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Parola giriş alanı şu anda açılamıyor. Biraz bekleyip tekrar deneyin.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Bu BellTeam, uygulamadan {0} cihazına anahtar eklemeyi henüz desteklemiyor.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Yeniden ayarla</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Ayarla</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Cihazdaki anahtar</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>BellTeam’deki anahtar</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Windows’ta “Ayarlar &gt; Sistem &gt; İsteğe bağlı özellikler”den OpenSSH Sunucusu’nu ekleyip sshd hizmetini başlatın.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Linux’a openssh-server kurup sshd’yi başlatın (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Mac’te “Sistem Ayarları &gt; Genel &gt; Paylaşım” bölümünden “Uzaktan Oturum Açma”yı açın.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Bağlantı var</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Bağlantı yok</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Bu BellTeam, uygulamadan anahtar ayarlamayı henüz desteklemiyor</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Claude Code güncelleme sonucu okunamadı</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} bir dize değil.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Kurulum bekliyor</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code güncel{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>（{0} → {1}）</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code güncellendi{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Claude Code güncellenemedi. Mevcut sürüm kullanılacak</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH anahtarı</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo anahtarı</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Anahtar {0} cihazına ekleniyor…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>Bu PC’nin IPv4 adresi okunamadı. Ana bilgisayarı girin.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Bu PC’de bir etki alanı hesabıyla oturum açılmış. Kullanıcı alanına SSH ile oturum açma adını girin.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Bu PC’nin ana bilgisayar anahtarı dosyası yok ({0}). OpenSSH Sunucusu’nu ekleyin, “OpenSSH SSH Server” hizmetini bir kez başlatın ve tekrar kontrol edin.{1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Bu PC’nin ana bilgisayar anahtarı dosyası okunamadı (okuma izni yok).{0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Bu PC’nin ana bilgisayar anahtarı dosyası okunamadı (açılamıyor).{0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Bu PC’nin ana bilgisayar anahtarı dosyası ed25519 anahtarı değil ({0}).{1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Bu PC'nin ana bilgisayar anahtarı dosya biçimi okunamadı. Hiçbir güven kaydı yapılmadı. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Bu PC'nin ana bilgisayar anahtarı okunamadı. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>Windows'ta “Ayarlar &gt; Sistem &gt; İsteğe bağlı özellikler”den OpenSSH Sunucusu'nu ekleyip “OpenSSH SSH Server” hizmetini başlatın.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH Sunucusu açık değil.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>OpenSSH Sunucusu'nun açık olup olmadığı doğrulanamadı.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>“Başka yöntem” ile parmak izini girip doğrulayabilirsiniz.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Bu adreste yanıt veren bu PC değil. Ana bilgisayar girişini kontrol edin. Hiçbir güven kaydı yapılmadı.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Doğrulama sırasında cihazın bağlantı hedefi değişti. “Bu PC'yi doğrula”ya tekrar basın.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam şu anda bu PC'yi doğrulayamıyor. PC'nin açık ve aynı ağda olduğunu kontrol edip daha sonra tekrar deneyin.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Alındı · tamamlanma doğrulanmadı</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Tamamlanması doğrulanmayan alıcı var</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Görselli iletiler henüz yönlendirilemiyor. Yalnızca metni yeni mesaj olarak gönderin.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Yönlendirilecek ileti bulunamadı. Ekranı yenileyip tekrar deneyin.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Dosya başına en fazla 20MiB, gönderim başına en fazla 5 dosya. Küçültün veya bölerek gönderin.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Yönlendirme içeriği kabul edilemedi.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d MMM (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Yönlendirildi</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Paylaşıldı · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Paylaşıldı</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(Görsel)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Özgün mesaj bulunamadı</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Görsel olmayan dosyalar henüz paylaşılamıyor. Dosyaları çıkarıp yalnızca metin, URL ve görsel gönderin.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Paylaşım içeriği kabul edilemedi. Metin en fazla 20.000 karakter, URL sayısı en fazla 20 olabilir.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Alım doğrulanıyor</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Alındı · uygulanmayı bekliyor</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Durduruldu</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Teslim edildi</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Teslim edilemedi</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Özgün mesaj görüntülenemiyor</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Güncelleme bilgisi yanıt biçimi doğrulanamadı.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Güncelleme planının yanıt biçimi doğrulanamadı.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Güncelleme planının hedefi doğrulanamadı.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>Sonucu bilinmeyen istekle aynı plan çalıştırılamaz. Özgün isteği sorgulayın veya yeni bir plan alın.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Aynı güncelleme isteğinin sonucu doğrulanamadı. Yeniden göndermeden sorgulayın.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Güncelleme planını doğrulayıp gerekli yeniden başlatmayı onaylayın.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Güncelleme kabul edilmedi. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Alım doğrulanamadı. {0} istek kimliğinin sonucunu sorgulayın. Güncelleme otomatik yeniden gönderilmez. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Alınıyor</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Alındı</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Alınmadı</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Doğrulanamıyor</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Kullanılamaz sürüm</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Yayımlananla aynı</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Alınamadı</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Uyumluluk doğrulanamadı</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Kontrol ediliyor</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Güncellenemedi</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Güncelleme tamamlanamadı. Nedeni “Ayrıntılar”da görebilirsiniz.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Güncellendi</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>{0} yeni sürüme güncellendi.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>{0} güncellenebilir</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>Yeni sürüm kullanılabilir.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} güncelleme var</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>{0} için yeni sürüm var.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Güncel olup olmadığı kontrol ediliyor.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Her şey güncel</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Şimdilik yeni güncelleme yok.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Güncellenebilen her şey güncel</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>{0} için mevcut ana sürümle uyumlu sürüm henüz yok. Çıktığında buradan güncelleyebilirsiniz.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Bir süre sonra tekrar kontrol edin.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Güncellemeler denetlenemedi</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Bağlantıyı kontrol edip tekrar deneyin.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Güncelleniyor</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Tamamlanana dek bu ekranı kapatabilirsiniz.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Güncelleme sonucu kontrol ediliyor</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Güncelleme sonucu henüz doğrulanamadı.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Yerleşik sürüm </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>{0} tarihinde güncellendi</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d MMM H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Doğrulanmadı</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Başarılı</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Hazırlanıyor</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Yeni sürüme geçiliyor</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Yeniden bağlanılıyor</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Çalışması doğrulanıyor</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Güncelleme tamamlandı</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Sonuç kontrol ediliyor</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Geri almadan önce</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Geri al</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Güncellemeden önce</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Güncellemeyi başlat</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Sunucu planını doğrula</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Çalıştır</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Sürüm doğrulanamıyor</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Ön yüklü sürüm</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>{0} yayımlanan sürüm</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>En son yayımlanan sürüm</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Mevcut sürüm</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Siz</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Amaç</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Koşullar</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>Ne zaman</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Yap</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Yapabilir</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Yapma</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Neden</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Kopya:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Oturum açmanız gerekiyor.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>Yapıştırılan görsel.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Dosyalar yüklendikten sonra ekleyin.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Dosyalar okunamadı. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Bağlantı kontrol ediliyor…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Bu sunucuda oturum açın.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Sunucu kimlik doğrulamayı reddetti. Sunucu ayarlarını kontrol edin.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Bağlandı</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Bağlanılamadı.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Çevrimiçi</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>{0} kişilik oda</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Odayı düzenle</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Üyeleri düzenle</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Dışa aktarılamadı ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Hızlı</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Şu anda iletilemez.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>İşlemin sonucu doğrulanamadı. Yeniden denemeden önce mevcut durumu yenileyip kontrol edin.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>İletme kabul edildi. Sohbet güncellenemedi. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Oda</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Bağlı · yeni iletiler alınıyor</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Yeni iletilerin alımı durdu.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Yeni iletiler için yeniden bağlanılıyor…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>Bell</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Görüntüleme için yapay veri</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Windows uygulaması inceleniyor</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Teknik ortak</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Bu, görüntüleme için yapay veridir.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Windows uygulaması geliştirme</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex onay bekliyor.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} kişi çevrimiçi</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Sabitlemeyi kaldır</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Sabitle</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Çevrimiçi · beklemede</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Çevrimdışı</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows版でも、会話を読みやすくしたい。</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**画像・カードの表示確認です。**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>確認用の入力</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>どちらから始めましょうか。</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>画像を確認</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>会話を書き出す</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profil
+
+Unvan
+{2}
+
+Geçmiş, görünüm ve ilişkiler
+{3}
+
+Kişilik ve düşünce
+{4}
+
+Konuşma tarzı
+{5}
+
+Sorumlu olduğu işler
+{6}
+
+AI
+AI türü: {7}
+Model: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Bu odada paylaşılan işler
+{1}
+
+Katılımcılar
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Soldan bir üye veya oda seçip sohbete başlayın.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Yanıtlayanı otomatik seçme ayarları okunamadı. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Kaydetme kabul edildi ancak liste güncellemesi doğrulanamadı. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Ekli görsel {0}'ı kaldır</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Her saniye güncellenir</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Gönderim kabul edildi. Sohbet güncellenemedi. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Görsel yükleniyor…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Gönderiliyor…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Gönder</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Ekran boş</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Sonraki mesajda başlatılacak</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>BellTeam'e bağlı değilsiniz. BellTeam'i açıp bağlandıktan sonra yeniden paylaşın.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Paylaşılacak içerik yok.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Paylaşım kabul edildi. Sohbet güncellenemedi. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Oturum kapatıldı.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Durduruluyor…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>Ekiple aynı masada.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Bağlantı hedefini ayarlayın.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Giriş sonucu alınamadı. Yeni kodla tekrar deneyin.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Kod yanlış veya zaten kullanılmış.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Giriş bilgileri doğrulanamadı.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Bir süre bekleyip tekrar deneyin.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam girişi reddetti ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Çalıştırma modunu değiştir</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Koltuk ayrıntılarını görüntüle</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP durumu ve yeniden bağlanma</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Sohbet ilerleme akışı</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Varsayılan (koordinatör)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Alıcı: {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Bellek sınırını 1–1024 GB arasında girin. Boşsa konteyner sınırı geçerlidir.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Erken askıya alma oranını %10–95 arasında girin.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Uyarı bekletme oranını %15–99 arasında girin.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Erken askıya alma oranı, uyarı bekletme oranından düşük olmalıdır.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Koltuğun dinlenme süresini 1–1440 dakika arasında girin.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Hazırlanıyor.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Uygulanıyor. BellTeam yeniden başlatılacağından bağlantı geçici olarak kesilebilir.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Uygulandı.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Uygulanamadı.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Durum okunamadı ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Önceki bellek sınırı geri yüklendi.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Önceki bellek sınırını geri yükleme de başarısız oldu. Sunucu durumunu kontrol edin.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Önceki bellek sınırı geri yüklenemedi. Sunucu durumunu kontrol edin.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Konteyner bellek sınırını {0}–{1} GB arasında girin. Boşsa sınır yoktur.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Bellek yönetimi</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Koltukların kullanacağı belleği ve konteyner bellek sınırını belirleyin.</value></data>
+</root>

@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Apple திரும்பல் பதிவை எழுத முடியவில்லை. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>விலக்கப்பட்டது</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} விலக்கினார்</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>பதில்</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>இணைப்பு: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>நகலெடுக்கப்பட்டது</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>மீள்தொடக்க உரையை நகலெடு</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>நிறுத்திவைக்கப்பட்டுள்ளது. மீட்டால் மீண்டும் பதிலளிக்கலாம்.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>AI வழிமுறை</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>தேர்வு செய்யாமல் வழிமுறை எழுதி அனுப்பு</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>நிறுத்தலை நீக்கு</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>நிறுத்திவை</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>திட்ட வரைபடத்தில் பார்</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>கருத்து (விருப்பம்)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>கோப்பை இணை</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>இணைக்க முடியவில்லை. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>ஒன்றுக்கு 20MB வரை.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>இந்தக் கோப்பு வகையை Approval Box ஏற்காது.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>விருப்பத்தைத் தேர்ந்தெடுத்தால், இங்குள்ள கருத்தும் இணைப்புகளும் சேர்ந்து அனுப்பப்படும்.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>{0} அரட்டையைத் திற</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>பதில் அனுப்பப்படுகிறது…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>பதிலைத் தேர்ந்தெடு</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>பதிலளி</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>ரத்துசெய்</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>வழிமுறை எழுதி அனுப்பு</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>AI-க்கான வழிமுறையை எழுதவும்</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>வழிமுறையை அனுப்பு</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>பணியுடனான இணைப்பு</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>திட்ட வரைபடப் பணியைத் திற</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>ஒப்புதலைத் தேர்ந்தெடுத்தால், இணைந்த பணி காட்டப்படும்.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>ஒப்புதலைத் தேர்ந்தெடுத்தால், விவரம் இங்கே காட்டப்படும்.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>AI பரிந்துரை: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>பெற்றது {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>காலக்கெடு {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>பின்னணி</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>இணைப்பை உலாவியில் திற</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>இணைப்புகள்</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>இது BellTeam-க்கு வெளியிலிருந்து வந்த ஒப்புதல்</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>நிலைவரம்</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>பதிலளிக்கப்பட்டது. பணி முடிந்தது.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>இந்த ஒப்புதலும் பணியும் பொருந்தவில்லை. திட்ட வரைபடத்தில் சரிபார்க்கவும்.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>பதிலளித்தால் பணி முடிந்து, அடுத்த பணிக்குச் செல்லலாம். பதிலால் முடிவாகாவிட்டால், புதிய ஒப்புதல் பணியில் சேர்க்கப்படும்.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>பரிந்துரை</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, பரிந்துரை</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>இணைப்புப் படம் {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>இணைப்புப் படம்</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>இப்போது முயல்</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>மீண்டும்</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>மீண்டும் சரிபார்</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>திட்ட வரைபடப் பணி இந்தப் பதிலுக்காகக் காத்துள்ளது</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>காலக்கெடு</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>பட்டியலுக்கு</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>வெளியிலிருந்து</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>பதிலளிக்கப்பட்டது</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>திட்ட வரைபடத்துடன் இணைந்துள்ளது. ஒப்புதல் அதன் பணியுடன் இணையும்.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>துண்டி</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>இணை</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>மீளேற்று</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>திட்ட வரைபட இணைப்பு இன்னும் ஏற்படவில்லை. இணைத்தால், ஒப்புதல் அதன் பணியுடன் இணையும்.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>இணைப்பு நிலையைப் படிக்க முடியவில்லை. சிறிது காத்திருந்து மீளேற்றவும்.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>திட்ட வரைபட இணைப்பு</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>மீண்டும் திற</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Approval Box திரை திறக்கவில்லை போலும். “மீண்டும் திற” என்பதை அழுத்தவும்.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>மீண்டும் இணை</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>திரும்பு</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>அனைத்தையும் பார்</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>வெளிப்புற ஒப்புதல்கள் {0} மறைக்கப்பட்டுள்ளன.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>BellTeam ஒப்புதல்கள் {0} மறைக்கப்பட்டுள்ளன.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>வடிகட்டலுக்குப் பொருந்தும் ஒப்புதல் இல்லை.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>முடிந்தவை</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>நிறுத்தம் {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>இந்தச் சாதனத்தில் ஒப்புதல் பெட்டியை இன்னும் பயன்படுத்த முடியாது. Approval Box செயலியில் பதிலளிக்கவும்.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>மூடு</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>அனைத்தும்</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>வெளிப்புறம்</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>முடிந்தவை</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>ஒப்புதல் பெட்டி</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>ஒப்புதல் பெட்டி, பதில் காத்தவை {0}</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>நேரலை</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>இன்றைய பதில்கள்</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>காத்தவை</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>அவசரம்</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>நிறுத்தம்</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>அனுமதிக்கான நேரம் முடிந்தது. மீண்டும் இணைக்கவும்.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>சேமித்த படத்தை ஏற்ற முடியவில்லை.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>உறுப்பினரைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>{0} தேர்ந்தெடு</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>படத் தகவலை ஏற்ற முடியவில்லை.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>படத்திற்காகக் காத்திருக்கிறது</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>தற்போதைய சிறுபடம்</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>தற்போதைய பெரிய படம்</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>படத்தை மாற்று</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>படத்தைச் சரிசெய்</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>படத் தகவலைச் சரிபார்க்கிறது…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>சேமிப்பு முடிவைச் சரிபார்</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>தேர்வை நீக்கு</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>படத் தகவலை மீளேற்று</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>சிறு படத்தை நீக்கு</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>பெரிய படத்தை நீக்கு (சிறு படமாக மீட்டமை)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>படத்தை இழுத்து, வேண்டிய பகுதியைச் சட்டகத்தில் பொருத்துங்கள்.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>பெரிதாக்கு・சிறிதாக்கு</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>அவதார் பட அளவு</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>அவதார் பட வெட்டிடம்</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>படத்தை அகற்று</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>சேமிக்கும்போது படம் அகற்றப்படும்.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>படத்தைத் தேர்வுசெய்</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>படச் சரிசெய்தல் திரையைத் திறக்க முடியவில்லை.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>அவதார் வடிவம் பொருந்தவில்லை.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>படம்</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>மூலப் படத்தைச் சேமிக்க முடியவில்லை. வேறு படத்தைத் தேர்வுசெய்யுங்கள்.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Antigravity-இல் நீக்கப்பட்ட வரம்பை BellTeam பதிவிலும் புதுப்பிக்கும். இந்தக் கணக்கில் உறுதிசெய்த வரம்பை நீக்கவா?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Antigravity வரம்பை நீக்கு</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>அங்கீகாரத்தை நீக்கு</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Claude {0} அங்கீகாரத்தை நீக்கவா? இயங்கும் இருக்கைகள் மறுதொடக்கம் வரை தற்போதைய அங்கீகாரத்தைப் பயன்படுத்தும். மீண்டும் பயன்படுத்த உள்நுழையுங்கள்.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Claude {0} அங்கீகாரம் நீக்கப்பட்டது.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>இந்தப் பதிப்பில் அங்கீகாரத்தை நீக்க முடியாது.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>அங்கீகாரத்தை நீக்க முடியவில்லை. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>நீக்காதே</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>வரம்புப் பதிவை நீக்கு</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0} வரம்புப் பதிவுகள் நீக்கப்பட்டன.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Claude-இல் நீக்கப்பட்ட வரம்பை BellTeam பதிவிலும் புதுப்பிக்கும். இந்த ஒதுக்கீட்டில் உறுதிசெய்த வரம்பை நீக்கவா?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>நீக்கப்பட்ட வரம்புப் பதிவுகள் இல்லை. தற்போதைய வரம்பு காட்டப்படுகிறது.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>தற்போது வரம்புப் பதிவுகள் இல்லை.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Claude {0} வரம்பை நீக்கு</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>இந்தப் பதிப்பில் வரம்புப் பதிவை நீக்க முடியாது.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>இந்தச் சேவையகத்தில் உள்நுழை</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>சேவையகக் குறியீட்டால் நுழை</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>குறியீட்டால் உள்நுழை</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>இணைப்பை மாற்று</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>சேவையக கன்சோல் குறியீடு</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>பின்னை மாற்ற முடியவில்லை. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>பின்னை அகற்று</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>பின் செய்</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>D-Bus அமர்வு பஸ் கிடைக்கவில்லை.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>டெஸ்க்டாப் அறிவிப்பைக் காட்ட முடியவில்லை. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>D-Bus உடன் இணைக்கப்படவில்லை.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>அறிவிப்புகள் நிறுத்தப்பட்டன. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>புதுப்பிப்பு அறிவிப்புகளைச் சரிபார்க்க முடியவில்லை.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>புதுப்பிப்பு உள்ளது. Update-இல் பார்க்கவும்.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>அறிவிப்பு அமைப்பை மாற்ற முடியவில்லை. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+அறிவிப்பு நிறுத்தத்தையும் முடிக்க முடியவில்லை. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>திற</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>செயலி இயங்கும்போது மட்டும் அறிவிக்கும்.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>அறிவிப்புகள் அணைக்கப்பட்டுள்ளன.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>இந்தச் சாதனத்தின் பங்கு</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>சாதன ஒப்புதல் பதிலின் QR</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>கிடைக்காத முதன்மைச் சாதனத்திலிருந்து பொறுப்பேறு</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>இது முதன்மைச் சாதனம்.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>வேறொரு சாதனத்தின் சேர்க்கைக் குறியீடு</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>வேறொரு சாதனத்தை ஒப்புதல் செய்</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>சரிபார்க்கிறது…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>சேர்க்கைக் குறியீட்டை வழங்கிய சாதனம் துணைச் சாதனமாகப் பதிவாகும்.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>ஒப்புதல்</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>முந்தைய முதன்மைச் சாதனத்தின் பதிவு நீங்கும். இந்தச் சாதனம் முதன்மையாகும்; மற்ற துணைச் சாதனங்கள் தொடரும்.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Apple மூலம் பொறுப்பேறு</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Google மூலம் பொறுப்பேறு</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>சேர்க்கைக் குறியீட்டை வழங்கிய சாதனத்தில் இந்தப் பதிலைத் திறக்கவும்.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>சாதனத்தின் பங்கைச் சரிபார்க்க முடியவில்லை.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>ரத்துசெய்</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>சேமி</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>செயலின் முடிவைச் சரிபார்க்க முடியவில்லை. தற்போதைய நிலையைச் சரிபார்க்கவும்.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>வடிவத்தைச் சேர்</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>மாற்று இலக்கைச் சேர்</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>அனைத்து நிலைகளும்</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>சேவையகத்தின் சமீபத்திய அமைப்பை ஏற்ற முடியவில்லை. உங்கள் திருத்தங்கள் உள்ளன.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>சேவையகத்தின் சமீபத்திய அமைப்பைச் சரிபார்க்கிறது…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>தேர்வுசெய்யவும்</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>வேறொரு திரையில் அமைப்பு புதுப்பிக்கப்பட்டது. உங்கள் திருத்தங்கள் உள்ளன.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>குறிப்பிட வேண்டாம்</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>AI பயன்பாட்டு வரம்பை எட்டும்போது மாறும் வரிசையை அமைக்கவும்.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>திருத்தத்தை மூடு</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>கீழே</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>இந்தத் திரையின் திருத்தங்கள்</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>அனைத்து வடிவங்களையும் நீக்கும்.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>வடிவம் {0} மற்றும் {1}-இல் வழக்கமான AI நிபந்தனைகள் ஒன்றுடன் ஒன்று பொருந்துகின்றன.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>திருத்து</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>பகுத்தறிவு நிலை</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>மாற்று அமைப்பு இன்னும் அமைக்கப்படவில்லை.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>வழக்கமான AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>அமைப்பைச் சேமிக்க முடியவில்லை. தேர்ந்தெடுத்த AI, மாடல், பகுத்தறிவு நிலை மற்றும் வடிவங்களின் எண்ணிக்கையைச் சரிபார்க்கவும்.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>சேவையகத்தின் சமீபத்திய அமைப்பு</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>மாற்று அமைப்பை ஏற்றுகிறது…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>மாடல்</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>வழக்கமான AI நிபந்தனைகள் ஒன்றுடன் ஒன்று பொருந்துகின்றன. மாடல் அல்லது பகுத்தறிவு நிலையை மாற்றவும்.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>இந்த அமைப்பைத் திறக்க Owner ஆக உள்நுழையவும்.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>வடிவம் {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>அதிகபட்சம் 10 வடிவங்கள்.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>மாற்று அமைப்பு அல்லது மாடல் விருப்பங்களை ஏற்ற முடியவில்லை.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>தானாக மீண்டும் ஏற்ற முயலும்.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>திருத்தங்களால் மேலெழுது</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>அமைப்பைச் சேமிக்க முடியவில்லை. திருத்தங்கள் உள்ளன.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>மாற்று அமைப்பு சேமிக்கப்பட்டது.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (சேமித்தது)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>சேமிக்கிறது…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>ஒவ்வொரு கட்டத்திற்கும் AI மற்றும் மாதிரியைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>ஒரு முறைக்கு 4 மாற்றுகள் வரை.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>மாற்று இலக்கு {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>மாற்று வழி</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>இந்தச் சேவையகத்தில் மாற்று வழியை இன்னும் அமைக்க முடியாது.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>சேமிப்பு பதிலை உறுதிப்படுத்த முடியவில்லை. திருத்தங்கள் உள்ளன.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>மேலே</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>சேவையக அமைப்பைப் பயன்படுத்து</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>கூடுதல் அம்ச அமைப்புகளைப் படிக்க முடியவில்லை. இணைப்பையும் அங்கீகாரத்தையும் சரிபார்க்கவும்.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>இயக்கு</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>தேவையான புலங்களைப் பதிவுசெய்த பின் இயக்கவும். ரகசிய மதிப்புகள் உரையாடலுக்கு அனுப்பப்படாது.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>அமைப்பு சேமிக்கப்பட்டது; செயல்படுத்த முடியவில்லை. சரிபார்த்து மீண்டும் சேமிக்கவும்.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>அமைப்புகள்</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>பதிவானது; மாற்ற மட்டும் உள்ளிடவும்</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>அமைக்கவில்லை</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>சேமிக்கும்போது பதிவான மதிப்பை அழி</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>அமைப்பு சேமிக்கப்பட்டது; செயல்படுத்த முடியவில்லை. மூடிவிட்டு தற்போதைய நிலையைச் சரிபார்க்கவும்.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>கருத்து (விருப்பம்)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>கருத்து</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(படம்)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>அனுப்ப வேண்டிய பதிவு</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>அனுப்புமிடம்</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>அனுப்பு</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 படம்</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} படங்கள்</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>படமல்லாத கோப்புகள் (அல்லது மிகப் பெரிய படங்கள்) {0} இன்னும் அனுப்ப முடியாததால் நீக்கப்பட்டன.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>பகிர வேண்டியது</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>பகிருமிடம்</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>பகிர்</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>திருத்து</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>இடைநிறுத்து</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>தொடர்</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>ரத்துசெய்</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>இந்த உறுப்பினருக்கு இப்போது இலக்கு அமைப்பு கிடைக்கவில்லை.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>தற்போதைய இலக்கில் {0}ஐ இயக்க முடியாது.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>{0}-ன் இலக்கு</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>மாற்ற வேண்டியது</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>வரவுசெலவை காலியாக விட்டால் தற்போதைய மதிப்பு மாறாது.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>நோக்கத்தை மாற்றினால் பயன்பாடு மீட்டமைக்கப்படும்.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>உரையாடல் மாறிவிட்டது. இதை மூடிவிட்டு தற்போதைய இலக்கிலிருந்து மீண்டும் திருத்தவும்.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>நோக்கம்</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>டோக்கன் வரவுசெலவு</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>நோக்கத்தையும் வரவுசெலவையும் தனித்தனியாகச் சேமிக்கவும்.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>டோக்கன் வரவுசெலவு (விருப்பம்)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>குறிப்பிட வேண்டாம்</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>இலக்கைப் புதுப்பி</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>தற்போதைய இலக்கை உறுதிப்படுத்த முடியவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>இலக்கின் நிலையைப் பெற முடியவில்லை.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>நிலையைப் புதுப்பி</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>இலக்கை அமை</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>இலக்கு</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>அமைத்த இலக்கும் தற்போது கிடைத்த நிலையும்.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>இலக்கை ஏற்ற முடியவில்லை</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>புதுப்பித்துச் சரிபார்க்கவும்.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>தற்போதைய இலக்கை உறுதிப்படுத்த முடியவில்லை</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>நிலையைப் புதுப்பித்துச் சரிபார்க்கவும்.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>அமைக்கப்பட்ட இலக்கு இல்லை</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>இலக்கைப் பெற முடியவில்லை</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>இலக்கைச் சரிபார்க்கிறது</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>இலக்கு ஆதரவில்லை</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>இடைநிறுத்தம்</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>வேறு AI-ன் அங்கீகார நிலை வந்தது.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>வேறு கணக்கின் அங்கீகார நிலை வந்தது.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI அங்கீகாரத்தை மீண்டும் செய்யவா?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>தொடங்க வேண்டாம்</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>தற்போதைய அங்கீகாரத்தை விட்டுத் தொடங்கு</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>AI நிறுவல்</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திறக்க முடியவில்லை. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>பயனர் குறியீடு</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>அதிகாரப்பூர்வப் பக்கத்தில் காட்டிய அங்கீகாரக் குறியீடு</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>அங்கீகாரத்தை முடி</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>அங்கீகார உள்ளீடு</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>உள்ளீட்டை அனுப்பு</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>மீண்டும் அங்கீகரி</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>அங்கீகரி</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>அங்கீகார நிலை</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தில் அங்கீகாரத்திற்காகக் காத்திருக்கிறது.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>அங்கீகரிக்கப்பட்டது.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>அங்கீகாரத்திற்குத் தேவையான செயலைச் சரிபார்க்கவும்.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>அங்கீகரிக்க முடியவில்லை.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>அதிகாரப்பூர்வ நிலையைச் சரிபார்க்கிறது.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>அங்கீகார நிலையைப் படிக்க முடியவில்லை.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தில் அங்கீகரி</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>நிலையைப் படிக்க முடியவில்லை. மீண்டும் படிக்கிறது. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>தொடங்குகிறது…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>கிளிப்போர்டைப் பயன்படுத்த முடியவில்லை.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>xdg-open ஐத் தொடங்க முடியவில்லை: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open {0} நிலையில் முடிந்தது: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>வேறு செயலியில் திறக்க முடியவில்லை. பதிவிறக்கி, சேமித்த படத்தைத் திறக்கவும்.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>வேறு செயலியில் திறக்க முடியவில்லை. இந்தப் படத்தைத் திறக்கக்கூடிய செயலி கிடைக்கவில்லை. பதிவிறக்கி, சேமித்த படத்தைத் திறக்கவும்.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>படத்தைச் சேமி</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>இணைப்பு {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>BellTeam நினைவூட்டல் அமைப்புகளின் பதிலைப் படிக்க முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>வரைபட அமைப்புகள்</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>பட்டியலுக்குத் திரும்பு</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>தொடங்கக்கூடிய அல்லது செயலில் உள்ள பணிகள் இருந்தால், ஓய்வாக உள்ள பொறுப்பாளருக்கு அறிவிக்கும்.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>அமைப்புகள் ஏற்றப்படுகின்றன.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>இந்தச் சர்வரில் நினைவூட்டல் அமைப்புகளை மாற்ற முடியாது.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>நினைவூட்டல் அமைப்புகளைப் படிக்க அனுமதி இல்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>சர்வர் பதிலளிக்க முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>சர்வரிலிருந்து வந்த அமைப்புகளைப் படிக்க முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>சர்வருடன் இணைக்க முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>சர்வரின் பதில் உரிய நேரத்தில் வரவில்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>சர்வரிலிருந்து அமைப்புகளை ஏற்ற முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} மீண்டும் முயல்கிறது.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>அமைப்புகள் சேமிக்கப்படுகின்றன.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>அமைப்புகளைச் சேமிக்க முடியவில்லை.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>ஆன்</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>ஆஃப்</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>ஒவ்வொரு நிமிடமும் நினைவூட்டு</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>உறுதியில்லை</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, முடிந்தது {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, முடிந்தது {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>ஒருங்கிணைப்பு</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>முடிந்தது {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>நினைவூட்டல்</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>ஒருங்கிணைப்பாளருடன் பேசு</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>இணைப்பை மூடு</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>இணைப்பு</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>வரைபடம்</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>ஏதுமில்லை</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, {2} உருவாக்குகிறது</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>புதிய வரைபடம்</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>உரையாடலைத் திறக்க முடியவில்லை. முதன்மைச் சாளரத்தில் மீண்டும் முயலவும்.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>முடிந்த பணிகள் இன்னும் இல்லை.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>தொடர்ச்சியைப் படிக்க முடியவில்லை.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>{0}-க்குத் திரும்பு</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>அனைத்து வரைபடங்களும்</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>தடை உள்ளது</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. அழுத்தினால் இந்த உறுப்பினரின் பணிகள் மட்டும் சிறப்பிக்கப்படும்</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, ஒருங்கிணைப்பாளர் வரைபடம்</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. பட்டியலுக்குத் திரும்பு</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>மீண்டும் இணைகிறது</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>முடிந்தது</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>செயலில்</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>தடை</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} இணைப்புகள்</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>இணைக்கப்பட்ட பணிகள் இல்லை.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>உருவாக்குபவர்</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>உரையாடலைத் திற</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>பட்டியலில் இல்லாத உறுப்பினருடன் உரையாடலைத் திறக்க முடியாது.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>பணிக்குச் செல்</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>விவரங்களை மூடு</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>வடிவமைப்புக் குறிப்பு</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>நிறைவு நிபந்தனைகள்</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ஒப்புதல்</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ஒப்புதலைத் திற</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>முந்தைய பணி</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>அடுத்த பணி</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, காட்டப்படுகிறது</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>ஆகக் காட்டு</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>மரம்</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>பொறுப்பு</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>வரலாறு {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>இணைப்புகளைத் திற, {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>இணைப்புகளைத் திற</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>சந்தாவை நிறுத்த, வாங்கிய ஸ்டோரின் சந்தா நிர்வாகத்தில் ரத்து செய்யவும்.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>இந்தச் சந்தா வாங்கிய ஸ்டோருக்குரியது; இந்தச் செயல் அதை ரத்து செய்யாது. வாங்கிய ஸ்டோரின் சந்தா நிர்வாகத்தில் ரத்து செய்யவும்.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>செயலின் முடிவை உறுதிப்படுத்த முடியவில்லை. தற்போதைய நிலையைப் புதுப்பித்துச் சரிபார்க்கவும்.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>பதிலளிக்கப்பட்டது</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>உறுப்பினர் இனி இந்த உறுதிப்படுத்தலுக்காகக் காத்திருக்கவில்லை</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>கருவி</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>அனுமதிக்கப்பட்டது</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>மறுக்கப்பட்டது</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>அனுமதி</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>மறு</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>மற்றவை (எழுத்தில் பதிலளிக்கவும்)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>பதில்: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>அனுப்பு</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · செயல்பாட்டு உறுதிப்படுத்தல்</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · தேர்வு தேவை</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>முழு உரையை ஏற்று</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>முழு உரையை ஏற்ற முடியவில்லை. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>மாற்றத்திற்குப் பின்</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>மாற்றத்திற்கு முன்</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>கோப்பு மாற்றங்கள்</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>முடிவுக் குறியீடு {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>காட்டக்கூடிய அளவை மீறியதால் ஒரு பகுதி விடப்பட்டது.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Approval Box உள்நுழைவு</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>BellTeam சந்தா சரிபார்ப்பு</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>சேர்</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>ரூம் உருவாக்கு</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>செயலாக்கம்</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>முதல் செய்தியை அனுப்பிப் பாருங்கள்.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>உரையாடலை ஏற்ற முடியவில்லை</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>மீண்டும் ஏற்றவும்.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>சமீபத்துக்கு</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>நிறுத்தல் முடிவு</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>செய்தி</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter-ல் அனுப்பு・Shift+Enter-ல் புதிய வரி</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>உரையாடல்</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>பதிலை நிறுத்து</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>குழுவுடன், ஒரே மேசையில்.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>இடப்புற உறுப்பினர் அல்லது அறையைத் தேர்ந்து உரையாடுங்கள்.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>தேடு  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>அனுப்பு  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>உரையாடலை ஏற்றுமதி செய்</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>பதில் பெறுநர்</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>பக்கப்பட்டை அகலம்</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>திட்ட வரைபடம்（Ctrl+5）</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>அமைப்புகள்（Ctrl+,）</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>உறுப்பினர்களும் அறைகளும்</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>உறுப்பினர்・அறையைத் தேடு（Ctrl+K）</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>கணக்கு வரம்பு</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>அட்டவணை</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>அட்டவணை（Ctrl+2）</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>இலக்கு（Ctrl+3）</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>உறவு வரைபடம்</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>உறவு வரைபடம்（Ctrl+4）</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>புதுப்பிப்பு உள்ளது. புதுப்பிப்பைத் திறக்கவும்</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>புதுப்பிப்பு</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON கோப்பு</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>விவரப் பலகம்</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>விவரப் பலகம்（Ctrl+Shift+I）</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>பயன்படுத்து</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>படத்தைச் சரிசெய்</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>உறுப்பினரைச் சேர்</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>அறையை உருவாக்கு</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>அறையைத் திருத்து</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>செயல் முடிந்தபின் திரையை மாற்றவும்.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>தேடலை அழி</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>கோப்பை இணை</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>கோப்பை இணைக்கவும். இங்கே விடலாம்; படத்தை உள்ளீட்டுப் பெட்டியிலும் ஒட்டலாம்</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>தற்போதைய செயலை நிறுத்து</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>அனுப்பு</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>அனுப்பு（Enter）</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>மீண்டும் இணை</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>இணைப்பு</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>செயல் முடிந்தபின் இணைப்பை மாற்றவும்.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>அறிவிப்பு இணைப்புடன் இணைந்தபின் புதுப்பிப்பு மையத்தைத் திறக்கவும்.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>அறிவிப்பு இணைப்புடன் இணைந்தபின் உரையாடலைத் திறக்கவும்.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>அறிவிப்பு உரையாடல் கிடைக்கவில்லை. உறுப்பினர் மற்றும் அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>ஒட்டிய படத்தை ஏற்ற முடியவில்லை.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>சாளர நிலையைச் சேமிக்க முடியவில்லை. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>தொடங்க முடியாத காரணம்</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>செயல் முடிந்தபின் உரையாடலைத் திறக்கவும்.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>ஒப்புதல் உறுப்பினரின் உரையாடல் கிடைக்கவில்லை. உறுப்பினர் மற்றும் அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>புதிய செய்திகள்</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>திட்ட வரைபட உறுப்பினரின் உரையாடல் கிடைக்கவில்லை. உறுப்பினர் மற்றும் அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} இன்னும் Linux பதிப்பில் கிடைக்கவில்லை.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>உறுப்பினர் தொடர்பு</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>சர்வர் நிறுவல் வழிகாட்டி</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>உறவு வரைபட உறுப்பினரின் உரையாடல் கிடைக்கவில்லை. உறுப்பினர் மற்றும் அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}-இன் தற்போதைய செயலை நிறுத்து</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>இன் கூற்றுப் பகுதிக்குப் பதில்</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>க்குப் பதில்</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} உடன் பேசுங்கள்</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>செய்தியை உள்ளிடவும்…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>சமீபத்துக்கு</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>கிடைக்கவில்லை</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>உறுப்பினர்・அறையைத் தேடு</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>இணைப்பைத் திறக்க முடியவில்லை. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown காட்சியில் ஆதரிக்கப்படாத உறுப்பு உள்ளது: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>பெயர்</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>சாதனமும் கோப்புறையும்</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>பின்னணி・தோற்றம்・உறவுகள்</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>ஆளுமை・சிந்தனை</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>பேச்சு நடை</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>ஒதுக்கப்பட்ட வேலை</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>சுயவிவரம்</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>அறைப் பெயர்</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>இந்த அறையில் பகிரும் வேலை</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>அறை</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>பதவி</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>இயல்புநிலை பெறுநர்</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>அறையை நீக்கு</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>கருப்பொருள் நிறம்</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>ஊதா</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>ரோஸ்</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>இண்டிகோ</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>சிறுபடத்தை மாற்று</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>உறுப்பினர்</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>மாடல் விருப்பங்களை ஏற்ற முடியவில்லை.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>உறுப்பினரைத் திருத்து</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0}（தற்போதைய அமைப்பு）</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>மாடல்</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>சிந்தனை ஆழம்</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>மாடல் ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>AI அமைப்பைப் பூட்டு</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>பெரிய படத்தைத் தேர்ந்தெடு</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>நீக்கல் முடிவைப் பார்</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>உறுப்பினரை நீக்கு</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>சிறுபடத்தை மீண்டும் சரிசெய்</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>பெரிய படத்தை மாற்று</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>பெரிய படத்தை மீண்டும் சரிசெய்</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>பெரிய படத்தைச் சிறிய படமாக மீட்டமை</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI இயல்புநிலை</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>மற்றவை</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>இணைப்பு துண்டிக்கப்பட்டது.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>வேக முறை</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>பூட்டு</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>முகப்பு</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>மேலே</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>தற்போதைய இடம்</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>இந்தக் கோப்புறையைத் தேர்வு செய்</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>கோப்புறை பெயர்</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>உருவாக்கு</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>புதிய கோப்புறை</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>சாதனப் பட்டியல் ஏற்றப்படுகிறது…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>சாதனங்களை நிர்வகி</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>கோப்புறை</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>கோப்புறையைத் தேர்வு செய்</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>பாதையை உள்ளிடு</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>வேறு வழிகள்</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>இந்த BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0}（பதிவு காணப்படவில்லை）</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>இந்த BellTeam இன்னும் சாதனப் பதிவை ஆதரிக்கவில்லை</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>இந்த BellTeam இன்னும் உறுப்பினர் சாதன அமைப்பை ஆதரிக்கவில்லை</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>சேமித்த சாதனம் “{0}” பதிவில் இல்லை. வேறு சாதனத்தைத் தேர்ந்தெடுக்கவும் அல்லது மீண்டும் பதிவு செய்யவும்.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>தேர்வில்லை</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>இந்த BellTeam-க்குள் இயங்கும்（முன்புபோல）.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>தேர்ந்த சாதனத்தின் இந்தக் கோப்புறையில் இருக்கை தொடங்கும். கோப்புறை சாதனத்தின் முழுப் பாதையாகும். அங்கே BellTeam கோப்புகள் உருவாக்கப்படாது.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>இயங்கும் இடம்</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity（இயந்திர முறை மட்டும்）</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>பிரதி</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>மேற்கோளுடன் பதிலளி</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>பதிலளி</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>நகலெடு</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>{0}-க்கான பதில்: {1}. அசல் செய்திக்குச் செல்ல அழுத்தவும்.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>இந்தச் செய்தியை நகலெடு</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>இந்தச் செய்தியை அனுப்பு</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>இந்தச் செய்திக்குப் பதிலளி</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>அங்கீகரிக்கப்பட்டது. சரிபார்த்து வழிகாட்டியுடன் உரையாடலைத் தொடங்குங்கள்.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>அங்கீகாரம் தோல்வியடைந்தது. காட்டப்பட்ட காரணத்தைப் பார்க்கவும்.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரத்திற்காகக் காத்திருக்கிறது.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திற</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தின் URL-ஐச் சரிபார்க்க முடியவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>அங்கீகாரக் குறியீட்டை அனுப்பு</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>செயலின் இலக்கைச் சரிபார்க்க முடியவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam-ஐத் தொடங்கு</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>முதலில் பயன்படுத்தும் AI-ஐத் தேர்ந்தெடுத்து அதிகாரப்பூர்வ தளத்தில் அங்கீகரிக்கவும். பிறகு வழிகாட்டியுடன் உரையாடி அமைக்கலாம்.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரம்</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>அங்கீகாரத்தைச் சரிபார்த்துத் தொடங்கு</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>அங்கீகார நிலையைப் புதுப்பி</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI-ஐ மாற்று</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>அங்கீகாரத் திரை புதுப்பிக்கப்பட்டது. செயல்படும் முன் நிலையைச் சரிபார்க்கவும்.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரத்தை முடித்து மீண்டும் சரிபார்க்கவும்.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>அங்கீகாரக் குறியீடு</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>1Password இணைப்பு அமைப்பு காணப்படவில்லை.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>சேவைக் கணக்கு டோக்கன்</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>உருவாக்கும் முறையைப் பார்</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>ஒட்டிய டோக்கன் சேமித்தபின் திரையில் காட்டப்படாது. உரையாடலுக்கும் அனுப்பப்படாது.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>அமைப்புகளை ஏற்ற முடியவில்லை</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>ops_ எனத் தொடங்கும் டோக்கனை ஒட்டு</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>இணைப்பு சரிபார்க்கப்படுகிறது…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>சேமிக்கப்பட்டது. காட்சியைப் புதுப்பிக்க முடியவில்லை（{0}）</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>சேமித்து இணைப்பைச் சரிபார்</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>1Password உடன் இணை</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI மற்றும் கட்டுப்பாடு</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>AI வகை</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>விருப்ப மாடல்</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>விருப்ப சிந்தனை ஆழம்</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>கணக்கு</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Bot திரையைப் பார்</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>உரையாடல் அமர்வை மறுதொடக்கு</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>பெரிய படக் கட்டுப்பாடு</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>சிறிய படக் கட்டுப்பாடு</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>ஆன்லைன்</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>ஆஃப்லைன்</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>திட்ட வரைபடப் பட்டியலை ஏற்ற முடியவில்லை. மீண்டும் முயல்கிறது…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>“{0}” திட்ட வரைபடத்தைத் திற</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>மறுதொடக்கம் செய்யப்படுகிறது…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>பெரிய படத்தை ஏற்ற முடியவில்லை.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>படம் சேமிக்கப்படுகிறது…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>{0} சேமிப்பு முடிவைச் சரிபார்</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>{0} தேர்வை நிராகரி</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>உறுப்பினர் அல்லது அறையைத் தேர்ந்தால் விவரங்கள் இங்கே தோன்றும்.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>பங்கேற்கும் உறுப்பினர்கள்</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>உரையாடல் மறுதொடக்கம் செய்யப்பட்டது.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>சந்தா நிலையைச் சரிபார்க்க முடியவில்லை. மீண்டும் சரிபார்க்கவும். {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>படம் நகலெடுக்கப்பட்டது</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>முந்தைய படம்（←）</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>அடுத்த படம்</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>அடுத்த படம்（→）</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>மூடு（Esc）</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>பதிவிறக்கு</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>பதிவிறக்கு（Ctrl+S）</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>வேறு செயலியில் திற</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>வேறு செயலியில் திற（Ctrl+O）</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>படத்தை நகலெடு</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>படத்தை நகலெடு（Ctrl+C）</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>முந்தைய படம்</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>படத்தை ஏற்ற முடியவில்லை</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>வேறு செயலியில் திறக்கப்பட்டது</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>படம் ஏற்றப்படவில்லை.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>சாளரம் இல்லை.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>{0} சேமிக்கப்பட்டது</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>{0} படங்களைத் திற</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>படத்தைத் திற</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>படம் ஏற்றப்படுகிறது…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>பெயர் அல்லது பெட்டகத்தால் வடிகட்டு</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>உள்ளீட்டு முறை</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>பதிவு முடிவை உறுதிசெய்ய முடியவில்லை. மூடி, தற்போதைய நிலையைப் பார்க்கவும்.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · ரகசியத் தகவல் உள்ளீடு</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>அறியாத பதில் நிலை: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>பாதுகாப்பான உள்ளீட்டைத் திற</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>பதிவானது</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>உள்ளீடு ரத்தானது</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>அறியாத உள்ளீட்டு நிலை: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI-க்கு அறிவிக்க முடியவில்லை. முடிந்ததை அரட்டையில் தெரிவிக்கவும்.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · உங்கள் தேர்வு தேவை</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>உள்ளீட்டை மறுக்க</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>இந்த அட்டவணையை நீக்கவா?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>இப்போது இயக்கு</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>{0}-இன் அட்டவணை {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>பொறுப்பாளரைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>இயக்கும் தேதி, நேரத்தை உள்ளிடவும்.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>ஞா</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>தி</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>செ</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>பு</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>வி</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>வெ</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>ச</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>ஒருமுறை</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>மணிதோறும்</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>தினமும்</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>வாரந்தோறும்</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>நாள் இடைவெளியில்</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>மணி இடைவெளியில்</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron வெளிப்பாடு</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} நிமி</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>அட்டவணையைத் திருத்து</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>அட்டவணையைச் சேர்</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>அணியிடம் ஒப்படைத்த பணிகளின் அடுத்த நிலை.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>அட்டவணைகளை ஏற்ற முடியவில்லை</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>அட்டவணைகள் இல்லை</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>மேல் வலப்புற + மூலம் சேர்க்கலாம்.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>உறுப்பினர் · அறை</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>மீள்வு</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>இயக்கும் நாள்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>இயக்கும் நேரம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>இயக்கும் தேதி, நேரம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>மணியின் நிமிடம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>நேரம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>ஒவ்வொரு {0} நாளும்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>தொடக்க நாள்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>ஒவ்வொரு {0} மணியும்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>தொடக்கம் {0} மணி</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>முடிவு {0} மணி</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>இயக்கும் நிமிடம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>அட்டவணைப் பெயர்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>இயக்க விவரம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>நேர அமைப்பு</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>வகை</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>கட்டளை</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>கோரிக்கை விவரம்</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>இயக்கும் கட்டளை</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>குறை</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>கூட்டு</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0}（மணி）</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0}（நிமிடம்）</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>அனுமதி கோரப்படுகிறது</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>எண் {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>{0} திரை</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>ரத்து</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>உறுதி</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>நிறுத்து</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>எண்கள்</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>இடது</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>மேல்</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>கீழ்</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>வலது</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>சுயவிவரத்திற்குத் திரும்பு</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot திரை</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>பதிலுக்குக் காத்திருப்பு</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>இயங்குகிறது</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>நிறுத்தப்பட்டது</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>உறுதிசெய்ய முடியவில்லை</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>இயக்க வரலாற்றைப் படித்தல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>ஒப்புதல்களைச் சரிபார்த்து பதிலளித்தல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>கேள்வி மற்றும் ஒப்புதல் அட்டைகளுக்குப் பதிலளித்தல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>இயக்க முறையை மாற்றுதல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>இருக்கையின் விரிவான தகவலைப் பெறுதல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>உரையாடலைச் சுருக்குதல்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>மதிப்பாய்வு</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>MCP செயல்பாடுகள்</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>மாற்றங்களை மீளமைத்தல்</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>இருக்கையின் இயக்கநிலை</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>ஒவ்வொரு செயலின் ஆதரவு நிலை</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>இந்த உறுப்பினர் கிடைக்கவில்லை.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>இப்போது இருக்கை விவரங்களைப் பார்க்க முடியாது.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>ஆதரவு</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>ஆதரவில்லை</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>மூடு</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>இயல்பு மாடல்</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>செயல் மாடல் {0} · சிந்தனை ஆழம் {1} · பயன்முறை {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>இயங்கும் இருக்கையின் அமைப்புகள் உறுதியாகவில்லை.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>இருக்கை நிலை</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>{0} இருக்கையின் நிலை</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>இந்த இருக்கையின் இயங்கு அமைப்புகளைப் பெற முடியாது.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>இருக்கை நிலை ஏற்றப்படுகிறது…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>இருக்கையின் MCP சேவையகங்கள்</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} மாடல் அமைப்புகள்</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok, Plan பயன்முறையை ஆதரிக்காது.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>மீண்டும் இணை</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>புதுப்பி</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>சேமித்த மாடல் {0} · சிந்தனை ஆழம் {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>சேமித்த பயன்முறைகள் {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>பயன்முறை சேமிக்கப்பட்டது. இயங்கும் இருக்கையில் பயன்படுத்தப்பட்டது உறுதியாகவில்லை.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>மாடல் அமைப்புகள் சேமிக்கப்பட்டன.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan ஆஃப்</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan ஆன்</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>பயன்முறை சேமிக்கப்பட்டு இயங்கும் இருக்கைக்கு அனுப்பப்பட்டது.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>உறுதிப்படுத்தல் தேவை</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>இருக்கை நிலையைப் பெற முடியவில்லை.{0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>உறுதியாகவில்லை</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>சுயவிவரமும் உங்கள் விதிகளும்</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>மெதுவாகத் தோன்றும்</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>கீழிருந்து வரிசையாக எழும்</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>பணிச் சுருக்கம் எழுதும் AI</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>குழு விதிகள்</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>நடவடிக்கை தேவை</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>நீங்கள்</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>செயலி பதிப்பு</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>AI அங்கீகாரம்</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>AI அங்கீகாரம் காலாவதியானபோது அல்லது வேறு கணக்கில் மீண்டும் உள்நுழைய இதைப் பயன்படுத்தவும்.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>உறுப்பினர் பட்டியலிலுள்ள “தற்போதைய பணி”யை குழுவின் ஓர் AI தொகுக்கும்.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>BellTeam பயன்பாடு</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>சேவையகமும் தொடக்க அமைப்பு வழிகாட்டலும் இலவசம். சேவையகத்தையும் AI-யையும் உங்கள் சொந்த சந்தாவில் பயன்படுத்துங்கள்.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>தனியுரிமைக் கொள்கை</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>ஆதரவு</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>தற்போதைய இணைப்பு</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>சேவையகம்</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>உள்நுழைவு முறை</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>அதே வலையமைப்பிலிருந்து நேரடியாக</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>வேறு சேவையகத்துடன் மீண்டும் இணை</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>இணைப்பை மீண்டும் தேர்ந்தெடுக்கும் திரைக்குத் திரும்பும். சேவையக உரையாடல்களும் அமைப்புகளும் அழியாது.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>வெளியேறு</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>இந்த PC-யின் அமைப்புகளைப் படிக்க முடியவில்லை.{0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>உரையாடல் திறப்பு முறை</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>இந்த அமைப்பைச் சேமிக்க முடியவில்லை.{0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>உரையாடலை மீண்டும் திறக்கும்போது செயல்படும்.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>கூடுதல் அம்சங்கள்</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>அமைக்காத அம்சங்கள் முடக்கப்படும். வழிகாட்டியுடன் உரையாடியும் அமைக்கலாம்.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Claude கணக்கைச் சரிபார்க்க முடியவில்லை.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>கணக்குப் பட்டியலில் Claude இல்லை.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>உரையாடல் வரலாறு முதல் கணக்கிலிருந்து தனியாக உள்ளது</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>AI வகைகள் சரிபார்க்கப்படுகின்றன.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI வகைகளைச் சரிபார்க்க முடியவில்லை.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>பட்டியலைப் புதுப்பி</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>இந்த சேவையகப் பதிப்பில் அமைக்க முடியாது.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>நிலை</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>இந்தத் திரையில் அறிவிப்புகளை அமைக்க முடியாது.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>இந்தச் சாதனம்</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>இந்தச் சாதனத்தில் அறிவிப்புகளைப் பெறு</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>சேமித்தவுடன் சுருக்கம் உருவாகும் என்பது உறுதியில்லை. அதன் நிலையை உறுப்பினர் பட்டியலில் பார்க்கவும்.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>சேமித்த அமைப்பு: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>சேமிக்கப்பட்டது.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>மாடல் விருப்பங்கள் ஏற்றப்படுகின்றன…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>தேர்ந்தெடுக்கவும்</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0}（தற்போதைய விருப்பங்களில் இல்லை）</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>CLI இயல்பு（சிந்தனை ஆழம் குறிப்பிடப்படவில்லை）</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>இணைப்பை நீக்கு</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>இணைப்பு</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>உங்கள் விதிகள்</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>உங்களைப் பற்றி முழுக் குழுவும் பின்பற்ற வேண்டிய வழிமுறைகள்.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>பெயரை உள்ளிடவும்.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>சுயவிவரம் சேமிக்கப்பட்டது. உங்கள் விதிகள் சேமிக்கப்பட்டதா எனச் சரிபார்க்க முடியவில்லை.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>சேமிக்கப்பட்டது</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>X URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>GitHub URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>இணைப்பைச் சேர்</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>அனைவரின் AI-யையும் நிறுத்து</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>முழு நிறுத்தத்தின் நிலையை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>நிலையை மீண்டும் சரிபார்</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>செயல்படுத்த முடியவில்லை. சற்று காத்திருந்து மீண்டும் முயலவும்.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>நிலையைப் புதுப்பிக்க முடியவில்லை.{0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>ON செய்தால் அனைத்து உறுப்பினர்களுக்கும் நிறுத்தக் கட்டளை அனுப்பப்பட்டு புதிய கோரிக்கைகள் ஏற்கப்படாது. உரையாடல்களைப் படிக்கலாம்.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>தடை விதிகள்</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI கருவிகளைப் பயன்படுத்தும்முன் சரிபார்க்கும் விதிகள். தரநிலை விதிகளைப் படிக்க மட்டுமே முடியும்; கூடுதல் விதிகளை இங்கே மாற்றலாம். சேமித்ததும் அடுத்த கருவி அழைப்பிலிருந்து செயல்படும்.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>தடை விதிகள் ஏற்றப்படுகின்றன…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>உரிமையாளர் மட்டுமே தடை விதிகளைப் பார்க்கலாம்.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>இந்தச் சேவையகம் இன்னும் தடை விதிகளை ஆதரிக்காது.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>தடை விதிகள் சேவை கிடைக்கவில்லை. சேவையகம் தயாராகும்வரை காத்திருக்கவும்.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>தடை விதிகளை ஏற்ற முடியவில்லை: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>தரநிலை விதிகள்（படிக்க மட்டும்）  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>கூடுதல் விதிகள்</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>கூடுதல் விதிகளை எழுதுங்கள். காலியாகச் சேமித்தால் அனைத்துக் கூடுதல் விதிகளும் நீக்கப்படும்.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>சேமித்த கூடுதல் விதிகள்  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>சேமித்த கூடுதல் விதிகள் இல்லை.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>சரிபார்</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>சரிபார்க்கிறது…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>சரிபார்ப்பு வெற்றி. இன்னும் சேமிக்கவில்லை.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>வரி {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>சேமிக்கப்பட்டது. அடுத்த கருவி அழைப்பிலிருந்து செயல்படும்.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>சரிபார்ப்பு தோல்வியால் சேமிக்கவில்லை.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>தடை விதிகள் வேறு திரையில் மாற்றப்பட்டன. உள்ளீடு அப்படியே உள்ளது.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>புதியதை ஏற்று</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>இதனால் மேலெழுதிச் சேமி</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>சேமித்ததை உறுதிசெய்ய முடியவில்லை. உள்ளீடு அப்படியே உள்ளது. மீண்டும் சேமிக்கவும்.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>தீர்வு: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>தடு</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>எச்சரிக்கை</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>பதிவு மட்டும்</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>அனுப்ப முடியவில்லை: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>அனுப்புகிறது…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>இந்தத் திரையில் திறக்க முடியாது.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>சாதனம் சேர்</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>இந்த PC-யின் ஹோஸ்ட் விசையை Linux பதிப்பு படிக்காது.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>பெயர், படம், அறிமுகம் மற்றும் அணி பின்பற்றும் உங்கள் விதிகள்</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>பயன்பாட்டுப் பதிப்பும் இணைப்பிடமும்</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>அனைவரின் AI செயலையும் நிறுத்தும்</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI கணக்குகளும் பணிச் சுருக்கம் எழுதும் AI-யும்</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>உறுப்பினர் இருக்கைகளை இயக்கும் சாதனங்களும் அவற்றின் விசைகளும்</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>அறிவிப்புகளை அனுப்புவதற்கான அமைப்புகள்</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>உறுப்பினர்களின் செய்திகளை இச்சாதனத்திற்குக் கொண்டுவரும்</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>இணைந்துள்ள சர்வரும் உள்நுழைவு முறையும்</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>உரையாடலைத் திறக்கும் நடத்தை</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>கட்டணமும் சர்வர் மற்றும் AI ஒப்பந்தங்களும்</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>சர்வர் கூறுகளைப் புதுப்பிக்கும்</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>பக்கத்தைத் திறக்க முடியவில்லை. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>இந்தப் பயன்பாடு பற்றி</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>அனைத்தையும் நிறுத்து</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI அமைப்புகள்</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>சாதனம்</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>அறிவிப்புகள்</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>காட்சி</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>பயன்பாடும் கட்டணமும்</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>திறந்த சாளரத்துடனான இணைப்பு தோல்வி. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>ஒரு பயனருக்கு ஒரு சாளர இணைப்பை உருவாக்க முடியவில்லை: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+இதை அமைக்க விரும்புகிறேன்</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>நகலெடுக்க முடியவில்லை. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>எப்போதும் உங்கள் அணியுடன்.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>உள்நுழைந்து தொடங்கு</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access மூலம் பாதுகாப்பாக இணையும்</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>உலாவி உள்நுழைவு Linux பதிப்பில் இன்னும் கிடைக்கவில்லை.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>உலாவியைத் திறக்க முடியவில்லை. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>உள்ளமைந்த ஆவணம் {0} கிடைக்கவில்லை.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>மீண்டும் சரிபார்</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json-இல் {0} இல்லை.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>AI அமைக்கட்டும்</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub-ஐ உலாவியில் திற</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC வழிமுறைகளையும் விநியோகக் கோப்புகளையும் திற</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>உங்கள் PC அல்லது சர்வரில் BellTeam-ஐ இயக்கி, இப்பயன்பாட்டிலிருந்து இணைந்து பயன்படுத்துங்கள்.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>முதல் முறை</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker தயாரிப்பிலிருந்து பயன்பாட்டு இணைப்பு வரை</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>சர்வர் ஏற்கெனவே உள்ளவர்கள்</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>அதே இயந்திரமெனில் http://localhost:18891, வேறு இயந்திரமெனில் LAN-இல் உள்ள BellTeam URL-ஐ உள்ளிடுங்கள். வெளி இணைப்புக்கு HTTPS பயன்படுத்தவும்.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>தொடர்</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>இணைக்க முடியவில்லை</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>மீண்டும் முயல்</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam திறக்கிறது</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam இணைப்பு URL</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>இந்த வழிமுறையின் URL-ஐ நகலெடு</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL மற்றும் கோரிக்கையை நகலெடு</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}”-இன் {1}-ஐ அகற்றவா?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>அகற்றினால், விசையை மீண்டும் அமைக்கும் வரை இச்சாதனத்துடன் இணைய முடியாது. காத்திருக்கும் உள்ளீடும் ரத்தாகும்.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>அகற்றினால், விசையை மீண்டும் அமைக்கும் வரை sudo தேவைப்படும் பணிகள் நிற்கும். காத்திருக்கும் உள்ளீடும் ரத்தாகும்.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>“{0}” பதிவை நீக்கவா?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>இச்சாதனத்தைப் பயன்படுத்தும் உறுப்பினர்களின் அமைப்புகளும் சேராத செய்திகளும் இருக்கும். உறுப்பினரின் “சாதனமும் கோப்புறையும்” என்பதைப் பின்னர் மீண்டும் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>பதிவை நீக்கு</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>மாறியுள்ளது</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>நம்பப்படுகிறது</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>அந்த {0}-இல் BellTeam பயன்பாடு இல்லாவிட்டால் அல்லது சரிபார்க்க முடியாவிட்டால், சாதனத்தில் படித்த கைரேகையை உள்ளிட்டு சரிபார்க்கவும்.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>ஹோஸ்ட் விசையைச் சரிபார்</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>இணையும் சாதனம் உண்மையில் “{0}” தானா எனக் கைரேகையால் சரிபார்க்கவும். அந்தச் சாதனத்தில் அடுத்த கட்டளையை இயக்கி, “SHA256:” என்று தொடங்கும் கைரேகையை உள்ளிடுங்கள்.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>சரிபார்க்கும் முறை</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>சர்வர் கண்ட கைரேகை</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>சாதனத்தில் படித்த கைரேகை</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam சாதன விசையை மீண்டும் படித்து, உள்ளிட்ட கைரேகையுடன் பொருந்தினால் மட்டுமே மீண்டும் நம்பும். பொருந்தாவிட்டால் எதுவும் மாறாது.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>முதலில் SSH விசையை அமைக்கவும். விசையின்றி BellTeam சாதனத்தின் ஹோஸ்ட் விசையைப் படிக்க முடியாது.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>அமைக்கப்பட்டது</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>கட்டாயம். இதின்றி சாதனத்துடன் இணைய முடியாது.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>விருப்பம். உங்கள் சொந்த சாதனத்தில் தேவையில்லை.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>உள்ளீட்டுக்காகக் காத்திருக்கிறது. புலத்தை மூடியிருந்தால் “{0}” மூலம் மீண்டும் திறக்கலாம்.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>அகற்று</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>இன்னும் சரிபார்க்கவில்லை</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>சர்வர் வழிகாட்டல்: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>இணையுமா: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>இந்த {0}-இல் இந்த விசையை இடு</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>இணைப்பைச் சரிபார்</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>சரிபார்க்கிறது…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>ஹோஸ்ட்</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>பயனர்</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>போர்ட்</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>உரிமையாளர்</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>இணைக்க முடியுமா</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>SSH மூலம் ஒருமுறை இணைத்து உடனே மூடுகிறது. உறுப்பினரின் இருக்கை தொடங்காது.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>ஹோஸ்ட் விசை</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>ஹோஸ்ட் விசை என்பது இணையும் சாதனம் உண்மையில் இதுதானா என்பதை அறியும் அடையாளம். சாதனத்தில் வாசித்த கைரேகையுடன் பொருந்தினால் மட்டுமே நம்பப்படும்.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>விசை</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>விசையை அதற்கான உள்ளீட்டில் மட்டும் இடுங்கள். முதலில் 1Password குறிப்பைத் தேர்ந்தெடுக்கலாம். உள்ளடக்கமோ குறிப்போ இந்தத் திரையிலும் உரையாடலிலும் காட்டப்படாது.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>சரிபார்த்த நேரம்</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code புதுப்பிப்பு</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>சாதனப் பதிவை நீக்கு</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>இன்னும் சாதனங்கள் இல்லை. உறுப்பினரின் இருக்கையை இயக்கும் Mac, Windows PC அல்லது Linux கணினியைப் பதிவுசெய்யுங்கள்.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>பதிவுசெய்த சாதனங்கள்</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam-க்கு வெளியே உள்ள Mac, Windows PC அல்லது Linux கணினியில் உறுப்பினரின் இருக்கையை இயக்க இதைப் பயன்படுத்துங்கள். விசையின் நிலை மட்டும் காட்டப்படும்; உள்ளடக்கம் காட்டப்படாது.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>சமீபத்திய பட்டியலை ஏற்ற முடியவில்லை. முன்பு ஏற்றிய பட்டியல் காட்டப்படுகிறது.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>இந்தச் சாதனத்தின் பதிவு கிடைக்கவில்லை. பட்டியலுக்குத் திரும்பி மீண்டும் ஏற்றுங்கள்.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>சிவப்புக் களங்களைத் திருத்துங்கள்.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>நம்பு</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>உள்ளிட்ட கைரேகையுடன் பொருந்துகிறது</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>உள்ளிட்ட கைரேகையுடன் பொருந்தவில்லை</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}SSH வழியாக BellTeam இணைவதற்கு இது தேவை.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>இது உங்களுடைய {0}. உறுப்பினர்கள் உங்கள் Claude கணக்கைப் பயன்படுத்தலாம்.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>இது மற்றொருவரின் {0}. அந்தச் சாதனத்தின் Claude உள்நுழைவைப் பயன்படுத்தும்; உங்கள் கணக்கு பகிரப்படாது.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>SSH விசையும் sudo விசையும் பதிவுக்குப் பிறகு சாதனத் திரையில் அமைக்கப்படும். விசையின் உள்ளடக்கத்தை இங்கே இட வேண்டாம்.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>SSH விசை பதிவுக்குப் பிறகு சாதனத் திரையில் அமைக்கப்படும். Windows sudo விசையைப் பயன்படுத்தாது. விசையின் உள்ளடக்கத்தை இங்கே இட வேண்டாம்.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>உள்ளீட்டைத் திறக்க சாளரம் இல்லை.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>சாதனத்தைத் திருத்து</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>சாதன ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH இணைப்பு இலக்கு</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>சாதனத்தின் OS-ஐத் தேர்ந்தெடுங்கள். கோப்புறைப் பாதை வடிவமும் இணைப்பு வழிகாட்டலும் OS-ஐப் பொறுத்து மாறும்.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>என் சாதனம்</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>சாதன உரிமையாளர்</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>பின்னர் மாற்ற முடியாத பெயர். ஆங்கிலச் சிற்றெழுத்து, எண், ஹைபன் மட்டும் பயன்படுத்துங்கள்.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>சாதன ID-ஐ மாற்ற முடியாது.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>சரிபார்க்க வேண்டிய அம்சங்கள் உள்ளன</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>புதுப்பிப்புகள்</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>எதைப் புதுப்பிக்க வேண்டும்?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>தற்போதைய நிலையில் இந்தப் புதுப்பிப்பைப் பயன்படுத்த முடியாது. சிறிது நேரம் கழித்து சரிபாருங்கள்.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>உரையாடலும் செயலாக்கமும் தற்காலிகமாக நிற்பதை உறுதிசெய்தேன்</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>அறிவிப்பு: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>கோரிக்கை ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / ஏற்பு: {1} / செயலாக்கம்: {2} / இயக்கச் சரிபார்ப்பு: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>இந்தப் புதுப்பிப்பு</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>முந்தைய புதுப்பிப்பு</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>திட்ட ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>காலாவதி: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>சேமித்த செயல்பாட்டு முடிவு</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / ஏற்பு: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>பெறுதல் பிழை: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>விவரங்கள்</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>சேவையகம்: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>இயங்குவது: {0} / வெளியீடு: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>ஒப்பீடு: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>புதுப்பிப்பு: முடியாது ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>பயன்பாடு: முடியாது{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>சமீபத்திய பணி: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>பணிப் பதிவு</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>செயல்பாட்டை முடிக்க முடியவில்லை. “விவரங்கள்” பகுதியில் பார்க்கலாம்.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>புதுப்பி</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>மீண்டும் புதுப்பி</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>நிலையைச் சரிபார்</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>வேறொன்றைத் தேர்ந்தெடு</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>பணியின் நிலை</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>நிலை: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>பணி ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>அம்சம்</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>புதுப்பிப்புத் திட்டத்தைப் பெற முடியவில்லை. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>அம்சச் சிக்கல்கள்</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>தீர்ந்தது</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>சிக்கல் உள்ளது</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · மறுதொடக்கச் சுழற்சி · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>மறுதொடக்கங்கள்: {0} / கணக்கீட்டுக் காலம் (விநாடி): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>கவனிக்கப்படவில்லை</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>கடைசி வெளியேற்றக் குறியீடு: {0} / சிக்னல்: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>கடைசி காரணம்: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>புதுப்பிப்பு முடிவை உறுதிசெய்ய முடியவில்லை. அதே கோரிக்கையை மீண்டும் விசாரிக்கிறது. புதுப்பிப்பு மீண்டும் அனுப்பப்படாது. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, வேலை நடக்கிறது, {1} நிமிடங்களுக்கு முன்பிருந்து</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, கோரிக்கை பெறுபவர்</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} இலிருந்து {1} க்கு கோரிக்கை</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>இப்போது இயங்கும் உறுப்பினர்கள் இல்லை</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>உறவு வரைபடத்தில் பிழை ஏற்பட்டது: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>இந்தச் சேவையகத்தில் உறவு வரைபடம் இன்னும் கிடைக்கவில்லை</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>மீண்டும் இணைகிறது…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>உறவு வரைபடத்தின் பதிலைப் படிக்க முடியவில்லை. மீண்டும் இணைகிறது…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>சில தகவல்கள் கிடைக்கவில்லை</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>முதன்மைச் சாளரத்தைத் திறக்க முடியவில்லை: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>நீங்களும் குழுவும்</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI மற்றும் உறுப்பினர்கள்</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>அறிவிப்புகளும் காட்சியும்</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>இணைப்புகளும் வெளிச் சேவைகளும்</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>சேவையக நிர்வாகம்</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>கணக்கும் சாதன மாற்றமும்</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AI அங்கீகாரமும் மாற்றமும்</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>குழு உதவி AI</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>வெளிச் சேவைகள்</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>மேம்பட்ட அமைப்புகள்</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>பயன்பாடு, கட்டணம், சாதன மாற்றம்</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>குழு பின்பற்றும் உங்கள் விதிகள்</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>குழு முழுவதற்குமான தடை விதிகள்</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI கணக்கு அங்கீகாரமும் பயன்பாட்டு வரம்பில் மாற்றமும்</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>வேலைச் சுருக்கமும் அறைப் பதிலாளரின் தானியங்கித் தேர்வும்</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>அழைப்பு இணைப்பு, 1Password போன்ற வெளிச் சேவைகள்</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>நோயறிதல் இணைப்பு உள்ளிட்ட மேம்பட்ட அமைப்புகள்</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>அறை பதிலாளர் தானியங்குத் தேர்வு</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>சர்வர் அறிவிப்புகளை அனுப்புதல்</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>வெளி இணைப்பு (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI சிந்தனைக் காட்சி</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>நோயறிதலும் சிக்கல் பதிவும்</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>சேமிக்கிறது…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} பயன்பாட்டுப் பிழைகள்</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>தோல்வி</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} இயக்கத்தில்</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>அமைக்கப்படவில்லை</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>அமைக்கப்பட்டது</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>பயன்பாட்டுப் பிழை</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>இந்த PC-யில் இயங்கும் BellTeam கண்டறியப்பட்டது</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>இந்த PC-யின் BellTeam உடன் இணை</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>நினைவகக் கட்டுப்பாடு</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>இருக்கைகளுக்கான நினைவகத்தையும் கன்டெய்னர் நினைவக வரம்பையும் அமைக்கவும்.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>இருக்கை நினைவகம்</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>பயன்பாடு வரம்பை மீறினால், செயலற்ற இருக்கைகள் விரைவில் உறங்கும்; நினைவூட்டலால் அவற்றை எழுப்புவது நிறுத்திவைக்கப்படும்.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>இருக்கைகளுக்கான நினைவக வரம்பு (GB; காலியாக இருந்தால் கன்டெய்னர் வரம்பு)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>முன்கூட்டியே உறங்கவைக்கும் அளவு (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>நினைவூட்டலால் எழுப்புவதை நிறுத்தும் அளவு (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>செயலற்ற இருக்கை உறங்கும் வரை (நிமி.)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>சேமிக்கிறது…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>சேமிக்கப்பட்டது.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>எண்ணாக உள்ளிடவும்.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>இணையும் வரை இடைவெளியுடன் மீண்டும் ஏற்றப்படும்.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>உரிமையாளர் அமைப்புப் பக்கத்தில் மட்டுமே நினைவகக் கட்டுப்பாடு கிடைக்கும்.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>இந்த சர்வரில் நினைவகக் கட்டுப்பாடு கிடைக்காது.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>நினைவகக் கட்டுப்பாட்டு அமைப்புகளை ஏற்ற முடியவில்லை.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>நினைவக அமைப்புகள் வேறிடத்தில் மாற்றப்பட்டன. சமீபத்திய மதிப்புகளை ஏற்றுகிறது.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>சேமித்ததா என உறுதிசெய்ய முடியவில்லை. சமீபத்திய மதிப்புகளை ஏற்றுகிறது.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>சேமிக்க முடியவில்லை.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>கன்டெய்னர் நினைவக வரம்பு</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>இது முழுக் கன்டெய்னருக்குமான நினைவகம். பயன்படுத்தினால் BellTeam மறுதொடக்கம் செய்யப்படும்.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>தற்போதைய வரம்பு</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>சர்வர் நினைவகம்</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>வரம்பில்லை</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>புதிய வரம்பு (GB; காலியாக இருந்தால் வரம்பில்லை)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>இந்த சர்வரில் அமைப்புப் பக்கத்திலிருந்து கன்டெய்னர் நினைவக வரம்பை மாற்ற முடியாது.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>BellTeam-ஐ மறுதொடக்கம் செய்து பயன்படுத்து</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam மறுதொடக்கம் செய்யப்படும். இயங்கும் இருக்கைகள் நிறுத்தப்பட்டு, முடியும் வரை இணைக்க முடியாது. தொடரவா?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>மறுதொடக்கம் செய்து பயன்படுத்து</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>வேண்டாம்</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>பயன்படுத்தத் தொடங்க முடியவில்லை.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>நினைவக வரம்பு மாற்றம் தொடங்கவில்லை.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>இணைக்க முடியவில்லை. மறுதொடக்கம் முடியக் காத்திருக்கிறது.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>காரணம்: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>தொடர்புக்கு</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>நிர்வாகம்</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>{0}க்கு செய்தியை உள்ளிடுக…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>முதன்மைச் சாதனத்திலிருந்து பதில் இணைப்பு வந்ததும், அதை இங்கே ஒட்டவும்.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>பதிலைப் பெறு</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>பதில் இணைப்பை ஒட்டவும்</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>மீண்டும் அழுத்தினால் இலக்கு ரத்தாகும் (இலக்கு அழியும்)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>மீண்டும் அழுத்தினால், நடப்புப் பணி நிறுத்தப்பட்டு மறுதொடக்கம் செய்யப்படும்</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>இந்த சர்வரின் உரையாடல்களும் அமைப்புகளும் அழியாது. மீண்டும் பயன்படுத்த உள்நுழைய வேண்டும்.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}”-ஐ நீக்கவா?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam-ஐ பயன்படுத்த, உங்கள் சொந்த Docker சர்வரை அமைத்து உங்கள் AI கணக்குகளை (Claude, Codex போன்றவை) இணைக்க வேண்டும். சர்வர் மற்றும் AI கட்டணங்கள் அவற்றின் ஒப்பந்தங்களின்படி தனித்தனியாக விதிக்கப்படும்.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-இல் உள்ள BellTeam URL-ஐ உள்ளிடவும். வெளி இணைப்புகளுக்கு HTTPS பயன்படுத்தப்படும்.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>செயல்படவில்லை. இணைப்பைச் சரிபார்த்து, சற்று நேரம் கழித்து மீண்டும் முயலவும்.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>தடுக்கப்பட்டவை</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>அனைத்துத் திட்ட வரைபடங்கள்</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>அனைத்துத் திட்ட வரைபடங்களுக்கும் திரும்பு</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>பொறுப்பு</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>காரணம்</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>தடுத்தவர்</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>{0}-ஐத் திற</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>அகற்று</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>அகற்றுகிறது…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>வேண்டாம்</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>அகற்று, {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>செயலில் எனக் கணக்கிடாத செயல்கள்</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>இலக்கு {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>அகற்றுகிறது…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>“{0}”-ஐ பட்டியலிலிருந்து அகற்றவா? அகற்றினால், இச்செயல் இயங்கும் இருக்கை வேலை செய்வதாகக் கணக்கிடப்படும்.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>பட்டியலை ஏற்ற முடியவில்லை.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>சமீபத்திய பட்டியலை ஏற்ற முடியவில்லை. முன்பு ஏற்றிய பட்டியல் காட்டப்படுகிறது.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>கணக்கிடாத செயல்கள்</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>ஒப்புதலுக்குக் காத்துள்ள பரிந்துரைகள்</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Approval Box-இல் பதிலளித்ததும் பட்டியலில் சேரும்.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>கட்டளையைக் காட்டித் திருத்து</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>பணியிடம்</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>பணியிடத்தைத் திறக்க முடியவில்லை: {0}</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>કનેક્શન બદલો</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>બાહ્ય લૉગિન માટે HTTPS કનેક્શન સરનામું આપો.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Accessથી લૉગિન કરો. પૂર્ણ થતાં આપમેળે કનેક્ટ થશે.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>લૉગિન પછી કનેક્શન ચકાસી શકાયું નહીં. કનેક્શન તપાસો.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>લૉગિન સ્ક્રીન ખુલી રહી છે…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>સબ્સ્ક્રિપ્શન બંધ કરવા Google Playના સબ્સ્ક્રિપ્શન મેનેજમેન્ટમાંથી રદ કરો.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>પ્રથમ મહિનો મફત છે (Google Playની પ્રથમ મફત ઑફર). પછી બટનમાં દેખાતી Google Playની કિંમતે દર મહિને આપમેળે રિન્યૂ થશે. રિન્યૂ તારીખના 24 કલાક પહેલાં Google Playના “સબ્સ્ક્રિપ્શન”માં રદ ન કરો ત્યાં સુધી ચાલુ રહેશે.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>આ સબ્સ્ક્રિપ્શન Google Playનું હોવાથી આ ક્રિયાથી રદ નહીં થાય. તેને Google Playના “સબ્સ્ક્રિપ્શન”માંથી રદ કરો.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>પેજ ખોલી શકાયું નહીં. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>ટીમ, AI, ડિવાઇસ અને ડિસ્પ્લે સેટિંગ્સ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>આ ઍપ વિશે</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>ઍપ વર્ઝન</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>કનેક્શન</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>જોડાયેલ સર્વર</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>સાઇન આઉટ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>ઉપયોગ, બિલિંગ અને ડિવાઇસ બદલવું</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>સર્વર અને શરૂઆતના સેટઅપનું માર્ગદર્શન મફત છે. સર્વર અને AI તમારા પોતાના કરારથી વાપરો.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>ગોપનીયતા નીતિ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>સહાય</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>અજ્ઞાત</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>ફાઇલ જોડો</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>છબી જોડી શકાઈ નહીં. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>સૂચના નોંધણી</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box સાઇન-ઇન</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam સબ્સ્ક્રિપ્શન ચકાસણી</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>ચાર્ટ</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>સંબંધ આલેખ</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>નવીનતમ</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>સેટિંગ્સ</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>સૂચનાની વાતચીત મળી નથી. સભ્યો અને રૂમની યાદી રિફ્રેશ કરો.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Approval Boxના સભ્યની વાતચીત મળી નથી. સભ્યો અને રૂમની યાદી રિફ્રેશ કરો.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>બંધ કરો</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>ફોરવર્ડ</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>નવા સંદેશા</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>ચાર્ટના સભ્યની વાતચીત મળી નથી. સભ્યો અને રૂમની યાદી રિફ્રેશ કરો.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>સભ્યો વચ્ચે સંપર્ક</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>સંબંધ આલેખના સભ્યની વાતચીત મળી નથી. સભ્યો અને રૂમની યાદી રિફ્રેશ કરો.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>ના સંદેશના ભાગનો જવાબ</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>ને જવાબ</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>સંદેશ</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>નવીનતમ</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>સભ્ય કે રૂમ શોધો</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>મોકલો</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>સભ્યના જવાબો, ગુપ્ત માહિતીની એન્ટ્રી અને પસંદગી</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>પાછા</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>સેટિંગ્સ ખોલો</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>સભ્ય સેટિંગ્સ ખોલો</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>ફાઇલ જોડો</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>અવતરણ રદ કરો</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>બંધ કરો</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>જોડાણ દૂર કરો</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>ઉપયોગની શરતો</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>સંપર્ક</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>સંચાલન</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>ફરી દબાવવાથી સાઇન આઉટ થશે (સર્વરની વાતચીત કે સેટિંગ્સ નહીં મટે)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>દર મહિને આપમેળે રિન્યૂ થશે. રિન્યૂ તારીખના 24 કલાક પહેલાં Google Playના “સબ્સ્ક્રિપ્શન”માં રદ ન કરો ત્યાં સુધી ચાલુ રહેશે.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>સબ્સ્ક્રિપ્શન મેનેજ/રદ કરો</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ચકાસ્યું. સબ્સ્ક્રિપ્શન સક્રિય છે.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ચકાસ્યું. સક્રિય સબ્સ્ક્રિપ્શન મળ્યું નથી.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>શેડ્યૂલ</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>લક્ષ્યો</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>વાતચીત નિકાસ કરો</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ સભ્ય</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ રૂમ</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>પ્રોફાઇલ અને ક્રિયાઓ</value></data>
+</root>

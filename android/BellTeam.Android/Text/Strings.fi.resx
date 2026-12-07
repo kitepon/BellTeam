@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Vaihda palvelin</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Anna ulkoista kirjautumista varten HTTPS-osoite.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Kirjaudu sisään Cloudflare Accessilla. Yhteys muodostuu automaattisesti.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Yhteyttä kirjautumisen jälkeen ei voitu varmistaa. Tarkista palvelimen osoite.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Avataan kirjautumissivua…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Peru tilaus Google Playn tilausten hallinnassa.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Ensimmäinen kuukausi on maksuton (Google Playn ensitilaajan etu). Sen jälkeen tilaus uusiutuu kuukausittain painikkeessa näkyvään Google Play -hintaan. Se jatkuu, ellet peru sitä Google Playn Tilaukset-kohdassa viimeistään 24 tuntia ennen uusimispäivää.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Tilaus on tehty Google Playssa, joten tämä toiminto ei peru sitä. Peru se Google Playn Tilaukset-kohdassa.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Sivua ei voitu avata. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Tiimin, AI:n, laitteiden ja näkymän asetukset</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Tietoja sovelluksesta</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Sovellusversio</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Yhteys</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Yhdistetty palvelin</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Kirjaudu ulos</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Käyttö, laskutus ja laitevaihto</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Palvelin ja käyttöönotto-opas ovat maksuttomia. Käytät palvelinta ja AI-palveluja omilla sopimuksillasi.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Tuki</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Tuntematon</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Liitä tiedosto</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Kuvaa ei voitu liittää. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Ilmoitusten rekisteröinti</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Kirjautuminen Approval Boxiin</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam-tilauksen tarkistus</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Kaavio</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Suhdekaavio</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Uusimpaan</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Asetukset</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Ilmoituksen keskustelua ei löytynyt. Päivitä jäsenten ja huoneiden luettelo.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Hyväksynnöistä vastaavan jäsenen keskustelua ei löytynyt. Päivitä jäsenten ja huoneiden luettelo.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Sulje</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Välitä</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Uusia viestejä</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Kaaviosta vastaavan jäsenen keskustelua ei löytynyt. Päivitä jäsenten ja huoneiden luettelo.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Jäsenten välinen viestintä</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Suhdekaaviosta vastaavan jäsenen keskustelua ei löytynyt. Päivitä jäsenten ja huoneiden luettelo.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: vastaus viestin osaan</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: vastaus</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Viesti</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Uusimpaan</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Hae jäseniä ja huoneita</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Lähetä</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Jäsenten vastaukset, salaisuuksien syöttöpyynnöt ja valintapyynnöt</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Takaisin</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Avaa asetukset</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Avaa jäsenen asetukset</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Liitä tiedosto</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Peru lainaus</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Sulje</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Poista liite</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Ota yhteyttä</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Ylläpito</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Kirjaudu ulos painamalla uudelleen (palvelimen keskustelut ja asetukset säilyvät)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Tilaus uusiutuu kuukausittain. Se jatkuu, ellet peru sitä Google Playn Tilaukset-kohdassa viimeistään 24 tuntia ennen uusimispäivää.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Hallitse tai peru tilaus</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Tarkistettu. Tilaus on voimassa.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Tarkistettu. Voimassa olevaa tilausta ei löytynyt.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Ajastukset</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Tavoitteet</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Vie keskustelu</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Jäsen</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Huone</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profiili ja toiminnot</value></data>
+</root>

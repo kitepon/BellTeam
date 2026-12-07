@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Nije moguće zapisati Appleov povratni zapis. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Povučeno</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0}: povučeno</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Odgovor</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Privitak: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopirano</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopiraj tekst za nastavak</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Zahtjev je zadržan. Vratite ga za ponovni odgovor.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Uputa za AI</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Pošalji uputu bez odabira</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Nastavi</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>Zadrži</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Prikaži u planu</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Komentar (neobavezno)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Priloži datoteku</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Ukloni</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>Nije moguće priložiti. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Najviše 20 MB po datoteci.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box ne prihvaća ovu vrstu datoteke.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>Kad odaberete opciju, šalju se i ovaj komentar i privici.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Otvori chat: {0}</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>Odgovor se šalje…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Odaberi odgovor</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Odgovori</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Odustani</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Napiši uputu i pošalji</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Napišite uputu za AI</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Pošalji uputu</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Veza sa zadatkom</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Otvori zadatak u planu</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Odaberite zahtjev za prikaz povezanog zadatka.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Odaberite zahtjev za prikaz pojedinosti.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>AI preporuka: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Zaprimljeno {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Rok {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Kontekst</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Otvori poveznicu u pregledniku</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Privitak</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Zahtjev je stigao izvan sustava BellTeam</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Tijek</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Odgovoreno. Zadatak je dovršen.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Sadržaj zahtjeva i zadatka se razlikuje. Provjerite u planu.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>Odgovor dovršava zadatak i omogućuje nastavak. Ako odgovor nije dovoljan za odluku, u plan se umeće novi zahtjev.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Preporučeno</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, preporučeno</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Slika u privitku {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Slika u privitku</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Pokušaj sada</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Ponovno</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Provjeri opet</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>Zadatak u planu čeka ovaj odgovor</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Rok</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Na popis</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Izvana</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Odgovoreno</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Povezano je s planom. Zahtjevi se povezuju sa zadacima u planu.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Odspoji</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Poveži</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Ponovno učitaj</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>Veza s planom još nije uspostavljena. Povežite je kako bi se zahtjevi povezali sa zadacima u planu.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>Nije moguće učitati stanje veze. Pričekajte pa pokušajte ponovno.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Veza s planom</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Otvori ponovno</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Izgleda da se Approval Box nije otvorio. Pritisnite „Otvori ponovno”.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Poveži ponovno</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Natrag</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Prikaži sve</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>Skriveni vanjski zahtjevi: {0}.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>Skriveni BellTeam zahtjevi: {0}.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Nema zahtjeva koji odgovaraju filtru.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Prikaži dovršeno</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>Zadržano {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box još nije dostupan na ovom uređaju. Odgovorite u aplikaciji Approval Box.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Zatvori</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Sve</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Vanjski</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Gotovo</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, odgovora na čekanju: {0}</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>Uživo</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Današnji odgovori</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Čeka</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Hitno</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>Zadržano</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>Isteklo je vrijeme čekanja na dopuštenje. Povežite se ponovno.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Nije moguće učitati spremljenu sliku.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Odaberite člana.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Odaberi {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Nije moguće učitati sliku.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Nije moguće učitati podatke o slici.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Čeka se prikaz slike</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Trenutačna mala slika</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Trenutačna velika slika</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Promijeni sliku</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Prilagodi sliku</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Provjera podataka o slici…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Provjeri spremanje</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Odbaci odabir</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Ponovno učitaj podatke</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Izbriši malu sliku</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Izbriši veliku sliku (vrati malu)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Povucite sliku i namjestite željeni dio u okvir.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Povećaj/smanji</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Povećanje/smanjenje avatara</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Položaj izreza avatara</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Ukloni fotografiju</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>Spremanjem će se fotografija ukloniti.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Odaberi sliku</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Nije moguće otvoriti prilagodbu slike.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Format avatara ne odgovara.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Slike</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Nije moguće učitati sliku. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Nije moguće učitati fotografiju.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Nije moguće spremiti izvornu sliku. Odaberite drugu.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>Ograničenje koje je Antigravity uklonio uklonit će se i iz zapisa BellTeam. Ukloniti ograničenje potvrđeno za ovaj račun?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Ukloni ograničenje za Antigravity</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Ukloni autentifikaciju</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Ukloniti autentifikaciju za Claude {0}? Aktivna mjesta nastavit će je koristiti do ponovnog pokretanja. Za ponovnu uporabu prijavite se opet.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Autentifikacija za Claude {0} uklonjena je.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Ova verzija sustava ne može ukloniti autentifikaciju.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Nije moguće ukloniti autentifikaciju. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>Ne uklanjaj</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Izbriši zapis ograničenja</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>Izbrisano je {0} zapisa ograničenja.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Ograničenje koje je Claude uklonio uklonit će se i iz zapisa BellTeam. Ukloniti ograničenje potvrđeno za ovu kvotu?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>Nema uklonjenih zapisa ograničenja. Prikazuju se trenutačna ograničenja.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>Nema trenutačnih zapisa ograničenja.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Ukloni ograničenje za Claude {0}</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Ovaj sustav ne može izbrisati zapis ograničenja.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Prijava na ovaj poslužitelj</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Prijava kodom poslužitelja</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Prijavi se kodom</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Promijeni poslužitelj</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Kôd konzole poslužitelja</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>Nije moguće promijeniti prikvačenost. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Otkvači</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Prikvači</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>Sabirnica sesije D-Bus nije pronađena.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>Nije moguće prikazati obavijest. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Nema veze s D-Bus.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>Obavijesti su zaustavljene. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Nije moguće provjeriti dostupna ažuriranja.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Dostupno je ažuriranje. Provjerite u Update.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Nije moguće promijeniti postavke obavijesti. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Otvori</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Obavijesti stižu samo dok je aplikacija aktivna.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Obavijesti su isključene.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Uloga ovog uređaja</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>QR odgovora za odobrenje uređaja</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Preuzmi s nedostupnog glavnog uređaja</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Ovaj je uređaj glavni.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Kôd za pridruživanje drugog uređaja</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Odobri drugi uređaj</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Provjera…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Uređaj koji je izdao kôd za pridruživanje bit će registriran kao podređeni.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Odobri</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Dosadašnji glavni uređaj bit će odjavljen. Ovaj će postati glavni, a ostali podređeni uređaji ostaju.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Preuzmi putem Apple</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Preuzmi putem Google</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Otvorite ovaj odgovor na uređaju koji je izdao kôd za pridruživanje.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>Nije moguće provjeriti ulogu uređaja.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Odustani</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Spremi</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Nije moguće provjeriti rezultat radnje. Provjerite trenutačno stanje.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Dodaj obrazac</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Dodaj odredište</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Sve razine</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>Nije moguće učitati najnovije postavke poslužitelja. Vaše su izmjene sačuvane.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Provjera najnovijih postavki poslužitelja…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Odaberite</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>Postavke su ažurirane na drugom zaslonu. Vaše su izmjene sačuvane.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Bez odabira</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Postavite redoslijed prebacivanja kada AI dosegne ograničenje.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Zatvori uređivanje</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Dolje</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Izmjene na ovom zaslonu</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Svi obrasci bit će izbrisani.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>Uvjeti za primarni AI preklapaju se u obrascima {0} i {1}.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Uredi</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Razina zaključivanja</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Prebacivanje još nije postavljeno.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>Primarni AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>Nije moguće spremiti postavke. Provjerite odabrani AI, model, razinu zaključivanja i broj obrazaca.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Najnovije postavke poslužitelja</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Učitavanje postavki prebacivanja…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>Uvjeti za primarni AI se preklapaju. Promijenite model ili razinu zaključivanja.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Za otvaranje ovih postavki prijavite se kao vlasnik.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Obrazac {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Dopušteno je najviše 10 obrazaca.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>Nije moguće učitati postavke prebacivanja ni dostupne modele.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Učitaj ponovno</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Učitavanje će se automatski ponoviti.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Spremi</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Prepiši ovim izmjenama</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>Postavke nije moguće spremiti. Izmjene su zadržane.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>Rezervne postavke su spremljene.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (spremljeno)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>Spremanje…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Odaberite AI i model za svaku fazu.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Najviše 4 zamjene po obrascu.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Zamjena {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Rezervna opcija</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Na ovom poslužitelju još nije moguće postaviti rezervne opcije.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Odgovor na spremanje nije potvrđen. Izmjene su zadržane.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Gore</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Koristi postavke poslužitelja</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Nije moguće pročitati postavke dodatnih značajki. Provjerite vezu i autentifikaciju.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Omogući</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Unesite obvezne stavke prije omogućivanja. Tajne vrijednosti ne šalju se u razgovor.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Postavke su spremljene, ali nisu primijenjene. Provjerite ih i ponovno spremite.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Postavke</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Registrirano; unesite samo za promjenu</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Nije postavljeno</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Spremanjem izbriši registriranu vrijednost</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Postavke su spremljene, ali nisu primijenjene. Zatvorite i provjerite najnovije stanje.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Komentar (neobvezno)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Komentar</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(slika)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Poruka za prosljeđivanje</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Odredište</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Proslijedi</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 slika</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>Slike: {0}</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>Izostavljeno: {0} datoteka koje nisu slike (ili su slike prevelike); još ih nije moguće poslati.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Sadržaj za dijeljenje</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Podijeli s</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Podijeli</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Uredi</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Pauziraj</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Nastavi</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Otkaži</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Postavljanje cilja trenutačno nije dostupno ovom članu.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Za trenutačni cilj nije moguće: {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Cilj za {0}</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Stavka za promjenu</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Ako proračun ostavite praznim, trenutačna postavka neće se promijeniti.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Promjenom cilja poništava se dosadašnja potrošnja.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Razgovor se promijenio. Zatvorite ovo uređivanje i ponovno uredite trenutačni cilj.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Svrha</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Proračun tokena</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Svrhu i proračun spremite zasebno.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Proračun tokena (neobvezno)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Nije određeno</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Ažuriraj cilj</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Nije moguće provjeriti trenutačni cilj. Ažurirajte stanje.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>Nije moguće dohvatiti stanje cilja.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Ažuriraj stanje</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Postavi cilj</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Cilj</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Postavljeni cilj i trenutačno dohvaćeno stanje.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Cilj nije moguće učitati</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Ažurirajte i provjerite.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Trenutačni cilj nije moguće provjeriti</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Ažurirajte stanje i provjerite.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Nema postavljenog cilja</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>Cilj nije moguće dohvatiti</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Provjera cilja</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Ciljevi nisu podržani</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>Pauzirano</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Vraćen je status autentifikacije drugog AI-ja.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Vraćen je status autentifikacije drugog računa.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Ponovno autentificirati AI?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Ne započinji</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Prekini trenutačnu autentifikaciju i počni</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>Instalacija AI-ja</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Službenu stranicu nije moguće otvoriti. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Korisnički kod</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Autentifikacijski kod prikazan na službenoj stranici</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Dovrši autentifikaciju</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Podaci za autentifikaciju</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Pošalji unos</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Ponovno autentificiraj</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Autentificiraj</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Status autentifikacije</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Čeka se autentifikacija na službenoj stranici.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Autentificirano.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Provjerite potrebne korake za autentifikaciju.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>Autentifikacija nije uspjela.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Provjera službenog statusa.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>Nije moguće očitati status autentifikacije.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Autentificiraj na službenoj stranici</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>Nije moguće očitati stanje. Pokušat ćemo ponovno. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>Pokretanje…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>Međuspremnik nije dostupan.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>Nije moguće pokrenuti xdg-open: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open je završio s kodom {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>Nije moguće otvoriti u drugoj aplikaciji. Preuzmite pa otvorite spremljenu sliku.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Nije moguće otvoriti u drugoj aplikaciji. Nije pronađena aplikacija koja može otvoriti ovu sliku. Preuzmite pa otvorite spremljenu sliku.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Spremi sliku</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Veza {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Odgovor BellTeam postavki podsjetnika nije moguće pročitati.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Postavke plana</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Natrag na popis</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Kad ima spremnih ili aktivnih zadataka, obavijesti slobodnog člana.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Učitavanje postavki.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Na ovom poslužitelju postavke podsjetnika nije moguće mijenjati.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>Nemate dopuštenje za čitanje postavki podsjetnika.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>Poslužitelj ne odgovara.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>Postavke s poslužitelja nije moguće pročitati.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>Nije moguće povezati se s poslužiteljem.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>Odgovor poslužitelja nije stigao na vrijeme.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>Postavke s poslužitelja nisu učitane.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Pokušaj ponovno.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Spremanje postavki.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>Postavke nisu spremljene.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Uklj.</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>Isklj.</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Podsjetnik svake minute</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Nepotvrđeno</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, dovršeno {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, dovršeno {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Koordinator</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Dovršeno {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Podsjetnik</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Razgovaraj s koordinatorom</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Zatvori veze</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Veze</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Planovi</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Nema</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, izrađuje {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Novi plan</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Razgovor se nije otvorio. Pokušajte ponovno iz glavnog prozora.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Još nema dovršenih zadataka.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>Nastavak nije učitan.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Natrag na {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Svi planovi</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Ima blokada</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Pritisnite za isticanje samo zadataka ovog člana</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, plan koordinatora</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Natrag na popis</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Ponovno spajanje</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Gotovo</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>U tijeku</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Blokada</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} stavki</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>Nema povezanih zadataka.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Izrađuje</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Otvori razgovor</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Razgovor nije moguće otvoriti s članom koji nije na popisu.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Idi na zadatak</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Zatvori pojedinosti</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Bilješke dizajna</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Uvjeti završetka</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Odluka</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvori odluku</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Prethodni zadaci</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Sljedeći zadaci</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, prikazano</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>: prikaži</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Stablo</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Zaduženi</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Povijest {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Otvori veze, {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Otvori veze</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Pretplatu otkažite u trgovini u kojoj je kupljena.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Pretplata je kupljena u trgovini, pa je ova radnja neće otkazati. Otkažite je u upravljanju pretplatama te trgovine.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>Rezultat radnje nije potvrđen. Osvježite trenutačno stanje i provjerite.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Odgovoreno</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>Član više ne čeka ovu potvrdu</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Dopušteno</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Odbijeno</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Dopusti</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Odbij</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Ostalo (upišite odgovor)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Odgovor: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Pošalji</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Potvrda izvršenja</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Potreban odabir</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Učitaj cijeli tekst</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Cijeli tekst nije učitan. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Nakon promjene</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Prije promjene</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Promjene datoteka</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Izlazni kod {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Dio je izostavljen jer je sadržaj predug za prikaz.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Prijava u Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>Provjera pretplate na BellTeam</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Stvori sobu</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Obrada</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Pošaljite prvu poruku.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>Razgovor nije učitan</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Ponovno učitajte.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Ponovno učitaj</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Na najnovije</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Rezultat zaustavljanja</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Poruka</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter šalje · Shift+Enter novi red</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Razgovor</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Zaustavi odgovor</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>S timom, za istim stolom.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Odaberite člana ili sobu slijeva i započnite razgovor.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Pretraži  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Pošalji  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Izvezi razgovor</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Primatelj odgovora</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Širina bočne trake</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Plan (Ctrl+5)</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Postavke (Ctrl+,)</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Članovi i sobe</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Pretraži članove i sobe (Ctrl+K)</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Ograničenje računa</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Raspored</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Raspored (Ctrl+2)</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Ciljevi (Ctrl+3)</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Graf odnosa</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Graf odnosa (Ctrl+4)</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Dostupno je ažuriranje. Otvori ažuriranja</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Ažuriranje</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON datoteka</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Ploča pojedinosti</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Pojedinosti (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Upotrijebi</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Prilagodi sliku</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Dodaj člana</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Stvori sobu</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Uredi sobu</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Pričekajte završetak radnje prije promjene zaslona.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Očisti pretragu</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Priloži datoteku</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Priložite datoteku. Ispustite je ovdje ili zalijepite sliku u polje za unos</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Zaustavi trenutačnu radnju</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Pošalji</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Pošalji (Enter)</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Ponovno poveži</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Veza</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Pričekajte završetak radnje prije promjene veze.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Povežite se s vezom obavijesti pa otvorite centar za ažuriranja.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Povežite se s vezom obavijesti pa otvorite razgovor.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>Razgovor iz obavijesti nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>Zalijepljena slika nije se mogla učitati.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>Položaj prozora nije se mogao spremiti. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Razlog neuspjelog pokretanja</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Pričekajte završetak radnje prije otvaranja razgovora.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>Razgovor člana za Approval Box nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Nove poruke</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>Razgovor člana plana nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} još nije dostupan u verziji za Linux.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Komunikacija članova</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Vodič za postavljanje poslužitelja</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Razgovor člana grafa odnosa nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Zaustavi trenutačnu radnju za {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>— odgovor na dio poruke</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>— odgovor</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Razgovarajmo s {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Unesite poruku…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Na najnovije</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>Nije pronađeno</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Pretraži članove i sobe</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>Poveznica se nije mogla otvoriti. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown sadrži nepodržan element: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Ime</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Uređaj i mapa</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Pozadina, izgled i odnosi</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Osobnost i način razmišljanja</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Ton</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Zaduženja</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Profil</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Naziv sobe</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Posao koji se dijeli u ovoj sobi</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Soba</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Uloga</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Zadani primatelj</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Izbriši sobu</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Boja teme</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Ljubičasta</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Ružičasta</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Promijeni sličicu</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Član</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Kandidati modela nisu se mogli učitati.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Uredi člana</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (trenutačna postavka)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Dubina razmišljanja</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID modela</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Zaključaj AI postavke</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Odaberi veliku sliku</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Provjeri rezultat brisanja</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Izbriši člana</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Ponovno prilagodi sličicu</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Promijeni veliku sliku</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Ponovno prilagodi veliku sliku</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Uskladi veliku sliku s malom</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Zadano za CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Ostalo</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Veza je prekinuta.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Brzi način</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Zaključano</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Početna</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Gore</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Trenutačna lokacija</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Odaberi ovu mapu</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Naziv mape</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Izradi</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Nova mapa</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Učitavanje popisa uređaja…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Upravljaj uređajima</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Učitaj ponovno</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Mapa</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Odaberi mapu</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Unesi putanju</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Drugi način</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Ovaj BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (nije registriran)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Ovaj BellTeam još ne podržava registraciju uređaja</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Ovaj BellTeam još ne podržava postavke uređaja članova</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Spremljeni uređaj „{0}” nije registriran. Odaberite drugi ili ponovno registrirajte uređaj.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Nije odabrano</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Pokreće se unutar ovog BellTeam sustava, kao i dosad.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Instanca će se pokrenuti u ovoj mapi na odabranom uređaju. Mapa je apsolutna putanja na uređaju. BellTeam ondje neće stvarati datoteke.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Mjesto pokretanja</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (samo strojni način)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Klon</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Odgovori citatom</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Odgovori</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Kopiraj</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Odgovor na {0}: {1}. Pritisnite za prijelaz na izvornu poruku.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Kopiraj ovu poruku</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Proslijedi ovu poruku</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Odgovori na ovu poruku</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Prijava je potvrđena. Provjerite je i započnite razgovor s vodičem.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Prijava nije uspjela. Provjerite prikazani razlog.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Čeka se dovršetak službene prijave.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Otvori službenu stranicu</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>URL službene stranice nije dostupan. Osvježite stanje.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Pošalji kod za prijavu</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Nije moguće utvrditi cilj radnje. Osvježite stanje.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Pokreni BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Najprije odaberite AI i prijavite se na službenoj stranici. Zatim nastavite postavljanje uz razgovor s vodičem.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Službena prijava</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Provjeri prijavu i započni</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Osvježi stanje prijave</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Promijeni AI</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Zaslon za prijavu je ažuriran. Provjerite stanje prije nastavka.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Dovršite službenu prijavu pa pokušajte ponovno.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Kod za prijavu</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Postavke integracije s 1Password nisu pronađene.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token računa usluge</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Prikaži upute</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Nakon spremanja zalijepljeni token više se ne prikazuje niti šalje u razgovor.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Postavke se nisu mogle učitati</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Zalijepite token koji počinje s ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Provjera veze…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Spremljeno, ali prikaz nije osvježen ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Spremi i provjeri vezu</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Poveži s 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI i kontrole</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Vrsta AI</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Željeni model</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Željena dubina razmišljanja</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Račun</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Prikaži zaslon Bota</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Ponovno pokreni razgovor</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Radnje velike slike</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Radnje male slike</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Na mreži</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Izvan mreže</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>Nije moguće učitati popis planova. Pokušavamo ponovno…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Otvori plan „{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Ponovno pokretanje…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Velika slika nije učitana.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Spremanje slike…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Provjeri spremanje: {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Odbaci odabir: {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Odaberite člana ili sobu za prikaz pojedinosti.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Članovi</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Razgovor je ponovno pokrenut.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>Nije moguće provjeriti stanje pretplate. Pokušajte ponovno. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>Slika je kopirana</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Prethodna slika (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Sljedeća slika</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Sljedeća slika (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Zatvori (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Preuzmi</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Preuzmi (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Otvori u drugoj aplikaciji</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Otvori u drugoj aplikaciji (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Kopiraj sliku</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Kopiraj sliku (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Prethodna slika</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Nije moguće učitati sliku</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>Otvoreno u drugoj aplikaciji</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>Slika nije učitana.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Nema prozora.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>Spremljeno: {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Otvori slike ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Otvori sliku</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Učitavanje slike…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtriraj po nazivu ili trezoru</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Način unosa</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Rezultat spremanja nije potvrđen. Zatvorite i provjerite najnovije stanje.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Unos tajnih podataka</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Nepoznat status odgovora: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Otvori sigurni unos</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Registrirano</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Unos je otkazan</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Nepoznat status unosa: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Obavijest AI-ju nije poslana. Javite u chatu da je gotovo.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Potreban odabir</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Odbij unos</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Izbrisati ovaj raspored?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Pokreni sada</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Raspored za {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Odaberite izvršitelja.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Unesite datum i vrijeme izvršenja.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>N</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>P</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>U</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>S</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Č</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>P</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>S</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Jednom</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Svaki sat</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Svaki dan</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Svaki tjedan</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Svakih n dana</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Svakih n sati</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron izraz</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Uredi raspored</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Dodaj raspored</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Nadolazeći poslovi povjereni timu.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Rasporedi se ne mogu učitati</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Nema rasporeda</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Dodajte putem + gore desno.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Član / soba</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Ponavljanje</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Dan izvršenja</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Vrijeme izvršenja</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Datum i vrijeme</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minuta u satu</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Vrijeme</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>Svakih {0} dana</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Početni datum</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>Svakih {0} sati</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Početak {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Kraj {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Minuta izvršenja</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Naziv rasporeda</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Radnja</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Termin</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Vrsta</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Naredba</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Što zatražiti</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Naredba za izvršenje</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Smanji</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Povećaj</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (sat)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Traži se dopuštenje</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Znamenka {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Zaslon: {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Odustani</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>Potvrdi</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Prekini</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Brojevi</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Lijevo</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Gore</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Dolje</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Desno</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Natrag na profil</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Zaslon Bota</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Čeka odgovor</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Radi</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Zaustavljeno</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>Nije moguće provjeriti</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Čitanje povijesti izvršenja</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Provjera i odgovor na odobrenja</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Odgovaranje na kartice pitanja i odobrenja</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Promjena načina izvršenja</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Dohvat detalja o mjestu</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Sažimanje razgovora</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Pregled</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>MCP operacije</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Poništavanje promjena</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Stanje mjesta</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Podrška po radnji</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>Ovaj član nije pronađen.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>Pojedinosti mjesta trenutačno nisu dostupne.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Podržano</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>Nije podržano</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Zatvori</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Zadani model</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Aktivni model {0} · dubina razmišljanja {1} · način {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>Postavke aktivnog mjesta nisu potvrđene.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Stanje mjesta</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>Stanje mjesta za {0}</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>Aktivne postavke ovog mjesta nije moguće dohvatiti.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Dohvaćanje stanja mjesta…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP poslužitelji mjesta</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Postavke modela za {0}</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ne podržava način Plan.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Ponovno poveži</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Osvježi</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Spremi</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Spremljeni model {0} · dubina razmišljanja {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Spremljeni načini {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Način je spremljen. Primjena na aktivno mjesto nije potvrđena.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Postavke modela su spremljene.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan isključen</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan uključen</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Način je spremljen i poslan aktivnom mjestu.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Uz potvrdu</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>Nije moguće dohvatiti stanje mjesta. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Nepotvrđeno</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Profil i vaša pravila</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Samo pojavljivanje</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Redom odozdo</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>AI za sažetak rada</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Pravila tima</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Potrebna radnja</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Vi</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Verzija aplikacije</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>Prijava u AI</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Upotrijebite kad istekne prijava u AI ili se želite prijaviti drugim računom.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Jedan AI za cijeli tim sažima „Trenutačni rad” na popisu članova.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Upotreba usluge BellTeam</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Poslužitelj i upute za početno postavljanje besplatni su. Poslužitelj i AI koristite uz vlastite pretplate.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Pravila privatnosti</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Podrška</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Trenutačna veza</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Poslužitelj</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Način prijave</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Izravno s iste mreže</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Poveži se s drugim poslužiteljem</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Vraća vas na odabir poslužitelja. Razgovori i postavke na poslužitelju neće se izbrisati.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Odjava</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Nije moguće pročitati postavke ovog računala. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Otvaranje razgovora</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Nije moguće spremiti ovu postavku. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Primijenit će se kad ponovno otvorite razgovor.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Dodatne značajke</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Nepostavljene značajke su isključene. Možete ih postaviti i u razgovoru s vodičem.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Nije moguće provjeriti račun za Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Na popisu računa nema stavke za Claude.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Povijest razgovora odvojena je od prvog računa</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Provjera vrsta AI-ja.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Nije moguće provjeriti vrste AI-ja.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Osvježi popis</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Ova verzija poslužitelja to ne podržava.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Stanje</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Obavijesti se ne mogu postaviti na ovom zaslonu.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Ovaj uređaj</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Primaj obavijesti na ovom uređaju</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Spremanje ne znači da će sažetak odmah nastati. Provjerite njegovo stanje na popisu članova.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Spremljena postavka: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>Spremljeno.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>Učitavanje dostupnih modela…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Odaberite</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (nije među trenutačnim opcijama)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>Zadano za CLI (bez dubine razmišljanja)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Izbriši poveznicu</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Poveznica</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Vaša pravila</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Upute o vama kojih se pridržava cijeli tim.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Unesite ime.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>Profil je spremljen. Nije moguće potvrditi spremanje vaših pravila.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>Spremljeno</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL za X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>URL za GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Dodaj poveznicu</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Zaustavi AI za sve</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Nije moguće učitati stanje potpunog zaustavljanja. Provjerite vezu pa pokušajte ponovno.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Ponovno provjeri</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Radnja nije uspjela. Pričekajte malo pa pokušajte ponovno.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Nije moguće osvježiti stanje. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Ako uključite ON, svim članovima šalje se naredba za zaustavljanje i novi se zahtjevi više ne primaju. Razgovore i dalje možete čitati.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Pravila zabrane</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI provjerava ova pravila prije upotrebe alata. Standardna se mogu samo čitati, a dodatna ovdje uređivati. Nakon spremanja vrijede od sljedećeg poziva alata.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Učitavanje pravila zabrane…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Pravila zabrane može vidjeti samo vlasnik.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Ovaj poslužitelj još ne podržava pravila zabrane.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Pristup pravilima zabrane nije dostupan. Čeka se priprema poslužitelja.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Nije moguće učitati pravila zabrane: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Standardna pravila (samo za čitanje)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Dodatna pravila</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Unesite dodatna pravila. Ako spremite prazno, izbrisat će se sva dodatna pravila.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Spremljena dodatna pravila  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Nema spremljenih dodatnih pravila.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Provjeri</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Provjera…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Provjera je prošla. Još nije spremljeno.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Redak {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Spremljeno. Primjenjuje se od sljedećeg poziva alata.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Nije spremljeno jer provjera nije prošla.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Pravila zabrane promijenjena su na drugom zaslonu. Unos je sačuvan.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Učitaj najnovije</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Prepiši ovim sadržajem</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Nije bilo moguće potvrditi spremanje. Unos je sačuvan. Spremite ponovno.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Rješenje: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Zaustavi</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Upozori</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Samo zabilježi</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Slanje nije uspjelo: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Ponovno učitaj</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Slanje…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Ne može se otvoriti na ovom zaslonu.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Dodaj uređaj</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>Verzija za Linux ne čita ključ hosta ovog PC-ja.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Ime, fotografija, opis i vaša pravila koja tim slijedi</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Verzija aplikacije i odredište veze</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Zaustavite rad svih AI-ja odjednom</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI računi i AI koji sažima rad</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Uređaji koji pokreću mjesta članova i njihovi ključevi</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Postavke za slanje obavijesti i drugo</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Dostavlja poruke članova na ovaj uređaj</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Povezani poslužitelj i način prijave</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Ponašanje pri otvaranju razgovora</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Cijene te ugovori za poslužitelj i AI</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Ažurira komponente poslužitelja</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>Stranica se nije mogla otvoriti. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>O ovoj aplikaciji</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Zaustavi sve</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>Postavke AI-ja</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Uređaji</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Obavijesti</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Prikaz</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Upotreba i naplata</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Neuspjelo povezivanje za otvaranje postojećeg prozora. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Veza za jedan prozor po korisniku nije se mogla stvoriti: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Želim ovo postaviti</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kopiranje nije uspjelo. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Uvijek uz vaš tim.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Prijavite se i započnite</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Sigurno povezivanje putem Cloudflare Access</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Prijava u pregledniku još nije dostupna u verziji za Linux.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Preglednik se nije mogao otvoriti. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Ugrađeni sadržaj {0} nije pronađen.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Provjeri ponovno</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>U product.json nema {0}.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Prepusti postavljanje AI-ju</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Otvori GitHub u pregledniku</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Otvori upute i distribucijske datoteke za PC</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Pokrenite BellTeam na svom PC-ju ili poslužitelju i povežite se ovom aplikacijom.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prvi put</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od pripreme Docker do povezivanja aplikacije</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Već imam poslužitelj</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na istom računalu unesite http://localhost:18891, a na drugom URL BellTeam na LAN-u. Za vanjske veze koristite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Nastavi</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Povezivanje nije uspjelo</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Pokušaj ponovno</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Otvara se BellTeam</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>URL za povezivanje s BellTeam</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopiraj URL ovih uputa</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiraj GitHub URL i tekst zahtjeva</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Ukloniti {1} za „{0}”?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Nakon uklanjanja povezivanje s ovim uređajem neće biti moguće dok ponovno ne postavite ključ. Poništit će se i polje koje čeka unos.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Nakon uklanjanja zadaci koji traže sudo bit će zaustavljeni dok ponovno ne postavite ključ. Poništit će se i polje koje čeka unos.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Izbrisati registraciju „{0}”?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Postavke članova koji koriste ovaj uređaj i nedostavljene poruke ostat će. Kasnije ponovno odaberite „Uređaj i mapa” člana.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Izbriši registraciju</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Promijenjen</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Pouzdan</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Ako na uređaju {0} nema aplikacije BellTeam ili provjera ne uspije, unesite otisak očitan na uređaju.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Provjeri ključ hosta</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Otiskom provjerite je li odredište doista „{0}”. Na tom uređaju pokrenite sljedeću naredbu i unesite prikazani otisak koji počinje s „SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Način provjere</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Otisak koji vidi poslužitelj</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Otisak očitan na uređaju</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam će ponovno očitati ključ uređaja i ponovno mu vjerovati samo ako se podudara s unesenim otiskom. Ako se razlikuje, ništa se neće promijeniti.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Najprije postavite SSH ključ. Bez njega BellTeam ne može očitati ključ hosta uređaja.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Postavljeno</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Obavezno. Bez ovoga povezivanje s uređajem nije moguće.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Neobavezno. Nije potrebno za vlastiti uređaj.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Čeka se unos. Ako zatvorite polje, ponovno ga otvorite gumbom „{0}”.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Ukloni</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Još nije provjereno</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Uputa poslužitelja: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Povezivost: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Dodaj ovaj ključ na {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Provjeri povezivost</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Provjera…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Host</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Korisnik</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Priključak</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Vlasnik</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Provjera veze</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Jednom će se povezati putem SSH-a i odmah prekinuti vezu. Sjedišta članova neće se pokrenuti.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Ključ hosta</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>Ključ hosta potvrđuje da je odredište zaista ovaj uređaj. Vjeruje mu se samo ako odgovara otisku pročitanom na uređaju.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Ključ</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ključ unesite samo u posebno polje. Najprije možete odabrati referencu iz 1Password. Sadržaj i referenca neće se prikazati ni ovdje ni u razgovoru.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Vrijeme provjere</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ažuriranje za Claude Code</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ukloni registraciju uređaja</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Još nema uređaja. Registrirajte Mac, Windows PC ili Linux računalo na kojem će raditi sjedišta članova.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrirani uređaji</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Služi za pokretanje sjedišta članova na Mac, Windows PC ili Linux računalima izvan BellTeam. Za ključeve se prikazuje samo stanje, ne i sadržaj.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>Najnoviji popis nije učitan. Prikazuje se prethodno učitani popis.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Registracija ovog uređaja nije pronađena. Vratite se na popis i ponovno ga učitajte.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Ispravite crveno označena polja.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Vjeruj</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Odgovara unesenom otisku</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Ne odgovara unesenom otisku</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}To je potrebno da bi se BellTeam povezao putem SSH-a.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Ovo je vaš {0}. Članovi mogu koristiti vaš Claude račun.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Ovo je {0} druge osobe. Koristi se Claude prijava tog uređaja, a vaš se račun ne dijeli.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>SSH ključ i sudo ključ postavljaju se na zaslonu uređaja nakon registracije. Sadržaj ključa ne unosi se ovdje.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>SSH ključ postavlja se na zaslonu uređaja nakon registracije. Windows ne koristi sudo ključ. Sadržaj ključa ne unosi se ovdje.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>Nema prozora za otvaranje polja za unos.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Uredi uređaj</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>ID uređaja</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH odredište</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Odaberite OS uređaja. Oblik putanje mape i upute za povezivanje ovise o OS-u.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Moj uređaj</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Vlasnik uređaja</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Ovaj se naziv poslije ne može promijeniti. Koristite mala engleska slova, brojke i crtice.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>ID uređaja ne može se promijeniti.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Neke funkcije treba provjeriti</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Sadržaj ažuriranja</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Što želite ažurirati?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Ovo se ažuriranje trenutačno ne može primijeniti. Provjerite ponovno poslije.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Potvrđujem privremeni prekid razgovora i obrade</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Obavijest: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID zahtjeva: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Prihvat: {1} / Izvršenje: {2} / Provjera rada: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Ovo ažuriranje</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Prošlo ažuriranje</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID plana: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Vrijedi do: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Spremljeni rezultati radnje</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Prihvat: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Pogreška dohvaćanja: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Pojedinosti</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Poslužitelj: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Aktivno: {0} / Objavljeno: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Usporedba: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Ažuriranje: nije moguće ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Upotreba: nije moguća{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Najnoviji posao: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Zapis poslova</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Radnja nije dovršena. Provjerite sadržaj u „Pojedinostima”.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Ažuriraj</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Ponovno ažuriraj</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Provjeri stanje</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Odaberi drugo ažuriranje</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Stanje poslova</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Stanje: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID posla: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Funkcija</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Plan ažuriranja nije dohvaćen. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Problemi funkcija</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Riješeno</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Ima problem</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Petlja ponovnog pokretanja · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Broj pokretanja: {0} / Razdoblje (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Nije zabilježeno</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Zadnji izlazni kod: {0} / Signal: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Zadnji razlog: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Rezultat ažuriranja nije moguće potvrditi. Ponovno se provjerava isti zahtjev. Ažuriranje se neće ponovno poslati. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, radi već {1} min</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, primatelj zadatka</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Zadatak od {0} za {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Nema aktivnih članova</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Pogreška dijagrama odnosa: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Dijagram odnosa još nije dostupan na ovom poslužitelju</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Ponovno povezivanje…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Odgovor dijagrama odnosa nije pročitan. Ponovno povezivanje…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Neke informacije nisu dohvaćene</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Glavni prozor nije otvoren: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Vi i tim</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI i članovi</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Obavijesti i prikaz</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Veze i integracije</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Upravljanje poslužiteljem</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Račun i prijenos uređaja</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>Prijava i promjena AI-ja</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>Pomoćni AI tima</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Vanjske integracije</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Napredne postavke</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Upotreba, naplata i promjena uređaja</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Vaša pravila koja tim poštuje</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Zabrane za cijeli tim</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>Prijava AI računa i promjena pri ograničenju</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Sažeci rada i automatski odabir odgovaratelja u Room</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password i druge vanjske usluge</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Napredne postavke dijagnostike i integracija</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatski odabir odgovaratelja sobe</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Slanje obavijesti poslužitelja</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Vanjska veza (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Prikaz razmišljanja AI-ja</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Dijagnostika i zapis pogrešaka</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>Spremanje…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} pogrešaka primjene</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Neuspješno</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} omogućeno</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Nije postavljeno</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Postavljeno</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Pogreška primjene</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>Pronađen je BellTeam koji radi na ovom računalu</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Poveži se s uslugom BellTeam na ovom računalu</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Upravljanje memorijom</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Odredite memoriju za mjesta i ograničenje memorije spremnika.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Memorija mjesta</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Kad uporaba prijeđe zadani udio, neaktivna se mjesta ranije uspavljuju, a buđenje uspavanih mjesta na poticaj odgađa.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Ograničenje memorije za mjesta (GB; prazno: ograničenje spremnika)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Udio za ranije mirovanje (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Udio za odgodu buđenja na poticaj (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Vrijeme do mirovanja neaktivnog mjesta (min)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Spremi</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>Spremanje…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>Spremljeno.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Unesite broj.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>Ponovno ćemo učitavati u razmacima dok se ne poveže.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>Upravljanje memorijom dostupno je samo u postavkama Vlasnika.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>Upravljanje memorijom nije dostupno na ovom poslužitelju.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>Postavke upravljanja memorijom nisu učitane.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Učitaj ponovno</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>Postavke memorije promijenjene su drugdje. Učitavaju se najnovije vrijednosti.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>Nije moguće potvrditi spremanje. Učitavaju se najnovije vrijednosti.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>Spremanje nije uspjelo.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Ograničenje memorije spremnika</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>To je memorija dostupna cijelom spremniku. Primjena ponovno pokreće BellTeam.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Trenutačno ograničenje</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Memorija poslužitelja</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Bez ograničenja</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Novo ograničenje (GB; prazno: bez ograničenja)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>Na ovom poslužitelju ograničenje memorije spremnika nije moguće promijeniti u postavkama.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>Ponovno pokreni BellTeam i primijeni</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam će se ponovno pokrenuti. Aktivna mjesta prestat će raditi i veza neće biti dostupna do završetka. Nastaviti?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Ponovno pokreni i primijeni</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Odustani</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>Primjena nije pokrenuta.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>Promjena ograničenja memorije nije pokrenuta.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Nema veze. Čeka se završetak ponovnog pokretanja.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Uzrok: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Operater</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Unesite poruku za {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Kad s nadređenog uređaja stigne poveznica za odgovor, zalijepite je ovdje.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Preuzmi odgovor</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Zalijepi poveznicu za odgovor</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Pritisnite ponovno za poništenje cilja (cilj će se izbrisati)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Pritisnite ponovno za prekid trenutačnog rada i ponovno pokretanje</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Razgovori i postavke na ovom poslužitelju neće se izbrisati. Za ponovnu uporabu morate se prijaviti.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Izbrisati „{0}“?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam je aplikacija za vlastiti Docker poslužitelj i vlastiti AI (račun za Claude, Codex itd.). Poslužitelj i AI plaćaju se zasebno prema vašim ugovorima.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Unesite URL za BellTeam na LAN-u. Za vanjsku vezu koristite HTTPS.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Nešto nije uspjelo. Provjerite vezu, pričekajte malo i pokušajte ponovno.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Popis blokada</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Svi dijagrami</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Natrag na sve dijagrame</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Zaduženi</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Razlog</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Blokirao</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>Otvori {0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Ukloni</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>Uklanjanje…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Odustani</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Ukloni: {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Procesi koji se ne broje kao aktivni</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Cilj {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>Uklanjanje…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>Ukloniti „{0}“ s popisa? Nakon uklanjanja, mjesta koja izvode taj proces računat će se kao aktivna.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>Popis nije moguće učitati.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>Najnoviji popis nije učitan. Prikazuje se prethodno učitani popis.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Izuzeti procesi</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Prijedlozi koji čekaju odobrenje</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Odgovor u odjeljku Approval Box ažurirat će popis.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Prikaži i uredi naredbu</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Radni prostor</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Radni prostor nije otvoren: {0}</value></data>
+</root>

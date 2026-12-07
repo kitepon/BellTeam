@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>Radera kontot</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>Avsluta prenumerationen där du köpte den, under hantering av prenumerationer.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>Detta raderar BellTeam-inloggningen och prenumerationskontrollen på enheten. Även Approval Box-inloggningen och nyckeln, serverns token och sparade kopior av konversationer raderas, och du återgår till startskärmen. BellTeam lagrar inte namn, e-postadress eller köphistorik vare sig på servern eller hos operatören. Du loggas bara ut från Approval Box. Kontot och ansökningarna i Approval Box raderas inte. Radera kontot i Approval Box-appen om du vill ta bort dem. Hos Approval Box-operatören kan även inloggningens slumpmässiga nummer finnas kvar i högst 14 dagar. Logga ut separat på andra enheter. {0}Konversationer och inställningar på servern raderas inte.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>Radera kontot?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>Radera</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>Kontot kunde inte raderas</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>{0} kunde inte raderas ({1}). Tryck på ”{2}” igen när du har anslutning för att fortsätta. Redan slutförda steg påverkas inte.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>Ingen nätverksanslutning</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>Kunde inte behandlas</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Kan inte nå Approval Box-operatören</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>Inloggningen och data på enheten har raderats. BellTeam-operatören har ingen information om dig. Konversationer och inställningar på din server finns kvar. Kontot i Approval Box finns kvar tills du raderar det i Approval Box-appen.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>Kontot har raderats</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>Prenumerationen tillhör köpstället, till exempel Apple eller Google Play, och avslutas inte här. Avsluta den i prenumerationshanteringen där du köpte den.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>Avbrutet.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>Godkännandet lyckades, men enheten fick ingen inloggningsnyckel. Börja om.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>Du kunde inte logga in eftersom kontot inte tillhör serverns ägare.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>Nekades i den redan inloggade appen.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>Nekades på smarttelefonen.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>({0})</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>Servern nekade inloggningen. {0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>Kunde inte starta inloggningen. {0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>Kunde inte hämta inloggningskoden från servern.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>Giltighetstiden har gått ut. Börja om.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>Inloggningstiden gick ut. Börja om.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>Kunde inte läsa serverns svar. Ansluter igen. {0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>nyss</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} min sedan</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} tim sedan</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>Innehållet har ändrats. Kontrollera igen.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>Innan du svarade ändrade {0} innehållet. Kontrollera det igen.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>Din instruktion: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>Ditt svar: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>Väntar på svar</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>Pausad</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>Besvarad</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>Återtagen</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>Brådskande</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>Ändrad</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>Externt</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>Tidsfrist {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>Rekommendation</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>,</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>Tidsfrist</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>Skicka instruktionen? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>Svara ”{0}”? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}När du svarar skickas det till {1}.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}När du svarar fortsätter {1}, och uppgiften ”{2}” markeras klar.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>Det gick inte att ansluta till Approval Box. Vänta lite och försök igen.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>I dag</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>I går</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{1}/{0}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>Leverans okänd</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>Levereras vid återgång till chatten</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>Levererat</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>Kontrollerar leverans</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>Du har svarat. Kontrollerar leveransen till {0}.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>Du har svarat. {0} får det när de återgår till chatten.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>Uppgiften är klar, så vi meddelar nästa ansvariga.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>Svaret har sparats, men leveransen till {0} kunde inte bekräftas. {1}Klistra för säkerhets skull in återupptagningstexten i chatten med {2}.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>Du har svarat. Det levererades till {0}.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>Åtkomst nekades. Ansluter igen.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Kontot i Approval Box har raderats</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>Tiden för godkännande har gått ut.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>Kunde inte godkänna. Begär godkännande igen.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Ange numret eller skanna QR-koden i Approval Box-appen.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>Går ut om {0} min</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>Går snart ut</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>Begär godkännande</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>Skanna i Approval Box-appen via Inställningar &gt; ”Logga in en annan enhet”.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>Logga in med QR</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>Ansluter enheten till Approval Box…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>Enheten är inte godkänd än. Godkänn den på en enhet där Approval Box är installerat.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>En prenumeration på Approval Box krävs. Teckna den i Approval Box-appen.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Inloggningen i Approval Box har avslutats. Logga in igen.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>Ansluter igen</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>Den här enheten har tagits bort från en annan enhet.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Logga in på Approval Box för att använda Approval Box. Det är separat från BellTeam-inloggningen.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>Loggar in i webbläsaren…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>Det är oklart om svaret kom fram. Vänta på resultatet. Svaret dubbleras inte om du trycker igen.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>Approval Box kan ännu inte användas i den här versionen. Uppdatera appen.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>Inga slutförda beslut än.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>Inga pausade beslut.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>Inga beslut. När AI behöver ditt beslut visas de här.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>Väntar på ditt svar</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>Inga väntande beslut</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>Inte tillgängligt på servern än</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Öppna Approval Box</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, väntande svar: {0}</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>Alternativ</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>Rubrik</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>Bakgrund</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>Prioritet</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>Rekommendation</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Du</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Annan aktivitet inträffade</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} skickade in ärendet</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0} ändrade innehållet{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>Du pausade ärendet</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>Pausen hävdes</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>Du svarade</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} drog tillbaka den</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>Det gick inte att ändra pausläget nu. Vänta lite och tryck igen.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>Pausad</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>Pausad. Uppgiften väntar tills pausen hävs</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>Inte kopplad till plandiagrammet</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>Ingen passande uppgift hittades i plandiagrammet</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>Kopplad till plandiagrammet</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>Uppgiften är redan klar. Du kan fortfarande svara på beslutet.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>Plandiagrammet ”{0}” väntar på svaret</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>En uppgift i plandiagrammet väntar på svaret</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>Inte ansluten</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>”{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} går vidare till ”{1}”.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>du kan gå vidare till nästa uppgift.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>När du svarar markeras {0} som klar och {1} Om svaret inte avgör saken läggs ett nytt beslut in i planen.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>Det här beslutet kom utifrån BellTeam. Ingen uppgift skapas.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>Svaret går direkt till AI:n som skickade det ({0}). Inget händer med BellTeams uppgifter.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>Det kopplas som ett vanligt beslut endast när AI:n skickar begäran med en uppgift i BellTeams plandiagram som mål (när sessionsnamnet innehåller uppgiftens adress).</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>uppgift ”{0}”</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>uppgiften</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>Svarat. Nu är {0} klar.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>Läser beslut…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>Approval Box är ännu inte tillgänglig på den här enheten. Svara i appen Approval Box.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>Okänd källa</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>Övrigt</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>Fjärranslutning</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>Koppling</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>Sändande AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Återansluter till Approval Box…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>Det gick inte att skicka nu. Svaret finns kvar. Vänta lite och tryck igen.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Godkänn i Approval Box. När du är klar läses detta in automatiskt.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>Modell och resonemangsnivå använder CLI-standard</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>Modellen använder CLI-standard</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>Resonemangsnivån använder CLI-standard</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>Använder vald modell och resonemangsnivå</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>Kassera det behållna valet för att byta bild.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>Bildsparningen har bekräftats.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI-standard</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>Serverbilden matchar inte valet. Valet har behållits.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>Valet kasserades.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>Liten bild</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>Stor bild</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>Autentisering krävs. Valet har behållits.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>Om originalbilden saknas kan området utanför den nuvarande beskärningen inte återställas.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>Bildvalet behålls eftersom sparningen inte har bekräftats.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>Bilden sparades, men visningen kunde inte uppdateras.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>Sparningen kunde inte bekräftas. Valet har behållits.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>Separat bildredigering blir tillgänglig när servern har uppdaterats.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>Bilden har sparats.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>Kan inte ansluta till uppdateringar. Ansluter igen.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>Det gick inte att läsa formatet för konversationsexporten.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>Registreringen kunde inte bekräftas. Stäng och kontrollera aktuell status.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>Bildens anslutningsmål är inte BellTeam.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>Svaret var inte en bild.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>Svaret från BellTeam är inte JSON. Kontrollera anslutningen.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>Svaret från BellTeam är tomt.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>Det gick inte att läsa svaret från BellTeam. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>Formatet på det nya svaret är oväntat.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Logga in på Cloudflare Access.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>Det gick inte att läsa sändningssvaret från BellTeam.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>Det gick inte att läsa svaret från BellTeam.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>Anslutningen för uppdateringar bröts. Ansluter igen.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(Det gick inte att läsa JSON i felsvaret)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>Om Approval Box finns på den här telefonen trycker du på ”Öppna i Approval Box”. Om du godkänner på en annan enhet, skanna QR-koden där eller kopiera koden och klistra in den under ”Lägg till en annan enhet” i Approval Box.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Skanna QR-koden med telefonen som har Approval Box, eller kopiera koden och klistra in den under ”Lägg till en annan enhet” i Approval Box.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>Anslutningskod</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>Om QR-koden inte kan skannas, kopiera koden och klistra in den i appen Approval Box.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Öppna i Approval Box</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>Anslut igen</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Anslut till Approval Box</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>Kopiera kod</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>Anslutningen misslyckades. Försök igen.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Ansluten till Approval Box</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>Ansluter…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>Den här enheten läggs till som underenhet i din Approval Box.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>Ta bort</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>Koppla från</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>Olika konton är inloggade på den här enheten och huvudenheten. Logga in på den här enheten med samma konto (Apple eller Google) som på huvudenheten och visa QR-koden igen.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>QR-kod för Approval Box</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>Kontrollera igen</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Den här enheten har kopplats från i Approval Box.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>Försök nu</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Anslut till Approval Box</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Väntar på godkännande i Approval Box</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>Det finns ingen text eller bild att skicka, eller så pågår sändning/inläsning.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>Automatiskt</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>Alla</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>Mottagare: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>Mottagare: {0} personer</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>Kontrollerar målet</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>(status)</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>yyyy-MM-dd HH:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} s</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>(claude-code)</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>(currentStatus)</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>(kind)</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>Föregående mål: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>Inget mål har angetts</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>Hämtat {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>Ett pausat mål kan återupptas.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>Om du avbryter tas målet bort.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}Använd samtalets stoppknapp för att avbryta den pågående körningen.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>Väntar</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>Planerar</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>Körs</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>Tid ej hämtad</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>Pågår</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>Pausad</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>Blockerad</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>Användningsgräns</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>Budget nådd</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>Klar</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>Avbrutet</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>Uppnått</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>Redigera</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>Återuppta</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>Målfunktionen kan inte användas med den här medlemmen.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>Vilande. Skicka ett meddelande för att återuppta.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>Målstatusen kunde inte hämtas.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>Det aktuella målet kan inte kontrolleras. Uppdatera statusen.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>Målstatusen kan inte kontrolleras</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>Ej angivet</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>Användning {0} / budget {1} · arbetstid {2} s</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>Använda token {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>Körtid {0} ms</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>Iterationer {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI-visade turer {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>Användning och arbetstid har inte hämtats än.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>Använda token {0} · tid {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>Svaret från BellTeam kunde inte läsas.（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>Vänta tills målet har uppdaterats innan du sparar.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>Ändringsresultatet kunde inte bekräftas. Kontrollera aktuell status innan du fortsätter.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>Samtalet har ändrats. Uppdatera det aktuella målet innan du fortsätter.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>Varken ändringsresultatet eller aktuell status kunde bekräftas. Uppdatera och kontrollera.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>Svaret på ändringen kunde inte bekräftas. Senast hämtad status visas. Kontrollera innan du fortsätter.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>Målsvaret kunde inte bekräftas. Uppdatera och kontrollera.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>Ange tokenbudgeten som ett heltal på minst 1.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>Båda kontona: {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>Gräns nådd</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0}: gräns nådd</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>Både första och andra kontot är {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity har nått användningsgränsen. Återställs: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・Tillgängligt igen {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・Återställningstid okänd</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>(det andra kontot används nu)</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>Endast {0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>återställs {0}</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>okänd återställningstid</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0}: gräns nådd ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0} användare</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>Andra kontot</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>Första kontot</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1:a kontot</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2:a kontot</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>Ingen medlem körs med det här kontot nu</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>{0} medlemmar körs med det här kontot nu</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>Används inte</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>Resultatet kunde inte bekräftas. Stäng inmatningsfältet, uppdatera autentiseringsstatusen och kontrollera igen.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>Installera senaste</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>Logga ut enheten</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>Kod för serverkonsolen</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>Läser in…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>Logga ut</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>Bara den här enheten är inloggad</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} enheter är inloggade</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>Den här appen</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>Inloggad {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}Senast använd {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>Enheter inloggade på servern</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>Välj en bild i PNG, JPEG, WebP eller GIF.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>En bild får vara högst 25 MB.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>En fil får vara högst 20 MB.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>Poster i planen stämmer inte. Det som går att läsa visas.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>Den senaste versionen visas automatiskt när felet är löst.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>({0} JST)</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>Aktuella poster kan inte läsas. Senast bekräftade läge{0} visas.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>Vyn växlar automatiskt när posterna kan läsas.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, anslutningar {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, skapas av {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>Ansvarig: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} skapar den</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>Plan för {0}</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>Namnlös plan</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>”{0}” ({1}):</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>Resultatet från schemat krävs</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>Resultatet från {0}s schema krävs</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} vill börja så snart uppgiften kan påbörjas</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>Den här uppgiften måste vara klar</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}”{1}” ({2}) måste vara klar. Skapas av {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>Väntar</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>Läser in de senaste posterna igen…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>Läser in medlemsuppgifterna igen…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>Start {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>Inte påbörjad än</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>Nästa uppgift: ”{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>Föregångare: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>Annan plan</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>Uppgift i annan plan</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>Kunde inte läsas</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d MMM HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>Uppgift med okänt datum</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d MMM</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>Kunde inte läsa plandata. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>Det finns inga planer än. När en medlem skapar uppgifter i Lattice visas de här.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>Uppdaterad {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, samordningsplan</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, påminnelser på</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, aktiva: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, klara {2}/{3}, anslutningar {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>Inloggning krävs. Logga in igen så visas den automatiskt.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>Planer skapas av medlemmar i Lattice. Alla kan öppna dem utan behörighet eller registrering.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>Den här planen har inga uppgifter än.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>Planen hittades inte.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>Funktionen blir tillgänglig när servern har uppdaterats.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>Planer stöds ännu inte på den här servern.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>Ledare</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: ansvarig {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>Återansluter till planen…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>Under 1 min</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} min</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} tim {1} min</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} tim</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} d</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>Redo</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Pågår</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blockerad</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Ej startad</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>Namnlös uppgift</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Ej tilldelad</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Visas automatiskt när posterna är klara.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>Planen kan inte läsas än.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>Okänd medlem</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>Namnlös grupp</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>Ta bort blockeringen?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>Det finns inga blockerade uppgifter.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>Blockeringen kunde inte tas bort nu. Vänta en stund och försök igen.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>Läser blockeringar…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>Listan över blockeringar stöds ännu inte på den här servern.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>Kunde inte tas bort: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>Kunde inte tas bort</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>Läser in listan över blockeringar igen…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, orsak {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>Blockerad, {0}, {1}, {2}{3}, av {4}{5}</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>i dag {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>i går {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Vissa planer kunde inte läsas. Endast tillgängliga planer visas.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>Visa QR (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Skanna QR-koden på enheten du vill godkänna. Godkänn bara sådant du själv har startat. Anslut båda enheterna till samma nätverk (samma LAN).</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Om inget svar ändå kommer fram, tillåt BellTeam-trafik (inkommande från samma nätverk) i säkerhetsprogrammets inställningar.</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam-prenumeration</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>Kopierad</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Om QR-koden inte kan skannas, kopiera koden och klistra in den i ”Klistra in kod” på huvudenheten.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>Svaret nådde inte den andra enheten. Visa en ny QR-kod där.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>Kunde inte logga in. Försök igen.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunde inte behandla ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>Det går inte att verifiera på den här enheten. Skanna QR-koden med huvudenhetens kamera.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>Anslutningen till den andra enheten bröts. Försök igen med en ny QR-kod.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>Köpet kunde inte slutföras. Försök igen.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Köpet kunde inte verifieras ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>Det går inte att logga in med det kontot på den här enheten.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>Ingen anslutning. Kontrollera nätverket och försök igen.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>Logga in och försök igen.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>Inget svar kom från inloggningen. Försök igen.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>Kunde inte logga in ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Tillåt åtkomst om Windows-brandväggen frågar.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>För att använda appen måste du skanna QR-koden som visas efter inloggning på en prenumererad enhet, t.ex. iPhone, iPad, Mac eller Android.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>Om du redan använder BellTeam på en annan enhet, logga in med samma konto och skanna nästa QR-kod med kameran på enheten du redan använder.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>Gör den här enheten till ny huvudenhet vid enhetsbyte (medan den nuvarande huvudenheten fungerar)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>Tillbaka</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>Vi rekommenderar starkt att du registrerar minst en sekundär iPhone-, iPad-, Mac- eller Android-enhet. Om huvudenheten tappas bort eller går sönder kan en sådan sekundär enhet bli huvudenhet. Sekundära Windows- och Linux-enheter kan inte bli huvudenheter.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>Jag förstår, fortsätt till köp</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>Om du förlorar huvudenheten och alla registrerade sekundära enheter kan data på serversidan inte återställas. Det beror på vår integritetspolicy: driftservern lagrar aldrig personidentifierande uppgifter, krypterade eller ej. Data på en server du själv tillhandahåller finns kvar där. Själva prenumerationen går inte förlorad eftersom den hanteras av Google Play.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>Läs detta före köpet</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>Gå med från en annan enhet</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>Om du redan använder BellTeam på en annan enhet väljer du ”Gå med från en annan enhet”.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>Visa QR (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>Visa en QR-kod på den här enheten. Anslut båda enheterna till samma nätverk (samma LAN).</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>Visa ny QR-kod</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>Mobilen kunde inte nå den här enheten. Anslut båda till samma nätverk (samma LAN) och försök igen.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>Mobilen kunde inte nå den här enheten. Anslut båda till samma nätverk (samma LAN) och försök igen. Ställ in datorns nätverk som ”Privat nätverk”.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>Den enheten saknar prenumeration. Skanna med en prenumererad enhet.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>Det är ett annat konto. Logga in med samma konto som på den andra enheten.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>QR-koden är ogiltig. Visa en ny QR-kod på den andra enheten.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>QR-kodens väntetid (10 minuter) har gått ut. Visa en ny QR-kod.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR-koden är ogiltig eller så är BellTeam på den andra enheten för gammal. Uppdatera båda enheterna till den senaste versionen och visa sedan en ny QR-kod på den andra enheten.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>Prenumerationen har verifierats.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>Klistra in koden</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>Godkänn med koden</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>Prenumerationen har löpt ut. Visa en ny QR-kod.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>Tillåt Lokalt nätverk för appen i Inställningar och försök igen med en ny QR-kod.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>Datorns nätverk är inställt som ”Offentligt”, så mobilens svar kanske inte tas emot. Öppna ”Inställningar” → ”Nätverk och Internet” i Windows och ändra det anslutna nätverket till ”Privat”.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>Styr AI-teamet från mobilen eller datorn.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>QR-kod för kontroll</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>Skanna QR-koden med kameran på huvudenheten, helst mobilen med kamera som används för köp.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>Kopiera länken</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>Det gick inte att nå den andra enheten direkt. Använd länken nedan för att återgå till enheten som visar QR-koden.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>Öppna länken</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>Ingen prenumeration ännu.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>Prenumerationen är aktiv (till {0}).</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>Prenumerationen är aktiv.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>Verifiera med mobilen som prenumererar</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>Giltig till {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>Väntar på godkännande från enheten</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>Väntar på svar från mobilen (till {0})</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>Väntar på svar från mobilen</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>QR-koden fungerar bara medan datorn väntar (10 minuter).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>Inställningsfilen på denna PC är tom.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>Inställningarna har sparats. De tillämpas när det pågående arbetet är klart.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>Borttagningen har tagits emot. Den kan inte bekräftas förrän medlemmen försvinner från listan.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>Det gick inte att kontrollera borttagningen.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>Medlemmen finns kvar i listan. Borttagningen kan inte bekräftas.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>Resultatet av borttagningen kunde inte bekräftas. Kontrollera listan innan du försöker igen.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>Resultatet kunde inte bekräftas. Uppdatera och kontrollera aktuell status innan du försöker igen.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>Ange ett modell-ID.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>Läser in modellalternativ.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>När läget är på används mer av din kvot.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>Modellalternativen kunde inte läsas in.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>Modellen stöder inte snabbläge.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>Stöd för standardmodellen kunde inte bekräftas.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>Snabbläge är inte tillgängligt för detta konto.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>Bilden kunde inte läsas in.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>Originalet till den stora bilden saknas, så området utanför den aktuella beskärningen kan inte justeras.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>Kontrollerar tillgängliga modeller…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>När läget är på avvisas AI-ändringar av CLI, modell och tankedjup. Ändringar här kan fortfarande användas.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>Tar bort medlemmens projekt, inklusive konversationer, scheman och minnen, samt medlemmen från rummen. Kan inte ångras.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>Stoppar AI-sessionen och tar bort medlemmens projekt, inklusive inställningar, konversationer, scheman och minnen. Medlemmen lämnar även rummen. Kan inte ångras.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>Ta bort ”{0}”?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>Medlemmens uppgifter har sparats.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>Ange ett namn.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>Tar bort rummets inställningar, konversationshistorik och scheman. Deltagande medlemmar tas inte bort.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>Rummets inställningar, konversationshistorik och scheman tas bort permanent. Deltagande medlemmar och deras egna minnen finns kvar.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>Åtgärden kunde inte slutföras</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>Ange ett rumsnamn.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>Anslutningen bröts och resultatet kunde inte bekräftas. Kontrollera rumslistan innan du försöker igen.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>Resultatet kunde inte bekräftas. Kontrollera rumslistan innan du försöker igen.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>Det sparade innehållet har bekräftats på servern.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>Serverns sparade innehåll matchar inte inmatningen. Inmatningen finns kvar.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>Resultatet kunde inte bekräftas. Inmatningen finns kvar.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>Originalbilden saknas, så området utanför den aktuella beskärningen kan inte justeras.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>Det gick inte att bekräfta att mappen skapades. Kontrollera listan.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>Skapa och spara mappen</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>Inga mappar</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>Ange ett namn på mappen.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>Namnet får inte innehålla ”/”.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>Namnet får inte innehålla ”\”.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>Namnet får inte innehålla ”:”.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>Namnet får inte vara ”.” eller ”..”.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>Namnet innehåller ogiltiga tecken.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>Namnet är för långt (högst 255 byte).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>Välj en mapp. Där startas platsen på enheten.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>Mapplistan kunde inte läsas in. Kontrollera anslutningen och försök igen.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>Enheten är inte registrerad.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>Mappen kan inte användas</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>Det finns för många mappar för att visa alla.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>Enheten kan inte nås just nu. Kontrollera att {0} är på och ansluten till samma nätverk och försök igen.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>Denna BellTeam-version stöder ännu inte mappväljaren. Ange sökvägen via ”Andra sätt”.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>Mappen finns inte på {0}. Skapa den eller välj en befintlig mapp</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>Detta är en fil. Välj en mapp</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>Välj en mapp som användaren på denna {0} kan skriva till</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac tillåter inte åtkomst till mappen. Välj en plats utanför Skrivbord, Dokument och Hämtade filer, eller aktivera ”Tillåt full skivåtkomst för fjärranvändare” under Fjärrinloggning</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} tillåter inte åtkomst till mappen. Välj en mapp som användaren på denna {1} kan öppna</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>Kan inte starta på enheten: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>Kan inte starta på enheten.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>Inställningarna tillämpas när det pågående arbetet är klart. Tillämpningen är ännu inte bekräftad.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI har tagit emot inställningsändringen.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>Detta är de sparade önskade inställningarna. Tillämpningen på aktiv CLI är inte bekräftad.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>Önskade inställningar för nästa start.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>Hemlig information måste anges.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>Ett val behöver göras.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>Ett nytt meddelande har kommit till rummet.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>Ett svar har kommit.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>Medlemmar</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>Arbetar · ingen sammanfattning</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>Arbetar · sammanfattning utgången</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>Väntar</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>Arbetsstatus saknas</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>Inloggningslösenordet för denna Mac (används en gång och sparas inte)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>Används en gång och raderas sedan. Sparas inte och skickas inte till konversationen.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>Kontaktade andra medlemmar</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>Bild</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>Länkad</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>Ej länkad</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>Fel</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>Ansluten till 1Password.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>Ingen</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>Läsbara valv: {0}  SSH-nycklar: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>Läsbara valv: {0}  Ingen SSH-nyckel hittades. Lägg en SSH-nyckel i ett läsbart valv eller ge tjänstkontot åtkomst till valvet med nyckeln.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>Kontrollerar anslutningen till 1Password…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>Ansluten. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>Kunde inte ansluta. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>Anslutningen har kopplats från.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>Klistra in tjänstkontots token (texten som börjar med ops_).</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>yyyy-MM-dd HH:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d/M</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Kunde inte läsa schemalistan.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Kunde inte läsa inställningarna för extrafunktioner. Kontrollera anslutning och autentisering.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Kunde inte bekräfta att inställningen sparades och tillämpades. Stäng och kontrollera aktuell status.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Datorns tidszon kan inte omvandlas till ett regionnamn (t.ex. Asia/Tokyo).</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nästa tid ej bestämd</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>Ej bestämd</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>Nästa {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>Ange vad som ska köras.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>Välj veckodagar.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>Den här schemaupprepningen stöds inte.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>Tillämpningsfel</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>Inaktiv</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>Ej inställt</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>Kunde inte läsa schemats ägare.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>Schema</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>smtotfl</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} kör inget just nu. Du kan fortsätta med en ny begäran i samma chatt.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>Väntar på att skickas</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>Bearbetar</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>Stoppbegäran skickad. Du kan fortsätta chatten.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>Kunde inte bekräfta resultatet av stoppet. Kontrollera status innan du fortsätter.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>Inga processer undantas från aktivt arbete.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>Godkännande {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>Godkänd</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, omfattning {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>Processerna här räknas inte som ”i arbete” även när de körs på en medlems plats. De läggs bara till när medlemmens förslag godkänns i Approval Box.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>Den här serverversionen kan ännu inte läsa listan.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>Process utanför listan</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, omfattning {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>Förslag att ta bort: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>Förslag att lägga till: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>Okänd förslagsställare</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value> · {0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value> · godkänd, väntar på ledig plats</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>Förslag {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>Processen fanns inte längre i listan.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>Kunde inte ta bort den eftersom listan inte gick att läsa. Vänta en stund och försök igen.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>Kunde inte bekräfta borttagningen. Läser in listan igen. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>Alla</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>Ingen omfattning</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>Underordnad plats för {0}{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>Namnlös process</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>Skärmen har ändrats. Kontrollera igen</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>Svara med en tangent</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>Platsen körs inte</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Inte inloggad som Owner</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>Kunde inte skicka</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>Godkännande krävs</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>Besvarades någon annanstans eller väntar inte längre på godkännande.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>Tillåt en gång</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>Tillåt inte</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>Kunde inte skicka nu. Tryck igen.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>Väntar på godkännande</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Se Bot-skärmen</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>Skickar svaret…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>Välj bland {0}</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>Ingen {1} matchar ”{0}”</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>Inga läsbara SSH-nycklar i 1Password.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>Inga läsbara lösenord i 1Password.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>Kunde inte läsa listan med {0} från 1Password.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>Klistra in här</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>Ange här</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Läser in {0} från 1Password…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>Ditt val av {0} hämtas från 1Password när det används. {1} skickas inte till chatten.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>Referensen skickas inte till chatten. Värdet hämtas från 1Password.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Ange sudo-lösenordet. Om du använder 1Password kan du välja det i listan här efter att ha slutfört ”1Password-anslutning” i inställningarna. Värdet skickas inte till chatten och sparas i BellTeams användarutrymme.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Klistra in den privata nyckeln exakt som den är (texten som börjar med ”-----BEGIN OPENSSH PRIVATE KEY-----”). Om du använder 1Password kan du välja nyckeln i listan här efter att ha slutfört ”1Password-anslutning” i inställningarna. Värdet skickas inte till chatten.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>Värdet skickas inte till chatten. Det sparas i BellTeams användarutrymme.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>nyckel</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>lösenord</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>Välj från 1Password</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>Hämta från 1Password</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>Ange en 1Password-referens (börjar med op://).</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>Ge lösenordet</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>Skicka och fortsätt</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>Spara och fortsätt</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>Den här serverversionen saknar en lista med nycklar från 1Password. Klistra in och spara nyckeln.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>Den här serverversionen saknar en lista med lösenord från 1Password. Ange och spara lösenordet.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>Ange en HTTPS-URL eller HTTP-URL för localhost eller LAN. Sökväg, autentiseringsuppgifter, fråga och fragment tillåts inte.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>Kontrollerar</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>Kontrollera</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>Kunde inte spara ändringen. Visar aktuell status.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>Kunde inte bekräfta resultatet av stoppet. Visar aktuell status.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>Aktuell status har lästs in igen efter kommunikationen.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>Ej installerad</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>Installerar</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>Kunde inte installeras</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>Autentiserad</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>Visa mer</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>Autentisera igen</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>Ej autentiserad</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>Autentisera</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>Autentiserar</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>Fortsätt</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>Välj ett CLI.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>Välj en modell.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>Den sparade modellen finns inte bland alternativen. Välj igen.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>Resonemangsnivån kan inte anges för denna modell.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>Välj en resonemangsnivå som stöds av modellen.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>Kunde inte läsa AI-inställningarna för sammanfattningar.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>Stoppad</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>Kan inte verifieras</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>Alla kan arbeta nu.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>Skickar stoppinstruktioner till alla.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>Stoppinstruktioner har skickats till alla. Stäng av för att ta emot uppdrag igen.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>Kunde inte verifiera att alla stannat. Totalstopp är fortfarande PÅ.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>Medlemmar vars stopp inte kunde verifieras: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>AI-autentiseringens status kan inte verifieras</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>Kontrollerar autentiseringen för {0}{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0} autentiseras på den officiella webbplatsen{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} väntar på en autentiseringskod{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Statusen för {0} kan inte verifieras{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} måste logga in{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentiseringen av {0} misslyckades{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>({0} till)</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Kunde inte installera {0}</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} är inte installerad än</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Alla är autentiserade</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>Kontrollerar autentiseringsstatus</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>Autentiserar</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>Väntar på kod</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>Inloggning krävs</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>Namn, bild och presentation</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>Ansluten server och inloggningsmetod</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>Beteende när samtal öppnas</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>Månadsprenumeration för AI i appen</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>Uppdatera serverkomponenter</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>Appversion</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>Stoppa allas AI samtidigt</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>Kontrollerar officiell status.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>Kunde inte kontrollera statusen. Läs in igen med ”Uppdatera status”.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>Inte klart än. Öppna den officiella webbplatsen och autentisera där via ”Öppna officiell webbplats”.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>Inte klart än. Klistra in autentiseringskoden från den officiella webbplatsen nedan och tryck på ”Skicka autentiseringskod”.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI-kontoautentisering och byte vid användningsgräns</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>Skickar autentiseringskoden.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>Väntar på svar från den officiella tjänsten. Stanna på denna skärm tills det är klart.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>Autentiserad.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>Ingen orsak angavs.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>Kunde inte autentisera. Orsak: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>Logga in igen. Autentisera på den officiella webbplatsen via ”Autentisera”.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>Jobbsammanfattning och automatiskt val av svarande i Rum</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>Mac-, Windows- och Linux-maskiner som kör medlemmarnas Säten samt deras nycklar</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>Processer på Sätet som inte räknas som arbete</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>Ge medlemmar åtkomst till 1Password-nycklar</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>Skicka meddelanden från medlemmar till denna Enhet</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>Dina regler som teamet följer</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>Inställningar för bland annat aviseringar</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>Kunde inte läsa listan</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>Kunde inte läsa den senaste listan ({0} vid förra läsningen)</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0} poster · {1} förslag väntar på godkännande</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0} st.</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>Inga</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>{0} funktioner kunde inte tillämpas</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} används</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} ej inställda</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} av</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>Inga funktioner används</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>Låg</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>Medel</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>Hög</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>Max</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>Inaktiverat på servern</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>Levereras</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>Servern: av</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>Enhetens aviseringar är av</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>Av i OS</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>Kunde inte registreras</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>Levereras inte till Enheten</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>Ej registrerad</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>Levereras till Enheten</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>{0} valv · {1} SSH-nycklar</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>Ansluten</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>Inte ansluten än</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>Kunde inte ansluta</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>Kunde inte läsa reglerna</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>Inga regler än</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} regler</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} regelrader</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>Kunde inte läsa totalstoppets status</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>Inte vald än</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>Åtgärd krävs</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>Kunde inte kontrollera Enheter</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>Inga Enheter än</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} st.</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0} · {1} enheter saknar nyckel</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>Konfigurerat</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>Visning</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>Användning, betalning och enhetsbyte</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>Uppdatering</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>Om appen</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>Stoppa alla</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>Förbudsregler</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrationer</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Avancerat</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Förbudsregler för hela teamet</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Samtalskoppling, 1Password och andra tjänster</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Undantagna processer och diagnostik</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Du och teamet</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI och medlemmar</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>Notiser och visning</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>Anslutningar och integrationer</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>Serverhantering</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>Konto och enhetsbyte</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI-inloggning och byte</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>Teamets hjälp-AI</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>Enheter</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>Undantagna processer</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>Notiser</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>Teamregler</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>Tillägg</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>Anslutning</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude-konto</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>Uppdaterar</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>Ny version</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>Senaste</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>Servern har inte registrerat den här anslutningen. Lägg till den i serverkonsolen eller välj ”Lägg till aktuell anslutning” i en app där den redan finns.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Logga in med Apple</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Logga in med Google</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>Webbläsaren öppnas. När inloggningen är klar återgår du till appen.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>Appen tog inte emot inloggningsresultatet. Försök igen i webbläsaren på den här datorn.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>Servern förbereds.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>Ange koden som visas i serverkonsolen. Den används bara första gången.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>Installationskoden är felaktig eller har gått ut. Ange den nya koden som visas på servern.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>Installationskod</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>Servern kräver installationskoden som visas på servern.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>Logga in på BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>Loggar in i webbläsaren…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>Inloggning krävs.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>Det finns ingen konversation för lästestet.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>Ett objekt krävs.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>Nya data kunde inte läsas. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>Kan redan användas.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>Jämför med kontrollnumret på enheten som ska loggas in.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>Stäng</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>Godkänna en annan enhet?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>Enhet: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>Skanna enhetens QR eller ange koden för att logga in den.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>Enheten saknar prenumeration. Prenumerera först.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>Prenumerationsbeviset från den här enheten skickas till enheten vars QR du skannade. Godkänn bara om enheten är framför dig och du själv startade begäran.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>QR kunde inte skannas. Ange koden.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>Skanna QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>Godkänn en annan enhet</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>Godkänn</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>Bekräftelsen har skickats.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>Köp ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>Köp ({0} {1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>De första {0} dagarna är gratis.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>De första {0} veckorna är gratis.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>De första {0} månaderna är gratis.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>De första {0} åren är gratis.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Godkändes inte.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Produkten har inte lästs in än. Försök igen.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Logga in igen.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Inloggningen avbröts.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Enhetens inloggningsuppgifter kan inte läsas. Logga ut och sedan in igen.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Det gick inte ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Anslut till servern</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Överför via mobilen</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Överföringen avbröts.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>Kontrollera att numret i mobilen stämmer.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>Kontrollnummer</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>Kod</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>Skanna denna QR i BellTeam på mobilen med prenumerationen. Ange koden nedan om den inte kan skannas.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>Överför prenumeration via mobilen</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>Väntar på godkännande i mobilen…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>Inga godkända enheter.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>Godkända enheter</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>Anslutningen för prenumerationen har inte valts än.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>Den enheten kan redan användas.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>per vecka</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>per månad</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>var tredje månad</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>var sjätte månad</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>per år</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>Kontrollera igen</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>Logga ut</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>Inloggad via webbläsare</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Inloggad med Google</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>Inte inloggad.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>Väntar på inloggning i webbläsaren…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>Prenumeration aktiv</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>Ingen prenumeration</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Stoppa via Apple</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>Stoppa</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Stoppa med Google</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>Alla andra enheter som är inloggade på det här kontot stoppas. Den här enheten kan fortsätta användas. Logga in igen i webbläsaren. Välj det sätt du använde för att logga in.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>Alla andra enheter som är inloggade på det här kontot stoppas. Den här enheten kan fortsätta användas. Logga in igen med Google.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>Stoppa alla andra enheter</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>Konto och prenumeration</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>Du kan inte köpa här på en enhet där du loggat in via webbläsaren. Överför från mobilen med prenumerationen.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>Aktiv prenumeration ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>Köp på iPhone, iPad eller Mac och logga in den här servern.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>Första månaden gratis</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>Hantera eller avsluta</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>Förnyas inte. Kan användas till {0:yyyy年M月d日 H:mm}.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>Den här appen kräver en prenumeration. Använd den gratis genom att själv bygga den från den publicerade källkoden.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>980 yen/mån. (inkl. moms)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>Köp</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>Gratisperioden pågår.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>Köp kan inte göras på den här enheten. En prenumeration köpt via {0} kan också användas i appen med samma server.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>Giltig till: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>Kontrollera köp</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>Nyckeln har lagts in på {0}. Anslutningen kunde inte kontrolleras. Tryck på ”Kontrollera anslutningen”.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac avvisade anslutningen. Kontrollera att ”Fjärrinloggning” är på under ”Systeminställningar &gt; Allmänt &gt; Delning” på Mac.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0} avvisade anslutningen. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>Nyckeln kanske ännu inte finns på {0}.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>{0} kunde inte nås. Kontrollera att {1} är igång och finns i samma nätverk. Det återupptas automatiskt när den är igång.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>Enheten är i viloläge eller kan inte nås via nätverket. Det återupptas automatiskt när enheten vaknar.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH-nyckeln saknas eller kan inte användas. Kontrollera ”Nyckel” nedan.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>Enhetens värdnyckel är ännu inte betrodd eller har ändrats. Kontrollera fingeravtrycket via ”Kontrollera värdnyckeln”.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>Enheten är inte registrerad. Läs in listan igen.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>Orsaken till anslutningsfelet kunde inte läsas. Vänta en stund och kontrollera igen.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} är inte ett booleskt värde.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux-dator</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>Felaktig enhet. Välj enheten igen från listan.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>Mappen måste vara en absolut sökväg på enheten som börjar med en enhetsbeteckning (t.ex. C:\Users\alice\work\app). Använd bara ”\” som avgränsare. ”/”, ”.”, ”..”, tomma segment och avslutande ”\” tillåts inte.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>Mappen måste vara en absolut sökväg på enheten som börjar med ”/” (t.ex. /Users/alice/work/app). ”.”, ”..”, tomma segment och avslutande ”/” tillåts inte.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>Ange både enhet och mapp. Lämna båda tomma för att köra i BellTeam.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>Värden har fel format. Ange endast en IP-adress eller ett värdnamn.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>Listan över enheter som sparats i BellTeam kunde inte läsas. Be administratören kontrollera detta.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>Enhetsfunktionen körs inte på servern just nu. Vänta en stund och läs in igen.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>Nyckelns innehåll skickas inte från den här skärmen. Ange det endast i fältet som öppnas.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>Nyckeltypen kunde inte läsas. Öppna skärmen igen.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>Nyckelfältet kan inte öppnas just nu. Vänta en stund och försök igen.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam kunde inte förbereda anslutningen till enheten. Uppdatera BellTeam-servern och försök igen.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>Enhetens anslutningsmål ändrades under konfigurationen. Tryck på ”Konfigurera” igen.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>Användaren har fel format. Ange namnet som används för att logga in på enheten.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>Porten måste vara ett tal mellan 1 och 65535.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>Enhets-ID får bara innehålla gemener, siffror och bindestreck.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>Välj enhetens ägare igen.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>Felaktigt format. Kontrollera alla fält.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>Samma enhets-ID är redan registrerat. Välj ett annat ID.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>Fingeravtrycket stämmer inte med enhetens aktuella värdnyckel. Förtroendet har inte ändrats. Kontrollera fingeravtrycket på enheten igen.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>Fel lösenord.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>Denna {0} tillåter inte inloggning med lösenord. Ändra inställningarna på {1} eller lägg in nyckeln på annat sätt.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>Det gick inte att kontrollera om nyckeln lades in. Försök igen</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>Enhetens anslutningsmål ändrades medan nyckeln lades in. Försök igen.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>Det gick inte att ansluta till {0}. Kontrollera att {1} är igång och finns i samma nätverk och försök igen.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>SSH-nyckeln kunde inte användas. Konfigurera om den under ”Nyckel” nedan och försök igen.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>Nyckeln kunde inte läggas in på {0}. Försök igen.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>Enhetens ägare</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>Min enhet</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port är inte ett heltal.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>Ange fingeravtrycket som visades på enheten.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>Fingeravtrycket ska börja med ”SHA256:” följt av 43 tecken. Ange det exakt som det visas på enheten.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>Enhets-ID får innehålla gemener, siffror och bindestreck och ska börja med en gemen eller siffra (t.ex. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>Ange endast en IP-adress eller ett värdnamn som värd (t.ex. 192.168.1.12). Ta inte med user@, port eller sökväg.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>Användaren är namnet som används för att logga in på enheten (t.ex. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>Porten är ett tal mellan 1 och 65535 (vanligen 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>Statusen kunde inte läsas. Fortsätter efter återanslutning…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>Enheten har fel format.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>terminalId saknas.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>Kontrollera först {0}. Lösenordet efterfrågas inte innan värdnyckeln har kontrollerats.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>Konfigurera SSH-nyckeln först. Det finns ännu ingen nyckel att lägga in.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>Lösenordsfältet kan inte öppnas just nu. Vänta en stund och försök igen.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>Denna BellTeam-version stöder ännu inte att lägga in en nyckel på {0} från appen.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>Konfigurera om</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>Konfigurera</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>Nyckel på enheten</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>Nyckel lagrad i BellTeam</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Lägg till OpenSSH Server under ”Inställningar &gt; System &gt; Valfria funktioner” i Windows och starta tjänsten sshd.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Installera openssh-server på Linux och starta sshd (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Slå på ”Fjärrinloggning” under ”Systeminställningar &gt; Allmänt &gt; Delning” på Mac.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>Ansluten</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>Ej ansluten</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>Denna BellTeam-version stöder ännu inte nyckelkonfiguration från appen</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Uppdateringsresultatet för Claude Code kunde inte läsas</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} är inte en sträng.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>Väntar på konfiguration</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code är uppdaterat{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code har uppdaterats{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Claude Code kunde inte uppdateras. Den installerade versionen används</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH-nyckel</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo-nyckel</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>Lägger in nyckeln på {0}…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>IPv4-adressen för den här datorn kunde inte läsas. Ange värden.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>Den här datorn är inloggad med ett domänkonto. Ange namnet som används för SSH-inloggning som användare.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>Värdnyckelfilen för den här datorn finns inte ({0}). Lägg till OpenSSH Server, starta tjänsten ”OpenSSH SSH Server” en gång och kontrollera igen. {1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>Värdnyckelfilen för den här datorn kunde inte läsas (behörighet saknas). {0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>Värdnyckelfilen för den här datorn kunde inte läsas (kunde inte öppnas). {0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>Värdnyckelfilen för den här datorn är inte en ed25519-nyckel ({0}). {1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>Det gick inte att läsa filformatet för den här datorns värdnyckel. Ingen tillit har sparats. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>Det gick inte att läsa den här datorns värdnyckel. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>Lägg till OpenSSH Server under Windows ”Inställningar &gt; System &gt; Valfria funktioner” och starta tjänsten ”OpenSSH SSH Server”.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH Server är inte aktiverad.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>Det gick inte att kontrollera om OpenSSH Server är aktiverad.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>Du kan verifiera genom att ange fingeravtrycket under ”Annan metod”.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>Det är inte den här datorn som svarar på adressen. Kontrollera värden. Ingen tillit har sparats.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>Enhetens anslutning ändrades under kontrollen. Tryck på ”Kontrollera den här datorn” igen.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam kan inte kontrollera den här datorn just nu. Kontrollera att datorn är vaken och finns i samma nätverk och försök igen senare.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>Mottaget · slutförande obekräftat</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>Mottagare med obekräftat slutförande</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>Inlägg med bilder kan inte vidarebefordras ännu. Skicka endast texten som ett nytt meddelande.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>Inlägget som ska vidarebefordras hittades inte. Uppdatera skärmen och försök igen.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>Varje fil får vara högst 20 MiB och du kan skicka högst 5 åt gången. Minska eller dela upp dem.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>Innehållet kunde inte vidarebefordras.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d MMM (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>Vidarebef.</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>Delat · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>Delat</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(bild)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>Det ursprungliga meddelandet hittades inte</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>Andra filer än bilder kan inte delas ännu. Ta bort filerna och skicka endast text, URL:er och bilder.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>Det delade innehållet kunde inte tas emot. Texten får vara högst 20 000 tecken och innehålla högst 20 URL:er.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>Bekräftar mottagning</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>Mottaget · väntar på tillämpning</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>Avbrutet</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>Levererat</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>Leverans misslyckades</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>Det ursprungliga meddelandet kan inte visas</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Svarsformatet för uppdateringsinformationen kunde inte verifieras.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Svarsformatet för uppdateringsplanen kunde inte verifieras.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Målet för uppdateringsplanen kunde inte verifieras.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>En plan som motsvarar en begäran med okänt resultat kan inte köras. Kontrollera den ursprungliga begäran eller hämta en ny plan.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>Resultatet för samma uppdateringsbegäran kunde inte verifieras. Kontrollera det utan att skicka igen.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Granska uppdateringsplanen och godkänn eventuell omstart.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Uppdateringen accepterades inte. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>Mottagningen kunde inte verifieras. Kontrollera resultatet för begärande-ID {0}. Uppdateringen skickas inte om automatiskt. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>Tar emot</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>Mottaget</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>Inte mottaget</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>Kan inte verifieras</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>Otillgänglig version</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>Matchar publicerad version</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>Kan inte hämtas</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>Kompatibiliteten kan inte verifieras</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>Kontrollerar</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Kunde inte uppdatera</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Uppdateringen kunde inte slutföras. Se orsaken under ”Detaljer”.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Uppdaterat</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>{0} har uppdaterats till en ny version.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>{0} kan uppdateras</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>En ny version är tillgänglig.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} uppdateringar tillgängliga</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>Det finns en ny version för {0}.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>Kontrollerar om allt är aktuellt.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>Allt är aktuellt</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>Det finns inga nya uppdateringar just nu.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Allt som kan uppdateras är aktuellt</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>{0} har ännu ingen version som passar huvudsystemet. När en finns kan du uppdatera här.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>Vänta en stund och kontrollera igen.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Kunde inte söka efter uppdateringar</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>Kontrollera anslutningen och försök igen.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Uppdaterar</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. Du kan stänga skärmen tills det är klart.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Kontrollerar uppdateringsresultatet</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Uppdateringsresultatet har ännu inte kunnat verifieras.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>Inbyggd version </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>Uppdaterad {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d MMM H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>Obekräftat</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>Lyckades</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>Förbereder</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>Byter till den nya versionen</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>Återansluter</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>Kontrollerar funktionen</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Uppdatering klar</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>Kontrollerar resultat</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>Kontroll före återställning</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>Återställ</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Före uppdateringen</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Starta uppdateringen</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>Granska serverns plan</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>Kör</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>Versionen kan inte verifieras</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>Förinstallerad version</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>Version publicerad {0}</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>Senaste publicerade versionen</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>Aktuell version</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>Du är</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>Syfte</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>Förutsättning</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>När</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>Gör</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>Får göra</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>Gör inte</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>Skäl</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>Standard</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>Klon:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>Du måste logga in.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>inklippt bild.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>Vänta tills filerna har lästs in innan du lägger till dem.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>Filerna kunde inte läsas in. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>Kontrollerar anslutningen…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>Logga in på den här servern.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>Servern nekade autentiseringen. Kontrollera serverinställningarna.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>Ansluten</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>Kunde inte ansluta.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>Online</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>Rum med {0} personer</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>Redigera rum</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>Redigera medlemmar</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>Kunde inte exportera ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ Snabb</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>Kan inte vidarebefordra nu.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>Åtgärdens resultat kunde inte bekräftas. Uppdatera och kontrollera aktuellt läge innan du försöker igen.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>Vidarebefordran godtogs. Konversationen kunde inte uppdateras. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>Rum</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>Ansluten · tar emot nytt</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>Mottagningen har stoppats.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>Återansluter för nytt…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ベル</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>Testdata för förhandsvisning</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Kontrollerar Windows-appen</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>Teknisk partner</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>Detta är testdata för förhandsvisning.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Utveckling av Windows-appen</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex väntar på godkännande.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} online</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>Lossa</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>Fäst</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Arbetar</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · väntar</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Jag vill göra konversationer lättlästa även i Windows-versionen.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Kontroll av bild- och kortvisning.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Testinmatning</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Vad ska vi börja med?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Kontrollera bilden</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Exportera konversationen</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+Profil
+
+Befattning
+{2}
+
+Bakgrund, utseende och relationer
+{3}
+
+Personlighet och tankesätt
+{4}
+
+Sätt att tala
+{5}
+
+Arbetsuppgifter
+{6}
+
+AI
+AI-typ: {7}
+Modell: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+Arbete som delas i detta rum
+{1}
+
+Deltagare
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>Välj en medlem eller ett rum till vänster för att börja samtala.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>Inställningen för automatiskt val av svarare kunde inte läsas. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>Sparandet godtogs, men listuppdateringen kunde inte bekräftas. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>Ta bort bifogad bild {0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>Uppdateras varje sekund</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>Sändningen godtogs. Konversationen kunde inte uppdateras. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>Läser in bild…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>Skickar…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>Skicka</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>Skärmen är tom</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>Startar vid nästa meddelande</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>Inte ansluten till BellTeam. Öppna BellTeam och anslut, och försök sedan dela igen.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>Det finns inget att dela.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>Delningen godtogs. Konversationen kunde inte uppdateras. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>Utloggad.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>Stoppar…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>Med teamet vid samma skrivbord.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>Ange en anslutning.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>Inget inloggningsresultat mottogs. Försök igen med en ny kod.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>Koden är fel eller har redan använts.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>Inloggningsuppgifterna kunde inte bekräftas.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>Vänta en stund och försök igen.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam nekade inloggningen ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>Växla körläge</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>Visa platsinformation</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP-status och återanslutning</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>Konversationsförlopp i realtid</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>Standard (samordnare)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>Standard: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>Till {0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>Ange minnesgränsen som 1–1024 GB. Tomt fält följer containerns gräns.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>Ange andelen för tidig vila till 10–95 %.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>Ange andelen för pausade påminnelser till 15–99 %.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>Andelen för tidig vila måste vara lägre än andelen för pausade påminnelser.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>Ange tiden innan en plats vilar till 1–1440 minuter.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>Förbereder.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>Tillämpar. BellTeam startas om, så anslutningen bryts tillfälligt.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>Ändringen har tillämpats.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>Ändringen kunde inte tillämpas.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>Statusen kunde inte läsas ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>Den tidigare minnesgränsen har återställts.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>Även återställningen av den tidigare minnesgränsen misslyckades. Kontrollera serverstatusen.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>Den tidigare minnesgränsen kunde inte återställas. Kontrollera serverstatusen.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>Ange containerns minnesgräns till {0}–{1} GB. Tomt fält betyder obegränsat.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>Minneskontroll</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Bestäm minnet för platser och containerns minnesgräns.</value></data>
+</root>

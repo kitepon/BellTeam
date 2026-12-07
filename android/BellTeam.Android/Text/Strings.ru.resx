@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Изменить адрес</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Для внешнего входа укажите HTTPS-адрес.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Войдите через Cloudflare Access. После входа подключение выполнится автоматически.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Не удалось проверить подключение после входа. Проверьте адрес.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Открываем страницу входа…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Чтобы прекратить подписку, отмените её в разделе «Подписки» Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Первый месяц бесплатно (пробный период Google Play). Затем подписка будет ежемесячно продлеваться по цене Google Play, указанной на кнопке. Она действует, пока вы не отмените её в разделе «Подписки» Google Play не позднее чем за 24 часа до даты продления.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Подписка оформлена через Google Play и здесь не отменяется. Отмените её в разделе «Подписки» Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Не удалось открыть страницу. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Настройки команды, AI, устройств и вида</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>О приложении</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Версия приложения</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Подключение</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Подключённый сервер</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Выйти</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Доступ, оплата и смена устройства</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Сервер BellTeam и руководство по настройке бесплатны. Сервер и AI используются по вашим подпискам.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Конфиденциальность</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Поддержка</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Прикрепить файл</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Не удалось прикрепить изображение. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Регистрация уведомлений</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Вход в Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Проверка подписки BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>План</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Связи</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>К новым</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Настройки</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Чат из уведомления не найден. Обновите список участников и комнат.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Чат участника Approval Box не найден. Обновите список участников и комнат.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Переслать</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Новые сообщения</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Чат участника плана не найден. Обновите список участников и комнат.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Связь участников</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Чат участника схемы связей не найден. Обновите список участников и комнат.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: ответ на часть сообщения</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: ответ</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Сообщение</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>К новым</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Найти участника или комнату</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Отправить</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Ответы участников, запросы секретных данных и выбора</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Открыть настройки</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Открыть настройки участника</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Прикрепить файл</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Убрать цитату</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Убрать вложение</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Условия использования</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Связаться с нами</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Оператор</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Нажмите ещё раз, чтобы выйти (чаты и настройки сервера сохранятся)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Подписка продлевается ежемесячно, пока вы не отмените её в разделе «Подписки» Google Play не позднее чем за 24 часа до даты продления.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Управление подпиской</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Проверено. Подписка активна.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Проверено. Активная подписка не найдена.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Расписание</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Цели</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Экспорт чата</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Участник</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Комната</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Профиль и действия</value></data>
+</root>

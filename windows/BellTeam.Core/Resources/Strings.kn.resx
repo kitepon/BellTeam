@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>ಖಾತೆ ಅಳಿಸಿ</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ನಿಲ್ಲಿಸಲು, ಖರೀದಿಸಿದ ಸೇವೆಯ ಚಂದಾದಾರಿಕೆ ನಿರ್ವಹಣೆಯಲ್ಲಿ ರದ್ದುಗೊಳಿಸಿ.</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿನ BellTeam ಸೈನ್ ಇನ್ ಮತ್ತು ಪಡೆದ ಚಂದಾದಾರಿಕೆಯ ಪರಿಶೀಲನೆಯನ್ನು ಅಳಿಸುತ್ತದೆ. Approval Box ಸೈನ್ ಇನ್ ಮತ್ತು ಕೀ, ಸರ್ವರ್ ಟೋಕನ್ ಹಾಗೂ ಉಳಿಸಿದ ಸಂಭಾಷಣೆಗಳ ಪ್ರತಿಗಳನ್ನೂ ಅಳಿಸಿ, ಆರಂಭಿಕ ಪರದೆಗೆ ಮರಳುತ್ತದೆ. BellTeam ನಿಮ್ಮ ಹೆಸರು, ಇಮೇಲ್ ವಿಳಾಸ ಅಥವಾ ಖರೀದಿ ದಾಖಲೆಯನ್ನು ಸರ್ವರ್‌ನಲ್ಲಾಗಲಿ ನಿರ್ವಹಣೆಯಲ್ಲಾಗಲಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ. Approval Box ನಲ್ಲಿ ಸೈನ್ ಔಟ್ ಮಾತ್ರ ಆಗುತ್ತದೆ. Approval Box ಖಾತೆ ಮತ್ತು ಅರ್ಜಿಗಳು ಅಳಿಯುವುದಿಲ್ಲ. ಅವನ್ನು ಅಳಿಸಲು Approval Box ಆ್ಯಪ್‌ನಲ್ಲಿ ಖಾತೆಯನ್ನು ಅಳಿಸಿ. Approval Box ನಿರ್ವಹಣೆಯಲ್ಲಿ ಸೈನ್ ಔಟ್ ಆದ ಯಾದೃಚ್ಛಿಕ ಸಂಖ್ಯೆಯು ಗರಿಷ್ಠ 14 ದಿನ ಉಳಿಯುತ್ತದೆ. ಇತರ ಸಾಧನಗಳಲ್ಲಿ ಅಲ್ಲಿಯೇ ಸೈನ್ ಔಟ್ ಮಾಡಿ.{0}ಸರ್ವರ್‌ನ ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಅಳಿಯುವುದಿಲ್ಲ.</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>ಬೇಡ</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>ಖಾತೆಯನ್ನು ಅಳಿಸುವುದೇ?</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>ಅಳಿಸಿ</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>ಖಾತೆ ಅಳಿಸುವಿಕೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>{0} ಅಳಿಸಲಾಗಲಿಲ್ಲ（{1}）. ಸಂಪರ್ಕವಿರುವಲ್ಲಿ ಮತ್ತೆ「{2}」ಒತ್ತಿದರೆ, ಉಳಿದದ್ದು ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ. ಈಗಾಗಲೇ ಮುಗಿದ ಹಂತಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ.</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>ನೆಟ್‌ವರ್ಕ್ ಸಂಪರ್ಕವಿಲ್ಲ</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>Approval Box ನಿರ್ವಹಣೆಯನ್ನು ತಲುಪಲಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>ಈ ಸಾಧನದ ಸೈನ್ ಇನ್ ಮತ್ತು ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. BellTeam ನಿರ್ವಹಣೆಯ ಬಳಿ ನಿಮ್ಮ ಮಾಹಿತಿಯಿಲ್ಲ. ನಿಮ್ಮ ಸರ್ವರ್‌ನ ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ. Approval Box ಖಾತೆಯನ್ನು ಅದರ ಆ್ಯಪ್‌ನಲ್ಲಿ ಅಳಿಸುವವರೆಗೆ ಅದು ಉಳಿಯುತ್ತದೆ.{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>ಖಾತೆಯನ್ನು ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಖರೀದಿಸಿದ ಸೇವೆಯದ್ದಾಗಿರುವುದರಿಂದ（Apple ಅಥವಾ Google Play ಮುಂತಾದವು）, ಈ ಕ್ರಿಯೆಯಿಂದ ಅದು ರದ್ದಾಗುವುದಿಲ್ಲ. ಖರೀದಿಸಿದ ಸೇವೆಯ ಚಂದಾದಾರಿಕೆ ನಿರ್ವಹಣೆಯಲ್ಲಿ ಅದನ್ನು ರದ್ದುಗೊಳಿಸಿ.</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>ಅನುಮೋದನೆ ಪೂರ್ಣವಾಗಿದೆ, ಆದರೆ ಈ ಸಾಧನಕ್ಕೆ ಲಾಗಿನ್ ಕೀ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>ಇದು ಈ ಸರ್ವರ್‌ನ ಮಾಲೀಕರ ಖಾತೆಯಲ್ಲದ ಕಾರಣ ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ.</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>ಈಗಾಗಲೇ ಲಾಗಿನ್ ಆಗಿರುವ ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಲ್ಲಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>ಸರ್ವರ್ ಲಾಗಿನ್ ನಿರಾಕರಿಸಿದೆ.{0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ.{0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>ಸರ್ವರ್‌ನಿಂದ ಲಾಗಿನ್ ಸಂಖ್ಯೆ ಸಿಗಲಿಲ್ಲ.</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>ಅವಧಿ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>ಲಾಗಿನ್ ಸಮಯ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>ಸರ್ವರ್‌ನ ಉತ್ತರ ಓದಲಾಗಲಿಲ್ಲ. ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ.{0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>ಈಗಷ್ಟೇ</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0} ನಿಮಿಷ ಹಿಂದೆ</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0} ಗಂಟೆ ಹಿಂದೆ</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>ವಿಷಯ ತಿದ್ದುಪಡಿಗೊಂಡಿದೆ. ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>ನೀವು ಉತ್ತರಿಸುವ ಮೊದಲು {0} ವಿಷಯವನ್ನು ತಿದ್ದಿದ್ದಾರೆ. ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>ನಿಮ್ಮ ಸೂಚನೆ: {0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>ನಿಮ್ಮ ಉತ್ತರ: {0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>ಉತ್ತರ ಬಾಕಿ</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>ತಡೆಹಿಡಿದಿದೆ</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>ಉತ್ತರಿಸಲಾಗಿದೆ</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>ಹಿಂಪಡೆದಿದೆ</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>ತುರ್ತು</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>ತಿದ್ದುಪಡಿ ಇದೆ</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>ಹೊರಗಿನಿಂದ</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>ಗಡುವು {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>ಶಿಫಾರಸು ಇದೆ</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>, </value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>ಗಡುವು</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>ಈ ಸೂಚನೆ ಕಳುಹಿಸುವುದೇ? </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>「{0}」ಎಂದು ಉತ್ತರಿಸುವುದೇ? </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}ಉತ್ತರಿಸಿದರೆ, ಅದು {1}ಗೆ ತಲುಪುತ್ತದೆ.</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}ಉತ್ತರಿಸಿದರೆ, {1} ಮುಂದುವರಿದು, ಕಾರ್ಯ「{2}」ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>ಈಗ Approval Boxಗೆ ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಒತ್ತಿ.</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>ಇಂದು</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>ನಿನ್ನೆ</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{0} ತಿಂಗಳ {1}</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>ತಲುಪಿದೆಯೇ ತಿಳಿದಿಲ್ಲ</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>ಸಂಭಾಷಣೆಗೆ ಮರಳಿದಾಗ ತಲುಪುತ್ತದೆ</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>ತಲುಪಿದೆ</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>ತಲುಪಿದೆಯೇ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>ಉತ್ತರಿಸಲಾಗಿದೆ. {0}ಗೆ ತಲುಪಿದೆಯೇ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>ಉತ್ತರಿಸಲಾಗಿದೆ. {0} ಸಂಭಾಷಣೆಗೆ ಮರಳಿದಾಗ ಪಡೆಯುತ್ತಾರೆ.</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>ಕಾರ್ಯ ಪೂರ್ಣವಾಗಿದೆ; ಮುಂದಿನ ಹೊಣೆಗಾರರಿಗೆ ನಾವು ತಿಳಿಸುತ್ತೇವೆ.</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>ಉತ್ತರವನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಆದರೆ ಅದು {0}ಗೆ ತಲುಪಿದೆಯೇ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.{1}ಮುನ್ನೆಚ್ಚರಿಕೆಗೆ, ಮರುಪ್ರಾರಂಭ ಪಠ್ಯವನ್ನು {2}ರ ಸಂಭಾಷಣೆಗೆ ಅಂಟಿಸಿ.</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>ಉತ್ತರಿಸಲಾಗಿದೆ. {0}ಗೆ ತಲುಪಿದೆ.</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Approval Box ಖಾತೆಯನ್ನು ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುವ ಸಮಯ ಮುಗಿದಿದೆ.</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>ಅನುಮೋದಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ವಿನಂತಿಸಿ.</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>Approval Box ಆ್ಯಪ್‌ನಲ್ಲಿ ಈ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ ಅಥವಾ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>ಇನ್ನೂ {0} ನಿಮಿಷದಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>ಶೀಘ್ರವೇ ಮುಗಿಯುತ್ತದೆ</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>ಅನುಮೋದನೆ ಕೇಳಿ</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>Approval Box ಆ್ಯಪ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ「ಇತರ ಸಾಧನವನ್ನು ಲಾಗಿನ್ ಮಾಡಿಸಿ」ಮೂಲಕ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>QR ಮೂಲಕ ಸೈನ್ ಇನ್</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>ಈ ಸಾಧನವನ್ನು Approval Boxಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>ಈ ಸಾಧನ ಇನ್ನೂ ಅನುಮೋದಿತವಾಗಿಲ್ಲ. Approval Box ಇರುವ ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಅನುಮೋದಿಸಿ.</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>Approval Box ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ. ಅದನ್ನು Approval Box ಆ್ಯಪ್‌ನಲ್ಲಿ ಪಡೆಯಿರಿ.</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Approval Box ಸೈನ್ ಇನ್ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>ಈ ಸಾಧನವನ್ನು ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>Approval Box ಬಳಸಲು ಅದಕ್ಕೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಇದು BellTeam ಸೈನ್ ಇನ್‌ನಿಂದ ಪ್ರತ್ಯೇಕ.</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>ತಲುಪಿದೆಯೇ ತಿಳಿದಿಲ್ಲ. ಫಲಿತಾಂಶ ಬರುವವರೆಗೆ ಕಾಯಿರಿ. ಮತ್ತೆ ಒತ್ತಿದರೂ ಉತ್ತರ ನಕಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>ಈ ಆವೃತ್ತಿಯಲ್ಲಿ Approval Box ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಆ್ಯಪ್ ನವೀಕರಿಸಿ.</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡ ಅನುಮೋದನೆಗಳಿಲ್ಲ.</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>ತಡೆಹಿಡಿದ ಅನುಮೋದನೆಗಳಿಲ್ಲ.</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>ಅನುಮೋದನೆಗಳಿಲ್ಲ. AI ನಿರ್ಧಾರ ಕೇಳಿದಾಗ ಅವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>ಕಾಯುತ್ತಿರುವ ಅನುಮೋದನೆಗಳಿಲ್ಲ</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>Approval Box ತೆರೆಯಿರಿ</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>Approval Box, {0} ಉತ್ತರ ಬಾಕಿ</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>ಆಯ್ಕೆಗಳು</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>ಶೀರ್ಷಿಕೆ</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>ಹಿನ್ನೆಲೆ</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>ತುರ್ತು ಮಟ್ಟ</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>ಶಿಫಾರಸು</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>ನೀವು</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>ಇತರ ಚಟುವಟಿಕೆ ನಡೆದಿದೆ</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದಾರೆ</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0} ವಿಷಯವನ್ನು ತಿದ್ದಿದ್ದಾರೆ{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>ನೀವು ತಡೆಹಿಡಿದಿದ್ದೀರಿ</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>ತಡೆಹಿಡಿತ ಹಿಂತೆಗೆದಿದೆ</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>ನೀವು ಉತ್ತರಿಸಿದ್ದೀರಿ</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0} ಹಿಂತೆಗೆದುಕೊಂಡಿದ್ದಾರೆ</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>ಈಗ ತಡೆಹಿಡಿತ ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ಮತ್ತೆ ಒತ್ತಿರಿ.</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>ತಡೆಹಿಡಿಯಲಾಗಿದೆ</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ತಡೆ ತೆಗೆಯುವವರೆಗೆ ಕಾರ್ಯ ಕಾಯುತ್ತದೆ</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>ಚಾರ್ಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಿಲ್ಲ</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>ಈ ಅನುಮೋದನೆಗೆ ಹೊಂದುವ ಕಾರ್ಯ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಕಂಡಿಲ್ಲ</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>ಚಾರ್ಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>ಕಾರ್ಯ ಈಗಾಗಲೇ ಪೂರ್ಣವಾಗಿದೆ. ಈ ಅನುಮೋದನೆಗೆ ಇನ್ನೂ ಉತ್ತರಿಸಬಹುದು.</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>ಚಾರ್ಟ್ “{0}” ಈ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>ಚಾರ್ಟ್‌ನ ಕಾರ್ಯ ಈ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಿಲ್ಲ</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0} “{1}”ಗೆ ಮುಂದುವರಿಯುತ್ತಾರೆ.</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>ಮುಂದಿನ ಕಾರ್ಯಕ್ಕೆ ಮುಂದುವರಿಯಬಹುದು.</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>ಉತ್ತರಿಸಿದಾಗ {0} ಪೂರ್ಣವಾಗುತ್ತದೆ. {1}ಉತ್ತರದಿಂದ ನಿರ್ಧಾರವಾಗದಿದ್ದರೆ, ಹೊಸ ಅನುಮೋದನೆ ಕಾರ್ಯಕ್ಕೆ ಸೇರುತ್ತದೆ.</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>ಈ ಅನುಮೋದನೆ BellTeam ಹೊರಗಿನಿಂದ ಬಂದಿದೆ. ಕಾರ್ಯ ರಚಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>ಉತ್ತರವು ಸಲ್ಲಿಸಿದ AI ({0})ಗೆ ನೇರವಾಗಿ ತಲುಪುತ್ತದೆ. BellTeam ಕಾರ್ಯದಲ್ಲಿ ಏನೂ ನಡೆಯುವುದಿಲ್ಲ.</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>ಸಲ್ಲಿಸಿದ AI, BellTeam ಚಾರ್ಟ್‌ನ ಕಾರ್ಯವನ್ನು ಸೂಚಿಸಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದಾಗ ಮಾತ್ರ (ಸೆಷನ್ ಹೆಸರಿನಲ್ಲಿ ಕಾರ್ಯದ ಗುರಿ ಇದ್ದಾಗ), ಇದು ಸಾಮಾನ್ಯ ಅನುಮೋದನೆಯಂತೆ ಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ.</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>ಕಾರ್ಯ “{0}”</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>ಕಾರ್ಯ</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>ಉತ್ತರಿಸಲಾಗಿದೆ. {0} ಪೂರ್ಣವಾಗಿದೆ.</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>ಅನುಮೋದನೆ ಓದಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ Approval Box ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. Approval Box ಆಪ್‌ನಲ್ಲಿ ಉತ್ತರಿಸಿ.</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>ಮೂಲ ತಿಳಿದಿಲ್ಲ</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>ಇತರೆ</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>ದೂರಸ್ಥ ಸಂಪರ್ಕ</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>ಕನೆಕ್ಟರ್</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>ಸಲ್ಲಿಸಿದ AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>Approval Boxಗೆ ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>ಈಗ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಉತ್ತರ ಉಳಿದಿದೆ. ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ಮತ್ತೆ ಒತ್ತಿರಿ.</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>Approval Box ಪರದೆಯಲ್ಲಿ ಅನುಮೋದಿಸಿ. ಮುಗಿದಾಗ ಇಲ್ಲಿ ಸ್ವಯಂ ಲೋಡ್ ಆಗುತ್ತದೆ.</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>ಮಾದರಿ ಮತ್ತು ಚಿಂತನೆಯ ಆಳ CLI ಡೀಫಾಲ್ಟ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>ಮಾದರಿ CLI ಡೀಫಾಲ್ಟ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>ಚಿಂತನೆಯ ಆಳ CLI ಡೀಫಾಲ್ಟ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>ಆಯ್ದ ಮಾದರಿ ಮತ್ತು ಚಿಂತನೆಯ ಆಳದಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>ಬೇರೆ ಚಿತ್ರಕ್ಕೆ ಬದಲಿಸಲು, ಉಳಿಸಿಕೊಂಡ ಆಯ್ಕೆಯನ್ನು ಕೈಬಿಡಿ.</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>ಚಿತ್ರ ಉಳಿದಿರುವುದು ದೃಢಪಟ್ಟಿದೆ.</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI ಡೀಫಾಲ್ಟ್</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>ಸರ್ವರ್‌ನ ಚಿತ್ರ ಆಯ್ಕೆಗೆ ಹೊಂದುವುದಿಲ್ಲ. ಆಯ್ಕೆ ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>ಆಯ್ಕೆ ಕೈಬಿಡಲಾಗಿದೆ.</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>ಚಿಕ್ಕ ಚಿತ್ರ</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>ದೊಡ್ಡ ಚಿತ್ರ</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಅಗತ್ಯ. ಆಯ್ಕೆ ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>ಮೂಲ ಚಿತ್ರ ಉಳಿದಿಲ್ಲದಿದ್ದರೆ, ಈಗಿನ ಕತ್ತರಿಕೆಯ ಹೊರಭಾಗ ಮರುಸ್ಥಾಪಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>ಉಳಿಸುವಿಕೆ ದೃಢಪಡದ ಚಿತ್ರದ ಆಯ್ಕೆ ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>ಚಿತ್ರ ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಪ್ರದರ್ಶನ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ.
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>ಉಳಿಸುವಿಕೆ ದೃಢಪಡಿಸಲಾಗಲಿಲ್ಲ. ಆಯ್ಕೆ ಉಳಿಸಲಾಗಿದೆ.
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>ಸರ್ವರ್ ನವೀಕರಣದ ಬಳಿಕ ಪ್ರತ್ಯೇಕ ಚಿತ್ರ ಸಂಪಾದನೆ ಲಭ್ಯ.</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>ಚಿತ್ರ ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>ನವೀಕರಣಕ್ಕೆ ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>ಸಂಭಾಷಣೆಯ ರಫ್ತು ಸ್ವರೂಪ ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>ನೋಂದಣಿ ಫಲಿತಾಂಶ ದೃಢಪಡಿಸಲಾಗಲಿಲ್ಲ. ಮುಚ್ಚಿ ಇತ್ತೀಚಿನ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>ಚಿತ್ರದ ಸಂಪರ್ಕ ಗುರಿ BellTeamಗಿಂತ ಬೇರೆ.</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>ಚಿತ್ರವಲ್ಲದ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>BellTeam ಪ್ರತಿಕ್ರಿಯೆ JSON ಅಲ್ಲ. ಸಂಪರ್ಕ ಗುರಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>BellTeam ಪ್ರತಿಕ್ರಿಯೆ ಖಾಲಿಯಾಗಿದೆ.</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>BellTeam ಪ್ರತಿಕ್ರಿಯೆ ಓದಲಾಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>ಹೊಸ ಪ್ರತಿಕ್ರಿಯೆಯ ಸ್ವರೂಪ ನಿರೀಕ್ಷಿತದಲ್ಲ.</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>Cloudflare Accessಗೆ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>BellTeam ಕಳುಹಿಸುವಿಕೆ ಪ್ರತಿಕ್ರಿಯೆ ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>BellTeam ಪ್ರತಿಕ್ರಿಯೆ ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>ನವೀಕರಣ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>(ದೋಷ ಪ್ರತಿಕ್ರಿಯೆಯ JSON ಓದಲಾಗಲಿಲ್ಲ)</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>ಈ ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಲ್ಲಿ Approval Box ಇದ್ದರೆ, “Approval Boxನಲ್ಲಿ ತೆರೆಯಿರಿ” ಒತ್ತಿರಿ. ಬೇರೆ ಸಾಧನದಲ್ಲಿ ಅನುಮೋದಿಸಲು, ಆ ಸಾಧನದಿಂದ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಈ ಕೋಡ್ ನಕಲಿಸಿ Approval Boxನ “ಬೇರೆ ಸಾಧನವನ್ನು ಸೇರಿಸಿ”ಗೆ ಅಂಟಿಸಿ.</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>Approval Box ಇರುವ ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಲ್ಲಿ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಈ ಕೋಡ್ ನಕಲಿಸಿ Approval Boxನ “ಬೇರೆ ಸಾಧನವನ್ನು ಸೇರಿಸಿ”ಗೆ ಅಂಟಿಸಿ.</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>ಸೇರ್ಪಡೆ ಕೋಡ್</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>QR ಸ್ಕ್ಯಾನ್ ಆಗದಿದ್ದರೆ, ಈ ಕೋಡ್ ನಕಲಿಸಿ Approval Box ಆಪ್‌ಗೆ ಅಂಟಿಸಿ.</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>Approval Boxನಲ್ಲಿ ತೆರೆಯಿರಿ</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>Approval Boxಗೆ ಸಂಪರ್ಕಿಸಿ</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>ಕೋಡ್ ನಕಲಿಸಿ</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ.</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>Approval Boxಗೆ ಸಂಪರ್ಕಗೊಂಡಿದೆ</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>ಈ ಸಾಧನವನ್ನು ನಿಮ್ಮ Approval Boxಗೆ ಉಪ ಸಾಧನವಾಗಿ ಸೇರಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>ಕಡಿತಗೊಳಿಸಿ</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>ಈ ಸಾಧನ ಮತ್ತು ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಲಾಗಿನ್ ಖಾತೆಗಳು ಬೇರೆ. ಪೋಷಕ ಸಾಧನದ ಅದೇ ಖಾತೆ (Apple ಅಥವಾ Google) ಬಳಸಿ ಈ ಸಾಧನದಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ, QR ಕೋಡ್ ಮತ್ತೆ ತೋರಿಸಿ.</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>Approval Boxಗೆ ಸಂಪರ್ಕಿಸುವ QR ಕೋಡ್</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>Approval Boxನಲ್ಲಿ ಈ ಸಾಧನದ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ.</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>ಈಗ ಪ್ರಯತ್ನಿಸಿ</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>Approval Boxಗೆ ಸಂಪರ್ಕ</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>Approval Box ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>ಕಳುಹಿಸಲು ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರವಿಲ್ಲ. ಅಥವಾ ಕಳುಹಿಸುವಿಕೆ/ಓದುವಿಕೆ ನಡೆಯುತ್ತಿದೆ.</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>ಸ್ವಯಂ ನಿರ್ಧಾರ</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>ಎಲ್ಲರೂ</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>ಗುರಿ: {0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>ಗುರಿ: {0} ಜನ</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>ಗುರಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>d-M-yyyy H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0} ಸೆಕೆಂಡು</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0} ಮಿಲಿಸೆಕೆಂಡು</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>（claude-code）</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>（currentStatus）</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>（kind）</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>ಹಿಂದಿನ ಗುರಿ: {0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>ಗುರಿ ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>ಪಡೆದದ್ದು {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>ವಿರಾಮದ ಗುರಿಯನ್ನು ಪುನರಾರಂಭಿಸಬಹುದು.</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>ರದ್ದು ಮಾಡಿದರೆ ಗುರಿ ಅಳುತ್ತದೆ.</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}ಪ್ರಸ್ತುತ ಪ್ರಕ್ರಿಯೆ ನಿಲ್ಲಿಸಲು ಸಂಭಾಷಣೆಯ ನಿಲ್ಲಿಸು ಬಟನ್ ಬಳಸಿ.</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>ಯೋಜನೆಯಲ್ಲಿದೆ</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>ಚಾಲನೆಯಲ್ಲಿದೆ</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>ಸಮಯ ಲಭ್ಯವಿಲ್ಲ</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>ಪ್ರಗತಿಯಲ್ಲಿದೆ</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>ವಿರಾಮ</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>ತಡೆಗೊಂಡಿದೆ</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>ಬಳಕೆ ಮಿತಿ</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>ಬಜೆಟ್ ತಲುಪಿದೆ</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>ಪೂರ್ಣ</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>ರದ್ದು</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>ಸಾಧನೆ</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>ಸಂಪಾದಿಸಿ</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>ಪುನರಾರಂಭಿಸಿ</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>ರದ್ದುಮಾಡಿ</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>ಈ ಸದಸ್ಯರಿಗೆ ಗುರಿ ವೈಶಿಷ್ಟ್ಯ ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಸಂದೇಶ ಕಳುಹಿಸಿದರೆ ಪುನರಾರಂಭವಾಗುತ್ತದೆ.</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>ಗುರಿ ಸ್ಥಿತಿ ಪಡೆಯಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಗುರಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿಲ್ಲ. ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ.</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>ಗುರಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>ನಿರ್ದಿಷ್ಟವಿಲ್ಲ</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>ಬಳಕೆ {0} / ಬಜೆಟ್ {1} · ಕೆಲಸ {2} ಸೆಕೆಂಡ್</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>ಬಳಸಿದ ಟೋಕನ್‌ಗಳು {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>ಚಾಲನೆ {0} ಮಿಲಿಸೆಕೆಂಡ್</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>ಪುನರಾವರ್ತನೆಗಳು {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI ಪ್ರದರ್ಶನ ಸುತ್ತುಗಳು {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>ಬಳಕೆ ಮತ್ತು ಕೆಲಸದ ಸಮಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>ಟೋಕನ್‌ಗಳು {0} · ಕಳೆದದ್ದು {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>BellTeam ಪ್ರತಿಕ್ರಿಯೆ ಓದಲಾಗಲಿಲ್ಲ。（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>ಗುರಿ ನವೀಕರಣ ಮುಗಿದ ಬಳಿಕ ಉಳಿಸಿ.</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>ಬದಲಾವಣೆ ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ ನಂತರ ಕಾರ್ಯನಿರ್ವಹಿಸಿ.</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ಬದಲಾಗಿದೆ. ಪ್ರಸ್ತುತ ಗುರಿಯನ್ನು ನವೀಕರಿಸಿ ನಂತರ ಕಾರ್ಯನಿರ್ವಹಿಸಿ.</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>ಬದಲಾವಣೆ ಫಲಿತಾಂಶ ಮತ್ತು ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>ಬದಲಾವಣೆಯ ಪ್ರತಿಕ್ರಿಯೆ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಈಗ ಪಡೆದ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಕಾರ್ಯಕ್ಕೂ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>ಗುರಿಯ ಪ್ರತಿಕ್ರಿಯೆ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>ಟೋಕನ್ ಬಜೆಟ್‌ಗೆ 1 ಅಥವಾ ಹೆಚ್ಚಿನ ಪೂರ್ಣಾಂಕ ನಮೂದಿಸಿ.</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>ಎರಡೂ ಖಾತೆಗಳಲ್ಲಿ {0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>ಮಿತಿ ತಲುಪಿದೆ</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0} ಮಿತಿಯಲ್ಲಿದೆ</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>1ನೇ ಮತ್ತು 2ನೇ ಖಾತೆಗಳೆರಡೂ {0} ({1})</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity ಬಳಕೆ ಮಿತಿ ತಲುಪಿದೆ. ಮಿತಿ ತೆರವು: {0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・{0}ಕ್ಕೆ ಮರಳುತ್ತದೆ</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・ಮರಳುವ ಸಮಯ ತಿಳಿದಿಲ್ಲ</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（ಈಗ 2ನೇ ಖಾತೆಯಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿದೆ）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>{0} ಮಾತ್ರ</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>{0}ಕ್ಕೆ ತೆರವು</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>ತೆರವು ಸಮಯ ತಿಳಿದಿಲ್ಲ</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0} ಮಿತಿಯಲ್ಲಿದೆ ({1})</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0} ಜನ ಬಳಸುತ್ತಿದ್ದಾರೆ</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>2ನೇ ಖಾತೆ</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>1ನೇ ಖಾತೆ</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>1ನೇ ಖಾತೆ</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>2ನೇ ಖಾತೆ</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>ಈಗ ಯಾವ ಸದಸ್ಯರೂ ಈ ಖಾತೆಯನ್ನು ಬಳಸುತ್ತಿಲ್ಲ</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>ಈಗ {0} ಸದಸ್ಯರು ಈ ಖಾತೆ ಬಳಸುತ್ತಿದ್ದಾರೆ</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿಲ್ಲ</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>ಕಾರ್ಯದ ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ನಮೂದು ಕ್ಷೇತ್ರ ಮುಚ್ಚಿ, ದೃಢೀಕರಣ ಸ್ಥಿತಿ ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ ಸ್ಥಾಪಿಸಿ</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>ಲಾಗ್ ಔಟ್ ಮಾಡಿಸಿ</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>ಸರ್ವರ್ ಕನ್ಸೋಲ್ ಕೋಡ್</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>ಲಾಗ್ ಔಟ್</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>ಈ ಸಾಧನ ಮಾತ್ರ ಲಾಗಿನ್ ಆಗಿದೆ</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>{0} ಸಾಧನಗಳು ಲಾಗಿನ್ ಆಗಿವೆ</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>ಪ್ರವೇಶಿಸಿದ ಸಮಯ {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}ಕೊನೆಯ ಬಳಕೆ {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ಗೆ ಲಾಗಿನ್ ಆದ ಸಾಧನಗಳು</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>PNG・JPEG・WebP・GIF ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>ಒಂದು ಚಿತ್ರ ಗರಿಷ್ಠ 25MB.</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>ಒಂದು ಫೈಲ್ ಗರಿಷ್ಠ 20MB.</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>ಯೋಜನಾ ಚಾರ್ಟ್ ದಾಖಲೆಗಳಲ್ಲಿ ವ್ಯತ್ಯಾಸವಿದೆ. ಓದಬಹುದಾದುದನ್ನಷ್ಟೇ ತೋರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>ಸರಿಯಾದಾಗ ಸ್ವಯಂ ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಗೆ ಮರಳುತ್ತದೆ.</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ದಾಖಲೆ ಓದಲಾಗದ ಕಾರಣ, ಕೊನೆಯದಾಗಿ ದೃಢಪಡಿಸಿದ ಸ್ಥಿತಿ{0} ತೋರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>ಓದಲು ಸಾಧ್ಯವಾದಾಗ ಸ್ವಯಂ ಬದಲಾಗುತ್ತದೆ.</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>, ಸಂಪರ್ಕ {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}, {1}, ರಚಿಸುವವರು {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>ಹೊಣೆಗಾರ: {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0} ರಚಿಸುತ್ತಿದ್ದಾರೆ</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>{0}ರ ಯೋಜನಾ ಚಾರ್ಟ್</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>ಹೆಸರಿಲ್ಲದ ಯೋಜನಾ ಚಾರ್ಟ್</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>「{0}」（{1}）:</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿಯ ಫಲಿತಾಂಶ ಷರತ್ತಾಗಿದೆ</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>{0} ವೇಳಾಪಟ್ಟಿಯ ಫಲಿತಾಂಶ ಷರತ್ತಾಗಿದೆ</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0} ಆರಂಭಿಸಲು ಸಾಧ್ಯವಾದ ತಕ್ಷಣ ಕೆಲಸ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>ಈ ಕಾರ್ಯ ಪೂರ್ಣಗೊಳ್ಳುವುದು ಷರತ್ತು</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>{0}「{1}」（{2}） ಪೂರ್ಣಗೊಳ್ಳುವುದು ಷರತ್ತು. ರಚಿಸುವವರು {3}, {4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>ಬಾಕಿ</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ದಾಖಲೆಗಳನ್ನು ಮರುಓದುತ್ತಿದೆ…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>ಸದಸ್ಯರ ಮಾಹಿತಿಯನ್ನು ಮರುಓದುತ್ತಿದೆ…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>ಆರಂಭ {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>ಮುಂದಿನ ಕಾರ್ಯ: “{0}” ({1}), {2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>ಹಿಂದಿನ ಕಾರ್ಯ: {0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>ಇತರ ಚಾರ್ಟ್</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>ಇತರ ಚಾರ್ಟ್‌ನ ಕಾರ್ಯ</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>ಓದಲಾಗಿಲ್ಲ</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>d/M HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>ದಿನಾಂಕ ತಿಳಿಯದ ಕಾರ್ಯ</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>d/M</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>, {0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}, {1}{2}, {3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>ಚಾರ್ಟ್ ಡೇಟಾವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>ಇನ್ನೂ ಚಾರ್ಟ್‌ಗಳಿಲ್ಲ. ಸದಸ್ಯರು Lattice ನಲ್ಲಿ ಕಾರ್ಯ ರಚಿಸಿದಾಗ ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>ನವೀಕರಣ {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>, ಸಮನ್ವಯ ಚಾರ್ಟ್</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>, ಜ್ಞಾಪನೆ ಆನ್</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>, ಸಕ್ರಿಯ: {0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}, ಪೂರ್ಣ {2}/{3}, ಸಂಪರ್ಕ {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಅಗತ್ಯ. ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿದಾಗ ಸ್ವಯಂ ತೋರಿಸುತ್ತದೆ.</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>ಸದಸ್ಯರು Lattice ನಲ್ಲಿ ಚಾರ್ಟ್ ರಚಿಸುತ್ತಾರೆ. ಅನುಮತಿ ಅಥವಾ ಸೇರ್ಪಡೆ ಬೇಡ; ಯಾರು ಬೇಕಾದರೂ ತೆರೆಯಬಹುದು.</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>ಈ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಇನ್ನೂ ಕಾರ್ಯಗಳಿಲ್ಲ.</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>ಈ ಚಾರ್ಟ್ ಸಿಗಲಿಲ್ಲ.</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>ಸರ್ವರ್ ನವೀಕರಿಸಿದ ಬಳಿಕ ಬಳಸಬಹುದು.</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಚಾರ್ಟ್ ಬಳಸಲಾಗದು.</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>ನಾಯಕ</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: ಹೊಣೆ {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>ಚಾರ್ಟ್‌ಗೆ ಮರುಸಂಪರ್ಕಿಸುತ್ತಿದೆ…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>1 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0} ನಿಮಿಷ</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0} ಗಂಟೆ {1} ನಿಮಿಷ</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0} ಗಂಟೆ</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0} ದಿನ</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>ಸಿದ್ಧ</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>ಕೆಲಸದಲ್ಲಿದೆ</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>ತಡೆ</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>ಆರಂಭಿಸಿಲ್ಲ</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>ಹೆಸರಿಲ್ಲದ ಕಾರ್ಯ</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>ಹೊಣೆಗಾರರಿಲ್ಲ</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>ದಾಖಲೆ ಸಿದ್ಧವಾದಾಗ ಸ್ವಯಂ ತೋರಿಸುತ್ತದೆ.</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>ಈ ಚಾರ್ಟ್ ಅನ್ನು ಇನ್ನೂ ಓದಲಾಗದು.</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಸದಸ್ಯ</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>ಹೆಸರಿಲ್ಲದ ಗುಂಪು</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>ಈ ತಡೆ ತೆಗೆದುಹಾಕಬೇಕೇ?</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>ತಡೆಗೊಂಡ ಕಾರ್ಯಗಳಿಲ್ಲ.</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>ಈಗ ತೆಗೆದುಹಾಕಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಬಳಿಕ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>ತಡೆಗಳನ್ನು ಓದುತ್ತಿದೆ…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಇನ್ನೂ ತಡೆಪಟ್ಟಿ ಬಳಸಲಾಗದು.</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>ತೆಗೆದುಹಾಕಲಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>ತೆಗೆದುಹಾಕಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>ತಡೆಪಟ್ಟಿಯನ್ನು ಮರುಓದುತ್ತಿದೆ…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>, ಕಾರಣ {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>{0}ಕ್ಕೆ</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>ತಡೆ, {0}, {1}, {2}{3}, {4} ಅವರು {5} ತಡೆದರು</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>ಇಂದು {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ನಿನ್ನೆ {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>ಕೆಲವು ಚಾರ್ಟ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಓದಿದವುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR ತೋರಿಸಿ (Apple)</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>ಅನುಮೋದಿಸಬೇಕಾದ ಸಾಧನದಲ್ಲಿ ಕಾಣುವ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ನೀವೇ ಆರಂಭಿಸಿದ್ದನ್ನು ಮಾತ್ರ ಅನುಮೋದಿಸಿ. ಎರಡೂ ಸಾಧನಗಳನ್ನು ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ (ಒಂದೇ LAN) ಸಂಪರ್ಕಿಸಿ.</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>ಆದರೂ ಪ್ರತಿಕ್ರಿಯೆ ಬರದಿದ್ದರೆ, ಭದ್ರತಾ ಸಾಫ್ಟ್‌ವೇರ್‌ನಲ್ಲಿ BellTeam ಸಂವಹನಕ್ಕೆ (ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಒಳಬರುವ ಸಂಪರ್ಕಕ್ಕೆ) ಅನುಮತಿ ನೀಡಿ.</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam ಚಂದಾದಾರಿಕೆ</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>ನಕಲಿಸಲಾಗಿದೆ</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR ಓದಲಾಗದಿದ್ದರೆ, ಈ ಕೋಡ್ ನಕಲಿಸಿ ಪೋಷಕ ಸಾಧನದ “ಕೋಡ್ ಅಂಟಿಸಿ” ಎಂಬಲ್ಲಿ ಅಂಟಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>ಇತರ ಸಾಧನಕ್ಕೆ ಪ್ರತಿಕ್ರಿಯೆ ತಲುಪಲಿಲ್ಲ. ಅದರಲ್ಲಿ ಹೊಸ QR ತೋರಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಯಿತು ({0}).</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗದು. ಪೋಷಕ ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ QR ಕೋಡ್ ಓದಿ.</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>ಇತರ ಸಾಧನದ ಸಂಪರ್ಕ ಮಧ್ಯದಲ್ಲೇ ಕಡಿತವಾಯಿತು. ಹೊಸ QR ಮೂಲಕ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>ಖರೀದಿ ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ಖರೀದಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ ({0}).</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಆ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗಲಾಗದು.</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>ಸಂಪರ್ಕವಾಗುತ್ತಿಲ್ಲ. ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಫಲಿತಾಂಶ ಮರಳಿ ಬರಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ ({0}).</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>Windows ಫೈರ್‌ವಾಲ್ ದೃಢೀಕರಣ ಕಾಣಿಸಿದರೆ, ಅನುಮತಿಸಿ.</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್ ಬಳಸಲು, ಚಂದಾದಾರಿಕೆಯಿರುವ iPhone, iPad, Mac ಅಥವಾ Android ಸಾಧನದಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿದ ಬಳಿಕ ಕಾಣುವ QR ಕೋಡ್ ಓದಬೇಕು.</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಬಳಸುತ್ತಿದ್ದರೆ, ಅದೇ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ, ಬಳಿಕ ಕಾಣುವ QR ಕೋಡ್ ಅನ್ನು ಬಳಕೆಯಲ್ಲಿರುವ ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ ಓದಿ.</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>ಸಾಧನ ಬದಲಿಸುವಾಗ ಇದನ್ನು ಹೊಸ ಪೋಷಕವಾಗಿಸಿ (ಈಗಿನ ಪೋಷಕ ಸಾಧನ ಬಳಸಬಹುದಿರುವಾಗ)</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>ಹಿಂದೆ</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>ಕನಿಷ್ಠ ಒಂದು iPhone, iPad, Mac ಅಥವಾ Android ಉಪ ಸಾಧನವನ್ನು ನೋಂದಾಯಿಸಲು ಬಲವಾಗಿ ಶಿಫಾರಸು ಮಾಡುತ್ತೇವೆ. ಪೋಷಕ ಸಾಧನ ಕಳೆದುಹೋದರೂ ಅಥವಾ ಹಾಳಾದರೂ, ಈ ಉಪ ಸಾಧನಗಳನ್ನು ಪೋಷಕವಾಗಿ ಮೇಲ್ದರ್ಜೆಗೇರಿಸಬಹುದು. Windows ಮತ್ತು Linux ಉಪ ಸಾಧನಗಳನ್ನು ಪೋಷಕವಾಗಿ ಮೇಲ್ದರ್ಜೆಗೇರಿಸಲಾಗದು.</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>ಅರ್ಥವಾಗಿದೆ, ಖರೀದಿಗೆ ಮುಂದುವರಿಯಿರಿ</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>ಪೋಷಕ ಸಾಧನ ಮತ್ತು ನೋಂದಾಯಿಸಿದ ಎಲ್ಲಾ ಉಪ ಸಾಧನಗಳನ್ನು ಕಳೆದುಕೊಂಡರೆ, ಸರ್ವರ್‌ನ ಡೇಟಾವನ್ನು ಮರುಪಡೆಯಲಾಗದು. ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ್ದರೂ ಮಾಡದಿದ್ದರೂ, ನಿರ್ವಹಿತ ಸರ್ವರ್‌ನಲ್ಲಿ ವ್ಯಕ್ತಿಯನ್ನು ಗುರುತಿಸಬಲ್ಲ ಯಾವುದೇ ಮಾಹಿತಿಯನ್ನು ಇಡದಿರುವ ಗೌಪ್ಯತಾ ನೀತಿಯೇ ಇದಕ್ಕೆ ಕಾರಣ. ನೀವು ಸಿದ್ಧಪಡಿಸಿದ ಸರ್ವರ್‌ನ ಡೇಟಾ ಆ ಸರ್ವರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಚಂದಾದಾರಿಕೆಯನ್ನು Google Play ನಿರ್ವಹಿಸುವುದರಿಂದ ಅದು ಕಳೆದುಹೋಗುವುದಿಲ್ಲ.</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>ಖರೀದಿಸುವ ಮೊದಲು ಓದಿ</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ಸೇರಿ</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಬಳಸುತ್ತಿದ್ದರೆ, “ಮತ್ತೊಂದು ಸಾಧನದಿಂದ ಸೇರಿ” ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>QR ತೋರಿಸಿ (Google)</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ QR ತೋರಿಸಲಾಗುತ್ತದೆ. ಎರಡೂ ಸಾಧನಗಳನ್ನು ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ (ಒಂದೇ LAN) ಸಂಪರ್ಕಿಸಿ.</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>ಹೊಸ QR ತೋರಿಸಿ</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>ಫೋನ್‌ನಿಂದ ಈ ಸಾಧನಕ್ಕೆ ತಲುಪಲಿಲ್ಲ. ಎರಡನ್ನೂ ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ (ಒಂದೇ LAN) ಸಂಪರ್ಕಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>ಫೋನ್‌ನಿಂದ ಈ ಸಾಧನಕ್ಕೆ ತಲುಪಲಿಲ್ಲ. ಎರಡನ್ನೂ ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ (ಒಂದೇ LAN) ಸಂಪರ್ಕಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಈ ಕಂಪ್ಯೂಟರ್‌ನ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು “ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕ್” ಆಗಿಸಿ.</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>ಆ ಸಾಧನಕ್ಕೆ ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ. ಚಂದಾದಾರಿಕೆಯಿರುವ ಸಾಧನದಿಂದ ಓದಿ.</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>ಇದು ಬೇರೆ ಖಾತೆ. ಇತರ ಸಾಧನದಲ್ಲಿರುವ ಅದೇ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>QR ಸರಿಯಿಲ್ಲ. ಇತರ ಸಾಧನದಲ್ಲಿ ಹೊಸ QR ತೋರಿಸಿ.</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>QR ಕಾಯುವ ಸಮಯ (10 ನಿಮಿಷ) ಮುಗಿದಿದೆ. ಹೊಸ QR ತೋರಿಸಿ.</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR ಸರಿಯಿಲ್ಲದಿರಬಹುದು ಅಥವಾ ಇತರ ಸಾಧನದ BellTeam ಹಳೆಯದಿರಬಹುದು. ಎರಡನ್ನೂ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಗೆ ನವೀಕರಿಸಿ, ನಂತರ ಇತರ ಸಾಧನದಲ್ಲಿ ಹೊಸ QR ತೋರಿಸಿ.</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ದೃಢಪಟ್ಟಿದೆ.</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>ಕೋಡ್ ಅಂಟಿಸಿ</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>ಈ ಕೋಡ್‌ನಿಂದ ಅನುಮೋದಿಸಿ</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಅವಧಿ ಮುಗಿದಿದೆ. ಹೊಸ QR ತೋರಿಸಿ.</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಈ ಆ್ಯಪ್‌ಗೆ ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಅನುಮತಿಸಿ, ನಂತರ ಹೊಸ QR ಬಳಸಿ.</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>ಈ PCಯ ನೆಟ್‌ವರ್ಕ್ “ಸಾರ್ವಜನಿಕ” ಆಗಿರುವುದರಿಂದ ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನ ಪ್ರತಿಕ್ರಿಯೆ ಸಿಗದಿರಬಹುದು. Windowsನ “ಸೆಟ್ಟಿಂಗ್‌ಗಳು” → “ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಇಂಟರ್ನೆಟ್”ನಲ್ಲಿ ಸಂಪರ್ಕಿತ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು “ಖಾಸಗಿ”ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>AI ತಂಡಕ್ಕೆ ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಅಥವಾ PCಯಿಂದ ಸೂಚಿಸಬಹುದು.</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>ದೃಢೀಕರಣ QR ಕೋಡ್</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>ಪೋಷಕ ಸಾಧನದ (ಪಾವತಿ ಮಾಡುವ, ಕ್ಯಾಮೆರಾ ಇರುವ ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಶಿಫಾರಸು) ಕ್ಯಾಮೆರಾದಿಂದ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>ಲಿಂಕ್ ನಕಲಿಸಿ</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>ಇನ್ನೊಂದು ಸಾಧನಕ್ಕೆ ನೇರವಾಗಿ ತಲುಪಲಿಲ್ಲ. ಕೆಳಗಿನ ಲಿಂಕ್ ಮೂಲಕ QR ತೋರಿಸುತ್ತಿರುವ ಸಾಧನಕ್ಕೆ ಹಿಂತಿರುಗಿ.</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>ಲಿಂಕ್ ತೆರೆಯಿರಿ</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>ಇನ್ನೂ ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ.</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ. ({0} ವರೆಗೆ)</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ.</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇರುವ ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಿಂದ ದೃಢೀಕರಿಸಿ</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>{0} ವರೆಗೆ ಮಾನ್ಯ</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>ಬಳಸುತ್ತಿರುವ ಸಾಧನದ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ ({0} ವರೆಗೆ)</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>ಈ PC ಕಾಯುತ್ತಿರುವಾಗ ಮಾತ್ರ ಈ QR ಬಳಸಬಹುದು (10 ನಿಮಿಷ).</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>ಈ PCಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ.</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಪ್ರಸ್ತುತ ಕೆಲಸ ಮುಗಿದ ನಂತರ ಅನ್ವಯಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>ಅಳಿಸುವಿಕೆಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಸದಸ್ಯರು ಪಟ್ಟಿಯಿಂದ ಮರೆಯಾಗುವವರೆಗೆ ಅದು ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ದೃಢೀಕರಿಸಲಾಗದು.</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>ಅಳಿಸುವಿಕೆಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ.
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>ಸದಸ್ಯರು ಇನ್ನೂ ಪಟ್ಟಿಯಲ್ಲಿದ್ದಾರೆ. ಅಳಿಸುವಿಕೆ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ದೃಢೀಕರಿಸಲಾಗದು.</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>ಅಳಿಸುವ ವಿನಂತಿಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>ಕಾರ್ಯಾಚರಣೆಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>ಮಾದರಿ ID ನಮೂದಿಸಿ.</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>ಮಾದರಿ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>ಆನ್ ಮಾಡಿದರೆ ಬಳಕೆ ಮಿತಿಯನ್ನು ಹೆಚ್ಚು ಬಳಸುತ್ತದೆ.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>ಮಾದರಿ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>ಈ ಮಾದರಿ ಫಾಸ್ಟ್ ಮೋಡ್ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>ಡೀಫಾಲ್ಟ್ ಮಾದರಿಯ ಬೆಂಬಲವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>ಈ ಖಾತೆಯಲ್ಲಿ ಫಾಸ್ಟ್ ಮೋಡ್ ಬಳಸಲಾಗದು.</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>ಚಿತ್ರವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>ದೊಡ್ಡ ಚಿತ್ರದ ಮೂಲ ಉಳಿದಿಲ್ಲ; ಈಗಿನ ಕ್ರಾಪ್‌ನ ಹೊರಭಾಗವನ್ನು ಮರುಹೊಂದಿಸಲಾಗದು.</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>ಲಭ್ಯ ಮಾದರಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>ಆನ್ ಮಾಡಿದರೆ AI ಮೂಲಕ CLI, ಮಾದರಿ ಅಥವಾ ಚಿಂತನೆಯ ಆಳದ ಬದಲಾವಣೆಗಳನ್ನು ನಿರಾಕರಿಸುತ್ತದೆ. ಇಲ್ಲಿನ ಬದಲಾವಣೆಗಳನ್ನು ಹಾಗೆಯೇ ಬಳಸಬಹುದು.</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>ಈ ಸದಸ್ಯರ ಸಂಭಾಷಣೆ, ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಸ್ಮರಣೆಗಳಿರುವ ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಅಳಿಸಿ, ರೂಮ್‌ನಿಂದ ತೆಗೆದುಹಾಕುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಮಾಡಲಾಗದು.</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>AI ಸೆಷನ್ ನಿಲ್ಲಿಸಿ, ಈ ಸದಸ್ಯರ ಸೆಟ್ಟಿಂಗ್‌ಗಳು, ಸಂಭಾಷಣೆ, ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಸ್ಮರಣೆಗಳಿರುವ ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ರೂಮ್‌ನಿಂದಲೂ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ ಮತ್ತು ರದ್ದುಮಾಡಲಾಗದು.</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>“{0}” ಅನ್ನು ಅಳಿಸುವುದೇ?</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>ಈ ರೂಮ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳು, ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಮತ್ತು ವೇಳಾಪಟ್ಟಿಗಳನ್ನು ಅಳಿಸುತ್ತದೆ. ಭಾಗವಹಿಸುವ ಸದಸ್ಯರನ್ನು ಅಳಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>ಈ ರೂಮ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳು, ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಮತ್ತು ವೇಳಾಪಟ್ಟಿಗಳು ಅಳಿಯುತ್ತವೆ; ರದ್ದುಮಾಡಲಾಗದು. ಭಾಗವಹಿಸುವ ಸದಸ್ಯರು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ಮರಣೆಗಳು ಉಳಿಯುತ್ತವೆ.</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>ಕಾರ್ಯಾಚರಣೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>ರೂಮ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ; ಉಳಿಸುವಿಕೆಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ರೂಮ್ ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>ಉಳಿಸುವಿಕೆಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ರೂಮ್ ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>ಉಳಿಸಿದ ವಿಷಯವನ್ನು ಸರ್ವರ್‌ನಲ್ಲಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿದ ವಿಷಯವು ನಮೂದಿಗೆ ಹೊಂದುವುದಿಲ್ಲ. ನಮೂದನ್ನು ಉಳಿಸಿಕೊಂಡಿದ್ದೇವೆ.</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>ಉಳಿಸುವಿಕೆಯ ಫಲಿತಾಂಶವನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ನಮೂದನ್ನು ಉಳಿಸಿಕೊಂಡಿದ್ದೇವೆ.
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>ಮೂಲ ಚಿತ್ರ ಉಳಿದಿಲ್ಲ; ಈಗಿನ ಕ್ರಾಪ್‌ನ ಹೊರಭಾಗವನ್ನು ಮರುಹೊಂದಿಸಲಾಗದು.</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ರಚನೆಯಾಯಿತೇ ಎಂದು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>ಈ ಫೋಲ್ಡರ್ ರಚಿಸಿ ಉಳಿಸಿ</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>ಯಾವುದೇ ಫೋಲ್ಡರ್‌ಗಳಿಲ್ಲ</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}.</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>ಹೆಸರಿನಲ್ಲಿ “/” ಬಳಸಲಾಗದು.</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>ಹೆಸರಿನಲ್ಲಿ “\” ಬಳಸಲಾಗದು.</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>ಹೆಸರಿನಲ್ಲಿ “:” ಬಳಸಲಾಗದು.</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>“.” ಮತ್ತು “..” ಹೆಸರುಗಳಾಗಲು ಸಾಧ್ಯವಿಲ್ಲ.</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>ಹೆಸರಿನಲ್ಲಿ ಅಮಾನ್ಯ ಅಕ್ಷರಗಳಿವೆ.</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>ಹೆಸರು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ (ಗರಿಷ್ಠ 255 ಬೈಟ್).</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ನಮೂದಿಸಿ. ಸಾಧನದಲ್ಲಿ ಸೀಟ್ ಆರಂಭವಾಗುವ ಸ್ಥಳ ಇದು.</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>ಈ ಸಾಧನ ನೋಂದಾಯಿಸಿಲ್ಲ.</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>ಈ ಫೋಲ್ಡರ್ ಬಳಸಲಾಗದು</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0} ({1}).</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>ಫೋಲ್ಡರ್‌ಗಳು ಹೆಚ್ಚಿರುವುದರಿಂದ ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿಲ್ಲ.</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>ಈಗ ಈ ಸಾಧನವನ್ನು ತಲುಪಲಾಗುತ್ತಿಲ್ಲ. {0} ಆನ್ ಆಗಿದ್ದು ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>ಈ BellTeam ಇನ್ನೂ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಪರದೆಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. “ಇತರೆ ವಿಧಾನ”ದಲ್ಲಿ ಪಥ ನಮೂದಿಸಿ.</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>ಈ ಫೋಲ್ಡರ್ {0}ನಲ್ಲಿ ಇಲ್ಲ. ಅದನ್ನು ರಚಿಸಿ ಅಥವಾ ಇರುವ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>ಇದು ಫೈಲ್. ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>ಈ {0}ನ ಬಳಕೆದಾರರು ಬರೆಯಬಹುದಾದ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac ಈ ಫೋಲ್ಡರ್ ತೆರೆಯಲು ಅನುಮತಿಸುತ್ತಿಲ್ಲ. ಡೆಸ್ಕ್‌ಟಾಪ್, ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳ ಹೊರಗಿನದನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ರಿಮೋಟ್ ಲಾಗಿನ್‌ನ “ರಿಮೋಟ್ ಬಳಕೆದಾರರಿಗೆ ಪೂರ್ಣ ಡಿಸ್ಕ್ ಪ್ರವೇಶ ಅನುಮತಿಸಿ” ಅನ್ನು ಆನ್ ಮಾಡಿ</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0} ಈ ಫೋಲ್ಡರ್ ತೆರೆಯಲು ಅನುಮತಿಸುತ್ತಿಲ್ಲ. ಈ {1}ನ ಬಳಕೆದಾರರು ತೆರೆಯಬಹುದಾದ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿ ಆರಂಭಿಸಲಾಗದು: {0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿ ಆರಂಭಿಸಲಾಗದು.</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಕೆಲಸ ಮುಗಿದ ನಂತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗುತ್ತದೆ. ಅನ್ವಯಿಸಿರುವುದು ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ.</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ಸೆಟ್ಟಿಂಗ್ ಬದಲಾವಣೆಯನ್ನು ಸ್ವೀಕರಿಸಿದೆ.</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>ಉಳಿಸಿದ ಕೋರಿದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು. ಚಾಲನೆಯಲ್ಲಿರುವ CLIಗೆ ಅನ್ವಯಿಸಿರುವುದು ದೃಢಪಟ್ಟಿಲ್ಲ.</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>ಮುಂದಿನ ಆರಂಭಕ್ಕೆ ಬಳಸುವ ಕೋರಿದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು.</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>ರಹಸ್ಯ ಮಾಹಿತಿಯನ್ನು ನಮೂದಿಸಬೇಕು.</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>ನೀವು ಆಯ್ಕೆ ಮಾಡಬೇಕಾದ ವಿಷಯವಿದೆ.</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>ರೂಮ್‌ಗೆ ಹೊಸ ಸಂದೇಶ ಬಂದಿದೆ.</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ.</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>ಸದಸ್ಯ</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>ಕೆಲಸದಲ್ಲಿದೆ · ಸಾರಾಂಶ ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>ಕೆಲಸದಲ್ಲಿದೆ · ಸಾರಾಂಶ ಅವಧಿ ಮುಗಿದಿದೆ</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>ಕೆಲಸದ ಸ್ಥಿತಿ ಸಿಕ್ಕಿಲ್ಲ</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>ಈ Macನ ಲಾಗಿನ್ ಪಾಸ್‌ವರ್ಡ್ (ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಕೆ; ಉಳಿಸಲಾಗುವುದಿಲ್ಲ)</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸಿ, ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. ಉಳಿಸಲಾಗುವುದಿಲ್ಲ ಹಾಗೂ ಸಂಭಾಷಣೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>ಇತರ ಸದಸ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಲಾಗಿದೆ</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>ಚಿತ್ರ</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>ಸಂಪರ್ಕಿತ</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>ಸಂಪರ್ಕವಿಲ್ಲ</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>ವಿಫಲ</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>1Passwordಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>ಯಾವುದೂ ಇಲ್ಲ</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>ಓದಬಹುದಾದ ವಾಲ್ಟ್‌ಗಳು: {0}　SSH ಕೀಗಳು: {1}</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>ಓದಬಹುದಾದ ವಾಲ್ಟ್‌ಗಳು: {0}　SSH ಕೀ ಸಿಗಲಿಲ್ಲ. ಓದಬಹುದಾದ ವಾಲ್ಟ್‌ಗೆ SSH ಕೀ ಸೇರಿಸಿ ಅಥವಾ ಕೀ ಇರುವ ವಾಲ್ಟ್ ಅನ್ನು ಸೇವಾ ಖಾತೆಗೆ ಸೇರಿಸಿ.</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>1Password ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>ಸಂಪರ್ಕ ಯಶಸ್ವಿಯಾಗಿದೆ. {0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ. {0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ.</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>ಸೇವಾ ಖಾತೆಯ ಟೋಕನ್ ಅನ್ನು ಅಂಟಿಸಿ（ops_ದಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ）.</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>d/M/yyyy h:mm tt</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>d/M</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>h:mm tt</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>hh:mm tt</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿಗಳ ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>ಹೆಚ್ಚುವರಿ ವೈಶಿಷ್ಟ್ಯಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಮತ್ತು ದೃಢೀಕರಣ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್ ಉಳಿಸಿ ಅನ್ವಯಿಸಿದ ಫಲಿತಾಂಶವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಮುಚ್ಚಿ, ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>ಈ PCಯ ಕಾಲವಲಯವನ್ನು ಪ್ರದೇಶದ ಹೆಸರಿಗೆ（ಉದಾ: Asia/Tokyo）ಪರಿವರ್ತಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>ಮುಂದಿನದು ನಿಗದಿಯಾಗಿಲ್ಲ</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>ನಿಗದಿಯಾಗಿಲ್ಲ</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>ಮುಂದೆ {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>ಕಾರ್ಯದ ವಿವರ ನಮೂದಿಸಿ.</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>ವಾರದ ದಿನಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿ ಪುನರಾವರ್ತನೆ ಬೆಂಬಲಿತವಲ್ಲ.</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>ಅನ್ವಯ ದೋಷ</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>ಸಕ್ರಿಯ</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>ನಿಷ್ಕ್ರಿಯ</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿಯ Owner ಅನ್ನು ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿ</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>ರಸಮಬಗಶಶ</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} ಈಗ ಯಾವುದೇ ಕಾರ್ಯ ನಡೆಸುತ್ತಿಲ್ಲ. ಇದೇ ಸಂವಾದದಲ್ಲಿ ಹೊಸ ವಿನಂತಿಯನ್ನು ಮುಂದುವರಿಸಬಹುದು.</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>ಕಳುಹಿಸಲು ಬಾಕಿ</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>ನಿಲ್ಲಿಸುವ ಆದೇಶ ಕಳುಹಿಸಲಾಗಿದೆ. ಸಂವಾದ ಮುಂದುವರಿಸಬಹುದು.</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>ನಿಲ್ಲಿಸುವ ಆದೇಶದ ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ ನಂತರ ಕಾರ್ಯನಿರ್ವಹಿಸಿ.</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>ಚಾಲನೆಯಲ್ಲಿದೆ ಎಂದು ಎಣಿಸದ ಯಾವುದೇ ಪ್ರಕ್ರಿಯೆ ಇಲ್ಲ.</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>ಅನುಮೋದನೆ {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>ಅನುಮೋದಿತ</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}, ಗುರಿ {1}, {2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>ಇಲ್ಲಿರುವ ಪ್ರಕ್ರಿಯೆಗಳು Memberನ ಸೀಟ್‌ನಲ್ಲಿ ನಡೆದರೂ “ಕೆಲಸದಲ್ಲಿದೆ” ಎಂದು ಎಣಿಸುವುದಿಲ್ಲ. Memberನ ಪ್ರಸ್ತಾವನೆಯನ್ನು Approval Boxನಲ್ಲಿ ಅನುಮೋದಿಸಿದಾಗ ಮಾತ್ರ ಸೇರಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್ ಆವೃತ್ತಿಯಲ್ಲಿ ಈ ಪಟ್ಟಿಯನ್ನು ಇನ್ನೂ ಓದಲಾಗದು.</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲದ ಪ್ರಕ್ರಿಯೆ</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>, ಗುರಿ {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}, {2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>ತೆಗೆದುಹಾಕುವ ಪ್ರಸ್ತಾವನೆ: {0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>ಸೇರಿಸುವ ಪ್ರಸ್ತಾವನೆ: {0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>ಪ್ರಸ್ತಾಪಿಸಿದವರು ತಿಳಿದಿಲ್ಲ</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>・{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>・ಅನುಮೋದಿತ, ಖಾಲಿ ಸ್ಥಾನಕ್ಕೆ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>ಪ್ರಸ್ತಾವನೆ {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>ಈ ಪ್ರಕ್ರಿಯೆ ಈಗಾಗಲೇ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗದ ಕಾರಣ ತೆಗೆದುಹಾಕಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>ತೆಗೆದುಹಾಕಲಾಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ಮರುಓದಲಾಗುತ್ತಿದೆ. {0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>ಎಲ್ಲರೂ</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>ಗುರಿ ಇಲ್ಲ</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>{0}ನ ಉಪ-ಸೀಟ್{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>ಹೆಸರಿಲ್ಲದ ಪ್ರಕ್ರಿಯೆ</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>ಪರದೆ ಬದಲಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>ಕೀಲಿಯಿಂದ ಉತ್ತರಿಸಿ</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>ಸೀಟ್ ಚಾಲನೆಯಲ್ಲಿಲ್ಲ</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>Owner ಆಗಿ ಲಾಗಿನ್ ಆಗಿಲ್ಲ</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>ಅನುಮೋದನೆ ಬಾಕಿ</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>ಬೇರೆಡೆ ಉತ್ತರಿಸಿರಬಹುದು ಅಥವಾ ಈಗ ಅನುಮೋದನೆ ಬಾಕಿಯಿಲ್ಲ.</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>ಒಮ್ಮೆ ಮಾತ್ರ ಅನುಮತಿಸಿ</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>ಅನುಮತಿಸಬೇಡಿ</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>ಈಗ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿರಿ.</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>Bot ಪರದೆ ನೋಡಿ</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>ಉತ್ತರ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>{0}ರಲ್ಲಿ ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>“{0}”ಗೆ ಹೊಂದುವ {1} ಇಲ್ಲ</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>1Passwordನಲ್ಲಿ ಓದಬಹುದಾದ SSH ಕೀಗಳಿಲ್ಲ.</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>1Passwordನಲ್ಲಿ ಓದಬಹುದಾದ ಪಾಸ್‌ವರ್ಡ್‌ಗಳಿಲ್ಲ.</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>1Passwordನ {0} ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>ಇಲ್ಲಿ ಅಂಟಿಸಿ</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>ಇಲ್ಲಿ ನಮೂದಿಸಿ</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Passwordನ {0} ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>ಆಯ್ದ {0} ಅನ್ನು ಬಳಸುವಾಗ 1Passwordನಿಂದ ಓದಲಾಗುತ್ತದೆ. {1} ಅನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>ಉಲ್ಲೇಖವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ಮೌಲ್ಯವನ್ನು 1Passwordನಿಂದ ಓದಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ನ “1Password ಸಂಪರ್ಕ” ಪೂರ್ಣಗೊಳಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಬಹುದು. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸುವುದಿಲ್ಲ; BellTeam ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>ಖಾಸಗಿ ಕೀ ಅನ್ನು（“-----BEGIN OPENSSH PRIVATE KEY-----”ದಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ）ಹಾಗೆಯೇ ಅಂಟಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ನ “1Password ಸಂಪರ್ಕ” ಪೂರ್ಣಗೊಳಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಕೀ ಆಯ್ಕೆಮಾಡಬಹುದು. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. BellTeam ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>ಕೀ</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>1Passwordನಿಂದ ಆಯ್ಕೆ</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>1Passwordನಿಂದ ಓದಿ</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>1Password ಉಲ್ಲೇಖವನ್ನು（op://ದಿಂದ ಆರಂಭವಾಗುವ）ನಮೂದಿಸಿ.</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್ ನೀಡಿ</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>ನೀಡಿ ಮುಂದುವರಿಸಿ</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>ನೋಂದಾಯಿಸಿ ಮುಂದುವರಿಸಿ</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್ ಆವೃತ್ತಿಯಲ್ಲಿ 1Password ಕೀಗಳ ಪಟ್ಟಿಯಿಲ್ಲ. ಕೀ ಅಂಟಿಸಿ ಉಳಿಸಿ.</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>ಈ ಸರ್ವರ್ ಆವೃತ್ತಿಯಲ್ಲಿ 1Password ಪಾಸ್‌ವರ್ಡ್‌ಗಳ ಪಟ್ಟಿಯಿಲ್ಲ. ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ ಉಳಿಸಿ.</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>HTTPS ಅಥವಾ localhost/LANನ HTTP ಸಂಪರ್ಕ URL ನಮೂದಿಸಿ. ಪಥ, ದೃಢೀಕರಣ ಮಾಹಿತಿ, ಕ್ವೆರಿ ಅಥವಾ ಫ್ರ್ಯಾಗ್ಮೆಂಟ್ ನೀಡಲಾಗದು.</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>ನಿಲ್ಲಿಸುವ ಆದೇಶದ ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>ಸಂವಹನದ ನಂತರದ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ಮರುಓದಲಾಗಿದೆ.</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>ಸ್ಥಾಪಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>ಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>ಸ್ಥಾಪಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>ದೃಢೀಕೃತ</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>ವಿವರ ನೋಡಿ</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>ಮರುದೃಢೀಕರಿಸಿ</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>ದೃಢೀಕರಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>ದೃಢೀಕರಿಸಿ</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>ಮುಂದುವರಿಸಿ</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>CLI ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>ಮಾದರಿ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>ಉಳಿಸಿದ ಮಾದರಿ ಈಗಿನ ಆಯ್ಕೆಗಳಲ್ಲಿ ಇಲ್ಲ. ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>ಈ ಮಾದರಿಗೆ ಚಿಂತನೆಯ ಆಳ ಹೊಂದಿಸಲಾಗದು.</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>ಈ ಮಾದರಿಗೆ ಲಭ್ಯ ಚಿಂತನೆಯ ಆಳ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>ಸಾರಾಂಶ AI ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>ನಿಲ್ಲಿಸಲಾಗಿದೆ</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>ಚಾಲನೆಯಲ್ಲಿದೆ</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>ಈಗ ಎಲ್ಲರೂ ಕೆಲಸ ಮಾಡಬಹುದು.</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>ಎಲ್ಲರಿಗೂ ನಿಲ್ಲಿಸುವ ಸೂಚನೆ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>ಎಲ್ಲರಿಗೂ ನಿಲ್ಲಿಸುವ ಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ. OFF ಮಾಡಿದರೆ ಮತ್ತೆ ವಿನಂತಿಗಳನ್ನು ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>ನಿಂತಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಸಂಪೂರ್ಣ ನಿಲುಗಡೆ ON ಆಗಿಯೇ ಇದೆ.</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>ನಿಂತಿರುವುದನ್ನು ಪರಿಶೀಲಿಸಲಾಗದ ಸದಸ್ಯರು: {0}</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>AI ದೃಢೀಕರಣ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>{0} ದೃಢೀಕರಣ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0} ಅಧಿಕೃತ ತಾಣದಲ್ಲಿ ದೃಢೀಕರಣ ನಡೆಸುತ್ತಿದೆ{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0} ದೃಢೀಕರಣ ಕೋಡ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0} ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}ಗೆ ಲಾಗಿನ್ ಅಗತ್ಯ{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0} ದೃಢೀಕರಣ ವಿಫಲವಾಗಿದೆ{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>（ಇನ್ನೂ {0}）</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} ಸ್ಥಾಪಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ಇನ್ನೂ ಸ್ಥಾಪಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>ಎಲ್ಲವೂ ದೃಢೀಕೃತ</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>ದೃಢೀಕರಣ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>ದೃಢೀಕರಣ ನಡೆಯುತ್ತಿದೆ</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>ಕೋಡ್ ನಿರೀಕ್ಷೆ</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>ಲಾಗಿನ್ ಅಗತ್ಯ</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>ಹೆಸರು・ಚಿತ್ರ・ಪರಿಚಯ</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>ಸಂಪರ್ಕಿತ ಸರ್ವರ್ ಮತ್ತು ಲಾಗಿನ್ ವಿಧಾನ</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ತೆರೆಯುವ ವಿಧಾನ</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>ಆ್ಯಪ್‌ನಲ್ಲಿ AI ಬಳಸುವ ಮಾಸಿಕ ಚಂದಾ</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>ಸರ್ವರ್ ಭಾಗಗಳ ನವೀಕರಣ</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>ಆ್ಯಪ್ ಆವೃತ್ತಿ</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>ಎಲ್ಲರ AI ಕಾರ್ಯವನ್ನು ಒಟ್ಟಿಗೆ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>ಅಧಿಕೃತ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. “ಸ್ಥಿತಿ ನವೀಕರಿಸಿ” ಮೂಲಕ ಮತ್ತೆ ಓದಿ.</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>ಇನ್ನೂ ಮುಗಿದಿಲ್ಲ. “ಅಧಿಕೃತ ತಾಣ ತೆರೆಯಿರಿ” ಮೂಲಕ ಅಲ್ಲಿ ದೃಢೀಕರಿಸಿ.</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>ಇನ್ನೂ ಮುಗಿದಿಲ್ಲ. ಅಧಿಕೃತ ತಾಣದ ದೃಢೀಕರಣ ಕೋಡ್ ಅನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ, “ದೃಢೀಕರಣ ಕೋಡ್ ಕಳುಹಿಸಿ” ಒತ್ತಿ.</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI ಖಾತೆ ದೃಢೀಕರಣ ಮತ್ತು ಮಿತಿ ಬಂದಾಗ ಬದಲಾವಣೆ</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>ದೃಢೀಕರಣ ಕೋಡ್ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>ಅಧಿಕೃತ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯಲ್ಲೇ ಕಾಯಿರಿ.</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>ದೃಢೀಕೃತವಾಗಿದೆ.</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>ಕಾರಣ ನೀಡಲಾಗಿಲ್ಲ.</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಕಾರಣ: {0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. “ದೃಢೀಕರಿಸಿ” ಮೂಲಕ ಅಧಿಕೃತ ತಾಣದಲ್ಲಿ ದೃಢೀಕರಿಸಿ.</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>ಕೆಲಸದ ಸಾರಾಂಶ ಮತ್ತು ರೂಮ್ ಪ್ರತಿಕ್ರಿಯಾಕರ್ತನ ಸ್ವಯಂ ಆಯ್ಕೆ</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>ಸದಸ್ಯರ ಸೀಟ್‌ಗಳನ್ನು ನಡೆಸುವ Mac・Windows・Linux ಮತ್ತು ಅವುಗಳ ಕೀಲಿಗಳು</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>ಸೀಟ್‌ನಲ್ಲಿ ನಡೆದರೂ ಕೆಲಸವೆಂದು ಎಣಿಸದ ಪ್ರಕ್ರಿಯೆ</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>1Password ಕೀಲಿಗಳನ್ನು ಸದಸ್ಯರು ಬಳಸುವಂತೆ ಮಾಡಿ</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>ಸದಸ್ಯರ ಸಂದೇಶಗಳನ್ನು ಈ ಸಾಧನಕ್ಕೆ ತಲುಪಿಸಿ</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>ತಂಡ ಪಾಲಿಸುವ ನಿಮ್ಮ ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲು ಬೇಕಾದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>ಪಟ್ಟಿ ಓದಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ಪಟ್ಟಿ ಓದಲಾಗಲಿಲ್ಲ（ಹಿಂದೆ ಓದಿದಾಗ {0}）</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0}・ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುವ ಪ್ರಸ್ತಾವಗಳು {1}</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0}</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>ಯಾವುದೂ ಇಲ್ಲ</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>ಅನ್ವಯಿಸದ ವೈಶಿಷ್ಟ್ಯಗಳು {0} ಇವೆ</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>{0} ಬಳಕೆಯಲ್ಲಿ</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0} ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0} ಆಫ್</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>ಯಾವ ವೈಶಿಷ್ಟ್ಯವೂ ಬಳಕೆಯಲ್ಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>ಕಡಿಮೆ</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>ಮಧ್ಯಮ</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>ಹೆಚ್ಚು</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>ಗರಿಷ್ಠ</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>ಸರ್ವರ್‌ನಲ್ಲಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>ತಲುಪುತ್ತವೆ</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>ಸರ್ವರ್‌ನಲ್ಲಿ ನಿಷ್ಕ್ರಿಯ</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>ಸಾಧನದ ಅಧಿಸೂಚನೆಗಳು ಆಫ್</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>OSನಲ್ಲಿ ಆಫ್</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>ನೋಂದಾಯಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>ಈ ಸಾಧನಕ್ಕೆ ತಲುಪುವುದಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>ನೋಂದಾಯಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>ಈ ಸಾಧನಕ್ಕೆ ತಲುಪುತ್ತವೆ</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>ಭಂಡಾರಗಳು {0}・SSH ಕೀಲಿಗಳು {1}</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>ಸಂಪರ್ಕಗೊಂಡಿದೆ</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>ಇನ್ನೂ ಜೋಡಿಸಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>ಜೋಡಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>ನಿಯಮಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>ಇನ್ನೂ ನಿಯಮಗಳಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0} ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0} ಸಾಲುಗಳ ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>ಸಂಪೂರ್ಣ ನಿಲುಗಡೆ ಸ್ಥಿತಿ ಓದಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>ಇನ್ನೂ ಆಯ್ಕೆಮಾಡಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>ಕ್ರಮ ಅಗತ್ಯ</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>ಸಾಧನಗಳ ಪಟ್ಟಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>ಇನ್ನೂ ಸಾಧನಗಳಿಲ್ಲ</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0} ಸಾಧನಗಳು</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・ಕೀ ಹೊಂದಿಸದ ಸಾಧನಗಳು {1}</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>ಹೊಂದಿಸಲಾಗಿದೆ</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>ಪ್ರೊಫೈಲ್</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>ಪ್ರದರ್ಶನ</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>ಬಳಕೆ, ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ಸಾಧನ ಬದಲಾವಣೆ</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>ಅಪ್‌ಡೇಟ್</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>ಈ ಆ್ಯಪ್ ಕುರಿತು</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>ಎಲ್ಲವನ್ನೂ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>ನಿಷೇಧ ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>ಬಾಹ್ಯ ಸಂಯೋಜನೆ</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>ಇಡೀ ತಂಡಕ್ಕೆ ಅನ್ವಯಿಸುವ ನಿಷೇಧ ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ, 1Password ಮುಂತಾದ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>ಚಾಲನೆಯೆಂದು ಎಣಿಸದ ಪ್ರಕ್ರಿಯೆಗಳು ಮತ್ತು ರೋಗನಿರ್ಣಯ ಸಂಯೋಜನೆ</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>ನೀವು ಮತ್ತು ತಂಡ</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ಮತ್ತು ಸದಸ್ಯರು</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>ಅಧಿಸೂಚನೆ ಮತ್ತು ಪ್ರದರ್ಶನ</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>ಸಂಪರ್ಕ ಮತ್ತು ಬಾಹ್ಯ ಸಂಯೋಜನೆ</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>ಸರ್ವರ್ ನಿರ್ವಹಣೆ</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>ಖಾತೆ ಮತ್ತು ಸಾಧನ ವರ್ಗಾವಣೆ</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI ದೃಢೀಕರಣ ಮತ್ತು ಬದಲಾವಣೆ</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>ತಂಡದ ಸಹಾಯಕ AI</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>ಸಾಧನಗಳು</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>ಚಾಲನೆಯೆಂದು ಎಣಿಸದ ಪ್ರಕ್ರಿಯೆಗಳು</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>ಅಧಿಸೂಚನೆಗಳು</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>ತಂಡದ ನಿಯಮಗಳು</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>ಹೆಚ್ಚುವರಿ ವೈಶಿಷ್ಟ್ಯಗಳು</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>ಸಂಪರ್ಕ</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude ಖಾತೆ</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>ಅಪ್‌ಡೇಟ್ ಲಭ್ಯ</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>ನವೀನ</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್ ಈ ಸಂಪರ್ಕ ಗುರಿಯನ್ನು ನೋಂದಾಯಿಸಿಲ್ಲ. ಸರ್ವರ್ ಕನ್ಸೋಲ್‌ನಲ್ಲಿ ಸೇರಿಸಿ ಅಥವಾ ಈಗಾಗಲೇ ಸೈನ್ ಇನ್ ಆಗಿರುವ ಆ್ಯಪ್‌ನಿಂದ “ಪ್ರಸ್ತುತ ಸಂಪರ್ಕ ಗುರಿ ಸೇರಿಸಿ” ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>Apple ಮೂಲಕ ಸೈನ್ ಇನ್</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>Google ಮೂಲಕ ಸೈನ್ ಇನ್</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>ಬ್ರೌಸರ್ ತೆರೆಯುತ್ತದೆ. ಸೈನ್ ಇನ್ ಮುಗಿದ ಬಳಿಕ ಈ ಆ್ಯಪ್‌ಗೆ ಮರಳುತ್ತೀರಿ.</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಫಲಿತಾಂಶ ಈ ಆ್ಯಪ್‌ಗೆ ತಲುಪಲಿಲ್ಲ. ಈ ಕಂಪ್ಯೂಟರ್‌ನ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮತ್ತೊಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>ಸರ್ವರ್ ಸಿದ್ಧವಾಗುತ್ತಿದೆ.</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನ ಕನ್ಸೋಲ್‌ನಲ್ಲಿ ಕಾಣುವ ಕೋಡ್ ನಮೂದಿಸಿ. ಇದನ್ನು ಮೊದಲ ಬಾರಿ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>ಸೆಟಪ್ ಕೋಡ್ ತಪ್ಪಾಗಿದೆ ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಸರ್ವರ್‌ನಲ್ಲಿ ಕಾಣುವ ಹೊಸ ಕೋಡ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>ಸೆಟಪ್ ಕೋಡ್</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ಗೆ ಅದರಲ್ಲಿ ಕಾಣುವ ಸೆಟಪ್ ಕೋಡ್ ಅಗತ್ಯವಿದೆ.</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>BellTeamಗೆ ಸೈನ್ ಇನ್</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಅಗತ್ಯವಿದೆ.</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>ಓದುವಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಂಭಾಷಣೆ ಇಲ್ಲ.</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>ಆಬ್ಜೆಕ್ಟ್ ಅಗತ್ಯವಿದೆ.</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>ಹೊಸ ಡೇಟಾವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>ಈಗಾಗಲೇ ಬಳಸಬಹುದು.</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾದ ಸಾಧನದಲ್ಲಿರುವ ದೃಢೀಕರಣ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ.</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>ಮುಚ್ಚಿ</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನವನ್ನು ಅನುಮೋದಿಸುವುದೇ?</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>ಸಾಧನ: {0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾದ ಸಾಧನದಲ್ಲಿರುವ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಕೋಡ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ. ಮೊದಲು ಚಂದಾದಾರರಾಗಿ.</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>ಈ ಸಾಧನದ ಚಂದಾದಾರಿಕೆ ಪುರಾವೆಯನ್ನು QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಸಾಧನಕ್ಕೆ ಕಳುಹಿಸುತ್ತೇವೆ. ಆ ಸಾಧನ ನಿಮ್ಮ ಮುಂದಿದ್ದು, ನೀವೇ ಪ್ರಾರಂಭಿಸಿದ್ದರೆ ಮಾತ್ರ ಅನುಮೋದಿಸಿ.</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>QR ಸ್ಕ್ಯಾನ್ ಆಗಲಿಲ್ಲ. ಕೋಡ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನ ಅನುಮೋದಿಸಿ</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>ಅನುಮೋದಿಸಿ</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಉತ್ತರ ಕಳುಹಿಸಲಾಗಿದೆ.</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>ಖರೀದಿ ({0})</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>ಖರೀದಿ ({0}{1})</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>ಮೊದಲ {0} ದಿನಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>ಮೊದಲ {0} ವಾರಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>ಮೊದಲ {0} ತಿಂಗಳುಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>ಮೊದಲ {0} ವರ್ಷಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>ಅನುಮತಿಸಲಿಲ್ಲ.</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>ಈ ಉತ್ಪನ್ನ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ರದ್ದುಮಾಡಲಾಗಿದೆ.</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>ಈ ಸಾಧನದ ಸೈನ್ ಇನ್ ಮಾಹಿತಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಸೈನ್ ಔಟ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ವಿಫಲವಾಗಿದೆ ({0}{1}).</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ಫೋನ್‌ನಿಂದ ವರ್ಗಾಯಿಸಿ</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ವರ್ಗಾವಣೆ ರದ್ದುಮಾಡಲಾಗಿದೆ.</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>ಫೋನ್‌ನಲ್ಲಿ ಕಾಣುವ ದೃಢೀಕರಣ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ.</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಸಂಖ್ಯೆ</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>ಕೋಡ್</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇರುವ ಫೋನ್‌ನ BellTeamನಲ್ಲಿ ಈ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ಸ್ಕ್ಯಾನ್ ಆಗದಿದ್ದರೆ ಕೆಳಗಿನ ಕೋಡ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>ಫೋನ್‌ನಿಂದ ಚಂದಾದಾರಿಕೆ ವರ್ಗಾಯಿಸಿ</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>ಫೋನ್ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>ಅನುಮತಿಸಿದ ಸಾಧನಗಳಿಲ್ಲ.</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>ಅನುಮತಿಸಿದ ಸಾಧನಗಳು</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಸಂಪರ್ಕ ಗುರಿ ಇನ್ನೂ ಹೊಂದಿಸಿಲ್ಲ.</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>ಆ ಸಾಧನವನ್ನು ಈಗಾಗಲೇ ಬಳಸಬಹುದು.</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>ವಾರಕ್ಕೆ</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>ತಿಂಗಳಿಗೆ</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>ಪ್ರತಿ 3 ತಿಂಗಳಿಗೆ</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>ಪ್ರತಿ 6 ತಿಂಗಳಿಗೆ</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>ವರ್ಷಕ್ಕೆ</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>ಮರುಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>ಸೈನ್ ಔಟ್</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಆಗಿದೆ</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>Google ಮೂಲಕ ಸೈನ್ ಇನ್ ಆಗಿದೆ</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ.</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>ಬ್ರೌಸರ್ ಸೈನ್ ಇನ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>Appleನಲ್ಲಿ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>ರದ್ದುಮಾಡಿ</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>Google ಮೂಲಕ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>ಈ ಖಾತೆಯಲ್ಲಿ ಲಾಗಿನ್ ಆಗಿರುವ ಇತರ ಎಲ್ಲ ಸಾಧನಗಳನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ. ಈ ಸಾಧನವನ್ನು ಬಳಸುತ್ತಿರಬಹುದು. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಮೊದಲು ಬಳಸಿದ ಸೈನ್ ಇನ್ ವಿಧಾನವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>ಈ ಖಾತೆಯಲ್ಲಿ ಲಾಗಿನ್ ಆಗಿರುವ ಇತರ ಎಲ್ಲ ಸಾಧನಗಳನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ. ಈ ಸಾಧನವನ್ನು ಬಳಸುತ್ತಿರಬಹುದು. Google ಮೂಲಕ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>ಇತರ ಎಲ್ಲ ಸಾಧನ ನಿಲ್ಲಿಸಿ</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>ಖಾತೆ ಮತ್ತು ಚಂದಾದಾರಿಕೆ</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿದ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲಿ ಖರೀದಿಸಲಾಗುವುದಿಲ್ಲ. ಚಂದಾದಾರಿಕೆ ಇರುವ ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಿಂದ ಹಸ್ತಾಂತರಿಸಿ.</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಸಕ್ರಿಯ ({0})</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>iPhone, iPad ಅಥವಾ Macನಲ್ಲಿ ಖರೀದಿಸಿ, ಈ ಸರ್ವರ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>ಮೊದಲ ತಿಂಗಳು ಉಚಿತ</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>ಚಂದಾ ನಿರ್ವಹಣೆ/ರದ್ದು</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>ಮುಂದಿನ ನವೀಕರಣವಿಲ್ಲ. {0:yyyy年M月d日 H:mm}ವರೆಗೆ ಬಳಸಬಹುದು.</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>ಈ ಆ್ಯಪ್‌ಗೆ ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ. ಉಚಿತವಾಗಿ ಬಳಸಲು, ಪ್ರಕಟಿತ ಮೂಲ ಕೋಡ್‌ನಿಂದ ನೀವೇ ಬಿಲ್ಡ್ ಮಾಡಿದ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ.</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>ತಿಂಗಳಿಗೆ 980 ಯೆನ್ (ತೆರಿಗೆ ಸಹಿತ)</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>ಖರೀದಿ</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>ಉಚಿತ ಅವಧಿ ಸಕ್ರಿಯವಾಗಿದೆ.</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಖರೀದಿಸಲಾಗುವುದಿಲ್ಲ. {0}ನಲ್ಲಿ ಖರೀದಿಸಿದ ಚಂದಾದಾರಿಕೆಯನ್ನು ಇದೇ ಸರ್ವರ್‌ನ ಈ ಆ್ಯಪ್‌ನಲ್ಲೂ ಬಳಸಬಹುದು.</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>ಮಾನ್ಯತೆ: {0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>ಖರೀದಿ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>ಕೀ {0}ಗೆ ಸೇರಿದೆ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. “ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ” ಒತ್ತಿರಿ.</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac ಸಂಪರ್ಕವನ್ನು ನಿರಾಕರಿಸಿದೆ. Macನ “ಸಿಸ್ಟಂ ಸೆಟ್ಟಿಂಗ್‌ಗಳು &gt; ಸಾಮಾನ್ಯ &gt; ಹಂಚಿಕೆ”ಯಲ್ಲಿ “ರಿಮೋಟ್ ಲಾಗಿನ್” ಆನ್ ಆಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0} ಸಂಪರ್ಕವನ್ನು ನಿರಾಕರಿಸಿದೆ. {1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>ಈ ಕೀ ಇನ್ನೂ {0}ನಲ್ಲಿ ಇಲ್ಲದಿರಬಹುದು.</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>{0} ಅನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. {1} ಆನ್ ಆಗಿದ್ದು ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ. ಆನ್ ಆದಾಗ ಸ್ವಯಂ ಮುಂದುವರಿಯುತ್ತದೆ.</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>ಸಾಧನ ನಿದ್ರೆಯಲ್ಲಿದೆ ಅಥವಾ ನೆಟ್‌ವರ್ಕ್ ಮೂಲಕ ತಲುಪುತ್ತಿಲ್ಲ. ಅದು ಎಚ್ಚರವಾದಾಗ ಸ್ವಯಂ ಮುಂದುವರಿಯುತ್ತದೆ.</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH ಕೀ ಇನ್ನೂ ಇಲ್ಲ ಅಥವಾ ಬಳಸಲಾಗುವುದಿಲ್ಲ. ಕೆಳಗಿನ “ಕೀ” ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>ಈ ಸಾಧನದ ಹೋಸ್ಟ್ ಕೀ ಇನ್ನೂ ವಿಶ್ವಾಸಾರ್ಹವಾಗಿಲ್ಲ ಅಥವಾ ಬದಲಾಗಿದೆ. “ಹೋಸ್ಟ್ ಕೀ ಪರಿಶೀಲಿಸಿ”ಯಲ್ಲಿ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>ಈ ಸಾಧನದ ನೋಂದಣಿ ಸಿಗಲಿಲ್ಲ. ಪಟ್ಟಿಯನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>ಸಂಪರ್ಕವಾಗದ ಕಾರಣವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0} ಬೂಲಿಯನ್ ಅಲ್ಲ.</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux ಯಂತ್ರ</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>ಸಾಧನದ ಆಯ್ಕೆ ಸರಿಯಿಲ್ಲ. ಪಟ್ಟಿಯಿಂದ ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಡ್ರೈವ್‌ನಿಂದ ಆರಂಭವಾಗುವ ಸಾಧನದ ಪೂರ್ಣ ಪಥವಾಗಿರಬೇಕು (ಉದಾ. C:\Users\alice\work\app). ವಿಭಜಕವಾಗಿ “\” ಮಾತ್ರ ಬಳಸಿ; “/”, “.”, “..”, ಖಾಲಿ ವಿಭಜಕ ಅಥವಾ ಕೊನೆಯ “\” ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>ಫೋಲ್ಡರ್ “/”ನಿಂದ ಆರಂಭವಾಗುವ ಸಾಧನದ ಪೂರ್ಣ ಪಥವಾಗಿರಬೇಕು (ಉದಾ. /Users/alice/work/app). “.”, “..”, ಖಾಲಿ ವಿಭಜಕ ಅಥವಾ ಕೊನೆಯ “/” ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>ಸಾಧನ ಮತ್ತು ಫೋಲ್ಡರ್ ಎರಡನ್ನೂ ಸೂಚಿಸಿ. BellTeam ಒಳಗೆ ಚಲಾಯಿಸುವಾಗ ಎರಡನ್ನೂ ಖಾಲಿ ಬಿಡಿ.</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>ಹೋಸ್ಟ್ ಸ್ವರೂಪ ಸರಿಯಿಲ್ಲ. IP ವಿಳಾಸ ಅಥವಾ ಹೋಸ್ಟ್ ಹೆಸರು ಮಾತ್ರ ನಮೂದಿಸಿ.</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>BellTeamನಲ್ಲಿ ಉಳಿಸಿದ ಸಾಧನಗಳ ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ನಿರ್ವಾಹಕರಿಂದ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>ಸಾಧನ ವೈಶಿಷ್ಟ್ಯ ಈಗ ಮುಖ್ಯ ವ್ಯವಸ್ಥೆಯಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ.</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>ಕೀ ವಿಷಯವನ್ನು ಈ ಪರದೆಯಿಂದ ಕಳುಹಿಸುವುದಿಲ್ಲ. ತೆರೆದಿರುವ ಇನ್‌ಪುಟ್‌ನಲ್ಲೇ ನಮೂದಿಸಿ.</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>ಕೀ ಪ್ರಕಾರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಪರದೆಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>ಈಗ ಕೀ ಇನ್‌ಪುಟ್ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam ಸಾಧನದ ಸಂಪರ್ಕವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗಲಿಲ್ಲ. BellTeam ಸರ್ವರ್ ನವೀಕರಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>ಸೆಟಪ್ ನಡುವೆ ಸಾಧನದ ಸಂಪರ್ಕ ಗುರಿ ಬದಲಾಗಿದೆ. ಮತ್ತೆ “ಸೆಟಪ್” ಒತ್ತಿರಿ.</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>ಬಳಕೆದಾರ ಸ್ವರೂಪ ಸರಿಯಿಲ್ಲ. ಸಾಧನಕ್ಕೆ ಲಾಗಿನ್ ಮಾಡುವ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>ಪೋರ್ಟ್ 1ರಿಂದ 65535ರವರೆಗಿನ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು.</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>ಸಾಧನ IDಗೆ ಸಣ್ಣ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರ, ಸಂಖ್ಯೆ ಮತ್ತು ಹೈಫನ್ ಮಾತ್ರ ಬಳಸಿ.</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>ಸಾಧನದ ಮಾಲೀಕರನ್ನು ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>ಇನ್‌ಪುಟ್ ಸ್ವರೂಪ ಸರಿಯಿಲ್ಲ. ಪ್ರತಿ ಕ್ಷೇತ್ರ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>ಇದೇ ಸಾಧನ ID ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಬೇರೆ ID ಬಳಸಿ.</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>ನಮೂದಿಸಿದ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಸಾಧನದ ಪ್ರಸ್ತುತ ಹೋಸ್ಟ್ ಕೀಗೆ ಹೊಂದಲಿಲ್ಲ. ಮರುವಿಶ್ವಾಸ ಮಾಡಿಲ್ಲ. ಸಾಧನದಲ್ಲಿ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>ಈ {0} ಪಾಸ್‌ವರ್ಡ್ ಲಾಗಿನ್ ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ. {1} ಸೆಟ್ಟಿಂಗ್ ಬದಲಿಸಿ ಅಥವಾ ಬೇರೆ ವಿಧಾನದಲ್ಲಿ ಕೀ ಸೇರಿಸಿ.</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>ಸೇರಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>ಸೇರಿಸುವಾಗ ಸಾಧನದ ಸಂಪರ್ಕ ಗುರಿ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>{0}ಗೆ ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ. {1} ಆನ್ ಆಗಿದ್ದು ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>SSH ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಕೆಳಗಿನ “ಕೀ”ಯಲ್ಲಿ ಮರುಸೆಟಪ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>{0}ಗೆ ಕೀ ಸೇರಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>ಆ ಸಾಧನದ ಮಾಲೀಕ</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>ನನ್ನ ಸಾಧನ</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port ಪೂರ್ಣಾಂಕವಲ್ಲ.</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿ ಓದಿದ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ “SHA256:”ನಿಂದ ಆರಂಭವಾಗಿ ನಂತರ 43 ಅಕ್ಷರಗಳಿರಬೇಕು. ಸಾಧನದಲ್ಲಿ ತೋರಿದಂತೆಯೇ ನಮೂದಿಸಿ.</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>ಸಾಧನ IDಯಲ್ಲಿ ಸಣ್ಣ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರ, ಸಂಖ್ಯೆ ಮತ್ತು ಹೈಫನ್ ಇರಲಿ; ಮೊದಲ ಅಕ್ಷರ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರ ಅಥವಾ ಸಂಖ್ಯೆಯಾಗಿರಲಿ (ಉದಾ. owner-macbook).</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>ಹೋಸ್ಟ್‌ಗೆ IP ವಿಳಾಸ ಅಥವಾ ಹೋಸ್ಟ್ ಹೆಸರು ಮಾತ್ರ ನಮೂದಿಸಿ (ಉದಾ. 192.168.1.12). user@, ಪೋರ್ಟ್ ಅಥವಾ ಪಥ ಸೇರಿಸಬೇಡಿ.</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>ಬಳಕೆದಾರ ಎಂದರೆ ಸಾಧನಕ್ಕೆ ಲಾಗಿನ್ ಮಾಡುವ ಹೆಸರು (ಉದಾ. alice).</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>ಪೋರ್ಟ್ 1ರಿಂದ 65535ರವರೆಗಿನ ಸಂಖ್ಯೆ (ಸಾಮಾನ್ಯವಾಗಿ 22).</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>ಸ್ಥಿತಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮರುಸಂಪರ್ಕವಾದಾಗ ಮುಂದುವರಿಯುತ್ತದೆ…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>ಸಾಧನ ಸ್ವರೂಪ ಸರಿಯಿಲ್ಲ.</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>terminalId ಇಲ್ಲ.</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>ಮೊದಲು ಈ {0} ಪರಿಶೀಲಿಸಿ. ಹೋಸ್ಟ್ ಕೀ ಪರಿಶೀಲಿಸುವವರೆಗೆ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳುವುದಿಲ್ಲ.</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>ಮೊದಲು SSH ಕೀ ಸೆಟಪ್ ಮಾಡಿ. ಸೇರಿಸಲು ಇನ್ನೂ ಕೀ ಇಲ್ಲ.</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>ಈಗ ಪಾಸ್‌ವರ್ಡ್ ಇನ್‌ಪುಟ್ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>ಈ BellTeam ಇನ್ನೂ ಆ್ಯಪ್‌ನಿಂದ {0}ಗೆ ಕೀ ಸೇರಿಸುವುದನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>ಮರುಸೆಟಪ್</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>ಸೆಟಪ್</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿರುವ ಕೀ</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>BellTeamನಲ್ಲಿ ಉಳಿಸಿದ ಕೀ</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>Windowsನ “ಸೆಟ್ಟಿಂಗ್‌ಗಳು &gt; ಸಿಸ್ಟಂ &gt; ಐಚ್ಛಿಕ ವೈಶಿಷ್ಟ್ಯಗಳು”ಯಲ್ಲಿ OpenSSH Server ಸೇರಿಸಿ, sshd ಸೇವೆ ಆರಂಭಿಸಿ.</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>Linuxನಲ್ಲಿ openssh-server ಸ್ಥಾಪಿಸಿ, sshd ಆರಂಭಿಸಿ (systemctl enable --now ssh).</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>Macನ “ಸಿಸ್ಟಂ ಸೆಟ್ಟಿಂಗ್‌ಗಳು &gt; ಸಾಮಾನ್ಯ &gt; ಹಂಚಿಕೆ”ಯಲ್ಲಿ “ರಿಮೋಟ್ ಲಾಗಿನ್” ಆನ್ ಮಾಡಿ.</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>ಸಂಪರ್ಕವಾಗಿದೆ</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>ಸಂಪರ್ಕವಾಗಿಲ್ಲ</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>ಈ BellTeam ಇನ್ನೂ ಆ್ಯಪ್‌ನಿಂದ ಕೀ ಸೆಟಪ್ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>Claude Code ನವೀಕರಣ ಫಲಿತಾಂಶ ಓದಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0} ಸ್ಟ್ರಿಂಗ್ ಅಲ್ಲ.</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>ಸೆಟಪ್ ಬಾಕಿ</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code ನವೀನವಾಗಿದೆ{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>({0} → {1})</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>Claude Code ನವೀಕರಿಸಲಾಗಿದೆ{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>Claude Code ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಈಗಿರುವ ಆವೃತ್ತಿಯನ್ನೇ ಬಳಸಲಾಗುತ್ತದೆ</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH ಕೀ</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo ಕೀ</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>{0}ಗೆ ಕೀ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>ಈ PCಯ IPv4 ವಿಳಾಸ ಓದಲಾಗಲಿಲ್ಲ. ಹೋಸ್ಟ್ ನಮೂದಿಸಿ.</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>ಈ PC ಡೊಮೇನ್ ಖಾತೆಯಿಂದ ಲಾಗಿನ್ ಆಗಿದೆ. ಬಳಕೆದಾರ ಕ್ಷೇತ್ರದಲ್ಲಿ SSH ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡುವ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಫೈಲ್ ಇಲ್ಲ ({0}). OpenSSH Server ಸೇರಿಸಿ, “OpenSSH SSH Server” ಸೇವೆಯನ್ನು ಒಮ್ಮೆ ಆರಂಭಿಸಿ, ನಂತರ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.{1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಫೈಲ್ ಓದಲಾಗಲಿಲ್ಲ (ಓದಲು ಅನುಮತಿಯಿಲ್ಲ).{0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಫೈಲ್ ಓದಲಾಗಲಿಲ್ಲ (ತೆರೆಯಲಾಗಲಿಲ್ಲ).{0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಫೈಲ್ ed25519 ಕೀ ಅಲ್ಲ ({0}).{1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಫೈಲ್ ಸ್ವರೂಪವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಯಾವುದೇ ವಿಶ್ವಾಸವನ್ನು ದಾಖಲಿಸಲಾಗಿಲ್ಲ. {0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>ಈ PCಯ ಹೋಸ್ಟ್ ಕೀ ಓದಲಾಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>Windowsನ “ಸೆಟ್ಟಿಂಗ್‌ಗಳು &gt; ಸಿಸ್ಟಮ್ &gt; ಐಚ್ಛಿಕ ವೈಶಿಷ್ಟ್ಯಗಳು”ನಲ್ಲಿ OpenSSH ಸರ್ವರ್ ಸೇರಿಸಿ, ಸೇವೆಗಳಲ್ಲಿ “OpenSSH SSH Server” ಪ್ರಾರಂಭಿಸಿ.</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH ಸರ್ವರ್ ಆನ್ ಆಗಿಲ್ಲ.</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>OpenSSH ಸರ್ವರ್ ಆನ್ ಆಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>“ಇತರೆ ವಿಧಾನ”ದಲ್ಲಿ ಬೆರಳಚ್ಚು ನಮೂದಿಸಿ ಪರಿಶೀಲಿಸಬಹುದು.</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>ಈ ವಿಳಾಸದಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿರುವುದು ಈ PC ಅಲ್ಲ. ಹೋಸ್ಟ್ ನಮೂದನ್ನು ಪರಿಶೀಲಿಸಿ. ಯಾವುದೇ ವಿಶ್ವಾಸವನ್ನು ದಾಖಲಿಸಲಾಗಿಲ್ಲ.</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>ಪರಿಶೀಲಿಸುವಾಗ Deviceನ ಸಂಪರ್ಕ ಗುರಿ ಬದಲಾಗಿದೆ. “ಈ PC ಪರಿಶೀಲಿಸಿ” ಅನ್ನು ಮತ್ತೆ ಒತ್ತಿ.</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>BellTeam ಈಗ ಈ PCಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. PC ಎಚ್ಚರದಲ್ಲಿದೆಯೇ ಮತ್ತು ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಒತ್ತಿ.</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>ಸ್ವೀಕೃತ · ಪೂರ್ಣತೆ ದೃಢಪಟ್ಟಿಲ್ಲ</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>ಪೂರ್ಣತೆ ದೃಢಪಡದ ಗುರಿಗಳಿವೆ</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>ಚಿತ್ರವಿರುವ ಸಂದೇಶಗಳನ್ನು ಇನ್ನೂ ಫಾರ್ವರ್ಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ. ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಹೊಸ ಸಂದೇಶವಾಗಿ ಕಳುಹಿಸಿ.</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>ಫಾರ್ವರ್ಡ್ ಮಾಡಬೇಕಾದ ಸಂದೇಶ ಸಿಗಲಿಲ್ಲ. ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>ಪ್ರತಿ ಫೈಲ್ 20MiBವರೆಗೆ, ಒಮ್ಮೆ 5ರವರೆಗೆ ಮಾತ್ರ. ಗಾತ್ರ ಕಡಿಮೆ ಮಾಡಿ ಅಥವಾ ವಿಭಜಿಸಿ ಕಳುಹಿಸಿ.</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>ಫಾರ್ವರ್ಡ್ ವಿಷಯವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>d MMM (ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>ಫಾರ್ವರ್ಡ್</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>ಹಂಚಿಕೆ · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>ಹಂಚಿಕೆ</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>(ಚಿತ್ರ)</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>ಮೂಲ ಸಂದೇಶ ಸಿಗಲಿಲ್ಲ</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>ಚಿತ್ರವಲ್ಲದ ಫೈಲ್‌ಗಳನ್ನು ಇನ್ನೂ ಹಂಚಲಾಗುವುದಿಲ್ಲ. ಫೈಲ್ ತೆಗೆದು, ಪಠ್ಯ, URL ಮತ್ತು ಚಿತ್ರಗಳನ್ನು ಮಾತ್ರ ಕಳುಹಿಸಿ.</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>ಹಂಚಿಕೆ ವಿಷಯವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಪಠ್ಯ 20,000 ಅಕ್ಷರಗಳವರೆಗೆ ಮತ್ತು URLಗಳು 20ರವರೆಗೆ ಮಾತ್ರ.</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>ಸ್ವೀಕೃತಿ ಪರಿಶೀಲನೆ</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>ಸ್ವೀಕೃತ · ಅನ್ವಯ ಬಾಕಿ</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>ರದ್ದು</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>ತಲುಪಿದೆ</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>ವಿತರಣೆ ವಿಫಲ</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>ಮೂಲ ಸಂದೇಶ ತೋರಿಸಲಾಗುವುದಿಲ್ಲ</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>Update ಮಾಹಿತಿಯ ಪ್ರತಿಕ್ರಿಯೆ ಸ್ವರೂಪವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>Update ಯೋಜನೆಯ ಪ್ರತಿಕ್ರಿಯೆ ಸ್ವರೂಪವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>Update ಯೋಜನೆಯ ಗುರಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>ಫಲಿತಾಂಶ ತಿಳಿಯದ ವಿನಂತಿಯ ಅದೇ ಯೋಜನೆಯನ್ನು ಕಾರ್ಯಗತಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ. ಮೂಲ ವಿನಂತಿಯನ್ನು ವಿಚಾರಿಸಿ ಅಥವಾ ಹೊಸ ಯೋಜನೆ ಪಡೆಯಿರಿ.</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>ಅದೇ Update ವಿನಂತಿಯ ಫಲಿತಾಂಶವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಮರುಕಳುಹಿಸದೆ ವಿಚಾರಿಸಿ.</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>Update ಯೋಜನೆ ಪರಿಶೀಲಿಸಿ, ಅಗತ್ಯ ಮರುಪ್ರಾರಂಭಕ್ಕೆ ಸಮ್ಮತಿಸಿ.</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>Update ಸ್ವೀಕರಿಸಲಿಲ್ಲ. {0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>ಸ್ವೀಕೃತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ವಿನಂತಿ ID {0} ಫಲಿತಾಂಶವನ್ನು ವಿಚಾರಿಸಿ. Update ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಕಳುಹಿಸುವುದಿಲ್ಲ. {1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>ಸ್ವೀಕರಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>ಸ್ವೀಕೃತ</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>ಸ್ವೀಕರಿಸಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗದು</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>ಬಳಸಲಾಗದ ಆವೃತ್ತಿ</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>ಪ್ರಕಟಿತ ಆವೃತ್ತಿಗೆ ಹೊಂದಿದೆ</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>ಪಡೆಯಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>ಹೊಂದಾಣಿಕೆ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>Update ವಿಫಲವಾಗಿದೆ</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>Update ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಕಾರಣವನ್ನು “ವಿವರಗಳು”ನಲ್ಲಿ ನೋಡಿ.</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>Update ಆಗಿದೆ</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>{0} ಅನ್ನು ಹೊಸ ಆವೃತ್ತಿಗೆ Update ಮಾಡಲಾಗಿದೆ.</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>{0} ಅನ್ನು Update ಮಾಡಬಹುದು</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ.</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>{0} Updateಗಳು ಲಭ್ಯ</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>{0}ಗೆ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ.</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>ಇದು ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಯಲ್ಲಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>ಎಲ್ಲವೂ ಇತ್ತೀಚಿನವು</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>ಸದ್ಯಕ್ಕೆ ಹೊಸ Updateಗಳಿಲ್ಲ.</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>Update ಮಾಡಬಹುದಾದ ಎಲ್ಲವೂ ಇತ್ತೀಚಿನವು</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಮುಖ್ಯ ವ್ಯವಸ್ಥೆಗೆ ಹೊಂದುವ {0} ಆವೃತ್ತಿ ಇನ್ನೂ ಇಲ್ಲ. ಹೊಂದುವ ಆವೃತ್ತಿ ಬಂದಾಗ ಇಲ್ಲಿ Update ಮಾಡಬಹುದು.</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>Update ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>Update ಆಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}. ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯನ್ನು ಮುಚ್ಚಬಹುದು.</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>Update ಫಲಿತಾಂಶ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>Update ಫಲಿತಾಂಶ ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ.</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>ಅಂತರ್ನಿರ್ಮಿತ ಆವೃತ್ತಿ </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>{0}ಕ್ಕೆ Update</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>d MMM H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>ದೃಢಪಟ್ಟಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>ಯಶಸ್ವಿ</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>ಹೊಸ ಆವೃತ್ತಿಗೆ ಬದಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>ಕಾರ್ಯಾಚರಣೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>Update ಪೂರ್ಣ</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>ಫಲಿತಾಂಶ ಪರಿಶೀಲನೆ</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>ಹಿಂತಿರುಗಿಸುವ ಮುನ್ನ ಪರಿಶೀಲನೆ</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>ಹಿಂತಿರುಗಿಸಿ</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>Update ಮಾಡುವ ಮುನ್ನ</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>Update ಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>ಸರ್ವರ್ ಯೋಜನೆ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>ಚಲಾಯಿಸಿ</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>ಆವೃತ್ತಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>ಮೊದಲೇ ಅಳವಡಿಸಿದ ಆವೃತ್ತಿ</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>ಆವೃತ್ತಿ {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>{0} ಪ್ರಕಟಿತ ಆವೃತ್ತಿ</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ಪ್ರಕಟಿತ ಆವೃತ್ತಿ</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಆವೃತ್ತಿ</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>ನೀವು</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>ಉದ್ದೇಶ</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>ಪೂರ್ವಾಪೇಕ್ಷೆ</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>ಯಾವಾಗ</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>ಮಾಡಿ</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>ಮಾಡಬಹುದು</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>ಮಾಡಬೇಡಿ</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>ಕಾರಣ</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>ಪೂರ್ವನಿಯೋಜಿತ</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>ಪ್ರತಿರೂಪ:</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>ಅಂಟಿಸಿದ ಚಿತ್ರ.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>ಫೈಲ್ ಓದಿದ ನಂತರ ಸೇರಿಸಿ.</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>ಫೈಲ್ ಓದಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>ಸರ್ವರ್ ದೃಢೀಕರಣವನ್ನು ನಿರಾಕರಿಸಿದೆ. ಅದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>ಸಂಪರ್ಕಿತ</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ.</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>ಆನ್‌ಲೈನ್</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>{0} ಜನರ ರೂಮ್</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>ರೂಮ್ ಸಂಪಾದಿಸಿ</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>ಸದಸ್ಯರನ್ನು ಸಂಪಾದಿಸಿ</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>ರಫ್ತು ಆಗಲಿಲ್ಲ ({0})</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ ವೇಗ</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>ಈಗ ವರ್ಗಾಯಿಸಲು ಆಗದು.</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>ಕಾರ್ಯಾಚರಣೆಯ ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಮಾಡುವ ಮೊದಲು ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಿ ಪರಿಶೀಲಿಸಿ.
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>ವರ್ಗಾವಣೆ ಸ್ವೀಕೃತವಾಗಿದೆ. ಸಂಭಾಷಣೆ ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ. {0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>ರೂಮ್</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>ಸಂಪರ್ಕಿತ · ಹೊಸ ಸಂದೇಶಗಳು ಬರುತ್ತಿವೆ</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>ಹೊಸ ಸಂದೇಶಗಳ ಸ್ವೀಕಾರ ನಿಂತಿದೆ.</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>ಹೊಸ ಸಂದೇಶಗಳಿಗೆ ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>ಬೆಲ್</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>ಪ್ರದರ್ಶನ ಪರಿಶೀಲನೆಯ ಕೃತಕ ಡೇಟಾ</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>Windows ಆ್ಯಪ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>ತಾಂತ್ರಿಕ ಪಾಲುದಾರ</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>ಇದು ಪ್ರದರ್ಶನ ಪರಿಶೀಲನೆಯ ಕೃತಕ ಡೇಟಾ.</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Windows ಆ್ಯಪ್ ಅಭಿವೃದ್ಧಿ</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ.</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0} ಜನ ಆನ್‌ಲೈನ್</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>ಪಿನ್ ತೆಗೆ</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>ಪಿನ್ ಮಾಡಿ</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>ಕೆಲಸದಲ್ಲಿ</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>ಆನ್‌ಲೈನ್ · ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>ಆಫ್‌ಲೈನ್</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows ಆವೃತ್ತಿಯಲ್ಲೂ ಸಂಭಾಷಣೆ ಸುಲಭವಾಗಿ ಓದಬೇಕು.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**ಚಿತ್ರ・ಕಾರ್ಡ್ ಪ್ರದರ್ಶನ ಪರಿಶೀಲನೆ.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>ಪರಿಶೀಲನಾ ಇನ್‌ಪುಟ್</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>ಯಾವುದರಿಂದ ಆರಂಭಿಸೋಣ?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ರಫ್ತು</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+ಪ್ರೊಫೈಲ್
+
+ಹುದ್ದೆ
+{2}
+
+ಹಿನ್ನೆಲೆ・ರೂಪ・ಸಂಬಂಧ
+{3}
+
+ವ್ಯಕ್ತಿತ್ವ・ಚಿಂತನೆ
+{4}
+
+ಮಾತಿನ ಶೈಲಿ
+{5}
+
+ಹೊಣೆಗಾರ ಕೆಲಸ
+{6}
+
+AI
+AI ಪ್ರಕಾರ: {7}
+ಮಾದರಿ: {8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+ಈ ರೂಮ್‌ನಲ್ಲಿ ಹಂಚುವ ಕೆಲಸ
+{1}
+
+ಭಾಗವಹಿಸುವ ಸದಸ್ಯರು
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>ಎಡಬದಿಯ ಸದಸ್ಯ ಅಥವಾ ರೂಮ್ ಆಯ್ದು, ಸಂಭಾಷಣೆ ಆರಂಭಿಸಿ.</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>ಪ್ರತಿಕ್ರಿಯಿಸುವವರ ಸ್ವಯಂ ಆಯ್ಕೆ ಸೆಟ್ಟಿಂಗ್ ಓದಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>ಉಳಿಸುವಿಕೆ ಸ್ವೀಕೃತವಾಗಿದೆ, ಆದರೆ ಪಟ್ಟಿ ನವೀಕರಣ ಖಚಿತಪಡಿಸಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>ಲಗತ್ತಿಸಿದ ಚಿತ್ರ {0} ತೆಗೆ</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>ಪ್ರತಿ ಸೆಕೆಂಡಿಗೆ ನವೀಕರಣ</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>ಕಳುಹಿಸುವಿಕೆ ಸ್ವೀಕೃತವಾಗಿದೆ. ಸಂಭಾಷಣೆ ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ. {0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>ಚಿತ್ರ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>ಕಳುಹಿಸಿ</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>ಪರದೆ ಖಾಲಿಯಿದೆ</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>ಮುಂದಿನ ಸಂದೇಶದಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>BellTeamಗೆ ಸಂಪರ್ಕಿಸಿಲ್ಲ. BellTeam ತೆರೆದು ಸಂಪರ್ಕಿಸಿ, ನಂತರ ಮತ್ತೆ ಹಂಚಿಕೊಳ್ಳಿ.</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>ಹಂಚಿಕೊಳ್ಳಲು ಏನೂ ಇಲ್ಲ.</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>ಹಂಚಿಕೆ ಸ್ವೀಕೃತವಾಗಿದೆ. ಸಂಭಾಷಣೆ ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ. {0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>ಲಾಗ್ ಔಟ್ ಆಗಿದೆ.</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>ನಿಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>ತಂಡದೊಂದಿಗೆ, ಒಂದೇ ಡೆಸ್ಕ್‌ನಲ್ಲಿ.</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>ಸಂಪರ್ಕ ಗುರಿಯನ್ನು ಹೊಂದಿಸಿ.</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಫಲಿತಾಂಶ ಸಿಗಲಿಲ್ಲ. ಹೊಸ ಕೋಡ್‌ನೊಂದಿಗೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>ಕೋಡ್ ತಪ್ಪಾಗಿದೆ ಅಥವಾ ಈಗಾಗಲೇ ಬಳಸಲಾಗಿದೆ.</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>ಲಾಗಿನ್ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ.</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam ಲಾಗಿನ್ ಸ್ವೀಕರಿಸಲಿಲ್ಲ ({0}).</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>ಕಾರ್ಯಗತಿ ಮೋಡ್ ಬದಲಾವಣೆ</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>ಸೀಟ್ ವಿವರಗಳು</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP ಸ್ಥಿತಿ・ಮರುಸಂಪರ್ಕ</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ಪ್ರಗತಿ ಸ್ಟ್ರೀಮ್</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>ಡೀಫಾಲ್ಟ್ (ಸಮನ್ವಯ)</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>ಡೀಫಾಲ್ಟ್: {0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>{0} ಅವರಿಗೆ</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>ಮೆಮೊರಿ ಮಿತಿ 1〜1024GB ಆಗಿರಲಿ. ಖಾಲಿ ಬಿಟ್ಟರೆ ಕಂಟೇನರ್ ಮಿತಿ ಅನ್ವಯಿಸುತ್ತದೆ.</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>ಮುಂಚಿತ ವಿರಾಮದ ಪ್ರಮಾಣವನ್ನು 10〜95% ಹಾಕಿ.</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>ಜ್ಞಾಪನೆ ತಡೆ ಪ್ರಮಾಣವನ್ನು 15〜99% ಹಾಕಿ.</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>ಮುಂಚಿತ ವಿರಾಮದ ಪ್ರಮಾಣವು ಜ್ಞಾಪನೆ ತಡೆ ಪ್ರಮಾಣಕ್ಕಿಂತ ಕಡಿಮೆಯಿರಲಿ.</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>ಸೀಟ್ ವಿಶ್ರಾಂತಿಗೆ ಹೋಗುವ ಸಮಯವನ್ನು 1〜1440 ನಿಮಿಷಗಳಲ್ಲಿ ಹಾಕಿ.</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>ಅನ್ವಯಿಸಲಾಗುತ್ತಿದೆ. BellTeam ಮರುಪ್ರಾರಂಭವಾಗುವುದರಿಂದ ಸ್ವಲ್ಪ ಹೊತ್ತು ಸಂಪರ್ಕ ಕಡಿತವಾಗಬಹುದು.</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>ಅನ್ವಯಿಸುವಿಕೆ ಪೂರ್ಣಗೊಂಡಿದೆ.</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>ಅನ್ವಯಿಸುವಿಕೆ ವಿಫಲವಾಗಿದೆ.</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>ಸ್ಥಿತಿ ಓದಲು ಆಗಲಿಲ್ಲ ({0}).</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>ಹಿಂದಿನ ಮೆಮೊರಿ ಮಿತಿಗೆ ಮರಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>ಹಿಂದಿನ ಮೆಮೊರಿ ಮಿತಿಗೆ ಮರಳಿಸುವುದೂ ವಿಫಲವಾಗಿದೆ. ಸರ್ವರ್ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>ಹಿಂದಿನ ಮೆಮೊರಿ ಮಿತಿಗೆ ಮರಳಿಸಲು ಆಗಲಿಲ್ಲ. ಸರ್ವರ್ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>ಕಂಟೇನರ್ ಮೆಮೊರಿ ಮಿತಿಯನ್ನು {0}〜{1}GB ಹಾಕಿ. ಖಾಲಿ ಬಿಟ್ಟರೆ ಮಿತಿಯಿಲ್ಲ.</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>ಮೆಮೊರಿ ನಿಯಂತ್ರಣ</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>ಸೀಟ್‌ಗಳು ಬಳಸುವ ಮೆಮೊರಿ ಮತ್ತು ಕಂಟೇನರ್ ಮೆಮೊರಿ ಮಿತಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ.</value></data>
+</root>

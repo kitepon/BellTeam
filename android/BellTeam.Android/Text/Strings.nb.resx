@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Bytt tilkobling</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Angi en HTTPS-adresse for ekstern innlogging.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Logg inn med Cloudflare Access. Kobler til automatisk når du er ferdig.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Kunne ikke bekrefte tilkoblingen etter innlogging. Kontroller adressen.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Åpner innloggingen…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Avslutt abonnementet under «Abonnementer» i Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Den første måneden er gratis (introduksjonstilbud fra Google Play). Etter gratisperioden fornyes abonnementet automatisk hver måned til Google Play-prisen som vises på knappen. Det fortsetter med mindre du avslutter under «Abonnementer» i Google Play minst 24 timer før fornyelsesdatoen.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Abonnementet er via Google Play og avsluttes ikke av denne handlingen. Avslutt det under «Abonnementer» i Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Kunne ikke åpne siden. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Innstillinger for team, AI, enheter og visning</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Om appen</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Appversjon</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Tilkobling</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Tilkoblet server</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Logg ut</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Bruk, betaling og enhetsbytte</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Serveren og veiledningen for førstegangsoppsett er gratis. Du bruker serveren og AI med egne avtaler.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Personvern</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Brukerstøtte</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Ukjent</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Legg ved fil</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Kunne ikke legge ved bildet. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Varslingsregistrering</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Innlogging i Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Kontroll av BellTeam-abonnement</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Relasjonskart</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Nyeste</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Innstillinger</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Fant ikke samtalen fra varslingen. Oppdater listen over medlemmer og rom.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Fant ikke samtalen med medlemmet for Approval Box. Oppdater listen over medlemmer og rom.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Lukk</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Videresend</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Nye meldinger</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Fant ikke samtalen med planmedlemmet. Oppdater listen over medlemmer og rom.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Kontakt mellom medlemmer</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Fant ikke samtalen med medlemmet for relasjonskartet. Oppdater listen over medlemmer og rom.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: svar på del av meldingen</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: svar</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Melding</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Nyeste</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Søk etter medlem eller rom</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Send</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Medlemssvar, hemmelige opplysninger og valg du må ta</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Tilbake</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Åpne innstillinger</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Åpne medlemsinnstillinger</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Legg ved fil</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Avbryt sitering</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Lukk</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Fjern vedlegg</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Vilkår for bruk</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt oss</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Drift</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Trykk én gang til for å logge ut (samtaler og innstillinger på serveren slettes ikke)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Fornyes automatisk hver måned. Det fortsetter med mindre du avslutter under «Abonnementer» i Google Play minst 24 timer før fornyelsesdatoen.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Administrer eller avslutt abonnement</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrollert. Abonnementet er aktivt.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrollert. Fant ikke noe aktivt abonnement.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Tidsplaner</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Mål</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Eksporter samtalen</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Medlem</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Rom</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil og handlinger</value></data>
+</root>

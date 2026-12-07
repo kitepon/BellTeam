@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Змінити адресу</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Для зовнішнього входу вкажіть HTTPS-адресу.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Увійдіть через Cloudflare Access. Після входу з’єднання встановиться автоматично.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Не вдалося перевірити з’єднання після входу. Перевірте адресу.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Відкриваємо сторінку входу…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Щоб припинити підписку, скасуйте її в розділі керування підписками Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Перший місяць безкоштовний (вступна безкоштовна пропозиція Google Play). Після цього підписка щомісяця автоматично поновлюється за ціною Google Play, указаною на кнопці. Вона діє, доки ви не скасуєте її в розділі «Підписки» Google Play щонайменше за 24 години до дати поновлення.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Це підписка Google Play, тому ця дія її не скасує. Скасуйте її в розділі «Підписки» Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Не вдалося відкрити сторінку. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Налаштування команди, AI, пристроїв і вигляду</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Про застосунок</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Версія застосунку</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>З’єднання</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Підключений сервер</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Вийти</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Використання, оплата й новий пристрій</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Сервер BellTeam і посібник із початкового налаштування безкоштовні. Сервер і AI використовуються за вашими власними підписками.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Політика приватності</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Підтримка</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Невідомо</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Прикріпити файл</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Не вдалося прикріпити зображення. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Реєстрація сповіщень</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Вхід до Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Перевірка підписки BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>План</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Зв’язки</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>До нових</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Не знайдено розмову зі сповіщення. Оновіть список учасників і кімнат.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Не знайдено розмову учасника Approval Box. Оновіть список учасників і кімнат.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Закрити</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Переслати</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Нові повідомлення</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Не знайдено розмову учасника плану. Оновіть список учасників і кімнат.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Чат учасників</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Не знайдено розмову учасника схеми зв’язків. Оновіть список учасників і кімнат.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: відповідь на уривок повідомлення</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: відповідь</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Повідомлення</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>До нових</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Пошук учасників і кімнат</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Надіслати</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Відповіді учасників, введення секретних даних і запити на вибір</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Відкрити налаштування</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Відкрити налаштування учасника</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Прикріпити файл</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Скасувати цитування</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Закрити</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Вилучити вкладення</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Умови використання</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Зв’язатися з нами</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Оператор</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Натисніть ще раз, щоб вийти (розмови й налаштування на сервері не видаляються)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Підписка поновлюється щомісяця. Вона діє, доки ви не скасуєте її в розділі «Підписки» Google Play щонайменше за 24 години до дати поновлення.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Керувати або скасувати підписку</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Перевірено. Підписка активна.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Перевірено. Активної підписки не знайдено.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Розклад</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Цілі</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Експортувати розмову</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Учасник</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Кімната</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Профіль і дії</value></data>
+</root>

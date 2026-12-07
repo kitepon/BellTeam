@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>Kunne ikke skrive Apples returlog. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Trukket tilbage</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} trak den tilbage</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Svar</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Vedhæftet: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>Kopieret</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Kopiér genoptagelsestekst</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Sat på hold. Fjern holdet for at svare igen.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruks til AI</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Svar med instruks uden valg</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Fjern hold</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>Sæt på hold</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Se i planen</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Kommentar (valgfri)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Vedhæft fil</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>Kunne ikke vedhæfte. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Maks. 20 MB pr. fil.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box accepterer ikke denne filtype.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>Når du vælger en mulighed, sendes kommentaren og de vedhæftede filer med.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Åbn chatten med {0}</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>Sender svar…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Vælg svar</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Svar</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Annuller</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Svar med en instruks</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Skriv instrukser til AI</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Send instruks</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Forbindelse til opgave</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Åbn opgaven i planen</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Vælg en anmodning for at se den tilknyttede opgave.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Vælg en anmodning for at se detaljerne her.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>AI-anbefaling: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Modtaget {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Frist {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Baggrund</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Åbn link i browser</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Vedhæftet</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Denne anmodning kom fra uden for BellTeam</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Forløb</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Besvaret. Opgaven er færdig.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Anmodningen og opgaven stemmer ikke overens. Tjek det i planen.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>Når du svarer, fuldføres opgaven, og næste opgave kan starte. Hvis svaret ikke afgør det, indsættes en ny anmodning i planen.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Anbefalet</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, anbefalet</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Vedhæftet billede {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Vedhæftet billede</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Prøv nu</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Tjek igen</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>En opgave i planen venter på dette svar</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Frist</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Til listen</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Ekstern</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Besvaret</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Forbundet med planen. Anmodninger knyttes til opgaver i planen.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Afbryd</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Forbind</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Genindlæs</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>Forbindelsen til planen er ikke oprettet endnu. Opret den for at knytte anmodninger til opgaver i planen.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>Forbindelsens status kunne ikke læses. Vent lidt, og genindlæs.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Forbindelse til planen</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Åbn igen</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Approval Box blev muligvis ikke åbnet. Tryk på „Åbn igen“.</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Forbind igen</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Tilbage</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Se alle</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>Skjuler {0} eksterne anmodninger.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>Skjuler {0} BellTeam-anmodninger.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Ingen anmodninger matcher filteret.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Se færdige</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>På hold {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box kan endnu ikke bruges på denne enhed. Svar i Approval Box-appen.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Luk</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Alle</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Eksterne</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Færdige</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, {0} afventer svar</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>Live</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Dagens svar</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Venter</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Haster</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>På hold</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>Tilladelsen udløb. Forbind igen.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Det gemte billede kunne ikke indlæses.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Vælg et medlem.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Vælg {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Billedet kunne ikke indlæses.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Billedoplysningerne kunne ikke indlæses.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Venter på billede</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Aktuelt lille billede</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Aktuelt stort billede</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Skift billede</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Juster billede</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Kontrollerer billeddata…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Tjek gemning</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Annuller valg</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Genindlæs billeddata</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Slet lille billede</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Slet stort billede (brug lille igen)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Træk billedet, og placer det ønskede udsnit i rammen.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Zoom</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Zoom avatarbillede</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Beskæringsfelt for avatar</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Fjern foto</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>Fotoet fjernes, når du gemmer.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Vælg billede</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Billedjustering kan ikke åbnes.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Avatarformatet stemmer ikke.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Billeder</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Billedet kunne ikke indlæses. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Fotoet kunne ikke indlæses.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Originalbilledet kunne ikke gemmes. Vælg et andet billede.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>En grænse er fjernet i Antigravity. Opdatér også registreringen i BellTeam. Fjern den bekræftede grænse for denne konto?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Fjern grænse i Antigravity</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Fjern godkendelse</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Vil du fjerne godkendelsen for Claude {0}? Aktive pladser bruger den nuværende godkendelse, indtil de genstartes. Log ind igen for at bruge den på ny.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Godkendelsen for Claude {0} er fjernet.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Godkendelsen kan ikke fjernes med denne serverversion.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Godkendelsen kunne ikke fjernes. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>Behold</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Fjern registreret grænse</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>{0} grænseregistreringer er fjernet.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>En grænse er fjernet i Claude. Opdatér også registreringen i BellTeam. Fjern den bekræftede grænse for denne plads?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>Ingen fjernede grænser at opdatere. Den aktuelle grænse vises.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>Der er ingen registrerede grænser nu.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Fjern grænse for Claude {0}</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Denne server kan ikke fjerne registrerede grænser.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Log ind på denne server</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Brug serverkode</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Log ind med kode</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Skift server</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Kode fra serverkonsollen</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>Fastgørelse kunne ikke ændres. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Frigør</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Fastgør</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>D-Bus-sessionsbussen blev ikke fundet.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>Kunne ikke vise skrivebordsnotifikation. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Der er ingen forbindelse til D-Bus.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>Notifikationer er stoppet. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Kunne ikke kontrollere opdateringsnotifikationer.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Der er en opdatering. Se den under Update.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Notifikationsindstillingerne kunne ikke ændres. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Åbn</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Der sendes kun notifikationer, mens appen kører.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Notifikationer er slået fra.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Enhedens rolle</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>QR-svar til enhedsgodkendelse</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Overtag fra utilgængelig hovedenhed</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Dette er hovedenheden.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>En anden enheds deltagelseskode</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Godkend en anden enhed</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Kontrollerer…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>Enheden, der viste deltagelseskoden, registreres som underenhed.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Godkend</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Den tidligere hovedenhed afregistreres. Denne enhed bliver hovedenhed, og de øvrige underenheder bevares.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Overtag med Apple</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Overtag med Google</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Åbn dette svar på den enhed, der viste deltagelseskoden.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>Kunne ikke kontrollere enhedens rolle.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Annuller</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Gem</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Resultatet af handlingen kunne ikke kontrolleres. Kontrollér den aktuelle status.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Tilføj mønster</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Tilføj skiftemål</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Alle niveauer</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>Serverens seneste indstillinger kunne ikke indlæses. Dine ændringer er bevaret.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Kontrollerer serverens seneste indstillinger…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Vælg</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>Indstillingerne blev opdateret i et andet vindue. Dine ændringer er bevaret.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Ikke angivet</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Slet</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Angiv rækkefølgen, der skiftes til, når en AI når sin brugsgrænse.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Luk redigering</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Ned</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Ændringer på denne side</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Alle mønstre slettes.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>I mønster {0} og {1} overlapper betingelserne for den primære AI.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Rediger</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Ræsonneringsniveau</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Fallback er endnu ikke konfigureret.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>AI</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>Primær AI</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>Indstillingerne kunne ikke gemmes. Kontrollér den valgte AI, model, ræsonneringsniveau og antal mønstre.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Serverens seneste indstillinger</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Indlæser fallbackindstillinger…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>Betingelserne for den primære AI overlapper. Skift model eller ræsonneringsniveau.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Log ind som ejer for at åbne disse indstillinger.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Mønster {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Højst 10 mønstre.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>Fallbackindstillinger eller tilgængelige modeller kunne ikke indlæses.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Indlæs igen</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Indlæsning prøves automatisk igen.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Overskriv med ændringer</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>Indstillingerne kunne ikke gemmes. Ændringerne er bevaret.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>Fallback-indstillingerne er gemt.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (gemt)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>Gemmer…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Vælg AI og model for hvert trin.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Højst 4 skift pr. mønster.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Skift til {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Fallback</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Fallback kan endnu ikke konfigureres på denne server.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Svaret på lagringen kunne ikke bekræftes. Ændringerne er bevaret.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Op</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Brug serverens indstilling</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Indlæser…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Indstillingerne for ekstrafunktioner kunne ikke læses. Kontrollér forbindelse og godkendelse.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Aktivér</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Registrer de krævede felter før aktivering. Hemmelige værdier sendes ikke til samtalen.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Indstillingerne blev gemt, men kunne ikke anvendes. Kontrollér dem, og gem igen.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Indstillinger</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Indtast kun ved registrering eller ændring</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Ikke angivet</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Ryd gemt værdi ved lagring</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Indstillingerne blev gemt, men kunne ikke anvendes. Luk, og kontrollér den aktuelle status.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Kommentar (valgfri)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Kommentar</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(billede)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Besked til videresendelse</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Videresend til</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Videresend</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 billede</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} billeder</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>{0} ikke-billedfiler (eller for store billeder) blev fjernet, da de endnu ikke kan sendes.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Indhold til deling</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Del med</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Del</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Redigér</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Sæt på pause</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Fortsæt</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Annuller</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Målindstillinger er ikke tilgængelige for dette medlem nu.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>For det aktuelle mål er {0} ikke muligt.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>{0}s mål</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Felt at ændre</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Hvis budgettet er tomt, ændres den aktuelle værdi ikke.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Forbruget nulstilles, hvis formålet ændres.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Samtalen er ændret. Luk denne redigering, og redigér igen fra det aktuelle mål.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Formål</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Tokenbudget</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Gem formål og budget ét ad gangen.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Tokenbudget (valgfrit)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Ikke angivet</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Opdatér mål</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Det aktuelle mål kan ikke bekræftes. Opdatér status.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>Målstatus kunne ikke hentes.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Opdatér status</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Angiv mål</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Mål</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Det angivne mål og den aktuelt hentede status.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Målet kunne ikke indlæses</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Opdatér for at kontrollere.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Det aktuelle mål kan ikke bekræftes</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Opdatér status for at kontrollere.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Intet mål angivet</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>Målet kunne ikke hentes</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Kontrollerer mål</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Mål ikke understøttet</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>På pause</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Godkendelsesstatus for en anden AI blev returneret.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Godkendelsesstatus for en anden konto blev returneret.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Vil du godkende AI igen?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Start ikke</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Opgiv nuværende godkendelse og start</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>AI-installation</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Det officielle websted kunne ikke åbnes. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Brugerkode</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Godkendelseskode fra den officielle side</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Fuldfør godkendelse</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Påkrævede oplysninger</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Send oplysninger</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Godkend igen</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Godkend</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Godkendelsesstatus</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Venter på godkendelse på den officielle side.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Godkendt.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Kontrollér, hvad godkendelsen kræver.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>Godkendelse mislykkedes.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Kontrollerer officiel status.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>Godkendelsesstatus kunne ikke læses.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Godkend på officiel side</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>Status kunne ikke læses. Prøver igen. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>Starter…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>Udklipsholderen er ikke tilgængelig.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>xdg-open kunne ikke startes: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open afsluttede med {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>Kunne ikke åbne i en anden app. Download billedet, og åbn den gemte fil.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>Kunne ikke åbne i en anden app. Ingen app til dette billede blev fundet. Download billedet, og åbn den gemte fil.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Gem billede</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Forbindelse {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>Svaret på påmindelsesindstillinger fra BellTeam kunne ikke læses.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Planindstillinger</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Tilbage til listen</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Når opgaver kan startes eller er i gang, får en ledig ansvarlig besked.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Indlæser indstillinger.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Påmindelser kan ikke ændres på denne server.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>Du har ikke adgang til at læse påmindelsesindstillinger.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>Serveren svarer ikke.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>Indstillingerne fra serveren kan ikke læses.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>Kan ikke oprette forbindelse til serveren.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>Serversvaret kom ikke i tide.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>Indstillingerne kunne ikke indlæses fra serveren.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Prøver igen.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Gemmer indstillinger.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>Indstillingerne kunne ikke gemmes.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Til</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>Fra</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Påmindelse hvert minut</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Ukendt</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, færdig {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, færdig {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Koord.</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Færdig {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Påmind.</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Tal med koordinatoren</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Luk forbindelser</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Forbindelser</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Planer</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Ingen</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, oprettet af {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Ny plan</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Samtalen kunne ikke åbnes. Prøv igen fra hovedvinduet.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Der er endnu ingen afsluttede opgaver.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>Kunne ikke læse mere.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Tilbage til {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Alle planer</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Blokeret</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Tryk for kun at fremhæve dette medlems opgaver</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, koordinatorens plan</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Tilbage til listen</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Forbinder igen</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Færdig</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>I gang</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Blokeret</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} stk.</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>Ingen forbundne opgaver.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Oprettes af</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Åbn samtale</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Du kan ikke åbne en samtale med et medlem uden for listen.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Gå til opgave</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Luk detaljer</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Designnotat</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Slutkriterier</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Godkendelse</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Åbn godkendelse</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Forrige opgave</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Næste opgave</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, aktiv</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>, vælg</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Træ</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Ansvarlig</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historik {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Åbn forbindelser, {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Åbn forbindelser</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Opsig abonnementet via abonnementsstyringen i den butik, hvor du købte det.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Abonnementet blev købt i butikken og opsiges ikke her. Opsig det via abonnementsstyringen i den butik, hvor du købte det.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>Resultatet kunne ikke bekræftes. Opdater den aktuelle status, og kontrollér igen.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Besvaret</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>Medlemmet venter ikke på denne bekræftelse</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Værktøj</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Tilladt</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Afvist</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Tillad</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Afvis</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Andet (svar med tekst)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Svar: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Send</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Bekræft udførelse</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Vælg et svar</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Indlæs hele teksten</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Hele teksten kunne ikke indlæses. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Efter ændring</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Før ændring</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Filændringer</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Afslutningskode {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Noget er udeladt, fordi teksten er for lang til visning.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Log ind på Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>Bekræft BellTeam-abonnement</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Tilføj</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Opret rum</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Behandler</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Prøv at sende den første besked.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>Samtalen kunne ikke indlæses</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Indlæs igen.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Indlæs igen</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Til nyeste</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Stopresultat</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Besked</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter sender · Shift+Enter skifter linje</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Samtale</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Annuller svar</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>Ved samme bord som teamet.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Vælg et medlem eller rum til venstre, og start en samtale.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Søg  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Send  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Eksportér samtale</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Svar til</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Sidepanelets bredde</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Plan (Ctrl+5)</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Indstillinger (Ctrl+,)</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Medlemmer og rum</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Søg medlemmer og rum (Ctrl+K)</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Kontogrænse</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Tidsplan</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Tidsplan (Ctrl+2)</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Mål (Ctrl+3)</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Relationsgraf</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Relationsgraf (Ctrl+4)</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Der er en opdatering. Åbn Opdatering</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Opdatering</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>JSON-fil</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Detaljepanel</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Detaljepanel (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Brug</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Juster billede</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Tilføj medlem</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Opret rum</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Rediger rum</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Vent, til handlingen er færdig, før du skifter side.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Ryd søgning</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Vedhæft fil</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Vedhæft en fil. Slip den her, eller indsæt billeder i feltet</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Stop handlingen</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Send</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Send (Enter)</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Forbind igen</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Forbindelse</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Vent, til handlingen er færdig, før du skifter forbindelse.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Forbind først til notifikationens forbindelse, og åbn derefter Opdateringscenter.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Forbind først til notifikationens forbindelse, og åbn derefter samtalen.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>Notifikationens samtale blev ikke fundet. Opdater listen over medlemmer og rum.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>Det indsatte billede kunne ikke indlæses.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>Vinduets placering kunne ikke gemmes. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Hvorfor den ikke kan startes</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Vent, til handlingen er færdig, før du åbner samtalen.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>Samtalen med Approval Box-medlemmet blev ikke fundet. Opdater listen over medlemmer og rum.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Nye beskeder</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>Samtalen med medlemmet for planen blev ikke fundet. Opdater listen over medlemmer og rum.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} er endnu ikke tilgængelig i Linux-versionen.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Kommunikation mellem medlemmer</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Serverinstallationsguide</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Samtalen med medlemmet for relationsgrafen blev ikke fundet. Opdater listen over medlemmer og rum.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Stop {0}s nuværende handling</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: svar på en del af beskeden</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: svar</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Tal med {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Skriv en besked…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Til nyeste</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>Intet fundet</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Søg medlemmer og rum</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>Linket kunne ikke åbnes. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown-visningen understøtter ikke elementet: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Slet</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Navn</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Enhed og mappe</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Baggrund, udseende og relation</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Personlighed og tankegang</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Tone</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Ansvarsområder</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Profil</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Rumnavn</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Arbejde, der deles i rummet</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Rum</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Rolle</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Standardmodtager</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Slet rum</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Temafarve</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Lilla</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Rosa</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Skift miniature</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Medlem</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Modelkandidaterne kunne ikke indlæses.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Rediger medlem</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (nuværende indstilling)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Tænkedybde</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>Model-id</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Lås AI-indstillinger</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Vælg stort billede</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Se resultat af sletning</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Slet medlem</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Justér miniature igen</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Skift stort billede</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Justér stort billede igen</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Brug lille billede som stort igen</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI-standard</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Andet</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>Forbindelsen blev afbrudt.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Hurtigtilstand</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Låst</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Hjem</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Op</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Aktuel placering</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Vælg denne mappe</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Mappenavn</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Opret</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Ny mappe</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Indlæser enhedslisten…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Administrer enheder</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Indlæs igen</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Mappe</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Vælg mappe</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Angiv sti</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Andre metoder</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Dette BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (registrering ikke fundet)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Dette BellTeam understøtter endnu ikke registrering af enheder</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Dette BellTeam understøtter endnu ikke medlemmers enhedsindstillinger</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Den gemte enhed “{0}” er ikke registreret. Vælg en anden, eller registrer enheden igen.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Ikke valgt</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Kører i dette BellTeam (som hidtil).</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Pladsen starter i denne mappe på den valgte enhed. Mappen er en absolut sti på enheden. Der oprettes ingen BellTeam-filer i den.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Kørselssted</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (kun maskintilstand)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Klon</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Svar med citat</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Svar</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Kopiér</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Svar til {0}: {1}. Tryk for at gå til den oprindelige besked.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Kopiér denne besked</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Videresend denne besked</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Svar på denne besked</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Du er logget ind. Kontrollér, og start samtalen med guiden.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Login mislykkedes. Se den viste årsag.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Venter på officielt login.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Åbn den officielle side</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>Den officielle URL kunne ikke bekræftes. Opdater status.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Send loginkode</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Handlingens mål kunne ikke bekræftes. Opdater status.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Start BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Vælg først den AI, du vil bruge, og log ind på den officielle side. Fortsæt derefter opsætningen i samtale med guiden.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officielt login</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Bekræft login og start</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Opdater loginstatus</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Skift AI</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Loginvinduet er opdateret. Kontrollér status, før du fortsætter.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Gennemfør officielt login, og kontrollér igen.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Loginkode</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Ingen indstillinger til 1Password-integrationen.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Servicekontotoken</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Se, hvordan det oprettes</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Det indsatte token vises ikke efter lagring og sendes ikke til samtalen.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Indstillingerne kunne ikke indlæses</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Indsæt et token, der starter med ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Kontrollerer integrationen…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Gemt, men visningen kunne ikke opdateres ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Gem og test integrationen</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Integrer med 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI og betjening</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>AI-type</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Foretrukken model</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Ønsket tankedybde</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Konto</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Se Bot-skærm</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Genstart samtalesession</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Stort billede – handlinger</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Lille billede – handlinger</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Online</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Offline</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>Kunne ikke indlæse planlisten. Prøver igen…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Åbn planen “{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Genstarter…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Det store billede kunne ikke indlæses.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Gemmer billedet…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Kontrollér gemmeresultatet for {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Kassér valget for {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Vælg et medlem eller et rum for at se oplysninger her.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Deltagende medlemmer</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Samtalen blev genstartet.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>Abonnementsstatus kunne ikke bekræftes. Kontrollér igen. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>Billedet blev kopieret</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Forrige billede (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Næste billede</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Næste billede (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Luk (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Download</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Download (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Åbn i en anden app</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Åbn i en anden app (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Kopiér billede</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Kopiér billede (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Forrige billede</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Kan ikke indlæse billedet</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>Åbnet i en anden app</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Indlæser…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>Billedet er ikke indlæst.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Intet vindue.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>{0} er gemt</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Åbn {0} billeder</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Åbn billede</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Indlæser billede…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrer efter navn eller boks</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Indtastningsmetode</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Resultatet kunne ikke bekræftes. Luk, og tjek den nyeste status.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Indtast hemmelighed</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Ukendt svarstatus: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Åbn sikkert inputfelt</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Registreret</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Indtastning annulleret</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Ukendt inputstatus: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI blev ikke underrettet. Meld færdig i chatten.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Vælg</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Afvis indtastning</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Vil du slette denne tidsplan?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Kør nu</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Tidsplan for {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Vælg en ansvarlig.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Indtast kørselstidspunkt.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>sø</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>ma</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>ti</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>on</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>to</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>fr</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>lø</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Én gang</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Hver time</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Dagligt</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Ugentligt</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Dagsinterval</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Timeinterval</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron-udtryk</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min.</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Rediger tidsplan</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Tilføj tidsplan</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Det næste for teamets arbejde.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Tidsplaner kunne ikke indlæses</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Ingen tidsplaner</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Tilføj med + øverst til højre.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Medlem/rum</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Gentagelse</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Kørselsdag</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Kørselstid</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Kørselstidspunkt</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minut i timen</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Tid</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>Hver {0}. dag</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Startdato</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>Hver {0}. time</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Start kl. {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Slut kl. {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Kørselsminut</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Navn</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Handling</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Tidspunkt</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Type</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Kommando</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Opgave</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Kommando, der køres</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Reducer</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Forøg</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (time)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (minut)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Der bedes om tilladelse</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Ciffer {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Skærm for {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Annuller</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>Bekræft</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Afbryd</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Tal</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Venstre</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Op</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Ned</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Højre</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Tilbage til profil</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot-skærm</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Afventer svar</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Kører</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Stoppet</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>Kan ikke bekræftes</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Læs kørselshistorik</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Se og besvar godkendelser</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Besvar spørgsmåls- og godkendelseskort</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Skift kørselstilstand</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Hent detaljer om pladsen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Komprimer samtalen</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Gennemgå</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>Betjen MCP</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Fortryd ændringer</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Pladsens driftsstatus</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Understøttelse pr. handling</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>Medlemmet blev ikke fundet.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>Pladsens detaljer kan ikke tjekkes nu.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Understøttet</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>Ikke understøttet</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Luk</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Standardmodel</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Gældende model {0} · tænkningsdybde {1} · tilstand {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>Indstillingerne for den aktive plads er ikke bekræftet.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Pladsstatus</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>Pladsstatus for {0}</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>Indstillingerne for den aktive plads kan ikke hentes.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Henter pladsstatus…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>Pladsens MCP-servere</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Modelindstillinger for {0}</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok understøtter ikke Plan-tilstand.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Forbind igen</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Opdater</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Gemt model {0} · tænkningsdybde {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Gemte tilstande {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Tilstanden er gemt. Anvendelsen på den aktive plads er ikke bekræftet.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Modelindstillingerne er gemt.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan fra</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan til</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Tilstanden er gemt og sendt til den aktive plads.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Med godkendelse</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>Pladsstatus kunne ikke hentes. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Ubekræftet</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Profil og dine regler</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Kun indtoning</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Glider op nedefra</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>AI, der opsummerer arbejdet</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Teamets regler</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Kræver handling</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Dig</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Appversion</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>AI-godkendelse</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Bruges, når AI-godkendelsen udløber, eller du vil logge ind med en anden konto.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Én AI i teamet opsummerer “Aktuelt arbejde” på medlemslisten.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Brug af BellTeam</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Selve serveren og opsætningsvejledningen er gratis. Serveren og AI bruges med dine egne abonnementer.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Privatlivspolitik</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Support</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Aktuel forbindelse</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Server</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Loginmetode</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Direkte via samme netværk</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Skift serverforbindelse</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Du vender tilbage til skærmen til valg af server. Samtaler og indstillinger på serveren slettes ikke.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Log ud</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Indstillingerne på denne pc kunne ikke læses. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Sådan åbnes samtaler</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Indstillingen kunne ikke gemmes. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Træder i kraft, når samtalen åbnes igen.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Ekstrafunktioner</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Funktioner uden opsætning er slået fra. De kan også opsættes i en samtale med guiden.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>Claude-kontoen kunne ikke bekræftes.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Der er ingen Claude-post på kontolisten.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Samtalehistorikken er adskilt fra den første konto</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Kontrollerer AI-typer…</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI-typerne kunne ikke kontrolleres.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Opdater listen</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Denne serverversion understøtter ikke indstillingen.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Status</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Notifikationer kan ikke indstilles på denne skærm.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Denne enhed</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Modtag notifikationer på denne enhed</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Når du gemmer, oprettes resumeet ikke nødvendigvis med det samme. Tjek resumets status på medlemslisten.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Gemte indstillinger: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>Gemt.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>Indlæser modelvalg…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Vælg</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (ikke blandt de aktuelle valg)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>CLI-standard (uden angivet tænkningsdybde)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Fjern link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Dine regler</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Instruktioner om dig, som hele teamet skal følge.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Indtast et navn.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>Profilen er gemt. Det kunne ikke bekræftes, om dine regler blev gemt.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>Gemt</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>X-URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>GitHub-URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Tilføj link</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Stop AI for alle</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Status for stop af alle kunne ikke indlæses. Kontroller forbindelsen, og prøv igen.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Tjek status igen</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Handlingen mislykkedes. Vent lidt, og prøv igen.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Status kunne ikke opdateres. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Når funktionen slås TIL, sendes en stopkommando til alle medlemmer, og nye anmodninger afvises. Samtaler kan stadig læses.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Forbudsregler</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>Regler, der kontrolleres, før AI bruger værktøjer. Standardreglerne er skrivebeskyttede, og ekstra regler kan redigeres her. Når du gemmer, gælder de fra næste værktøjskald.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Indlæser forbudsregler…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Kun Owner kan se forbudsreglerne.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Denne server understøtter endnu ikke forbudsregler.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Tjenesten for forbudsregler er ikke tilgængelig. Afventer klargøring på serveren.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Forbudsreglerne kunne ikke indlæses: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Standardregler (skrivebeskyttet)  {0} stk.</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Ekstra regler</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Skriv ekstra regler. Gemmer du tomt, slettes alle ekstra regler.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Gemte ekstra regler  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Ingen ekstra regler er gemt.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Kontrollér</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Kontrollerer…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Kontrollen bestod. Endnu ikke gemt.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Linje {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Gemt. Træder i kraft ved næste værktøjskald.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Ikke gemt, fordi kontrollen ikke bestod.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Forbudsreglerne blev ændret i et andet vindue. Dit input er bevaret.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Hent nyeste</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Overskriv med dette</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Det kunne ikke bekræftes, at det blev gemt. Dit input er bevaret. Gem igen.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Løsning: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Stop</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Advarsel</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Kun log</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Kunne ikke sende: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Indlæs igen</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Sender…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Kan ikke åbnes her.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Tilføj maskine</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>Denne PC's værtsnøgle læses ikke i Linux-versionen.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Navn, billede, præsentation og dine regler for teamet</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Appversion og server</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Stop alle AI'er på én gang</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI-konti og den AI, der opsummerer arbejdet</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Maskiner og nøgler til medlemmernes pladser</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Indstillinger til bl.a. notifikationer</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Modtag beskeder fra medlemmer på denne enhed</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Forbundet server og loginmetode</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Sådan åbnes samtaler</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Priser og abonnementer på server og AI</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Opdatér serverens komponenter</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>Kunne ikke åbne siden. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>Om appen</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Stop alle</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI-indstillinger</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Maskiner</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Notifikationer</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Visning</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Brug og betaling</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Forbindelsen til det eksisterende vindue mislykkedes. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Kunne ikke oprette forbindelsen til ét vindue pr. bruger: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Jeg vil konfigurere dette</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kunne ikke kopiere. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Altid sammen med dit team.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Log ind og begynd</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Opret sikker forbindelse med Cloudflare Access</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>Login i browseren er endnu ikke tilgængeligt på Linux.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Kunne ikke åbne browseren. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Det indbyggede materiale {0} blev ikke fundet.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Kontrollér igen</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json mangler {0}.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Lad AI konfigurere</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Åbn GitHub i browseren</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Åbn PC-vejledning og installationsfiler</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Kør BellTeam på din PC eller server, og opret forbindelse fra denne app.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Første gang</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Fra Docker-opsætning til appforbindelse</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har du allerede en server</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>På samme maskine skal du indtaste http://localhost:18891; på en anden maskine BellTeam-URL'en på LAN'et. Brug HTTPS til eksterne forbindelser.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Fortsæt</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kunne ikke oprette forbindelse</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Åbner BellTeam</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>URL til BellTeam-forbindelse</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopiér vejledningens URL</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiér GitHub-URL og anmodning</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Vil du fjerne {1} fra “{0}”?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Når den fjernes, kan der ikke oprettes forbindelse til maskinen, før nøglen angives igen. Et afventende inputfelt annulleres også.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Når den fjernes, stopper opgaver, der kræver sudo, indtil nøglen angives igen. Et afventende inputfelt annulleres også.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Vil du slette registreringen af “{0}”?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Indstillingerne for medlemmer på denne maskine og ikke-leverede beskeder bevares. Vælg deres “Maskine og mappe” igen senere.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Slet registrering</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Er ændret</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Er betroet</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Hvis BellTeam-appen mangler på {0}, eller kontrollen fejler, skal du indtaste det fingeraftryk, der er aflæst på maskinen.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Bekræft værtsnøgle</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Bekræft med fingeraftrykket, at du virkelig forbinder til “{0}”. Kør følgende kommando på maskinen, og indtast det viste fingeraftryk, der begynder med “SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Sådan kontrolleres det</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Fingeraftryk set af serveren</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Fingeraftryk læst på maskinen</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam læser maskinens nøgle igen og viser kun tillid, hvis den matcher det indtastede fingeraftryk. Ellers ændres intet.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Angiv først en SSH-nøgle. Uden den kan BellTeam ikke læse maskinens værtsnøgle.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Konfigureret</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Påkrævet. Uden den kan der ikke oprettes forbindelse til maskinen.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Valgfri. Ikke nødvendig på din egen maskine.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Venter på input. Hvis feltet lukkes, kan det åbnes igen med “{0}”.</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Fjern</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Ikke kontrolleret endnu</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Servervejledning: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Forbindelse mulig: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Indsæt denne nøgle på {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Kontrollér forbindelse</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Kontrollerer…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Vært</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Bruger</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Port</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Ejer</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Test forbindelse</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Opretter én SSH-forbindelse og lukker den straks. Medlemspladsen startes ikke.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Værtsnøgle</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>Værtsnøglen viser, om du virkelig forbinder til denne enhed. Stol kun på den, hvis fingeraftrykket matcher det på enheden.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Nøgle</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Nøglen indtastes kun i nøglefeltet. Du kan først vælge en reference fra 1Password. Hverken indhold eller reference vises her eller i samtaler.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Kontrolleret</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Opdater Claude Code</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Slet enhed</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Der er ingen enheder endnu. Registrer en Mac, Windows PC eller Linux-maskine til medlemspladser.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registrerede enheder</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Bruges til medlemspladser på en Mac, Windows PC eller Linux-maskine uden for BellTeam. For nøgler vises kun status, aldrig indhold.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>Den nyeste liste kunne ikke indlæses. Den tidligere liste vises.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Enheden er ikke registreret. Gå tilbage til listen, og genindlæs den.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Ret felterne markeret med rødt.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Stol på</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Matcher det indtastede fingeraftryk</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Matcher ikke det indtastede fingeraftryk</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam skal bruge det til SSH-forbindelsen.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Det er din egen {0}. Medlemmer kan bruge din Claude-konto.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Det er en anden persons {0}. Den bruger enhedens Claude-login uden at dele din konto.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>SSH- og sudo-nøgler konfigureres på enhedens side efter registrering. Indtast ikke nøgleindhold her.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>SSH-nøglen konfigureres på enhedens side efter registrering. Windows bruger ikke en sudo-nøgle. Indtast ikke nøgleindhold her.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>Der er intet vindue til inputfeltet.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Rediger enhed</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Enheds-ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>SSH-destination</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Vælg enhedens OS. Stiformat og forbindelsesvejledning afhænger af OS.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Min enhed</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Enhedens ejer</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Navnet kan ikke ændres senere. Brug små engelske bogstaver, tal og bindestreger.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>Enheds-ID kan ikke ændres.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Nogle funktioner kræver kontrol</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Ændringer</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Hvad vil du opdatere?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Denne opdatering kan ikke anvendes i den aktuelle tilstand. Prøv igen senere.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Jeg forstår, at samtaler og processer sættes på pause</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Bemærk: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>Anmodnings-ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Modtaget: {1} / Kørsel: {2} / Driftskontrol: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Denne opdatering</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Forrige opdatering</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>Plan-ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Udløber: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Gemt handlingsresultat</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Modtaget: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Hentefejl: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Detaljer</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>I drift: {0} / Udgivet: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Sammenligning: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Opdatering: ikke mulig ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Brug: ikke mulig{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Seneste job: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Joblog</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Handlingen kunne ikke fuldføres. Se "Detaljer".</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Opdater</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Opdater igen</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Kontrollér status</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Vælg en anden opdatering</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Jobstatus</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>Job-ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Funktion</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Opdateringsplanen kunne ikke hentes. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Funktionsproblemer</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Løst</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Problem</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · gentagne genstarter · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Genstarter: {0} / periode (sek.): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Ikke observeret</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Seneste afslutningskode: {0} / signal: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Seneste årsag: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Opdateringsresultatet kunne ikke kontrolleres. Samme anmodning forespørges igen. Opdateringen sendes ikke igen. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, arbejder, siden {1} min.</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, opgavens modtager</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Opgave fra {0} til {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Ingen medlemmer arbejder lige nu</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Fejl i relationsdiagrammet: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Relationsdiagrammet er ikke tilgængeligt på denne server endnu</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Opretter forbindelse igen…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Svaret fra relationsdiagrammet kunne ikke læses. Opretter forbindelse igen…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Nogle oplysninger mangler</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Hovedvinduet kunne ikke åbnes: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Dig og teamet</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI og medlemmer</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Notifikationer og visning</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Forbindelser og integrationer</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Serveradministration</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Konto- og enhedsoverførsel</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>AI-godkendelse og skift</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>Teamets hjælpe-AI</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Integrationer</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Avanceret</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Brug, betaling og enhedsskift</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Dine regler, som teamet følger</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Forbudsregler for hele teamet</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>Godkend AI-konti, og skift ved brugsgrænser</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Arbejdsoversigter og automatisk valg af svarer i rum</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Opkald, 1Password og andre eksterne tjenester</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Avancerede indstillinger til diagnostikintegration m.m.</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatisk valg af svarer i rum</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Afsendelse af servernotifikationer</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Ekstern adgang (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visning af AI-tænkning</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Diagnostik og fejlrapporter</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>Gemmer…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} anvendelsesfejl</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Mislykket</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} aktive</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Ikke konfigureret</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Konfigureret</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Anvendelsesfejl</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>BellTeam kører på denne pc</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Opret forbindelse til BellTeam på denne pc</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Hukommelsesstyring</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Angiv hukommelsen til pladser og containerens hukommelsesgrænse.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Hukommelse til pladser</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Når forbruget overstiger procenten, sættes inaktive pladser tidligere på pause, og vækning af sovende pladser ved opfølgninger sættes på hold.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Maks. hukommelse til pladser (GB; tom følger containergrænsen)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Procent for tidlig pause (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Procent for at udskyde vækning ved opfølgning (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Tid før inaktive pladser går på pause (min.)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>Gemmer…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>Gemt.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Indtast et tal.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>Indlæser…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>Prøver igen med mellemrum, indtil der er forbindelse.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>Hukommelsesstyring er kun tilgængelig i ejerens indstillinger.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>Hukommelsesstyring kan ikke bruges på denne server.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>Indstillingerne for hukommelsesstyring kunne ikke indlæses.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Indlæs igen</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>Hukommelsesindstillingerne blev ændret et andet sted. De nyeste værdier indlæses.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>Det kunne ikke bekræftes, om der blev gemt. De nyeste værdier indlæses.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>Kunne ikke gemme.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Containerens hukommelsesgrænse</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>Hukommelse til hele containeren. BellTeam genstarter, når ændringen anvendes.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Aktuel grænse</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Serverhukommelse</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Ingen grænse</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Ny grænse (GB; tom betyder ingen grænse)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>Containerens hukommelsesgrænse kan ikke ændres i indstillingerne på denne server.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>Genstart BellTeam og anvend</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam genstarter. Aktive pladser stoppes, og forbindelsen afbrydes, indtil genstarten er færdig. Vil du fortsætte?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Genstart og anvend</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Annuller</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>Anvendelsen kunne ikke startes.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>Ændringen af hukommelsesgrænsen er ikke startet.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Ingen forbindelse. Venter på, at genstarten bliver færdig.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Årsag: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Operatør</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Skriv en besked til {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Når der kommer et svarlink fra den overordnede enhed, skal du indsætte det her.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Modtag svar</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Indsæt svarlink</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Tryk igen for at annullere målet (målet slettes)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Tryk igen for at stoppe det igangværende arbejde og genstarte</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Samtaler og indstillinger på denne server slettes ikke. Du skal logge ind for at bruge den igen.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Vil du slette „{0}“?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam er en app, som du bruger ved at opsætte din egen Docker-server og tilslutte dine egne AI-konti, f.eks. Claude og Codex. Server og AI afregnes efter deres respektive aftaler.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Indtast URL'en til BellTeam på dit LAN. Ekstern adgang bruger HTTPS.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Noget gik galt. Kontrollér forbindelsen, vent lidt, og prøv igen.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Blokeringer</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Alle diagrammer</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Tilbage til alle diagrammer</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Ansvarlig</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Årsag</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Blokeret af</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>Åbn {0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>Fjerner…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Annuller</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Fjern {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Processer, der ikke tælles som aktive</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Mål: {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>Fjerner…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>Vil du fjerne „{0}“ fra listen? Derefter tælles pladser, der kører processen, som aktive.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>Listen kunne ikke indlæses.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>Den nyeste liste kunne ikke indlæses. Den tidligere liste vises.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Processer, der ikke tælles</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Forslag, der afventer godkendelse</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>Svar i Approval Box for at opdatere listen.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Vis og rediger kommando</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Workspace kunne ikke åbnes: {0}</value></data>
+</root>

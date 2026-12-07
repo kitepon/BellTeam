@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Change Connection</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Use an HTTPS server for external login.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Sign in with Cloudflare Access. You’ll connect automatically when done.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Couldn’t verify the connection after login. Check the server.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Opening login page…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>To stop subscribing, cancel under Subscriptions in Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Your first month is free (Google Play introductory free offer). After the free period, it renews monthly at the Google Play price shown on the button. It continues unless canceled under Subscriptions in Google Play at least 24 hours before renewal.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Your subscription is through Google Play and won’t be canceled by this action. Cancel under Subscriptions in Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Couldn’t open the page. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Team, AI, device, display, and other settings</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>About This App</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>App Version</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Connection</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Connected Server</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Sign Out</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Usage, Billing &amp; Device Changes</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>The server and setup guide are free. You use your own server and AI subscriptions.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Support</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Unknown</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Attach File</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Couldn’t attach the image. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Notification Registration</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box Sign-In</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam Subscription Check</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Chart</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Graph</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Latest</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Settings</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Notification conversation not found. Refresh the Members and Rooms list.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Conversation with the Approval Box member not found. Refresh the Members and Rooms list.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Close</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Forward</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>New Messages</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Conversation with the Chart member not found. Refresh the Members and Rooms list.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Member Messages</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Conversation with the Graph member not found. Refresh the Members and Rooms list.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: reply to excerpt</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: reply</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Message</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Latest</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Search members &amp; rooms</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Send</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Member replies, secret input, and decisions</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Open Settings</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Open Member Settings</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Attach File</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Cancel Quote</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Remove Attachment</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Contact Us</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Press again to sign out (server conversations and settings won’t be deleted)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Renews monthly unless canceled under Subscriptions in Google Play at least 24 hours before renewal.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Manage or Cancel Subscription</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Checked. Your subscription is active.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Checked. No active subscription found.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Schedules</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Goals</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Export Conversation</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Member</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Room</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profile &amp; Actions</value></data>
+</root>

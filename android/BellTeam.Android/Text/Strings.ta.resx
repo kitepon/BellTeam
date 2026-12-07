@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>இணைப்பிடத்தை மாற்று</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>வெளிப்புற உள்நுழைவுக்கு HTTPS இணைப்பிடத்தைக் குறிப்பிடவும்.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Access-இல் உள்நுழைக. முடிந்ததும் தானாக இணையும்.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>உள்நுழைந்த பின் இணைப்பைச் சரிபார்க்க முடியவில்லை. இணைப்பிடத்தைச் சரிபார்க்கவும்.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>உள்நுழைவுத் திரை திறக்கிறது…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>சந்தாவை நிறுத்த, Google Play சந்தா நிர்வாகத்தில் ரத்துசெய்யவும்.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>முதல் மாதம் இலவசம் (Google Play முதல் இலவசச் சலுகை). இலவசக் காலத்திற்குப் பிறகு, பொத்தானில் காட்டப்படும் Google Play கட்டணத்தில் மாதந்தோறும் தானாகப் புதுப்பிக்கப்படும். புதுப்பிக்கும் தேதிக்கு 24 மணிநேரம் முன் Google Play “சந்தாக்கள்” பகுதியில் ரத்துசெய்யாவிட்டால் தொடரும்.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>சந்தா Google Play மூலம் என்பதால் இந்தச் செயலால் ரத்தாகாது. Google Play “சந்தாக்கள்” பகுதியில் ரத்துசெய்யவும்.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>பக்கத்தைத் திறக்க முடியவில்லை. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>குழு, AI, சாதனம், காட்சி அமைப்புகள்</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>இந்த ஆப் பற்றி</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>ஆப் பதிப்பு</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>இணைப்பு</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>இணைந்த சேவையகம்</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>வெளியேறு</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>பயன்பாடு, கட்டணம், சாதனமாற்றம்</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>சேவையகமும் தொடக்க அமைப்பு வழிகாட்டலும் இலவசம். சேவையகத்தையும் AI-யையும் உங்கள் சொந்த ஒப்பந்தத்தில் பயன்படுத்துவீர்கள்.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>தனியுரிமைக் கொள்கை</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>ஆதரவு</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>தெரியாது</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>கோப்பை இணை</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>படத்தை இணைக்க முடியவில்லை. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>அறிவிப்புப் பதிவு</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box உள்நுழைவு</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam சந்தா சரிபார்ப்பு</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>திட்டப்படம்</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>உறவு வரைபடம்</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>சமீபத்துக்கு</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>அமைப்புகள்</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>அறிவிப்பு உரையாடல் கிடைக்கவில்லை. உறுப்பினர், அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Approval Box உறுப்பினர் உரையாடல் கிடைக்கவில்லை. உறுப்பினர், அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>மூடு</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>முன்னனுப்பு</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>புதிய செய்திகள்</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>திட்டப்படத்திற்கான உறுப்பினர் உரையாடல் கிடைக்கவில்லை. உறுப்பினர், அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>உறுப்பினர் தொடர்பு</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>உறவு வரைபடத்திற்கான உறுப்பினர் உரையாடல் கிடைக்கவில்லை. உறுப்பினர், அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>யின் உரைப் பகுதிக்குப் பதில்</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>க்கு பதில்</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>செய்தி</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>சமீபத்துக்கு</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>உறுப்பினர்/அறை தேடு</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>அனுப்பு</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>உறுப்பினர் பதில், ரகசிய உள்ளீடு, தேர்வு கோரிக்கை</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>பின்</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>அமைப்புகளைத் திற</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>உறுப்பினர் அமைப்புகளைத் திற</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>கோப்பை இணை</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>மேற்கோளை அகற்று</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>மூடு</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>இணைப்பை அகற்று</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிகள்</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>தொடர்பு</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>நிர்வாகம்</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>மீண்டும் அழுத்தினால் வெளியேறும் (சேவையக உரையாடல்களும் அமைப்புகளும் அழியாது)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>மாதந்தோறும் தானாகப் புதுப்பிக்கப்படும். புதுப்பிக்கும் தேதிக்கு 24 மணிநேரம் முன் Google Play “சந்தாக்கள்” பகுதியில் ரத்துசெய்யாவிட்டால் தொடரும்.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>சந்தாவை நிர்வகி/ரத்துசெய்</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>சரிபார்த்தோம். சந்தா செயலில் உள்ளது.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>சரிபார்த்தோம். செயலில் உள்ள சந்தா இல்லை.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>அட்டவணை</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>இலக்குகள்</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>உரையாடலை ஏற்றுமதி செய்</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ உறுப்பினர்</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ அறை</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>சுயவிவரம், செயல்கள்</value></data>
+</root>

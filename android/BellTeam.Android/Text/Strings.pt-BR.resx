@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Alterar servidor</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Informe um servidor HTTPS para login externo.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Entre pelo Cloudflare Access. A conexão será automática ao concluir.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Não foi possível confirmar a conexão após o login. Verifique o servidor.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Abrindo a tela de login…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Para cancelar, acesse “Assinaturas” no Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>O primeiro mês é grátis (oferta inicial do Google Play). Depois, a assinatura será renovada automaticamente todo mês pelo preço exibido no botão do Google Play. Ela continuará, a menos que seja cancelada em “Assinaturas” no Google Play até 24 horas antes da data de renovação.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>A assinatura é do Google Play e não será cancelada por esta ação. Cancele em “Assinaturas” no Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Não foi possível abrir a página. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Equipe, IA, dispositivos e exibição</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Sobre este app</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Versão do app</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Conexão</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Servidor conectado</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Sair</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Uso, cobrança e troca de aparelho</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>O servidor e o guia de configuração inicial são gratuitos. Você usa o servidor e a IA com suas próprias assinaturas.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Política de privacidade</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Suporte</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Desconhecida</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Anexar arquivo</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Não foi possível anexar a imagem. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Cadastro de notificações</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Login no Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Verificação da assinatura do BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plano</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Mapa</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Recentes</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Configurações</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>A conversa da notificação não foi encontrada. Atualize a lista de membros e salas.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>A conversa do membro de aprovações não foi encontrada. Atualize a lista de membros e salas.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Fechar</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Encaminhar</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Novas mensagens</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>A conversa do membro do plano não foi encontrada. Atualize a lista de membros e salas.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Contato entre membros</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>A conversa do membro do mapa não foi encontrada. Atualize a lista de membros e salas.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: resposta a um trecho</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: resposta</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Mensagem</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Recentes</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Buscar membros e salas</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Enviar</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Respostas de membros, dados sigilosos e decisões</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Voltar</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Abrir configurações</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Abrir configurações do membro</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Anexar arquivo</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Cancelar citação</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Remover anexo</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Termos de Uso</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Fale conosco</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operador</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Pressione de novo para sair (as conversas e configurações do servidor não serão apagadas)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Renovação automática mensal. Continua, a menos que seja cancelada em “Assinaturas” no Google Play até 24 horas antes da renovação.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Gerenciar ou cancelar assinatura</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Verificado. A assinatura está ativa.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Verificado. Nenhuma assinatura ativa foi encontrada.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Agenda</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Metas</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Exportar conversa</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Membro</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Sala</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Perfil e ações</value></data>
+</root>

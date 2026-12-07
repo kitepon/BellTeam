@@ -21,9 +21,12 @@
     <!-- i18n step 1: the Linux views' text catalog (accessor + resx) is linked like the views; Android's own text is Text/Strings.resx. The Japanese catalog is the neutral language; other languages are satellite resx files. -->
     <Compile Include="../../linux/BellTeam.Linux/Resources/LinuxStrings.cs" LinkBase="LinuxViews/Resources" />
     <EmbeddedResource Include="../../linux/BellTeam.Linux/Resources/Strings.resx" Link="LinuxViews/Resources/Strings.resx" ManifestResourceName="BellTeam.Linux.Resources.Strings" />
+    <!-- Satellite languages: the culture comes from the file name, the manifest name must match the linked accessor. -->
+    <EmbeddedResource Include="../../linux/BellTeam.Linux/Resources/Strings.*.resx" Link="LinuxViews/Resources/%(Filename)%(Extension)" ManifestResourceName="BellTeam.Linux.Resources.%(Filename)" />
     <EmbeddedResource Include="../../linux/BellTeam.Linux/Assets/bellteam-icon.png" LogicalName="BellTeam.png" />
     <EmbeddedResource Include="../../ios/BellBot/BellBot/Assets.xcassets/BellPortrait.imageset/bell-portrait.png" LogicalName="BellPortrait.png" />
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
+    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <AvaloniaResource Include="../../linux/BellTeam.Linux/Theme.axaml" Link="Theme.axaml" />
     <Using Remove="Android.Widget" />

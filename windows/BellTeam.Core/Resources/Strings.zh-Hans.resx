@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccountDeletionText_Button_1" xml:space="preserve"><value>删除账户</value></data>
+  <data name="AccountDeletionText_Cancel_1" xml:space="preserve"><value>如要停止订阅，请前往购买平台的订阅管理中取消。</value></data>
+  <data name="AccountDeletionText_ConfirmBody_1" xml:space="preserve"><value>这会删除此设备上的BellTeam登录信息和收到的订阅验证，并清除决裁箱的登录信息和密钥、服务器令牌及保存的对话副本，然后返回初始页面。BellTeam不会在服务器或运营方保存姓名、电子邮件地址或购买记录。决裁箱只会退出登录，不会删除决裁箱账户和申请。如需删除，请在决裁箱应用中删除账户。退出登录所用的随机编号也可能在决裁箱运营方保留最多14天。其他设备请分别在相应设备上退出登录。{0}服务器上的对话和设置不会删除。</value></data>
+  <data name="AccountDeletionText_ConfirmNo_1" xml:space="preserve"><value>取消</value></data>
+  <data name="AccountDeletionText_ConfirmTitle_1" xml:space="preserve"><value>要删除账户吗？</value></data>
+  <data name="AccountDeletionText_ConfirmYes_1" xml:space="preserve"><value>删除</value></data>
+  <data name="AccountDeletionText_FailedTitle_1" xml:space="preserve"><value>未能完成账户删除</value></data>
+  <data name="AccountDeletionText_Failed_1" xml:space="preserve"><value>无法删除{0}（{1}）。请在网络畅通处再次按“{2}”，将从中断处继续。已完成的步骤会保留。</value></data>
+  <data name="AccountDeletionText_NoNetwork_1" xml:space="preserve"><value>未连接网络</value></data>
+  <data name="AccountDeletionText_NotProcessed_1" xml:space="preserve"><value>处理失败</value></data>
+  <data name="AccountDeletionText_OperatorUnreachable_1" xml:space="preserve"><value>无法联系决裁箱运营方</value></data>
+  <data name="AccountDeletionText_ResultBody_1" xml:space="preserve"><value>已删除此设备上的登录信息和数据。BellTeam运营方未持有你的相关信息。你服务器上的对话和设置会保留。决裁箱账户会一直保留，直到你在决裁箱应用中将其删除。{0}</value></data>
+  <data name="AccountDeletionText_ResultTitle_1" xml:space="preserve"><value>账户已删除</value></data>
+  <data name="AccountDeletionText_Subscription_1" xml:space="preserve"><value>订阅属于购买平台（如Apple或Google Play），不会因本操作而取消。请前往购买平台的订阅管理中取消。</value></data>
+  <data name="AppLogin_Apply_2" xml:space="preserve"><value>已取消。</value></data>
+  <data name="AppLogin_Apply_3" xml:space="preserve"><value>虽已批准，但此设备未能收到登录密钥。请重新开始。</value></data>
+  <data name="AppLogin_RefusedText_1" xml:space="preserve"><value>由于不是此服务器所有者的账户，无法登录。</value></data>
+  <data name="AppLogin_RefusedText_2" xml:space="preserve"><value>已在登录的应用中拒绝。</value></data>
+  <data name="AppLogin_RefusedText_3" xml:space="preserve"><value>已在智能手机上拒绝。</value></data>
+  <data name="AppLogin_RefusedText_4" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="AppLogin_RefusedText_5" xml:space="preserve"><value>服务器拒绝了登录。{0}</value></data>
+  <data name="AppLogin_RunAsync_1" xml:space="preserve"><value>无法开始登录。{0}</value></data>
+  <data name="AppLogin_RunAsync_2" xml:space="preserve"><value>未能从服务器获取登录编号。</value></data>
+  <data name="AppLogin_RunAsync_3" xml:space="preserve"><value>已过期。请重新开始。</value></data>
+  <data name="AppLogin_RunAsync_4" xml:space="preserve"><value>登录已超时。请重新开始。</value></data>
+  <data name="AppLogin_RunAsync_5" xml:space="preserve"><value>无法读取服务器响应。正在重新连接。{0}</value></data>
+  <data name="Approvals_AgeText_1" xml:space="preserve"><value>刚刚</value></data>
+  <data name="Approvals_AgeText_2" xml:space="preserve"><value>{0}分钟前</value></data>
+  <data name="Approvals_AgeText_3" xml:space="preserve"><value>{0}小时前</value></data>
+  <data name="Approvals_AmendedPlain_1" xml:space="preserve"><value>内容已修改。请重新确认。</value></data>
+  <data name="Approvals_Amended_1" xml:space="preserve"><value>在你回答前，{0}修改了内容。请重新确认。</value></data>
+  <data name="Approvals_AnswerText_1" xml:space="preserve"><value>你的指示：{0}</value></data>
+  <data name="Approvals_AnswerText_2" xml:space="preserve"><value>你的回答：{0}</value></data>
+  <data name="Approvals_BadgesOf_1" xml:space="preserve"><value>待回答</value></data>
+  <data name="Approvals_BadgesOf_2" xml:space="preserve"><value>搁置</value></data>
+  <data name="Approvals_BadgesOf_3" xml:space="preserve"><value>已回答</value></data>
+  <data name="Approvals_BadgesOf_4" xml:space="preserve"><value>已撤回</value></data>
+  <data name="Approvals_BadgesOf_5" xml:space="preserve"><value>紧急</value></data>
+  <data name="Approvals_BadgesOf_6" xml:space="preserve"><value>有修改</value></data>
+  <data name="Approvals_BadgesOf_7" xml:space="preserve"><value>来自外部</value></data>
+  <data name="Approvals_CardRow_1" xml:space="preserve"><value>期限 {0}</value></data>
+  <data name="Approvals_CardRow_2" xml:space="preserve"><value>有建议</value></data>
+  <data name="Approvals_CardRow_3" xml:space="preserve"><value>、</value></data>
+  <data name="Approvals_CardRow_4" xml:space="preserve"><value>期限</value></data>
+  <data name="Approvals_ConfirmText_1" xml:space="preserve"><value>要发送此指示吗？ </value></data>
+  <data name="Approvals_ConfirmText_2" xml:space="preserve"><value>要回答“{0}”吗？ </value></data>
+  <data name="Approvals_ConfirmText_3" xml:space="preserve"><value>{0}回答后，会送达{1}。</value></data>
+  <data name="Approvals_ConfirmText_4" xml:space="preserve"><value>{0}回答后，{1}会继续处理，任务“{2}”将完成。</value></data>
+  <data name="Approvals_ConnectFailed_1" xml:space="preserve"><value>暂时无法连接决裁箱。请稍候再试。</value></data>
+  <data name="Approvals_DayHeading_1" xml:space="preserve"><value>今天</value></data>
+  <data name="Approvals_DayHeading_2" xml:space="preserve"><value>昨天</value></data>
+  <data name="Approvals_DayHeading_3" xml:space="preserve"><value>{0}月{1}日</value></data>
+  <data name="Approvals_DeliveryBadge_1" xml:space="preserve"><value>送达未知</value></data>
+  <data name="Approvals_DeliveryBadge_2" xml:space="preserve"><value>返回对话后送达</value></data>
+  <data name="Approvals_DeliveryBadge_3" xml:space="preserve"><value>已送达</value></data>
+  <data name="Approvals_DeliveryBadge_4" xml:space="preserve"><value>正在确认送达</value></data>
+  <data name="Approvals_DeliveryNote_1" xml:space="preserve"><value>已回答。正在确认是否送达{0}。</value></data>
+  <data name="Approvals_DeliveryNote_2" xml:space="preserve"><value>已回答。{0}返回对话后会收到。</value></data>
+  <data name="Approvals_DeliveryNote_3" xml:space="preserve"><value>任务已完成，我们会通知下一位负责人。</value></data>
+  <data name="Approvals_DeliveryNote_4" xml:space="preserve"><value>回答已保存，但无法确认是否送达{0}。{1}为保险起见，请将恢复处理的文字粘贴到{2}的对话中。</value></data>
+  <data name="Approvals_DeliveryNote_5" xml:space="preserve"><value>已回答，并已送达{0}。</value></data>
+  <data name="Approvals_Denied_1" xml:space="preserve"><value>未获许可。将重新连接。</value></data>
+  <data name="Approvals_DeviceAccountDeleted_1" xml:space="preserve"><value>Approval Box账户已删除</value></data>
+  <data name="Approvals_DeviceApprovalExpired_1" xml:space="preserve"><value>等待批准已超时。</value></data>
+  <data name="Approvals_DeviceApprovalFailed_1" xml:space="preserve"><value>无法批准。请重新请求。</value></data>
+  <data name="Approvals_DeviceApprovalHow_1" xml:space="preserve"><value>请在Approval Box应用中输入此编号或扫描QR。</value></data>
+  <data name="Approvals_DeviceApprovalLeft_1" xml:space="preserve"><value>还剩{0}分钟</value></data>
+  <data name="Approvals_DeviceApprovalLeft_2" xml:space="preserve"><value>即将过期</value></data>
+  <data name="Approvals_DeviceAskApproval_1" xml:space="preserve"><value>请求批准</value></data>
+  <data name="Approvals_DeviceHandoffHow_1" xml:space="preserve"><value>请在Approval Box应用的设置中，从“让其他设备登录”进行扫描。</value></data>
+  <data name="Approvals_DeviceHandoffStart_1" xml:space="preserve"><value>用QR登录</value></data>
+  <data name="Approvals_DeviceJoining_1" xml:space="preserve"><value>正在将此设备连接到决裁箱…</value></data>
+  <data name="Approvals_DeviceNeedsApproval_1" xml:space="preserve"><value>此设备尚未获批。请使用已安装Approval Box的随身设备批准。</value></data>
+  <data name="Approvals_DeviceNotEntitled_1" xml:space="preserve"><value>需要订阅Approval Box。请在Approval Box应用中订阅。</value></data>
+  <data name="Approvals_DevicePassEnded_1" xml:space="preserve"><value>Approval Box登录已结束。请重新登录。</value></data>
+  <data name="Approvals_DeviceReconnecting_1" xml:space="preserve"><value>正在重新连接</value></data>
+  <data name="Approvals_DeviceRemoved_1" xml:space="preserve"><value>此设备已被其他设备移除。</value></data>
+  <data name="Approvals_DeviceSignedOut_1" xml:space="preserve"><value>要使用决裁箱，请登录Approval Box。此登录独立于BellTeam登录。</value></data>
+  <data name="Approvals_DeviceSigningIn_1" xml:space="preserve"><value>正在浏览器中登录…</value></data>
+  <data name="Approvals_DeviceUnknown_1" xml:space="preserve"><value>无法确定是否送达。请等待结果。再次按下也不会重复回答。</value></data>
+  <data name="Approvals_DeviceUpdateNeeded_1" xml:space="preserve"><value>此版本尚不支持决裁箱。请更新应用。</value></data>
+  <data name="Approvals_EmptyDone_1" xml:space="preserve"><value>还没有已完成的决裁。</value></data>
+  <data name="Approvals_EmptyHeld_1" xml:space="preserve"><value>没有搁置中的决裁。</value></data>
+  <data name="Approvals_EmptyPending_1" xml:space="preserve"><value>没有决裁。AI请求判断后会显示在这里。</value></data>
+  <data name="Approvals_EntryView_1" xml:space="preserve"><value>正在等待你的回答</value></data>
+  <data name="Approvals_EntryView_2" xml:space="preserve"><value>没有待处理的决裁</value></data>
+  <data name="Approvals_EntryView_3" xml:space="preserve"><value>此服务器尚不可用</value></data>
+  <data name="Approvals_EntryView_4" xml:space="preserve"><value>打开决裁箱</value></data>
+  <data name="Approvals_EntryView_5" xml:space="preserve"><value>决裁箱，{0}项待回答</value></data>
+  <data name="Approvals_EntryView_6" xml:space="preserve"><value>决裁箱</value></data>
+  <data name="Approvals_Field_1" xml:space="preserve"><value>选项</value></data>
+  <data name="Approvals_Field_2" xml:space="preserve"><value>标题</value></data>
+  <data name="Approvals_Field_3" xml:space="preserve"><value>背景</value></data>
+  <data name="Approvals_Field_5" xml:space="preserve"><value>紧急度</value></data>
+  <data name="Approvals_Field_6" xml:space="preserve"><value>建议</value></data>
+  <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>你</value></data>
+  <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>发生了其他变动</value></data>
+  <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}提交了申请</value></data>
+  <data name="Approvals_HistoryRows_5" xml:space="preserve"><value>{0}修改了内容{1}</value></data>
+  <data name="Approvals_HistoryRows_6" xml:space="preserve"><value>你已将其搁置</value></data>
+  <data name="Approvals_HistoryRows_7" xml:space="preserve"><value>已取消暂缓</value></data>
+  <data name="Approvals_HistoryRows_8" xml:space="preserve"><value>你已答复</value></data>
+  <data name="Approvals_HistoryRows_9" xml:space="preserve"><value>{0}已撤回</value></data>
+  <data name="Approvals_HoldFailed_1" xml:space="preserve"><value>暂时无法切换暂缓状态。请稍后重试。</value></data>
+  <data name="Approvals_LinkNote_1" xml:space="preserve"><value>已暂缓</value></data>
+  <data name="Approvals_LinkNote_2" xml:space="preserve"><value>已暂缓。恢复前任务将等待</value></data>
+  <data name="Approvals_LinkNote_3" xml:space="preserve"><value>未连接到图表</value></data>
+  <data name="Approvals_LinkNote_4" xml:space="preserve"><value>图表中未找到与此审批匹配的任务</value></data>
+  <data name="Approvals_LinkNote_5" xml:space="preserve"><value>正在连接到图表</value></data>
+  <data name="Approvals_LinkNote_6" xml:space="preserve"><value>任务已完成。仍可答复此审批。</value></data>
+  <data name="Approvals_LinkNote_7" xml:space="preserve"><value>图表“{0}”正在等待此答复</value></data>
+  <data name="Approvals_LinkNote_8" xml:space="preserve"><value>图表中的任务正在等待此答复</value></data>
+  <data name="Approvals_LinkPanel_1" xml:space="preserve"><value>未连接</value></data>
+  <data name="Approvals_LinkPanel_10" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Approvals_LinkPanel_12" xml:space="preserve"><value>{0}可继续到“{1}”。</value></data>
+  <data name="Approvals_LinkPanel_13" xml:space="preserve"><value>可继续到下一任务。</value></data>
+  <data name="Approvals_LinkPanel_14" xml:space="preserve"><value>答复后，{0}将完成，{1}若无法通过答复决定，将在任务中插入新的审批。</value></data>
+  <data name="Approvals_LinkPanel_2" xml:space="preserve"><value>此审批来自BellTeam外部，不会创建任务。</value></data>
+  <data name="Approvals_LinkPanel_3" xml:space="preserve"><value>答复会直接送达发起的AI（{0}）。BellTeam中的任务不会有任何变化。</value></data>
+  <data name="Approvals_LinkPanel_4" xml:space="preserve"><value>仅当发起的AI指定BellTeam图表中的任务申请时（会话名称中含任务地址），才会像普通审批一样连接。</value></data>
+  <data name="Approvals_LinkPanel_7" xml:space="preserve"><value>任务“{0}”</value></data>
+  <data name="Approvals_LinkPanel_8" xml:space="preserve"><value>任务</value></data>
+  <data name="Approvals_LinkPanel_9" xml:space="preserve"><value>已答复。{0}已完成。</value></data>
+  <data name="Approvals_Loading_1" xml:space="preserve"><value>正在读取审批…</value></data>
+  <data name="Approvals_NotAvailable_1" xml:space="preserve"><value>此设备暂时无法使用审批箱。请在Approval Box应用中答复。</value></data>
+  <data name="Approvals_OriginOf_1" xml:space="preserve"><value>来源不明</value></data>
+  <data name="Approvals_OriginOf_2" xml:space="preserve"><value>其他</value></data>
+  <data name="Approvals_OriginOf_3" xml:space="preserve"><value>远程连接</value></data>
+  <data name="Approvals_OriginOf_4" xml:space="preserve"><value>连接器</value></data>
+  <data name="Approvals_OriginOf_6" xml:space="preserve"><value>发起的AI</value></data>
+  <data name="Approvals_Reconnect_1" xml:space="preserve"><value>正在重新连接审批箱…</value></data>
+  <data name="Approvals_Retry_1" xml:space="preserve"><value>暂时无法发送。答复已保留，请稍后重试。</value></data>
+  <data name="Approvals_Waiting_1" xml:space="preserve"><value>请在审批箱页面中允许。完成后此处会自动加载。</value></data>
+  <data name="AvatarImages_AiSummary_1" xml:space="preserve"><value>模型和思考深度使用CLI默认值</value></data>
+  <data name="AvatarImages_AiSummary_2" xml:space="preserve"><value>模型使用CLI默认值</value></data>
+  <data name="AvatarImages_AiSummary_3" xml:space="preserve"><value>思考深度使用CLI默认值</value></data>
+  <data name="AvatarImages_AiSummary_4" xml:space="preserve"><value>使用所选模型和思考深度</value></data>
+  <data name="AvatarImages_ChangeBlocked_1" xml:space="preserve"><value>要更换图片，请先放弃保留的选择。</value></data>
+  <data name="AvatarImages_ConfirmAsync_1" xml:space="preserve"><value>已确认图片保存。</value></data>
+  <data name="AvatarImages_DefaultValue_1" xml:space="preserve"><value>CLI默认值</value></data>
+  <data name="AvatarImages_Different_1" xml:space="preserve"><value>服务器图片与所选内容不符。选择已保留。</value></data>
+  <data name="AvatarImages_Discard_1" xml:space="preserve"><value>已放弃选择。</value></data>
+  <data name="AvatarImages_Failed_1" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="AvatarImages_Label_1" xml:space="preserve"><value>小图</value></data>
+  <data name="AvatarImages_Label_2" xml:space="preserve"><value>大图</value></data>
+  <data name="AvatarImages_LoginNeeded_1" xml:space="preserve"><value>需要认证。选择已保留。</value></data>
+  <data name="AvatarImages_NoSourceNote_1" xml:space="preserve"><value>若原图已不存在，当前裁剪范围外的内容将无法恢复。</value></data>
+  <data name="AvatarImages_PendingKept_1" xml:space="preserve"><value>已保留尚未确认保存结果的图片选择。</value></data>
+  <data name="AvatarImages_RefreshFailed_1" xml:space="preserve"><value>图片已保存，但无法刷新显示。
+{0}</value></data>
+  <data name="AvatarImages_Unconfirmed_1" xml:space="preserve"><value>无法确认保存结果。选择已保留。
+{0}</value></data>
+  <data name="AvatarImages_UnsupportedServer_1" xml:space="preserve"><value>更新服务器后即可单独编辑图片。</value></data>
+  <data name="AvatarImages_VersionChanged_1" xml:space="preserve"><value>图片已保存。</value></data>
+  <data name="BellApi_ConnectFailedMessage_1" xml:space="preserve"><value>无法连接更新，正在重新连接。</value></data>
+  <data name="BellApi_ExportAsync_1" xml:space="preserve"><value>无法读取会话导出格式。</value></data>
+  <data name="BellApi_FinishSecretAsync_1" xml:space="preserve"><value>无法确认注册结果。请关闭后查看最新状态。</value></data>
+  <data name="BellApi_ImageAsync_1" xml:space="preserve"><value>图片连接目标与BellTeam不同。</value></data>
+  <data name="BellApi_ImageAsync_2" xml:space="preserve"><value>收到的响应不是图片。</value></data>
+  <data name="BellApi_JsonWithStatusAsync_1" xml:space="preserve"><value>BellTeam的响应不是JSON。请检查连接目标。</value></data>
+  <data name="BellApi_JsonWithStatusAsync_2" xml:space="preserve"><value>BellTeam的响应为空。</value></data>
+  <data name="BellApi_JsonWithStatusAsync_3" xml:space="preserve"><value>无法读取BellTeam的响应。{0}</value></data>
+  <data name="BellApi_OpenEventStreamAsync_1" xml:space="preserve"><value>新响应的格式与预期不符。</value></data>
+  <data name="BellApi_RawAsync_1" xml:space="preserve"><value>请登录Cloudflare Access。</value></data>
+  <data name="BellApi_SendAsync_1" xml:space="preserve"><value>无法读取BellTeam的发送响应。</value></data>
+  <data name="BellApi_StopBotAsync_1" xml:space="preserve"><value>无法读取BellTeam的响应。</value></data>
+  <data name="BellApi_StreamEndedMessage_1" xml:space="preserve"><value>更新连接已断开，正在重新连接。</value></data>
+  <data name="BellApi_ValidateAsync_2" xml:space="preserve"><value>（无法读取错误响应的JSON）</value></data>
+  <data name="ChildJoin_CodeHintPhone_1" xml:space="preserve"><value>若此手机装有审批箱，请点“在审批箱中打开”。若要在其他设备上批准，请用该设备扫描QR码，或复制此代码并粘贴到审批箱的“添加其他设备”中。</value></data>
+  <data name="ChildJoin_CodeHint_1" xml:space="preserve"><value>请用装有审批箱的手机扫描QR码，或复制此代码并粘贴到审批箱的“添加其他设备”中。</value></data>
+  <data name="ChildJoin_CodeLabel_1" xml:space="preserve"><value>加入代码</value></data>
+  <data name="ChildJoin_CodeLead_1" xml:space="preserve"><value>若无法扫描QR，请复制此代码并粘贴到审批箱应用中。</value></data>
+  <data name="ChildJoin_CodeOpen_1" xml:space="preserve"><value>在审批箱中打开</value></data>
+  <data name="ChildJoin_ConnectAgain_1" xml:space="preserve"><value>重新连接</value></data>
+  <data name="ChildJoin_Connect_1" xml:space="preserve"><value>连接审批箱</value></data>
+  <data name="ChildJoin_CopyCode_1" xml:space="preserve"><value>复制代码</value></data>
+  <data name="ChildJoin_Failed_1" xml:space="preserve"><value>连接失败。请重新连接。</value></data>
+  <data name="ChildJoin_Joined_1" xml:space="preserve"><value>已连接审批箱</value></data>
+  <data name="ChildJoin_Joining_1" xml:space="preserve"><value>正在连接…</value></data>
+  <data name="ChildJoin_Lead_1" xml:space="preserve"><value>将此设备作为子设备添加到你的审批箱。</value></data>
+  <data name="ChildJoin_LeaveYes_1" xml:space="preserve"><value>移除</value></data>
+  <data name="ChildJoin_Leave_1" xml:space="preserve"><value>断开连接</value></data>
+  <data name="ChildJoin_OtherAccount_1" xml:space="preserve"><value>此设备与父设备登录的账号不同。请在此设备上登录与父设备相同的账号（Apple或Google），然后重新显示QR码。</value></data>
+  <data name="ChildJoin_QrLabel_1" xml:space="preserve"><value>连接审批箱的QR码</value></data>
+  <data name="ChildJoin_Recheck_1" xml:space="preserve"><value>重新检查</value></data>
+  <data name="ChildJoin_Removed_1" xml:space="preserve"><value>审批箱已断开此设备的连接。</value></data>
+  <data name="ChildJoin_Retry_1" xml:space="preserve"><value>立即重试</value></data>
+  <data name="ChildJoin_Title_1" xml:space="preserve"><value>连接审批箱</value></data>
+  <data name="ChildJoin_WaitingTitle_1" xml:space="preserve"><value>等待审批箱批准</value></data>
+  <data name="ConversationDraft_BeginSendContent_1" xml:space="preserve"><value>没有要发送的正文或图片，或正在发送/读取。</value></data>
+  <data name="ConversationDraft_Label_1" xml:space="preserve"><value>自动判断</value></data>
+  <data name="ConversationDraft_Label_2" xml:space="preserve"><value>所有人</value></data>
+  <data name="ConversationDraft_Label_3" xml:space="preserve"><value>发送至：{0}</value></data>
+  <data name="ConversationDraft_Label_4" xml:space="preserve"><value>发送至：{0}人</value></data>
+  <data name="GoalModels_Checking_1" xml:space="preserve"><value>正在检查目标</value></data>
+  <data name="GoalModels_Codex_1" xml:space="preserve"><value>（status）</value></data>
+  <data name="GoalModels_Date_1" xml:space="preserve"><value>yyyy年M月d日 H:mm</value></data>
+  <data name="GoalModels_ElapsedText_1" xml:space="preserve"><value>{0}秒</value></data>
+  <data name="GoalModels_ElapsedText_2" xml:space="preserve"><value>{0}毫秒</value></data>
+  <data name="GoalModels_Goal_1" xml:space="preserve"><value>（claude-code）</value></data>
+  <data name="GoalModels_Goal_2" xml:space="preserve"><value>（currentStatus）</value></data>
+  <data name="GoalModels_Goal_6" xml:space="preserve"><value>（kind）</value></data>
+  <data name="GoalModels_HistoryText_1" xml:space="preserve"><value>上一个目标：{0} · {1}</value></data>
+  <data name="GoalModels_None_1" xml:space="preserve"><value>尚未设置目标</value></data>
+  <data name="GoalModels_ObservedText_1" xml:space="preserve"><value>获取 {0}</value></data>
+  <data name="GoalModels_PageFootnote_1" xml:space="preserve"><value>已暂停的目标可以恢复。</value></data>
+  <data name="GoalModels_PageFootnote_2" xml:space="preserve"><value>取消后目标将被删除。</value></data>
+  <data name="GoalModels_PageFootnote_3" xml:space="preserve"><value>{0}要中断当前处理，请使用对话的停止按钮。</value></data>
+  <data name="GoalModels_ParseList_1" xml:space="preserve"><value>（goals）</value></data>
+  <data name="GoalModels_ParseSnapshot_1" xml:space="preserve"><value>（availability）</value></data>
+  <data name="GoalModels_ParseSnapshot_2" xml:space="preserve"><value>（nativeHistory）</value></data>
+  <data name="GoalModels_PhaseTitle_1" xml:space="preserve"><value>等待</value></data>
+  <data name="GoalModels_PhaseTitle_2" xml:space="preserve"><value>规划中</value></data>
+  <data name="GoalModels_PhaseTitle_3" xml:space="preserve"><value>执行中</value></data>
+  <data name="GoalModels_PillElapsed_1" xml:space="preserve"><value>未获取时间</value></data>
+  <data name="GoalModels_StatusTitle_1" xml:space="preserve"><value>进行中</value></data>
+  <data name="GoalModels_StatusTitle_2" xml:space="preserve"><value>已暂停</value></data>
+  <data name="GoalModels_StatusTitle_3" xml:space="preserve"><value>无法继续</value></data>
+  <data name="GoalModels_StatusTitle_4" xml:space="preserve"><value>使用限制</value></data>
+  <data name="GoalModels_StatusTitle_5" xml:space="preserve"><value>已达预算</value></data>
+  <data name="GoalModels_StatusTitle_6" xml:space="preserve"><value>完成</value></data>
+  <data name="GoalModels_Terminal_1" xml:space="preserve"><value>（terminal）</value></data>
+  <data name="GoalModels_Title_1" xml:space="preserve"><value>取消</value></data>
+  <data name="GoalModels_Title_2" xml:space="preserve"><value>达成</value></data>
+  <data name="GoalModels_UnavailableActions_1" xml:space="preserve"><value>编辑</value></data>
+  <data name="GoalModels_UnavailableActions_3" xml:space="preserve"><value>恢复</value></data>
+  <data name="GoalModels_UnavailableActions_4" xml:space="preserve"><value>取消</value></data>
+  <data name="GoalModels_UnavailableMessage_1" xml:space="preserve"><value>此成员无法使用目标功能。</value></data>
+  <data name="GoalModels_UnavailableMessage_2" xml:space="preserve"><value>当前已休眠。发送消息即可恢复。</value></data>
+  <data name="GoalModels_UnavailableMessage_3" xml:space="preserve"><value>无法获取目标状态。</value></data>
+  <data name="GoalModels_UnreadDetail_1" xml:space="preserve"><value>无法确认当前目标。请更新状态。</value></data>
+  <data name="GoalModels_Unread_1" xml:space="preserve"><value>无法确认目标状态</value></data>
+  <data name="GoalModels_UsageText_1" xml:space="preserve"><value>未指定</value></data>
+  <data name="GoalModels_UsageText_2" xml:space="preserve"><value>用量 {0} / 预算 {1} · 工作时间 {2}秒</value></data>
+  <data name="GoalModels_UsageText_3" xml:space="preserve"><value>已用令牌 {0}</value></data>
+  <data name="GoalModels_UsageText_4" xml:space="preserve"><value>运行时间 {0}毫秒</value></data>
+  <data name="GoalModels_UsageText_5" xml:space="preserve"><value>迭代次数 {0}</value></data>
+  <data name="GoalModels_UsageText_6" xml:space="preserve"><value>CLI显示轮数 {0}</value></data>
+  <data name="GoalModels_UsageText_7" xml:space="preserve"><value>尚未获取用量和工作时间。</value></data>
+  <data name="GoalModels_UsageText_8" xml:space="preserve"><value>已用令牌 {0} · 用时 {1}</value></data>
+  <data name="GoalsApi_ChangeAsync_1" xml:space="preserve"><value>无法读取BellTeam的响应。（outcome）</value></data>
+  <data name="GoalsApi_ChangeAsync_2" xml:space="preserve"><value>请在目标更新完成后保存。</value></data>
+  <data name="GoalsApi_ChangeAsync_3" xml:space="preserve"><value>无法确认变更结果。请确认当前状态后再操作。</value></data>
+  <data name="GoalsApi_ChangeAsync_4" xml:space="preserve"><value>对话已变更。请更新当前目标后再操作。</value></data>
+  <data name="GoalsApi_ChangeAsync_5" xml:space="preserve"><value>无法确认变更结果和当前状态。请更新后确认。</value></data>
+  <data name="GoalsApi_ChangeAsync_6" xml:space="preserve"><value>无法确认变更响应。当前显示已获取的状态。操作前请先确认。</value></data>
+  <data name="GoalsApi_Invalid_1" xml:space="preserve"><value>无法确认目标响应。请更新后确认。</value></data>
+  <data name="GoalsApi_Prepare_1" xml:space="preserve"><value>令牌预算请输入1以上的整数。</value></data>
+  <data name="HarnessAccounts_BannerTexts_1" xml:space="preserve"><value>两个账号均{0}</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_1" xml:space="preserve"><value>已达上限</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_2" xml:space="preserve"><value>{0}已达上限</value></data>
+  <data name="HarnessAccounts_CardBannerTexts_5" xml:space="preserve"><value>第一个和第二个账号均{0}（{1}）</value></data>
+  <data name="HarnessAccounts_LimitLine_2" xml:space="preserve"><value>・</value></data>
+  <data name="HarnessAccounts_AntigravityLimit_1" xml:space="preserve"><value>Antigravity已达使用上限。预计解除：{0}</value></data>
+  <data name="HarnessAccounts_LimitLine_4" xml:space="preserve"><value>・将于{0}恢复</value></data>
+  <data name="HarnessAccounts_LimitLine_5" xml:space="preserve"><value>・恢复时间未知</value></data>
+  <data name="HarnessAccounts_LimitLine_6" xml:space="preserve"><value>（当前使用第二个账号）</value></data>
+  <data name="HarnessAccounts_LimitText_1" xml:space="preserve"><value>仅{0}</value></data>
+  <data name="HarnessAccounts_LimitText_2" xml:space="preserve"><value>于{0}解除</value></data>
+  <data name="HarnessAccounts_LimitText_3" xml:space="preserve"><value>解除时间未知</value></data>
+  <data name="HarnessAccounts_LimitText_4" xml:space="preserve"><value>{0}已达上限（{1}）</value></data>
+  <data name="HarnessAccounts_SeatsCount_1" xml:space="preserve"><value>{0}人使用中</value></data>
+  <data name="HarnessAccounts_SlotName_1" xml:space="preserve"><value>第二个账号</value></data>
+  <data name="HarnessAccounts_SlotName_2" xml:space="preserve"><value>第一个账号</value></data>
+  <data name="HarnessAccounts_SlotTitle_1" xml:space="preserve"><value>第1个账号</value></data>
+  <data name="HarnessAccounts_SlotTitle_2" xml:space="preserve"><value>第2个账号</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_1" xml:space="preserve"><value>当前没有成员使用此账号</value></data>
+  <data name="HarnessAccounts_SlotUsersLine_2" xml:space="preserve"><value>当前有{0}名成员使用此账号</value></data>
+  <data name="HarnessAuthenticationApi_UsageText_2" xml:space="preserve"><value>未使用</value></data>
+  <data name="HarnessAuthenticationApi_WriteAsync_1" xml:space="preserve"><value>无法确认操作结果。请关闭输入框，更新并确认认证状态。</value></data>
+  <data name="HarnessCliInstall_DefaultLabel_1" xml:space="preserve"><value>安装最新版</value></data>
+  <data name="HomeSessions_EndHere_1" xml:space="preserve"><value>让其退出登录</value></data>
+  <data name="HomeSessions_KindOf_1" xml:space="preserve"><value>服务器控制台代码</value></data>
+  <data name="HomeSessions_KindOf_2" xml:space="preserve"><value>iPhone・iPad・Mac</value></data>
+  <data name="HomeSessions_Loading_1" xml:space="preserve"><value>正在加载…</value></data>
+  <data name="HomeSessions_OwnRow_1" xml:space="preserve"><value>退出登录</value></data>
+  <data name="HomeSessions_Summary_1" xml:space="preserve"><value>仅此设备已登录</value></data>
+  <data name="HomeSessions_Summary_2" xml:space="preserve"><value>已登录{0}台设备</value></data>
+  <data name="HomeSessions_ThisApp_1" xml:space="preserve"><value>此应用</value></data>
+  <data name="HomeSessions_Times_1" xml:space="preserve"><value>登录时间 {0}</value></data>
+  <data name="HomeSessions_Times_3" xml:space="preserve"><value>{0}最后使用时间 {1}</value></data>
+  <data name="HomeSessions_Title_1" xml:space="preserve"><value>登录此服务器的设备</value></data>
+  <data name="ImageFile_Mime_1" xml:space="preserve"><value>请选择PNG・JPEG・WebP・GIF图片。</value></data>
+  <data name="ImageFile_ReadAsync_1" xml:space="preserve"><value>每张图片最大25MB。</value></data>
+  <data name="ImageFile_ReadAsync_2" xml:space="preserve"><value>每个文件最大20MB。</value></data>
+  <data name="LatticeChart_Banner_1" xml:space="preserve"><value>计划图记录存在不一致。仅显示可读取部分。</value></data>
+  <data name="LatticeChart_Banner_2" xml:space="preserve"><value>恢复后将自动更新至最新状态。</value></data>
+  <data name="LatticeChart_Banner_3" xml:space="preserve"><value>（{0} JST）</value></data>
+  <data name="LatticeChart_Banner_4" xml:space="preserve"><value>由于无法读取当前记录，正在显示上次确认的状态{0}。</value></data>
+  <data name="LatticeChart_Banner_5" xml:space="preserve"><value>可读取后将自动切换。</value></data>
+  <data name="LatticeChart_CardLabel_1" xml:space="preserve"><value>、连接 {0}</value></data>
+  <data name="LatticeChart_CardLabel_2" xml:space="preserve"><value>{0}、{1}、制作者 {2}{3}</value></data>
+  <data name="LatticeChart_CardNote_1" xml:space="preserve"><value>负责人 {0}</value></data>
+  <data name="LatticeChart_CardNote_2" xml:space="preserve"><value>{0}正在制作</value></data>
+  <data name="LatticeChart_ChartName_1" xml:space="preserve"><value>{0}的计划图</value></data>
+  <data name="LatticeChart_ChartName_2" xml:space="preserve"><value>未命名计划图</value></data>
+  <data name="LatticeChart_ConnectionRows_2" xml:space="preserve"><value>“{0}”（{1}）：</value></data>
+  <data name="LatticeChart_ConnectionRows_3" xml:space="preserve"><value>日程结果是前提条件</value></data>
+  <data name="LatticeChart_ConnectionRows_4" xml:space="preserve"><value>{0}日程结果是前提条件</value></data>
+  <data name="LatticeChart_ConnectionRows_5" xml:space="preserve"><value>{0}表示一旦可以开始就立即行动</value></data>
+  <data name="LatticeChart_ConnectionRows_6" xml:space="preserve"><value>此任务完成是前提条件</value></data>
+  <data name="LatticeChart_ConnectionRows_7" xml:space="preserve"><value>以{0}“{1}”（{2}）完成为条件。制作者：{3}，{4}</value></data>
+  <data name="LatticeChart_DecisionStates_1" xml:space="preserve"><value>待定</value></data>
+  <data name="LatticeChart_DegradedPills_1" xml:space="preserve"><value>正在重新读取最新记录…</value></data>
+  <data name="LatticeChart_DegradedPills_2" xml:space="preserve"><value>正在重新读取成员信息…</value></data>
+  <data name="LatticeChart_Detail_1" xml:space="preserve"><value>开始 {0} JST</value></data>
+  <data name="LatticeChart_Detail_2" xml:space="preserve"><value>尚未开始</value></data>
+  <data name="LatticeChart_Detail_3" xml:space="preserve"><value>下一任务：“{0}”（{1}），{2}</value></data>
+  <data name="LatticeChart_EdgeChip_1" xml:space="preserve"><value>前置任务：{0}</value></data>
+  <data name="LatticeChart_ExternalChart_1" xml:space="preserve"><value>其他计划图</value></data>
+  <data name="LatticeChart_ExternalTitle_1" xml:space="preserve"><value>其他计划图的任务</value></data>
+  <data name="LatticeChart_ExternalUnread_1" xml:space="preserve"><value>无法读取</value></data>
+  <data name="LatticeChart_FormatJst_1" xml:space="preserve"><value>M月d日 HH:mm</value></data>
+  <data name="LatticeChart_History_1" xml:space="preserve"><value>日期未知的任务</value></data>
+  <data name="LatticeChart_History_4" xml:space="preserve"><value>M月d日</value></data>
+  <data name="LatticeChart_History_5" xml:space="preserve"><value>，{0} {1}</value></data>
+  <data name="LatticeChart_History_6" xml:space="preserve"><value>{0}，{1}{2}，{3}</value></data>
+  <data name="LatticeChart_LatticeEventsAsync_1" xml:space="preserve"><value>无法读取计划图数据。{0}</value></data>
+  <data name="LatticeChart_ListEmpty_1" xml:space="preserve"><value>暂无计划图。成员在Lattice中创建任务后，会显示在这里。</value></data>
+  <data name="LatticeChart_ListItems_1" xml:space="preserve"><value>更新 {0}</value></data>
+  <data name="LatticeChart_ListItems_2" xml:space="preserve"><value>，统筹计划图</value></data>
+  <data name="LatticeChart_ListItems_3" xml:space="preserve"><value>，提醒已开启</value></data>
+  <data name="LatticeChart_ListItems_5" xml:space="preserve"><value>，执行中：{0}</value></data>
+  <data name="LatticeChart_ListItems_6" xml:space="preserve"><value>{0}{1}，完成 {2}/{3}，连接 {4}{5}{6}</value></data>
+  <data name="LatticeChart_LoginRequired_1" xml:space="preserve"><value>需要登录。重新登录后将自动显示。</value></data>
+  <data name="LatticeChart_NewChart_1" xml:space="preserve"><value>计划图由成员在Lattice中创建。无需权限或加入登记，任何人均可打开。</value></data>
+  <data name="LatticeChart_NoCards_1" xml:space="preserve"><value>此计划图中暂无任务。</value></data>
+  <data name="LatticeChart_NotFound_1" xml:space="preserve"><value>找不到此计划图。</value></data>
+  <data name="LatticeChart_OldServerNext_1" xml:space="preserve"><value>服务器更新后即可使用。</value></data>
+  <data name="LatticeChart_OldServer_1" xml:space="preserve"><value>此服务器暂不支持计划图。</value></data>
+  <data name="LatticeChart_OwnerFallback_1" xml:space="preserve"><value>指挥官</value></data>
+  <data name="LatticeChart_ProducerStateText_1" xml:space="preserve"><value>{0}: 负责人 {1}</value></data>
+  <data name="LatticeChart_Reconnecting_1" xml:space="preserve"><value>正在重新连接计划图…</value></data>
+  <data name="LatticeChart_SinceText_1" xml:space="preserve"><value>不到1分钟</value></data>
+  <data name="LatticeChart_SinceText_2" xml:space="preserve"><value>{0}分钟</value></data>
+  <data name="LatticeChart_SinceText_3" xml:space="preserve"><value>{0}小时{1}分钟</value></data>
+  <data name="LatticeChart_SinceText_4" xml:space="preserve"><value>{0}小时</value></data>
+  <data name="LatticeChart_SinceText_5" xml:space="preserve"><value>{0}天</value></data>
+  <data name="LatticeChart_StateInfo_1" xml:space="preserve"><value>可开始</value></data>
+  <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>进行中</value></data>
+  <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>已阻塞</value></data>
+  <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>未开始</value></data>
+  <data name="LatticeChart_Title_1" xml:space="preserve"><value>未命名任务</value></data>
+  <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>未分配</value></data>
+  <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>记录就绪后将自动显示。</value></data>
+  <data name="LatticeChart_Unavailable_1" xml:space="preserve"><value>暂时无法读取此计划图。</value></data>
+  <data name="LatticeChart_UnknownMember_1" xml:space="preserve"><value>名册外成员</value></data>
+  <data name="LatticeChart_UnnamedPhase_1" xml:space="preserve"><value>未命名分组</value></data>
+  <data name="LatticeStops_Ask_1" xml:space="preserve"><value>解除此阻塞吗？</value></data>
+  <data name="LatticeStops_Empty_1" xml:space="preserve"><value>没有被阻塞的任务。</value></data>
+  <data name="LatticeStops_Later_1" xml:space="preserve"><value>暂时无法解除。请稍后重试。</value></data>
+  <data name="LatticeStops_Loading_1" xml:space="preserve"><value>正在读取阻塞信息…</value></data>
+  <data name="LatticeStops_Old_1" xml:space="preserve"><value>此服务器暂不支持阻塞列表。</value></data>
+  <data name="LatticeStops_Refused_1" xml:space="preserve"><value>无法解除：{0}</value></data>
+  <data name="LatticeStops_Refused_2" xml:space="preserve"><value>无法解除</value></data>
+  <data name="LatticeStops_Retry_1" xml:space="preserve"><value>正在重新读取阻塞列表…</value></data>
+  <data name="LatticeStops_Rows_2" xml:space="preserve"><value>，原因 {0}</value></data>
+  <data name="LatticeStops_Rows_3" xml:space="preserve"><value>{0}时</value></data>
+  <data name="LatticeStops_Rows_4" xml:space="preserve"><value>阻塞，{0}，{1}，{2}{3}，{4}{5}设为阻塞</value></data>
+  <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>今天 {0}</value></data>
+  <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>昨天 {0}</value></data>
+  <data name="LatticeStops_Unread_1" xml:space="preserve"><value>部分计划图无法读取。仅显示已读取的内容。</value></data>
+  <data name="LocalForm_Apple_1" xml:space="preserve"><value>显示QR（Apple）</value></data>
+  <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>请扫描待批准设备上显示的QR。只批准由您发起的操作。请将两台设备连接到同一网络（同一LAN）。</value></data>
+  <data name="LocalForm_Blocked_1" xml:space="preserve"><value>如果仍收不到响应，请在安全软件设置中允许BellTeam通信（接收同一网络内的连接）。</value></data>
+  <data name="LocalForm_CardTitle_1" xml:space="preserve"><value>BellTeam订阅</value></data>
+  <data name="LocalForm_CodeCopied_1" xml:space="preserve"><value>已复制</value></data>
+  <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>无法扫描QR时，请复制此代码，并粘贴到主设备的“粘贴代码”中。</value></data>
+  <data name="LocalForm_Failure_1" xml:space="preserve"><value>对方未收到响应。请在对方设备上显示新的QR。</value></data>
+  <data name="LocalForm_Failure_10" xml:space="preserve"><value>登录失败。请重试。</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>无法处理（{0}）。</value></data>
+  <data name="LocalForm_Failure_12" xml:space="preserve"><value>无法在此设备上验证。请用主设备的相机扫描QR码。</value></data>
+  <data name="LocalForm_Failure_2" xml:space="preserve"><value>与对方的连接中断。请使用新的QR重试。</value></data>
+  <data name="LocalForm_Failure_3" xml:space="preserve"><value>无法完成购买。请重试。</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>无法验证购买（{0}）。</value></data>
+  <data name="LocalForm_Failure_5" xml:space="preserve"><value>无法在此设备上登录该账号。</value></data>
+  <data name="LocalForm_Failure_6" xml:space="preserve"><value>无法连接。请检查网络后重试。</value></data>
+  <data name="LocalForm_Failure_7" xml:space="preserve"><value>请登录后重试。</value></data>
+  <data name="LocalForm_Failure_8" xml:space="preserve"><value>未收到登录结果。请重试。</value></data>
+  <data name="LocalForm_Failure_9" xml:space="preserve"><value>登录失败（{0}）。</value></data>
+  <data name="LocalForm_Firewall_1" xml:space="preserve"><value>出现Windows防火墙提示时，请允许访问。</value></data>
+  <data name="LocalForm_FirstSignInChildOnly_1" xml:space="preserve"><value>要使用本应用，需要用已订阅的iPhone、iPad、Mac、Android等设备扫描登录后显示的QR码。</value></data>
+  <data name="LocalForm_FirstSignIn_1" xml:space="preserve"><value>如果已在其他设备上使用，请先用同一账号登录，再用当前设备的相机扫描接下来显示的QR码。</value></data>
+  <data name="LocalForm_HandOverCheck_1" xml:space="preserve"><value>更换设备，将此设备设为新的主设备（当前主设备仍可用时）</value></data>
+  <data name="LocalForm_JoinBack_1" xml:space="preserve"><value>返回</value></data>
+  <data name="LocalForm_WarnChild_1" xml:space="preserve"><value>强烈建议至少登记一台iPhone、iPad、Mac或Android子设备。即使主设备丢失或损坏，这些子设备也可升级为主设备。Windows和Linux子设备无法升级为主设备。</value></data>
+  <data name="LocalForm_WarnContinue_1" xml:space="preserve"><value>我已了解，继续购买</value></data>
+  <data name="LocalForm_WarnLoss_1" xml:space="preserve"><value>如果主设备和所有已登记的子设备均丢失，服务器端的数据将无法恢复。这是因为我们的隐私政策规定，运营服务器绝不保存任何可识别个人身份的信息，无论是否加密。您自行准备的服务器数据仍会保留在该服务器上。订阅本身由Google Play管理，不会丢失。</value></data>
+  <data name="LocalForm_WarnTitle_1" xml:space="preserve"><value>购买前请阅读</value></data>
+  <data name="LocalForm_JoinFromOther_1" xml:space="preserve"><value>从其他设备加入</value></data>
+  <data name="LocalForm_JoinLead_1" xml:space="preserve"><value>如果已在其他设备上使用，请选择“从其他设备加入”。</value></data>
+  <data name="LocalForm_Google_1" xml:space="preserve"><value>显示QR（Google）</value></data>
+  <data name="LocalForm_Lead_1" xml:space="preserve"><value>将在此设备上显示QR。请将两台设备连接到同一网络（同一LAN）。</value></data>
+  <data name="LocalForm_NewQr_1" xml:space="preserve"><value>显示新QR</value></data>
+  <data name="LocalForm_Of_1" xml:space="preserve"><value>手机无法连接此设备。请将两台设备连接到同一网络（同一LAN）后重试。</value></data>
+  <data name="LocalForm_Of_2" xml:space="preserve"><value>手机无法连接此设备。请将两台设备连接到同一网络（同一LAN）后重试。请将此电脑的网络设为“专用网络”。</value></data>
+  <data name="LocalForm_Of_3" xml:space="preserve"><value>该设备没有订阅。请使用已订阅的设备扫描。</value></data>
+  <data name="LocalForm_Of_4" xml:space="preserve"><value>账号不同。请使用与对方设备相同的账号登录。</value></data>
+  <data name="LocalForm_Of_5" xml:space="preserve"><value>QR无效。请在对方设备上显示新的QR。</value></data>
+  <data name="LocalForm_Of_6" xml:space="preserve"><value>QR等待时间（10分钟）已过。请显示新的QR。</value></data>
+  <data name="LocalForm_OutdatedPeer_1" xml:space="preserve"><value>QR可能无效，或对方设备上的BellTeam版本过旧。请将两台设备都更新到最新版，再在对方设备上显示新的QR。</value></data>
+  <data name="LocalForm_PaidOk_1" xml:space="preserve"><value>已确认订阅。</value></data>
+  <data name="LocalForm_PasteLabel_1" xml:space="preserve"><value>粘贴代码</value></data>
+  <data name="LocalForm_PasteUse_1" xml:space="preserve"><value>用此代码批准</value></data>
+  <data name="LocalForm_PeriodEnded_1" xml:space="preserve"><value>订阅已到期。请生成新的QR。</value></data>
+  <data name="LocalForm_PermissionDenied_1" xml:space="preserve"><value>请先在设置中允许此应用访问本地网络，再使用新的QR重试。</value></data>
+  <data name="LocalForm_PublicNetwork_1" xml:space="preserve"><value>这台PC的网络设为“公用”，可能无法收到手机的响应。请在Windows的“设置”→“网络和Internet”中，将当前网络改为“专用”。</value></data>
+  <data name="LocalForm_Purpose_1" xml:space="preserve"><value>可从手机或PC向AI团队下达指令。</value></data>
+  <data name="LocalForm_QrLabel_1" xml:space="preserve"><value>验证用QR码</value></data>
+  <data name="LocalForm_Qr_1" xml:space="preserve"><value>请用主设备（建议使用带相机且用于订阅操作的智能手机）的相机扫描QR码。</value></data>
+  <data name="LocalForm_ReturnCopy_1" xml:space="preserve"><value>复制链接</value></data>
+  <data name="LocalForm_ReturnLead_1" xml:space="preserve"><value>未能直接送达对方设备。请通过以下链接返回显示QR的设备。</value></data>
+  <data name="LocalForm_ReturnOpen_1" xml:space="preserve"><value>打开链接</value></data>
+  <data name="LocalForm_StatusUnpaid_1" xml:space="preserve"><value>尚未订阅。</value></data>
+  <data name="LocalForm_Status_1" xml:space="preserve"><value>订阅中（截至{0}）</value></data>
+  <data name="LocalForm_Status_2" xml:space="preserve"><value>订阅中。</value></data>
+  <data name="LocalForm_Title_1" xml:space="preserve"><value>用已订阅的手机验证</value></data>
+  <data name="LocalForm_ValidUntil_1" xml:space="preserve"><value>有效至 {0}</value></data>
+  <data name="LocalForm_WaitingTitle_1" xml:space="preserve"><value>等待当前设备批准</value></data>
+  <data name="LocalForm_WaitingUntil_1" xml:space="preserve"><value>正在等待手机响应（截至{0}）</value></data>
+  <data name="LocalForm_Waiting_1" xml:space="preserve"><value>正在等待手机响应</value></data>
+  <data name="LocalForm_Window_1" xml:space="preserve"><value>此QR仅在这台PC等待期间有效（10分钟）。</value></data>
+  <data name="LocalSettings_Load_1" xml:space="preserve"><value>这台PC的设置文件为空。</value></data>
+  <data name="ManagementModels_Applying_1" xml:space="preserve"><value>设置已保存，将在当前工作结束后应用。</value></data>
+  <data name="ManagementModels_DeletePending_1" xml:space="preserve"><value>删除已受理。在成员从列表消失前，无法确认删除完成。</value></data>
+  <data name="ManagementModels_DeleteReadFailed_1" xml:space="preserve"><value>无法确认删除结果。
+{0}</value></data>
+  <data name="ManagementModels_DeleteStillListed_1" xml:space="preserve"><value>成员仍在列表中，无法确认删除完成。</value></data>
+  <data name="ManagementModels_DeleteUnconfirmed_1" xml:space="preserve"><value>无法确认删除请求的结果。再次操作前请检查列表。</value></data>
+  <data name="ManagementModels_Failure_1" xml:space="preserve"><value>无法确认操作结果。再次操作前，请刷新并检查当前状态。
+{0}</value></data>
+  <data name="ManagementModels_FastCustomEmpty_1" xml:space="preserve"><value>请输入模型ID。</value></data>
+  <data name="ManagementModels_FastLoading_1" xml:space="preserve"><value>正在加载模型选项。</value></data>
+  <data name="ManagementModels_FastModeNote_1" xml:space="preserve"><value>开启后会占用更多使用额度。</value></data>
+  <data name="ManagementModels_FastUnavailableReason_1" xml:space="preserve"><value>无法加载模型选项。</value></data>
+  <data name="ManagementModels_FastUnavailableReason_2" xml:space="preserve"><value>此模型不支持快速模式。</value></data>
+  <data name="ManagementModels_FastUnavailableReason_3" xml:space="preserve"><value>无法确认默认模型是否支持。</value></data>
+  <data name="ManagementModels_FastUnavailableText_1" xml:space="preserve"><value>此账号无法使用快速模式。</value></data>
+  <data name="ManagementModels_ImageUnreadable_1" xml:space="preserve"><value>无法加载图片。</value></data>
+  <data name="ManagementModels_LargeNoSource_1" xml:space="preserve"><value>大图原图未保留，无法重新调整当前裁剪范围以外的部分。</value></data>
+  <data name="ManagementModels_LoadingModels_1" xml:space="preserve"><value>正在确认可用模型…</value></data>
+  <data name="ManagementModels_LockNote_1" xml:space="preserve"><value>开启后，将拒绝AI更改CLI、模型和思考深度。此处的更改仍可直接使用。</value></data>
+  <data name="ManagementModels_MemberDeleteFooter_1" xml:space="preserve"><value>删除包含此成员的对话、计划和记忆的项目，并将其移出房间。无法撤销。</value></data>
+  <data name="ManagementModels_MemberDeleteMessage_1" xml:space="preserve"><value>停止AI会话，并删除包含此成员设置、对话、计划和记忆的项目。该成员也会移出房间，且无法撤销。</value></data>
+  <data name="ManagementModels_MemberDeleteTitle_1" xml:space="preserve"><value>要删除“{0}”吗？</value></data>
+  <data name="ManagementModels_MemberSaved_1" xml:space="preserve"><value>成员内容已保存。</value></data>
+  <data name="ManagementModels_NameRequired_1" xml:space="preserve"><value>请输入名称。</value></data>
+  <data name="ManagementModels_RoomDeleteFooter_1" xml:space="preserve"><value>删除此房间的设置、对话记录和计划。参与成员不会被删除。</value></data>
+  <data name="ManagementModels_RoomDeleteMessage_1" xml:space="preserve"><value>此房间的设置、对话记录和计划将被删除，且无法撤销。参与成员及其个人记忆会保留。</value></data>
+  <data name="ManagementModels_RoomErrorTitle_1" xml:space="preserve"><value>无法完成操作</value></data>
+  <data name="ManagementModels_RoomNameRequired_1" xml:space="preserve"><value>请输入房间名称。</value></data>
+  <data name="ManagementModels_RoomSaveFailure_1" xml:space="preserve"><value>连接已断开，无法确认保存结果。重试前请检查房间列表。
+{0}</value></data>
+  <data name="ManagementModels_RoomSaveFailure_2" xml:space="preserve"><value>无法确认保存结果。重试前请检查房间列表。
+{0}</value></data>
+  <data name="ManagementModels_SaveConfirmed_1" xml:space="preserve"><value>已在服务器上确认保存内容。</value></data>
+  <data name="ManagementModels_SaveDifferent_1" xml:space="preserve"><value>服务器保存的内容与输入不一致。输入内容已保留。</value></data>
+  <data name="ManagementModels_SaveUnconfirmed_1" xml:space="preserve"><value>无法确认保存结果。输入内容已保留。
+{0}</value></data>
+  <data name="ManagementModels_SmallNoSource_1" xml:space="preserve"><value>原图未保留，无法重新调整当前裁剪范围以外的部分。</value></data>
+  <data name="MemberFolders_CreateFailedText_1" xml:space="preserve"><value>无法确认文件夹是否已创建。请在列表中确认。</value></data>
+  <data name="MemberFolders_CreateTitle_1" xml:space="preserve"><value>创建并保存此文件夹</value></data>
+  <data name="MemberFolders_EmptyText_1" xml:space="preserve"><value>没有文件夹</value></data>
+  <data name="MemberFolders_FolderWords_2" xml:space="preserve"><value>{0}。</value></data>
+  <data name="MemberFolders_Name_1" xml:space="preserve"><value>请输入文件夹名称。</value></data>
+  <data name="MemberFolders_Name_2" xml:space="preserve"><value>名称中不能使用“/”。</value></data>
+  <data name="MemberFolders_Name_3" xml:space="preserve"><value>名称中不能使用“\”。</value></data>
+  <data name="MemberFolders_Name_4" xml:space="preserve"><value>名称中不能使用“:”。</value></data>
+  <data name="MemberFolders_Name_5" xml:space="preserve"><value>名称不能为“.”或“..”。</value></data>
+  <data name="MemberFolders_Name_6" xml:space="preserve"><value>名称中含有禁用字符。</value></data>
+  <data name="MemberFolders_Name_7" xml:space="preserve"><value>名称过长（最多255字节）。</value></data>
+  <data name="MemberFolders_Problem_1" xml:space="preserve"><value>请输入文件夹。这是席位在设备上的启动位置。</value></data>
+  <data name="MemberFolders_ReadFailedText_1" xml:space="preserve"><value>无法加载文件夹列表。请检查连接后重试。</value></data>
+  <data name="MemberFolders_Refusal_1" xml:space="preserve"><value>此设备尚未注册。</value></data>
+  <data name="MemberFolders_Refusal_2" xml:space="preserve"><value>无法使用此文件夹</value></data>
+  <data name="MemberFolders_Refusal_3" xml:space="preserve"><value>{0}（{1}）。</value></data>
+  <data name="MemberFolders_TruncatedText_1" xml:space="preserve"><value>文件夹过多，未全部显示。</value></data>
+  <data name="MemberFolders_UnreachableText_1" xml:space="preserve"><value>目前无法连接此设备。请确认{0}已唤醒且处于同一网络，然后重试。</value></data>
+  <data name="MemberFolders_UnsupportedText_1" xml:space="preserve"><value>此BellTeam尚不支持文件夹选择界面。请通过“其他方式”输入路径。</value></data>
+  <data name="MemberFolders_Words_1" xml:space="preserve"><value>此文件夹不在{0}上。请创建它或选择已有文件夹</value></data>
+  <data name="MemberFolders_Words_2" xml:space="preserve"><value>这是文件。请选择文件夹</value></data>
+  <data name="MemberFolders_Words_3" xml:space="preserve"><value>请选择此{0}用户可写入的文件夹</value></data>
+  <data name="MemberFolders_Words_4" xml:space="preserve"><value>Mac不允许打开此文件夹。请选择“桌面”“文稿”“下载”以外的位置，或开启“远程登录”中的“允许远程用户进行完全磁盘访问”</value></data>
+  <data name="MemberFolders_Words_5" xml:space="preserve"><value>{0}不允许打开此文件夹。请选择此{1}用户可打开的文件夹</value></data>
+  <data name="MemberState_Line_1" xml:space="preserve"><value>无法在设备上启动：{0}</value></data>
+  <data name="MemberState_Line_2" xml:space="preserve"><value>无法在设备上启动。</value></data>
+  <data name="MemberState_Line_3" xml:space="preserve"><value>将在当前工作结束后应用设置。尚未确认已应用。</value></data>
+  <data name="MemberState_Line_4" xml:space="preserve"><value>CLI已接受设置更改。</value></data>
+  <data name="MemberState_Line_5" xml:space="preserve"><value>这是已保存的首选设置。尚未确认已应用到运行中的CLI。</value></data>
+  <data name="MemberState_Line_6" xml:space="preserve"><value>这是下次启动时使用的首选设置。</value></data>
+  <data name="MessageNotification_FromRecent_1" xml:space="preserve"><value>需要输入机密信息。</value></data>
+  <data name="MessageNotification_FromRecent_2" xml:space="preserve"><value>有事项需要你选择。</value></data>
+  <data name="MessageNotification_FromRecent_3" xml:space="preserve"><value>房间收到新消息。</value></data>
+  <data name="MessageNotification_FromRecent_4" xml:space="preserve"><value>收到回复。</value></data>
+  <data name="MessageNotification_FromRecent_5" xml:space="preserve"><value>成员</value></data>
+  <data name="Models_Label_1" xml:space="preserve"><value>工作中·未设置摘要</value></data>
+  <data name="Models_Label_2" xml:space="preserve"><value>工作中·摘要已过期</value></data>
+  <data name="Models_Label_4" xml:space="preserve"><value>待机中</value></data>
+  <data name="Models_Label_5" xml:space="preserve"><value>未获取工作状态</value></data>
+  <data name="Models_LoginPasswordText_1" xml:space="preserve"><value>这台Mac的登录密码（仅使用一次，不会保存）</value></data>
+  <data name="Models_OneTimeText_1" xml:space="preserve"><value>仅使用一次，用完即删除。不会保存，也不会发送到对话中。</value></data>
+  <data name="Models_Preview_1" xml:space="preserve"><value>已联系其他成员</value></data>
+  <data name="Models_Preview_2" xml:space="preserve"><value>图片</value></data>
+  <data name="OnePassword_BadgeText_1" xml:space="preserve"><value>已连接</value></data>
+  <data name="OnePassword_BadgeText_2" xml:space="preserve"><value>未连接</value></data>
+  <data name="OnePassword_BadgeText_3" xml:space="preserve"><value>失败</value></data>
+  <data name="OnePassword_ConnectionLine_1" xml:space="preserve"><value>已连接到1Password。</value></data>
+  <data name="OnePassword_ConnectionLine_2" xml:space="preserve"><value>无</value></data>
+  <data name="OnePassword_ConnectionLine_4" xml:space="preserve"><value>可读保险库：{0}　SSH 密钥：{1} 个</value></data>
+  <data name="OnePassword_ConnectionLine_5" xml:space="preserve"><value>可读保险库：{0}　未找到 SSH 密钥。请将 SSH 密钥放入可读保险库，或为服务账户添加含有密钥的保险库。</value></data>
+  <data name="OnePassword_Text_1" xml:space="preserve"><value>正在连接并检查 1Password…</value></data>
+  <data name="OnePassword_Text_2" xml:space="preserve"><value>连接成功。{0}</value></data>
+  <data name="OnePassword_Text_3" xml:space="preserve"><value>连接失败。{0}</value></data>
+  <data name="OnePassword_Text_4" xml:space="preserve"><value>已断开连接。</value></data>
+  <data name="OnePassword_TokenProblem_1" xml:space="preserve"><value>请粘贴服务账户令牌（以 ops_ 开头的字符串）。</value></data>
+  <data name="Pattern_DateTime" xml:space="preserve"><value>yyyy/M/d H:mm</value></data>
+  <data name="Pattern_MonthDay" xml:space="preserve"><value>M/d</value></data>
+  <data name="Pattern_Time" xml:space="preserve"><value>H:mm</value></data>
+  <data name="Pattern_TimePadded" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>无法读取计划列表。</value></data>
+  <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>无法读取附加功能设置。请检查连接和认证。</value></data>
+  <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>无法确认设置的保存和应用结果。请关闭后查看最新状态。</value></data>
+  <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}月{1}日（{2}） {3}:{4:00}</value></data>
+  <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>无法将此 PC 的时区转换为地区名（例如 Asia/Tokyo）。</value></data>
+  <data name="PlanningModels_Next_1" xml:space="preserve"><value>下次未定</value></data>
+  <data name="PlanningModels_Next_2" xml:space="preserve"><value>未定</value></data>
+  <data name="PlanningModels_Next_3" xml:space="preserve"><value>下次 {0}</value></data>
+  <data name="PlanningModels_Payload_1" xml:space="preserve"><value>请输入执行内容。</value></data>
+  <data name="PlanningModels_Payload_3" xml:space="preserve"><value>请选择星期。</value></data>
+  <data name="PlanningModels_Payload_4" xml:space="preserve"><value>不支持此计划重复方式。</value></data>
+  <data name="PlanningModels_StatusText_1" xml:space="preserve"><value>应用错误</value></data>
+  <data name="PlanningModels_StatusText_2" xml:space="preserve"><value>启用</value></data>
+  <data name="PlanningModels_StatusText_3" xml:space="preserve"><value>禁用</value></data>
+  <data name="PlanningModels_StatusText_4" xml:space="preserve"><value>未设置</value></data>
+  <data name="PlanningModels_Target_1" xml:space="preserve"><value>无法读取计划所有者。</value></data>
+  <data name="PlanningModels_Title_1" xml:space="preserve"><value>计划</value></data>
+  <data name="PlanningModels_Weekdays_1" xml:space="preserve"><value>日一二三四五六</value></data>
+  <data name="QueueState_Confirmed_1" xml:space="preserve"><value>{0} 当前未在执行处理。可在同一对话中继续提出新请求。</value></data>
+  <data name="QueueState_Line_1" xml:space="preserve"><value>等待发送</value></data>
+  <data name="QueueState_Line_2" xml:space="preserve"><value>处理中</value></data>
+  <data name="QueueState_Sent_1" xml:space="preserve"><value>已发送停止操作。可以继续对话。</value></data>
+  <data name="QueueState_Unconfirmed_1" xml:space="preserve"><value>无法确认停止操作结果。请确认状态后再操作。</value></data>
+  <data name="RunningExclusions_Empty_1" xml:space="preserve"><value>没有不计入运行中的处理。</value></data>
+  <data name="RunningExclusions_Entries_1" xml:space="preserve"><value>批准 {0}</value></data>
+  <data name="RunningExclusions_Entries_2" xml:space="preserve"><value>已批准</value></data>
+  <data name="RunningExclusions_Entries_3" xml:space="preserve"><value>{0}，范围 {1}，{2}</value></data>
+  <data name="RunningExclusions_Explain_1" xml:space="preserve"><value>这里的处理即使在成员席位上运行，也不计为“工作中”。只有成员的提议在 Approval Box 中获批时才会添加。</value></data>
+  <data name="RunningExclusions_OldServer_1" xml:space="preserve"><value>当前服务器版本尚无法读取此列表。</value></data>
+  <data name="RunningExclusions_Pending_1" xml:space="preserve"><value>列表外处理</value></data>
+  <data name="RunningExclusions_Pending_10" xml:space="preserve"><value>，范围 {0}</value></data>
+  <data name="RunningExclusions_Pending_11" xml:space="preserve"><value>{0}{1}，{2}</value></data>
+  <data name="RunningExclusions_Pending_2" xml:space="preserve"><value>移除提议：{0}</value></data>
+  <data name="RunningExclusions_Pending_4" xml:space="preserve"><value>添加提议：{0}</value></data>
+  <data name="RunningExclusions_Pending_6" xml:space="preserve"><value>提议者未知</value></data>
+  <data name="RunningExclusions_Pending_7" xml:space="preserve"><value>・{0}</value></data>
+  <data name="RunningExclusions_Pending_8" xml:space="preserve"><value>・已批准，正在等待空位</value></data>
+  <data name="RunningExclusions_Pending_9" xml:space="preserve"><value>提议 {0}{1}{2}</value></data>
+  <data name="RunningExclusions_RemoveFailure_1" xml:space="preserve"><value>此处理已不在列表中。</value></data>
+  <data name="RunningExclusions_RemoveFailure_2" xml:space="preserve"><value>因无法读取列表，未能移除。请稍等后重试。</value></data>
+  <data name="RunningExclusions_RemoveFailure_3" xml:space="preserve"><value>无法确认是否已移除。正在重新读取列表。{0}</value></data>
+  <data name="RunningExclusions_ScopeText_1" xml:space="preserve"><value>所有人</value></data>
+  <data name="RunningExclusions_ScopeText_4" xml:space="preserve"><value>无对象</value></data>
+  <data name="RunningExclusions_Summary_2" xml:space="preserve"><value>{0} 的子席位{1}</value></data>
+  <data name="RunningExclusions_Summary_3" xml:space="preserve"><value>未命名处理</value></data>
+  <data name="ScreenInput_HandleAsync_1" xml:space="preserve"><value>屏幕已变化。请再次确认</value></data>
+  <data name="ScreenInput_HandleAsync_2" xml:space="preserve"><value>请按键回答</value></data>
+  <data name="ScreenInput_HandleAsync_3" xml:space="preserve"><value>席位未启动</value></data>
+  <data name="ScreenInput_HandleAsync_4" xml:space="preserve"><value>尚未以 Owner 身份登录</value></data>
+  <data name="ScreenInput_HandleAsync_5" xml:space="preserve"><value>发送失败</value></data>
+  <data name="SeatApprovals_Badge_1" xml:space="preserve"><value>待批准</value></data>
+  <data name="SeatApprovals_Closed_1" xml:space="preserve"><value>可能已在别处答复，或已不再等待批准。</value></data>
+  <data name="SeatApprovals_DefaultChoices_1" xml:space="preserve"><value>仅允许一次</value></data>
+  <data name="SeatApprovals_DefaultChoices_2" xml:space="preserve"><value>不允许</value></data>
+  <data name="SeatApprovals_Failed_1" xml:space="preserve"><value>暂时无法发送。请再按一次。</value></data>
+  <data name="SeatApprovals_Heading_1" xml:space="preserve"><value>正在等待批准</value></data>
+  <data name="SeatApprovals_SeeScreen_1" xml:space="preserve"><value>请查看 Bot 屏幕</value></data>
+  <data name="SeatApprovals_Sending_1" xml:space="preserve"><value>正在发送答复…</value></data>
+  <data name="SecretInput_CountLine_1" xml:space="preserve"><value>请从{0}项中选择</value></data>
+  <data name="SecretInput_CountLine_2" xml:space="preserve"><value>没有与“{0}”匹配的{1}</value></data>
+  <data name="SecretInput_EmptyLine_1" xml:space="preserve"><value>1Password 中没有可读取的 SSH 密钥。</value></data>
+  <data name="SecretInput_EmptyLine_2" xml:space="preserve"><value>1Password 中没有可读取的密码。</value></data>
+  <data name="SecretInput_FailedLine_1" xml:space="preserve"><value>无法读取 1Password {0}列表。</value></data>
+  <data name="SecretInput_InputChoice_1" xml:space="preserve"><value>粘贴到此处</value></data>
+  <data name="SecretInput_InputChoice_2" xml:space="preserve"><value>在此输入</value></data>
+  <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>正在加载 1Password {0}…</value></data>
+  <data name="SecretInput_Note_1" xml:space="preserve"><value>所选{0}会在使用时从 1Password 读取。{1}不会发送到对话中。</value></data>
+  <data name="SecretInput_Note_2" xml:space="preserve"><value>引用不会发送到对话中。值会从 1Password 读取。</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>请输入 sudo 密码。如果使用 1Password，请先在设置中完成“1Password 集成”，即可在此从列表中选择。该值不会发送到对话中，将保存到 BellTeam 用户区。</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>请原样粘贴私钥（以“-----BEGIN OPENSSH PRIVATE KEY-----”开头的字符串）。如果使用 1Password，请先在设置中完成“1Password 集成”，即可在此从列表中选择密钥。该值不会发送到对话中。</value></data>
+  <data name="SecretInput_Note_5" xml:space="preserve"><value>该值不会发送到对话中，将保存到 BellTeam 用户区。</value></data>
+  <data name="SecretInput_Noun_1" xml:space="preserve"><value>密钥</value></data>
+  <data name="SecretInput_Noun_2" xml:space="preserve"><value>密码</value></data>
+  <data name="SecretInput_OnePasswordChoice_1" xml:space="preserve"><value>从 1Password 选择</value></data>
+  <data name="SecretInput_OnePasswordChoice_2" xml:space="preserve"><value>从 1Password 读取</value></data>
+  <data name="SecretInput_ReferenceProblem_1" xml:space="preserve"><value>请输入 1Password 引用（以 op:// 开头）。</value></data>
+  <data name="SecretInput_SubmitLabel_1" xml:space="preserve"><value>提供密码</value></data>
+  <data name="SecretInput_SubmitLabel_2" xml:space="preserve"><value>提供并继续</value></data>
+  <data name="SecretInput_SubmitLabel_3" xml:space="preserve"><value>保存并继续</value></data>
+  <data name="SecretInput_UnsupportedLine_1" xml:space="preserve"><value>此服务器版本没有 1Password 密钥列表。请粘贴密钥并保存。</value></data>
+  <data name="SecretInput_UnsupportedLine_2" xml:space="preserve"><value>此服务器版本没有 1Password 密码列表。请输入密码并保存。</value></data>
+  <data name="ServerOrigin_Parse_1" xml:space="preserve"><value>请输入 HTTPS 或 localhost、LAN 的 HTTP 连接 URL。不能指定路径、认证信息、查询参数或片段。</value></data>
+  <data name="SettingsModels_Checking_1" xml:space="preserve"><value>检查中</value></data>
+  <data name="SettingsModels_Checking_2" xml:space="preserve"><value>检查</value></data>
+  <data name="SettingsModels_FailureNote_1" xml:space="preserve"><value>无法保存更改。正在显示当前状态。</value></data>
+  <data name="SettingsModels_FailureNote_2" xml:space="preserve"><value>无法确认停止操作结果。正在显示当前状态。</value></data>
+  <data name="SettingsModels_FailureNote_3" xml:space="preserve"><value>已重新读取通信后的当前状态。</value></data>
+  <data name="SettingsModels_FromInstall_1" xml:space="preserve"><value>未安装</value></data>
+  <data name="SettingsModels_FromInstall_2" xml:space="preserve"><value>安装中</value></data>
+  <data name="SettingsModels_FromInstall_3" xml:space="preserve"><value>无法安装</value></data>
+  <data name="SettingsModels_From_1" xml:space="preserve"><value>已认证</value></data>
+  <data name="SettingsModels_From_2" xml:space="preserve"><value>查看详情</value></data>
+  <data name="SettingsModels_From_3" xml:space="preserve"><value>重新认证</value></data>
+  <data name="SettingsModels_From_4" xml:space="preserve"><value>未认证</value></data>
+  <data name="SettingsModels_From_5" xml:space="preserve"><value>认证</value></data>
+  <data name="SettingsModels_From_6" xml:space="preserve"><value>认证中</value></data>
+  <data name="SettingsModels_From_7" xml:space="preserve"><value>继续</value></data>
+  <data name="SettingsModels_Problem_1" xml:space="preserve"><value>请选择CLI。</value></data>
+  <data name="SettingsModels_Problem_3" xml:space="preserve"><value>请选择模型。</value></data>
+  <data name="SettingsModels_Problem_4" xml:space="preserve"><value>已保存的模型不在当前选项中，请重新选择。</value></data>
+  <data name="SettingsModels_Problem_5" xml:space="preserve"><value>此模型无法指定思考深度。</value></data>
+  <data name="SettingsModels_Problem_6" xml:space="preserve"><value>请选择此模型可用的思考深度。</value></data>
+  <data name="SettingsModels_Read_1" xml:space="preserve"><value>无法读取摘要AI设置。</value></data>
+  <data name="SettingsModels_RowText_1" xml:space="preserve"><value>已停止</value></data>
+  <data name="SettingsModels_RowText_2" xml:space="preserve"><value>无法确认</value></data>
+  <data name="SettingsModels_RowText_3" xml:space="preserve"><value>运行中</value></data>
+  <data name="SettingsModels_StatusText_1" xml:space="preserve"><value>当前所有成员均可运行。</value></data>
+  <data name="SettingsModels_StatusText_2" xml:space="preserve"><value>正在向所有成员发送停止指令。</value></data>
+  <data name="SettingsModels_StatusText_3" xml:space="preserve"><value>已向所有成员发送停止指令。关闭后将重新接收请求。</value></data>
+  <data name="SettingsModels_StatusText_4" xml:space="preserve"><value>无法确认是否已停止。全体停止仍保持开启。</value></data>
+  <data name="SettingsModels_UnconfirmedText_1" xml:space="preserve"><value>无法确认已停止的成员：{0}人</value></data>
+  <data name="SettingsStatus_Ai_1" xml:space="preserve"><value>无法确认AI认证状态</value></data>
+  <data name="SettingsStatus_Ai_10" xml:space="preserve"><value>正在确认{0}的认证状态{1}</value></data>
+  <data name="SettingsStatus_Ai_11" xml:space="preserve"><value>{0}正在官方网站认证{1}</value></data>
+  <data name="SettingsStatus_Ai_12" xml:space="preserve"><value>{0}正在等待输入认证码{1}</value></data>
+  <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>无法确认{0}的状态{1}</value></data>
+  <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}需要登录{1}</value></data>
+  <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}认证失败{1}</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>（另有{0}项）</value></data>
+  <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>无法安装{0}</value></data>
+  <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>尚未安装{0}</value></data>
+  <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>全部已认证</value></data>
+  <data name="SettingsStatus_Ai_9" xml:space="preserve"><value>正在确认认证状态</value></data>
+  <data name="SettingsStatus_Badge_3" xml:space="preserve"><value>认证中</value></data>
+  <data name="SettingsStatus_Badge_4" xml:space="preserve"><value>等待认证码</value></data>
+  <data name="SettingsStatus_Badge_7" xml:space="preserve"><value>需要登录</value></data>
+  <data name="SettingsStatus_Detail_1" xml:space="preserve"><value>名称、照片和简介</value></data>
+  <data name="SettingsStatus_Detail_10" xml:space="preserve"><value>连接的服务器和登录方式</value></data>
+  <data name="SettingsStatus_Detail_11" xml:space="preserve"><value>打开对话时的操作</value></data>
+  <data name="SettingsStatus_Detail_12" xml:space="preserve"><value>在应用中使用AI的月度订阅</value></data>
+  <data name="SettingsStatus_Detail_13" xml:space="preserve"><value>更新服务器组件</value></data>
+  <data name="SettingsStatus_Detail_14" xml:space="preserve"><value>应用版本</value></data>
+  <data name="SettingsStatus_Detail_15" xml:space="preserve"><value>统一停止所有成员的AI</value></data>
+  <data name="SettingsStatus_Detail_16" xml:space="preserve"><value>正在确认官方状态。</value></data>
+  <data name="SettingsStatus_Detail_17" xml:space="preserve"><value>无法确认状态。请点“更新状态”重新读取。</value></data>
+  <data name="SettingsStatus_Detail_18" xml:space="preserve"><value>尚未完成。请从“打开官方网站”前往官方网站认证。</value></data>
+  <data name="SettingsStatus_Detail_19" xml:space="preserve"><value>尚未完成。请在下方粘贴官方网站显示的认证码，然后点“发送认证码”。</value></data>
+  <data name="SettingsStatus_Detail_2" xml:space="preserve"><value>AI账户认证及受限时切换</value></data>
+  <data name="SettingsStatus_Detail_20" xml:space="preserve"><value>正在发送认证码。</value></data>
+  <data name="SettingsStatus_Detail_21" xml:space="preserve"><value>正在等待官方响应。完成前请留在此页面。</value></data>
+  <data name="SettingsStatus_Detail_22" xml:space="preserve"><value>已认证。</value></data>
+  <data name="SettingsStatus_Detail_23" xml:space="preserve"><value>未返回原因。</value></data>
+  <data name="SettingsStatus_Detail_24" xml:space="preserve"><value>认证失败。原因：{0}</value></data>
+  <data name="SettingsStatus_Detail_25" xml:space="preserve"><value>请重新登录。从“认证”前往官方网站认证。</value></data>
+  <data name="SettingsStatus_Detail_3" xml:space="preserve"><value>工作摘要和Room回复者自动选择</value></data>
+  <data name="SettingsStatus_Detail_4" xml:space="preserve"><value>运行成员Seat的Mac、Windows、Linux及其密钥</value></data>
+  <data name="SettingsStatus_Detail_5" xml:space="preserve"><value>在Seat运行但不计为工作中的进程</value></data>
+  <data name="SettingsStatus_Detail_6" xml:space="preserve"><value>让成员可使用1Password中的密钥</value></data>
+  <data name="SettingsStatus_Detail_7" xml:space="preserve"><value>将成员的消息发送到此设备</value></data>
+  <data name="SettingsStatus_Detail_8" xml:space="preserve"><value>团队遵守的用户规则</value></data>
+  <data name="SettingsStatus_Detail_9" xml:space="preserve"><value>用于发送通知等功能的设置</value></data>
+  <data name="SettingsStatus_Exclusions_1" xml:space="preserve"><value>无法读取列表</value></data>
+  <data name="SettingsStatus_Exclusions_2" xml:space="preserve"><value>无法读取最新列表（上次读取到{0}项）</value></data>
+  <data name="SettingsStatus_Exclusions_4" xml:space="preserve"><value>{0}项、{1}项提案待批准</value></data>
+  <data name="SettingsStatus_Exclusions_6" xml:space="preserve"><value>{0}项</value></data>
+  <data name="SettingsStatus_Exclusions_8" xml:space="preserve"><value>无</value></data>
+  <data name="SettingsStatus_Features_1" xml:space="preserve"><value>有{0}项功能未能应用</value></data>
+  <data name="SettingsStatus_Features_4" xml:space="preserve"><value>已启用{0}项</value></data>
+  <data name="SettingsStatus_Features_5" xml:space="preserve"><value>{0}项未设置</value></data>
+  <data name="SettingsStatus_Features_6" xml:space="preserve"><value>{0}项已关闭</value></data>
+  <data name="SettingsStatus_Features_7" xml:space="preserve"><value>没有已启用的功能</value></data>
+  <data name="SettingsStatus_Label_2" xml:space="preserve"><value>低</value></data>
+  <data name="SettingsStatus_Label_3" xml:space="preserve"><value>中</value></data>
+  <data name="SettingsStatus_Label_4" xml:space="preserve"><value>高</value></data>
+  <data name="SettingsStatus_Label_5" xml:space="preserve"><value>最高</value></data>
+  <data name="SettingsStatus_Notifications_1" xml:space="preserve"><value>服务器已禁用</value></data>
+  <data name="SettingsStatus_Notifications_10" xml:space="preserve"><value>可接收</value></data>
+  <data name="SettingsStatus_Notifications_2" xml:space="preserve"><value>服务器禁用</value></data>
+  <data name="SettingsStatus_Notifications_3" xml:space="preserve"><value>设备通知已关闭</value></data>
+  <data name="SettingsStatus_Notifications_4" xml:space="preserve"><value>OS已关闭</value></data>
+  <data name="SettingsStatus_Notifications_5" xml:space="preserve"><value>注册失败</value></data>
+  <data name="SettingsStatus_Notifications_7" xml:space="preserve"><value>此设备无法接收</value></data>
+  <data name="SettingsStatus_Notifications_8" xml:space="preserve"><value>未注册</value></data>
+  <data name="SettingsStatus_Notifications_9" xml:space="preserve"><value>此设备可接收</value></data>
+  <data name="SettingsStatus_OnePassword_1" xml:space="preserve"><value>保险库{0}个、SSH密钥{1}个</value></data>
+  <data name="SettingsStatus_OnePassword_2" xml:space="preserve"><value>已连接</value></data>
+  <data name="SettingsStatus_OnePassword_3" xml:space="preserve"><value>尚未连接</value></data>
+  <data name="SettingsStatus_OnePassword_4" xml:space="preserve"><value>连接失败</value></data>
+  <data name="SettingsStatus_Rules_1" xml:space="preserve"><value>无法加载规则</value></data>
+  <data name="SettingsStatus_Rules_3" xml:space="preserve"><value>尚无规则</value></data>
+  <data name="SettingsStatus_Rules_5" xml:space="preserve"><value>{0}条规则</value></data>
+  <data name="SettingsStatus_Rules_6" xml:space="preserve"><value>{0}行规则</value></data>
+  <data name="SettingsStatus_Stop_1" xml:space="preserve"><value>无法加载全体停止状态</value></data>
+  <data name="SettingsStatus_SummaryAgent_1" xml:space="preserve"><value>尚未选择</value></data>
+  <data name="SettingsStatus_SummaryAgent_3" xml:space="preserve"><value>需处理</value></data>
+  <data name="SettingsStatus_Terminals_1" xml:space="preserve"><value>无法确认设备列表</value></data>
+  <data name="SettingsStatus_Terminals_3" xml:space="preserve"><value>尚无设备</value></data>
+  <data name="SettingsStatus_Terminals_5" xml:space="preserve"><value>{0}台</value></data>
+  <data name="SettingsStatus_Terminals_6" xml:space="preserve"><value>{0}・{1}台设备未设置密钥</value></data>
+  <data name="SettingsStatus_Terminals_8" xml:space="preserve"><value>已设置</value></data>
+  <data name="SettingsStatus_Title_1" xml:space="preserve"><value>个人资料</value></data>
+  <data name="SettingsStatus_Title_10" xml:space="preserve"><value>显示</value></data>
+  <data name="SettingsStatus_Title_11" xml:space="preserve"><value>使用、付费与换机</value></data>
+  <data name="SettingsStatus_Title_12" xml:space="preserve"><value>更新</value></data>
+  <data name="SettingsStatus_Title_13" xml:space="preserve"><value>关于本应用</value></data>
+  <data name="SettingsStatus_Title_14" xml:space="preserve"><value>全部停止</value></data>
+  <data name="SettingsStatus_Title_15" xml:space="preserve"><value>禁止规则</value></data>
+  <data name="SettingsStatus_Title_16" xml:space="preserve"><value>外部集成</value></data>
+  <data name="SettingsStatus_Title_17" xml:space="preserve"><value>高级设置</value></data>
+  <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>应用于整个团队的禁止规则</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>通话集成、1Password等外部服务</value></data>
+  <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>不计为运行的处理与诊断集成</value></data>
+  <data name="SettingsStatus_Section_1" xml:space="preserve"><value>你和团队</value></data>
+  <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI与成员</value></data>
+  <data name="SettingsStatus_Section_3" xml:space="preserve"><value>通知与显示</value></data>
+  <data name="SettingsStatus_Section_4" xml:space="preserve"><value>连接与外部集成</value></data>
+  <data name="SettingsStatus_Section_5" xml:space="preserve"><value>服务器管理</value></data>
+  <data name="SettingsStatus_Section_6" xml:space="preserve"><value>账户与设备迁移</value></data>
+  <data name="SettingsStatus_Title_2" xml:space="preserve"><value>AI认证与切换</value></data>
+  <data name="SettingsStatus_Title_3" xml:space="preserve"><value>团队辅助AI</value></data>
+  <data name="SettingsStatus_Title_4" xml:space="preserve"><value>设备</value></data>
+  <data name="SettingsStatus_Title_5" xml:space="preserve"><value>不计为运行的处理</value></data>
+  <data name="SettingsStatus_Title_6" xml:space="preserve"><value>通知</value></data>
+  <data name="SettingsStatus_Title_7" xml:space="preserve"><value>团队规则</value></data>
+  <data name="SettingsStatus_Title_8" xml:space="preserve"><value>附加功能</value></data>
+  <data name="SettingsStatus_Title_9" xml:space="preserve"><value>连接</value></data>
+  <data name="SettingsStatus_UnreadableEntry_1" xml:space="preserve"><value>Claude账户</value></data>
+  <data name="SettingsStatus_Update_2" xml:space="preserve"><value>更新中</value></data>
+  <data name="SettingsStatus_Update_3" xml:space="preserve"><value>有更新</value></data>
+  <data name="SettingsStatus_Update_5" xml:space="preserve"><value>最新</value></data>
+  <data name="SignIn_AddressNotRegistered_1" xml:space="preserve"><value>此服务器尚未注册该连接地址。请在服务器控制台中添加，或从已连接的应用中选择“添加当前连接地址”。</value></data>
+  <data name="SignIn_Apple_1" xml:space="preserve"><value>使用Apple登录</value></data>
+  <data name="SignIn_Google_1" xml:space="preserve"><value>使用Google登录</value></data>
+  <data name="SignIn_Note_1" xml:space="preserve"><value>将打开浏览器。登录完成后会返回本应用。</value></data>
+  <data name="SignIn_ReturnNotReceived_1" xml:space="preserve"><value>本应用未收到登录结果。请使用此电脑上的浏览器重新登录。</value></data>
+  <data name="SignIn_ServerNotReady_1" xml:space="preserve"><value>服务器正在准备。</value></data>
+  <data name="SignIn_SetupCodeHint_1" xml:space="preserve"><value>请输入此服务器控制台上显示的代码。仅首次使用。</value></data>
+  <data name="SignIn_SetupCodeInvalid_1" xml:space="preserve"><value>设置代码不正确或已过期。请输入服务器上显示的新代码。</value></data>
+  <data name="SignIn_SetupCodeLabel_1" xml:space="preserve"><value>设置代码</value></data>
+  <data name="SignIn_SetupCodeRequired_1" xml:space="preserve"><value>此服务器需要服务器上显示的设置代码。</value></data>
+  <data name="SignIn_Title_1" xml:space="preserve"><value>登录BellTeam</value></data>
+  <data name="SignIn_Waiting_1" xml:space="preserve"><value>正在浏览器中登录…</value></data>
+  <data name="SmokeTest_RunAsync_1" xml:space="preserve"><value>需要认证。</value></data>
+  <data name="SmokeTest_RunAsync_2" xml:space="preserve"><value>没有用于确认读取的对话。</value></data>
+  <data name="SseReader_ReadAsync_1" xml:space="preserve"><value>需要对象。</value></data>
+  <data name="SseReader_ReadAsync_2" xml:space="preserve"><value>无法读取新数据。{0}</value></data>
+  <data name="StoreAccount_AlreadyEntitled_1" xml:space="preserve"><value>已经可以使用。</value></data>
+  <data name="StoreAccount_ApproveCheckLine_1" xml:space="preserve"><value>请核对是否与待登录设备上显示的确认码相同。</value></data>
+  <data name="StoreAccount_ApproveClose_1" xml:space="preserve"><value>关闭</value></data>
+  <data name="StoreAccount_ApproveConfirmAsk_1" xml:space="preserve"><value>要批准其他设备吗</value></data>
+  <data name="StoreAccount_ApproveDevice_1" xml:space="preserve"><value>设备：{0}</value></data>
+  <data name="StoreAccount_ApproveLead_1" xml:space="preserve"><value>请扫描待登录设备上的QR，或输入代码。</value></data>
+  <data name="StoreAccount_ApproveNoPurchase_1" xml:space="preserve"><value>此设备没有订阅。请先订阅。</value></data>
+  <data name="StoreAccount_ApproveOwnLine_1" xml:space="preserve"><value>将此设备的订阅凭证发送到QR对应的设备。仅批准就在面前且由你发起的操作。</value></data>
+  <data name="StoreAccount_ApproveScanFailed_1" xml:space="preserve"><value>无法扫描QR。请输入代码。</value></data>
+  <data name="StoreAccount_ApproveScan_1" xml:space="preserve"><value>扫描QR</value></data>
+  <data name="StoreAccount_ApproveTitle_1" xml:space="preserve"><value>批准其他设备</value></data>
+  <data name="StoreAccount_ApproveYes_1" xml:space="preserve"><value>批准</value></data>
+  <data name="StoreAccount_ApprovedLine_1" xml:space="preserve"><value>已发送确认回复。</value></data>
+  <data name="StoreAccount_Buy_1" xml:space="preserve"><value>购买（{0}）</value></data>
+  <data name="StoreAccount_Buy_2" xml:space="preserve"><value>购买（{0}{1}）</value></data>
+  <data name="StoreAccount_FreeFirst_1" xml:space="preserve"><value>前{0}天免费。</value></data>
+  <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>前{0}周免费。</value></data>
+  <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>前{0}个月免费。</value></data>
+  <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>前{0}年免费。</value></data>
+  <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>未批准。</value></data>
+  <data name="StoreAccount_Failure_1" xml:space="preserve"><value>尚未加载此商品。请重试。</value></data>
+  <data name="StoreAccount_Failure_2" xml:space="preserve"><value>请重新登录。</value></data>
+  <data name="StoreAccount_Failure_3" xml:space="preserve"><value>已取消登录。</value></data>
+  <data name="StoreAccount_Failure_5" xml:space="preserve"><value>无法读取此设备的登录信息。请先退出，再重新登录。</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>操作失败（{0}{1}）。</value></data>
+  <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>连接服务器</value></data>
+  <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>用手机迁移</value></data>
+  <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>已取消迁移。</value></data>
+  <data name="StoreAccount_HandoffCheckLine_1" xml:space="preserve"><value>请核对手机上显示的确认码是否相同。</value></data>
+  <data name="StoreAccount_HandoffCheckNumber_1" xml:space="preserve"><value>确认码</value></data>
+  <data name="StoreAccount_HandoffCode_1" xml:space="preserve"><value>代码</value></data>
+  <data name="StoreAccount_HandoffLead_1" xml:space="preserve"><value>请用已订阅手机上的BellTeam扫描此QR。无法扫描时，请输入下方代码。</value></data>
+  <data name="StoreAccount_HandoffTitle_1" xml:space="preserve"><value>用手机迁移订阅</value></data>
+  <data name="StoreAccount_HandoffWaiting_1" xml:space="preserve"><value>正在等待手机批准…</value></data>
+  <data name="StoreAccount_LinkedNone_1" xml:space="preserve"><value>没有已批准的设备。</value></data>
+  <data name="StoreAccount_LinkedTitle_1" xml:space="preserve"><value>已批准设备</value></data>
+  <data name="StoreAccount_NotConfigured_1" xml:space="preserve"><value>尚未设置订阅连接地址。</value></data>
+  <data name="StoreAccount_NotNeededLine_1" xml:space="preserve"><value>该设备已经可以使用。</value></data>
+  <data name="StoreAccount_Period_1" xml:space="preserve"><value>每周</value></data>
+  <data name="StoreAccount_Period_2" xml:space="preserve"><value>每月</value></data>
+  <data name="StoreAccount_Period_3" xml:space="preserve"><value>每3个月</value></data>
+  <data name="StoreAccount_Period_4" xml:space="preserve"><value>每6个月</value></data>
+  <data name="StoreAccount_Period_5" xml:space="preserve"><value>每年</value></data>
+  <data name="StoreAccount_Refresh_1" xml:space="preserve"><value>重新检查</value></data>
+  <data name="StoreAccount_SignOut_1" xml:space="preserve"><value>退出登录</value></data>
+  <data name="StoreAccount_SignedInBrowser_1" xml:space="preserve"><value>已在浏览器中登录</value></data>
+  <data name="StoreAccount_SignedIn_1" xml:space="preserve"><value>已使用Google登录</value></data>
+  <data name="StoreAccount_SignedOut_1" xml:space="preserve"><value>尚未登录。</value></data>
+  <data name="StoreAccount_SigningInWeb_1" xml:space="preserve"><value>正在等待浏览器登录…</value></data>
+  <data name="StoreAccount_Status_2" xml:space="preserve"><value>订阅中</value></data>
+  <data name="StoreAccount_Status_4" xml:space="preserve"><value>未订阅</value></data>
+  <data name="StoreAccount_StopAllOthersApple_1" xml:space="preserve"><value>通过Apple停止</value></data>
+  <data name="StoreAccount_StopAllOthersCancel_1" xml:space="preserve"><value>取消</value></data>
+  <data name="StoreAccount_StopAllOthersConfirm_1" xml:space="preserve"><value>停用</value></data>
+  <data name="StoreAccount_StopAllOthersGoogle_1" xml:space="preserve"><value>通过Google停用</value></data>
+  <data name="StoreAccount_StopAllOthersWhyWeb_1" xml:space="preserve"><value>停用使用此账号登录的其他所有设备。此设备可继续使用。请在浏览器中重新登录，并选择之前使用的登录方式。</value></data>
+  <data name="StoreAccount_StopAllOthersWhy_1" xml:space="preserve"><value>停用使用此账号登录的其他所有设备。此设备可继续使用。请通过Google重新登录。</value></data>
+  <data name="StoreAccount_StopAllOthers_1" xml:space="preserve"><value>停用其他所有设备</value></data>
+  <data name="StoreAccount_Title_1" xml:space="preserve"><value>账号与订阅</value></data>
+  <data name="StoreAccount_WebCannotBuy_1" xml:space="preserve"><value>通过浏览器登录的设备无法在此购买。请从已订阅的手机接管。</value></data>
+  <data name="Subscription_Active_1" xml:space="preserve"><value>订阅中（{0}）</value></data>
+  <data name="Subscription_BuyOnApple_1" xml:space="preserve"><value>请在iPhone、iPad或Mac上购买，并让此服务器登录。</value></data>
+  <data name="Subscription_FreeMonth_1" xml:space="preserve"><value>首月免费</value></data>
+  <data name="Subscription_Manage_1" xml:space="preserve"><value>管理或取消订阅</value></data>
+  <data name="Subscription_NotRenewingRow_1" xml:space="preserve"><value>不会续订。可使用至{0:yyyy年M月d日 H:mm}。</value></data>
+  <data name="Subscription_Paywall_1" xml:space="preserve"><value>此应用需要订阅。若要免费使用，请自行使用公开的源代码构建。</value></data>
+  <data name="Subscription_Price_1" xml:space="preserve"><value>每月980日元（含税）</value></data>
+  <data name="Subscription_Start_1" xml:space="preserve"><value>购买</value></data>
+  <data name="Subscription_Trial_1" xml:space="preserve"><value>当前处于免费期。</value></data>
+  <data name="Subscription_Unavailable_1" xml:space="preserve"><value>此设备无法购买。在{0}购买的订阅也可在同一服务器上用于此应用。</value></data>
+  <data name="Subscription_ValidUntil_2" xml:space="preserve"><value>有效期至：{0}</value></data>
+  <data name="Subscription_Verify_1" xml:space="preserve"><value>验证购买</value></data>
+  <data name="Terminals_AwaitKeyAuthorizationAsync_1" xml:space="preserve"><value>密钥已添加到{0}，但未能确认能否连接。请点按“检查连接”。</value></data>
+  <data name="Terminals_Explanation_1" xml:space="preserve"><value>Mac拒绝了连接。请确认Mac的“系统设置 &gt; 通用 &gt; 共享”中已开启“远程登录”。</value></data>
+  <data name="Terminals_Explanation_2" xml:space="preserve"><value>{0}拒绝了连接。{1}</value></data>
+  <data name="Terminals_Explanation_3" xml:space="preserve"><value>此密钥可能尚未添加到{0}。</value></data>
+  <data name="Terminals_Explanation_4" xml:space="preserve"><value>无法连接到{0}。请确认{1}已唤醒且位于同一网络。唤醒后会自动恢复。</value></data>
+  <data name="Terminals_Explanation_5" xml:space="preserve"><value>设备可能处于睡眠状态或网络不可达。设备唤醒后会自动恢复。</value></data>
+  <data name="Terminals_Explanation_6" xml:space="preserve"><value>SSH密钥尚不存在或无法使用。请检查下方的“密钥”。</value></data>
+  <data name="Terminals_Explanation_7" xml:space="preserve"><value>尚未信任此设备的主机密钥，或密钥已改变。请通过“检查主机密钥”核对指纹。</value></data>
+  <data name="Terminals_Explanation_8" xml:space="preserve"><value>找不到此设备的注册信息。请重新加载列表。</value></data>
+  <data name="Terminals_Explanation_9" xml:space="preserve"><value>无法识别连接失败的原因。请稍等后重试。</value></data>
+  <data name="Terminals_Flag_1" xml:space="preserve"><value>{0}不是布尔值。</value></data>
+  <data name="Terminals_Machine_1" xml:space="preserve"><value>Linux机器</value></data>
+  <data name="Terminals_Member_1" xml:space="preserve"><value>设备指定不正确。请从列表中重新选择设备。</value></data>
+  <data name="Terminals_Member_2" xml:space="preserve"><value>文件夹必须是设备上以驱动器开头的绝对路径（例：C:\Users\alice\work\app）。只能用“\”分隔；不能使用“/”“.”“..”、空路径段或末尾的“\”。</value></data>
+  <data name="Terminals_Member_3" xml:space="preserve"><value>文件夹必须是设备上以“/”开头的绝对路径（例：/Users/alice/work/app）。不能使用“.”“..”、空路径段或末尾的“/”。</value></data>
+  <data name="Terminals_Member_4" xml:space="preserve"><value>设备和文件夹必须同时指定。在BellTeam内运行时，两者均留空。</value></data>
+  <data name="Terminals_Message_1" xml:space="preserve"><value>主机格式不正确。请只输入IP地址或主机名。</value></data>
+  <data name="Terminals_Message_10" xml:space="preserve"><value>无法读取BellTeam中保存的设备列表。请让管理员检查。</value></data>
+  <data name="Terminals_Message_11" xml:space="preserve"><value>设备功能当前未在服务器上运行。请稍等后重新加载。</value></data>
+  <data name="Terminals_Message_12" xml:space="preserve"><value>不会从此画面发送密钥内容。请只输入到已打开的输入框中。</value></data>
+  <data name="Terminals_Message_13" xml:space="preserve"><value>无法识别密钥类型。请重新打开画面。</value></data>
+  <data name="Terminals_Message_14" xml:space="preserve"><value>当前无法打开密钥输入框。请稍等后重试。</value></data>
+  <data name="Terminals_Message_15" xml:space="preserve"><value>BellTeam无法准备连接设备。请更新BellTeam服务器后重试。</value></data>
+  <data name="Terminals_Message_16" xml:space="preserve"><value>设置期间设备的连接目标已改变。请再次点按“设置”。</value></data>
+  <data name="Terminals_Message_2" xml:space="preserve"><value>用户名格式不正确。请输入登录设备所用的名称。</value></data>
+  <data name="Terminals_Message_3" xml:space="preserve"><value>端口必须是1到65535之间的数字。</value></data>
+  <data name="Terminals_Message_4" xml:space="preserve"><value>设备ID只能包含英文小写字母、数字和连字符。</value></data>
+  <data name="Terminals_Message_5" xml:space="preserve"><value>请重新选择设备所有者。</value></data>
+  <data name="Terminals_Message_6" xml:space="preserve"><value>输入格式不正确。请检查各字段。</value></data>
+  <data name="Terminals_Message_8" xml:space="preserve"><value>相同的设备ID已注册。请使用其他ID。</value></data>
+  <data name="Terminals_Message_9" xml:space="preserve"><value>输入的指纹与设备当前的主机密钥不符，因此未重新信任。请在设备上再次核对指纹。</value></data>
+  <data name="Terminals_Note_1" xml:space="preserve"><value>密码不正确。</value></data>
+  <data name="Terminals_Note_2" xml:space="preserve"><value>此{0}不接受密码登录。请更改{1}的设置，或通过其他方式添加密钥。</value></data>
+  <data name="Terminals_Note_3" xml:space="preserve"><value>未能确认是否添加成功。请重试</value></data>
+  <data name="Terminals_Note_4" xml:space="preserve"><value>添加期间设备的连接目标已改变。请重试。</value></data>
+  <data name="Terminals_Note_5" xml:space="preserve"><value>无法连接到{0}。请确认{1}已唤醒且位于同一网络，然后重试。</value></data>
+  <data name="Terminals_Note_6" xml:space="preserve"><value>SSH密钥无法使用。请在下方的“密钥”中重新设置后重试。</value></data>
+  <data name="Terminals_Note_7" xml:space="preserve"><value>无法将密钥添加到{0}。请重试。</value></data>
+  <data name="Terminals_OwnerLabel_1" xml:space="preserve"><value>该设备的所有者</value></data>
+  <data name="Terminals_OwnerLabel_2" xml:space="preserve"><value>我的设备</value></data>
+  <data name="Terminals_Port_1" xml:space="preserve"><value>port不是整数。</value></data>
+  <data name="Terminals_Problem_1" xml:space="preserve"><value>请输入在设备上读取的指纹。</value></data>
+  <data name="Terminals_Problem_2" xml:space="preserve"><value>指纹以“SHA256:”开头，后接43个字符。请按设备显示的内容输入。</value></data>
+  <data name="Terminals_Problems_1" xml:space="preserve"><value>设备ID只能包含英文小写字母、数字和连字符，且须以英文小写字母或数字开头（例：owner-macbook）。</value></data>
+  <data name="Terminals_Problems_2" xml:space="preserve"><value>主机只填写IP地址或主机名（例：192.168.1.12），不要包含user@、端口或路径。</value></data>
+  <data name="Terminals_Problems_3" xml:space="preserve"><value>用户是登录设备所用的名称（例：alice）。</value></data>
+  <data name="Terminals_Problems_4" xml:space="preserve"><value>端口是1到65535之间的数字（通常为22）。</value></data>
+  <data name="Terminals_ReadFailedText_1" xml:space="preserve"><value>无法加载状态。重新连接后将继续…</value></data>
+  <data name="Terminals_Read_1" xml:space="preserve"><value>设备格式不正确。</value></data>
+  <data name="Terminals_Read_2" xml:space="preserve"><value>缺少terminalId。</value></data>
+  <data name="Terminals_Refusal_1" xml:space="preserve"><value>请先检查此{0}。检查主机密钥前不会询问密码。</value></data>
+  <data name="Terminals_Refusal_2" xml:space="preserve"><value>请先设置SSH密钥。目前还没有可添加的密钥。</value></data>
+  <data name="Terminals_Refusal_3" xml:space="preserve"><value>当前无法打开密码输入框。请稍等后重试。</value></data>
+  <data name="Terminals_Refusal_4" xml:space="preserve"><value>此BellTeam尚不支持从应用向{0}添加密钥。</value></data>
+  <data name="Terminals_SetTitle_1" xml:space="preserve"><value>重新设置</value></data>
+  <data name="Terminals_SetTitle_2" xml:space="preserve"><value>设置</value></data>
+  <data name="Terminals_SourceLabel_1" xml:space="preserve"><value>设备上的密钥</value></data>
+  <data name="Terminals_SourceLabel_2" xml:space="preserve"><value>存入BellTeam的密钥</value></data>
+  <data name="Terminals_SshStep_1" xml:space="preserve"><value>请在Windows的“设置 &gt; 系统 &gt; 可选功能”中添加OpenSSH服务器，并启动sshd服务。</value></data>
+  <data name="Terminals_SshStep_2" xml:space="preserve"><value>请在Linux上安装openssh-server并启动sshd（systemctl enable --now ssh）。</value></data>
+  <data name="Terminals_SshStep_3" xml:space="preserve"><value>请在Mac的“系统设置 &gt; 通用 &gt; 共享”中开启“远程登录”。</value></data>
+  <data name="Terminals_Summary_1" xml:space="preserve"><value>可连接</value></data>
+  <data name="Terminals_Summary_2" xml:space="preserve"><value>无法连接</value></data>
+  <data name="Terminals_Text_1" xml:space="preserve"><value>此BellTeam尚不支持从应用设置密钥</value></data>
+  <data name="Terminals_Text_10" xml:space="preserve"><value>无法读取Claude Code的更新结果</value></data>
+  <data name="Terminals_Text_11" xml:space="preserve"><value>{0}不是字符串。</value></data>
+  <data name="Terminals_Text_3" xml:space="preserve"><value>等待设置</value></data>
+  <data name="Terminals_Text_6" xml:space="preserve"><value>Claude Code已是最新版本{0}</value></data>
+  <data name="Terminals_Text_7" xml:space="preserve"><value>（{0} → {1}）</value></data>
+  <data name="Terminals_Text_8" xml:space="preserve"><value>已更新Claude Code{0}</value></data>
+  <data name="Terminals_Text_9" xml:space="preserve"><value>无法更新Claude Code。将继续使用当前版本</value></data>
+  <data name="Terminals_Title_1" xml:space="preserve"><value>SSH密钥</value></data>
+  <data name="Terminals_Title_2" xml:space="preserve"><value>sudo密钥</value></data>
+  <data name="Terminals_WaitingText_1" xml:space="preserve"><value>正在向{0}添加密钥…</value></data>
+  <data name="ThisPc_AddressMissingText_1" xml:space="preserve"><value>无法读取此PC的IPv4地址。请输入主机。</value></data>
+  <data name="ThisPc_DomainUserText_1" xml:space="preserve"><value>此PC使用域账号登录。用户栏请输入用于SSH登录的名称。</value></data>
+  <data name="ThisPc_Local_1" xml:space="preserve"><value>找不到此PC的主机密钥文件（{0}）。请添加OpenSSH服务器，启动一次服务“OpenSSH SSH Server”，然后再次检查。{1}</value></data>
+  <data name="ThisPc_Local_2" xml:space="preserve"><value>无法读取此PC的主机密钥文件（没有读取权限）。{0}</value></data>
+  <data name="ThisPc_Local_3" xml:space="preserve"><value>无法读取此PC的主机密钥文件（无法打开）。{0}</value></data>
+  <data name="ThisPc_Local_4" xml:space="preserve"><value>此PC的主机密钥文件不是ed25519密钥（{0}）。{1}</value></data>
+  <data name="ThisPc_Local_5" xml:space="preserve"><value>无法读取此PC主机密钥的文件格式。未写入任何信任记录。{0}</value></data>
+  <data name="ThisPc_Local_6" xml:space="preserve"><value>无法读取此PC的主机密钥。{0}</value></data>
+  <data name="ThisPc_OpenSshOffStep_1" xml:space="preserve"><value>请在Windows的“设置 &gt; 系统 &gt; 可选功能”中添加OpenSSH 服务器，然后在“服务”中启动“OpenSSH SSH Server”。</value></data>
+  <data name="ThisPc_OpenSshOffText_1" xml:space="preserve"><value>OpenSSH 服务器未开启。</value></data>
+  <data name="ThisPc_OpenSshUnknownText_1" xml:space="preserve"><value>无法确认OpenSSH 服务器是否已开启。</value></data>
+  <data name="ThisPc_Other_1" xml:space="preserve"><value>可在“其他方法”中输入指纹验证。</value></data>
+  <data name="ThisPc_Server_1" xml:space="preserve"><value>此地址响应的不是这台PC。请检查输入的主机。未写入任何信任记录。</value></data>
+  <data name="ThisPc_Server_2" xml:space="preserve"><value>验证期间，设备的连接目标已更改。请再次点击“验证这台PC”。</value></data>
+  <data name="ThisPc_Server_3" xml:space="preserve"><value>目前无法通过BellTeam验证这台PC。请确认PC已唤醒且位于同一网络，稍后再试。</value></data>
+  <data name="Timeline_DeliveryLabel_1" xml:space="preserve"><value>已受理·完成未确认</value></data>
+  <data name="Timeline_DeliveryLabel_3" xml:space="preserve"><value>部分收件方完成未确认</value></data>
+  <data name="Timeline_ForwardRefusal_1" xml:space="preserve"><value>含图片的消息暂无法转发。请仅将正文作为新消息发送。</value></data>
+  <data name="Timeline_ForwardRefusal_2" xml:space="preserve"><value>找不到要转发的消息。请刷新页面后重试。</value></data>
+  <data name="Timeline_ForwardRefusal_3" xml:space="preserve"><value>单个文件最大20MiB，每次最多5个。请缩小文件或分开发送。</value></data>
+  <data name="Timeline_ForwardRefusal_4" xml:space="preserve"><value>无法受理转发内容。</value></data>
+  <data name="Timeline_LongTime_1" xml:space="preserve"><value>M月d日(ddd) H:mm</value></data>
+  <data name="Timeline_OriginMark_1" xml:space="preserve"><value>转发</value></data>
+  <data name="Timeline_OriginMark_2" xml:space="preserve"><value>共享 · {0}</value></data>
+  <data name="Timeline_OriginMark_3" xml:space="preserve"><value>共享</value></data>
+  <data name="Timeline_QuoteBody_1" xml:space="preserve"><value>（图片）</value></data>
+  <data name="Timeline_QuoteNotFound_1" xml:space="preserve"><value>找不到原消息</value></data>
+  <data name="Timeline_ShareRefusal_1" xml:space="preserve"><value>暂不能共享非图片文件。请移除文件，仅发送文字、URL或图片。</value></data>
+  <data name="Timeline_ShareRefusal_3" xml:space="preserve"><value>无法受理共享内容。文字最多2万字，URL最多20个。</value></data>
+  <data name="Timeline_StatusText_1" xml:space="preserve"><value>正在确认受理</value></data>
+  <data name="Timeline_StatusText_2" xml:space="preserve"><value>已受理·等待生效</value></data>
+  <data name="Timeline_StatusText_5" xml:space="preserve"><value>已中断</value></data>
+  <data name="Timeline_StatusText_6" xml:space="preserve"><value>已送达</value></data>
+  <data name="Timeline_StatusText_7" xml:space="preserve"><value>送达失败</value></data>
+  <data name="Timeline_UnavailableQuote_1" xml:space="preserve"><value>无法显示原消息</value></data>
+  <data name="UpdateCenter_InventoryAsync_1" xml:space="preserve"><value>无法确认更新信息的响应格式。</value></data>
+  <data name="UpdateCenter_PlanAsync_1" xml:space="preserve"><value>无法确认更新计划的响应格式。</value></data>
+  <data name="UpdateCenter_PlanAsync_2" xml:space="preserve"><value>无法确认更新计划的目标。</value></data>
+  <data name="UpdateCenter_PlanAsync_3" xml:space="preserve"><value>无法执行与结果不明请求相同的计划。请查询原请求，或获取新计划。</value></data>
+  <data name="UpdateCenter_SaveResult_1" xml:space="preserve"><value>无法确认同一更新请求的结果。请勿重发，直接查询。</value></data>
+  <data name="UpdateCenter_StartAsync_1" xml:space="preserve"><value>请确认更新计划，并同意必要的重启。</value></data>
+  <data name="UpdateCenter_StartAsync_2" xml:space="preserve"><value>更新未被受理。{0}</value></data>
+  <data name="UpdateCenter_StartAsync_3" xml:space="preserve"><value>无法确认是否受理。请查询请求ID {0} 的结果。更新不会自动重发。{1}</value></data>
+  <data name="UpdateScreen_AdmissionText_1" xml:space="preserve"><value>受理中</value></data>
+  <data name="UpdateScreen_AdmissionText_2" xml:space="preserve"><value>已受理</value></data>
+  <data name="UpdateScreen_AdmissionText_3" xml:space="preserve"><value>未受理</value></data>
+  <data name="UpdateScreen_AdmissionText_4" xml:space="preserve"><value>无法确认</value></data>
+  <data name="UpdateScreen_BadgeText_5" xml:space="preserve"><value>不可用版本</value></data>
+  <data name="UpdateScreen_ComparisonText_1" xml:space="preserve"><value>与公开版一致</value></data>
+  <data name="UpdateScreen_ComparisonText_3" xml:space="preserve"><value>无法获取</value></data>
+  <data name="UpdateScreen_ComparisonText_4" xml:space="preserve"><value>无法确认兼容性</value></data>
+  <data name="UpdateScreen_Hero_1" xml:space="preserve"><value>正在确认</value></data>
+  <data name="UpdateScreen_Hero_10" xml:space="preserve"><value>更新失败</value></data>
+  <data name="UpdateScreen_Hero_11" xml:space="preserve"><value>无法完成更新。可在“详情”中查看原因。</value></data>
+  <data name="UpdateScreen_Hero_12" xml:space="preserve"><value>已更新</value></data>
+  <data name="UpdateScreen_Hero_14" xml:space="preserve"><value>{0}已更新到新版本。</value></data>
+  <data name="UpdateScreen_Hero_15" xml:space="preserve"><value>可更新{0}</value></data>
+  <data name="UpdateScreen_Hero_16" xml:space="preserve"><value>已有新版本。</value></data>
+  <data name="UpdateScreen_Hero_17" xml:space="preserve"><value>有{0}项可更新</value></data>
+  <data name="UpdateScreen_Hero_19" xml:space="preserve"><value>{0}有新版本。</value></data>
+  <data name="UpdateScreen_Hero_2" xml:space="preserve"><value>正在确认是否为最新状态。</value></data>
+  <data name="UpdateScreen_Hero_20" xml:space="preserve"><value>已全部是最新版本</value></data>
+  <data name="UpdateScreen_Hero_21" xml:space="preserve"><value>目前没有新更新。</value></data>
+  <data name="UpdateScreen_Hero_22" xml:space="preserve"><value>可更新项目均为最新版本</value></data>
+  <data name="UpdateScreen_Hero_24" xml:space="preserve"><value>{0}暂无适合当前主程序的版本。推出适配版本后，可在此更新。</value></data>
+  <data name="UpdateScreen_Hero_26" xml:space="preserve"><value>请稍后再次确认。</value></data>
+  <data name="UpdateScreen_Hero_3" xml:space="preserve"><value>无法检查更新</value></data>
+  <data name="UpdateScreen_Hero_4" xml:space="preserve"><value>请检查连接后重试。</value></data>
+  <data name="UpdateScreen_Hero_5" xml:space="preserve"><value>正在更新</value></data>
+  <data name="UpdateScreen_Hero_7" xml:space="preserve"><value>{0}。完成前可以关闭此页面。</value></data>
+  <data name="UpdateScreen_Hero_8" xml:space="preserve"><value>正在确认更新结果</value></data>
+  <data name="UpdateScreen_Hero_9" xml:space="preserve"><value>尚未能确认更新结果。</value></data>
+  <data name="UpdateScreen_Label_2" xml:space="preserve"><value>内置版 </value></data>
+  <data name="UpdateScreen_LastUpdated_1" xml:space="preserve"><value>更新于 {0}</value></data>
+  <data name="UpdateScreen_Moment_1" xml:space="preserve"><value>M月d日 H\:mm</value></data>
+  <data name="UpdateScreen_OutcomeText_1" xml:space="preserve"><value>未确认</value></data>
+  <data name="UpdateScreen_OutcomeText_2" xml:space="preserve"><value>成功</value></data>
+  <data name="UpdateScreen_PhaseText_1" xml:space="preserve"><value>正在准备</value></data>
+  <data name="UpdateScreen_PhaseText_2" xml:space="preserve"><value>正在切换到新版本</value></data>
+  <data name="UpdateScreen_PhaseText_3" xml:space="preserve"><value>正在重新连接</value></data>
+  <data name="UpdateScreen_PhaseText_4" xml:space="preserve"><value>正在检查运行状态</value></data>
+  <data name="UpdateScreen_PhaseText_5" xml:space="preserve"><value>更新完成</value></data>
+  <data name="UpdateScreen_PhaseText_7" xml:space="preserve"><value>正在确认结果</value></data>
+  <data name="UpdateScreen_PlanWording_1" xml:space="preserve"><value>回退前确认</value></data>
+  <data name="UpdateScreen_PlanWording_2" xml:space="preserve"><value>回退</value></data>
+  <data name="UpdateScreen_PlanWording_3" xml:space="preserve"><value>更新前确认</value></data>
+  <data name="UpdateScreen_PlanWording_4" xml:space="preserve"><value>开始更新</value></data>
+  <data name="UpdateScreen_PlanWording_5" xml:space="preserve"><value>查看服务器计划</value></data>
+  <data name="UpdateScreen_PlanWording_6" xml:space="preserve"><value>执行</value></data>
+  <data name="UpdateScreen_VersionName_1" xml:space="preserve"><value>无法确认版本</value></data>
+  <data name="UpdateScreen_VersionName_2" xml:space="preserve"><value>预装版本</value></data>
+  <data name="UpdateScreen_VersionName_3" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="UpdateScreen_VersionName_4" xml:space="preserve"><value>{0} 发布的版本</value></data>
+  <data name="UpdateScreen_VersionName_5" xml:space="preserve"><value>最新公开版</value></data>
+  <data name="UpdateScreen_VersionName_6" xml:space="preserve"><value>当前版本</value></data>
+  <data name="UserRules_Label_1" xml:space="preserve"><value>你是</value></data>
+  <data name="UserRules_Label_2" xml:space="preserve"><value>目的</value></data>
+  <data name="UserRules_Label_3" xml:space="preserve"><value>前提</value></data>
+  <data name="UserRules_Label_4" xml:space="preserve"><value>何时</value></data>
+  <data name="UserRules_Label_5" xml:space="preserve"><value>执行</value></data>
+  <data name="UserRules_Label_6" xml:space="preserve"><value>可以做</value></data>
+  <data name="UserRules_Label_7" xml:space="preserve"><value>不做</value></data>
+  <data name="UserRules_Label_8" xml:space="preserve"><value>理由</value></data>
+  <data name="UserRules_Label_9" xml:space="preserve"><value>默认</value></data>
+  <data name="WorkGraphModel_ChipText_1" xml:space="preserve"><value>分身：</value></data>
+  <data name="WorkGraphModel_RunAsync_1" xml:space="preserve"><value>需要登录。</value></data>
+  <data name="Workspace_AttachClipboardImage_2" xml:space="preserve"><value>粘贴的图片.png</value></data>
+  <data name="Workspace_AttachFilesAsync_1" xml:space="preserve"><value>请等待文件加载完成后再添加。</value></data>
+  <data name="Workspace_AttachFilesAsync_2" xml:space="preserve"><value>无法加载文件。{0}</value></data>
+  <data name="Workspace_ConnectAsync_2" xml:space="preserve"><value>正在检查连接…</value></data>
+  <data name="Workspace_ConnectAsync_3" xml:space="preserve"><value>请登录此服务器。</value></data>
+  <data name="Workspace_ConnectAsync_5" xml:space="preserve"><value>连接目标拒绝了身份验证。请检查服务器设置。</value></data>
+  <data name="Workspace_ConnectAsync_6" xml:space="preserve"><value>已连接</value></data>
+  <data name="Workspace_ConnectAsync_8" xml:space="preserve"><value>连接失败。</value></data>
+  <data name="Workspace_ConversationSubtitle_1" xml:space="preserve"><value>在线</value></data>
+  <data name="Workspace_ConversationSubtitle_3" xml:space="preserve"><value>{0}人房间</value></data>
+  <data name="Workspace_EditLabel_1" xml:space="preserve"><value>编辑房间</value></data>
+  <data name="Workspace_EditLabel_2" xml:space="preserve"><value>编辑成员</value></data>
+  <data name="Workspace_ExportAsync_1" xml:space="preserve"><value>导出失败（{0}）</value></data>
+  <data name="Workspace_FastModeBadge_1" xml:space="preserve"><value>  ⚡ 快速</value></data>
+  <data name="Workspace_ForwardAsync_1" xml:space="preserve"><value>当前无法转发。</value></data>
+  <data name="Workspace_ForwardAsync_2" xml:space="preserve"><value>无法确认操作结果。再次操作前，请刷新并确认当前状态。
+</value></data>
+  <data name="Workspace_ForwardAsync_3" xml:space="preserve"><value>转发已受理，但对话更新失败。{0}</value></data>
+  <data name="Workspace_Group_1" xml:space="preserve"><value>房间</value></data>
+  <data name="Workspace_ListenAsync_1" xml:space="preserve"><value>已连接・正在接收新消息</value></data>
+  <data name="Workspace_ListenAsync_2" xml:space="preserve"><value>已停止接收新消息。</value></data>
+  <data name="Workspace_ListenAsync_3" xml:space="preserve"><value>正在重新连接以接收新消息…</value></data>
+  <data name="Workspace_LoadPreview_1" xml:space="preserve"><value>贝尔</value></data>
+  <data name="Workspace_LoadPreview_10" xml:space="preserve"><value>用于显示检查的模拟数据</value></data>
+  <data name="Workspace_LoadPreview_2" xml:space="preserve"><value>正在检查 Windows 应用</value></data>
+  <data name="Workspace_LoadPreview_5" xml:space="preserve"><value>技术伙伴</value></data>
+  <data name="Workspace_LoadPreview_6" xml:space="preserve"><value>这是用于显示检查的模拟数据。</value></data>
+  <data name="Workspace_LoadPreview_7" xml:space="preserve"><value>Windows 应用开发</value></data>
+  <data name="Workspace_LoadPreview_9" xml:space="preserve"><value>Codex 正在等待批准。</value></data>
+  <data name="Workspace_OnlineSummary_1" xml:space="preserve"><value>{0}人在线</value></data>
+  <data name="Workspace_PinMenuText_1" xml:space="preserve"><value>取消置顶</value></data>
+  <data name="Workspace_PinMenuText_2" xml:space="preserve"><value>置顶</value></data>
+  <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>工作中</value></data>
+  <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>在线・待机中</value></data>
+  <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>离线</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>希望 Windows 版的对话也更易读。</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**这是图片和卡片的显示检查。**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>检查用输入</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>要从哪项开始？</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>检查图片</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>导出对话</value></data>
+  <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
+{1}
+
+简介
+
+职位
+{2}
+
+背景、外貌与关系
+{3}
+
+性格与思维
+{4}
+
+语气
+{5}
+
+负责的工作
+{6}
+
+AI
+AI类型：{7}
+模型：{8}</value></data>
+  <data name="Workspace_Profile_5" xml:space="preserve"><value>{0}
+
+此房间共享的工作
+{1}
+
+参与成员
+{2}</value></data>
+  <data name="Workspace_Profile_6" xml:space="preserve"><value>从左侧选择成员或房间，开始对话吧。</value></data>
+  <data name="Workspace_ReconnectText_1" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="Workspace_RefreshAsync_1" xml:space="preserve"><value>无法读取自动选择回复者的设置。{0}</value></data>
+  <data name="Workspace_RefreshManagementAsync_1" xml:space="preserve"><value>保存已受理，但无法确认列表已更新。{0}</value></data>
+  <data name="Workspace_RemoveLabel_1" xml:space="preserve"><value>移除附件图片{0}</value></data>
+  <data name="Workspace_ScreenStatus_1" xml:space="preserve"><value>每秒更新</value></data>
+  <data name="Workspace_SendAsync_2" xml:space="preserve"><value>发送已受理，但对话更新失败。{0}</value></data>
+  <data name="Workspace_SendLabel_1" xml:space="preserve"><value>正在加载图片…</value></data>
+  <data name="Workspace_SendLabel_2" xml:space="preserve"><value>发送中…</value></data>
+  <data name="Workspace_SendLabel_3" xml:space="preserve"><value>发送</value></data>
+  <data name="Workspace_SetScreen_1" xml:space="preserve"><value>屏幕为空</value></data>
+  <data name="Workspace_SetScreen_2" xml:space="preserve"><value>将在下一条消息时启动</value></data>
+  <data name="Workspace_ShareAsync_1" xml:space="preserve"><value>尚未连接 BellTeam。请打开 BellTeam 并连接后重试共享。</value></data>
+  <data name="Workspace_ShareAsync_2" xml:space="preserve"><value>没有可共享的内容。</value></data>
+  <data name="Workspace_ShareAsync_4" xml:space="preserve"><value>共享已受理，但对话更新失败。{0}</value></data>
+  <data name="Workspace_SignOut_2" xml:space="preserve"><value>已退出登录。</value></data>
+  <data name="Workspace_StopLabel_1" xml:space="preserve"><value>停止中…</value></data>
+  <data name="Workspace_Title_1" xml:space="preserve"><value>与团队，同桌协作。</value></data>
+  <data name="Workspace_connectionStatus_1" xml:space="preserve"><value>请设置连接目标。</value></data>
+  <data name="HomeLoginText_NoResult_1" xml:space="preserve"><value>未收到登录结果。请使用新代码重试。</value></data>
+  <data name="HomeLoginText_CodeInvalid_1" xml:space="preserve"><value>代码错误或已被使用。</value></data>
+  <data name="HomeLoginText_InputInvalid_1" xml:space="preserve"><value>无法确认登录信息。</value></data>
+  <data name="HomeLoginText_RateLimited_1" xml:space="preserve"><value>请稍后重试。</value></data>
+  <data name="HomeLoginText_Refused_1" xml:space="preserve"><value>BellTeam 拒绝了登录（{0}）。</value></data>
+  <data name="SeatControl_CapabilityLines_1" xml:space="preserve"><value>切换运行模式</value></data>
+  <data name="SeatControl_CapabilityLines_2" xml:space="preserve"><value>查看席位详情</value></data>
+  <data name="SeatControl_CapabilityLines_3" xml:space="preserve"><value>MCP状态・重新连接</value></data>
+  <data name="SeatControl_CapabilityLines_4" xml:space="preserve"><value>对话进度流</value></data>
+  <data name="ConversationDraft_Label_5" xml:space="preserve"><value>默认（统筹）</value></data>
+  <data name="ConversationDraft_Label_6" xml:space="preserve"><value>默认：{0}</value></data>
+  <data name="Timeline_RoomRowTo_1" xml:space="preserve"><value>发给{0}</value></data>
+  <data name="MemoryBudget_Problem_Limit" xml:space="preserve"><value>内存上限请输入1〜1024GB。留空则使用容器上限。</value></data>
+  <data name="MemoryBudget_Problem_Soft" xml:space="preserve"><value>提前休眠比例请输入10〜95%。</value></data>
+  <data name="MemoryBudget_Problem_Hold" xml:space="preserve"><value>催促保留比例请输入15〜99%。</value></data>
+  <data name="MemoryBudget_Problem_Order" xml:space="preserve"><value>提前休眠比例必须小于催促保留比例。</value></data>
+  <data name="MemoryBudget_Problem_Idle" xml:space="preserve"><value>席位进入休眠前的时间请输入1〜1440分钟。</value></data>
+  <data name="ContainerMemory_Phase_Preparing" xml:space="preserve"><value>正在准备。</value></data>
+  <data name="ContainerMemory_Phase_Applying" xml:space="preserve"><value>正在应用。BellTeam 将重启，期间可能暂时无法连接。</value></data>
+  <data name="ContainerMemory_Phase_Completed" xml:space="preserve"><value>应用完成。</value></data>
+  <data name="ContainerMemory_Phase_Failed" xml:space="preserve"><value>应用失败。</value></data>
+  <data name="ContainerMemory_Phase_Unknown" xml:space="preserve"><value>无法读取状态（{0}）。</value></data>
+  <data name="ContainerMemory_Rollback_Succeeded" xml:space="preserve"><value>已恢复原内存上限。</value></data>
+  <data name="ContainerMemory_Rollback_Failed" xml:space="preserve"><value>恢复原内存上限的操作也失败了。请检查服务器状态。</value></data>
+  <data name="ContainerMemory_Rollback_Unavailable" xml:space="preserve"><value>无法执行恢复原内存上限的操作。请检查服务器状态。</value></data>
+  <data name="ContainerMemory_Problem_Limit" xml:space="preserve"><value>容器内存上限请输入{0}〜{1}GB。留空则不设上限。</value></data>
+  <data name="SettingsStatus_Title_Memory" xml:space="preserve"><value>内存控制</value></data>
+  <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>设置席位使用的内存和容器内存上限。</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Byt anslutning</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Ange en HTTPS-adress för extern inloggning.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Logga in med Cloudflare Access. Anslutningen sker automatiskt när du är klar.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Kunde inte verifiera anslutningen efter inloggningen. Kontrollera anslutningsadressen.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Öppnar inloggningssidan…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Avsluta prenumerationen via Google Plays prenumerationshantering.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Första månaden är gratis (Google Plays introduktionserbjudande). Därefter förnyas prenumerationen automatiskt varje månad till priset från Google Play som visas på knappen. Den fortsätter tills du avslutar den under Prenumerationer i Google Play senast 24 timmar före förnyelsedagen.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Prenumerationen hanteras av Google Play och avslutas inte av den här åtgärden. Avsluta den under Prenumerationer i Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Kunde inte öppna sidan. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Inställningar för team, AI, enheter och visning</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Om appen</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Appversion</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Anslutning</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Ansluten server</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Logga ut</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Användning, betalning och enhetsbyte</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Servern och guiden för grundinställning är gratis. Du använder servern och AI med egna abonnemang.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Integritetspolicy</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Support</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Okänd</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Bifoga fil</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Kunde inte bifoga bilden. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Registrera aviseringar</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Logga in på Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Kontrollera BellTeam-prenumerationen</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Graf</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Till senaste</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Inställningar</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Aviseringens konversation hittades inte. Uppdatera listan över medlemmar och rum.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Konversationen med Approval Box-medlemmen hittades inte. Uppdatera listan över medlemmar och rum.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Stäng</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Vidarebefordra</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Nya meddelanden</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Konversationen med planmedlemmen hittades inte. Uppdatera listan över medlemmar och rum.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Kontakt mellan medlemmar</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Konversationen med grafmedlemmen hittades inte. Uppdatera listan över medlemmar och rum.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: svar på del av meddelandet</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: svar</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Meddelande</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Till senaste</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Sök medlemmar och rum</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Skicka</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Medlemssvar, hemliga uppgifter och val som krävs</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Tillbaka</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Öppna inställningar</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Öppna medlemsinställningar</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Bifoga fil</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Avbryt citering</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Stäng</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Ta bort bilaga</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakta oss</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Operatör</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tryck igen för att logga ut (serverns konversationer och inställningar raderas inte)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Förnyas automatiskt varje månad. Prenumerationen fortsätter tills du avslutar den under Prenumerationer i Google Play senast 24 timmar före förnyelsedagen.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Hantera eller avsluta prenumeration</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrollerat. Prenumerationen är aktiv.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrollerat. Ingen aktiv prenumeration hittades.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Schema</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Mål</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Exportera konversation</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Medlem</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Rum</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil och åtgärder</value></data>
+</root>

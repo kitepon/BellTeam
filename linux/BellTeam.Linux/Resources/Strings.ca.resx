@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AppleReturnLog_Append_1" xml:space="preserve"><value>No s'ha pogut escriure el registre de retorn d'Apple. {0}</value></data>
+  <data name="ApprovalsDetail_Answered_1" xml:space="preserve"><value>Retirada</value></data>
+  <data name="ApprovalsDetail_Answered_2" xml:space="preserve"><value>{0} l'ha retirat</value></data>
+  <data name="ApprovalsDetail_Answered_3" xml:space="preserve"><value>Resposta</value></data>
+  <data name="ApprovalsDetail_Answered_4" xml:space="preserve"><value>, </value></data>
+  <data name="ApprovalsDetail_Answered_5" xml:space="preserve"><value>Adjunts: {0}</value></data>
+  <data name="ApprovalsDetail_Answered_6" xml:space="preserve"><value>S'ha copiat</value></data>
+  <data name="ApprovalsDetail_Answered_7" xml:space="preserve"><value>Copia el text de represa</value></data>
+  <data name="ApprovalsDetail_Answering_1" xml:space="preserve"><value>Està en espera. Reprèn-la per respondre-hi.</value></data>
+  <data name="ApprovalsDetail_Answering_10" xml:space="preserve"><value>Instruccions per a la IA</value></data>
+  <data name="ApprovalsDetail_Answering_12" xml:space="preserve"><value>Respon amb instruccions sense triar</value></data>
+  <data name="ApprovalsDetail_Answering_13" xml:space="preserve"><value>Reprèn</value></data>
+  <data name="ApprovalsDetail_Answering_14" xml:space="preserve"><value>Posa en espera</value></data>
+  <data name="ApprovalsDetail_Answering_15" xml:space="preserve"><value>Mostra al gràfic</value></data>
+  <data name="ApprovalsDetail_Answering_16" xml:space="preserve"><value>Comentari (opcional)</value></data>
+  <data name="ApprovalsDetail_Attach_Add" xml:space="preserve"><value>Adjunta un fitxer</value></data>
+  <data name="ApprovalsDetail_Attach_Remove" xml:space="preserve"><value>Treu</value></data>
+  <data name="ApprovalsDetail_Attach_Failed" xml:space="preserve"><value>No s'ha pogut adjuntar. {0}</value></data>
+  <data name="ApprovalsDetail_Attach_TooLarge" xml:space="preserve"><value>Màxim 20 MB per fitxer.</value></data>
+  <data name="ApprovalsDetail_Attach_Unsupported" xml:space="preserve"><value>Approval Box no admet aquest tipus de fitxer.</value></data>
+  <data name="ApprovalsDetail_Attach_Hint" xml:space="preserve"><value>En triar una opció, també s'enviaran el comentari i els adjunts.</value></data>
+  <data name="ApprovalsViews_Card_Chat" xml:space="preserve"><value>Obre el xat de {0}</value></data>
+  <data name="ApprovalsDetail_Answering_2" xml:space="preserve"><value>S'està enviant la resposta…</value></data>
+  <data name="ApprovalsDetail_Answering_3" xml:space="preserve"><value>Tria una resposta</value></data>
+  <data name="ApprovalsDetail_Answering_4" xml:space="preserve"><value>Respon</value></data>
+  <data name="ApprovalsDetail_Answering_5" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="ApprovalsDetail_Answering_6" xml:space="preserve"><value>Respon amb instruccions</value></data>
+  <data name="ApprovalsDetail_Answering_7" xml:space="preserve"><value>Escriu les instruccions per a la IA</value></data>
+  <data name="ApprovalsDetail_Answering_8" xml:space="preserve"><value>Envia instruccions</value></data>
+  <data name="ApprovalsDetail_ChainColumn_1" xml:space="preserve"><value>Relació amb la tasca</value></data>
+  <data name="ApprovalsDetail_ChainColumn_2" xml:space="preserve"><value>Obre la tasca del gràfic</value></data>
+  <data name="ApprovalsDetail_ChainColumn_3" xml:space="preserve"><value>Tria una decisió per veure'n la tasca vinculada.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_1" xml:space="preserve"><value>Tria una decisió per veure'n els detalls.</value></data>
+  <data name="ApprovalsDetail_DetailColumn_10" xml:space="preserve"><value>Recomanació de la IA: {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_2" xml:space="preserve"><value>Rebuda {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_3" xml:space="preserve"><value>Termini {0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_4" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsDetail_DetailColumn_5" xml:space="preserve"><value>　{0}</value></data>
+  <data name="ApprovalsDetail_DetailColumn_6" xml:space="preserve"><value>Context</value></data>
+  <data name="ApprovalsDetail_DetailColumn_8" xml:space="preserve"><value>Obre l'enllaç al navegador</value></data>
+  <data name="ApprovalsDetail_DetailColumn_9" xml:space="preserve"><value>Adjunts</value></data>
+  <data name="ApprovalsDetail_ExternalBlock_1" xml:space="preserve"><value>Decisió rebuda de fora de BellTeam</value></data>
+  <data name="ApprovalsDetail_History_1" xml:space="preserve"><value>Historial</value></data>
+  <data name="ApprovalsDetail_LinkSentence_1" xml:space="preserve"><value>Resposta enviada. La tasca està feta.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_2" xml:space="preserve"><value>Aquesta decisió no coincideix amb la tasca. Comprova-ho al gràfic.</value></data>
+  <data name="ApprovalsDetail_LinkSentence_4" xml:space="preserve"><value>En respondre, la tasca quedarà feta i es podrà passar a la següent. Si la resposta no ho resol, s'inserirà una nova decisió a la tasca.</value></data>
+  <data name="ApprovalsDetail_OptionButton_1" xml:space="preserve"><value>Recomanada</value></data>
+  <data name="ApprovalsDetail_OptionButton_2" xml:space="preserve"><value>, recomanada</value></data>
+  <data name="ApprovalsDetail_Pictures_1" xml:space="preserve"><value>Imatge adjunta {0}</value></data>
+  <data name="ApprovalsDetail_ShowLarge_1" xml:space="preserve"><value>Imatge adjunta</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_2" xml:space="preserve"><value>Prova-ho ara</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_3" xml:space="preserve"><value>Torna-ho a provar</value></data>
+  <data name="ApprovalsDeviceStrip_DeviceStrip_4" xml:space="preserve"><value>Torna a comprovar</value></data>
+  <data name="ApprovalsViews_Card_1" xml:space="preserve"><value>Una tasca del gràfic espera aquesta resposta</value></data>
+  <data name="ApprovalsViews_Card_2" xml:space="preserve"><value>Termini</value></data>
+  <data name="ApprovalsViews_CompactColumns_1" xml:space="preserve"><value>Llista</value></data>
+  <data name="ApprovalsViews_DoneRow_1" xml:space="preserve"><value>Externa</value></data>
+  <data name="ApprovalsViews_DoneRow_5" xml:space="preserve"><value>Resposta</value></data>
+  <data name="ApprovalsViews_DoneRow_6" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="ApprovalsViews_LinkPanel_1" xml:space="preserve"><value>Està enllaçat amb el gràfic. La decisió es vincula a una tasca del gràfic.</value></data>
+  <data name="ApprovalsViews_LinkPanel_10" xml:space="preserve"><value>Desenllaça</value></data>
+  <data name="ApprovalsViews_LinkPanel_11" xml:space="preserve"><value>Enllaça</value></data>
+  <data name="ApprovalsViews_LinkPanel_12" xml:space="preserve"><value>Recarrega</value></data>
+  <data name="ApprovalsViews_LinkPanel_2" xml:space="preserve"><value>El gràfic encara no està enllaçat. En enllaçar-lo, la decisió es vincularà a una tasca del gràfic.</value></data>
+  <data name="ApprovalsViews_LinkPanel_3" xml:space="preserve"><value>No s'ha pogut llegir l'estat de l'enllaç. Espera una mica i recarrega.</value></data>
+  <data name="ApprovalsViews_LinkPanel_4" xml:space="preserve"><value>Enllaç amb el gràfic</value></data>
+  <data name="ApprovalsViews_LinkPanel_5" xml:space="preserve"><value>Torna a obrir</value></data>
+  <data name="ApprovalsViews_LinkPanel_6" xml:space="preserve"><value>Sembla que la pantalla d'Approval Box no s'ha obert. Prem «Torna a obrir».</value></data>
+  <data name="ApprovalsViews_LinkPanel_8" xml:space="preserve"><value>Torna a enllaçar</value></data>
+  <data name="ApprovalsViews_LinkPanel_9" xml:space="preserve"><value>Enrere</value></data>
+  <data name="ApprovalsViews_ListColumn_1" xml:space="preserve"><value>Mostra-ho tot</value></data>
+  <data name="ApprovalsViews_ListColumn_2" xml:space="preserve"><value>S'amaguen {0} decisions externes.</value></data>
+  <data name="ApprovalsViews_ListColumn_3" xml:space="preserve"><value>S'amaguen {0} decisions de BellTeam.</value></data>
+  <data name="ApprovalsViews_ListColumn_4" xml:space="preserve"><value>Cap decisió coincideix amb el filtre.</value></data>
+  <data name="ApprovalsViews_ListColumn_5" xml:space="preserve"><value>Mostra les resoltes</value></data>
+  <data name="ApprovalsViews_ListColumn_6" xml:space="preserve"><value>En espera {0}</value></data>
+  <data name="ApprovalsViews_NotAvailable_1" xml:space="preserve"><value>Approval Box encara no està disponible en aquest dispositiu. Respon des de l'aplicació Approval Box.</value></data>
+  <data name="ApprovalsViews_NotUsable_1" xml:space="preserve"><value>Tanca</value></data>
+  <data name="ApprovalsViews_OriginRow_2" xml:space="preserve"><value>Totes</value></data>
+  <data name="ApprovalsViews_OriginRow_3" xml:space="preserve"><value>Externes</value></data>
+  <data name="ApprovalsViews_Segmented_1" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ApprovalsViews_Segmented_4" xml:space="preserve"><value>Resoltes</value></data>
+  <data name="ApprovalsViews_Toolbar_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsViews_Toolbar_2" xml:space="preserve"><value>Approval Box, {0} pendents de resposta</value></data>
+  <data name="ApprovalsViews_Toolbar_4" xml:space="preserve"><value>En directe</value></data>
+  <data name="ApprovalsViews_Toolbar_5" xml:space="preserve"><value>Respostes d'avui</value></data>
+  <data name="ApprovalsViews_Toolbar_6" xml:space="preserve"><value>Pendents</value></data>
+  <data name="ApprovalsViews_Toolbar_7" xml:space="preserve"><value>Urgents</value></data>
+  <data name="ApprovalsViews_Toolbar_8" xml:space="preserve"><value>En espera</value></data>
+  <data name="ApprovalsWindow_PollConnectAsync_1" xml:space="preserve"><value>S'ha esgotat el temps per donar permís. Torna a connectar.</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>No s'ha pogut carregar la imatge desada.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Selecciona un membre.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Tria {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>No s'ha pogut carregar la imatge.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>No s'ha pogut carregar la informació de la imatge.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Esperant la imatge</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Imatge petita actual</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Imatge gran actual</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Canvia la imatge</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Ajusta la imatge</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Comprovant la informació de la imatge…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Comprova el resultat desat</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Descarta la selecció</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Recarrega la informació</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Elimina la imatge petita</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Elimina la imatge gran (torna a la petita)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Arrossega la imatge per encaixar-hi la part que vols usar.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Zoom</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Zoom de l'avatar</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Posició de retall de l'avatar</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Elimina la foto</value></data>
+  <data name="AvatarEditor_AvatarPicker_3" xml:space="preserve"><value>La foto s'eliminarà en desar.</value></data>
+  <data name="AvatarEditor_ChooseAsync_1" xml:space="preserve"><value>Tria una imatge</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>No es pot obrir l'ajust d'imatge.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>El format de l'avatar no coincideix.</value></data>
+  <data name="AvatarEditor_Images_1" xml:space="preserve"><value>Imatges</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>No s'ha pogut carregar la imatge. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>No s'ha pogut carregar la foto.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>No s'ha pogut desar la imatge original. Tria'n una altra.</value></data>
+  <data name="AntigravityLimitReset_Confirm" xml:space="preserve"><value>El límit restablert a Antigravity també s'aplicarà als registres de BellTeam. Vols esborrar el límit detectat per a aquest compte?</value></data>
+  <data name="AntigravityLimitReset_Title" xml:space="preserve"><value>Esborra el límit d'Antigravity</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Elimina l'autenticació</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Vols eliminar l'autenticació de {0} de Claude? Els seients actius la continuaran usant fins que es reiniciïn. Per tornar-la a usar, inicia sessió de nou.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>S'ha eliminat l'autenticació de {0} de Claude.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Aquesta versió no permet eliminar l'autenticació.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>No s'ha pogut eliminar l'autenticació. {0}</value></data>
+  <data name="ClaudeLogin_Keep" xml:space="preserve"><value>No l'eliminis</value></data>
+  <data name="ClaudeLimitReset_Action" xml:space="preserve"><value>Esborra el registre del límit</value></data>
+  <data name="ClaudeLimitReset_Cleared" xml:space="preserve"><value>Registres de límit esborrats: {0}.</value></data>
+  <data name="ClaudeLimitReset_Confirm" xml:space="preserve"><value>Els límits restablerts a Claude també s'esborraran dels registres de BellTeam. Vols esborrar el límit detectat per a aquesta franja?</value></data>
+  <data name="ClaudeLimitReset_NoChange" xml:space="preserve"><value>No hi ha registres de límits restablerts. Es mostren els límits actuals.</value></data>
+  <data name="ClaudeLimitReset_None" xml:space="preserve"><value>No hi ha cap registre de límits actual.</value></data>
+  <data name="ClaudeLimitReset_Title" xml:space="preserve"><value>Esborra el límit de Claude {0}</value></data>
+  <data name="ClaudeLimitReset_Unavailable" xml:space="preserve"><value>Aquesta versió no permet esborrar els registres de límits.</value></data>
+  <data name="ConnectView_ConnectView_1" xml:space="preserve"><value>Inicia sessió en aquest servidor</value></data>
+  <data name="ConnectView_ConnectView_3" xml:space="preserve"><value>Entra amb el codi del servidor</value></data>
+  <data name="ConnectView_ConnectView_4" xml:space="preserve"><value>Inicia sessió amb codi</value></data>
+  <data name="ConnectView_ConnectView_5" xml:space="preserve"><value>Canvia el servidor</value></data>
+  <data name="ConnectView_consoleCode_1" xml:space="preserve"><value>Codi de la consola del servidor</value></data>
+  <data name="ConversationRow_ConversationRow_1" xml:space="preserve"><value>No s'ha pogut canviar la fixació. {0}</value></data>
+  <data name="ConversationRow_Update_1" xml:space="preserve"><value>Desfixa</value></data>
+  <data name="ConversationRow_Update_2" xml:space="preserve"><value>Fixa</value></data>
+  <data name="DesktopNotifications_ConnectAsync_1" xml:space="preserve"><value>No s'ha trobat el bus de sessió de D-Bus.</value></data>
+  <data name="DesktopNotifications_Fail_1" xml:space="preserve"><value>No s'ha pogut mostrar la notificació d'escriptori. {0}</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>No hi ha connexió amb D-Bus.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_2" xml:space="preserve"><value>La notificació s'ha aturat. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>No s'han pogut comprovar les actualitzacions disponibles.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Hi ha actualitzacions. Comprova-les a Update.</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>No s'ha pogut canviar la configuració de notificacions. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></data>
+  <data name="DesktopNotifications_ShowAsync_1" xml:space="preserve"><value>Obre</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Només es notifica mentre l'aplicació està activa.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Les notificacions estan desactivades.</value></data>
+  <data name="DeviceRoleCard_Render_1" xml:space="preserve"><value>Funció d'aquest dispositiu</value></data>
+  <data name="DeviceRoleCard_Render_10" xml:space="preserve"><value>QR de resposta a l'aprovació del dispositiu</value></data>
+  <data name="DeviceRoleCard_Render_12" xml:space="preserve"><value>Pren el relleu d'un dispositiu principal inaccessible</value></data>
+  <data name="DeviceRoleCard_Render_13" xml:space="preserve"><value>Aquest és el dispositiu principal.</value></data>
+  <data name="DeviceRoleCard_Render_14" xml:space="preserve"><value>Codi d'unió d'un altre dispositiu</value></data>
+  <data name="DeviceRoleCard_Render_16" xml:space="preserve"><value>Aprova un altre dispositiu</value></data>
+  <data name="DeviceRoleCard_Render_17" xml:space="preserve"><value>Comprovant…</value></data>
+  <data name="DeviceRoleCard_Render_2" xml:space="preserve"><value>El dispositiu que ha generat el codi d'unió es registrarà com a secundari.</value></data>
+  <data name="DeviceRoleCard_Render_3" xml:space="preserve"><value>Aprova</value></data>
+  <data name="DeviceRoleCard_Render_5" xml:space="preserve"><value>Es desvincularà el dispositiu principal anterior. Aquest dispositiu passarà a ser el principal i els altres secundaris es mantindran.</value></data>
+  <data name="DeviceRoleCard_Render_6" xml:space="preserve"><value>Pren el relleu amb Apple</value></data>
+  <data name="DeviceRoleCard_Render_7" xml:space="preserve"><value>Pren el relleu amb Google</value></data>
+  <data name="DeviceRoleCard_Render_9" xml:space="preserve"><value>Al dispositiu que ha generat el codi d'unió, obre aquesta resposta.</value></data>
+  <data name="DeviceRoleCard_Unexpected_1" xml:space="preserve"><value>No s'ha pogut comprovar la funció del dispositiu.</value></data>
+  <data name="EditorForm_CloseLabel_2" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Desa</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>No s'ha pogut comprovar el resultat de l'operació. Comprova l'estat actual.
+{0}</value></data>
+  <data name="Fallback_AddPattern" xml:space="preserve"><value>Afegeix un patró</value></data>
+  <data name="Fallback_AddStep" xml:space="preserve"><value>Afegeix una alternativa</value></data>
+  <data name="Fallback_AnyEffort" xml:space="preserve"><value>Totes les intensitats</value></data>
+  <data name="Fallback_CheckingFailed" xml:space="preserve"><value>No s'ha pogut carregar l'última configuració del servidor. Els canvis es conserven.</value></data>
+  <data name="Fallback_CheckingSave" xml:space="preserve"><value>Comprovant l'última configuració del servidor…</value></data>
+  <data name="Fallback_Choose" xml:space="preserve"><value>Tria una opció</value></data>
+  <data name="Fallback_Conflict" xml:space="preserve"><value>La configuració s'ha actualitzat en una altra pantalla. Els canvis es conserven.</value></data>
+  <data name="Fallback_DefaultEffort" xml:space="preserve"><value>Sense especificar</value></data>
+  <data name="Fallback_Delete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="Fallback_Detail" xml:space="preserve"><value>Defineix l'ordre de canvi quan una IA arriba al límit d'ús.</value></data>
+  <data name="Fallback_DoneEditing" xml:space="preserve"><value>Tanca l'edició</value></data>
+  <data name="Fallback_Down" xml:space="preserve"><value>Baixa</value></data>
+  <data name="Fallback_Draft" xml:space="preserve"><value>Canvis d'aquesta pantalla</value></data>
+  <data name="Fallback_DraftEmpty" xml:space="preserve"><value>Se suprimiran tots els patrons.</value></data>
+  <data name="Fallback_Duplicate" xml:space="preserve"><value>Les condicions de la IA habitual se superposen als patrons {0} i {1}.</value></data>
+  <data name="Fallback_Edit" xml:space="preserve"><value>Edita</value></data>
+  <data name="Fallback_Effort" xml:space="preserve"><value>Intensitat de raonament</value></data>
+  <data name="Fallback_Empty" xml:space="preserve"><value>Encara no hi ha cap alternativa configurada.</value></data>
+  <data name="Fallback_Harness" xml:space="preserve"><value>IA</value></data>
+  <data name="Fallback_Home" xml:space="preserve"><value>IA habitual</value></data>
+  <data name="Fallback_Invalid" xml:space="preserve"><value>No s'ha pogut desar la configuració. Comprova la IA, el model i la intensitat de raonament triats, i el nombre de patrons.</value></data>
+  <data name="Fallback_Latest" xml:space="preserve"><value>Última configuració del servidor</value></data>
+  <data name="Fallback_Loading" xml:space="preserve"><value>Carregant la configuració alternativa…</value></data>
+  <data name="Fallback_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Fallback_Overlap" xml:space="preserve"><value>Les condicions de la IA habitual se superposen. Canvia el model o la intensitat de raonament.</value></data>
+  <data name="Fallback_Owner" xml:space="preserve"><value>Per obrir aquesta configuració, inicia sessió com a propietari.</value></data>
+  <data name="Fallback_Pattern" xml:space="preserve"><value>Patró {0}</value></data>
+  <data name="Fallback_PatternLimit" xml:space="preserve"><value>Màxim de 10 patrons.</value></data>
+  <data name="Fallback_ReadFailed" xml:space="preserve"><value>No s'han pogut carregar la configuració alternativa ni els models disponibles.</value></data>
+  <data name="Fallback_Retry" xml:space="preserve"><value>Torna-ho a provar</value></data>
+  <data name="Fallback_Retrying" xml:space="preserve"><value>Es tornarà a provar de carregar automàticament.</value></data>
+  <data name="Fallback_Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="Fallback_SaveDraft" xml:space="preserve"><value>Sobreescriu amb els canvis</value></data>
+  <data name="Fallback_SaveFailed" xml:space="preserve"><value>No s'ha pogut desar la configuració. Els canvis es conserven.</value></data>
+  <data name="Fallback_Saved" xml:space="preserve"><value>S'ha desat la configuració alternativa.</value></data>
+  <data name="Fallback_SavedValue" xml:space="preserve"><value>{0} (desat)</value></data>
+  <data name="Fallback_Saving" xml:space="preserve"><value>S'està desant…</value></data>
+  <data name="Fallback_SelectModel" xml:space="preserve"><value>Seleccioneu la IA i el model per a cada etapa.</value></data>
+  <data name="Fallback_StepLimit" xml:space="preserve"><value>Cada patró admet fins a 4 alternatives.</value></data>
+  <data name="Fallback_Target" xml:space="preserve"><value>Alternativa {0}</value></data>
+  <data name="Fallback_Title" xml:space="preserve"><value>Alternativa</value></data>
+  <data name="Fallback_Unavailable" xml:space="preserve"><value>Aquest servidor encara no permet configurar alternatives.</value></data>
+  <data name="Fallback_Unconfirmed" xml:space="preserve"><value>No s'ha pogut confirmar el desament. Els canvis es conserven.</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Amunt</value></data>
+  <data name="Fallback_UseLatest" xml:space="preserve"><value>Usa la configuració del servidor</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>S'està carregant…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>No s'ha pogut llegir la configuració de funcions addicionals. Comproveu la connexió i l'autenticació.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Activa</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Registreu els camps necessaris abans d'activar-ho. Els valors secrets no s'envien a la conversa.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>S'ha desat la configuració, però no s'ha pogut aplicar. Reviseu-la i torneu-la a desar.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Configuració</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Ja registrat; escriviu només per canviar-lo</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>No configurat</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Esborra el valor registrat en desar</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>S'ha desat la configuració, però no s'ha pogut aplicar. Tanqueu i comproveu l'estat més recent.</value></data>
+  <data name="ForwardViews_DestinationSheet_1" xml:space="preserve"><value>Comentari (opcional)</value></data>
+  <data name="ForwardViews_DestinationSheet_2" xml:space="preserve"><value>Comentari</value></data>
+  <data name="ForwardViews_Forward_1" xml:space="preserve"><value>(imatge)</value></data>
+  <data name="ForwardViews_Forward_2" xml:space="preserve"><value>Missatge a reenviar</value></data>
+  <data name="ForwardViews_Forward_3" xml:space="preserve"><value>Destinació</value></data>
+  <data name="ForwardViews_Forward_4" xml:space="preserve"><value>Reenvia</value></data>
+  <data name="ForwardViews_SaveLabel_1" xml:space="preserve"><value>{0}…</value></data>
+  <data name="ForwardViews_Share_1" xml:space="preserve"><value>1 imatge</value></data>
+  <data name="ForwardViews_Share_2" xml:space="preserve"><value>{0} imatges</value></data>
+  <data name="ForwardViews_Share_3" xml:space="preserve"><value>S'han exclòs {0} fitxers que no són imatges (o són massa grans) perquè encara no es poden enviar.</value></data>
+  <data name="ForwardViews_Share_4" xml:space="preserve"><value>Contingut per compartir</value></data>
+  <data name="ForwardViews_Share_5" xml:space="preserve"><value>Destinació</value></data>
+  <data name="ForwardViews_Share_6" xml:space="preserve"><value>Comparteix</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Edita</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Posa en pausa</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Reprèn</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>La configuració de metes no està disponible ara per a aquest membre.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>No podeu fer {0} amb la meta actual.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Meta de {0}</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Element a canviar</value></data>
+  <data name="GoalViews_GoalEditorView_10" xml:space="preserve"><value>Si deixeu el pressupost en blanc, no es canviarà el valor actual.</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Canviar l'objectiu reinicia l'ús.</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>La conversa ha canviat. Tanqueu aquesta edició i torneu a editar des de la meta actual.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Objectiu</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Pressupost de tokens</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Deseu l'objectiu i el pressupost d'un en un.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Pressupost de tokens (opcional)</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Sense especificar</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Actualitza la meta</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>No es pot comprovar la meta actual. Actualitzeu-ne l'estat.</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>No s'ha pogut obtenir l'estat de la meta.</value></data>
+  <data name="GoalViews_Render_12" xml:space="preserve"><value>Actualitza l'estat</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Defineix una meta</value></data>
+  <data name="GoalViews_Render_3" xml:space="preserve"><value>Meta</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>La meta definida i l'estat obtingut ara.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>No s'ha pogut carregar la meta</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Actualitzeu per comprovar-ho.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>No es pot comprovar la meta actual</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Actualitzeu l'estat per comprovar-ho.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>No hi ha cap meta definida</value></data>
+  <data name="GoalViews_Title_1" xml:space="preserve"><value>No s'ha pogut obtenir la meta</value></data>
+  <data name="GoalViews_Title_2" xml:space="preserve"><value>Comprovant la meta</value></data>
+  <data name="GoalViews_Title_5" xml:space="preserve"><value>Metes no disponibles</value></data>
+  <data name="GoalViews_Title_6" xml:space="preserve"><value>En pausa</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>S'ha retornat l'estat d'autenticació d'una altra IA.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>S'ha retornat l'estat d'autenticació d'un altre compte.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Voleu tornar a autenticar la IA?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>No iniciar</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Descarta l'autenticació actual i comença</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>Instal·lació de la IA</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>No s'ha pogut obrir el lloc oficial. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Codi d'usuari</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Codi d'autenticació mostrat a la pàgina oficial</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Completa l'autenticació</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Dades d'autenticació</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Envia les dades</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Torna a autenticar</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Autentica</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>Estat d'autenticació</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>S'està esperant l'autenticació al lloc oficial.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Autenticació completada.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Comproveu les accions necessàries per autenticar-vos.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_6" xml:space="preserve"><value>No s'ha pogut autenticar.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>S'està comprovant l'estat oficial.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_8" xml:space="preserve"><value>No s'ha pogut llegir l'estat d'autenticació.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_9" xml:space="preserve"><value>Autentica al lloc oficial</value></data>
+  <data name="HarnessInstallPanel_PollAsync_1" xml:space="preserve"><value>No s'ha pogut llegir l'estat. Es tornarà a llegir. {0}</value></data>
+  <data name="HarnessInstallPanel_Show_1" xml:space="preserve"><value>S'està iniciant…</value></data>
+  <data name="ImageViewer_CopyAsync_1" xml:space="preserve"><value>No es pot usar el porta-retalls.</value></data>
+  <data name="ImageViewer_OpenWithAsync_1" xml:space="preserve"><value>No s'ha pogut iniciar xdg-open: {0}</value></data>
+  <data name="ImageViewer_OpenWithAsync_2" xml:space="preserve"><value>xdg-open ha finalitzat amb {0}: {1}</value></data>
+  <data name="ImageViewer_OpenWithFailed_1" xml:space="preserve"><value>No s'ha pogut obrir amb una altra aplicació. Baixeu-la i obriu la imatge desada.</value></data>
+  <data name="ImageViewer_OpenWithMissing_1" xml:space="preserve"><value>No s'ha pogut obrir amb una altra aplicació. No s'ha trobat cap aplicació que pugui obrir aquesta imatge. Baixeu-la i obriu la imatge desada.</value></data>
+  <data name="ImageViewer_SaveAsync_1" xml:space="preserve"><value>Desa la imatge</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connexions {0}</value></data>
+  <data name="LatticeReminderSettings_Confirm_1" xml:space="preserve"><value>No s'ha pogut llegir la resposta de configuració dels avisos de BellTeam.</value></data>
+  <data name="LatticeReminderSettings_Heading_1" xml:space="preserve"><value>Configuració del diagrama</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_3" xml:space="preserve"><value>Torna a la llista</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_4" xml:space="preserve"><value>Avisa els responsables lliures quan hi ha tasques disponibles o en curs.</value></data>
+  <data name="LatticeReminderSettings_LatticeReminderSettings_5" xml:space="preserve"><value>Carregant la configuració.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_2" xml:space="preserve"><value>Aquest servidor no permet canviar els avisos.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_3" xml:space="preserve"><value>No tens permís per llegir els avisos.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_4" xml:space="preserve"><value>El servidor no respon.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_5" xml:space="preserve"><value>No es pot llegir la configuració rebuda.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_6" xml:space="preserve"><value>No es pot connectar al servidor.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_7" xml:space="preserve"><value>La resposta del servidor ha trigat massa.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_8" xml:space="preserve"><value>No s'ha pogut carregar la configuració.</value></data>
+  <data name="LatticeReminderSettings_ReadAsync_9" xml:space="preserve"><value>{0} Es tornarà a provar.</value></data>
+  <data name="LatticeReminderSettings_RunAsync_1" xml:space="preserve"><value>Desant la configuració.</value></data>
+  <data name="LatticeReminderSettings_SaveFailure_1" xml:space="preserve"><value>No s'ha pogut desar la configuració.</value></data>
+  <data name="LatticeReminderSettings_Show_1" xml:space="preserve"><value>Sí</value></data>
+  <data name="LatticeReminderSettings_Show_2" xml:space="preserve"><value>No</value></data>
+  <data name="LatticeReminderSettings_SwitchLabel_1" xml:space="preserve"><value>Avís cada minut</value></data>
+  <data name="LatticeReminderSettings_value_1" xml:space="preserve"><value>Sense confirmar</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, completades {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, completades {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Coord.</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Completades {0}/{1}</value></data>
+  <data name="LatticeViews_ReminderBadge_1" xml:space="preserve"><value>Avís</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Parla amb el coordinador</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Tanca les connexions</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Connexions</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Diagrames</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Cap</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, ho crea {2}</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Diagrama nou</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>No s'ha pogut obrir el xat. Torna-ho a provar des de la finestra principal.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Encara no hi ha tasques acabades.</value></data>
+  <data name="LatticeWindow_RenderHistory_3" xml:space="preserve"><value>No s'ha pogut llegir la resta.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Torna a {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Tots els diagrames</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Amb bloqueigs</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Prem per destacar només les tasques d'aquest membre</value></data>
+  <data name="LatticeWindow_RenderToolbar_1" xml:space="preserve"><value>, diagrama del coordinador</value></data>
+  <data name="LatticeWindow_RenderToolbar_2" xml:space="preserve"><value>{0}{1}. Torna a la llista</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>Reconnectant</value></data>
+  <data name="LatticeWindow_RenderToolbar_5" xml:space="preserve"><value>Fetes</value></data>
+  <data name="LatticeWindow_RenderToolbar_6" xml:space="preserve"><value>En curs</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Bloquejades</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>{0} elements</value></data>
+  <data name="LatticeWindow_RenderWaits_2" xml:space="preserve"><value>No hi ha tasques connectades.</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Ho crea</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Obre el xat</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>No pots obrir un xat amb membres fora de la llista.</value></data>
+  <data name="LatticeWindow_RenderWaits_7" xml:space="preserve"><value>Ves a la tasca</value></data>
+  <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Tanca els detalls</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Notes de disseny</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Criteris de finalització</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Aprovació</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Obre l'aprovació</value></data>
+  <data name="LatticeWindow_ShowDetail_7" xml:space="preserve"><value>Predecessores</value></data>
+  <data name="LatticeWindow_ShowDetail_8" xml:space="preserve"><value>Tasques següents</value></data>
+  <data name="LatticeWindow_ViewSwitch_1" xml:space="preserve"><value>, en pantalla</value></data>
+  <data name="LatticeWindow_ViewSwitch_2" xml:space="preserve"><value>Mostra per</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Arbre</value></data>
+  <data name="LatticeWindow_ViewSwitch_4" xml:space="preserve"><value>Responsable</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historial {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_1" xml:space="preserve"><value>Obre les connexions, {0}</value></data>
+  <data name="LatticeWindow_WaitHandle_2" xml:space="preserve"><value>Obre les connexions</value></data>
+  <data name="LinuxAccountCard_Cancel_1" xml:space="preserve"><value>Per aturar la subscripció, cancel·la-la a la gestió de subscripcions de la botiga on la vas comprar.</value></data>
+  <data name="LinuxAccountCard_Subscription_1" xml:space="preserve"><value>Aquesta acció no cancel·la la subscripció perquè pertany a la botiga on la vas comprar. Cancel·la-la des de la gestió de subscripcions d'aquella botiga.</value></data>
+  <data name="MachineCards_AnswerAsync_1" xml:space="preserve"><value>No s'ha pogut confirmar el resultat. Actualitza l'estat per comprovar-lo.
+{0}</value></data>
+  <data name="MachineCards_Closed_1" xml:space="preserve"><value>Respost</value></data>
+  <data name="MachineCards_Closed_2" xml:space="preserve"><value>El membre ja no espera aquesta confirmació</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Eina</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Permès</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Denegat</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Permet</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Denega</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Altres (respon amb text)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Resposta: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Envia</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Confirmació d'execució</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Decisió necessària</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Carrega el text complet</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>No s'ha pogut carregar el text complet. {0}</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Després</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Abans</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Canvis als fitxers</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Codi de sortida {0}</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>S'ha omès una part perquè supera la longitud visible.</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_1" xml:space="preserve"><value>Inici de sessió a Approval Box</value></data>
+  <data name="MainWindow_Account_DeleteAccountAsync_2" xml:space="preserve"><value>Comprovació de la subscripció de BellTeam</value></data>
+  <data name="MainWindow_BuildAddMenu_1" xml:space="preserve"><value>Afegeix</value></data>
+  <data name="MainWindow_BuildAddMenu_4" xml:space="preserve"><value>Crea una sala</value></data>
+  <data name="MainWindow_BuildConversation_1" xml:space="preserve"><value>Processant</value></data>
+  <data name="MainWindow_BuildConversation_10" xml:space="preserve"><value>Envia el primer missatge.</value></data>
+  <data name="MainWindow_BuildConversation_11" xml:space="preserve"><value>No s'ha pogut carregar el xat</value></data>
+  <data name="MainWindow_BuildConversation_12" xml:space="preserve"><value>Torna-ho a carregar.</value></data>
+  <data name="MainWindow_BuildConversation_13" xml:space="preserve"><value>Torna a carregar</value></data>
+  <data name="MainWindow_BuildConversation_15" xml:space="preserve"><value>Més recent</value></data>
+  <data name="MainWindow_BuildConversation_16" xml:space="preserve"><value>Resultat de l’aturada</value></data>
+  <data name="MainWindow_BuildConversation_17" xml:space="preserve"><value>Missatge</value></data>
+  <data name="MainWindow_BuildConversation_18" xml:space="preserve"><value>Enter per enviar · Shift+Enter per fer un salt de línia</value></data>
+  <data name="MainWindow_BuildConversation_2" xml:space="preserve"><value>Conversa</value></data>
+  <data name="MainWindow_BuildConversation_3" xml:space="preserve"><value>Atura la resposta</value></data>
+  <data name="MainWindow_BuildConversation_6" xml:space="preserve"><value>Amb l’equip, al mateix escriptori.</value></data>
+  <data name="MainWindow_BuildConversation_7" xml:space="preserve"><value>Tria un membre o una sala de l’esquerra i comença a conversar.</value></data>
+  <data name="MainWindow_BuildConversation_8" xml:space="preserve"><value>Cerca  Ctrl+K</value></data>
+  <data name="MainWindow_BuildConversation_9" xml:space="preserve"><value>Envia  Enter</value></data>
+  <data name="MainWindow_BuildExport_1" xml:space="preserve"><value>Exporta la conversa</value></data>
+  <data name="MainWindow_BuildReplyTarget_1" xml:space="preserve"><value>Resposta a</value></data>
+  <data name="MainWindow_BuildRoot_1" xml:space="preserve"><value>Amplada de la barra lateral</value></data>
+  <data name="MainWindow_BuildSidebar_11" xml:space="preserve"><value>Diagrama (Ctrl+5)</value></data>
+  <data name="MainWindow_BuildSidebar_13" xml:space="preserve"><value>Configuració (Ctrl+,)</value></data>
+  <data name="MainWindow_BuildSidebar_14" xml:space="preserve"><value>Membres i sales</value></data>
+  <data name="MainWindow_BuildSidebar_2" xml:space="preserve"><value>Cerca membres i sales (Ctrl+K)</value></data>
+  <data name="MainWindow_BuildSidebar_3" xml:space="preserve"><value>Límit del compte</value></data>
+  <data name="MainWindow_BuildSidebar_4" xml:space="preserve"><value>Programació</value></data>
+  <data name="MainWindow_BuildSidebar_5" xml:space="preserve"><value>Programació (Ctrl+2)</value></data>
+  <data name="MainWindow_BuildSidebar_7" xml:space="preserve"><value>Objectius (Ctrl+3)</value></data>
+  <data name="MainWindow_BuildSidebar_8" xml:space="preserve"><value>Mapa de relacions</value></data>
+  <data name="MainWindow_BuildSidebar_9" xml:space="preserve"><value>Mapa de relacions (Ctrl+4)</value></data>
+  <data name="MainWindow_BuildUpdateBadge_1" xml:space="preserve"><value>Hi ha una actualització. Obre-la</value></data>
+  <data name="MainWindow_BuildUpdateBadge_2" xml:space="preserve"><value>Actualització</value></data>
+  <data name="MainWindow_ExportAsync_1" xml:space="preserve"><value>Fitxer JSON</value></data>
+  <data name="MainWindow_Inspector_AddInspector_1" xml:space="preserve"><value>Tauler de detalls</value></data>
+  <data name="MainWindow_Inspector_AddInspector_2" xml:space="preserve"><value>Tauler de detalls (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_2" xml:space="preserve"><value>Fes servir</value></data>
+  <data name="MainWindow_Inspector_BuildCropSheet_3" xml:space="preserve"><value>Ajusta la imatge</value></data>
+  <data name="MainWindow_Inspector_ShowMemberSheet_1" xml:space="preserve"><value>Afegeix un membre</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_1" xml:space="preserve"><value>Crea una sala</value></data>
+  <data name="MainWindow_Inspector_ShowRoomSheet_2" xml:space="preserve"><value>Edita la sala</value></data>
+  <data name="MainWindow_LeavePage_1" xml:space="preserve"><value>Espera que acabi l’acció abans de canviar de pantalla.</value></data>
+  <data name="MainWindow_MainWindow_1" xml:space="preserve"><value>Esborra la cerca</value></data>
+  <data name="MainWindow_MainWindow_2" xml:space="preserve"><value>Adjunta un fitxer</value></data>
+  <data name="MainWindow_MainWindow_3" xml:space="preserve"><value>Adjunta un fitxer. Deixa’l aquí; també pots enganxar imatges al camp d’entrada</value></data>
+  <data name="MainWindow_MainWindow_4" xml:space="preserve"><value>Atura l’acció actual</value></data>
+  <data name="MainWindow_MainWindow_6" xml:space="preserve"><value>Envia</value></data>
+  <data name="MainWindow_MainWindow_7" xml:space="preserve"><value>Envia (Enter)</value></data>
+  <data name="MainWindow_MainWindow_8" xml:space="preserve"><value>Torna a connectar</value></data>
+  <data name="MainWindow_MainWindow_9" xml:space="preserve"><value>Connexió</value></data>
+  <data name="MainWindow_OpenConnectionSettings_1" xml:space="preserve"><value>Espera que acabi l’acció abans de canviar la connexió.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_1" xml:space="preserve"><value>Connecta’t a la connexió de la notificació abans d’obrir el Centre d’actualitzacions.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_2" xml:space="preserve"><value>Connecta’t a la connexió de la notificació abans d’obrir la conversa.</value></data>
+  <data name="MainWindow_OpenNotificationAsync_3" xml:space="preserve"><value>No s’ha trobat la conversa de la notificació. Actualitza la llista de membres i sales.</value></data>
+  <data name="MainWindow_PasteAsync_1" xml:space="preserve"><value>No s’ha pogut carregar la imatge enganxada.</value></data>
+  <data name="MainWindow_RestorePlacement_1" xml:space="preserve"><value>No s’ha pogut desar la posició de la finestra. {0}</value></data>
+  <data name="MainWindow_SeatLaunchBar_1" xml:space="preserve"><value>Per què no es pot iniciar</value></data>
+  <data name="MainWindow_Select_1" xml:space="preserve"><value>Espera que acabi l’acció abans d’obrir la conversa.</value></data>
+  <data name="MainWindow_ShowApprovals_1" xml:space="preserve"><value>No s’ha trobat la conversa del membre d’Approval Box. Actualitza la llista de membres i sales.</value></data>
+  <data name="MainWindow_ShowLatestButton_1" xml:space="preserve"><value>Missatges nous</value></data>
+  <data name="MainWindow_ShowLattice_1" xml:space="preserve"><value>No s’ha trobat la conversa del membre del diagrama. Actualitza la llista de membres i sales.</value></data>
+  <data name="MainWindow_ShowPage_1" xml:space="preserve"><value>{0} encara no està disponible a la versió per a Linux.</value></data>
+  <data name="MainWindow_ShowPeerSheet_1" xml:space="preserve"><value>Comunicació entre membres</value></data>
+  <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guia d’instal·lació del servidor</value></data>
+  <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>No s’ha trobat la conversa del membre del mapa de relacions. Actualitza la llista de membres i sales.</value></data>
+  <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Atura l’acció actual de {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Resposta a una part del missatge</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Resposta a</value></data>
+  <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Parla amb {0}</value></data>
+  <data name="MainWindow_composer_1" xml:space="preserve"><value>Escriu un missatge…</value></data>
+  <data name="MainWindow_latest_1" xml:space="preserve"><value>Més recent</value></data>
+  <data name="MainWindow_notFound_1" xml:space="preserve"><value>No s’ha trobat</value></data>
+  <data name="MainWindow_search_1" xml:space="preserve"><value>Cerca membres i sales</value></data>
+  <data name="MarkdownView_Open_1" xml:space="preserve"><value>No s’ha pogut obrir l’enllaç. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Hi ha elements no admesos en la visualització de Markdown: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Suprimeix</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Nom</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Dispositiu i carpetes</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Context, aspecte i relacions</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Personalitat i pensament</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>To</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Feina assignada</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Perfil</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Nom de la sala</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Feina compartida en aquesta sala</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Sala</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Càrrec</value></data>
+  <data name="MemberEditors_Build_DefaultBot" xml:space="preserve"><value>Destinació predeterminada</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Suprimeix la sala</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Color del tema</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Porpra</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Rosa</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Indi</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Canvia la miniatura</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Membre</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>No s’han pogut carregar els models candidats.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Edita el membre</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (configuració actual)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Nivell de raonament</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID del model</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Fixa la configuració d’IA</value></data>
+  <data name="MemberEditors_PickLargeAsync_1" xml:space="preserve"><value>Tria la imatge gran</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Comprova el resultat</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Suprimeix el membre</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Reajusta la miniatura</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Canvia la imatge gran</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Reajusta la imatge gran</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Iguala la imatge gran a la petita</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Per defecte del CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Altres</value></data>
+  <data name="MemberEditors_ShowDeletionUnconfirmedForRender_1" xml:space="preserve"><value>S'ha perdut la connexió.</value></data>
+  <data name="MemberEditors_fast_1" xml:space="preserve"><value>Mode ràpid</value></data>
+  <data name="MemberEditors_locked_1" xml:space="preserve"><value>Fixat</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Inici</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Amunt</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Ubicació actual</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Tria aquesta carpeta</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Nom de la carpeta</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Crea</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Carpeta nova</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>S'està carregant la llista de dispositius…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Gestiona els dispositius</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Torna a carregar</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Tria una carpeta</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Introdueix la ruta</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Altres opcions</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Aquest BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (no registrat)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Aquest BellTeam encara no permet registrar dispositius</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Aquest BellTeam encara no permet configurar els dispositius dels membres</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>El dispositiu desat «{0}» no està registrat. Tria'n un altre o torna a registrar-lo.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>No seleccionat</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>S'executa dins d'aquest BellTeam (com fins ara).</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>El seient s'iniciarà en aquesta carpeta del dispositiu triat. La carpeta és una ruta absoluta del dispositiu. No s'hi crearan fitxers de BellTeam.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Lloc d'execució</value></data>
+  <data name="MemberHarness_Antigravity" xml:space="preserve"><value>Antigravity (només mode màquina)</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Clon</value></data>
+  <data name="MessageCard_ReplyMenu_1" xml:space="preserve"><value>Respon citant</value></data>
+  <data name="MessageCard_ReplyMenu_2" xml:space="preserve"><value>Respon</value></data>
+  <data name="MessageCard_ReplyMenu_3" xml:space="preserve"><value>Copia</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Resposta a {0}: {1}. Prem per anar al missatge original.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Copia aquest missatge</value></data>
+  <data name="MessageCard_forwardButton_1" xml:space="preserve"><value>Reenvia aquest missatge</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Respon a aquest missatge</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Autenticació completada. Comprova-la i inicia la conversa amb la guia.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>L'autenticació ha fallat. Comprova el motiu indicat.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>S'està esperant que acabi l'autenticació oficial.</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Obre el lloc oficial</value></data>
+  <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>No s'ha pogut comprovar l'URL del lloc oficial. Actualitza l'estat.</value></data>
+  <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Envia el codi d'autenticació</value></data>
+  <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>No s'ha pogut identificar l'objectiu de l'operació. Actualitza l'estat.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Comença amb BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Primer, tria la IA que faràs servir i autentica't al lloc oficial. Després podràs configurar-la parlant amb la guia.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autenticació oficial</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Comprova l'autenticació i comença</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualitza l'estat de l'autenticació</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Canvia la IA</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>La pantalla d'autenticació s'ha actualitzat. Comprova l'estat abans de continuar.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Completa l'autenticació oficial i torna-ho a comprovar.</value></data>
+  <data name="OnboardingView_code_1" xml:space="preserve"><value>Codi d'autenticació</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>No s'ha trobat la configuració de la integració amb 1Password.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token del compte de servei</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Com es crea</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Després de desar-lo, el token enganxat no es mostrarà ni s'enviarà a cap conversa.</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>No s'ha pogut carregar la configuració</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Enganxa un token que comenci per ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>S'està comprovant la integració…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>S'ha desat, però no s'ha pogut actualitzar la vista ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Desa i comprova la integració</value></data>
+  <data name="OnePasswordView_toggle_1" xml:space="preserve"><value>Connecta amb 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>IA i controls</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Tipus d'IA</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Model preferit</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Profunditat de raonament</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Compte</value></data>
+  <data name="ProfileView_AiCard_6" xml:space="preserve"><value>{0}　{1}</value></data>
+  <data name="ProfileView_AiCard_7" xml:space="preserve"><value>Mostra la pantalla del Bot</value></data>
+  <data name="ProfileView_AiCard_8" xml:space="preserve"><value>Reinicia la sessió de conversa</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Accions de la imatge gran</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Accions de la imatge petita</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>En línia</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Fora de línia</value></data>
+  <data name="ProfileView_LoadChartsAsync_1" xml:space="preserve"><value>No s'ha pogut carregar la llista de diagrames. S'està reintentant…</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Obre el diagrama «{0}»</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>S'està reiniciant…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>No s'ha pogut carregar la imatge gran.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>S'està desant la imatge…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Comprova el resultat de desar {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Descarta la selecció de {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Tria un membre o una sala per veure'n els detalls aquí.</value></data>
+  <data name="ProfileView_Render_11" xml:space="preserve"><value>Membres participants</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>S'ha reiniciat la conversa.</value></data>
+  <data name="PurchaseEntry_LoadAsync_1" xml:space="preserve"><value>No s'ha pogut comprovar l'estat de la subscripció. Torna-ho a provar. {0}</value></data>
+  <data name="RemoteImages_CopyAsync_2" xml:space="preserve"><value>S'ha copiat la imatge</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Imatge anterior (←)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Imatge següent</value></data>
+  <data name="RemoteImages_ImageGallery_12" xml:space="preserve"><value>Imatge següent (→)</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Tanca (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_3" xml:space="preserve"><value>Descarrega</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Descarrega (Ctrl+S)</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Obre amb una altra app</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Obre amb una altra app (Ctrl+O)</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Copia la imatge</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Copia la imatge (Ctrl+C)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Imatge anterior</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>No es pot carregar la imatge</value></data>
+  <data name="RemoteImages_OpenWithAsync_1" xml:space="preserve"><value>S'ha obert en una altra app</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Carregant…</value></data>
+  <data name="RemoteImages_RunAsync_1" xml:space="preserve"><value>La imatge no s'ha carregat.</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>No hi ha cap finestra.</value></data>
+  <data name="RemoteImages_SaveAsync_2" xml:space="preserve"><value>S'ha desat {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Obre {0} imatges</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Obre la imatge</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Carregant imatge…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>（{0}）</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtra per nom o caixa forta</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Mètode d'entrada</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>No s'ha pogut confirmar el registre. Tanca i comprova l'estat actual.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Entrada de secrets</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Estat de resposta desconegut: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Obre el camp segur</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Registrat</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Entrada cancel·lada</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Estat d'entrada desconegut: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>No s'ha pogut avisar la IA. Informa'n la finalització al xat.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Tria pendent</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Rebutja l'entrada</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Voleu suprimir aquesta programació?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Executa ara</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Programació de {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Seleccioneu un responsable.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Introduïu la data i l'hora d'execució.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>dg</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>dl</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>dt</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>dc</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>dj</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>dv</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>ds</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Un cop</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Cada hora</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Cada dia</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Cada setmana</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Cada N dies</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Cada N hores</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>Expressió cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Edita programació</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Afegeix programació</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>El que ve per a l'equip.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>No s'ha pogut carregar la programació</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>No hi ha programacions</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Afegiu-ne amb el + de dalt a la dreta.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Membre · Sala</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_10" xml:space="preserve"><value>Repetició</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_12" xml:space="preserve"><value>Data d'execució</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Hora d'execució</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Data i hora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Minut de cada hora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_17" xml:space="preserve"><value>Hora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_19" xml:space="preserve"><value>Cada {0} dies</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Data d'inici</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_24" xml:space="preserve"><value>Cada {0} hores</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Inici: {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Fi: {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Minut d'execució</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Nom de la programació</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_31" xml:space="preserve"><value>Contingut</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Moment</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Tipus</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Ordre</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Contingut de la petició</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Ordre que s'executarà</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Redueix</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Augmenta</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (h)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Es demana permís</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Número {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Pantalla de {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>Confirma</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Interromp</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Números</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Esq.</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Amunt</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Avall</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Dreta</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Torna al perfil</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Pantalla del Bot</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_2" xml:space="preserve"><value>Esperant resposta</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_3" xml:space="preserve"><value>Actiu</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_5" xml:space="preserve"><value>Aturat</value></data>
+  <data name="SeatCapabilitiesWindow_Liveness_6" xml:space="preserve"><value>No es pot comprovar</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_1" xml:space="preserve"><value>Llegeix l'historial d'execucions</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_2" xml:space="preserve"><value>Consulta i respon aprovacions</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_3" xml:space="preserve"><value>Respon targetes de preguntes i aprovacions</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_4" xml:space="preserve"><value>Canvia el mode d'execució</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_5" xml:space="preserve"><value>Obtén informació detallada del seient</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_6" xml:space="preserve"><value>Comprimeix la conversa</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_7" xml:space="preserve"><value>Revisió</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_8" xml:space="preserve"><value>Operacions MCP</value></data>
+  <data name="SeatCapabilitiesWindow_OperationLabels_9" xml:space="preserve"><value>Desfés els canvis</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_1" xml:space="preserve"><value>Estat del seient</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_2" xml:space="preserve"><value>Compatibilitat de cada operació</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_4" xml:space="preserve"><value>No s'ha trobat aquest membre.</value></data>
+  <data name="SeatCapabilitiesWindow_ShowResult_5" xml:space="preserve"><value>Ara no es poden consultar els detalls del seient.</value></data>
+  <data name="SeatCapabilitiesWindow_Status_1" xml:space="preserve"><value>Compatible</value></data>
+  <data name="SeatCapabilitiesWindow_Status_2" xml:space="preserve"><value>No compatible</value></data>
+  <data name="SeatControl_Close" xml:space="preserve"><value>Tanca</value></data>
+  <data name="SeatControl_DefaultModel" xml:space="preserve"><value>Model predeterminat</value></data>
+  <data name="SeatControl_Effective" xml:space="preserve"><value>Model efectiu {0} · profunditat de raonament {1} · mode {2}</value></data>
+  <data name="SeatControl_EffectiveUnconfirmed" xml:space="preserve"><value>No s'ha confirmat la configuració del seient actiu.</value></data>
+  <data name="SeatControl_Inspection" xml:space="preserve"><value>Estat del seient</value></data>
+  <data name="SeatControl_InspectionTitle" xml:space="preserve"><value>Estat del seient de {0}</value></data>
+  <data name="SeatControl_InspectionUnsupported" xml:space="preserve"><value>No es pot obtenir la configuració activa d'aquest seient.</value></data>
+  <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>S'està obtenint l'estat del seient…</value></data>
+  <data name="SeatControl_McpTitle" xml:space="preserve"><value>Servidors MCP del seient</value></data>
+  <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Configuració del model de {0}</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok no és compatible amb el mode Plan.</value></data>
+  <data name="SeatControl_Reconnect" xml:space="preserve"><value>Torna a connectar</value></data>
+  <data name="SeatControl_Refresh" xml:space="preserve"><value>Actualitza</value></data>
+  <data name="SeatControl_Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="SeatControl_SavedModel" xml:space="preserve"><value>Model desat {0} · profunditat de raonament {1}</value></data>
+  <data name="SeatControl_SavedModes" xml:space="preserve"><value>Modes desats {0} · {1}</value></data>
+  <data name="SeatControl_SavedOnly" xml:space="preserve"><value>Mode desat. No s'ha confirmat l'aplicació al seient actiu.</value></data>
+  <data name="SeatControl_SettingsSaved" xml:space="preserve"><value>Configuració del model desada.</value></data>
+  <data name="SeatControl_PlanOff" xml:space="preserve"><value>Plan desactivat</value></data>
+  <data name="SeatControl_PlanOn" xml:space="preserve"><value>Plan activat</value></data>
+  <data name="SeatControl_SubmittedLive" xml:space="preserve"><value>Mode desat i enviat al seient actiu.</value></data>
+  <data name="SeatControl_Supervised" xml:space="preserve"><value>Amb confirmació</value></data>
+  <data name="SeatControl_Unavailable" xml:space="preserve"><value>No s'ha pogut obtenir l'estat del seient. {0}</value></data>
+  <data name="SeatControl_Unconfirmed" xml:space="preserve"><value>Sense confirmar</value></data>
+  <data name="SettingsEditors_BuildSidebar_1" xml:space="preserve"><value>Perfil i les teves regles</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Només fosa d'entrada</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Apareixen des de baix</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>IA que resumeix la feina</value></data>
+  <data name="SettingsEditors_RefreshRows_2" xml:space="preserve"><value>Regles de l'equip</value></data>
+  <data name="SettingsEditors_RefreshRows_3" xml:space="preserve"><value>Cal actuar</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Tu</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Versió de l'app</value></data>
+  <data name="SettingsPages_AiPageAsync_1" xml:space="preserve"><value>Autenticació d'IA</value></data>
+  <data name="SettingsPages_AiPageAsync_2" xml:space="preserve"><value>Fes-ho servir si caduca l'autenticació de la IA o vols iniciar sessió amb un altre compte.</value></data>
+  <data name="SettingsPages_AiPageAsync_4" xml:space="preserve"><value>Una sola IA de l'equip resumeix la «Feina actual» que es mostra a la llista de membres.</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Ús de BellTeam</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>El servidor i la guia de configuració inicial són gratuïts. Fas servir el servidor i la IA amb les teves subscripcions.</value></data>
+  <data name="SettingsPages_BillingPage_3" xml:space="preserve"><value>Política de privacitat</value></data>
+  <data name="SettingsPages_BillingPage_4" xml:space="preserve"><value>Assistència</value></data>
+  <data name="SettingsPages_ConnectionPage_1" xml:space="preserve"><value>Connexió actual</value></data>
+  <data name="SettingsPages_ConnectionPage_2" xml:space="preserve"><value>Servidor</value></data>
+  <data name="SettingsPages_ConnectionPage_4" xml:space="preserve"><value>Mètode d'inici de sessió</value></data>
+  <data name="SettingsPages_ConnectionPage_5" xml:space="preserve"><value>Directament des de la mateixa xarxa</value></data>
+  <data name="SettingsPages_ConnectionPage_6" xml:space="preserve"><value>Connecta't a un altre servidor</value></data>
+  <data name="SettingsPages_ConnectionPage_7" xml:space="preserve"><value>Tornaràs a la pantalla per triar la connexió. Les converses i la configuració del servidor no s'esborraran.</value></data>
+  <data name="SettingsPages_ConnectionPage_8" xml:space="preserve"><value>Tanca la sessió</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>No s'ha pogut llegir la configuració d'aquest PC. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Com s'obren les converses</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>No s'ha pogut desar aquesta configuració. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>S'aplicarà en tornar a obrir la conversa.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funcions addicionals</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_2" xml:space="preserve"><value>Les funcions no configurades estan desactivades. També les pots configurar parlant amb l'assistent.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_1" xml:space="preserve"><value>No s'ha pogut comprovar el compte de Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>No hi ha cap entrada de Claude a la llista de comptes.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>L'historial de converses està separat del del primer compte</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>S'estan comprovant els tipus d'IA.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>No s'han pogut comprovar els tipus d'IA.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Actualitza la llista</value></data>
+  <data name="SettingsPages_LoadSummaryAsync_2" xml:space="preserve"><value>Aquesta versió del servidor no permet configurar-ho.</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Estat</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>No es poden configurar les notificacions en aquesta pantalla.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Aquest dispositiu</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Rep notificacions en aquest dispositiu</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_11" xml:space="preserve"><value>Desar-ho no garanteix que el resum es creï immediatament. Comprova'n l'estat a la llista de membres.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_12" xml:space="preserve"><value>Configuració desada: {0}</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_16" xml:space="preserve"><value>S'ha desat.</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_2" xml:space="preserve"><value>S'estan carregant els models disponibles…</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_3" xml:space="preserve"><value>Tria una opció</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_5" xml:space="preserve"><value>{0} (no és entre les opcions actuals)</value></data>
+  <data name="SettingsPages_OpenBackgroundAgentAsync_7" xml:space="preserve"><value>Predeterminat de la CLI (sense profunditat de raonament)</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Suprimeix l'enllaç</value></data>
+  <data name="SettingsPages_ProfilePageAsync_11" xml:space="preserve"><value>Enllaç</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Les teves regles</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Instruccions sobre tu que ha de seguir tot l'equip.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Introdueix un nom.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_16" xml:space="preserve"><value>S'ha completat el procés de desar el perfil. No s'ha pogut confirmar el resultat de desar les teves regles.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_17" xml:space="preserve"><value>S'ha desat</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL de X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>URL de GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_8" xml:space="preserve"><value>Afegeix un enllaç</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Atura la IA de tothom</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>No s'ha pogut carregar l'estat de l'aturada general. Comprova la connexió i torna-ho a provar.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Torna a comprovar l'estat</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>No s'ha pogut fer. Espera una mica i torna-ho a provar.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>No s'ha pogut actualitzar l'estat. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>En activar-ho, s'envia a tots els membres l'ordre d'aturar-se i deixen d'acceptar sol·licituds noves. Encara pots llegir les converses.</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Regles de prohibició</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>Són les regles que la IA comprova abans d'utilitzar eines. Les regles estàndard són només de lectura; aquí pots editar les addicionals. En desar-les, s'apliquen des de la següent crida d'una eina.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>S'estan carregant les regles de prohibició…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Només el propietari pot veure les regles de prohibició.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Aquest servidor encara no admet les regles de prohibició.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>El servei de regles de prohibició no està disponible. S'està esperant que el servidor estigui preparat.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>No s'han pogut carregar les regles de prohibició: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Regles estàndard (només lectura)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Regles addicionals</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Escriviu regles addicionals. Si ho deseu buit, s'esborraran totes.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Regles addicionals desades  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>No hi ha cap regla addicional desada.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Comprovar</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Comprovant…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Comprovació superada. Encara no s'ha desat.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Línia {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>S'ha desat. S'aplicarà des de la pròxima crida d'eina.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>No s'ha desat perquè no supera la comprovació.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Les regles de bloqueig han canviat en una altra pantalla. El text es conserva.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Carregar l'última versió</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Sobreescriure amb aquest contingut</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>No s'ha pogut confirmar si s'ha desat. El text es conserva. Torneu a desar-lo.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Solució: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Bloquejar</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Avís</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Només registrar</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>No s'ha pogut enviar: {0}</value></data>
+  <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Tornar a carregar</value></data>
+  <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Enviant…</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>No es pot obrir en aquesta pantalla.</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Afegir un dispositiu</value></data>
+  <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>La versió per a Linux no llegeix la clau d'amfitrió d'aquest PC.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Nom, foto, presentació i les vostres regles per a l'equip</value></data>
+  <data name="SettingsUi_Detail_10" xml:space="preserve"><value>Versió de l'app i servidor</value></data>
+  <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Aturar tota l'activitat de les IA</value></data>
+  <data name="SettingsUi_Detail_2" xml:space="preserve"><value>Comptes d'IA i IA que resumeix la feina</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Dispositius que executen els seients dels membres i les claus</value></data>
+  <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Configuració per enviar notificacions i més</value></data>
+  <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Rebre en aquest dispositiu els missatges dels membres</value></data>
+  <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Servidor connectat i mètode d'inici de sessió</value></data>
+  <data name="SettingsUi_Detail_7" xml:space="preserve"><value>Com s'obren les converses</value></data>
+  <data name="SettingsUi_Detail_8" xml:space="preserve"><value>Preus i subscripcions del servidor i la IA</value></data>
+  <data name="SettingsUi_Detail_9" xml:space="preserve"><value>Actualitzar els components del servidor</value></data>
+  <data name="SettingsUi_OpenExternal_1" xml:space="preserve"><value>No s'ha pogut obrir la pàgina. {0}</value></data>
+  <data name="SettingsUi_Title_10" xml:space="preserve"><value>Quant a l'app</value></data>
+  <data name="SettingsUi_Title_11" xml:space="preserve"><value>Aturada general</value></data>
+  <data name="SettingsUi_Title_2" xml:space="preserve"><value>Configuració de la IA</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Dispositius</value></data>
+  <data name="SettingsUi_Title_5" xml:space="preserve"><value>Notificacions</value></data>
+  <data name="SettingsUi_Title_7" xml:space="preserve"><value>Visualització</value></data>
+  <data name="SettingsUi_Title_8" xml:space="preserve"><value>Ús i facturació</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Ha fallat la connexió per obrir la finestra existent. {0}</value></data>
+  <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>No s'ha pogut crear la connexió d'una finestra per usuari: {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Vull configurar-ho</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>No s'ha pogut copiar. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Sempre, amb el vostre equip.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Iniciar sessió per començar</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Connexió segura amb Cloudflare Access</value></data>
+  <data name="StartupViews_NotAvailableText_1" xml:space="preserve"><value>L'inici de sessió al navegador encara no està disponible a Linux.</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>No s'ha pogut obrir el navegador. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>No s'ha trobat el document integrat {0}.</value></data>
+  <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Tornar a comprovar</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Falta {0} a product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Deixar que la IA ho configuri</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Obrir GitHub al navegador</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Obrir la guia i el fitxer per al PC</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Executeu BellTeam al vostre PC o servidor i connecteu-vos-hi des d'aquesta app.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primera vegada</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Des de preparar Docker fins a connectar l'app</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ja tinc el servidor preparat</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Si és la mateixa màquina, introduïu http://localhost:18891; si és una altra, l'URL de BellTeam a la LAN. Per a connexions externes, useu HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Continuar</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>No s'ha pogut connectar</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Tornar-ho a provar</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Obrint BellTeam</value></data>
+  <data name="StartupViews_address_1" xml:space="preserve"><value>URL de connexió de BellTeam</value></data>
+  <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Copiar l'URL d'aquesta guia</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copiar l'URL de GitHub i la petició</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Voleu treure {1} de «{0}»?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Si la traieu, no us podreu connectar a aquest dispositiu fins que torneu a configurar la clau. També es cancel·larà el camp d'entrada pendent.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Si la traieu, les tasques que requereixen sudo s'aturaran fins que torneu a configurar la clau. També es cancel·larà el camp d'entrada pendent.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Voleu eliminar el registre de «{0}»?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Es conservaran la configuració dels membres que fan servir aquest dispositiu i els missatges pendents. Torneu a triar «Dispositiu i carpeta» per als membres més endavant.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Eliminar el registre</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Ha canviat</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>De confiança</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Si l'app BellTeam no és a {0} o no es pot verificar bé, introduïu l'empremta llegida al dispositiu.</value></data>
+  <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Verificar la clau d'amfitrió</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Per comprovar que us connecteu realment a «{0}», verifiqueu-ne l'empremta. Executeu l'ordre següent al dispositiu i introduïu l'empremta mostrada que comença per «SHA256:».</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Com verificar-ho</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Empremta vista pel servidor</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Empremta llegida al dispositiu</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam tornarà a llegir la clau del dispositiu i només hi confiarà de nou si coincideix amb l'empremta introduïda. Si no, no canviarà res.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Configureu primer la clau SSH. Sense la clau, BellTeam no pot llegir la clau d'amfitrió del dispositiu.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Configurada</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Obligatòria. Sense aquesta clau no us podeu connectar al dispositiu.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Opcional. No cal al vostre dispositiu.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Esperant l'entrada. Si tanqueu el camp, podeu tornar-lo a obrir amb «{0}».</value></data>
+  <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Treure</value></data>
+  <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Encara no s'ha comprovat</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Informació del servidor: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Es pot connectar: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Posar aquesta clau a {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_6" xml:space="preserve"><value>Comprovar la connexió</value></data>
+  <data name="TerminalsView_ReachabilityGroup_7" xml:space="preserve"><value>Comprovant…</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Amfitrió</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Usuari</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Port</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Propietari</value></data>
+  <data name="TerminalsView_Render_15" xml:space="preserve"><value>Prova de connexió</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Es connecta una sola vegada per SSH i es desconnecta de seguida. No inicia cap Seat de Member.</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Clau de l'amfitrió</value></data>
+  <data name="TerminalsView_Render_18" xml:space="preserve"><value>La clau de l'amfitrió identifica si realment et connectes a aquest dispositiu. Només es considera fiable si coincideix amb l'empremta llegida al dispositiu.</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Clau</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>La clau només s'introdueix al camp específic. Primer pots triar una referència de 1Password. Ni el contingut ni la referència es mostraran aquí ni a la conversa.</value></data>
+  <data name="TerminalsView_Render_21" xml:space="preserve"><value>Data de verificació</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Actualització de Claude Code</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Elimina el registre</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Encara no hi ha cap dispositiu. Registra el Mac, PC Windows o equip Linux on s'executaran els Seats dels Members.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispositius registrats</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Serveix per executar Seats de Members en un Mac, PC Windows o equip Linux extern a BellTeam. De les claus només se'n mostra l'estat, no el contingut.</value></data>
+  <data name="TerminalsView_Render_8" xml:space="preserve"><value>No s'ha pogut carregar la llista més recent. Es mostra l'última llista carregada.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>No s'ha trobat el registre d'aquest dispositiu. Torna a la llista i recarrega-la.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Corregeix els camps en vermell.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Confia-hi</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Coincideix amb l'empremta introduïda</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>No coincideix amb l'empremta introduïda</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam ho necessita per connectar-se per SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>És el teu {0}. Els Members poden utilitzar el teu compte de Claude.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>És el {0} d'una altra persona. S'utilitza la sessió de Claude d'aquell dispositiu, sense compartir el teu compte.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Les claus SSH i sudo es configuren a la pantalla del dispositiu després de registrar-lo. No introdueixis aquí el contingut de les claus.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>La clau SSH es configura a la pantalla del dispositiu després de registrar-lo. Windows no utilitza cap clau sudo. No introdueixis aquí el contingut de la clau.</value></data>
+  <data name="TerminalsView_TerminalDetailView_1" xml:space="preserve"><value>No hi ha cap finestra on obrir el camp d'entrada.</value></data>
+  <data name="TerminalsView_TerminalDetailView_4" xml:space="preserve"><value>Edita el dispositiu</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>ID del dispositiu</value></data>
+  <data name="TerminalsView_TerminalEditorView_10" xml:space="preserve"><value>Destinació SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_11" xml:space="preserve"><value>Tria el sistema operatiu del dispositiu. El format dels camins de carpeta i les instruccions de connexió depenen del sistema.</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Dispositiu propi</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Propietari del dispositiu</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>Aquest nom no es podrà canviar. Utilitza minúscules angleses, números i guionets.</value></data>
+  <data name="TerminalsView_TerminalEditorView_6" xml:space="preserve"><value>L'ID del dispositiu no es pot canviar.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Algunes funcions requereixen revisió</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Canvis</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Què vols actualitzar?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Aquesta actualització no es pot aplicar en l'estat actual. Torna-ho a comprovar més tard.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Confirmo que les converses i els processos s'aturaran temporalment</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Avís: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID de sol·licitud: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Admissió: {1} / Execució: {2} / Verificació: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Actualització actual</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Actualització anterior</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID del pla: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Caduca: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Resultat de l'operació conservat</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Admissió: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Error d'obtenció: {0}</value></data>
+  <data name="UpdateContent_Details_20" xml:space="preserve"><value>Detalls</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Servidor: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>En execució: {0} / Publicada: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Comparació: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Actualització: no disponible ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Ús: no disponible{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Últim job: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Registre de jobs</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>No s'ha pogut completar l'operació. Consulta'n el contingut a «Detalls».</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Actualitza</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Torna a actualitzar</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Comprova l'estat</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Tria una altra actualització</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Estat dels jobs</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Estat: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID del job: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Funció</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>No s'ha pogut obtenir el pla d'actualització. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Problemes de funcions</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Resolt</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Amb problemes</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Reinicis repetits · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Reinicis: {0} / Període de recompte (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>No observat</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Últim codi de sortida: {0} / Senyal: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Últim motiu: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>No s'ha pogut comprovar el resultat de l'actualització. Es tornarà a consultar la mateixa sol·licitud, sense reenviar l'actualització. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, treballant des de fa {1} min</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, destinatari de la sol·licitud</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Sol·licitud de {0} a {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Ara no hi ha cap Member actiu</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Error al mapa de relacions: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>El mapa de relacions encara no està disponible en aquest servidor</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>S'està reconnectant…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>No s'ha pogut llegir la resposta del mapa de relacions. S'està reconnectant…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Falta part de la informació</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>No s'ha pogut obrir la finestra principal: {0}</value></data>
+  <data name="Settings_Section_1" xml:space="preserve"><value>Tu i l'equip</value></data>
+  <data name="Settings_Section_2" xml:space="preserve"><value>AI i Members</value></data>
+  <data name="Settings_Section_3" xml:space="preserve"><value>Notificacions i visualització</value></data>
+  <data name="Settings_Section_4" xml:space="preserve"><value>Connexions i integracions</value></data>
+  <data name="Settings_Section_5" xml:space="preserve"><value>Administració del servidor</value></data>
+  <data name="Settings_Section_6" xml:space="preserve"><value>Compte i transferència de dispositiu</value></data>
+  <data name="Settings_Title_Ai" xml:space="preserve"><value>Autenticació i canvi d'AI</value></data>
+  <data name="Settings_Title_Summary" xml:space="preserve"><value>AI auxiliar de l'equip</value></data>
+  <data name="Settings_Title_Integrations" xml:space="preserve"><value>Integracions externes</value></data>
+  <data name="Settings_Title_Advanced" xml:space="preserve"><value>Configuració avançada</value></data>
+  <data name="Settings_Title_Billing" xml:space="preserve"><value>Ús, facturació i canvi de dispositiu</value></data>
+  <data name="Settings_Detail_Rules" xml:space="preserve"><value>Les teves regles per a l'equip</value></data>
+  <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Prohibicions per a tot l'equip</value></data>
+  <data name="Settings_Detail_Ai" xml:space="preserve"><value>Autenticació de comptes d'AI i canvi en arribar al límit d'ús</value></data>
+  <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resum de la feina i selecció automàtica de qui respon a la Room</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integració de trucades, 1Password i altres serveis externs</value></data>
+  <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Opcions avançades de diagnòstic i integració</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selecció automàtica de qui respon a la sala</value></data>
+  <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Enviament de notificacions del servidor</value></data>
+  <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Connexió externa (Cloudflare Access)</value></data>
+  <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visualització del raonament de la IA</value></data>
+  <data name="Settings_Heading_Diagnostics" xml:space="preserve"><value>Diagnòstic i registre d’errors</value></data>
+  <data name="Settings_Saving" xml:space="preserve"><value>S’està desant…</value></data>
+  <data name="Settings_Status_ApplyFailed" xml:space="preserve"><value>{0} errors en aplicar</value></data>
+  <data name="Settings_Status_Failed" xml:space="preserve"><value>Error</value></data>
+  <data name="Settings_Status_EnabledCount" xml:space="preserve"><value>{0} actius</value></data>
+  <data name="Settings_Status_Unconfigured" xml:space="preserve"><value>Sense configurar</value></data>
+  <data name="Settings_Status_Configured" xml:space="preserve"><value>Configurat</value></data>
+  <data name="Settings_Status_ApplyError" xml:space="preserve"><value>Error en aplicar</value></data>
+  <data name="StartupViews_LocalServerDetected" xml:space="preserve"><value>S’ha trobat BellTeam en execució en aquest PC</value></data>
+  <data name="StartupViews_LocalServerConnect" xml:space="preserve"><value>Connecta amb BellTeam en aquest PC</value></data>
+  <data name="Memory_Title" xml:space="preserve"><value>Control de memòria</value></data>
+  <data name="Memory_Detail" xml:space="preserve"><value>Defineix la memòria dels seients i el límit del contenidor.</value></data>
+  <data name="Memory_Budget_Heading" xml:space="preserve"><value>Memòria dels seients</value></data>
+  <data name="Memory_Budget_Footer" xml:space="preserve"><value>Quan l’ús supera el percentatge, els seients inactius se suspenen abans i s’ajorna despertar-los amb recordatoris.</value></data>
+  <data name="Memory_Limit_Hint" xml:space="preserve"><value>Límit de memòria dels seients (GB; en blanc, usa el límit del contenidor)</value></data>
+  <data name="Memory_Soft_Hint" xml:space="preserve"><value>Percentatge per iniciar la suspensió anticipada (%)</value></data>
+  <data name="Memory_Hold_Hint" xml:space="preserve"><value>Percentatge per ajornar l’activació amb recordatoris (%)</value></data>
+  <data name="Memory_Idle_Hint" xml:space="preserve"><value>Temps fins que un seient inactiu se suspèn (min)</value></data>
+  <data name="Memory_Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="Memory_Saving" xml:space="preserve"><value>S’està desant…</value></data>
+  <data name="Memory_Saved" xml:space="preserve"><value>S’ha desat.</value></data>
+  <data name="Memory_NumberInvalid" xml:space="preserve"><value>Introduïu un número.</value></data>
+  <data name="Memory_Loading" xml:space="preserve"><value>S’està carregant…</value></data>
+  <data name="Memory_Retrying" xml:space="preserve"><value>Es tornarà a carregar periòdicament fins que es connecti.</value></data>
+  <data name="Memory_Owner" xml:space="preserve"><value>El control de memòria només està disponible a la configuració del propietari.</value></data>
+  <data name="Memory_Unavailable" xml:space="preserve"><value>El control de memòria no està disponible en aquest servidor.</value></data>
+  <data name="Memory_ReadFailed" xml:space="preserve"><value>No s’ha pogut carregar la configuració de memòria.</value></data>
+  <data name="Memory_Reload" xml:space="preserve"><value>Torna a carregar</value></data>
+  <data name="Memory_Conflict" xml:space="preserve"><value>La configuració de memòria ha canviat en un altre lloc. Es carregaran els valors més recents.</value></data>
+  <data name="Memory_SaveUnconfirmed" xml:space="preserve"><value>No s’ha pogut confirmar el desament. Es carregaran els valors més recents.</value></data>
+  <data name="Memory_SaveFailed" xml:space="preserve"><value>No s’ha pogut desar.</value></data>
+  <data name="Memory_Container_Heading" xml:space="preserve"><value>Límit de memòria del contenidor</value></data>
+  <data name="Memory_Container_Footer" xml:space="preserve"><value>És la memòria disponible per a tot el contenidor. BellTeam es reiniciarà en aplicar-ho.</value></data>
+  <data name="Memory_Container_Current" xml:space="preserve"><value>Límit actual</value></data>
+  <data name="Memory_Container_Host" xml:space="preserve"><value>Memòria del servidor</value></data>
+  <data name="Memory_NoLimit" xml:space="preserve"><value>Sense límit</value></data>
+  <data name="Memory_Gb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Memory_Container_Hint" xml:space="preserve"><value>Límit nou (GB; en blanc, sense límit)</value></data>
+  <data name="Memory_Container_Unsupported" xml:space="preserve"><value>En aquest servidor, el límit de memòria del contenidor no es pot canviar des de la configuració.</value></data>
+  <data name="Memory_Apply" xml:space="preserve"><value>Reinicia BellTeam i aplica-ho</value></data>
+  <data name="Memory_Confirm" xml:space="preserve"><value>BellTeam es reiniciarà. Els seients actius s’aturaran i no hi haurà connexió fins que acabi. Voleu continuar?</value></data>
+  <data name="Memory_ConfirmYes" xml:space="preserve"><value>Reinicia i aplica-ho</value></data>
+  <data name="Memory_ConfirmNo" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="Memory_ApplyFailed" xml:space="preserve"><value>No s’ha pogut iniciar l’aplicació dels canvis.</value></data>
+  <data name="Memory_NotStarted" xml:space="preserve"><value>El canvi del límit de memòria no ha començat.</value></data>
+  <data name="Memory_Waiting" xml:space="preserve"><value>Sense connexió. S’està esperant que acabi el reinici.</value></data>
+  <data name="Memory_Cause" xml:space="preserve"><value>Causa: {0}</value></data>
+  <data name="SettingsPages_About_Terms" xml:space="preserve"><value>Condicions d’ús</value></data>
+  <data name="SettingsPages_About_Contact" xml:space="preserve"><value>Contacte</value></data>
+  <data name="SettingsPages_About_Operator" xml:space="preserve"><value>Operador</value></data>
+  <data name="MainWindow_Composer_To_1" xml:space="preserve"><value>Escriu un missatge a {0}…</value></data>
+  <data name="ReturnLinkBox_Label" xml:space="preserve"><value>Quan rebis un enllaç de resposta del dispositiu pare, enganxa’l aquí.</value></data>
+  <data name="ReturnLinkBox_Take" xml:space="preserve"><value>Rep la resposta</value></data>
+  <data name="ReturnLinkBox_Hint" xml:space="preserve"><value>Enganxa l’enllaç de resposta</value></data>
+  <data name="Confirm_GoalClear" xml:space="preserve"><value>Torna a prémer per cancel·lar l’objectiu (s’eliminarà)</value></data>
+  <data name="Confirm_Restart" xml:space="preserve"><value>Torna a prémer per aturar la tasca activa i reiniciar</value></data>
+  <data name="Confirm_SignOutBody" xml:space="preserve"><value>Les converses i la configuració d’aquest servidor no s’esborraran. Per tornar-lo a fer servir, caldrà iniciar sessió.</value></data>
+  <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Voleu eliminar «{0}»?</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam és una aplicació que funciona amb el vostre servidor Docker i la vostra IA (com comptes de Claude o Codex). El servidor i la IA es cobren segons cada contracte.</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduïu l’URL de BellTeam a la LAN. Les connexions externes utilitzen HTTPS.</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>No ha funcionat. Comproveu la connexió, espereu una mica i torneu-ho a provar.</value></data>
+  <data name="Stops_Title" xml:space="preserve"><value>Llista de bloquejos</value></data>
+  <data name="Stops_Back" xml:space="preserve"><value>Tots els diagrames</value></data>
+  <data name="Stops_BackName" xml:space="preserve"><value>Torna a tots els diagrames</value></data>
+  <data name="Stops_Lane" xml:space="preserve"><value>Responsable</value></data>
+  <data name="Stops_Reason" xml:space="preserve"><value>Motiu</value></data>
+  <data name="Stops_By" xml:space="preserve"><value>Bloquejat per</value></data>
+  <data name="Stops_Open" xml:space="preserve"><value>Obre {0}</value></data>
+  <data name="Stops_Remove" xml:space="preserve"><value>Treu</value></data>
+  <data name="Stops_Removing" xml:space="preserve"><value>S’està traient…</value></data>
+  <data name="Stops_Cancel" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="Stops_RemoveName" xml:space="preserve"><value>Treu, {0}</value></data>
+  <data name="Exclusions_Title" xml:space="preserve"><value>Processos no comptats com a actius</value></data>
+  <data name="Exclusions_Row" xml:space="preserve"><value>Destí {0}</value></data>
+  <data name="Exclusions_Removing" xml:space="preserve"><value>S’està traient…</value></data>
+  <data name="Exclusions_Confirm" xml:space="preserve"><value>Voleu treure «{0}» de la llista? Si ho feu, els seients on s’executa aquest procés comptaran com a actius.</value></data>
+  <data name="Exclusions_Unreadable" xml:space="preserve"><value>No s’ha pogut carregar la llista.</value></data>
+  <data name="Exclusions_Stale" xml:space="preserve"><value>No s’ha pogut carregar la llista més recent. Es mostra l’anterior.</value></data>
+  <data name="Exclusions_Entries" xml:space="preserve"><value>Processos no comptats</value></data>
+  <data name="Exclusions_Pending" xml:space="preserve"><value>Propostes pendents d’aprovació</value></data>
+  <data name="Exclusions_PendingNote" xml:space="preserve"><value>En respondre a l’Approval Box, s’aplicarà a la llista.</value></data>
+  <data name="ScheduleEditors_ShowCommand" xml:space="preserve"><value>Mostra i edita l’ordre</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Espai de treball</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>No s’ha pogut obrir l’espai de treball: {0}</value></data>
+</root>

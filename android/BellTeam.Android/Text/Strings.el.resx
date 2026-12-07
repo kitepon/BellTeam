@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Αλλαγή σύνδεσης</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Για εξωτερική σύνδεση, ορίστε διεύθυνση HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Συνδεθείτε μέσω Cloudflare Access. Η σύνδεση θα γίνει αυτόματα.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η επιβεβαίωση της σύνδεσης. Ελέγξτε τη διεύθυνση.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Άνοιγμα οθόνης σύνδεσης…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Για διακοπή, ακυρώστε τη συνδρομή από τη διαχείριση συνδρομών του Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Ο πρώτος μήνας είναι δωρεάν (αρχική δωρεάν προσφορά του Google Play). Έπειτα, η συνδρομή ανανεώνεται αυτόματα κάθε μήνα στην τιμή Google Play που εμφανίζεται στο κουμπί. Συνεχίζεται, εκτός αν ακυρωθεί στις «Συνδρομές» του Google Play τουλάχιστον 24 ώρες πριν από την ανανέωση.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Η συνδρομή ανήκει στο Google Play και δεν ακυρώνεται με αυτή την ενέργεια. Ακυρώστε την από τις «Συνδρομές» του Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Δεν ήταν δυνατό το άνοιγμα της σελίδας. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Ρυθμίσεις ομάδας, AI, συσκευών και εμφάνισης</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Σχετικά με την εφαρμογή</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Έκδοση εφαρμογής</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Συνδεδεμένος διακομιστής</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Χρήση, χρέωση και αλλαγή συσκευής</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Ο διακομιστής και ο οδηγός αρχικής ρύθμισης είναι δωρεάν. Ο διακομιστής και η AI χρησιμοποιούνται με τις δικές σας συνδρομές.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Υποστήριξη</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Άγνωστη</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Επισύναψη αρχείου</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Δεν ήταν δυνατή η επισύναψη της εικόνας. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Εγγραφή ειδοποιήσεων</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Σύνδεση στο Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Έλεγχος συνδρομής BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Πλάνο</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Σχέσεις</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Στα νεότερα</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία της ειδοποίησης. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία μέλους του Approval Box. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Προώθηση</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Νέα μηνύματα</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία μέλους του Πλάνου. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Επικοινωνία μελών</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία μέλους των Σχέσεων. Ανανεώστε τη λίστα μελών και δωματίων.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>Απάντηση σε μέρος του μηνύματος</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>Απάντηση προς</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Στα νεότερα</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Αναζήτηση μελών και δωματίων</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Απαντήσεις μελών, εισαγωγή μυστικών και ζητήματα που χρειάζονται επιλογή</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Πίσω</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων μέλους</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Επισύναψη αρχείου</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Ακύρωση παράθεσης</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Αφαίρεση συνημμένου</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Επικοινωνία</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Πατήστε ξανά για αποσύνδεση (οι συνομιλίες και οι ρυθμίσεις του διακομιστή δεν θα διαγραφούν)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Ανανεώνεται αυτόματα κάθε μήνα. Συνεχίζεται, εκτός αν ακυρωθεί στις «Συνδρομές» του Google Play τουλάχιστον 24 ώρες πριν από την ανανέωση.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Διαχείριση ή ακύρωση συνδρομής</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Ο έλεγχος ολοκληρώθηκε. Η συνδρομή είναι ενεργή.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Ο έλεγχος ολοκληρώθηκε. Δεν βρέθηκε ενεργή συνδρομή.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Πρόγραμμα</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Στόχοι</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Εξαγωγή συνομιλίας</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Μέλος</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Δωμάτιο</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Προφίλ και ενέργειες</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Promijeni vezu</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Za vanjsku prijavu navedite HTTPS odredište.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Prijavite se putem Cloudflare Access. Po završetku veza će se uspostaviti automatski.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Nije moguće potvrditi vezu nakon prijave. Provjerite odredište.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Otvaranje zaslona za prijavu…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Za prekid pretplate otkažite je u odjeljku „Pretplate” u aplikaciji Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Prvi je mjesec besplatan (uvodna besplatna ponuda na Google Play). Nakon toga pretplata se automatski obnavlja svaki mjesec po cijeni prikazanoj na gumbu u aplikaciji Google Play. Traje dok je ne otkažete u odjeljku „Pretplate” u aplikaciji Google Play najmanje 24 sata prije datuma obnove.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Pretplata je putem Google Play, pa se ovom radnjom ne otkazuje. Otkažite je u odjeljku „Pretplate” u aplikaciji Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Nije moguće otvoriti stranicu. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Postavke tima, AI-ja, uređaja i prikaza</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>O aplikaciji</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Verzija aplikacije</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Veza</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Povezani poslužitelj</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Odjava</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Korištenje, naplata i novi uređaj</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Poslužitelj i vodič za početno postavljanje besplatni su. Poslužitelj i AI koristite uz vlastite pretplate.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Pravila o privatnosti</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Podrška</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Nepoznato</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Priloži datoteku</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Nije moguće priložiti sliku. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Registracija obavijesti</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Prijava u Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Provjera pretplate na BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Graf odnosa</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Najnovije</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Postavke</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Razgovor iz obavijesti nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Razgovor člana za odobrenja nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Zatvori</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Proslijedi</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Nove poruke</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Razgovor člana za plan nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Komunikacija članova</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Razgovor člana za graf odnosa nije pronađen. Osvježite popis članova i soba.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>Odgovor na dio poruke</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>Odgovor</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Poruka</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Najnovije</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Pretraži članove i sobe</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Pošalji</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Odgovori članova, unos tajni i odluke</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Natrag</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Otvori postavke</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Otvori postavke člana</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Priloži datoteku</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Ukloni citat</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Zatvori</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Ukloni privitak</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Upravitelj</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Pritisnite ponovno za odjavu (razgovori i postavke na poslužitelju neće se izbrisati)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Obnavlja se automatski svaki mjesec. Traje dok je ne otkažete u odjeljku „Pretplate” u aplikaciji Google Play najmanje 24 sata prije datuma obnove.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Upravljaj ili otkaži pretplatu</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Provjereno. Pretplata je aktivna.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Provjereno. Nije pronađena aktivna pretplata.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Rasporedi</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Ciljevi</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Izvezi razgovor</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Član</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Soba</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil i radnje</value></data>
+</root>

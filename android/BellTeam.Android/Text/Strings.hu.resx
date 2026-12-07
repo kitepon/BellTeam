@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Kapcsolat módosítása</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Külső bejelentkezéshez adjon meg HTTPS-végpontot.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Jelentkezzen be a Cloudflare Access szolgáltatással. Ezután automatikusan csatlakozunk.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Nem sikerült ellenőrizni a kapcsolatot bejelentkezés után. Ellenőrizze a végpontot.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Bejelentkezési oldal megnyitása…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Az előfizetés leállításához mondja le a Google Play „Előfizetések” részében.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Az első hónap ingyenes (a Google Play első ingyenes próbaidőszaka). Ezután havonta automatikusan megújul a gombon látható Google Play-áron. Addig folytatódik, amíg le nem mondja a Google Play „Előfizetések” részében, legalább 24 órával a megújulás előtt.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Ez Google Play-előfizetés, ezért ez a művelet nem mondja le. A Google Play „Előfizetések” részében mondhatja le.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Nem sikerült megnyitni az oldalt. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Csapat, AI, eszközök és megjelenés beállításai</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Az alkalmazásról</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Alkalmazásverzió</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Kapcsolat</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Csatlakoztatott szerver</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Használat, számlázás és készülékváltás</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>A szerveralkalmazás és a kezdeti beállítás útmutatója ingyenes. A szervert és az AI-t saját előfizetéseivel használhatja.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Adatvédelmi irányelvek</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Támogatás</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Ismeretlen</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Fájl csatolása</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Nem sikerült csatolni a képet. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Értesítések regisztrálása</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Bejelentkezés az Approval Boxba</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam-előfizetés ellenőrzése</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Tervdiagram</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Kapcsolati diagram</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Legújabb</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Beállítások</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Az értesítés beszélgetése nem található. Frissítse a tagok és szobák listáját.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>A jóváhagyó tag beszélgetése nem található. Frissítse a tagok és szobák listáját.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Továbbítás</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Új üzenetek</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>A tervdiagram tagjának beszélgetése nem található. Frissítse a tagok és szobák listáját.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Tagok közti üzenetek</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>A kapcsolati diagram tagjának beszélgetése nem található. Frissítse a tagok és szobák listáját.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: válasz az üzenete egy részére</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: válasz</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Üzenet</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Legújabb</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Tagok és szobák keresése</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Küldés</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Tagok válaszai, bizalmas adatok megadása és választ igénylő kérdések</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Vissza</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Beállítások megnyitása</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Tag beállításainak megnyitása</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Fájl csatolása</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Idézés megszüntetése</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Melléklet eltávolítása</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kapcsolatfelvétel</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Üzemeltető</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Nyomja meg újra a kijelentkezéshez (a szerveren lévő beszélgetések és beállítások megmaradnak)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Havonta automatikusan megújul. Addig folytatódik, amíg le nem mondja a Google Play „Előfizetések” részében, legalább 24 órával a megújulás előtt.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Előfizetés kezelése vagy lemondása</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Ellenőrizve. Az előfizetés aktív.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Ellenőrizve. Nem található aktív előfizetés.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Ütemezések</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Célok</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Beszélgetés exportálása</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Tag</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Szoba</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil és műveletek</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Bağlantıyı değiştir</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Harici oturum açma için HTTPS bağlantı adresi belirtin.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Cloudflare Access ile oturum açın. Tamamlanınca otomatik bağlanır.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Oturum açtıktan sonra bağlantı doğrulanamadı. Bağlantı adresini kontrol edin.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Oturum açma sayfası açılıyor…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Aboneliği durdurmak için Google Play’de Abonelikleri yönet bölümünden iptal edin.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>İlk ay ücretsizdir (Google Play ilk ücretsiz teklifi). Ücretsiz dönemden sonra, düğmede gösterilen Google Play fiyatıyla her ay otomatik yenilenir. Yenilemeden en az 24 saat önce Google Play’deki “Abonelikler” bölümünden iptal edilmediği sürece devam eder.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Aboneliğiniz Google Play üzerinden olduğu için bu işlemle iptal edilmez. Google Play’deki “Abonelikler” bölümünden iptal edin.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Sayfa açılamadı. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Ekip, AI, cihaz ve görünüm ayarları</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>Bu uygulama hakkında</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Uygulama sürümü</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Bağlı sunucu</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Oturumu kapat</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Kullanım, ödeme ve cihaz değişimi</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Sunucu ve ilk kurulum rehberi ücretsizdir. Sunucu ve AI’ı kendi aboneliklerinizle kullanırsınız.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Gizlilik Politikası</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Destek</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Bilinmiyor</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Dosya ekle</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Görsel eklenemedi. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Bildirim kaydı</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Approval Box oturumu</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>BellTeam abonelik kontrolü</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>İlişki grafiği</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>En yeniye</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Bildirime ait konuşma bulunamadı. Üye ve oda listesini yenileyin.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Onay üyesinin konuşması bulunamadı. Üye ve oda listesini yenileyin.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Kapat</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>İlet</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Yeni mesajlar</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Plan üyesinin konuşması bulunamadı. Üye ve oda listesini yenileyin.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Üyeler arası iletişim</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>İlişki grafiği üyesinin konuşması bulunamadı. Üye ve oda listesini yenileyin.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>'nin mesajındaki bölüme yanıt</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>'ye yanıt</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>En yeniye</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Üye veya oda ara</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Gönder</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Üye yanıtları, gizli bilgi girişleri ve seçim istekleri</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Ayarları aç</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Üye ayarlarını aç</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Dosya ekle</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Alıntıyı iptal et</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Eki kaldır</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>İletişim</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>İşletmeci</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Tekrar basarsanız oturum kapanır (sunucudaki konuşmalar ve ayarlar silinmez)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Her ay otomatik yenilenir. Yenilemeden en az 24 saat önce Google Play’deki “Abonelikler” bölümünden iptal edilmediği sürece devam eder.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Aboneliği yönet veya iptal et</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Kontrol edildi. Abonelik etkin.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Kontrol edildi. Etkin abonelik bulunamadı.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Planlar</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Hedefler</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Konuşmayı dışa aktar</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Üye</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Oda</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil ve işlemler</value></data>
+</root>

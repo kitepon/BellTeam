@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>Zmeniť server</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>Pre externé prihlásenie zadajte adresu HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>Prihláste sa cez Cloudflare Access. Potom sa pripojíte automaticky.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Po prihlásení sa nepodarilo overiť pripojenie. Skontrolujte server.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Otvára sa prihlasovacia stránka…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>Predplatné zrušte v správe predplatných Google Play.</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>Prvý mesiac je bezplatný (uvítacia ponuka Google Play). Potom sa predplatné každý mesiac automaticky obnoví za cenu Google Play uvedenú na tlačidle. Pokračuje, kým ho nezrušíte v časti Predplatné v Google Play aspoň 24 hodín pred dátumom obnovenia.</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>Predplatné spravuje Google Play, preto ho táto akcia nezruší. Zrušte ho v časti Predplatné v Google Play.</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>Stránku sa nepodarilo otvoriť. {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>Nastavenia tímu, AI, zariadení a zobrazenia</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>O aplikácii</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>Verzia aplikácie</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>Pripojenie</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>Pripojený server</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>Odhlásiť sa</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>Používanie, platby a zmena zariadenia</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>Server a sprievodca úvodným nastavením sú bezplatné. Server a AI používate s vlastnými predplatnými.</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>Ochrana súkromia</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>Podpora</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>Neznáma</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>Priložiť súbor</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>Obrázok sa nepodarilo priložiť. {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>Registrácia oznámení</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>Prihlásenie do Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>Overenie predplatného BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>Graf</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>Mapa vzťahov</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>Najnovšie</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>Nastavenia</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>Konverzácia z oznámenia sa nenašla. Obnovte zoznam členov a miestností.</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>Konverzácia člena pre schvaľovanie sa nenašla. Obnovte zoznam členov a miestností.</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>Zavrieť</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>Preposlať</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>Nové správy</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>Konverzácia člena grafu sa nenašla. Obnovte zoznam členov a miestností.</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>Komunikácia členov</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>Konverzácia člena mapy vzťahov sa nenašla. Obnovte zoznam členov a miestností.</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>: odpoveď na časť správy</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>: odpoveď</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>Správa</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>Najnovšie</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>Hľadať členov a miestnosti</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>Odoslať</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>Odpovede členov, zadanie tajných údajov a žiadosti o výber</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>Späť</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>Otvoriť nastavenia</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>Otvoriť nastavenia člena</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>Priložiť súbor</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>Zrušiť citáciu</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>Zavrieť</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>Odstrániť prílohu</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>Podmienky používania</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>Prevádzkovateľ</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>Ďalším stlačením sa odhlásite (konverzácie a nastavenia na serveri zostanú zachované)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>Predplatné sa automaticky obnovuje každý mesiac. Pokračuje, kým ho nezrušíte v časti Predplatné v Google Play aspoň 24 hodín pred dátumom obnovenia.</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>Spravovať alebo zrušiť predplatné</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>Overené. Predplatné je aktívne.</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>Overené. Nenašlo sa žiadne aktívne predplatné.</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>Plány</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>Ciele</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>Exportovať konverzáciu</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ Člen</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ Miestnosť</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>Profil a akcie</value></data>
+</root>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginPage_1" xml:space="preserve"><value>เปลี่ยนปลายทาง</value></data>
+  <data name="AccessLogin_AccessLoginPage_2" xml:space="preserve"><value>โปรดระบุปลายทาง HTTPS สำหรับการเข้าสู่ระบบภายนอก</value></data>
+  <data name="AccessLogin_AccessLoginPage_3" xml:space="preserve"><value>โปรดเข้าสู่ระบบด้วย Cloudflare Access เมื่อเสร็จแล้วจะเชื่อมต่ออัตโนมัติ</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>ตรวจสอบการเชื่อมต่อหลังเข้าสู่ระบบไม่ได้ โปรดตรวจสอบปลายทาง</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>กำลังเปิดหน้าเข้าสู่ระบบ…</value></data>
+  <data name="AccountCard_Cancel_1" xml:space="preserve"><value>หากต้องการหยุดการสมัครใช้บริการ โปรดยกเลิกในหน้าจัดการการสมัครใช้บริการของ Google Play</value></data>
+  <data name="AccountCard_FreePeriod_1" xml:space="preserve"><value>เดือนแรกใช้ฟรี (ข้อเสนอทดลองใช้ฟรีครั้งแรกจาก Google Play) หลังช่วงทดลองใช้ฟรี ระบบจะต่ออายุทุกเดือนโดยอัตโนมัติตามราคาของ Google Play ที่แสดงบนปุ่ม และจะดำเนินต่อไปเว้นแต่ยกเลิกใน「การสมัครใช้บริการ」ของ Google Play อย่างน้อย 24 ชั่วโมงก่อนวันต่ออายุ</value></data>
+  <data name="AccountCard_Subscription_1" xml:space="preserve"><value>การดำเนินการนี้จะไม่ยกเลิก เนื่องจากเป็นการสมัครใช้บริการผ่าน Google Play โปรดยกเลิกใน「การสมัครใช้บริการ」ของ Google Play</value></data>
+  <data name="PhoneSettingsPage_Link_1" xml:space="preserve"><value>เปิดหน้าไม่ได้ {0}</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_1" xml:space="preserve"><value>ตั้งค่าทีม AI อุปกรณ์ และการแสดงผล</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_10" xml:space="preserve"><value>เกี่ยวกับแอปนี้</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_11" xml:space="preserve"><value>เวอร์ชันแอป</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_2" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_3" xml:space="preserve"><value>เซิร์ฟเวอร์ที่เชื่อมต่อ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_5" xml:space="preserve"><value>ออกจากระบบ</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_6" xml:space="preserve"><value>การใช้งาน การเรียกเก็บเงิน และเปลี่ยนเครื่อง</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_7" xml:space="preserve"><value>เซิร์ฟเวอร์หลักและคู่มือตั้งค่าเริ่มต้นใช้งานได้ฟรี ส่วนเซิร์ฟเวอร์และ AI ใช้ตามสัญญาของคุณเอง</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_8" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
+  <data name="PhoneSettingsPage_PhoneSettingsPage_9" xml:space="preserve"><value>ฝ่ายสนับสนุน</value></data>
+  <data name="PhoneSettingsPage_Version_1" xml:space="preserve"><value>ไม่ทราบ</value></data>
+  <data name="PhoneShell_AttachAsync_1" xml:space="preserve"><value>แนบไฟล์</value></data>
+  <data name="PhoneShell_AttachAsync_2" xml:space="preserve"><value>แนบรูปภาพไม่ได้ {0}</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_1" xml:space="preserve"><value>การลงทะเบียนการแจ้งเตือน</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_2" xml:space="preserve"><value>การเข้าสู่ระบบ Approval Box</value></data>
+  <data name="PhoneShell_DeleteAccountAsync_3" xml:space="preserve"><value>ตรวจสอบการสมัครใช้บริการ BellTeam</value></data>
+  <data name="PhoneShell_PhoneShell_1" xml:space="preserve"><value>แผนภูมิ</value></data>
+  <data name="PhoneShell_PhoneShell_2" xml:space="preserve"><value>ผังความสัมพันธ์</value></data>
+  <data name="PhoneShell_PhoneShell_3" xml:space="preserve"><value>ไปล่าสุด</value></data>
+  <data name="PhoneShell_PhoneShell_4" xml:space="preserve"><value>การตั้งค่า</value></data>
+  <data name="PhoneShell_RoutePush_1" xml:space="preserve"><value>ไม่พบการสนทนาจากการแจ้งเตือน โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="PhoneShell_ShowApprovals_1" xml:space="preserve"><value>ไม่พบการสนทนาของสมาชิก Approval Box โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="PhoneShell_ShowDeletionResult_1" xml:space="preserve"><value>ปิด</value></data>
+  <data name="PhoneShell_ShowForwardSheet_1" xml:space="preserve"><value>ส่งต่อ</value></data>
+  <data name="PhoneShell_ShowLatestButton_1" xml:space="preserve"><value>ข้อความใหม่</value></data>
+  <data name="PhoneShell_ShowLattice_1" xml:space="preserve"><value>ไม่พบการสนทนาของสมาชิกแผนภูมิ โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="PhoneShell_ShowPeerSheet_1" xml:space="preserve"><value>ติดต่อระหว่างสมาชิก</value></data>
+  <data name="PhoneShell_ShowWorkGraph_1" xml:space="preserve"><value>ไม่พบการสนทนาของสมาชิกผังความสัมพันธ์ โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_1" xml:space="preserve"><value>Approval Box {0}</value></data>
+  <data name="PhoneShell_UpdateApprovalsEntry_2" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_1" xml:space="preserve"><value>—ตอบกลับบางส่วน</value></data>
+  <data name="PhoneShell_UpdateQuoteBar_2" xml:space="preserve"><value>—ตอบกลับ</value></data>
+  <data name="PhoneShell_composer_1" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="PhoneShell_latest_1" xml:space="preserve"><value>ไปล่าสุด</value></data>
+  <data name="PhoneShell_search_1" xml:space="preserve"><value>ค้นหาสมาชิกหรือห้อง</value></data>
+  <data name="PhoneShell_send_1" xml:space="preserve"><value>ส่ง</value></data>
+  <data name="PushNotifications_Ensure_2" xml:space="preserve"><value>การตอบกลับจากสมาชิก การกรอกข้อมูลลับ และเรื่องที่ต้องการให้คุณเลือก</value></data>
+  <data name="PhoneShell_A11y_Back" xml:space="preserve"><value>กลับ</value></data>
+  <data name="PhoneShell_A11y_Settings" xml:space="preserve"><value>เปิดการตั้งค่า</value></data>
+  <data name="PhoneShell_A11y_MemberEdit" xml:space="preserve"><value>เปิดการตั้งค่าสมาชิก</value></data>
+  <data name="PhoneShell_A11y_Attach" xml:space="preserve"><value>แนบไฟล์</value></data>
+  <data name="PhoneShell_A11y_CancelQuote" xml:space="preserve"><value>ยกเลิกการอ้างอิง</value></data>
+  <data name="PhoneShell_A11y_Close" xml:space="preserve"><value>ปิด</value></data>
+  <data name="PhoneShell_A11y_RemoveAttachment" xml:space="preserve"><value>นำไฟล์แนบออก</value></data>
+  <data name="PhoneSettingsPage_About_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
+  <data name="PhoneSettingsPage_About_Contact" xml:space="preserve"><value>ติดต่อเรา</value></data>
+  <data name="PhoneSettingsPage_About_Operator" xml:space="preserve"><value>ผู้ให้บริการ</value></data>
+  <data name="PhoneSettingsPage_Confirm_SignOut" xml:space="preserve"><value>กดอีกครั้งเพื่อออกจากระบบ (การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์จะไม่ถูกลบ)</value></data>
+  <data name="AccountCard_Renewal" xml:space="preserve"><value>ระบบจะต่ออายุทุกเดือนโดยอัตโนมัติ และจะดำเนินต่อไปเว้นแต่ยกเลิกใน「การสมัครใช้บริการ」ของ Google Play อย่างน้อย 24 ชั่วโมงก่อนวันต่ออายุ</value></data>
+  <data name="AccountCard_Manage" xml:space="preserve"><value>จัดการหรือยกเลิกการสมัคร</value></data>
+  <data name="AccountCard_RecheckedYes" xml:space="preserve"><value>ตรวจสอบแล้ว การสมัครใช้บริการยังใช้งานได้</value></data>
+  <data name="AccountCard_RecheckedNo" xml:space="preserve"><value>ตรวจสอบแล้ว ไม่พบการสมัครใช้บริการที่ใช้งานได้</value></data>
+  <data name="PhoneShell_Entry_Schedules" xml:space="preserve"><value>กำหนดการ</value></data>
+  <data name="PhoneShell_Entry_Goals" xml:space="preserve"><value>เป้าหมาย</value></data>
+  <data name="PhoneShell_Export" xml:space="preserve"><value>ส่งออกการสนทนา</value></data>
+  <data name="PhoneShell_Entry_NewMember" xml:space="preserve"><value>+ สมาชิก</value></data>
+  <data name="PhoneShell_Entry_NewRoom" xml:space="preserve"><value>+ ห้อง</value></data>
+  <data name="PhoneShell_Profile" xml:space="preserve"><value>โปรไฟล์และการควบคุม</value></data>
+</root>
