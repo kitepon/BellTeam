@@ -40,7 +40,8 @@ public static class Icons
     public const string Copy = "M9,9 H20 V20 H9 Z M5,15 V4 H15";
     public const string Reply = "M10,6 L4,12 L10,18 M4,12 H14 a6,6 0 0 1 6,6 V19";
     public const string Close = "M6,6 L18,18 M18,6 L6,18";
-    public const string Folder = "M3,6 H9.5 L11.5,8.5 H21 V19 H3 Z";
+    // macwindow: an app window frame with its title bar (Workspace button).
+    public static readonly string Window = RoundedRect(3, 5, 18, 14, 2.5) + "M3,9.5 H21";
     public const string Export = "M12,15 V3.5 M7.5,8 L12,3.5 L16.5,8 M5,12 V20 H19 V12";
     public const string Warning = "M12,3.5 L22,20.5 H2 Z M12,10 V15 M12,17.6 V18";
     public const string Check = "M5,12.5 L10,17.5 L19,7";

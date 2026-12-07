@@ -254,7 +254,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     private Button BuildWorkspace()
     {
-        var button = new Button { Classes = { "plain" }, Width = 38, Height = 38, Padding = default, CornerRadius = new CornerRadius(19), Background = BellTheme.Violet, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(Icons.Folder, 20, Brushes.White) };
+        var button = new Button { Classes = { "plain" }, Width = 38, Height = 38, Padding = default, CornerRadius = new CornerRadius(19), Background = BellTheme.Violet, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Content = Icons.Draw(Icons.Window, 20, Brushes.White) };
         AutomationProperties.SetName(button, LinuxStrings.Workspace_Title); ToolTip.SetTip(button, LinuxStrings.Workspace_Title); button.Click += async (_, _) => await WorkspacePanel.OpenAsync(model, null); return button;
     }
     private Button BuildExport()
