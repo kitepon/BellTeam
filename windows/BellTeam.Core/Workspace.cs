@@ -154,6 +154,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // Mac eventRevision: the server events that make an open goal view read its goals again (see GoalEvents).
     public event Action? GoalEvent;
     public event Action? UpdatesChanged;
+    public event Action<BrowserSessionOpened>? BrowserSessionOpened;
     // a485 7c: login.requested / login.* / session.* on the stream; an app with a session reads its requests and session list again.
     public event Action? LoginEvent;
     public event Action<MessageNotification>? MessageArrived;
@@ -394,6 +395,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (typeName == "updates") UpdatesChanged?.Invoke();
+                    else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
                     if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts); }

@@ -53,7 +53,7 @@ public partial class MainWindow : Window, IInspectorHost
         UpdateWelcome(); ProfileLayout();
         model.Messages.CollectionChanged += (_, _) => UpdateWelcome();
         shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown;
-        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path);
+        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened;
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
@@ -216,7 +216,13 @@ public partial class MainWindow : Window, IInspectorHost
     private void Schedules_Click(object sender, RoutedEventArgs e) => ShowSchedules();
     private void Workspace_Click(object sender, RoutedEventArgs e) => ShowWorkspace(null);
     // A member conversation opens the panel on that member's workspace; a room, or a path clicked in a message, lets the server pick the Bot.
-    public void ShowWorkspace(string? path) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, model.Selected is { Target: { IsRoom: true } room } ? room.Id : null, path); ShowPage(editor); }
+    public void ShowWorkspace(string? path, string? tab = null) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, model.Selected is { Target: { IsRoom: true } room } ? room.Id : null, path, tab); ShowPage(editor); }
+    // A Bot's first live browser session (0 -> 1) opens the Workspace on its Browser tab when that Bot (or a room with it) is on screen and no other page is open.
+    private void BrowserSessionOpened(BrowserSessionOpened opened) => Dispatcher.BeginInvoke(() =>
+    {
+        if (!opened.FirstForBot || opened.OwnerBotId is not { } bot || page is not null) return;
+        if (model.Selected?.Target is { IsRoom: false } target ? target.Id == bot : model.Selected?.Room?.MemberIds.Contains(bot) == true) ShowWorkspace(null, "browser");
+    });
     private void Goals_Click(object sender, RoutedEventArgs e) => ShowGoals();
     private void WorkGraph_Click(object sender, RoutedEventArgs e) => ShowWorkGraph();
     private void Lattice_Click(object sender, RoutedEventArgs e) => ShowLattice();

@@ -40,11 +40,11 @@ public sealed class WorkspaceFrameTests
             try
             {
                 var opened = new List<string>();
-                var document = MarkdownView.Parse("見て /srv/bellteam/a.md と `/home/bell/x/y.txt` と https://example.com/a/b と /tmp と 末尾 /srv/z/q.", opened.Add);
+                var document = MarkdownView.Parse("見て /srv/bellteam/a.md と `/home/bell/x/y.txt` と https://example.com/a/b と /tmp と 末尾 /srv/z/q. と docs/plan.md、src/foo.mjs、A/B、iOS/Mac、[x](file:///srv/f.md#L3)", opened.Add);
                 var links = document.Blocks.OfType<Paragraph>().SelectMany(Descendants).OfType<Hyperlink>().Where(link => link.NavigateUri is null).ToArray(); // the https address keeps its own web link
-                Assert.Equal(["/srv/bellteam/a.md", "/home/bell/x/y.txt", "/srv/z/q"], links.Select(link => new TextRange(link.ContentStart, link.ContentEnd).Text).ToArray());
+                Assert.Equal(["/srv/bellteam/a.md", "/home/bell/x/y.txt", "/srv/z/q", "docs/plan.md", "src/foo.mjs", "x"], links.Select(link => new TextRange(link.ContentStart, link.ContentEnd).Text).ToArray());
                 foreach (var link in links) link.DoClick();
-                Assert.Equal(["/srv/bellteam/a.md", "/home/bell/x/y.txt", "/srv/z/q"], opened);
+                Assert.Equal(["/srv/bellteam/a.md", "/home/bell/x/y.txt", "/srv/z/q", "docs/plan.md", "src/foo.mjs", "/srv/f.md"], opened);
                 Assert.Empty(MarkdownView.Parse("/srv/bellteam/a.md").Blocks.OfType<Paragraph>().SelectMany(Descendants).OfType<Hyperlink>()); // no opener: plain text
             }
             catch (Exception error) { failure = error; }
