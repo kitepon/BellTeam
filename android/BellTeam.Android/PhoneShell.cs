@@ -91,7 +91,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
         WorkspacePanel.AutoOpenBrowser(model);
-        WorkspacePanel.Show = address => { var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.IsOpen = false; panel.Show(); };
+        WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         var back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
@@ -318,6 +318,13 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     }
     private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack()) return; top.Close(); }
     private void CloseAllPages() { foreach (var window in pages.ToArray()) window.Close(); }
+    // Opening another conversation closes the panel page without the user closing it: its open state stays, and returning to that conversation reopens it.
+    private bool switchingConversation;
+    private async Task OpenConversationAsync(ConversationEntry entry)
+    {
+        switchingConversation = true; try { CloseAllPages(); } finally { switchingConversation = false; }
+        ShowConversation(); await model.SelectAsync(entry); _ = WorkspacePanel.RestoreAsync(model);
+    }
 
     private void ShowApprovals(string? decisionId = null)
     {
@@ -404,7 +411,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         var entry = model.Conversations.FirstOrDefault(item => item.Target == new ChatTarget(botId, false));
         if (entry is null) { model.ReportActionError(missing); return; }
-        CloseAllPages(); ShowConversation(); await model.SelectAsync(entry);
+        await OpenConversationAsync(entry);
     }
     private void UpdateApprovalsEntry()
     {
@@ -500,7 +507,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (target.Conversation is not { } conversation) return;
         var entry = model.Conversations.FirstOrDefault(item => item.Target == conversation);
         if (entry is null) { model.ReportActionError(AndroidStrings.PhoneShell_RoutePush_1); return; }
-        CloseAllPages(); CloseSheet(); ShowConversation(); await model.SelectAsync(entry);
+        CloseSheet(); await OpenConversationAsync(entry);
     }
     // The QR's link opened this app (1.49): show the settings page, whose account card answers it. Before the connection, the Connected change below calls this again.
     private void RouteJoin()
