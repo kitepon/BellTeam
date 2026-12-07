@@ -41,7 +41,7 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 
 ## Opening a chat link
 
-`POST /api/workspace/panel-ticket` takes `path` as written in chat: `file:///abs/x.md#L10-L20`, an absolute path, or a relative one (`docs/plan.md`). `src/workspace/path-input.mjs` strips the `#L10` / `#L10-L20` (also `C5`) fragment into `line`, decodes `file://` URLs, resolves a relative path against the Bot's project root and rejects anything that leaves it (`400 WORKSPACE_PATH_ESCAPES_ROOT`). Absolute paths keep today's behaviour (the Owner may open any absolute path the worker can read, e.g. `/home/bell/.gemini/...`). `GET /content` and `GET /tree` accept the same input. `path` and `line` ride the `/panel/open` redirect into the panel boot; at load the panel opens the file (code view, cursor on `line`) and shows its folder in the tree, or treats a folder path as the tree root.
+`POST /api/workspace/panel-ticket` takes `path` as written in chat: `file:///abs/x.md#L10-L20`, an absolute path, or a relative one (`docs/plan.md`). `src/workspace/path-input.mjs` strips the `#L10` / `#L10-L20` (also `C5`) fragment into `line`, decodes `file://` URLs, resolves a relative path against the Bot's project root and rejects anything that leaves it (`400 WORKSPACE_PATH_ESCAPES_ROOT`). Absolute paths keep today's behaviour (the Owner may open any absolute path the worker can read, e.g. `/home/bell/.gemini/...`). `GET /content` and `GET /tree` accept the same input. `path` and `line` ride the `/panel/open` redirect into the panel boot; at load the panel opens the file (code view, cursor on `line`; without a line, `.html`/`.htm`/`.md` open in the rendered preview) and shows its folder in the tree, or treats a folder path as the tree root.
 
 ```mermaid
 flowchart LR
@@ -58,3 +58,7 @@ flowchart LR
 ## Explorer ceiling
 
 The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/tree` answers `403 WORKSPACE_PATH_ABOVE_ROOT` for `/`, `/srv` and `/srv/bellteam` (`ABOVE_BOT_LIST`), the panel hides `←` when the parent would be one of them (so also at `/home`), and the quick roots are Bot Root / shared / home / Bots (no `/`). Opening a file by path (`?path=/home/bell/.gemini/...`, chat links) is not a listing and is unchanged; the tree then shows that file's folder.
+
+## Default view of a file tab
+
+`showActive()` gives a new tab `view = 'preview'` when `isPreviewable(tab)` (`.html`, `.htm`, `.md`, not binary), otherwise `'code'`. `openFile(path, line)` with a line sets `'code'` first, so `file:///x.md#L10` / `?line=` land on the exact line. The `プレビュー | コード` pill switches any time and the choice stays with the tab. Replaces the earlier rule where only HTML opened rendered.
