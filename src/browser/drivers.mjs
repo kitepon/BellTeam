@@ -2,6 +2,7 @@ import { request as httpRequest } from 'node:http'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { seatCommandSpec } from '../seat-command.mjs'
+import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
 import { browserError } from './settings.mjs'
 import { connectWebSocketClient } from './ws-protocol.mjs'
 
@@ -71,6 +72,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
   }
 
   const targetSessions = new Map() // targetId -> cdpSessionId
+  const domWatched = new Set() // targets with the watcher script installed
   await sendCdp('Target.setDiscoverTargets', { discover: true })
 
   async function ensureAttached(targetId) {
@@ -89,7 +91,10 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
         else if (msg.method === 'Target.targetCreated') handler({ type: 'created', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetInfoChanged') handler({ type: 'changed', targetInfo: msg.params?.targetInfo })
         else if (msg.method === 'Target.targetDestroyed') handler({ type: 'destroyed', targetId: msg.params?.targetId })
-        else if (msg.method === 'Page.screencastFrame') {
+        else if (msg.method === 'Runtime.bindingCalled' && msg.params?.name === 'btDomChanged') {
+          const targetId = [...targetSessions.entries()].find(([, s]) => s === msg.sessionId)?.[0]
+          if (targetId) handler({ type: 'domChanged', targetId, payload: String(msg.params.payload ?? '') })
+        } else if (msg.method === 'Page.screencastFrame') {
           const cdpSid = msg.sessionId
           const targetId = [...targetSessions.entries()].find(([, s]) => s === cdpSid)?.[0]
           void sendCdp('Page.screencastFrameAck', { sessionId: msg.params.sessionId }, cdpSid).catch(() => {})
@@ -153,6 +158,48 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
         returnByValue: true,
       }, sid)
       return evalRes?.result?.value ?? { url: '', title: '', text: '', interactive: [] }
+    },
+
+    // DOM mirror (Phase 1). The watcher only reports while __btWatch is true, so a stopped mirror costs nothing.
+    async startDomWatch(targetId) {
+      const sid = await ensureAttached(targetId)
+      if (!domWatched.has(targetId)) {
+        domWatched.add(targetId)
+        await sendCdp('Runtime.addBinding', { name: 'btDomChanged' }, sid)
+        await sendCdp('Page.addScriptToEvaluateOnNewDocument', { source: DOM_WATCHER_SOURCE }, sid)
+        await sendCdp('Runtime.evaluate', { expression: DOM_WATCHER_SOURCE }, sid)
+      }
+      await sendCdp('Runtime.evaluate', { expression: domWatchExpression(true) }, sid)
+    },
+
+    async stopDomWatch(targetId) {
+      const sid = targetSessions.get(targetId)
+      if (sid) await sendCdp('Runtime.evaluate', { expression: domWatchExpression(false) }, sid).catch(() => {})
+    },
+
+    async domSnapshot(targetId) {
+      const sid = await ensureAttached(targetId)
+      const res = await sendCdp('Runtime.evaluate', { expression: DOM_CAPTURE_EXPRESSION, returnByValue: true }, sid)
+      if (res?.exceptionDetails || typeof res?.result?.value?.html !== 'string') throw new Error('DOM capture failed')
+      return res.result.value
+    },
+
+    async domInput(targetId, msg) {
+      const sid = await ensureAttached(targetId)
+      const evaluate = async expression => (await sendCdp('Runtime.evaluate', { expression, returnByValue: true }, sid))?.result?.value
+      if (msg.action === 'scroll') {
+        await evaluate(`window.scrollTo(${Number(msg.scrollX) || 0}, ${Number(msg.scrollY) || 0})`)
+      } else if (msg.action === 'input') {
+        if (!await evaluate(domSetValueExpression(msg.btId, String(msg.value ?? '')))) throw browserError('BROWSER_DOM_TARGET_NOT_FOUND', 404, 'Element not found in the live page')
+      } else if (msg.action === 'key') {
+        if (msg.btId) await evaluate(domFocusExpression(msg.btId))
+        await this.dispatchLiveInput(targetId, { type: 'key', key: msg.key })
+      } else if (msg.action === 'click') {
+        // data-bt-id first (exact element even if layouts differ), then the mirror's x,y.
+        const at = (msg.btId && await evaluate(domTargetExpression(msg.btId))) || (Number.isFinite(msg.x) && Number.isFinite(msg.y) ? { x: msg.x, y: msg.y } : null)
+        if (!at) throw browserError('BROWSER_DOM_TARGET_NOT_FOUND', 404, 'Element not found in the live page')
+        for (const type of ['mousePressed', 'mouseReleased']) await sendCdp('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 }, sid)
+      }
     },
 
     async screenshot(targetId) {
