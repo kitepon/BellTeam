@@ -8,6 +8,7 @@ struct WorkspacePanelView: View {
     let path: String?
     /// Set when shown in the side pane (no sheet to dismiss).
     var rail: String? = nil
+    var tab: String? = nil
     var onClose: (() -> Void)? = nil
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
@@ -44,8 +45,9 @@ struct WorkspacePanelView: View {
         guard let origin = store.serverURL else { phase = .failed(String(localized: "接続先が設定されていません")); return }
         do {
             var url = try await store.api.workspacePanelURL(origin: origin, botId: botId, roomId: roomId, path: path)
-            if let rail, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
-                parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "rail", value: rail)]
+            let extra = [("rail", rail), ("tab", tab)].compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
+            if !extra.isEmpty, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+                parts.queryItems = (parts.queryItems ?? []) + extra
                 url = parts.url ?? url
             }
             phase = .ready(url)

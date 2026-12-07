@@ -100,6 +100,15 @@ struct DesktopWorkspaceView: View {
                 workspaceRequest = nil
             }
         }
+        .onChange(of: store.browserSessionOpened) { _, opened in
+            // A Bot's first browser session: show it in the right pane, unless the workspace is already open or this is not that Bot's conversation.
+            guard let opened, opened.isFirst, let owner = opened.ownerBotId, let selection, store.selectedTab == 0, workspaceRequest == nil,
+                  (selection.isRoom ? store.rooms.first(where: { $0.id == selection.id })?.memberIds.contains(owner) == true : selection.id == owner)
+            else { return }
+            workspaceRequest = WorkspaceRequest(path: nil, tab: "browser")
+            inspectorScreenVisible = false
+            inspectorVisible = true
+        }
         .onChange(of: store.approvalsRequest) { _, _ in openApprovals() }
         .onChange(of: store.selectedTab) { _, tab in
             compactColumn = tab == 0 && selection == nil ? .sidebar : .detail
@@ -176,17 +185,8 @@ struct DesktopWorkspaceView: View {
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
-                    if let selection, inspectorVisible {
-                        Picker("表示", selection: panel) {
-                            Text("プロフィール").tag(InspectorPanel.profile)
-                            Text("ワークスペース").tag(InspectorPanel.workspace)
-                            if !selection.isRoom { Text("画面").tag(InspectorPanel.screen) }
-                        }
-                        .pickerStyle(.segmented).labelsHidden().frame(width: 300)
-                        .accessibilityIdentifier("inspector-panel-picker")
-                    }
                     if selection != nil {
-                        Button { if inspectorVisible && workspaceRequest != nil { workspaceRequest = nil } else { openWorkspace(nil) } } label: { Image(systemName: "folder") }
+                        Button { if inspectorVisible && workspaceRequest != nil { workspaceRequest = nil } else { openWorkspace(nil) } } label: { Image(systemName: "macwindow") }
                             .accessibilityLabel("ワークスペース")
                             .accessibilityIdentifier("conversation-workspace")
                             .help("ワークスペースを右ペインで開く・閉じる")
@@ -198,14 +198,6 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
-    }
-
-    private var panel: Binding<InspectorPanel> {
-        Binding(get: { workspaceRequest != nil ? .workspace : inspectorScreenVisible ? .screen : .profile },
-                set: { new in
-                    workspaceRequest = new == .workspace ? (workspaceRequest ?? WorkspaceRequest(path: nil)) : nil
-                    inspectorScreenVisible = new == .screen
-                })
     }
 
     private func openWorkspace(_ path: String?) {
@@ -366,8 +358,6 @@ struct DesktopWorkspaceView: View {
     }
 }
 
-private enum InspectorPanel: Hashable { case profile, workspace, screen }
-
 private struct DesktopInspector: View {
     let target: ChatTarget
     @Binding var showingScreen: Bool
@@ -400,7 +390,7 @@ private struct DesktopInspector: View {
     private var content: some View {
         Group {
             if let request = workspace {
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, onClose: { workspace = nil })
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, tab: request.tab, onClose: { workspace = nil })
                     .id(request.id)
                     .accessibilityIdentifier("conversation-workspace-pane")
             } else if showingScreen, let bot {

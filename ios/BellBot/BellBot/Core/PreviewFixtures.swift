@@ -165,7 +165,7 @@ enum PreviewMessages {
         [
           {"id":"p1","kind":"message","direction":"incoming","at":"2026-09-26T00:11:00Z","message":"おはようございます。今朝の準備を整えました。","delivery":"delivered"},
           {"id":"p2","kind":"message","direction":"outgoing","at":"2026-09-26T00:12:00Z","message":"ありがとう。今日の予定を教えて。","delivery":"delivered"},
-          {"id":"p3","kind":"message","direction":"incoming","at":"2026-09-26T00:13:00Z","message":"午前は打ち合わせ、午後はBellTeamの確認です。[資料](https://example.org) と https://example.com を見てください。","delivery":"delivered"}
+          {"id":"p3","kind":"message","direction":"incoming","at":"2026-09-26T00:13:00Z","message":"午前は打ち合わせ、午後はBellTeamの確認です。[資料](https://example.org) と https://example.com を見てください。`/srv/bellteam/bots/bot-7b140b27/AGENTS.md` も開けます。","delivery":"delivered"}
         ]
         """
         return try! JSONDecoder().decode([TimelineMessage].self, from: Data(source.utf8))

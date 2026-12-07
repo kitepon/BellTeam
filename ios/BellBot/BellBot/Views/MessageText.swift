@@ -58,7 +58,7 @@ struct MessageText: View, Equatable {
 
     /// 会話の本文を画面の外で組み立てておく。行は最初の配置から完成した本文と高さで出る。
     static func prerender(_ sources: [String], environment: EnvironmentValues) async {
-        await EnrichedMarkdownText.prerender(sources, flags: flags,
+        await EnrichedMarkdownText.prerender(environment.openWorkspacePath == nil ? sources : sources.map(WorkspacePathLinks.linkify), flags: flags,
                                              theme: theme(fontSize: BellTheme.messageFontSize, lineSpacing: 4),
                                              environment: environment)
     }

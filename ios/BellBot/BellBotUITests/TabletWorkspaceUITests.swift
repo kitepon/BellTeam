@@ -62,6 +62,22 @@ final class TabletWorkspaceUITests: XCTestCase {
         app.terminate()
     }
 
+    func testTappingAPathInAMessageOpensTheWorkspacePane() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview"]
+        app.launch()
+        let first = app.buttons["conversation-bot-one"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        let text = app.descendants(matching: .any)["message-text-p3"].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        let link = text.links.matching(NSPredicate(format: "label CONTAINS %@", "AGENTS.md")).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 5), "the path in the message is a link")
+        link.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["conversation-workspace-pane"].firstMatch.waitForExistence(timeout: 10), "tapping the path opens the workspace pane")
+    }
+
     func testWorkspaceWideSplitSidebarRoundTripAndRotation() {
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = XCUIApplication()
@@ -80,7 +96,7 @@ final class TabletWorkspaceUITests: XCTestCase {
         XCTAssertFalse(first.isHittable, "S2: the member list is collapsed")
         let window = app.windows.firstMatch.frame
         XCTAssertEqual(input.frame.maxX / window.width, 0.5, accuracy: 0.12, "S2: chat and workspace split about half and half")
-        XCTAssertTrue(app.segmentedControls["inspector-panel-picker"].exists || app.buttons["ワークスペース"].exists)
+        XCTAssertTrue(app.buttons["ワークスペース"].exists)
         attach(app, name: "iPad幅広ワークスペース")
 
         XCUIDevice.shared.orientation = .portrait

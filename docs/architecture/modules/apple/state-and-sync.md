@@ -67,6 +67,7 @@ flowchart TD
 | --- | --- |
 | `ready` | Advance both `eventRevision` and `eventConnectionRevision`. Refresh common lists and the open seat capability section after the connection becomes ready. Broad message and unknown events advance only `eventRevision`. |
 | イベント名/type `settings`・`setup`・`ai-control` | `requestSideRefresh`へ積み、受信ループは取得を待たない。別の1本の作業が`refreshSettings`・`refreshSetup`・`refreshAIControl`を順に行い、実行中に届いた分は終了後の1回にまとめる。settings/setupの失敗は診断へ報告し、認証失敗はrequireLogin。この分岐でeventRevisionは増やさない |
+| イベント名/type `browser_session_opened` | 再取得も `eventRevision` も動かさず、`AppStore.browserSessionOpened`（ownerBotId・previousCountForBot・activeCountForBot）だけを更新する。`DesktopWorkspaceView` が、その Bot（またはメンバーに含む部屋）の会話を開いていて、`previousCountForBot == 0 && activeCountForBot == 1` で、ワークスペースが閉じている時だけ、右ペインを `tab=browser` 付きで開く（iPhone は開かない）。閉じた後は同じセッションで開き直さない（イベントが最初の1回だけ来るため） |
 | イベント名/type `updates` | `requestSideRefresh([.updates])`で`UpdateStore.refresh`（`GET /api/updates`と保存requestIdの照会）を積むだけ。`all:true`でも共通一覧とeventRevisionは動かさない。通知が毎秒何件届いても、取得は実行中の1本と次の1回だけ。会話の`messages`は受信ループで先に処理される。`ready`でも同じ取り直しを積む。詳細は[Update画面](update.md) |
 | イベント名/type `bots` | 共通一覧全取得。この分岐でeventRevisionは増やさない |
 | `messages`の`.all`、その他イベント | eventRevision増加と共通一覧全取得 |
