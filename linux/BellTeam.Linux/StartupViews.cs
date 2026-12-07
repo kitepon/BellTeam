@@ -25,6 +25,8 @@ internal static class EmbeddedAsset
         using var product = JsonDocument.Parse(Text("product.json"));
         return new Uri(product.RootElement.GetProperty(key).GetString() ?? throw new InvalidOperationException(LinuxStrings.StartupViews_ProductUrl_1(key)));
     }
+    // The brand app icon (Assets/bellteam-icon.png), the one the window and launcher use.
+    public static Bitmap Icon(int pixelWidth) { using var stream = Open("BellTeam.png"); return Bitmap.DecodeToWidth(stream, pixelWidth); }
     public static Bitmap Portrait(int pixelWidth) { using var stream = Open("BellPortrait.png"); return Bitmap.DecodeToWidth(stream, pixelWidth); }
 }
 
