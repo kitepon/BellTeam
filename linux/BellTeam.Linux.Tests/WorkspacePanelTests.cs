@@ -44,17 +44,12 @@ public sealed class WorkspacePanelTests
     }
 
     [Theory]
-    [InlineData("file:///srv/x/a.md", "/srv/x/a.md")]
-    [InlineData("file:///srv/x/a%20b.md#L10-L20", "/srv/x/a b.md")]
-    [InlineData("https://host/a/b", null)]
-    public void AFileLinkNamesTheServerPathWithoutItsFragment(string address, string? expected)
-        => Assert.Equal(expected, MarkdownView.FilePath(new Uri(address)));
-
-    [Theory]
     [InlineData("see /srv/bellteam/bots now", "/srv/bellteam/bots")]
     [InlineData("file /srv/x/a.md.", "/srv/x/a.md")]
     [InlineData("/tmp alone", null)]
+    [InlineData("edit docs/plan.md now", "docs/plan.md")]
+    [InlineData("iOS/Mac only", null)]
     [InlineData("https://host/a/b tail", null)]
-    public void OnlyAnAbsolutePathOfTwoOrMoreSegmentsIsALink(string text, string? expected)
-        => Assert.Equal(expected, WorkspacePanel.ServerPath.Match(text) is { Success: true } match ? match.Value : null);
+    public void AnAbsolutePathOfTwoSegmentsOrARelativeFileIsALink(string text, string? expected)
+        => Assert.Equal(expected, PathLinks.Path.Match(text) is { Success: true } match ? match.Value : null);
 }

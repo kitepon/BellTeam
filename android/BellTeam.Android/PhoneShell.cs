@@ -90,7 +90,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Window.Pusher = PushPage; Window.Popper = PopPage;
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
-        WorkspacePanel.Show = address => new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }.Show();
+        WorkspacePanel.AutoOpenBrowser(model);
+        WorkspacePanel.Show = address => { var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.IsOpen = false; panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         var back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };

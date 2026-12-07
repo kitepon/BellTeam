@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using BellTeam.Core;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
 using Markdig.Extensions.TaskLists;
@@ -138,7 +139,7 @@ public sealed class MarkdownView : ContentControl
             case AutolinkInline auto: return Link(auto.IsEmail ? "mailto:" + auto.Url : auto.Url, map, () => { map.Length += auto.Url.Length; return new Span { Inlines = { new Run(auto.Url) } }; });
             case CodeInline code:
                 var codeRun = new Run(code.Content) { FontFamily = BellTheme.Mono, Background = Brushes.Lavender };
-                if (OpenPath is { } openCode && WorkspacePanel.ServerPath.Match(code.Content) is { Success: true } whole && whole.Length == code.Content.Length) return PathLink(codeRun, code.Content, openCode, map);
+                if (OpenPath is { } openCode && PathLinks.Path.Match(code.Content) is { Success: true } whole && whole.Length == code.Content.Length) return PathLink(codeRun, code.Content, openCode, map);
                 map.Length += code.Content.Length; return codeRun;
             // A line break counts as one character, like the "\n" the text block lays out for it.
             case LineBreakInline: map.Length++; return new LineBreak();
@@ -166,18 +167,16 @@ public sealed class MarkdownView : ContentControl
     {
         var start = map.Length; var span = content();
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri)) return span;
-        Action? click = uri.Scheme is "https" or "http" or "mailto" ? () => Open(uri) : OpenPath is { } open && FilePath(uri) is { } path ? () => open(path) : null;
+        Action? click = uri.Scheme is "https" or "http" or "mailto" ? () => Open(uri) : OpenPath is { } open && PathLinks.FromFileUrl(address) is { } path ? () => open(path) : null;
         if (click is null) return span;
         span.Foreground = LinkBrush; span.TextDecorations = TextDecorations.Underline; map.Links.Add((start, map.Length, click));
         return span;
     }
-    // A file:/// link names a path on the server; the "#L10" fragment is not part of the path (Uri.LocalPath drops it and decodes %20).
-    internal static string? FilePath(Uri uri) => uri.IsFile && uri.LocalPath.StartsWith('/') ? uri.LocalPath : null;
     private static AvInline Paths(string text, LinkMap map)
     {
-        if (OpenPath is not { } open || !WorkspacePanel.ServerPath.IsMatch(text)) { map.Length += text.Length; return new Run(text); }
+        if (OpenPath is not { } open || !PathLinks.Path.IsMatch(text)) { map.Length += text.Length; return new Run(text); }
         var span = new Span(); var at = 0;
-        foreach (Match match in WorkspacePanel.ServerPath.Matches(text))
+        foreach (Match match in PathLinks.Path.Matches(text))
         {
             if (match.Index > at) { span.Inlines!.Add(new Run(text[at..match.Index])); map.Length += match.Index - at; }
             span.Inlines!.Add(PathLink(new Run(match.Value), match.Value, open, map)); at = match.Index + match.Length;

@@ -8,16 +8,28 @@ namespace BellTeam.Linux;
 public static class WorkspacePanel
 {
     public static Action<Uri> Show { get; set; } = ExternalLink.Launch;
-    // At least two segments, so "/tmp" and URL tails ("https://host/a/b": the slash follows a word or a slash) stay text; a segment never ends in a dot, so a closing "." is not part of the path (same rule as the Windows MarkdownView).
-    public static readonly Regex ServerPath = new(@"(?<![\w/:.~-])(?:/[\w.@+~-]*[\w@+~-]){2,}", RegexOptions.Compiled);
+    // Set once the panel was shown. Android clears it when its window closes; Linux hands the address to the browser and cannot see it close, so Linux auto-opens once per run.
+    // shortcut: no close signal from the external browser, upgrade when the panel reports its own close to the app.
+    public static bool IsOpen { get; set; }
+    // A Bot's browser sessions went 0 -> 1 while the user views that Bot (or a room with it): open the panel on the Browser tab unless it is already open (same rule as the Windows window).
+    public static void AutoOpenBrowser(LinuxWorkspace workspace) => workspace.BrowserSessionOpened += opened => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (IsOpen || !opened.FirstForBot || opened.OwnerBotId is not { } bot) return;
+        if (workspace.Selected is { Target.IsRoom: false } entry ? entry.Target.Id == bot : workspace.Selected?.Room?.MemberIds.Contains(bot) == true) _ = OpenAsync(workspace, null, browser: true);
+    });
     // A member conversation opens the panel on that member's workspace; a room sends roomId and the server gathers its members; a path clicked in a message follows the open conversation.
-    public static async Task OpenAsync(LinuxWorkspace workspace, string? path)
+    public static async Task OpenAsync(LinuxWorkspace workspace, string? path, bool browser = false)
     {
         if (!workspace.Connected) return;
         var target = workspace.Selected?.Target;
         var botId = target is { IsRoom: false } ? target.Id : null;
         var roomId = target is { IsRoom: true } ? target.Id : null;
-        try { Show(await workspace.WorkspacePanelAsync(botId, path, workspace.ConnectionToken, roomId)); }
+        try
+        {
+            var address = await workspace.WorkspacePanelAsync(botId, path, workspace.ConnectionToken, roomId);
+            // tab=browser rides the ticket redirect and focuses the Browser tab at load.
+            Show(browser ? new Uri(address.AbsoluteUri + (address.Query.Length == 0 ? "?" : "&") + "tab=browser") : address); IsOpen = true;
+        }
         catch (OperationCanceledException) when (workspace.ConnectionToken.IsCancellationRequested) { }
         catch (Exception error) { workspace.ReportActionError(LinuxStrings.Workspace_Failed(UserError.Text(error))); }
     }
