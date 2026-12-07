@@ -402,6 +402,12 @@ struct TerminalDetailPage: View {
                 Text("鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。").font(BellTheme.secondaryFont)
             }
         }
+        Section {
+            NavigationLink { TerminalAuthenticationPage(terminalId: terminal.terminalId) } label: { Text("AIの認証") }
+                .accessibilityIdentifier("terminal-ai-auth")
+        } footer: {
+            Text("この端末にあるAIの公式ログインを、ここから進めます。").font(BellTheme.secondaryFont)
+        }
         if let maintenance = terminal.maintenance {
             Section(header: BellSectionHeader(String(localized: "Claude Codeの更新"))) {
                 HStack(alignment: .top, spacing: 10) {

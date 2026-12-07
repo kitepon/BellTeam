@@ -241,6 +241,7 @@ private struct ConversationContent: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16).padding(.vertical, 6)
                         .background(.regularMaterial)
+                    if let bot { SeatAuthenticationButton(seatLaunch: bot.seatLaunch, harness: bot.harness).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 6).background(.regularMaterial) }
                 }
                 if case .bot(let id) = target { SeatApprovalsStrip(botId: id, model: store.seatApprovals) }
             }

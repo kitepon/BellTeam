@@ -5377,9 +5377,7 @@
         }
       }
     },
-    "" : {
-
-    },
+    "" : {},
     " 完了" : {
       "localizations" : {
         "bn" : {
@@ -423868,6 +423866,1321 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在執行的成員在重新啟動之前會繼續使用目前的認證。"
+          }
+        }
+      }
+    },
+    "この端末で認証する" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末で認証する"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in on this terminal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此终端上认证"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此終端上驗證"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단말에서 인증"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autenticar en este terminal"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autenticar en este terminal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'authentifier sur ce terminal"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'authentifier sur ce terminal"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Terminal anmelden"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autenticati su questo terminale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autenticar neste terminal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autenticar neste terminal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifiëren op deze terminal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти на этом терминале"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увійти на цьому терміналі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwierzytelnij na tym terminalu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu terminalde kimlik doğrula"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xác thực trên thiết bị này"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยืนยันตัวตนบนเครื่องนี้"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentikasi di terminal ini"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahkan di terminal ini"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टर्मिनल पर प्रमाणित करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই টার্মিনালে প্রমাণীকরণ করুন"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த டெர்மினலில் அங்கீகரிக்கவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ టెర్మినల్‌లో ప్రమాణీకరించండి"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या टर्मिनलवर प्रमाणित करा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ટર્મિનલ પર પ્રમાણિત કરો"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ ದೃಢೀಕರಿಸಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ടെർമിനലിൽ പ്രാമാണീകരിക്കുക"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਟਰਮੀਨਲ 'ਤੇ ਪ੍ਰਮਾਣਿਤ ਕਰੋ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentica en aquest terminal"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ověřit na tomto terminálu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkend på denne terminal"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος ταυτότητας σε αυτό το τερματικό"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todenna tällä päätteellä"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentificiraj na ovom terminalu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitelesítés ezen a terminálon"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentiser på denne terminalen"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentifică pe acest terminal"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overiť na tomto termináli"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overi na tem terminalu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentisera på den här terminalen"
+          }
+        }
+      }
+    },
+    "端末のAIを確認しています。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末のAIを確認しています。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the AIs on this terminal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在确认此终端上的 AI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在確認此終端上的 AI。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단말의 AI를 확인하고 있습니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando las IA de este terminal."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando las IA de este terminal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification des IA de ce terminal."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification des IA de ce terminal."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KIs dieses Terminals werden geprüft."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo delle IA di questo terminale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando as IAs deste terminal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar as IAs deste terminal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De AI's van deze terminal worden gecontroleerd."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяются ИИ этого терминала."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевіряються ШІ цього терміналу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie AI na tym terminalu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu terminaldeki yapay zekâlar denetleniyor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra các AI trên thiết bị này."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังตรวจสอบ AI บนเครื่องนี้"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa AI di terminal ini."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa AI pada terminal ini."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टर्मिनल के AI जाँचे जा रहे हैं।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই টার্মিনালের AI যাচাই করা হচ্ছে।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த டெர்மினலில் உள்ள AI-களைச் சரிபார்க்கிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ టెర్మినల్‌లోని AIలను తనిఖీ చేస్తున్నాం."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या टर्मिनलवरील AI तपासत आहे."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ટર્મિનલ પરના AI તપાસી રહ્યા છીએ."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿರುವ AI ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ടെർമിനലിലെ AI-കൾ പരിശോധിക്കുന്നു."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਟਰਮੀਨਲ ਦੇ AI ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'estan comprovant les IA d'aquest terminal."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolují se AI na tomto terminálu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjekker AI'erne på denne terminal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος των AI αυτού του τερματικού."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkistetaan tämän päätteen tekoälyt."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provjeravaju se AI-jevi na ovom terminalu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A terminál AI-jainak ellenőrzése folyamatban."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjekker AI-ene på denne terminalen."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se verifică AI-urile de pe acest terminal."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolujú sa AI na tomto termináli."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preverjanje umetnih inteligenc na tem terminalu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollerar AI:erna på den här terminalen."
+          }
+        }
+      }
+    },
+    "この端末では、このAIの認証を選べません。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末では、このAIの認証を選べません。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in for this AI can't be chosen on this terminal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此终端无法选择该 AI 的认证。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此終端無法選擇該 AI 的驗證。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단말에서는 이 AI의 인증을 선택할 수 없습니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este terminal no se puede elegir la autenticación de esta IA."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este terminal no se puede elegir la autenticación de esta IA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'authentification de cette IA n'est pas disponible sur ce terminal."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'authentification de cette IA n'est pas disponible sur ce terminal."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung dieser KI kann auf diesem Terminal nicht gewählt werden."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'autenticazione di questa IA non può essere scelta su questo terminale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A autenticação desta IA não pode ser escolhida neste terminal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A autenticação desta IA não pode ser escolhida neste terminal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verificatie van deze AI kan op deze terminal niet worden gekozen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом терминале нельзя выбрать вход для этого ИИ."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому терміналі не можна обрати вхід для цього ШІ."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwierzytelnienia tej AI nie można wybrać na tym terminalu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yapay zekânın kimlik doğrulaması bu terminalde seçilemez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể chọn xác thực AI này trên thiết bị này."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เครื่องนี้เลือกการยืนยันตัวตนของ AI นี้ไม่ได้"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentikasi AI ini tidak dapat dipilih di terminal ini."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengesahan AI ini tidak boleh dipilih pada terminal ini."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टर्मिनल पर इस AI का प्रमाणीकरण नहीं चुना जा सकता।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই টার্মিনালে এই AI-এর প্রমাণীকরণ বেছে নেওয়া যায় না।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த டெர்மினலில் இந்த AI-இன் அங்கீகாரத்தைத் தேர்ந்தெடுக்க முடியாது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ టెర్మినల్‌లో ఈ AI ప్రమాణీకరణను ఎంచుకోలేరు."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या टर्मिनलवर या AI चे प्रमाणीकरण निवडता येत नाही."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ટર્મિનલ પર આ AI નું પ્રમાણીકરણ પસંદ કરી શકાતું નથી."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ ಈ AI ದೃಢೀಕರಣವನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗದು."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ടെർമിനലിൽ ഈ AI-യുടെ പ്രാമാണീകരണം തിരഞ്ഞെടുക്കാൻ കഴിയില്ല."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਟਰਮੀਨਲ 'ਤੇ ਇਸ AI ਦਾ ਪ੍ਰਮਾਣੀਕਰਨ ਚੁਣਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'autenticació d'aquesta IA no es pot triar en aquest terminal."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ověření této AI nelze na tomto terminálu zvolit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkendelse af denne AI kan ikke vælges på denne terminal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο έλεγχος ταυτότητας αυτού του AI δεν μπορεί να επιλεγεί σε αυτό το τερματικό."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän tekoälyn todennusta ei voi valita tällä päätteellä."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentifikacija ovog AI-ja ne može se odabrati na ovom terminalu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennek az AI-nak a hitelesítése nem választható ezen a terminálon."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentisering for denne AI-en kan ikke velges på denne terminalen."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentificarea acestui AI nu poate fi aleasă pe acest terminal."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overenie tejto AI sa na tomto termináli nedá vybrať."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overitve te umetne inteligence na tem terminalu ni mogoče izbrati."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autentisering för den här AI:n kan inte väljas på den här terminalen."
+          }
+        }
+      }
+    },
+    "この端末の公式のログインを、ここから進めます。SSHやPowerShellを開く必要はありません。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末の公式のログインを、ここから進めます。SSHやPowerShellを開く必要はありません。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue this terminal's official sign-in from here. You don't need to open SSH or PowerShell."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里继续此终端的官方登录，无需打开 SSH 或 PowerShell。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這裡繼續此終端的官方登入，無需開啟 SSH 或 PowerShell。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단말의 공식 로그인을 여기서 진행합니다. SSH나 PowerShell을 열 필요가 없습니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continúa desde aquí el inicio de sesión oficial de este terminal. No hace falta abrir SSH ni PowerShell."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continúa desde aquí el inicio de sesión oficial de este terminal. No necesitas abrir SSH ni PowerShell."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivez ici la connexion officielle de ce terminal. Inutile d'ouvrir SSH ou PowerShell."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivez ici la connexion officielle de ce terminal. Inutile d'ouvrir SSH ou PowerShell."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzen Sie die offizielle Anmeldung dieses Terminals hier fort. SSH oder PowerShell müssen Sie nicht öffnen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prosegui da qui l'accesso ufficiale di questo terminale. Non serve aprire SSH o PowerShell."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue aqui o login oficial deste terminal. Não é preciso abrir SSH nem PowerShell."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue aqui o início de sessão oficial deste terminal. Não é preciso abrir SSH nem PowerShell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet de officiële aanmelding van deze terminal hier voort. SSH of PowerShell openen is niet nodig."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжите официальный вход на этом терминале отсюда. Открывать SSH или PowerShell не нужно."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовжте офіційний вхід на цьому терміналі звідси. Відкривати SSH чи PowerShell не потрібно."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj stąd oficjalne logowanie na tym terminalu. Nie trzeba otwierać SSH ani PowerShell."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu terminalin resmî girişini buradan sürdürün. SSH veya PowerShell açmanız gerekmez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục đăng nhập chính thức của thiết bị này tại đây. Không cần mở SSH hay PowerShell."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดำเนินการเข้าสู่ระบบอย่างเป็นทางการของเครื่องนี้ต่อจากที่นี่ ไม่ต้องเปิด SSH หรือ PowerShell"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjutkan login resmi terminal ini dari sini. Tidak perlu membuka SSH atau PowerShell."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teruskan log masuk rasmi terminal ini dari sini. Anda tidak perlu membuka SSH atau PowerShell."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टर्मिनल का आधिकारिक लॉगिन यहीं से आगे बढ़ाएँ। SSH या PowerShell खोलने की ज़रूरत नहीं है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই টার্মিনালের অফিসিয়াল লগইন এখান থেকেই চালিয়ে যান। SSH বা PowerShell খোলার দরকার নেই।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த டெர்மினலின் அதிகாரப்பூர்வ உள்நுழைவை இங்கிருந்தே தொடருங்கள். SSH அல்லது PowerShell திறக்க வேண்டியதில்லை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ టెర్మినల్ అధికారిక లాగిన్‌ను ఇక్కడినుంచే కొనసాగించండి. SSH లేదా PowerShell తెరవాల్సిన అవసరం లేదు."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या टर्मिनलचे अधिकृत लॉगिन येथूनच पुढे सुरू ठेवा. SSH किंवा PowerShell उघडण्याची गरज नाही."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ટર્મિનલનું અધિકૃત લૉગિન અહીંથી જ આગળ વધારો. SSH કે PowerShell ખોલવાની જરૂર નથી."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಟರ್ಮಿನಲ್‌ನ ಅಧಿಕೃತ ಲಾಗಿನ್ ಅನ್ನು ಇಲ್ಲಿಂದಲೇ ಮುಂದುವರಿಸಿ. SSH ಅಥವಾ PowerShell ತೆರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ടെർമിനലിന്റെ ഔദ്യോഗിക ലോഗിൻ ഇവിടെ നിന്നുതന്നെ തുടരുക. SSH അല്ലെങ്കിൽ PowerShell തുറക്കേണ്ടതില്ല."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਟਰਮੀਨਲ ਦਾ ਅਧਿਕਾਰਤ ਲੌਗਇਨ ਇੱਥੋਂ ਹੀ ਅੱਗੇ ਵਧਾਓ। SSH ਜਾਂ PowerShell ਖੋਲ੍ਹਣ ਦੀ ਲੋੜ ਨਹੀਂ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua des d'aquí l'inici de sessió oficial d'aquest terminal. No cal obrir SSH ni PowerShell."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračujte odtud v oficiálním přihlášení na tomto terminálu. SSH ani PowerShell není třeba otevírat."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsæt terminalens officielle login herfra. Du behøver ikke åbne SSH eller PowerShell."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνεχίστε από εδώ την επίσημη σύνδεση αυτού του τερματικού. Δεν χρειάζεται να ανοίξετε SSH ή PowerShell."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatka tämän päätteen virallista kirjautumista täältä. SSH:ta tai PowerShelliä ei tarvitse avata."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavite službenu prijavu na ovom terminalu odavde. Nije potrebno otvarati SSH ni PowerShell."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folytassa innen a terminál hivatalos bejelentkezését. Nem kell SSH-t vagy PowerShellt megnyitnia."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsett terminalens offisielle pålogging herfra. Du trenger ikke åpne SSH eller PowerShell."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuă de aici autentificarea oficială a acestui terminal. Nu trebuie să deschizi SSH sau PowerShell."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračujte odtiaľto v oficiálnom prihlásení na tomto termináli. SSH ani PowerShell nie je treba otvárať."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tu nadaljujte uradno prijavo na tem terminalu. SSH-ja ali PowerShella ni treba odpirati."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt terminalens officiella inloggning härifrån. Du behöver inte öppna SSH eller PowerShell."
+          }
+        }
+      }
+    },
+    "この端末にあるAIの公式ログインを、ここから進めます。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末にあるAIの公式ログインを、ここから進めます。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue the official sign-in of the AIs on this terminal from here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里继续此终端上 AI 的官方登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這裡繼續此終端上 AI 的官方登入。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단말에 있는 AI의 공식 로그인을 여기서 진행합니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continúa desde aquí el inicio de sesión oficial de las IA de este terminal."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continúa desde aquí el inicio de sesión oficial de las IA de este terminal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivez ici la connexion officielle des IA de ce terminal."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poursuivez ici la connexion officielle des IA de ce terminal."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzen Sie die offizielle Anmeldung der KIs dieses Terminals hier fort."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prosegui da qui l'accesso ufficiale delle IA di questo terminale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue aqui o login oficial das IAs deste terminal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue aqui o início de sessão oficial das IAs deste terminal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet de officiële aanmelding van de AI's op deze terminal hier voort."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжите отсюда официальный вход для ИИ на этом терминале."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовжте звідси офіційний вхід для ШІ на цьому терміналі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj stąd oficjalne logowanie AI na tym terminalu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu terminaldeki yapay zekâların resmî girişini buradan sürdürün."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục đăng nhập chính thức của các AI trên thiết bị này tại đây."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดำเนินการเข้าสู่ระบบอย่างเป็นทางการของ AI บนเครื่องนี้ต่อจากที่นี่"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjutkan login resmi AI di terminal ini dari sini."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teruskan log masuk rasmi AI pada terminal ini dari sini."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टर्मिनल पर मौजूद AI का आधिकारिक लॉगिन यहीं से आगे बढ़ाएँ।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই টার্মিনালে থাকা AI-এর অফিসিয়াল লগইন এখান থেকেই চালিয়ে যান।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த டெர்மினலில் உள்ள AI-களின் அதிகாரப்பூர்வ உள்நுழைவை இங்கிருந்தே தொடருங்கள்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ టెర్మినల్‌లోని AIల అధికారిక లాగిన్‌ను ఇక్కడినుంచే కొనసాగించండి."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या टर्मिनलवरील AI चे अधिकृत लॉगिन येथूनच पुढे सुरू ठेवा."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ટર્મિનલ પરના AI નું અધિકૃત લૉગિન અહીંથી જ આગળ વધારો."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿರುವ AI ಗಳ ಅಧಿಕೃತ ಲಾಗಿನ್ ಅನ್ನು ಇಲ್ಲಿಂದಲೇ ಮುಂದುವರಿಸಿ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ടെർമിനലിലെ AI-കളുടെ ഔദ്യോഗിക ലോഗിൻ ഇവിടെ നിന്നുതന്നെ തുടരുക."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਟਰਮੀਨਲ ਦੇ AI ਦਾ ਅਧਿਕਾਰਤ ਲੌਗਇਨ ਇੱਥੋਂ ਹੀ ਅੱਗੇ ਵਧਾਓ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua des d'aquí l'inici de sessió oficial de les IA d'aquest terminal."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračujte odtud v oficiálním přihlášení AI na tomto terminálu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsæt de officielle logins for AI'erne på denne terminal herfra."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνεχίστε από εδώ την επίσημη σύνδεση των AI σε αυτό το τερματικό."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatka tämän päätteen tekoälyjen virallista kirjautumista täältä."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavite odavde službenu prijavu AI-jeva na ovom terminalu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folytassa innen a terminál AI-jainak hivatalos bejelentkezését."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsett den offisielle påloggingen for AI-ene på denne terminalen herfra."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuă de aici autentificarea oficială a AI-urilor de pe acest terminal."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračujte odtiaľto v oficiálnom prihlásení AI na tomto termináli."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tu nadaljujte uradno prijavo umetnih inteligenc na tem terminalu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt den officiella inloggningen för AI:erna på den här terminalen härifrån."
           }
         }
       }

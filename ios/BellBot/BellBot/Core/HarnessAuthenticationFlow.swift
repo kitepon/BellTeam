@@ -7,6 +7,8 @@ final class HarnessAuthenticationFlow: ObservableObject {
     let harness: HarnessAuthenticationOption
     /// 2ndアカウントの時だけ"2nd"。nilは1stで、従来の経路そのまま。
     let slot: String?
+    /// Set: the login runs on this registered remote terminal (Owner only, never with a slot; `?terminalId=`). Nil: the BellTeam server itself.
+    let terminalId: String?
     private let api: BellAPI
     @Published private(set) var auth: SetupAuthentication?
     @Published private(set) var started = false
@@ -16,9 +18,10 @@ final class HarnessAuthenticationFlow: ObservableObject {
     @Published private(set) var sendingCode = false
     private var requestSequence = 0
 
-    init(harness: HarnessAuthenticationOption, api: BellAPI, slot: String? = nil) {
+    init(harness: HarnessAuthenticationOption, api: BellAPI, slot: String? = nil, terminalId: String? = nil) {
         self.harness = harness
         self.slot = slot
+        self.terminalId = terminalId
         self.api = api
     }
 
@@ -27,7 +30,12 @@ final class HarnessAuthenticationFlow: ObservableObject {
     var sessionOpen: Bool { started || auth?.sessionId != nil }
     var progress: AuthenticationProgress { AuthenticationProgress(auth, loaded: auth != nil, sending: sendingCode) }
     private var path: String { route("") }
-    private var query: String { slot.map { "?slot=\($0)" } ?? "" }
+    private var query: String { Self.query(slot: slot, terminalId: terminalId) }
+    /// `?slot=` and `?terminalId=` are mutually exclusive on the server; a terminal wins here.
+    static func query(slot: String?, terminalId: String?) -> String {
+        if let terminalId { return "?terminalId=" + (terminalId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? terminalId) }
+        return slot.map { "?slot=\($0)" } ?? ""
+    }
     private func route(_ suffix: String) -> String { "/api/harness-auth/\(harness.id)\(suffix)\(query)" }
 
     func refresh() async throws {
@@ -82,7 +90,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
         defer { sendingCode = false }
         do {
             try await perform(mutation: true) {
-                try await api.submitHarnessAuthenticationInput(harness: harness.id, slot: slot, body: reply)
+                try await api.submitHarnessAuthenticationInput(harness: harness.id, slot: slot, terminalId: terminalId, body: reply)
             }
         } catch {
             needsRefresh = true
