@@ -76,7 +76,7 @@ function scopedBrowserSessions(all) {
 }
 
 // Focus moves to the Browser tab only on a 0 -> 1 transition of non-dismissed sessions (or ?tab=browser at load), never on 1 -> 2, navigation or a re-poll.
-async function surfaceBrowserTab() {
+async function surfaceBrowserTab({ atLoad = false } = {}) {
   try {
     const data = await api('/api/browser/sessions')
     state.lastSessions = scopedBrowserSessions(data.sessions || []).map(s => s.sessionId)
@@ -85,7 +85,8 @@ async function surfaceBrowserTab() {
     state.freshCount = fresh
     if (!fresh) return
     const first = was === null
-    const focus = was === 0 || (first && !state.tabs.length && !state.activeSpecial)
+    // At load a Bot that already has a live browser lands on it (so Bot A -> Bot B -> Bot A returns to A's browser) unless an explicit ?path was opened.
+    const focus = was === 0 || (atLoad && !boot.initialPath && !state.activeSpecial) || (first && !state.tabs.length && !state.activeSpecial)
     const has = state.special.includes('browser')
     if (has && !focus) return
     if (!has) state.special.push('browser')
@@ -173,6 +174,7 @@ function showActive() {
   syncInstructBar()
   renderDock()
   syncRtc() // WebRTC only while the Browser tab is on screen
+  if (curSpecial() === 'browser') reportViewport() // the pane just became visible
 }
 
 function syncPills() {
@@ -908,6 +910,27 @@ function applyDomScroll(msg) {
   try { win.scrollTo(dom.pendingScroll.x, dom.pendingScroll.y) } catch { /* no document yet */ }
 }
 
+// ---- Viewport follows the pane: the server renders at the size of .browser-stage so the DOM mirror, JPEG canvas and WebRTC video fill it without distortion,
+// and the canvas/video CSS box has the server viewport's aspect ratio (click coordinates map 1:1). Debounced 200 ms, deduped per connection. ----
+const view = { sent: '', timer: 0 }
+
+function stageSize() {
+  const r = document.querySelector('.browser-stage').getBoundingClientRect()
+  return { width: Math.round(r.width), height: Math.round(r.height) }
+}
+
+function reportViewport({ force = false } = {}) {
+  clearTimeout(view.timer)
+  view.timer = setTimeout(() => {
+    const { width, height } = stageSize()
+    if (width <= 0 || height <= 0 || !state.browserWs || state.browserWs.readyState !== 1) return // hidden pane or no socket: nothing to size
+    const key = width + 'x' + height
+    if (!force && key === view.sent) return
+    view.sent = key
+    sendBrowserWs({ type: 'resize', width, height })
+  }, 200)
+}
+
 function connectBrowserSession(sessionId) {
   if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
@@ -916,6 +939,8 @@ function connectBrowserSession(sessionId) {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
   const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
   state.browserWs = ws
+  view.sent = '' // a new connection is told the size again
+  ws.onopen = () => reportViewport({ force: true })
   resetDom()
   const canvas = $('browserCanvas')
   const ctx = canvas.getContext('2d')
@@ -1172,6 +1197,8 @@ function wireEvents() {
   }
   bindLive(canvas)
   bindLive($('rtcVideo'))
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => reportViewport()).observe(document.querySelector('.browser-stage'))
+  window.addEventListener('resize', () => reportViewport())
   window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
 }
 
@@ -1200,7 +1227,9 @@ async function init() {
   await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir).catch(() => loadTree(''))
   if (boot.tab === 'browser') addSpecial('browser')
   else if (!opened) showActive()
-  await surfaceBrowserTab()
+  // A file opened from a link on a wide screen keeps its folder tree beside it (the tree starts hidden to avoid a flash before this script runs).
+  if (opened && !state.rail && window.innerWidth > 820) $('sidebar').classList.remove('hidden')
+  await surfaceBrowserTab({ atLoad: true })
 }
 
 void init().catch(err => toast('初期化エラー: ' + err.message))

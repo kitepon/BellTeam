@@ -284,7 +284,7 @@ test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ�
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
   assert.match(js, /\(curSpecial\(\) \|\| tab\) && \(state\.rail \|\| window\.innerWidth <= 820\)\) \$\('sidebar'\)\.classList\.add\('hidden'\)/)
   assert.match(js, /async function surfaceBrowserTab/)
-  assert.match(js, /await surfaceBrowserTab\(\)/)
+  assert.match(js, /await surfaceBrowserTab\(\{ atLoad: true \}\)/)
   const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n          <div class="browser-tabs"/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
 })
@@ -537,4 +537,19 @@ test('WebRTC受信: メッセージ名・3秒監視・フォールバック理�
   const src = /function newPeerId\(\) \{[\s\S]*?\n\}\n/.exec(js)[0]
   assert.ok(isPeerId(new Function('crypto', 'return (' + src.replace('function newPeerId', 'function') + ')')({ randomUUID: () => crypto.randomUUID() })()))
   assert.ok(isPeerId(new Function('globalThis', 'return (' + src.replace('function newPeerId', 'function') + ')')({})()))
+})
+
+test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
+  const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const body = renderWorkspacePanelHtml().split('<body')[1]
+  assert.match(body, /<aside class="sidebar hidden" id="sidebar">/)
+  assert.match(WORKSPACE_PANEL_CSS, /\.sidebar\.hidden \{ display: none; \}/)
+  assert.match(js, /sendBrowserWs\(\{ type: 'resize', width, height \}\)/)
+  assert.match(js, /setTimeout\(\(\) => \{[\s\S]*?\}, 200\)/)
+  assert.match(js, /new ResizeObserver\(\(\) => reportViewport\(\)\)\.observe\(document\.querySelector\('\.browser-stage'\)\)/)
+  assert.match(js, /ws\.onopen = \(\) => reportViewport\(\{ force: true \}\)/)
+  assert.match(js, /if \(curSpecial\(\) === 'browser'\) reportViewport\(\)/)
+  assert.match(js, /\(atLoad && !boot\.initialPath && !state\.activeSpecial\)/)
+  assert.match(WORKSPACE_PANEL_CSS, /\.browser-canvas \{[^}]*border: 0;/) // no border: the box is the video box, so coordinates map exactly
 })
