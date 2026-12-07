@@ -123,6 +123,7 @@ public partial class MainWindow : Window, IInspectorHost
         {
             ShowConversation();
             await model.SelectAsync(entry);
+            if (model.Selected?.Target == entry.Target && page is null && openWorkspaces.TryGetValue((entry.Target.IsRoom, entry.Target.Id), out var saved)) ShowWorkspace(saved.Path, saved.Tab);
         }
     }
     private void Row_ContextMenuOpening(object sender, ContextMenuEventArgs e) { if (sender is FrameworkElement { DataContext: ConversationEntry { IsMember: false } }) e.Handled = true; }
@@ -216,7 +217,15 @@ public partial class MainWindow : Window, IInspectorHost
     private void Schedules_Click(object sender, RoutedEventArgs e) => ShowSchedules();
     private void Workspace_Click(object sender, RoutedEventArgs e) => ShowWorkspace(null);
     // A member conversation opens the panel on that member's workspace; a room, or a path clicked in a message, lets the server pick the Bot.
-    public void ShowWorkspace(string? path, string? tab = null) { if (!model.Connected) return; var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, model.Selected is { Target: { IsRoom: true } room } ? room.Id : null, path, tab); ShowPage(editor); }
+    public void ShowWorkspace(string? path, string? tab = null)
+    {
+        if (!model.Connected) return;
+        var editor = new WorkspacePanelWindow(model, model.Selected is { Target: { IsRoom: false } target } ? target.Id : null, model.Selected is { Target: { IsRoom: true } room } ? room.Id : null, path, tab);
+        if (ShowPage(editor) && model.Selected?.Target is { } open) openWorkspaces[(open.IsRoom, open.Id)] = (path, tab);
+    }
+    // Per Bot/Room: the Workspace stays open across a switch to another conversation and back; only its own close button (or Ctrl+1) clears it.
+    private readonly Dictionary<(bool IsRoom, string Id), (string? Path, string? Tab)> openWorkspaces = new();
+    private void CloseWorkspace() { if (page is WorkspacePanelWindow && model.Selected?.Target is { } open) openWorkspaces.Remove((open.IsRoom, open.Id)); ShowConversation(); }
     // A Bot's first live browser session (0 -> 1) opens the Workspace on its Browser tab when that Bot (or a room with it) is on screen and no other page is open.
     private void BrowserSessionOpened(BrowserSessionOpened opened) => Dispatcher.BeginInvoke(() =>
     {
@@ -402,7 +411,7 @@ public partial class MainWindow : Window, IInspectorHost
         if (page?.CanNavigateAway == false) { editor.Close(); model.ReportActionError(AppStrings.MainWindow_xaml_ShowPage_1); return false; }
         if (IsLoaded) editor.Owner = this;
         model.ReturnToProfile(); PageHost.Content = null; page?.Close(); page = editor;
-        PageHost.Content = editor.AsPage(ShowConversation); PageArea.Visibility = Visibility.Visible;
+        PageHost.Content = editor.AsPage(editor is WorkspacePanelWindow ? CloseWorkspace : ShowConversation); PageArea.Visibility = Visibility.Visible;
         ConversationArea.Visibility = Inspector.Visibility = Visibility.Collapsed; UpdateCornerButtons();
         return true;
     }
@@ -783,7 +792,7 @@ public partial class MainWindow : Window, IInspectorHost
             CloseUpdateSheet(); return;
         }
         if (StartupHost.Visibility == Visibility.Visible) return;
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D1) { ShowConversation(); e.Handled = true; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D1) { CloseWorkspace(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D2) { ShowSchedules(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D3) { ShowGoals(); e.Handled = true; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D4) { ShowWorkGraph(); e.Handled = true; }
