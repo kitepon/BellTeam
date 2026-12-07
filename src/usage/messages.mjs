@@ -32,6 +32,36 @@ export function resolveLocale(input) {
   return 'ja'
 }
 
+// The usage IPC carries only a typed error's code, so the HTTP edge restores the Owner-facing text from the code, in the caller's locale.
+const ERROR_MESSAGE_KEY = Object.freeze({
+  SETUP_STATE_INVALID: 'onboarding.stateInvalid', SETUP_HARNESS_INVALID: 'onboarding.harnessInvalid', SETUP_ALREADY_STARTED: 'onboarding.alreadyStarted',
+  SETUP_HARNESS_REQUIRED: 'onboarding.harnessRequired', CLI_INSTALL_UNSUPPORTED: 'onboarding.installUnsupported', SETUP_AUTH_NOT_RUNNING: 'onboarding.authNotRunning',
+  SETUP_AUTH_REQUIRED: 'onboarding.authRequired', SETUP_GUIDE_MISSING: 'onboarding.guideMissing', SETUP_GUIDE_REQUIRED: 'onboarding.guideRequired',
+  SETUP_AUTH_RESPONSE_UNCONFIRMED: 'auth.responseUnconfirmed', HARNESS_AUTH_RESPONSE_UNCONFIRMED: 'auth.responseUnconfirmed',
+  SETUP_AUTH_RESPONSE_INVALID: 'auth.responseInvalid', HARNESS_AUTH_RESPONSE_INVALID: 'auth.responseInvalid',
+  HARNESS_AUTH_SLOT_INVALID: 'auth.slotInvalid', HARNESS_AUTH_RELOGIN_UNSUPPORTED: 'auth.reloginUnsupported', HARNESS_AUTH_NOT_RUNNING: 'auth.notRunning',
+  HARNESS_AUTH_REMOVE_CLAUDE: 'auth.removeClaude', HARNESS_AUTH_LOGOUT_UNSUPPORTED: 'auth.logoutUnsupported', HARNESS_AUTH_LOGOUT_FAILED: 'auth.logoutFailed',
+  HARNESS_AUTH_HARNESS_INVALID: 'auth.harnessInvalid', HARNESS_AUTH_ACCOUNTS_UNAVAILABLE: 'auth.accountsUnavailable', HARNESS_AUTH_ACCOUNTS_INVALID: 'auth.accountsInvalid',
+})
+// shortcut: HARNESS_AUTH_LOGIN_UNSUPPORTED names no slot in its code, so it stays Japanese; carry the slot in the error when it matters.
+const keyByText = new Map(Object.entries(ja).filter(([, text]) => !/\{\w+\}/u.test(text)).map(([key, text]) => [text, key]))
+
+// The localized text of a typed error, or undefined when its message is a dynamic one (an Aiterm text) that no catalog entry covers.
+export function errorText(error, locale) {
+  const key = ERROR_MESSAGE_KEY[error?.code]
+  return key && (error.message === error.code || keyByText.has(error.message)) ? message(key, {}, locale) : undefined
+}
+
+// A JSON body whose strings equal a Japanese catalog text answers in the locale; every other string (names, Aiterm text) is untouched.
+export function localizeJsonText(body, locale) {
+  if (resolveLocale(locale) === 'ja') return body
+  let changed = false
+  const walk = value => typeof value === 'string' ? (keyByText.has(value) ? (changed = true, message(keyByText.get(value), {}, locale)) : value)
+    : Array.isArray(value) ? value.map(walk) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, walk(item)])) : value
+  const localized = walk(JSON.parse(body))
+  return changed ? JSON.stringify(localized) : body
+}
+
 export function message(key, values = {}, locale = 'ja') {
   const source = ja[key]
   if (typeof source !== 'string') throw new Error(`MESSAGE_KEY_UNKNOWN: ${key}`)

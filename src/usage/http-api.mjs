@@ -5,6 +5,7 @@ import { harnessAuthSlot, HarnessAuthError } from '../harness-auth.mjs'
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
+import { errorText, localizeJsonText, resolveLocale } from './messages.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 import { retiredHarness, RETIRED_HARNESS_NOTICE, harnessNoticeFor } from '../retired-harness.mjs'
 
@@ -17,7 +18,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     return Promise.race([pending, new Promise(resolve => { timer = setTimeout(resolve, 1500); timer.unref?.() })]).finally(() => clearTimeout(timer))
   }
   const withNotice = setup => ({ ...setup, ...harnessNoticeFor(setup) })
-  return async (request, response, url) => {
+  const handle = async (request, response, url) => {
     const context = method => captureUsageContext?.(request, method)
     if (url.pathname === '/api/setup' && request.method === 'GET') return json(response, 200, onboarding ? withNotice(await onboarding.status(await context('onboarding.status'))) : { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
     if (url.pathname.startsWith('/api/setup/') && request.method === 'POST') {
@@ -277,5 +278,14 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, { question: await ownerQuestions.answer(id, await readJson(request, 65536), await context('questions.answer')) })
     }
     return false
+  }
+  // The app's language (Accept-Language) reaches the setup and auth answers here: success texts and typed-error texts that match the catalog are restored in that locale.
+  return async (request, response, url) => {
+    const locale = resolveLocale(request.headers?.['accept-language'])
+    if (locale === 'ja' || !/^\/api\/(setup|harness-auth)(\/|$)/u.test(url.pathname)) return handle(request, response, url)
+    const localized = { writeHead: (status, headers) => { localized.head = [status, headers] },
+      end: body => { const text = localizeJsonText(body, locale); const [status, headers] = localized.head; response.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(text) }); response.end(text) } }
+    try { return await handle(request, localized, url) }
+    catch (error) { const text = errorText(error, locale); if (text && !error.publicMessage) error.publicMessage = text; throw error }
   }
 }
