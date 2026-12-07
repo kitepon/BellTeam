@@ -153,6 +153,12 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 #pane-browser .instruct-bar button { flex-shrink: 0; }
 .browser-tabs { display: flex; gap: 4px; padding: 4px 10px; background: var(--inset); border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; }
 .browser-stage { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--stage); overflow: hidden; position: relative; }
+.browser-empty { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 92%; padding: 16px; color: var(--muted); text-align: center; }
+.be-title { color: var(--text); font-weight: 600; }
+.be-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.be-sub { font-size: 11px; }
+.menu-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.profile-note { font-size: 11px; color: var(--muted); white-space: normal; max-width: 240px; }
 .dom-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; display: none; }
 .browser-stage.dom-on .dom-frame { display: block; }
 .browser-stage.dom-on .dom-frame.front { visibility: visible; }
@@ -306,7 +312,12 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <input id="browserUrlInput" placeholder="https://..." />
             <button id="browserGoBtn" title="移動">⏎</button>
             <button id="handoffDoneBtn" class="primary" title="Botへ操作完了を通知" style="display:none">引き継ぎ完了</button>
-            <details class="more"><summary>…</summary><div><button id="openOwnerBrowserBtn" title="プロファイル1(owner)を起動してGoogle等に直接ログイン">👤 ログイン用ブラウザ</button></div></details>
+            <details class="more"><summary>…</summary><div>
+              <label class="menu-row">ログイン方式<select class="profile-select" title="ブラウザのログイン方式"></select></label>
+              <span class="profile-note"></span>
+              <button id="openOwnerBrowserBtn" data-open="url" title="選んだログイン方式でブラウザを開く">ブラウザを開く</button>
+              <button data-open="google" title="Googleのログイン画面を開く">Googleにログイン</button>
+            </div></details>
           </div>
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
           <div class="browser-tabs" id="browserTabStrip"></div>
@@ -315,8 +326,12 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
-            <div id="browserEmptyHint" style="position:absolute;color:var(--muted);text-align:center;padding:16px;">
-              「👤 オーナー用ブラウザ起動」を押すか、Botからの操作引き継ぎセッションを選択してください。
+            <div id="browserEmptyHint" class="browser-empty">
+              <div class="be-title">ブラウザはまだ開いていません</div>
+              <label class="menu-row">ログイン方式<select class="profile-select" title="ブラウザのログイン方式"></select></label>
+              <div class="profile-note"></div>
+              <div class="be-actions"><button class="primary" data-open="google">Googleにログイン</button><button data-open="url">ブラウザを開く</button></div>
+              <div class="be-sub">Botが開いたブラウザは、タブに自動で出ます。</div>
             </div>
           </div>
           <div class="instruct-bar">

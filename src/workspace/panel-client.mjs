@@ -931,6 +931,62 @@ function reportViewport({ force = false } = {}) {
   }, 200)
 }
 
+// ---- Browser login profile (shared / owner / per_bot). Server: GET/PATCH /api/settings/browser (revision-checked). The selection decides which
+// profile the next browser opens with; it is also the default Bots get, so the label says so. ----
+const PROFILE_LABELS = { shared: '共有（全Bot共通）', owner: 'オーナー専用', per_bot: 'Botごと' }
+const PROFILE_NOTES = { shared: '全Botで同じログインを使います', owner: 'オーナーのログインを使います', per_bot: 'Botごとに別々のログインを持ちます' }
+const profile = { mode: '', revision: null, error: false }
+
+function renderProfile() {
+  document.querySelectorAll('.profile-select').forEach(sel => {
+    if (!sel.options.length) for (const [value, label] of Object.entries(PROFILE_LABELS)) sel.add(new Option(label, value))
+    sel.value = profile.mode || 'shared'
+    sel.disabled = profile.error || !profile.mode
+  })
+  const note = profile.error ? '設定を読み込めません（サーバーの既定で開きます）' : profile.mode ? '現在: ' + PROFILE_LABELS[profile.mode] + ' — ' + PROFILE_NOTES[profile.mode] : '読み込み中…'
+  document.querySelectorAll('.profile-note').forEach(el => { el.textContent = note })
+}
+
+async function loadProfile() {
+  try {
+    const data = await api('/api/settings/browser')
+    profile.mode = data.browser?.settings?.profileMode || ''
+    profile.revision = data.browser?.revision ?? null
+    profile.error = !profile.mode
+  } catch { profile.error = true }
+  renderProfile()
+}
+
+async function saveProfile(mode) {
+  const send = () => api('/api/settings/browser', { method: 'PATCH', body: JSON.stringify({ expectedRevision: profile.revision, profileMode: mode }) })
+  try {
+    let data
+    try { data = await send() }
+    catch (err) { // someone else changed the settings: take the new revision once and retry
+      if (err.status !== 409) throw err
+      await loadProfile()
+      data = await send()
+    }
+    profile.mode = data.browser.settings.profileMode; profile.revision = data.browser.revision; profile.error = false
+    toast('ブラウザのログイン方式を「' + PROFILE_LABELS[profile.mode] + '」にしました')
+  } catch (err) { toast('ログイン方式を保存できませんでした: ' + err.message) }
+  renderProfile()
+}
+
+// Opens a browser with the selected profile. per_bot needs the Bot (the one this panel shows). Without loaded settings nothing is forced: the server decides.
+async function openBrowser(kind) {
+  const body = {}
+  if (kind === 'google') body.url = 'https://accounts.google.com/'
+  else if ($('browserUrlInput').value.trim()) body.url = $('browserUrlInput').value.trim()
+  if (profile.mode) { body.profileMode = profile.mode; if (profile.mode === 'per_bot') body.botId = state.botId }
+  try {
+    const res = await api('/api/browser/sessions', { method: 'POST', body: JSON.stringify(body) })
+    document.querySelectorAll('details.more').forEach(d => { d.open = false })
+    await refreshBrowserSessions()
+    connectBrowserSession(res.session.sessionId)
+  } catch (err) { toast('ブラウザ起動失敗: ' + err.message) }
+}
+
 function connectBrowserSession(sessionId) {
   if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
@@ -1148,16 +1204,9 @@ function wireEvents() {
   })
 
   // Live Browser events
-  $('openOwnerBrowserBtn').onclick = async () => {
-    try {
-      const res = await api('/api/browser/sessions', {
-        method: 'POST',
-        body: JSON.stringify({ profileMode: 'owner', url: $('browserUrlInput').value.trim() || 'https://accounts.google.com/' }),
-      })
-      await refreshBrowserSessions()
-      connectBrowserSession(res.session.sessionId)
-    } catch (err) { toast('ブラウザ起動失敗: ' + err.message) }
-  }
+  document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => void openBrowser(b.dataset.open) })
+  document.querySelectorAll('.profile-select').forEach(sel => { sel.onchange = () => void saveProfile(sel.value) })
+  renderProfile()
   $('browserSessionSelect').onchange = e => connectBrowserSession(e.target.value)
   $('browserGoBtn').onclick = () => sendBrowserWs({ type: 'navigate', url: $('browserUrlInput').value.trim() })
   $('navBackBtn').onclick = () => sendBrowserWs({ type: 'history', delta: -1 })
@@ -1250,6 +1299,7 @@ async function init() {
   // A file opened from a link on a wide screen keeps its folder tree beside it (the tree starts hidden to avoid a flash before this script runs).
   if (opened && !state.rail && window.innerWidth > 820) $('sidebar').classList.remove('hidden')
   await surfaceBrowserTab({ atLoad: true })
+  void loadProfile()
 }
 
 void init().catch(err => toast('初期化エラー: ' + err.message))

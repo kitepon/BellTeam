@@ -177,3 +177,11 @@ stateDiagram-v2
 | above the explorer ceiling | – | 403 `WORKSPACE_PATH_ABOVE_ROOT` | toast 「このフォルダはここからは開けません」 |
 
 A file that opened never toasts about its folder (a parent that cannot be listed is not the user's problem). Any other failure says 「開けませんでした: <message>」. The fallback tree is the Bot root, as before; it only stops being silent.
+
+## Browser login profile (shared / owner / per_bot)
+
+The Live Browser's `…` menu and its empty view (no session open) carry the same selector, 「ログイン方式」: 共有（全Bot共通）= `shared`, オーナー専用 = `owner`, Botごと = `per_bot`, with a one-line note of what is active. `loadProfile()` reads `GET /api/settings/browser` (`{ browser: { revision, settings.profileMode } }`); a change is `PATCH /api/settings/browser` with `expectedRevision` (one reload-and-retry on a 409 revision conflict) and a toast. This is the same setting Bots get as their default, so changing it changes theirs too. Settings that cannot be read disable the selector and say so; opening a browser then forces nothing (the server's default applies).
+
+`openBrowser(kind)` replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
+
+**Scope note.** The panel session cookie (`isPanelCookieAllowedPath`) now also reaches `/api/settings/browser` (exact path), because the panel authenticates with that cookie, not the owner token. That endpoint also holds engine, externalTerminalId and limits; the panel only sends `profileMode`, but the cookie could send more. Same trust level as the browser sessions it already reaches (an owner-profile session is a logged-in Google account).

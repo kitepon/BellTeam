@@ -32,6 +32,7 @@ function parseCookies(header) {
 export function isPanelCookieAllowedPath(pathname) {
   return pathname === '/api/workspace' || pathname.startsWith('/api/workspace/')
     || pathname === '/api/browser/sessions' || pathname.startsWith('/api/browser/sessions/')
+    || pathname === '/api/settings/browser' // the panel's login-profile selector (owner-only, same session as the browser sessions above)
 }
 
 export function isForbiddenShallowRoot(dirPath) {
