@@ -106,7 +106,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         exportButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Download, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(exportButton, AndroidStrings.PhoneShell_Export);
         exportButton.Click += async (_, _) => await ExportAsync();
-        workspaceButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Folder, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
+        workspaceButton = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Window, 22, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(workspaceButton, LinuxStrings.Workspace_Title);
         workspaceButton.Click += async (_, _) => await WorkspacePanel.OpenAsync(model, null);
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto"), Background = BellTheme.BandFill, Children = { back, title, screenButton, workspaceButton, exportButton, edit } };
