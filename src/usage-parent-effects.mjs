@@ -23,6 +23,16 @@ function supportsAntigravityRelogin(connection) {
   return Boolean(version && (+version[1] > 0 || +version[2] > 70 || +version[2] === 70 && +version[3] >= 128))
 }
 
+// A terminal's own Aiterm: Antigravity relogin needs aiterm-mcp 0.70.155 on every OS (Elegg 2026-12-08; Aiterm gates the same number and
+// answers REMOTE_AITERM_TOO_OLD below it, and the target os is not guaranteed). One constant, no per-OS table.
+export const REMOTE_RELOGIN_MIN = Object.freeze([0, 70, 155])
+export function remoteSupportsRelogin({ aitermVersion } = {}) {
+  const version = /^(\d+)\.(\d+)\.(\d+)/u.exec(typeof aitermVersion === 'string' ? aitermVersion : '')
+  if (!version) return false
+  for (let index = 0; index < 3; index++) if (+version[index + 1] !== REMOTE_RELOGIN_MIN[index]) return +version[index + 1] > REMOTE_RELOGIN_MIN[index]
+  return true
+}
+
 export async function antigravityReloginAvailable(client) {
   if (!antigravityReloginPlatform || typeof client?.connect !== 'function') return false
   try { await client.connect() } catch { return false }
@@ -33,6 +43,8 @@ export async function antigravityReloginAvailable(client) {
 export function createUsageParentEffects({ getServices, getFeatures, seatRuntime, cli = null }) {
   // a451: the parent runs the vendor installers for the usage child (runtime/user-cli-place.md). Built on first use.
   let cliEffects = cli
+  // session_id -> { terminalId, revision }: the connection revision a remote login started on (wrong-target guard).
+  const remoteLogins = new Map()
   const cliPort = () => cliEffects ??= createCliEffects()
   const readMember = async (bots, id, context) => {
     if (bots.readMember) return complete(bots.readMember(id, context))
@@ -93,7 +105,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'auth.call': {
-        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file']
+        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId']
         const harness = params.harness === 'antigravity-cli' && context.method.startsWith('auth.') ? 'antigravity'
           : Object.keys(HARNESS).find(key => HARNESS[key] === params.harness)
         if (!harness && !retiredHarnessKind(params.harness) || Object.keys(params).some(key => !keys.includes(key))) throw usageError('USAGE_EFFECT_INVALID')
@@ -106,8 +118,22 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
               url: null, user_code: null, input: null, prompt_digest: null, choices: [] } } }
           break
         }
+        const { terminalId, ...auth } = params
+        // Remote terminal (2026-12-08 ruling): the target is resolved here, from terminals, on EVERY call; usage never holds SSH data.
+        let remote = null
+        if (terminalId !== undefined) {
+          const port = services.terminals?.connection
+          try { remote = await complete(port.resolveAuthTarget({ terminalId })) } catch { throw usageError('HARNESS_AUTH_TERMINAL_UNAVAILABLE', 503) }
+          if (!remote?.remote || remote.revision === undefined) throw usageError('HARNESS_AUTH_TERMINAL_UNAVAILABLE', 503)
+          // A running login belongs to the connection revision it started on; any other revision (or a session this process never saw) is a different target.
+          if (params.session_id !== undefined) {
+            const bound = remoteLogins.get(params.session_id)
+            if (!bound || bound.terminalId !== terminalId || bound.revision !== remote.revision) { remoteLogins.delete(params.session_id); throw usageError('HARNESS_AUTH_REMOTE_TARGET_CHANGED', 409) }
+          }
+        }
         let bot
-        if (context.method.startsWith('onboarding.')) bot = await readMember(bots, GUIDE_BOT_ID, context)
+        if (terminalId !== undefined) bot = undefined
+        else if (context.method.startsWith('onboarding.')) bot = await readMember(bots, GUIDE_BOT_ID, context)
         else {
           await complete(bots.refresh(context))
           bot = [...bots.values()].find(value => value.harness === harness)
@@ -118,11 +144,14 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         const client = transport?.client
         if (!client?.call) unavailable()
         const relogin = harness === 'antigravity' && params.relogin === true
-        const lease = relogin ? client.pin?.() : null
+        const lease = relogin && !remote ? client.pin?.() : null
         const receiver = lease ?? client
         try {
           let options
-          if (relogin) {
+          if (remote) {
+            if (relogin && !remoteSupportsRelogin(remote)) throw usageError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409)
+            options = receiver.authOptions?.() ?? { env: runtimeEnvironment() }
+          } else if (relogin) {
             let connection
             if (antigravityReloginPlatform) {
               try { connection = await receiver.prepareAuthConnection?.() }
@@ -133,8 +162,14 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
             if (!supportsAntigravityRelogin(connection)) throw usageError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409)
             options = { expectedAuthConnection: connection }
           } else options = receiver.authOptions?.() ?? { env: runtimeEnvironment() }
-          const value = await complete(receiver.call('agent_auth', { ...params, ...(cwd ? { cwd } : {}) }, options))
-          result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}) }
+          const value = await complete(receiver.call('agent_auth', { ...auth, ...(remote ? { remote: remote.remote } : {}), ...(cwd && !remote ? { cwd } : {}) }, options))
+          result = { structuredContent: value?.structuredContent, ...(Object.hasOwn(value ?? {}, 'isError') ? { isError: value.isError } : {}),
+            ...(remote && harness === 'antigravity' ? { reloginSupported: remoteSupportsRelogin(remote) } : {}) }
+          if (remote) {
+            const session = value?.structuredContent?.session_id
+            if (params.session_id !== undefined) remoteLogins.delete(params.session_id)
+            if (typeof session === 'string' && session) remoteLogins.set(session, { terminalId, revision: remote.revision })
+          }
         } catch (error) {
           if (relogin && error?.code === 'AITERM_AUTH_CONNECTION_UNCONFIRMED' && error.effect === 'not_issued')
             throw usageError('HARNESS_AUTH_RELOGIN_CONNECTION_CHANGED', 409)

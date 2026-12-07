@@ -41,6 +41,8 @@ const ERROR_MESSAGE_KEY = Object.freeze({
   SETUP_AUTH_RESPONSE_INVALID: 'auth.responseInvalid', HARNESS_AUTH_RESPONSE_INVALID: 'auth.responseInvalid',
   HARNESS_AUTH_SLOT_INVALID: 'auth.slotInvalid', HARNESS_AUTH_RELOGIN_UNSUPPORTED: 'auth.reloginUnsupported', HARNESS_AUTH_NOT_RUNNING: 'auth.notRunning',
   HARNESS_AUTH_REMOVE_CLAUDE: 'auth.removeClaude', HARNESS_AUTH_LOGOUT_UNSUPPORTED: 'auth.logoutUnsupported', HARNESS_AUTH_LOGOUT_FAILED: 'auth.logoutFailed',
+  HARNESS_AUTH_TERMINAL_INVALID: 'auth.terminalInvalid', HARNESS_AUTH_TERMINAL_SLOT_CONFLICT: 'auth.terminalSlotConflict', HARNESS_AUTH_REMOVE_TERMINAL: 'auth.removeTerminal',
+  HARNESS_AUTH_TERMINAL_UNAVAILABLE: 'auth.terminalUnavailable', HARNESS_AUTH_REMOTE_TARGET_CHANGED: 'auth.remoteTargetChanged',
   HARNESS_AUTH_HARNESS_INVALID: 'auth.harnessInvalid', HARNESS_AUTH_ACCOUNTS_UNAVAILABLE: 'auth.accountsUnavailable', HARNESS_AUTH_ACCOUNTS_INVALID: 'auth.accountsInvalid',
 })
 // shortcut: HARNESS_AUTH_LOGIN_UNSUPPORTED names no slot in its code, so it stays Japanese; carry the slot in the error when it matters.

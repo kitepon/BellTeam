@@ -36,8 +36,21 @@ export function harnessAuthSlot(harness, slot = '1st') {
     throw new HarnessAuthError('HARNESS_AUTH_SLOT_INVALID', 400, message('auth.slotInvalid'))
   return slot
 }
-export const harnessAuthKey = (harness, slot) => slot === '2nd' ? `${harness}:2nd` : harness
+// A remote terminal is addressed like a slot: "@<terminalId>" (state key "<harness>@<terminalId>").
+export const harnessAuthTerminalValid = value => typeof value === 'string' && /^[\w.:-]{1,200}$/u.test(value)
+export function harnessAuthTarget(harness, selected = {}) {
+  if (selected?.terminalId === undefined) return harnessAuthSlot(harness, selected?.slot)
+  if (!harnessAuthTerminalValid(selected.terminalId)) throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_INVALID', 400, message('auth.terminalInvalid'))
+  if (selected.slot !== undefined) throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_SLOT_CONFLICT', 400, message('auth.terminalSlotConflict'))
+  return `@${selected.terminalId}`
+}
+export const harnessAuthKey = (harness, slot) => slot.startsWith('@') ? `${harness}${slot}` : slot === '2nd' ? `${harness}:2nd` : harness
 export const harnessAuthStateKeyValid = key => Object.hasOwn(SETTINGS_HARNESS, key) || key === 'claude:2nd'
+  || /^(claude|codex|grok|cursor|antigravity)@[\w.:-]{1,200}$/u.test(key)
+
+// Who a snapshot is about: a terminal by id, a Claude slot by slot + account label, others by harness alone.
+const identity = (harness, slot, accountLabel) => slot.startsWith('@') ? { terminalId: slot.slice(1) }
+  : harness === 'claude' ? { slot, account_label: accountLabel } : {}
 
 export class HarnessAuth {
   constructor({ bots, client, accounts, cli = null }) {
@@ -48,6 +61,8 @@ export class HarnessAuth {
     // 1st keeps the legacy key; only the second Claude slot adds a separate session.
     this.sessions = new Map()
     this.receipts = new Map()
+    // Per terminal: whether its Aiterm can relogin (antigravity); the parent decides from the terminal's os and Aiterm version.
+    this.reloginByKey = new Map()
     this.pending = Promise.resolve()
   }
 
@@ -63,18 +78,18 @@ export class HarnessAuth {
 
   status(harness, options = {}, selected = options) {
     return this.change(async () => {
-      this.require(harness)
-      this.requireInstalled(harness)
-      const slot = harnessAuthSlot(harness, selected?.slot)
+      this.require(harness, selected)
+      this.requireInstalled(harness, selected)
+      const slot = harnessAuthTarget(harness, selected)
       return this.observe(harness, slot)
     })
   }
 
   start(harness, options = {}, selected = options) {
     return this.change(async () => {
-      this.require(harness)
-      this.requireInstalled(harness)
-      const slot = harnessAuthSlot(harness, selected?.slot), key = harnessAuthKey(harness, slot)
+      this.require(harness, selected)
+      this.requireInstalled(harness, selected)
+      const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       const previous = this.receipts.get(key)
       if (this.sessions.has(key)) await this.end(harness, slot)
       // 認証済みに見える時も公式ログインを始める。
@@ -91,8 +106,8 @@ export class HarnessAuth {
 
   input(harness, input, options = {}, selected = options) {
     return this.change(async () => {
-      this.require(harness)
-      const slot = harnessAuthSlot(harness, selected?.slot), key = harnessAuthKey(harness, slot)
+      this.require(harness, selected)
+      const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       const session = this.sessions.get(key)
       if (!session) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, message('auth.notRunning'))
       const responseOptions = authResponse(input, session, authUi(this.receipts.get(key) ?? {}, session))
@@ -107,7 +122,7 @@ export class HarnessAuth {
       }
       if (receipt.status === 'authenticated') {
         await this.end(harness, slot)
-        if (harness === 'claude') await this.accounts?.list?.().catch(() => {})
+        if (harness === 'claude' && !slot.startsWith('@')) await this.accounts?.list?.().catch(() => {})
       }
       return this.snapshot(harness, receipt, slot)
     })
@@ -115,10 +130,10 @@ export class HarnessAuth {
 
   cancel(harness, options = {}, selected = options) {
     return this.change(async () => {
-      this.require(harness)
-      const slot = harnessAuthSlot(harness, selected?.slot), key = harnessAuthKey(harness, slot)
+      this.require(harness, selected)
+      const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       if (this.sessions.has(key)) await this.end(harness, slot)
-      return { harness, ...(harness === 'claude' ? { slot, account_label: null } : {}), auth: null }
+      return { harness, ...identity(harness, slot, null), auth: null }
     })
   }
 
@@ -127,6 +142,7 @@ export class HarnessAuth {
   remove(harness, options = {}, selected = options) {
     return this.change(async () => {
       this.require(harness)
+      if (selected?.terminalId !== undefined) throw new HarnessAuthError('HARNESS_AUTH_REMOVE_TERMINAL', 400, message('auth.removeTerminal'))
       if (harness === 'claude')
         throw new HarnessAuthError('HARNESS_AUTH_REMOVE_CLAUDE', 400, message('auth.removeClaude'))
       this.requireInstalled(harness)
@@ -150,12 +166,13 @@ export class HarnessAuth {
   }
 
   // a451: an AI that is not on this server cannot log in; say so in the one plain sentence instead of an Aiterm failure.
-  requireInstalled(harness) {
-    if (this.cli?.absent(harness)) throw new HarnessAuthError('HARNESS_NOT_INSTALLED', 409, this.cli.notice(harness))
+  requireInstalled(harness, selected) {
+    // A terminal runs its own CLI; the server's install state says nothing about it.
+    if (selected?.terminalId === undefined && this.cli?.absent(harness)) throw new HarnessAuthError('HARNESS_NOT_INSTALLED', 409, this.cli.notice(harness))
   }
 
-  require(harness) {
-    if (!Object.hasOwn(SETTINGS_HARNESS, harness) || harness === 'antigravity' && !this.cli?.view(harness))
+  require(harness, selected) {
+    if (!Object.hasOwn(SETTINGS_HARNESS, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness))
       throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
   }
 
@@ -165,7 +182,7 @@ export class HarnessAuth {
     const receipt = await this.call(harness, 'status', {}, slot)
     if (receipt.status === 'authenticated' && this.sessions.has(key)) {
       await this.end(harness, slot)
-      if (harness === 'claude') await this.accounts?.list?.().catch(() => {})
+      if (harness === 'claude' && !slot.startsWith('@')) await this.accounts?.list?.().catch(() => {})
     }
     return this.snapshot(harness, receipt, slot)
   }
@@ -181,7 +198,9 @@ export class HarnessAuth {
   async call(harness, action, options = {}, slot = '1st', previous = this.receipts.get(harnessAuthKey(harness, slot))) {
     const key = harnessAuthKey(harness, slot)
     let configurationRoot, tokenFile
-    if (harness === 'claude') {
+    // A terminal logs in with its own official CLI account: no server slot, token file or configuration root ever goes with it.
+    const terminalId = slot.startsWith('@') ? slot.slice(1) : null
+    if (harness === 'claude' && !terminalId) {
       try {
         if (!this.accounts?.prepare) throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
         const prepared = await this.accounts.prepare(harness, slot)
@@ -197,7 +216,7 @@ export class HarnessAuth {
       }
     }
     let account
-    if (harness === 'claude' && action !== 'cancel') {
+    if (harness === 'claude' && !terminalId && action !== 'cancel') {
       // Login metadata enriches the display; its absence must not stop official auth.
       try {
         const accounts = await this.accounts?.list?.()
@@ -209,24 +228,34 @@ export class HarnessAuth {
     if (harness === 'claude' && !tokenFile && slot === '2nd') tokenFile = join(configurationRoot, 'oauth-token')
     const tokenLogin = tokenFile ? { login: 'oauth_token', token_file: tokenFile } : {}
     const session = this.sessions.get(key)
-    const cwd = [...this.bots.values()].find(bot => bot.harness === harness)?.project
-    const result = await this.client.call('agent_auth', {
-      harness: SETTINGS_HARNESS[harness], action, ...options, ...tokenLogin,
-      ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
-      ...(session ? { session_id: session } : {}),
-      ...(cwd ? { cwd } : {}),
-    }, this.client.authOptions?.() ?? { env: runtimeEnvironment() })
+    // A terminal has no server project: the remote Aiterm uses the terminal's own HOME.
+    const cwd = terminalId ? undefined : [...this.bots.values()].find(bot => bot.harness === harness)?.project
+    let result
+    try {
+      result = await this.client.call('agent_auth', {
+        harness: SETTINGS_HARNESS[harness], action, ...options, ...tokenLogin,
+        ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
+        ...(terminalId ? { terminalId } : {}),
+        ...(session ? { session_id: session } : {}),
+        ...(cwd ? { cwd } : {}),
+      }, this.client.authOptions?.() ?? { env: runtimeEnvironment() })
+    } catch (error) {
+      // The terminal's connection changed under a running login: that session can never continue, so forget it.
+      if (error?.code === 'HARNESS_AUTH_REMOTE_TARGET_CHANGED') { this.sessions.delete(key); this.receipts.delete(key) }
+      throw error
+    }
+    if (terminalId && typeof result?.reloginSupported === 'boolean') this.reloginByKey.set(key, result.reloginSupported)
     const receipt = authReceipt(result, session, () => new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid')))
     // An older Aiterm drops login/token_file and would run `claude auth login`, which never makes the slot usable for seats.
     if (tokenLogin.login && receipt.login !== 'oauth_token')
       throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, message(`auth.loginUnsupported.${slot}`))
-    if (harness === 'claude' && receipt.account_label !== undefined && receipt.account_label !== null && typeof receipt.account_label !== 'string')
+    if (harness === 'claude' && !terminalId && receipt.account_label !== undefined && receipt.account_label !== null && typeof receipt.account_label !== 'string')
       throw new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid'))
     const active = action !== 'cancel' && receipt.status !== 'authenticated' && Boolean(session || receipt.session_id)
     const loggedIn = account?.loggedIn === true || active && (previous?.status === 'authenticated'
       || account?.loggedIn !== false && previous?.loggedIn === true)
     const relogin = active && loggedIn
-    const value = harness === 'claude' ? { ...receipt, slot,
+    const value = harness === 'claude' && !terminalId ? { ...receipt, slot,
       status: relogin && receipt.status === 'blocked' ? 'waiting' : receipt.status,
       account_label: relogin ? account?.label ?? previous?.account_label ?? receipt.account_label ?? null : receipt.account_label ?? null,
       loggedIn: receipt.status === 'authenticated' || loggedIn } : receipt
@@ -241,7 +270,8 @@ export class HarnessAuth {
     const message = this.sessions.has(key) ? receipt.message ?? null
       : receipt.status === 'authenticated' ? (harness === 'claude' ? CLAUDE_AUTHENTICATED_MESSAGE : null)
         : STATUS_MESSAGE[receipt.status] ?? receipt.message ?? null
-    return { harness, ...(harness === 'claude' ? { slot, account_label: receipt.account_label ?? null } : {}), auth: {
+    return { harness, ...identity(harness, slot, receipt.account_label ?? null),
+      ...(slot.startsWith('@') && this.reloginByKey.has(key) ? { reloginSupported: this.reloginByKey.get(key) } : {}), auth: {
       status: receipt.status, url: receipt.url ?? null, user_code: receipt.user_code ?? null,
       input_required: receipt.input_required === true, message,
       session_id: this.sessions.get(key) ?? null,

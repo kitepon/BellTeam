@@ -31,7 +31,7 @@ HTTPでは`healthz`だけ先に返し、`session`は認証判定を返す。そ�
 | GET `/session`、`/healthz`、Web static | `createBellTeamServer` / `staticFile` | 接続・認証・稼働応答。AI回答の成功を示さない |
 | GET/PATCH `/ai-control` | `createControlApi` → `AiControl.snapshot/update` | 全体の受付抑止・停止意図と実行結果 |
 | GET `/setup`、POST `/setup/{harness,auth/input,start,complete}` | `Onboarding` | 認証案内・案内Botの開始と完了。harness/inputは内部から拒否 |
-| GET `/harness-auth`、GET `/:harness`、POST `/:harness/{start,input,cancel,remove}` | `HarnessAuth` | 公式認証。内部はGETのみ。`remove`はClaude以外の公式ログアウト（Aiterm `agent_auth` `logout`、aiterm-mcp 0.70.153以降、Owner 2026-12-06）。Claudeは`DELETE /api/accounts/claude/:slot/login`（integration）で、`remove`は400 `HARNESS_AUTH_REMOVE_CLAUDE` |
+| GET `/harness-auth`、GET `/:harness`、POST `/:harness/{start,input,cancel,remove}` | `HarnessAuth` | 公式認証。内部はGETのみ。`remove`はClaude以外の公式ログアウト（Aiterm `agent_auth` `logout`、aiterm-mcp 0.70.153以降、Owner 2026-12-06）。Claudeは`DELETE /api/accounts/claude/:slot/login`（integration）で、`remove`は400 `HARNESS_AUTH_REMOVE_CLAUDE`。登録済み端末へのログインは`?terminalId=<id>`（Ownerのみ、`?slot=`と同時に使えない、installとremoveには付けない。2026-12-08裁定）。 |
 | GET `/settings`、PATCH `/settings/:feature` | `FeatureSettings` → `application-features` | 設定保存と適用。内部は秘密直値を許さない |
 | GET `/subscription`、POST `/subscription/{verify,refresh,setup-test}` | `Subscriptions` / `transport.setupTest` | 購読検証と旧初回動作確認。AI全体の利用制約にしない |
 | GET `/notifications`、POST `/notifications/{devices,unregister}` | `PushNotifications` | 端末登録と通知providerの公開状態 |
