@@ -57,7 +57,7 @@ final class SeatApprovalsModel: ObservableObject {
     func setPreview(tui: Bool) {
         let choices = [SeatApproval.Choice(decision: "approve_once", label: "1回だけ許可する"), SeatApproval.Choice(decision: "deny", label: "許可しない")]
         items = [SeatApproval(id: "sa-preview", botId: "bot-one", botName: "ユキ", harness: "claude", tool: tui ? nil : "Bash",
-                              command: tui ? nil : "rm -rf /Users/kite/Developer/BellTeam/ios/BellBot/build/DerivedData && xcodebuild -project ios/BellBot/BellBot.xcodeproj -scheme BellTeam clean",
+                              command: tui ? nil : "rm -rf /Users/alice/Developer/BellTeam/ios/BellBot/build/DerivedData && xcodebuild -project ios/BellBot/BellBot.xcodeproj -scheme BellTeam clean",
                               reason: "Claude Codeが承認を待っています。", choices: choices)]
     }
     #endif

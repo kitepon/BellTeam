@@ -42,7 +42,7 @@ extension AppStore {
         if arguments.contains("-bellbot-preview-terminals") {
             for index in bots.indices { bots[index].terminalId = ""; bots[index].projectRoot = "" }
             bots[0].terminalId = "owner-macbook"
-            bots[0].projectRoot = "/Users/kite/work/app"
+            bots[0].projectRoot = "/Users/alice/work/app"
         }
         // Seat launch notice on the first member: `action` (code + a next step) or `code` (no action).
         if let index = arguments.firstIndex(of: "-bellbot-preview-seat-launch"), arguments.indices.contains(index + 1) {
