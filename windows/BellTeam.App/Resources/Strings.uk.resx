@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>Для зовнішнього входу вкажіть HTTPS-адресу.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Увійдіть через Cloudflare Access. З’єднання відновиться автоматично.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>Не вдалося відкрити вхід. Перевірте WebView2 Runtime й адресу та спробуйте ще раз.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Не вдалося перевірити з’єднання після входу. Закрийте вікно й перевірте адресу.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Зчитування даних входу BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Не вдалося відкрити дані входу. Перевірте WebView2 Runtime й адресу та спробуйте ще раз.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Відкриваємо вхід…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Не вдалося показати деталі оновлення.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Немає зображень.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>Підсумок тижня</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>Підбити підсумки роботи</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>Обхід</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>Цей екран розкладу не підтримується.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>Сторінка не підтримується.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>Не вдалося відкрити налаштування.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>Додати пристрій</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>Цього ключа може ще не бути на Mac. Натисніть «Додати ключ на цей Mac» і введіть пароль входу на Mac</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>Ключ хоста</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>Збережено: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>Указаної розмови немає.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>Не вдалося зберегти. Диск заповнений.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>З’єднання втрачено.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>Не вдалося прочитати мету.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>Описати дизайн нової функції</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>Місце не запущено</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>Стартовий екран не підтримується.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>Неочікуваний стартовий екран: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>Зв’язок для оновлень втрачено. Під’єднуємося знову.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>Додаткові функції</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>Немає секретного запиту.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>Не вдалося отримати знімок схеми зв’язків.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>Ви в одній мережі, але пристрій із QR-кодом не відповідає. Його антивірус або брандмауер може блокувати з’єднання. Дозвольте застосунку, що показує QR-код, доступ до мережі (у Windows виберіть для поточної мережі профіль «Приватна»). Потім створіть новий QR-код і відскануйте його.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Не вдалося прочитати список погоджень.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>Не вдалося перейти до очікування з’єднання.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>Не вдалося прочитати список схем.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>Не вдалося прочитати список блокувань.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>Не вдалося відкрити завдання зі списку блокувань.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>Цей екран редагування не підтримується.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>Не вдалося отримати знімок схеми.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>Не вдалося прочитати запит.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>Не вдалося прочитати налаштування нагадувань.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>Укажіть один із варіантів: --install-shortcut、--smoke-test &lt;URL&gt; &lt;結果ファイル&gt;、--configure &lt;URL&gt;、--render-preview &lt;PNG&gt;、--render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;、--render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;、--render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;、--render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;、--render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;、--render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;、--render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;、--render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;、--render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;、--render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>Не вдалося завершити роботу сповіщень. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>Не вдалося відкрити розклад.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>Ранковий огляд</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Погодження</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>Надсилаємо відповідь…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>Надіслати вказівку</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>Додати файл</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>Коли виберете варіант, коментар і вкладення надійдуть разом із відповіддю.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>Вилучити</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>Не вдалося додати вкладення. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>До 20 МБ на файл.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>У погодженнях цей тип файлу не підтримується.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>Відповісти</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>Обрати відповідь</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Рекомендовано</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, рекомендовано</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Вказівки або коментар</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Відкликання</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Відповідь</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Відкликано ({0}): {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>Відкликано ({0}).</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Вкладення: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Скопійовано</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Копіювати текст для відновлення</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>Вкладення {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>Збільшити {0}</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Схоже, погодження не відкрилися. Натисніть «Відкрити знову».</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>Виберіть запит, щоб переглянути його тут.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>Поновити</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>Відкласти</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>Відкрити чат</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>На схемі</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>Історія</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>Зі змінами</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>Закрити деталі</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· до {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· отримано о {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>Запит надійшов з-поза BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>Сеанс «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Контекст</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Рекомендація ({0}): {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Ще раз</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Ззовні</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Від’єднати Approval Box? Це припинить зв’язок із планом.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>Не вдалося від’єднати. Зачекайте й натисніть ще раз.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>Approval Box · {0}</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>Час очікування дозволу минув. Під’єднайтеся знову.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>План під’єднано. Запити на рішення пов’язані з його завданнями.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>Від’єднати</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Під’єднати Approval Box</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>Назад</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>План ще не під’єднано. Під’єднайте його, щоб пов’язати запити на рішення із завданнями.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>Не вдалося зчитати стан зв’язку. Зачекайте й оновіть.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>Відкрити знову</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>Під’єднати знову</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>Прибрати</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>Зв’язки із завданнями</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>План «{0}».</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>Цей запит був завданням у плані.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>Цей запит є завданням у плані. Після відповіді завдання буде виконано.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>Для запитів, пов’язаних із планом BellTeam, тут видно попередні й наступні завдання.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>Попередні</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>Завдання запиту</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>Наступні</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>Відкрити завдання в плані</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>Чекають відповіді</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>Приховано запити ({0}) — {1}.</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>Показати всі</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>За цим фільтром запитів немає.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>Показати завершені</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>Відкладені {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>Відкладені</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>Завершені запити</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>Терміновість → строк → найстаріші</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, вибрано</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>Джерело</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>Усі</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>Зовнішні</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, відкрити в плані</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>Закрити</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>Готово</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>Відповіді за сьогодні</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>Термінові</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>Оновити</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>Зв’язок із планом</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>Наживо</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>Перепідключення</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, показано</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>, показати</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>Очікують</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>Відкладені</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Не вдалося завантажити збережене зображення.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Виберіть учасника.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Зображення|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Вибрати {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>Не вдалося завантажити зображення.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>Формат зображення не збігається.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Не вдалося завантажити дані зображення.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Очікуємо на зображення</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Поточне мале зображення</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Поточне велике зображення</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Змінити зображення</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Налаштувати</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Перевіряємо дані зображення…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Перевірити збереження</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Скинути вибір</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Оновити дані зображення</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Видалити мале</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Видалити велике (замінити малим)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Перетягніть зображення, щоб потрібна частина була в рамці.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Масштаб аватара</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Область обрізання аватара</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Прибрати фото</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>Змінити фото</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>Після збереження фото буде прибрано.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Не вдалося відкрити редактор зображень.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Формат аватара не збігається.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Не вдалося завантажити зображення. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Не вдалося завантажити фото.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Не вдалося зберегти оригінал. Виберіть інше зображення.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>Фото · {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>Не вдалося завантажити зображення ({0}).</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Сповіщення зупинено. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Не вдалося перевірити, про які оновлення сповістити.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Є оновлення. Перевірте в Update.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Не вдалося показати сповіщення Windows. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Не вдалося змінити налаштування сповіщень. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Також не вдалося завершити вимкнення сповіщень. {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Сповіщення діють, поки застосунок працює.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Сповіщення вимкнено.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>AppUserModelID ярлика має бути рядком.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Не вдалося підтвердити результат дії. Перевірте поточний стан.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Завантаження…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Не вдалося зчитати налаштування додаткової функції. Перевірте з’єднання й автентифікацію.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Увімкнути</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Перед увімкненням заповніть обов’язкові поля. Секретні дані не надсилаються в чат.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Налаштування збережено, але застосувати їх не вдалося. Перевірте їх і збережіть знову.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Збережено. Введіть лише для зміни</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Не задано</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Видалити значення під час збереження</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Налаштування збережено, але не застосовано. Закрийте вікно й перевірте поточний стан.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>Повідомлення для пересилання</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(зображення)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>Кому</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>Коментар (необов’язково)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>Коментар</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>Пересилаємо…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>Переслати</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Пауза</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Продовжити</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Для цього учасника налаштування цілі зараз недоступне.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value> · </value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Для поточної цілі недоступні дії {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Ціль — {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>Деталі</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Що змінити</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Не вказувати</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Порожнє поле залишить поточний бюджет.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ Зміна мети запускає облік витрат заново.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>Розмова змінилася. Закрийте редактор і відкрийте його з поточної цілі.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Мета</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Бюджет токенів</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Зберігайте мету й бюджет окремо.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Наприклад, оновити екран входу й отримати схвалення за фото з реального пристрою</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Одним реченням опишіть, коли роботу можна вважати завершеною.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>Бюджет токенів (необов’язково)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>Цілі</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Оновити цілі</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Оновити стан</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ Оновити стан</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Задати ціль</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Задані цілі й останній доступний стан.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Не вдалося завантажити цілі</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Оновіть і перевірте ще раз.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Поточна ціль недоступна</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Оновіть стан і перевірте ще раз.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Цілей не задано</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Отримано стан входу для іншого ШІ.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Отримано стан входу для іншого акаунта.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Увійти до ШІ повторно?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Вийти й увійти знову</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Дані для входу</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Надіслати дані</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL офіційного сайту невідомий. Оновіть стан.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Неясно, до чого застосувати дію. Оновіть стан.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Код входу</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Надсилаємо…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Надіслати код</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Відкрити офіційний сайт</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Не вдалося відкрити офіційний сайт. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>Код користувача</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}Увійдіть знову, якщо учасник зупинився через помилку входу або ви змінюєте акаунт.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Перевіряємо…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Увійти</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Увійти знову</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Повторний вхід до цього ШІ недоступний, поки вхід чинний.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Отримано стан встановлення іншого ШІ.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Починаємо…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Зв’язки {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Не вдалося прочитати відповідь BellTeam щодо налаштувань нагадувань.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Увімк.</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>Немає дозволу читати налаштування нагадувань.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>Налаштування схеми</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>Сповіщає вільних виконавців про завдання, які можна почати або які вже в роботі.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>Завантажуємо налаштування.</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>На цьому сервері налаштування нагадувань змінити неможливо.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>Нагадування схем (типово)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>Це налаштування діє для схем без власних налаштувань нагадувань.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>На цьому сервері типове налаштування нагадувань змінити неможливо.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>Сервер не може відповісти.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>Не вдалося прочитати отримані налаштування.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>Не вдалося з’єднатися із сервером.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>Сервер не відповів вчасно.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>Не вдалося завантажити налаштування із сервера.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} Спробуємо ще раз.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>Не вдалося зберегти налаштування.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>Зберігаємо налаштування.</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>Нагадування щохвилини</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>До списку</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>Не перевірено</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>Усі схеми</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>Назад до всіх схем</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>Блокування</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>Виконавець</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>Прибрати {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>Причина</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>Хто заблокував</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>Відкрити {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, виконано {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, виконано {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Координатор</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Готово {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Чат із координатором</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>Не вдалося завантажити далі.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>Спробуємо знову за мить.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Закрити зв’язки</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Зв’язки</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>План</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Немає</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, готує {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>Нагадати</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Новий план</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Не вдалося відкрити чат. Спробуйте ще раз із головного вікна.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Завершених завдань ще немає.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Назад до «{0}»</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Закріплені</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Є блокування</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Натисніть, щоб виділити лише завдання цього учасника</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>Заблок.</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, план координатора</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. Назад до списку</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>Готово</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>У роботі</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>Відкрити зв’язки ({0})</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>Відкрити зв’язки</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>Пов’язаних завдань немає.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>Готує</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Відкрити чат</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Чат доступний лише з учасниками зі списку.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>До завдання</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Нотатки до дизайну</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Умови завершення</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Рішення</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Відкрити рішення</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Дерево</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Історія {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Інструмент</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Відхилено</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Дозволено</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Місце більше не чекає на дозвіл.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Дозволити</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>Відхилити</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Інше (своя відповідь)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Відповідь: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Місце більше не чекає на відповідь.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>Надіслати</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Потрібен вибір</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Запит дозволу</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Завантажити весь текст</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Не вдалося завантажити весь текст. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Не вдалося підтвердити результат дії. Оновіть стан і перевірте його.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Є оновлення. Відкрити</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Результат зупинки</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Помилка надсилання</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>Вкладені зображення</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>Одержувач</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>Повідомлення</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>Панель деталей</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>Помилка з’єднання</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>Помилка дії</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>Налаштувати зображення</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>Пошук учасників і кімнат</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>Ліміт акаунта</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>Учасники й кімнати</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>Чекає схвалення</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Ширина бічної панелі</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Причина збою запуску</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Чат</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Обробка</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>З’єднати знову</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Використати</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>Створити кімнату</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>Нічого не знайдено</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>З командою за одним столом.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>Оберіть учасника чи кімнату ліворуч, щоб почати розмову.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>Пошук  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>Надіслати  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>Надішліть перше повідомлення.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>Не вдалося завантажити чат</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>Введіть повідомлення…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>Додати</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>Додайте зображення, перетягніть сюди або вставте в поле.</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter — надіслати · Shift+Enter — новий рядок</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>Зупинити поточну дію</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>Надіслати (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>Панель деталей (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>Експортувати чат</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>Очистити пошук</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>Пошук учасників і кімнат (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>Розклад (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>Цілі (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>Схема зв’язків (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>План (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>Налаштування (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>Скасувати відповідь</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>Змінити сервер?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>Ви вийдете з поточного сервера й повернетеся до введення адреси.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>Додати файл</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>Усі файли|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>Не вдалося зчитати вставлене зображення.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Вхід в Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>Реєстрація сповіщень</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Вхід у вебпанель</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>Перевірка підписки BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>Збережені сервери</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>Файли JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>Не вдалося зберегти позицію вікна. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>Завершіть дію, перш ніж змінити сервер.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>Завершіть дію, перш ніж відкрити розмову.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>Розмову з учасником плану не знайдено. Оновіть список учасників і кімнат.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>Розмову з учасником схеми зв’язків не знайдено. Оновіть список учасників і кімнат.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>Вхід</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>Не вдалося відкрити вікно входу. Перевірте сервер і WebView2 Runtime.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>Під’єднайтеся до сервера зі сповіщення й відкрийте центр оновлень.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>Під’єднайтеся до сервера зі сповіщення й відкрийте розмову.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>Завершіть дію, перш ніж відкрити сповіщення.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>Розмову зі сповіщення не знайдено. Оновіть список учасників і кімнат.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>Не вдалося змінити закріплення. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>Нові повідомлення</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>До нових</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>Додати учасника</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>Завершіть дію, перш ніж перейти на інший екран.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>Зв’язок між учасниками</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>Створити кімнату</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>Редагувати кімнату</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>Посібник зі встановлення сервера</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>Оновлення</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>: відповідь на цитату</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>: відповідь</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>Поговорімо з {0}</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>Не вдалося відкрити посилання. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Непідтримуваний елемент Markdown: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Видалити</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Ім’я</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Учасник</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Зображення</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Пристрій і папка</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Передісторія, зовнішність і стосунки</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Характер і погляди</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Тон</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Обов’язки</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Профіль</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Назва кімнати</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Псевдонім</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>Напр., розвиток інфраструктури</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>Спільні завдання кімнати</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>Що тут обговорюємо й над чим працюємо</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>Кімната</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Учасники</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Пошук за ім’ям або роллю</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Роль</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>Видалити кімнату</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Напр., застосунок BellTeam для Apple</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Колір теми</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Фіолетовий</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Рожевий</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>Індиго</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Змінити мале фото</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Не вдалося завантажити список моделей.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Редагувати учасника</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>Вилучити {0}</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>Додати {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (поточне)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Модель</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Глибина міркувань</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID моделі</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Фіксація налаштувань ШІ</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>Вибрати з усіх ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>Не знайдено</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Перевірити результат видалення</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Видалити учасника</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Скоригувати мале фото</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Змінити велике фото</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Скоригувати велике фото</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Знову використати мале фото як велике</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>Учасники ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>Ще нікого немає. Додайте учасників нижче.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Типове для CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Інше</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>Швидкий режим</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>Встановлення в розділі «Автентифікація ШІ».</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>Зафіксувати</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Домівка</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Вгору</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Поточна папка</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Вибрати цю папку</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Назва папки</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Створити</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Нова папка</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Завантаження списку пристроїв…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Керувати пристроями</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Завантажити знову</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Папка</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Вибрати папку</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Ввести шлях</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Інші способи</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Цей BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (не зареєстровано)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Цей BellTeam ще не підтримує реєстрацію пристроїв</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Цей BellTeam ще не підтримує вибір пристроїв для учасників</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Збережений пристрій «{0}» не зареєстровано. Виберіть інший або зареєструйте його знову.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Не вибрано</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Як і раніше, працює в цьому BellTeam.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Місце запуститься в цій папці на вибраному пристрої. Вкажіть абсолютний шлях. Файли BellTeam там не створюються.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Місце запуску</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>Відповісти з цитатою</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Відгалуження</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>Зображень: {0}</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>У відповідь на {0}: {1}. Натисніть, щоб перейти до оригіналу.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Копіювати</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>Копіювати це повідомлення</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>Переслати це повідомлення</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Відповісти</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Відповісти на це повідомлення</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Не вдалося зчитати стан автентифікації.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Ви ввійшли. Підтвердьте вхід і почніть розмову з помічником.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>Перегляньте кроки для входу.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Не вдалося ввійти. Перегляньте вказану причину.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Очікуємо завершення офіційного входу.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Почати роботу з BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Виберіть AI й увійдіть на офіційному сайті. Далі помічник допоможе з налаштуванням у чаті.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Офіційний вхід</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Підтвердити вхід і почати</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Оновити стан входу</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Змінити AI</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>Змінити сервер</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Екран входу оновлено. Перевірте стан і продовжте.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Завершіть офіційний вхід і перевірте стан ще раз.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>Не вдалося відкрити сторінку. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Налаштувань інтеграції з 1Password не знайдено.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Токен службового акаунта</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Як створити</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Після збереження токен приховано. У чат він не надсилається.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>Оновити</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Не вдалося завантажити налаштування</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Вставте токен із префіксом ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Перевіряємо зв’язок…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Збережено. Не вдалося оновити екран ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Зберегти й перевірити</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>Під’єднати 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI та керування</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Глибина міркувань: {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Швидкий</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Екран Bot</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Перезапустити сеанс чату</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>Читати далі</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Дії з великим зображенням</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Дії з малим зображенням</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Онлайн</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Офлайн</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Відкрити план «{0}»</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Перезапуск…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Не вдалося завантажити велике зображення.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Зберігаємо зображення…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Перевірити збереження: {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Скасувати вибір: {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Виберіть учасника або кімнату, щоб побачити деталі.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Чат перезапущено.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Наступне зображення (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Зображення {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Закрити (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Зберегти зображення</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Поділитися</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Поділитися зображенням</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Попереднє зображення</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Попереднє зображення (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Наступне зображення</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Не вдалося завантажити зображення</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Завантаження…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Зображення (*{0})|*{1}|Усі файли (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>Не вдалося зберегти. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>Не вдалося поділитися. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Відкрити зображення ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Відкрити зображення</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Завантажуємо зображення…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Фільтр за назвою чи сховищем</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Спосіб введення</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Не вдалося перевірити реєстрацію. Закрийте вікно й перевірте поточний стан.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Введення секрету</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Невідомий стан відповіді: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Відкрити захищене поле</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Зареєстровано</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Введення скасовано</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Невідомий стан введення: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Не вдалося сповістити AI. Повідомте про завершення в чаті.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Потрібен вибір</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Відмовитися</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>Автозавдання без запуску AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Видалити цей розклад?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Запустити зараз</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Розклад {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Виберіть виконавця.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Вкажіть дату й час запуску.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Нд</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>Пн</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Вт</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Ср</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Чт</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>Пт</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>Сб</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Разово</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Щогодини</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Щодня</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Щотижня</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Кожні кілька днів</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Кожні кілька годин</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} хв</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Змінити запис</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Додати в розклад</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Що далі в роботі команди.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Не вдалося завантажити розклад</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>Оновіть дані.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Розклад порожній</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Натисніть + угорі праворуч.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Учасник / кімната</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>Повтор</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Дата</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Час запуску</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Дата й час</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>Хвилина години</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>Час</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Крок {0} дн.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>Дата початку</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Крок {0} год</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>З {0} год</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>До {0} год</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>Хвилина запуску</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Назва запису</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Дія</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>Коли</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Тип</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>Вказівка ШІ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Команда</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Що доручити</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Команда для запуску</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>Показати й змінити команду</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>Розклад</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Зменшити</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Збільшити</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (год)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (хв)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Запит дозволу</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Цифра {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Екран {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Скас.</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>ОК</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Стоп</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Цифри</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>←</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>↑</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>↓</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>→</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>До профілю</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Екран Bot</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Лише поява</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Поява знизу по черзі</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Потрібна дія</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Ви</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>Область {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>Вилучення…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>Процеси поза обліком</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>Вилучити «{0}» зі списку? Після цього місця з таким процесом вважатимуться зайнятими.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>Не вдалося завантажити список.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>Не вдалося оновити список. Показано попередній.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} Повторимо автоматично.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>Винятки</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>Пропозиції на схваленні</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Список оновиться після відповіді в Approval Box.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>Виберіть модель для {0}.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>Умови для основного ШІ перетинаються з іншим шаблоном.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>Для цього CLI немає доступних моделей.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (збережено)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>Не задано</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>Перемикання при досягненні ліміту</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>Усі рівні міркування</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>Немає запасних варіантів</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>Немає шаблонів.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>Перемістити вгору</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>Перемістити вниз</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>Виберіть модель для кожного шаблону.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>Умови для основного ШІ в шаблонах {0} і {1} перетинаються.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>Щоб змінити це налаштування, увійдіть як власник.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>Ця версія сервера не підтримує налаштування перемикання.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>Не вдалося завантажити налаштування. Очікуємо на відновлення з’єднання.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>Змінити шаблон</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>Застосувати</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>Додати запасний варіант</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>Шаблон, збережений на сервері</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>Переглянути редагований шаблон</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>Вжити налаштування сервера</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>Замінити налаштування сервера своїми</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>Коли основний ШІ досягне ліміту, запасні варіанти перевірятимуться згори вниз.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>Завантаження налаштувань…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>Сценарії  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>Додати сценарій</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>Налаштування збережено на іншому екрані. Введені дані залишилися.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>Умови для основного ШІ збігаються. Змініть модель або рівень міркування.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>Деякі сценарії не вдалося зберегти. Перевірте модель і рівень міркування в кожному.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>Не вдалося завантажити список моделей.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>Оновити список</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>Основний ШІ</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>Запасний ШІ {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Версія застосунку</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Політика приватності</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Підтримка</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>Поточне з’єднання</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>Сервер</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>Змінити сервер? Сповіщення на цьому пристрої вимкнуться. Розмови й налаштування на сервері збережуться.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>Змінити сервер</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>Спосіб входу</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>Напряму з тієї ж мережі</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>Підключитися до іншого сервера</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>Ви повернетеся до вибору сервера. Розмови й налаштування на сервері збережуться.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>Вийти</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Не вдалося завантажити налаштування цього ПК. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Відкриття розмов</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Не вдалося зберегти налаштування. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Зміни діятимуть після повторного відкриття розмови.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Неналаштовані функції вимкнено. Їх можна налаштувати в розмові з помічником.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>Збій</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>Діє</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Не вдалося перевірити обліковий запис Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>У списку облікових записів немає Claude.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Історія розмов зберігається окремо від першого облікового запису</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Перевіряємо типи ШІ.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Не вдалося перевірити типи ШІ.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Оновити</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Тут не можна налаштувати сповіщення.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Поки застосунок працює, цей ПК сповіщатиме про повідомлення від учасників.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Вимкнути на цьому пристрої</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>Увімкнути на цьому пристрої</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Реєструємо…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>Не вдалося завантажити налаштування 1Password. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>Ця версія сервера не підтримує 1Password.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>Правила команди</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>Ви замінюєте весь текст. Цих вказівок щодо вас дотримується вся команда.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>Повний текст правил</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>Не вдалося зберегти правила. Введений текст залишився. Профіль не змінився.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Посилання</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Введіть ім’я.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>Зберігаємо…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Збережено</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Не вдалося зберегти профіль. Введені дані залишилися.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>Додати посилання</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>Видалити посилання</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>Правил ще немає. Щоб додати їх, натисніть «Редагувати».</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>Не вдалося завантажити правила. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Зупинити всі ШІ</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Не вдалося перевірити стан загальної зупинки. Перевірте з’єднання й повторіть спробу.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Перевірити стан</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Не вдалося виконати дію. Зачекайте трохи й повторіть спробу.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Не вдалося оновити стан. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Після ввімкнення всі учасники отримають команду зупинитися, а нові запити не прийматимуться. Розмови можна читати.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>Завантажуємо список моделей…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>Підсумки можуть з’явитися згодом. Їхній стан можна перевірити у списку учасників.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>Збережені налаштування: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>Ця версія сервера не підтримує це налаштування.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>Збережено.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>Виберіть</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (немає в списку)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>Типово для CLI (без заданого рівня міркування)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Правила заборон</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>ШІ перевіряє ці правила перед викликом інструмента. Стандартні правила доступні лише для читання, а додаткові можна редагувати тут. Зміни діють із наступного виклику після збереження.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Завантажуємо правила заборон…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Правила заборон доступні лише власнику.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Цей сервер ще не підтримує правила заборон.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Служба правил заборон недоступна. Чекаємо на готовність сервера.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Не вдалося завантажити правила заборон: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Стандартні правила (лише читання)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Додаткові правила</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Введіть додаткові правила. Якщо зберегти порожнє поле, усі додаткові правила буде видалено.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Збережені додаткові правила  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Збережених додаткових правил немає.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Перевірити</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Перевіряємо…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Перевірку пройдено. Зміни ще не збережено.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Рядок {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Збережено. Зміни діятимуть із наступного виклику інструмента.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Зміни не збережено через помилки перевірки.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Правила заборон змінено на іншому екрані. Введений текст залишився.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Завантажити нову версію</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Зберегти цю версію поверх нової</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Не вдалося підтвердити збереження. Введений текст залишився. Збережіть ще раз.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Виправлення: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Блокувати</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Попереджати</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Лише запис</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Не вдалося надіслати: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Тут відкрити неможливо.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Тарифи й підписки на сервер і ШІ</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>Адресу не задано. Укажіть її в BellTeam і повторіть надсилання.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>Надсилаємо…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>Поділитися в BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>Підключення…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>Вміст</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>З {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 зображення</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>Пропущено файлів: {0}. Поки можна надсилати лише зображення в межах ліміту розміру.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Одержувач</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Не вдалося підключитися, щоб відкрити наявне вікно. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Хочу це налаштувати</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Не вдалося скопіювати. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Завжди зі своєю командою.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Увійти</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Захищене підключення через Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Не вдалося відкрити браузер. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Вбудований ресурс {0} не знайдено.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>У product.json немає {0}.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Доручити налаштування ШІ</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Передайте URL GitHub і запит ШІ, який може керувати ПК.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Копіювати URL і запит</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Відкрити GitHub у браузері</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Відкрити інструкцію й файли для ПК</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>Копіювати URL інструкції</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Далі</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Запустіть BellTeam на своєму ПК чи сервері й підключіться з цього застосунку.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Перший запуск</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Від підготовки Docker до підключення застосунку</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Сервер уже готовий</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На тому самому пристрої введіть http://localhost:18891, на iPhone чи iPad — URL BellTeam у LAN. Для зовнішнього підключення використовуйте HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Не вдалося підключитися до BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Перевірте, чи працює сервер і чи цей пристрій у тій самій мережі, та спробуйте знову.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>Адреса {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>Повторити</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Відкриваємо BellTeam</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Видалити {1} для «{0}»?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Підключення до пристрою стане недоступним до повторного налаштування ключа. Очікування введення також буде скасовано.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Завдання з sudo зупиняться до повторного налаштування ключа. Очікування введення також буде скасовано.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Скасувати реєстрацію «{0}»?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Налаштування учасників, які користуються цим пристроєм, і недоставлені повідомлення збережуться. Згодом знову виберіть «Пристрій і папка» для цих учасників.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Скасувати реєстрацію</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>Не перевірено</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Змінено</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Довірений</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Перевірити цей ПК</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>Якщо на пристрої «{0}» немає BellTeam або перевірка не вдається, введіть відбиток із пристрою.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>Перевірити ключ хоста</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Відбиток підтвердить, що це справді «{0}». Виконайте на пристрої команду нижче й введіть відбиток, що починається з «SHA256:».</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Як перевірити</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Відбиток за даними сервера</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Відбиток із пристрою</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam знову зчитає ключ пристрою й відновить довіру лише за збігу з введеним відбитком. Інакше змін не буде.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Спочатку налаштуйте ключ SSH. Без нього BellTeam не зчитає ключ хоста.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Налаштовано</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Потрібен для підключення до пристрою.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Необов’язковий. Для свого пристрою не потрібен.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Очікуємо введення. Закрите поле можна знову відкрити кнопкою «{0}».</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>Відкрити додаткові можливості</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>Не вдалося відкрити параметри. У Windows відкрийте «Параметри &gt; Система &gt; Додаткові можливості».</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Підказка сервера: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Доступність: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Додати цей ключ на пристрій «{0}»</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>Хост</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Користувач</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Порт</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Власник</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Адреса</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Перевіряємо…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Перевірити зв’язок</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Одне коротке підключення через SSH. Місця учасників не запускаються.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Доступність</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ключ хоста підтверджує, що це саме цей пристрій. Йому довіряємо лише за збігу з відбитком із пристрою.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ключі</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Вводьте ключі лише в окреме поле. Спершу можна вибрати посилання з 1Password. Вміст і посилання приховані тут і в розмовах.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>Час перевірки</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Оновлення Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>Скасувати реєстрацію пристрою</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Пристроїв ще немає. Зареєструйте Mac, ПК з Windows або пристрій з Linux для запуску місць учасників.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Зареєстровані пристрої</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Запускайте місця учасників поза BellTeam на пристроях із macOS, Windows або Linux. Для ключів видно лише стан.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Реєстрацію пристрою не знайдено. Поверніться до списку й оновіть його.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Виправте поля, позначені червоним.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Довіряти</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Відбиток збігається</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Відбиток не збігається</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}Це потрібно для підключення BellTeam через SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Це ваш пристрій «{0}». Учасники можуть користуватися вашим обліковим записом Claude.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Пристрій «{0}» належить іншій людині. Учасники використають обліковий запис Claude на цьому пристрої. Ваш обліковий запис їм не передається.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Налаштуйте ключі SSH і sudo на екрані пристрою після реєстрації. Тут вміст ключів не вводять.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Налаштуйте ключ SSH на екрані пристрою після реєстрації. Windows не використовує ключ sudo. Тут вміст ключа не вводять.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>Редагувати пристрій</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Додати цей ПК</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Адреса SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Виберіть ОС пристрою. Від неї залежать формат шляхів до папок та інструкції з підключення.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>Мій пристрій</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>Власник пристрою</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>Введіть адресу цього ПК та ім’я користувача. Їх можна змінити пізніше.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID пристрою</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>Пристрій</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>Назва незмінна. Малі латинські літери, цифри й дефіси.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>ID пристрою незмінний.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Деякі функції слід перевірити</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Зміни</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Що оновити?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Зараз оновлення недоступне. Перевірте пізніше.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Підтверджую тимчасову паузу в чатах і процесах</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Сповіщення: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID запиту: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Прийом: {1} / Виконання: {2} / Перевірка роботи: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Це оновлення</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Попереднє оновлення</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID плану: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Діє до: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Збережені результати</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Прийом: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Помилка отримання: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Сервер: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Активна версія: {0} / Опублікована: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Порівняння: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Оновлення неможливе ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Недоступно{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Останнє завдання: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Журнал завдань</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Не вдалося завершити дію. Див. «Деталі».</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Оновити</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Оновити знову</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Перевірити стан</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Інше оновлення</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Стан завдань</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Стан: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID завдання: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Функції</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Не вдалося отримати план оновлення. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Проблеми функцій</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Усунено</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Є проблема</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Цикл перезапусків · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Перезапуски: {0} / Період (с): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Немає даних</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Останній код виходу: {0} / Сигнал: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Остання причина: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Не вдалося перевірити результат. Перевіримо той самий запит ще раз. Оновлення повторно не надішлемо. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, працює вже {1} хв</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, адресат запиту</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Запит від {0} до {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Зараз ніхто з учасників не працює</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>Відкрити чат</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>Зв’язки</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Помилка графа зв’язків: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Граф зв’язків ще недоступний на цьому сервері</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Перепідключення…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Не вдалося прочитати відповідь графа зв’язків. Перепідключення…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Частину даних ще не отримано</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Не вдалося відкрити головне вікно: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>Вхід на сервер</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>Вхід за кодом сервера</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>Код (4-4-5 знаків)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>Увійти за кодом</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>Змінити сервер</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>На цьому сервері неможливо дізнатися, які дії з місцем підтримуються.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>Не вдалося визначити, які дії з місцем підтримуються. {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan вимк.</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Змінити режим</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Змінити збережений режим діалогу</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok не підтримує режим Plan.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>З підтвердженням</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Змінити збережений режим виконання</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Типова модель</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>Змінити збережені налаштування моделі</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>Стан місця</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>Перевірка доступних дій з місцем…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>Отримання стану місця…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>Тип ШІ: {0} / Стан: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>Типово</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast увімк.</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast вимк.</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>Збережені налаштування: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>Збережений режим: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>Активна модель: {0} / Глибина міркувань: {1} / Режим: {2} / Схвалення: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>Локальні MCP місця</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>Стан місця · {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>Перепідключити MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>Оновити</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>Автосхвалення</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>Налаштування моделі збережено. Чинні значення див. у розділі «Стан місця».</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>Збережені налаштування · {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>Оновити список доступних дій</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>Не вдалося підтвердити збереження режиму.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>Налаштування збережено, зміни надіслано до активного місця. Чинні значення див. у розділі «Стан місця».</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>Налаштування збережено. Застосування в активному місці ще не підтверджено.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>Це місце не підтримує {0}.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>Наразі недоступно: {0}.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>Застосувати скидання ліміту</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Застосувати в BellTeam скидання ліміту Claude для {0} ({1})?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Застосувати в BellTeam скидання ліміту Antigravity ({0})?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>Усі моделі</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>У цій версії застосувати скидання ліміту неможливо.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>Скинутих лімітів немає. Список оновлено.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>Застосовано скидань: {0}. Поточний ліміт: {1}.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>Не вдалося застосувати скидання ліміту. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Видалити дані входу</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Видалити дані входу Claude для {0}? Активні місця використовуватимуть їх до перезапуску. Щоб знову користуватися Claude, увійдіть повторно.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Дані входу Claude для {0} видалено.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Ця версія сервера не підтримує видалення даних входу.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Не вдалося видалити дані входу. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>Очікує відповіді</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>Працює</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>Зупинено</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>Не підтверджено</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>Читання історії виконання</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>Перегляд і відповіді на запити на схвалення</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>Відповіді на картки запитань і схвалень</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>Зміна режиму виконання</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>Отримання відомостей про місце</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>Стиснення розмови</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>Перевірка</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>Операції MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>Скасувати зміни</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>Стан місця</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>Підтримка операцій</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>Учасника не знайдено.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>Зараз не вдалося перевірити відомості про місце.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>Є</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>Немає</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>Зайнято</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>У режимі сну</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Зміни у файлах</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>До змін</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Після змін</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Частину вмісту пропущено через обмеження довжини.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Код завершення {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Автовибір того, хто відповідає в кімнаті</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Сповіщення від сервера</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Зовнішнє підключення (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Показ міркувань ШІ</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>Діагностика й журнал збоїв</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>На цьому ПК знайдено запущений BellTeam</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>Підключитися до BellTeam на цьому ПК</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>Типовий одержувач</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>Повідомлення без обраного одержувача отримає цей учасник.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>Повідомлення без обраного одержувача отримає цей учасник ({0}).</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>Перший учасник</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>Керування пам’яттю</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>Пам’ять місць</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>Понад задані пороги неактивні місця раніше переходять у сон, а пробудження за нагадуванням відкладається.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>Ліміт пам’яті для місць (GB, порожнє поле — ліміт контейнера)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>Поріг раннього переходу в сон (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>Поріг відкладення пробудження за нагадуванням (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>Час бездіяльності до переходу в сон (хв)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>Збереження…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>Збережено.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>Введіть число.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>Завантаження…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>Повторюємо завантаження з паузами до відновлення зв’язку.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>Керування пам’яттю доступне лише в налаштуваннях власника.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>Керування пам’яттю на цьому сервері недоступне.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>Не вдалося завантажити налаштування пам’яті.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>Оновити</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>Налаштування пам’яті змінено в іншому місці. Завантажуємо актуальні значення.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>Не вдалося підтвердити збереження. Завантажуємо актуальні значення.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>Не вдалося зберегти.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>Ліміт пам’яті контейнера</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>Це ліміт для всього контейнера. Застосування змін перезапустить BellTeam.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>Поточний ліміт</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>Пам’ять сервера</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>Без ліміту</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>Новий ліміт (GB, порожнє поле — без ліміту)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>На цьому сервері ліміт пам’яті контейнера не можна змінити в налаштуваннях.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>Застосувати й перезапустити BellTeam</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam перезапуститься. Активні місця зупиняться, а зв’язок відновиться після перезапуску. Продовжити?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>Застосувати й перезапустити</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>Не вдалося почати застосування змін.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>Зміну ліміту пам’яті ще не розпочато.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>Немає зв’язку. Очікуємо завершення перезапуску.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>Налаштуйте пам’ять для місць і ліміт для контейнера.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>Виконати</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>Вийти з облікового запису?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>Ви вийдете з BellTeam на цьому ПК. Сервер і записи розмов збережуться. Щоб продовжити, увійдіть знову.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>Скасувати ціль?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>Цю ціль буде скасовано. Розмова збережеться, а відстеження прогресу припиниться.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>Перезапустити сеанс розмови?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>Сеанс розмови цього учасника буде перезапущено. Записи розмови збережуться, а поточна робота перерветься.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Заплановане завдання «{0}» буде видалено. Результати попередніх запусків збережуться. Видалення незворотне.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>Умови використання</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Контакт: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Для BellTeam потрібні власний сервер Docker і обліковий запис ШІ (Claude, Codex тощо). Перевірте їх наявність перед реєстрацією.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>Покупки здійснюються в App Store або Google Play. Перевірити автопоновлення й скасувати підписку можна в розділі підписок магазину, де її придбано.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>Вставте сюди посилання, отримане на пристрої одного з батьків</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>Вставити й далі</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Щось пішло не так. Перевірте з’єднання й повторіть спробу за мить.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Робочий простір</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Не вдалося відкрити робочий простір: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>Відкриваємо робочий простір…</value></data>
+</root>

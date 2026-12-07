@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>Dùng địa chỉ HTTPS để đăng nhập ngoài.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Đăng nhập qua Cloudflare Access để tự động kết nối.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>Không mở được màn hình đăng nhập. Kiểm tra WebView2 Runtime và địa chỉ rồi mở lại.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Không xác nhận được kết nối sau khi đăng nhập. Hãy đóng và kiểm tra địa chỉ.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Đọc thông tin đăng nhập BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Không mở được thông tin đăng nhập. Kiểm tra WebView2 Runtime và địa chỉ rồi mở lại.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Đang mở trang đăng nhập…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Không hiển thị được chi tiết cập nhật.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Không có ảnh để hiển thị.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>Tổng kết tuần</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>Tóm tắt việc đã làm</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>Rà soát</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>Màn hình lịch này chưa được hỗ trợ.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>Trang này chưa được hỗ trợ.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>Không mở được cài đặt.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>Thêm thiết bị</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>Có thể Mac chưa có khóa này. Chọn «Thêm khóa này vào Mac» rồi dùng mật khẩu đăng nhập Mac</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>Khóa máy chủ</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>Đã lưu: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện đã chọn.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>Không lưu được vì đĩa đầy.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>Mất kết nối.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>Không đọc được mục tiêu.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>Tóm tắt thiết kế tính năng mới</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>Chỗ chưa khởi động</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>Màn hình khởi động chưa được hỗ trợ.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>Sai màn hình khởi động: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>Mất kết nối cập nhật. Đang kết nối lại.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>Tiện ích</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>Không có yêu cầu bí mật.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>Không nhận được bản chụp sơ đồ liên kết.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>Đã cùng mạng nhưng thiết bị hiển thị mã QR không phản hồi. Phần mềm bảo mật hoặc tường lửa có thể đang chặn kết nối. Hãy cho phép ứng dụng hiển thị mã QR kết nối mạng trên thiết bị đó (trên Windows, đặt mạng hiện tại thành «Riêng tư»). Sau đó, tạo mã QR mới và quét lại.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Không đọc được Approval Box.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>Không vào được trạng thái chờ kết nối.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>Không đọc được danh sách sơ đồ.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>Không đọc được danh sách mục bị chặn.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>Không mở được tác vụ từ danh sách mục bị chặn.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>Màn hình chỉnh sửa chưa được hỗ trợ.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>Không nhận được bản chụp sơ đồ.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>Không đọc được yêu cầu phê duyệt.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>Không đọc được cài đặt nhắc nhở.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>Chọn một trong các đối số sau: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>Không thể tắt thông báo. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>Không mở được trang lịch.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>Rà soát buổi sáng</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>Đang gửi phản hồi…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>Gửi chỉ dẫn</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>Đính kèm tệp</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>Khi bạn chọn một phương án, bình luận và tệp đính kèm cũng được gửi.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>Bỏ</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>Không đính kèm được. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>Tối đa 20 MB mỗi tệp.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>Approval Box không hỗ trợ loại tệp này.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>Trả lời</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>Chọn câu trả lời</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Đề xuất</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, đề xuất</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Trả lời bằng chỉ dẫn hoặc bình luận</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Đã rút</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Trả lời</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} đã rút: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} đã rút.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Đính kèm: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Đã sao chép</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Sao chép lời nhắc tiếp tục</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>Đính kèm {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>Mở lớn {0}</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Có vẻ Approval Box chưa mở. Hãy nhấn «Mở lại».</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>Chọn yêu cầu phê duyệt để xem nội dung.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>Bỏ tạm giữ</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>Tạm giữ</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>Mở trò chuyện</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>Xem trên sơ đồ</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>Diễn biến</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>Có chỉnh sửa</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>Đóng chi tiết</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· Hạn {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· Nhận lúc {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>Yêu cầu phê duyệt từ bên ngoài BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>Phiên «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Bối cảnh</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} đề xuất: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Hủy</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Từ ngoài</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Gỡ kết nối với Approval Box sẽ ngắt liên kết với sơ đồ.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>Chưa thể gỡ kết nối. Hãy đợi một chút rồi bấm lại.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>{0} với Approval Box</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>Hết thời gian chờ cấp phép. Hãy kết nối lại.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>Đã kết nối với sơ đồ. Các mục duyệt được liên kết với nhiệm vụ trên sơ đồ.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>Gỡ kết nối</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Nối với Approval Box</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>Chưa kết nối với sơ đồ. Kết nối để liên kết các mục duyệt với nhiệm vụ trên sơ đồ.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>Không đọc được trạng thái kết nối. Hãy đợi một chút rồi tải lại.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>Mở lại</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>Kết nối lại</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>Gỡ</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>Liên kết nhiệm vụ</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>Sơ đồ «{0}».</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>Mục duyệt này từng là một nhiệm vụ trên sơ đồ.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>Mục duyệt này là một nhiệm vụ trên sơ đồ. Trả lời để hoàn tất nhiệm vụ.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>Với mục duyệt liên kết với sơ đồ BellTeam, nhiệm vụ trước và sau sẽ hiện ở đây.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>Việc trước</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>Nhiệm vụ của mục duyệt</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>Việc sau</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>Mở nhiệm vụ trên sơ đồ</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>Chờ trả lời</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>Đang ẩn {1} mục duyệt từ {0}.</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>Không có mục duyệt nào khớp bộ lọc.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>Xem mục đã xong</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>Tạm hoãn {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>Đang tạm hoãn</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>Đã xử lý</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>Gấp → hạn → cũ nhất</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, đang chọn</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>Bên ngoài</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, mở trên sơ đồ</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>Đóng</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>Xong</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>Trả lời hôm nay</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>Gấp</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>Liên kết sơ đồ</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>Trực tiếp</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>Đang nối lại</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, đang hiển thị</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>, xem ở chế độ này</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>Chờ</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>Hoãn</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Không tải được ảnh đã lưu.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Hãy chọn thành viên.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Ảnh|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Chọn {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>Không tải được ảnh.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>Định dạng ảnh không khớp.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Không tải được thông tin ảnh.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Chờ hiển thị ảnh</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Ảnh nhỏ hiện tại</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Ảnh lớn hiện tại</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Đổi ảnh</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Chỉnh ảnh</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Đang kiểm tra thông tin ảnh…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Kiểm tra đã lưu</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Bỏ lựa chọn</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Tải lại thông tin ảnh</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Xóa ảnh nhỏ</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Xóa ảnh lớn (dùng lại ảnh nhỏ)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Kéo ảnh để đưa phần muốn dùng vào khung.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Phóng/thu</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Phóng/thu ảnh đại diện</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Vị trí cắt ảnh đại diện</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Gỡ ảnh</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>Đổi ảnh</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>Ảnh sẽ được gỡ khi lưu.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Không mở được màn hình chỉnh ảnh.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Định dạng ảnh đại diện không khớp.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Không tải được ảnh. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Không tải được ảnh.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Không lưu được ảnh gốc. Hãy chọn ảnh khác.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>Ảnh của {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>Không tải được ảnh của {0}.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Đã dừng thông báo. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Không xác định được bản cập nhật cần thông báo.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Có bản cập nhật. Hãy kiểm tra trong mục Update.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Không hiển thị được thông báo Windows. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Không đổi được cài đặt thông báo. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Chỉ gửi thông báo khi ứng dụng đang chạy.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Thông báo đã tắt.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>AppUserModelID của lối tắt không phải chuỗi.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>Hủy</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Lưu</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Không xác nhận được kết quả thao tác. Hãy kiểm tra trạng thái hiện tại.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Không đọc được cài đặt tính năng bổ sung. Hãy kiểm tra kết nối và xác thực.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Bật</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Điền các mục bắt buộc trước khi bật. Dữ liệu bí mật sẽ không được gửi vào cuộc trò chuyện.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Đã lưu cài đặt nhưng chưa áp dụng được. Hãy kiểm tra rồi lưu lại.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Đã lưu. Chỉ nhập khi đổi</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Chưa cài đặt</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Xóa giá trị đã lưu khi bấm Lưu</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Đã lưu cài đặt nhưng chưa áp dụng được. Hãy đóng và kiểm tra trạng thái mới nhất.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>Tin nhắn cần chuyển</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(Ảnh)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>Nơi nhận</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>Bình luận (tùy chọn)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>Bình luận</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>Đang chuyển…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>Chuyển tiếp</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Sửa</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Hủy</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Hiện chưa thể đặt mục tiêu cho thành viên này.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Mục tiêu hiện tại không cho phép thao tác {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Mục tiêu của {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>Chi tiết</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Mục cần sửa</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Không đặt</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Để trống để giữ ngân sách hiện tại.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ Đổi mục đích sẽ tính lại mức sử dụng từ đầu.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>Cuộc trò chuyện đã đổi. Hãy đóng trình sửa rồi mở lại từ mục tiêu hiện tại.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Mục đích</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Ngân sách token</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Lưu riêng mục đích và ngân sách.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Ví dụ: Sửa màn hình đăng nhập đến khi được duyệt qua ảnh chụp trên thiết bị thật</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Viết một câu mô tả khi nào coi là hoàn tất.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>Ngân sách token (tùy chọn)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>Mục tiêu</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Cập nhật mục tiêu</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Làm mới trạng thái</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ Làm mới trạng thái</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Đặt mục tiêu</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Mục tiêu đã đặt và trạng thái mới nhất lấy được.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Không tải được mục tiêu</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Hãy làm mới để kiểm tra.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Không 확인 được mục tiêu hiện tại</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Hãy làm mới trạng thái để kiểm tra.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Chưa đặt mục tiêu</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Nhận được trạng thái xác thực của AI khác.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Nhận được trạng thái xác thực của tài khoản khác.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Xác thực lại AI?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Không</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Bỏ xác thực cũ và bắt đầu</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Thông tin xác thực</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Gửi thông tin</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Không xác định được URL chính thức. Hãy làm mới trạng thái.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Không xác định được đối tượng thao tác. Hãy làm mới trạng thái.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Mã xác thực</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Đang gửi…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Gửi mã xác thực</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Mở trang chính thức</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Không mở được trang chính thức. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>Mã người dùng</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}Xác thực lại khi thành viên dừng do lỗi xác thực hoặc khi đổi tài khoản.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Đang kiểm tra…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Xác thực</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Xác thực lại</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>AI này không thể đăng nhập lại khi xác thực còn hiệu lực.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Nhận được trạng thái cài đặt của AI khác.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Đang bắt đầu…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Kết nối {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Không đọc được phản hồi của BellTeam về cài đặt nhắc việc.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Bật</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Tắt</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>Bạn không có quyền xem cài đặt nhắc việc.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>Cài đặt sơ đồ</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>Báo cho người phụ trách đang rảnh khi có việc có thể bắt đầu hoặc đang thực hiện.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>Đang tải cài đặt.</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>Không thể đổi cài đặt nhắc việc trên máy chủ này.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>Nhắc việc trên sơ đồ (mặc định)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>Áp dụng cho các sơ đồ chưa có cài đặt riêng.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>Không thể đổi mặc định nhắc việc trên máy chủ này.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>Máy chủ không thể phản hồi.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>Không đọc được cài đặt do máy chủ gửi.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>Không kết nối được máy chủ.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>Đã hết thời gian chờ máy chủ phản hồi.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>Không tải được cài đặt từ máy chủ.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} Sẽ thử lại.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>Không lưu được cài đặt.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>Đang lưu cài đặt.</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>Nhắc mỗi phút</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>Về danh sách</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>Chưa rõ</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>Tất cả sơ đồ</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>Về tất cả sơ đồ</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>Việc bị chặn</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>Phụ trách</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>Gỡ {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>Lý do</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>Người đã chặn</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>Mở {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, xong {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, xong {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Điều phối</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Xong {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Chat với điều phối</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>Không tải được phần tiếp.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>Sẽ tải lại sau ít phút.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Đóng kết nối</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Không có</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0}・{1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, do {2} đang làm</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>Nhắc</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Sơ đồ mới</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Không mở được cuộc trò chuyện. Hãy thử lại từ cửa sổ chính.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Chưa có tác vụ nào xong.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Về {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Đã ghim</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Có tác vụ bị chặn</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Nhấn để chỉ làm nổi bật tác vụ của thành viên này</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>Bị chặn</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, sơ đồ của điều phối viên</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. Về danh sách</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>Xong</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>Đang làm</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>Mở kết nối, {0} mục</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>Mở kết nối</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>Không có tác vụ kết nối.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>Đang làm</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Mở chat</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Không thể chat với thành viên ngoài danh sách.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Đến tác vụ</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Ghi chú thiết kế</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Điều kiện hoàn tất</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Quyết định</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Mở quyết định</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Cây</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Lịch sử {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Công cụ</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Đã từ chối</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Đã cho phép</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Phiên AI đã thôi chờ cấp phép.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Cho phép</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>Từ chối</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Khác (tự nhập)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Trả lời: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Phiên AI đã thôi chờ câu trả lời.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>Gửi</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Yêu cầu chọn</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Xin phép</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Tải toàn văn</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Không tải được toàn văn.{0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Chưa xác nhận được kết quả thao tác. Hãy làm mới trạng thái để kiểm tra.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Có bản cập nhật. Mở cập nhật</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Kết quả dừng</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Lỗi gửi</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>Ảnh đính kèm</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>Người nhận</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>Tin nhắn</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>Bảng chi tiết</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>Lỗi kết nối</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>Lỗi thao tác</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>Chỉnh ảnh</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>Tìm thành viên hoặc phòng</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>Giới hạn tài khoản</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>Thành viên và phòng</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>Chờ duyệt</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Độ rộng thanh bên</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Lý do không thể khởi động</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Trò chuyện</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>Đang xử lý</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>Kết nối lại</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Dùng ảnh</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>Tạo phòng</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>Không tìm thấy</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>Cùng đội, chung bàn làm việc.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>Chọn thành viên hoặc phòng bên trái để bắt đầu trò chuyện.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>Tìm  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>Gửi  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>Thử gửi tin nhắn đầu tiên nhé.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>Không tải được cuộc trò chuyện</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>Nhập tin nhắn…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>Thêm</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>Đính kèm ảnh. Có thể thả vào đây hoặc dán vào ô nhập.</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter để gửi · Shift+Enter để xuống dòng</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>Dừng thao tác hiện tại</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>Gửi (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>Bảng chi tiết (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>Xuất cuộc trò chuyện</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>Xóa tìm kiếm</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>Tìm thành viên hoặc phòng (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>Lịch (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>Mục tiêu (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>Sơ đồ liên hệ (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>Sơ đồ (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>Cài đặt (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>Hủy trả lời</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>Đổi máy chủ?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>Bạn sẽ đăng xuất khỏi máy chủ hiện tại và quay lại màn hình nhập máy chủ.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>Đính kèm tệp</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>Mọi tệp|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>Không đọc được ảnh đã dán.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Đăng nhập Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>Đăng ký thông báo</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Đăng nhập web</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>Xác minh gói đăng ký BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>Máy chủ đã lưu</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>Tệp JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>Không lưu được vị trí cửa sổ. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>Hãy đợi thao tác hoàn tất rồi đổi máy chủ.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>Hãy đợi thao tác hoàn tất rồi mở cuộc trò chuyện.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên trong sơ đồ kế hoạch. Hãy tải lại danh sách thành viên và phòng.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên trong sơ đồ quan hệ. Hãy tải lại danh sách thành viên và phòng.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>Không mở được màn hình đăng nhập. Hãy kiểm tra máy chủ và WebView2 Runtime.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>Hãy kết nối với máy chủ của thông báo rồi mở Trung tâm cập nhật.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>Hãy kết nối với máy chủ của thông báo rồi mở cuộc trò chuyện.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>Hãy đợi thao tác hoàn tất rồi mở thông báo.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện trong thông báo. Hãy tải lại danh sách thành viên và phòng.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>Không đổi được trạng thái ghim. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>Tin nhắn mới</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>Mới nhất</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>Thêm thành viên</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>Hãy đợi thao tác hoàn tất rồi chuyển màn hình.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>Liên lạc giữa thành viên</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>Tạo phòng</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>Sửa phòng</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>Hướng dẫn cài máy chủ</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>: Trả lời trích đoạn</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>: Trả lời</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>Trò chuyện với {0}</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>Không mở được liên kết. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Không hỗ trợ hiển thị phần tử Markdown: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Xóa</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Tên</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Thành viên</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Ảnh</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Thiết bị và thư mục</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Xuất thân, ngoại hình, quan hệ</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Tính cách, lối suy nghĩ</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Giọng điệu</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Việc phụ trách</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Hồ sơ</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Tên phòng</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Tên gọi</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>VD: Xây dựng hạ tầng</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>Việc chung của phòng</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>Nội dung thảo luận và công việc của phòng</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>Phòng</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Thành viên tham gia</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Tìm theo tên, chức vụ</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Chức vụ</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>Xóa phòng</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>VD: Ứng dụng BellTeam cho Apple</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Màu chủ đề</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Tím</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Hồng</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>Chàm</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Đổi ảnh nhỏ</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Không tải được danh sách mô hình.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Sửa thành viên</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>Bỏ {0}</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>Thêm {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (hiện tại)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Mô hình</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Mức suy luận</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID mô hình</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Khóa cài đặt AI</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>Chọn từ tất cả thành viên ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>Không tìm thấy</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Xem kết quả xóa</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Xóa thành viên</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Chỉnh lại ảnh nhỏ</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Đổi ảnh lớn</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Chỉnh lại ảnh lớn</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Dùng lại ảnh nhỏ làm ảnh lớn</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>Thành viên tham gia ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>Chưa có ai. Thêm thành viên ở bên dưới.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Mặc định của CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Khác</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>Chế độ nhanh</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>Cài trong mục «Xác thực AI» ở phần Cài đặt.</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>Khóa</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Thư mục nhà</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Lên</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Vị trí hiện tại</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Dùng thư mục này</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Tên thư mục</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Tạo</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Thư mục mới</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Đang tải danh sách thiết bị…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Quản lý thiết bị</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Chọn thư mục</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Nhập đường dẫn</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Cách khác</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>BellTeam này</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (chưa đăng ký)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>BellTeam này chưa hỗ trợ đăng ký thiết bị.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>BellTeam này chưa hỗ trợ cài đặt thiết bị cho thành viên.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Thiết bị đã lưu “{0}” không có trong danh sách đăng ký. Hãy chọn thiết bị khác hoặc đăng ký lại.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Chưa chọn</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Chạy ngay trong BellTeam này như trước.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Chỗ chạy của Bot sẽ khởi động trong thư mục này trên thiết bị đã chọn. Dùng đường dẫn tuyệt đối trên thiết bị. Không tạo tệp BellTeam tại đó.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Nơi chạy</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>Trả lời kèm trích dẫn</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Bản sao</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>{0} ảnh</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Trả lời {0}: {1}. Nhấn để đến tin nhắn gốc.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>Sao chép tin nhắn này</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>Chuyển tiếp tin nhắn này</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Trả lời</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Trả lời tin nhắn này</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Không đọc được trạng thái xác thực.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Đã xác thực. Hãy xác nhận để trò chuyện với người hướng dẫn.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>Hãy xem các bước xác thực.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Xác thực thất bại. Hãy xem lý do hiển thị.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Đang chờ hoàn tất xác thực chính thức.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Bắt đầu với BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Chọn AI dùng đầu tiên rồi xác thực trên trang chính thức. Sau đó, bạn có thể trò chuyện với người hướng dẫn để thiết lập.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Xác thực chính thức</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Xác nhận và bắt đầu</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Cập nhật trạng thái xác thực</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Đổi AI</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>Đổi máy chủ</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Màn hình xác thực đã cập nhật. Hãy kiểm tra trạng thái trước khi tiếp tục.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Hãy hoàn tất xác thực chính thức rồi kiểm tra lại.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>Không mở được trang. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Không tìm thấy cài đặt tích hợp 1Password.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token tài khoản dịch vụ</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Xem cách tạo</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Sau khi lưu, token sẽ không hiện trên màn hình hay được gửi vào cuộc trò chuyện.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Không tải được cài đặt</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Dán token bắt đầu bằng ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Đang kiểm tra kết nối…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Đã lưu. Không cập nhật được màn hình ({0}).</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Lưu và kiểm tra kết nối</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>Kết nối 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI và thao tác</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Độ sâu suy luận {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Nhanh</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Xem màn hình Bot</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Khởi động lại phiên trò chuyện</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>Đọc tiếp</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Tùy chọn ảnh lớn</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Tùy chọn ảnh nhỏ</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Trực tuyến</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Ngoại tuyến</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Mở sơ đồ “{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Đang khởi động lại…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Không tải được ảnh lớn.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Đang lưu ảnh…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Kiểm tra kết quả lưu {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Bỏ lựa chọn {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Chọn thành viên hoặc phòng để xem chi tiết tại đây.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Đã khởi động lại cuộc trò chuyện.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Ảnh tiếp (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Ảnh {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Đóng (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Lưu ảnh</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Chia sẻ</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Chia sẻ ảnh</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Ảnh trước</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Ảnh trước (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Ảnh tiếp</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Không tải được ảnh</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Ảnh (*{0})|*{1}|Tất cả tệp (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>Không lưu được. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>Không chia sẻ được. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Mở {0} ảnh</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Mở ảnh</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Đang tải ảnh…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Lọc theo tên hoặc kho</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Cách nhập</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Không xác nhận được kết quả đăng ký. Hãy đóng và kiểm tra trạng thái mới nhất.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Nhập thông tin bí mật</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Trạng thái trả lời không rõ: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Mở ô nhập bảo mật</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Đã đăng ký</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Đã hủy nhập</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Trạng thái nhập không rõ: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Không báo được cho AI. Hãy báo đã xong trong cuộc trò chuyện.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Yêu cầu lựa chọn</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Từ chối nhập</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>Tự chạy, không cần gọi AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Xóa lịch này?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Chạy ngay</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Lịch của {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Hãy chọn người phụ trách.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Hãy nhập ngày giờ chạy.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>CN</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>T2</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>T3</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>T4</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>T5</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>T6</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>T7</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Một lần</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Mỗi giờ</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Mỗi ngày</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Mỗi tuần</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Mỗi vài ngày</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Mỗi vài giờ</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>Biểu thức cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} phút</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Sửa lịch</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Thêm lịch</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Việc sắp tới của đội.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Không tải được lịch</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>Hãy tải lại.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Chưa có lịch</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Bấm + ở góc trên bên phải để thêm.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Thành viên / Phòng</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>Lặp lại</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Ngày chạy</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Giờ chạy</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Ngày giờ chạy</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>Phút trong giờ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>Giờ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Mỗi {0} ngày</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>Ngày bắt đầu</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Mỗi {0} giờ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Từ {0} giờ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Đến {0} giờ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>Phút chạy</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Tên lịch</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>Thời điểm</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Loại</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>Chỉ thị cho AI</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Lệnh</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Nội dung yêu cầu</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Lệnh cần chạy</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>Xem và sửa lệnh</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>Lịch</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Giảm</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Tăng</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (giờ)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (phút)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Đang xin quyền</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Số {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Màn hình {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Hủy</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>OK</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Ngắt</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Số</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Trái</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Lên</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Xuống</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Phải</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Về hồ sơ</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Màn hình Bot</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Chỉ hiện dần</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Lần lượt trượt lên</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Cần xử lý</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Bạn</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>Phạm vi {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>Đang bỏ…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>Tiến trình không tính là đang làm việc</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>Bỏ «{0}» khỏi danh sách? Khi đó, phiên AI chạy tiến trình này sẽ được tính là đang làm việc.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>Không tải được danh sách.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>Không tải được danh sách mới nhất. Đang hiển thị danh sách đã tải trước đó.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} Sẽ tự tải lại.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>Tiến trình không tính</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>Đề xuất chờ phê duyệt</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Trả lời trong Approval Box để cập nhật danh sách.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>Hãy chọn mô hình cho {0}.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>Điều kiện của AI chính trùng với cấu hình khác.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>CLI này không có mô hình để chọn.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (đã lưu)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>Không chỉ định</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>Dự phòng khi chạm giới hạn</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>Mọi mức suy luận</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>Không có AI dự phòng</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>Chưa có cấu hình.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>Đưa lên</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>Đưa xuống</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>Hãy chọn mô hình cho từng cấu hình.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>Điều kiện của AI chính trùng nhau ở cấu hình {0} và {1}.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>Hãy đăng nhập với tư cách chủ sở hữu để dùng tùy chọn này.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>Phiên bản máy chủ này không hỗ trợ cấu hình AI dự phòng.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>Không tải được cài đặt. Đang chờ kết nối lại.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>Sửa cấu hình</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>Áp dụng</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>Thêm AI dự phòng</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>Cấu hình hiện lưu trên máy chủ</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>Xem cấu hình đang sửa</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>Dùng cài đặt máy chủ</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>Ghi đè bằng cài đặt đang sửa</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>Khi AI chính chạm giới hạn sử dụng, hệ thống thử từng AI dự phòng từ trên xuống.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>Đang tải cài đặt…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>Mẫu  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>Thêm mẫu</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>Cài đặt đã được lưu ở màn hình khác. Nội dung bạn nhập vẫn còn.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>Điều kiện của AI thường dùng bị trùng. Hãy đổi mô hình hoặc mức suy luận.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>Có mẫu không lưu được. Hãy kiểm tra mô hình và mức suy luận của từng mẫu.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>Không tải được danh sách mô hình.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>Tải lại danh sách</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>AI thường dùng</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>AI dự phòng {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Chính sách riêng tư</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Hỗ trợ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>Kết nối hiện tại</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>Máy chủ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>Đổi máy chủ? Thiết bị này sẽ ngừng nhận thông báo. Cuộc trò chuyện và cài đặt vẫn còn trên máy chủ.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>Đổi máy chủ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>Cách đăng nhập</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>Trực tiếp, cùng mạng</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>Kết nối máy chủ khác</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>Bạn sẽ về màn hình chọn máy chủ. Cuộc trò chuyện và cài đặt vẫn còn trên máy chủ.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>Đăng xuất</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Không đọc được cài đặt của PC này. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Cách mở cuộc trò chuyện</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Không lưu được cài đặt này. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Có hiệu lực khi mở lại cuộc trò chuyện.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Tính năng chưa thiết lập sẽ tắt. Bạn cũng có thể thiết lập qua chat với trợ lý hướng dẫn.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>Đang dùng</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Không kiểm tra được tài khoản Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Danh sách tài khoản không có mục Claude.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Lịch sử trò chuyện tách riêng với tài khoản đầu tiên</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Đang kiểm tra các loại AI.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Không kiểm tra được các loại AI.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Làm mới</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Không thể cài thông báo ở màn hình này.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Khi ứng dụng đang chạy, PC này sẽ hiện thông báo khi thành viên liên hệ.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Ngừng nhận trên thiết bị này</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>Nhận trên thiết bị này</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Đang đăng ký…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>Không tải được cài đặt 1Password. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>Phiên bản máy chủ này không hỗ trợ tích hợp 1Password.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>Quy tắc nhóm</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>Thay toàn bộ nội dung. Mọi thành viên trong nhóm đều phải làm theo các chỉ dẫn này khi làm việc với bạn.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>Toàn bộ quy tắc</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>Không lưu được quy tắc. Nội dung bạn nhập vẫn còn. Hồ sơ không bị ảnh hưởng.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Hãy nhập tên.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>Đang lưu…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Đã lưu</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Không lưu được hồ sơ. Nội dung bạn nhập vẫn còn.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>Thêm liên kết</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>Xóa liên kết</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>Chỉnh sửa</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>Chưa có quy tắc. Chọn “Chỉnh sửa” để thêm.</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>Không tải được quy tắc. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Dừng mọi AI</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Không tải được trạng thái dừng toàn bộ. Hãy kiểm tra kết nối rồi thử lại.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Kiểm tra lại</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Thao tác thất bại. Vui lòng đợi một lát rồi thử lại.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Không cập nhật được trạng thái. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Khi bật, hệ thống gửi lệnh dừng cho mọi thành viên và ngừng nhận yêu cầu mới. Bạn vẫn có thể đọc các cuộc trò chuyện.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>Đang tải danh sách mô hình…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>Bản tóm tắt có thể chưa được tạo ngay sau khi lưu. Xem trạng thái trong danh sách thành viên.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>Cài đặt đã lưu: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>Phiên bản máy chủ này không hỗ trợ cài đặt này.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>Vui lòng chọn</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (ngoài danh sách hiện tại)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>Mặc định CLI (không đặt mức suy luận)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Quy tắc cấm</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI kiểm tra các quy tắc này trước khi dùng công cụ. Bạn chỉ có thể xem quy tắc mặc định và có thể sửa quy tắc bổ sung tại đây. Sau khi lưu, thay đổi có hiệu lực từ lần gọi công cụ tiếp theo.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Đang tải quy tắc cấm…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Chỉ chủ sở hữu mới xem được quy tắc cấm.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Máy chủ này chưa hỗ trợ quy tắc cấm.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Chưa truy cập được quy tắc cấm. Đang chờ máy chủ sẵn sàng.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Không tải được quy tắc cấm: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Quy tắc mặc định (chỉ đọc)  {0} mục</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Quy tắc bổ sung</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Nhập quy tắc bổ sung. Để trống rồi lưu sẽ xóa toàn bộ quy tắc bổ sung.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Quy tắc bổ sung đã lưu  {0} mục: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Chưa lưu quy tắc bổ sung nào.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Đang kiểm tra…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Hợp lệ. Chưa lưu.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Dòng {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Đã lưu. Có hiệu lực từ lần gọi công cụ tiếp theo.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Chưa lưu vì quy tắc không hợp lệ.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Quy tắc cấm đã thay đổi ở màn hình khác. Nội dung bạn nhập vẫn còn.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Tải bản mới nhất</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Lưu đè nội dung này</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Không xác nhận được đã lưu hay chưa. Nội dung bạn nhập vẫn còn. Hãy lưu lại.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Cách xử lý: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Chặn</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Cảnh báo</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Chỉ ghi log</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Không gửi được: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Không thể mở ở màn hình này.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Chi phí và hợp đồng máy chủ, AI</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>Chưa có địa chỉ kết nối. Mở BellTeam để đặt địa chỉ rồi chia sẻ lại.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>Đang chia sẻ…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>Chia sẻ qua BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>Đang kết nối…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>Nội dung chia sẻ</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>Từ {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 ảnh</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>Đã bỏ qua {0} tệp vì chưa thể gửi tệp không phải ảnh hoặc ảnh quá lớn.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Nơi nhận</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Không kết nối được để mở cửa sổ hiện có. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+これセットアップしたい</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Không sao chép được. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Luôn bên đội của bạn.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Đăng nhập để bắt đầu</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Kết nối an toàn qua Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Không mở được trình duyệt. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Không tìm thấy tài liệu tích hợp {0}.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Thiếu {0} trong product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Nhờ AI thiết lập</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Gửi URL GitHub và yêu cầu cho AI có thể thao tác trên PC.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Sao chép URL và yêu cầu</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Mở GitHub trong trình duyệt</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Mở hướng dẫn và tệp tải về trên PC</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>Sao chép URL hướng dẫn</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Chạy BellTeam trên PC hoặc máy chủ của bạn rồi kết nối từ ứng dụng này.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Dùng lần đầu</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Từ cài đặt Docker đến kết nối ứng dụng</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Đã có máy chủ</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Nhập http://localhost:18891 nếu cùng máy, hoặc URL BellTeam trong LAN trên iPhone/iPad. Kết nối từ xa dùng HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL kết nối BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Không kết nối được với BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Kiểm tra xem máy chủ có đang chạy và thiết bị này có cùng mạng không, rồi thử lại.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>Địa chỉ {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Đang mở BellTeam</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Gỡ {1} của “{0}”?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Sau khi gỡ, bạn chỉ kết nối lại được khi thiết lập lại khóa. Các ô đang chờ nhập cũng sẽ bị hủy.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Sau khi gỡ, tác vụ cần sudo sẽ dừng cho đến khi thiết lập lại khóa. Các ô đang chờ nhập cũng sẽ bị hủy.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Xóa đăng ký “{0}”?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Cài đặt của các thành viên dùng thiết bị này và tin nhắn chưa chuyển đến vẫn được giữ. Hãy chọn lại mục “Thiết bị và thư mục” cho các thành viên đó sau.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Xóa đăng ký</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>Chưa kiểm tra</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Đã thay đổi</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Đã tin cậy</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Kiểm tra PC này</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>Nếu {0} đó chưa có ứng dụng BellTeam hoặc không xác minh được, hãy nhập dấu vân tay lấy từ thiết bị.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>Xác minh khóa máy chủ</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Dùng dấu vân tay để xác minh thiết bị kết nối đúng là “{0}”. Chạy lệnh sau trên thiết bị đó rồi nhập dấu vân tay bắt đầu bằng “SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Cách xác minh</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Dấu vân tay từ máy chủ</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Dấu vân tay từ thiết bị</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam đọc lại khóa thiết bị và chỉ tin cậy lại nếu dấu vân tay trùng với giá trị đã nhập. Nếu khác, mọi thứ giữ nguyên.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Hãy thiết lập khóa SSH trước để BellTeam có thể đọc khóa máy chủ của thiết bị.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Đã đặt</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Bắt buộc để kết nối thiết bị.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Tùy chọn. Thiết bị của bạn không cần khóa này.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Đang chờ nhập. Nếu đã đóng ô nhập, chọn “{0}” để mở lại.</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>Mở Tính năng tùy chọn</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>Không mở được Cài đặt. Trên Windows, mở “Cài đặt &gt; Hệ thống &gt; Tính năng tùy chọn”.</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Hướng dẫn từ máy chủ: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Kết nối: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Thêm khóa này vào {0}</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>Máy chủ</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Tên người dùng</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Cổng</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Chủ thiết bị</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Địa chỉ</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Đang kiểm tra…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Kiểm tra kết nối</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Kết nối SSH một lần rồi ngắt ngay. Các ghế của thành viên sẽ không khởi động.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Kết nối</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Khóa máy chủ giúp xác minh bạn đang kết nối đúng thiết bị. Khóa chỉ được tin cậy khi dấu vân tay trùng với dấu lấy từ thiết bị.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Khóa</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Chỉ nhập khóa vào ô riêng. Bạn có thể chọn tham chiếu 1Password trước. Nội dung khóa và tham chiếu không hiện ở đây hay trong hội thoại.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>Lần kiểm tra</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Cập nhật Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>Xóa đăng ký thiết bị</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Chưa có thiết bị. Đăng ký máy Mac, PC Windows hoặc máy Linux để chạy các ghế của thành viên.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Thiết bị đã đăng ký</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Dùng để chạy các ghế của thành viên trên máy Mac, PC Windows hoặc máy Linux bên ngoài BellTeam. Chỉ trạng thái khóa được hiển thị.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Không tìm thấy đăng ký thiết bị này. Quay lại danh sách và tải lại.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Sửa các ô báo đỏ.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Tin cậy</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Trùng dấu vân tay đã nhập</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Không trùng dấu vân tay đã nhập</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam cần bước này để kết nối qua SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Đây là {0} của bạn. Thành viên có thể dùng tài khoản Claude của bạn.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Đây là {0} của người khác. Thành viên dùng phiên đăng nhập Claude trên thiết bị đó. Tài khoản của bạn không được chia sẻ.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Sau khi đăng ký, thiết lập khóa SSH và khóa sudo trên màn hình thiết bị. Không nhập nội dung khóa ở đây.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Sau khi đăng ký, thiết lập khóa SSH trên màn hình thiết bị. Windows không dùng khóa sudo. Không nhập nội dung khóa ở đây.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>Sửa thiết bị</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Thêm PC này</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Địa chỉ SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Chọn hệ điều hành của thiết bị. Định dạng đường dẫn thư mục và hướng dẫn kết nối tùy theo hệ điều hành.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>Thiết bị của tôi</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>Chủ thiết bị</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>Nhập địa chỉ và tên người dùng của PC này. Bạn có thể sửa sau.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID thiết bị</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>Tên cố định, chỉ dùng chữ a–z, số và dấu gạch nối.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>ID thiết bị cố định.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Có tính năng cần kiểm tra</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Chọn mục cập nhật</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Chưa thể áp dụng bản cập nhật này. Vui lòng kiểm tra lại sau.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Tôi xác nhận chat và xử lý sẽ tạm dừng</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Thông báo: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID yêu cầu: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Tiếp nhận: {1} / Thực thi: {2} / Kiểm tra vận hành: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Lần cập nhật này</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Lần cập nhật trước</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID kế hoạch: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Hết hạn: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Kết quả thao tác đã lưu</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Tiếp nhận: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Lỗi tải: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Máy chủ: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Đang chạy: {0} / Bản phát hành: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>So sánh: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Không thể cập nhật ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Không dùng được{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Tác vụ mới nhất: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Nhật ký tác vụ</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Thao tác chưa hoàn tất. Xem «Chi tiết».</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Thử cập nhật lại</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Xem trạng thái</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Chọn cập nhật khác</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Trạng thái tác vụ</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Trạng thái: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID tác vụ: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Tính năng</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Lỗi tải kế hoạch cập nhật. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Lỗi tính năng</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Đã xử lý</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Có lỗi</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Khởi động lại liên tục · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Số lần khởi động lại: {0} / Khoảng đo (giây): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Chưa ghi nhận</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Mã thoát gần nhất: {0} / Tín hiệu: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Lý do gần nhất: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Chưa xác nhận được kết quả cập nhật. Sẽ tra lại yêu cầu cũ, không gửi lại lệnh cập nhật. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, làm việc từ {1} phút trước</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, người nhận yêu cầu</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} gửi yêu cầu cho {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Chưa có thành viên nào hoạt động</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>Mở chat</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>Sơ đồ liên hệ</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Lỗi sơ đồ liên hệ: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Máy chủ này chưa hỗ trợ sơ đồ liên hệ</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Đang kết nối lại…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Lỗi đọc phản hồi sơ đồ liên hệ. Đang kết nối lại…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Chưa tải được một số thông tin</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Không mở được cửa sổ chính: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>Vào máy chủ</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>Vào bằng mã máy chủ</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>Mã (4-4-5 ký tự)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>Vào bằng mã</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>Đổi máy chủ</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>Không thể kiểm tra máy chủ này hỗ trợ thao tác phiên nào.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>Không tải được danh sách thao tác phiên được hỗ trợ. {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan tắt</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Đổi chế độ</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Đổi chế độ tương tác đã lưu</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok chưa hỗ trợ chế độ Plan.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Có xác nhận</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Đổi chế độ thực thi đã lưu</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Mô hình mặc định</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>Sửa cài đặt mô hình đã lưu</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>Trạng thái phiên</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>Đang kiểm tra thao tác phiên được hỗ trợ…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>Đang tải trạng thái phiên…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>Loại AI: {0} / Trạng thái: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast bật</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast tắt</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>Cài đặt đã lưu: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>Chế độ đã lưu: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>Mô hình đang dùng: {0} / Mức suy luận: {1} / Chế độ: {2} / Phê duyệt: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>MCP riêng của phiên</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>Trạng thái phiên của {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>Kết nối lại MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>Tự động phê duyệt</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>Đã lưu cài đặt mô hình. Xem cài đặt đang áp dụng trong «Trạng thái phiên».</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>Cài đặt đã lưu của {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>Cập nhật thao tác được hỗ trợ</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>Chưa xác nhận được việc lưu chế độ mới.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>Đã lưu cài đặt và gửi thay đổi đến phiên đang chạy. Xem giá trị đang áp dụng trong «Trạng thái phiên».</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>Đã lưu cài đặt. Chưa xác nhận phiên đang chạy đã áp dụng.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>Phiên này chưa hỗ trợ {0}.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>Hiện chưa dùng được {0}.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>Đồng bộ hạn mức đã gỡ</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Đồng bộ hạn mức ({1}) đã được gỡ trong {0} của Claude sang BellTeam?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Đồng bộ hạn mức ({0}) đã được gỡ trên Antigravity sang BellTeam?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>Mọi mô hình</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>Phiên bản này chưa hỗ trợ đồng bộ hạn mức đã gỡ.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>Chưa có hạn mức nào được gỡ. Đã cập nhật danh sách.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>Đã ghi nhận {0} lượt gỡ hạn mức. Giới hạn hiện tại là {1}.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>Không thể áp dụng việc gỡ giới hạn sử dụng. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Xóa xác thực</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Xóa xác thực {0} của Claude? Các chỗ đang chạy sẽ dùng xác thực hiện tại đến khi khởi động lại. Hãy đăng nhập lại để dùng tiếp.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Đã xóa xác thực {0} của Claude.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Phiên bản máy chủ này không hỗ trợ xóa xác thực.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Không thể xóa xác thực. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>Chờ phản hồi</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>Đang chạy</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>Đã dừng</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>Chưa xác minh</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>Đọc lịch sử chạy</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>Xem và phản hồi yêu cầu phê duyệt</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>Phản hồi thẻ câu hỏi và phê duyệt</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>Đổi chế độ chạy</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>Lấy chi tiết chỗ</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>Nén hội thoại</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>Rà soát</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>Thao tác MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>Hoàn tác thay đổi</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>Trạng thái chỗ</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>Hỗ trợ theo thao tác</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>Không tìm thấy thành viên này.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>Hiện chưa xem được chi tiết chỗ.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>Có hỗ trợ</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>Không hỗ trợ</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>Đang xử lý</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>Đang ngủ</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Thay đổi tệp</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Trước khi sửa</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Sau khi sửa</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Nội dung vượt giới hạn hiển thị nên đã lược bớt.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Mã thoát {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Tự chọn người trả lời trong phòng</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Gửi thông báo từ máy chủ</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Kết nối ngoài (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Hiển thị suy nghĩ của AI</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>Chẩn đoán và nhật ký lỗi</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>Đã tìm thấy BellTeam đang chạy trên PC này</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>Kết nối BellTeam trên PC này</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>Người nhận mặc định</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>Tin nhắn gửi đi khi chưa chọn người nhận sẽ đến thành viên này.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>Tin nhắn gửi đi khi chưa chọn người nhận sẽ đến thành viên này ({0}).</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>Thành viên đầu tiên</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>Quản lý bộ nhớ</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>Bộ nhớ cho các chỗ</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>Khi mức dùng bộ nhớ vượt ngưỡng, các chỗ rảnh sẽ ngủ sớm hơn và việc đánh thức chỗ đang ngủ theo lời nhắc sẽ được hoãn.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>Giới hạn bộ nhớ cho các chỗ (GB, để trống để dùng giới hạn của container)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>Ngưỡng cho chỗ ngủ sớm (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>Ngưỡng hoãn đánh thức theo lời nhắc (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>Thời gian chỗ có thể rảnh trước khi ngủ (phút)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>Đang lưu…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>Hãy nhập số.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>Sẽ thử tải lại định kỳ đến khi kết nối được.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>Chỉ chủ sở hữu mới có thể quản lý bộ nhớ trong phần cài đặt.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>Máy chủ này không hỗ trợ quản lý bộ nhớ.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>Không tải được cài đặt bộ nhớ.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>Cài đặt bộ nhớ đã được sửa ở nơi khác. Đang tải giá trị mới nhất.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>Chưa xác nhận được đã lưu. Đang tải giá trị mới nhất.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>Không lưu được.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>Giới hạn bộ nhớ container</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>Đây là bộ nhớ dành cho toàn bộ container. BellTeam sẽ khởi động lại khi áp dụng.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>Giới hạn hiện tại</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>Bộ nhớ máy chủ</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>Không giới hạn</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>Giới hạn mới (GB, để trống nếu không giới hạn)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>Máy chủ này không cho đổi giới hạn bộ nhớ container trong phần cài đặt.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>Khởi động lại BellTeam để áp dụng</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam sẽ khởi động lại. Các chỗ đang chạy sẽ dừng và kết nối sẽ gián đoạn đến khi khởi động xong. Tiếp tục?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>Khởi động lại để áp dụng</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>Hủy</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>Không thể bắt đầu áp dụng.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>Chưa bắt đầu đổi giới hạn bộ nhớ.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>Chưa kết nối được. Đang chờ khởi động lại xong.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>Nguyên nhân: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>Đặt giới hạn bộ nhớ cho các chỗ và cho container.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>Thực hiện</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>Đăng xuất?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>Bạn sẽ đăng xuất khỏi BellTeam trên PC này. Máy chủ và lịch sử hội thoại vẫn được giữ. Hãy đăng nhập lại để dùng tiếp.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>Hủy mục tiêu?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>Mục tiêu này sẽ bị hủy. Lịch sử hội thoại vẫn được giữ. Tiến độ mục tiêu sẽ ngừng được theo dõi.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>Khởi động lại phiên hội thoại?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>Phiên hội thoại của thành viên này sẽ khởi động lại. Lịch sử hội thoại vẫn được giữ. Công việc đang chạy sẽ bị gián đoạn.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Lịch «{0}» sẽ bị xóa vĩnh viễn. Các kết quả đã có vẫn được giữ.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>Vận hành: kitepon.dev　Liên hệ: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Để dùng BellTeam, bạn cần có máy chủ Docker do bạn tự chuẩn bị và tài khoản AI của mình (như Claude hoặc Codex). Hãy kiểm tra trước khi đăng ký.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>Bạn có thể mua qua App Store hoặc Google Play. Để kiểm tra gia hạn tự động hoặc hủy gói đăng ký, hãy vào mục quản lý gói đăng ký ở cửa hàng đã mua.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>Dán vào đây liên kết nhận được trên thiết bị chính</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>Dán và tiếp tục</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Đã xảy ra lỗi. Hãy kiểm tra kết nối, đợi một lát rồi thử lại.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Không gian làm việc</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Không mở được không gian làm việc: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>Đang mở không gian làm việc…</value></data>
+</root>

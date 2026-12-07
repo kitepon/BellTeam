@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>ബാഹ്യ ലോഗിന് HTTPS വിലാസം നൽകുക.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Cloudflare Access വഴി ലോഗിൻ ചെയ്യുക. തുടർന്ന് സ്വയം കണക്റ്റാകും.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>ലോഗിൻ പേജ് തുറക്കാനായില്ല. WebView2 Runtime-ഉം വിലാസവും പരിശോധിച്ച് വീണ്ടും തുറക്കുക.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>ലോഗിന് ശേഷമുള്ള കണക്ഷൻ സ്ഥിരീകരിക്കാനായില്ല. അടച്ച് വിലാസം പരിശോധിക്കുക.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>BellTeam ലോഗിൻ വിവരങ്ങൾ വായിക്കുന്നു</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>ലോഗിൻ വിവരങ്ങൾ തുറക്കാനായില്ല. WebView2 Runtime-ഉം വിലാസവും പരിശോധിച്ച് വീണ്ടും തുറക്കുക.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>ലോഗിൻ പേജ് തുറക്കുന്നു…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>അപ്‌ഡേറ്റ് വിശദാംശങ്ങൾ കാണിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>കാണിക്കാൻ ചിത്രമില്ല.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>ആഴ്ചാവലോകനം</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>進んだ仕事をまとめる</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>നിരീക്ഷണം</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>ഈ ഷെഡ്യൂൾ സ്ക്രീനിന് പിന്തുണയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>ഈ പേജിന് പിന്തുണയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>ക്രമീകരണങ്ങൾ തുറക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>ഉപകരണം ചേർക്കുക</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>ഈ കീ Mac-ൽ ചേർത്തിട്ടില്ലായിരിക്കാം. «ഈ Mac-ൽ കീ ചേർക്കുക» വഴി Mac ലോഗിൻ പാസ്‌വേഡ് ഉപയോഗിച്ച് ചേർക്കാം</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>ഹോസ്റ്റ് കീ</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>സേവ് ചെയ്തു: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>നിർദിഷ്ട സംഭാഷണം കണ്ടെത്തിയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>സേവ് ചെയ്യാനായില്ല. ഡിസ്ക് നിറഞ്ഞു.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>കണക്ഷൻ വിച്ഛേദിച്ചു.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>ലക്ഷ്യം വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>新機能の設計をまとめる</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>സീറ്റ് ആരംഭിച്ചിട്ടില്ല</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>ഈ സ്റ്റാർട്ടപ്പ് സ്ക്രീനിന് പിന്തുണയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>അപ്രതീക്ഷിത സ്റ്റാർട്ടപ്പ് സ്ക്രീൻ: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>അപ്‌ഡേറ്റ് കണക്ഷൻ വിച്ഛേദിച്ചു. വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>അധിക ഫീച്ചറുകൾ</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>രഹസ്യ അഭ്യർഥനയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>ബന്ധചിത്രത്തിന്റെ സ്നാപ്പ്ഷോട്ട് ലഭിച്ചില്ല.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>ഒരേ നെറ്റ്‌വർക്കിലാണ്, പക്ഷേ QR കാണിക്കുന്ന ഉപകരണം പ്രതികരിക്കുന്നില്ല. അവിടത്തെ സുരക്ഷാ സോഫ്റ്റ്‌വെയറോ ഫയർവാളോ കണക്ഷൻ തടയുന്നുണ്ടാകാം. ആ ഉപകരണത്തിൽ QR കാണിക്കുന്ന ആപ്പിന് നെറ്റ്‌വർക്ക് അനുമതി നൽകുക (Windows-ൽ നെറ്റ്‌വർക്ക് «Private» ആക്കുക). തുടർന്ന് പുതിയ QR കാണിച്ച് വീണ്ടും സ്കാൻ ചെയ്യുക.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Approval Box വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>ലിങ്കിനായുള്ള കാത്തിരിപ്പ് തുടങ്ങിയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>ചാർട്ട് പട്ടിക വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>തടസ്സപ്പെട്ടവയുടെ പട്ടിക വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>തടസ്സപ്പെട്ടവയുടെ പട്ടികയിൽ നിന്ന് ടാസ്‌ക് തുറക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>ഈ എഡിറ്റ് സ്ക്രീനിന് പിന്തുണയില്ല.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>ചാർട്ടിന്റെ സ്നാപ്പ്ഷോട്ട് ലഭിച്ചില്ല.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>തീരുമാന അഭ്യർഥന വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണങ്ങൾ വായിക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>ആർഗ്യുമെന്റുകളിൽ ഒന്ന് നൽകുക: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>അറിയിപ്പുകൾ അടയ്ക്കൽ പൂർത്തിയായില്ല. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>ഷെഡ്യൂൾ പേജ് തുറക്കാനായില്ല.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>രാവിലെ അവലോകനം</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>മറുപടി അയയ്ക്കുന്നു…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>നിർദേശം അയയ്ക്കുക</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>ഫയൽ ചേർക്കുക</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുത്താൽ ഇവിടത്തെ കുറിപ്പും ചേർത്ത ഫയലുകളും ഒപ്പം അയയ്ക്കും.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>നീക്കുക</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>ഫയൽ ചേർക്കാനായില്ല. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>ഫയലിന് പരമാവധി 20MB.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>ഈ ഫയൽ തരം Approval Box സ്വീകരിക്കില്ല.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>മറുപടി നൽകുക</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>മറുപടി തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>ശുപാർശ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, ശുപാർശ</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>നിർദേശമോ കുറിപ്പോ എഴുതി മറുപടി നൽകുക</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>പിൻവലിച്ചു</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>മറുപടി</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} പിൻവലിച്ചു: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} പിൻവലിച്ചു.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>ചേർത്തവ: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>പകർത്തി</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>തുടരാനുള്ള വാചകം പകർത്തുക</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>ചേർത്തവ {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>{0} വലുതായി തുറക്കുക</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Approval Box തുറന്നില്ലെന്ന് തോന്നുന്നു. «വീണ്ടും തുറക്കുക» അമർത്തുക.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>അഭ്യർഥന തിരഞ്ഞെടുത്താൽ വിശദാംശങ്ങൾ ഇവിടെ കാണാം.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>ഹോൾഡ് നീക്കുക</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>ഹോൾഡ് ചെയ്യുക</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>ചാറ്റ് തുറക്കുക</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>ചാർട്ടിൽ കാണുക</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>പുരോഗതി</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>തിരുത്തി</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>വിശദാംശങ്ങൾ അടയ്ക്കുക</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· സമയപരിധി {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· ലഭിച്ചത് {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>BellTeam-ന് പുറത്തുനിന്നുള്ള തീരുമാന അഭ്യർഥന</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>സെഷൻ «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>പശ്ചാത്തലം</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} നൽകുന്ന ശുപാർശ: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>വീണ്ടും ശ്രമിക്കുക</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>പുറത്തുനിന്ന്</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Approval Box ബന്ധം വിച്ഛേദിച്ചാൽ ചാർട്ടുമായുള്ള ബന്ധം നിലയ്ക്കും.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>ബന്ധം വിച്ഛേദിക്കാനായില്ല. അൽപ്പം കഴിഞ്ഞ് വീണ്ടും അമർത്തുക.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>Approval Box: {0}</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>അനുമതിക്കുള്ള സമയം കഴിഞ്ഞു. വീണ്ടും ബന്ധിപ്പിക്കുക.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>ചാർട്ടുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്. തീരുമാനങ്ങൾ ചാർട്ടിലെ ജോലികളുമായി ബന്ധപ്പെടും.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>ബന്ധം വിച്ഛേദിക്കുക</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Approval Box ബന്ധിപ്പിക്കുക</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>പിന്നോട്ട്</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>ചാർട്ടുമായി ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല. ബന്ധിപ്പിച്ചാൽ തീരുമാനങ്ങൾ ചാർട്ടിലെ ജോലികളുമായി ബന്ധപ്പെടും.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>ബന്ധത്തിന്റെ നില അറിയാനായില്ല. അൽപ്പം കഴിഞ്ഞ് പുതുക്കുക.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>വീണ്ടും തുറക്കുക</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുക</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>നീക്കുക</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>ജോലി ബന്ധങ്ങൾ</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>ചാർട്ട് «{0}» ആണ്.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>ഈ തീരുമാനം ചാർട്ടിലെ ഒരു ജോലിയായിരുന്നു.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>ഈ തീരുമാനം ചാർട്ടിലെ ഒരു ജോലിയാണ്. മറുപടി നൽകിയാൽ ജോലി പൂർത്തിയാകും.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>BellTeam ചാർട്ടുമായി ബന്ധപ്പെട്ട തീരുമാനങ്ങളുടെ മുൻപും പിന്നിലുമുള്ള ജോലികൾ ഇവിടെ കാണാം.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>മുൻജോലി</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>ഈ തീരുമാനത്തിന്റെ ജോലി</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>അടുത്ത ജോലി</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>ചാർട്ടിൽ ജോലി തുറക്കുക</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>മറുപടി കാത്തിരിക്കുന്നു</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>{0} ഉറവിടത്തിലെ {1} തീരുമാനങ്ങൾ മറച്ചിട്ടുണ്ട്.</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>എല്ലാം കാണുക</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>ഫിൽട്ടറിന് ചേരുന്ന തീരുമാനങ്ങളില്ല.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>തീർന്നവ കാണുക</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>മാറ്റിവച്ചത് {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>മാറ്റിവച്ചിരിക്കുന്നു</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>തീർന്ന തീരുമാനങ്ങൾ</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>അടിയന്തരം → സമയപരിധി → പഴയത് ആദ്യം</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, തിരഞ്ഞെടുത്തത്</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>ഉറവിടം</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>എല്ലാം</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>പുറം</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, ചാർട്ടിൽ തുറക്കുക</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>അടയ്ക്കുക</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>തീർന്നു</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>ഇന്നത്തെ മറുപടികൾ</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>അടിയന്തരം</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>പുതുക്കുക</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>ചാർട്ട് ബന്ധം</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>ലൈവ്</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുന്നു</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, കാണിക്കുന്നു</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value> ആയി കാണിക്കുക</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>കാത്തിരിപ്പ്</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>മാറ്റിവച്ചത്</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>സൂക്ഷിച്ച ചിത്രം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>അംഗത്തെ തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>ചിത്രം|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>{0} തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>ചിത്രത്തിന്റെ ഫോർമാറ്റ് പൊരുത്തപ്പെടുന്നില്ല.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>ചിത്രവിവരം ലോഡ് ചെയ്യാനായില്ല.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>ചിത്രത്തിനായി കാത്തിരിക്കുന്നു</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>നിലവിലെ ചെറുചിത്രം</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>നിലവിലെ വലിയ ചിത്രം</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>ചിത്രം മാറ്റുക</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>ചിത്രം ക്രമീകരിക്കുക</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>ചിത്രവിവരം പരിശോധിക്കുന്നു…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>സേവ് ഫലം പരിശോധിക്കുക</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>തിരഞ്ഞെടുത്തത് ഉപേക്ഷിക്കുക</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>ചിത്രവിവരം പുതുക്കുക</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>ചെറുചിത്രം മായ്ക്കുക</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>വലിയ ചിത്രം മായ്ക്കുക (ചെറുചിത്രം ഉപയോഗിക്കും)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>ചിത്രം വലിച്ച് വേണ്ട ഭാഗം ഫ്രെയിമിൽ ഒതുക്കുക.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>സൂം</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>അവതാർ ചിത്രത്തിന്റെ സൂം</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>അവതാർ മുറിക്കേണ്ട സ്ഥാനം</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>ഫോട്ടോ നീക്കുക</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>ഫോട്ടോ മാറ്റുക</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>സേവ് ചെയ്യുമ്പോൾ ഫോട്ടോ നീങ്ങും.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>ചിത്ര ക്രമീകരണ വിൻഡോ തുറക്കാനായില്ല.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>അവതാറിന്റെ ഫോർമാറ്റ് പൊരുത്തപ്പെടുന്നില്ല.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>ഫോട്ടോ ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>യഥാർഥ ചിത്രം സേവ് ചെയ്യാനായില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>{0} എന്ന അംഗത്തിന്റെ ഫോട്ടോ</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>{0} എന്ന അംഗത്തിന്റെ ചിത്രം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>അറിയിപ്പുകൾ നിർത്തി. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>ഏത് അപ്‌ഡേറ്റിന് അറിയിപ്പ് നൽകണമെന്ന് പരിശോധിക്കാനായില്ല.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>അപ്‌ഡേറ്റ് ലഭ്യമാണ്. Update തുറന്ന് പരിശോധിക്കുക.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Windows അറിയിപ്പ് കാണിക്കാനായില്ല. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>അറിയിപ്പ് ക്രമീകരണം മാറ്റാനായില്ല. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+അറിയിപ്പുകൾ നിർത്തുന്ന നടപടിയും പൂർത്തിയായില്ല. {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>ആപ്പ് പ്രവർത്തിക്കുമ്പോൾ മാത്രം അറിയിപ്പുകൾ ലഭിക്കും.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>അറിയിപ്പുകൾ ഓഫാണ്.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>ഷോർട്ട്കട്ടിലെ AppUserModelID ഒരു സ്‌ട്രിങ് അല്ല.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>സേവ്</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>പ്രവർത്തനഫലം ഉറപ്പാക്കാനായില്ല. നിലവിലെ സ്ഥിതി പരിശോധിക്കുക.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>അധിക സൗകര്യത്തിന്റെ ക്രമീകരണം വായിക്കാനായില്ല. കണക്ഷനും പ്രാമാണീകരണവും പരിശോധിക്കുക.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>സജീവമാക്കുക</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>ആവശ്യമായ വിവരങ്ങൾ രജിസ്റ്റർ ചെയ്തശേഷം സജീവമാക്കുക. രഹസ്യ മൂല്യങ്ങൾ സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>ക്രമീകരണം സേവ് ചെയ്തു, പക്ഷേ പ്രയോഗിക്കാനായില്ല. പരിശോധിച്ച് വീണ്ടും സേവ് ചെയ്യുക.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>ക്രമീകരണം</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>രജിസ്റ്റർ ചെയ്തു · മാറ്റാൻ മാത്രം നൽകുക</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>സജ്ജമല്ല</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>സേവ് ചെയ്യുമ്പോൾ നിലവിലെ മൂല്യം മായ്ക്കും</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>ക്രമീകരണം സേവ് ചെയ്തു. പ്രയോഗിക്കാനായില്ല. അടച്ചിട്ട് പുതിയ നില പരിശോധിക്കുക.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>കൈമാറേണ്ട സന്ദേശം</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(ചിത്രം)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>സ്വീകർത്താവ്</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>കുറിപ്പ് (വേണമെങ്കിൽ)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>കുറിപ്പ്</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>കൈമാറുന്നു…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>കൈമാറുക</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>തിരുത്തുക</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>താൽക്കാലികമായി നിർത്തുക</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>തുടരുക</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>ഈ അംഗത്തിന് ഇപ്പോൾ ലക്ഷ്യം സജ്ജമാക്കാനാവില്ല.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>·</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>ഈ ലക്ഷ്യത്തിൽ {0} ചെയ്യാനാവില്ല.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>ലക്ഷ്യം: {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>വിശദാംശം</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>മാറ്റേണ്ട ഇനം</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>നിശ്ചയിക്കേണ്ട</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>ബജറ്റ് ഒഴിച്ചിട്ടാൽ നിലവിലെ മൂല്യം തുടരും.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ ഉദ്ദേശ്യം മാറ്റിയാൽ ഉപയോഗം വീണ്ടും എണ്ണിത്തുടങ്ങും.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>സംഭാഷണം മാറി. ഇത് അടച്ച് നിലവിലെ ലക്ഷ്യത്തിൽ നിന്ന് വീണ്ടും തിരുത്തുക.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>ഉദ്ദേശ്യം</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>ടോക്കൺ ബജറ്റ്</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>ഉദ്ദേശ്യവും ബജറ്റും വെവ്വേറെ സേവ് ചെയ്യുക.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>ഉദാ: ലോഗിൻ സ്ക്രീനിലെ മാറ്റത്തിന് യഥാർഥ ഉപകരണത്തിലെ ചിത്രം കാണിച്ച് അംഗീകാരം നേടുക</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>എപ്പോൾ പൂർത്തിയായി എന്നു പറയാമെന്ന് ഒറ്റ വാക്യത്തിൽ എഴുതുക.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>ടോക്കൺ ബജറ്റ് (വേണമെങ്കിൽ)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>ലക്ഷ്യം</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>ലക്ഷ്യം പുതുക്കുക</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>നില പുതുക്കുക</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ നില പുതുക്കുക</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>ലക്ഷ്യം സജ്ജമാക്കുക</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>സജ്ജമാക്കിയ ലക്ഷ്യങ്ങളും ലഭ്യമായ നിലവിലെ സ്ഥിതിയും.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>ലക്ഷ്യം ലോഡ് ചെയ്യാനായില്ല</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>പുതുക്കി നോക്കുക.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>നിലവിലെ ലക്ഷ്യം പരിശോധിക്കാനായില്ല</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>നില പുതുക്കി നോക്കുക.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>ലക്ഷ്യമൊന്നും സജ്ജമാക്കിയിട്ടില്ല</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>മറ്റൊരു AI-യുടെ പ്രാമാണീകരണ നില ലഭിച്ചു.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>മറ്റൊരു അക്കൗണ്ടിന്റെ പ്രാമാണീകരണ നില ലഭിച്ചു.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI പ്രാമാണീകരണം വീണ്ടും ചെയ്യണോ?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>വേണ്ട</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>നിലവിലെ പ്രാമാണീകരണം റദ്ദാക്കി തുടങ്ങുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}. </value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>പ്രാമാണീകരണത്തിന് വേണ്ട വിവരങ്ങൾ</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>വിവരങ്ങൾ അയയ്ക്കുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>ഔദ്യോഗിക സൈറ്റിന്റെ URL പരിശോധിക്കാനായില്ല. നില പുതുക്കുക.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>പ്രവർത്തനം എന്തിലാണെന്ന് ഉറപ്പാക്കാനായില്ല. നില പുതുക്കുക.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>പ്രാമാണീകരണ കോഡ്</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>അയയ്ക്കുന്നു…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>പ്രാമാണീകരണ കോഡ് അയയ്ക്കുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>ഔദ്യോഗിക സൈറ്റ് തുറക്കുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>ഔദ്യോഗിക സൈറ്റ് തുറക്കാനായില്ല. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>ഉപയോക്തൃ കോഡ്</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}പ്രാമാണീകരണ പിശകുമൂലം അംഗം നിലച്ചാലോ അക്കൗണ്ട് മാറ്റുമ്പോഴോ വീണ്ടും പ്രാമാണീകരിക്കുക.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>പരിശോധിക്കുന്നു…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>പ്രാമാണീകരിക്കുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>വീണ്ടും പ്രാമാണീകരിക്കുക</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>പ്രാമാണീകരണം സജീവമായിരിക്കെ ഈ AI-യിൽ വീണ്ടും പ്രവേശിക്കാനാവില്ല.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>മറ്റൊരു AI-യുടെ ഇൻസ്റ്റലേഷൻ നില ലഭിച്ചു.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>തുടങ്ങുന്നു…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>ബന്ധം {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണത്തിന് BellTeam നൽകിയ മറുപടി വായിക്കാനായില്ല.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>ഓൺ</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>ഓഫ്</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണം വായിക്കാൻ അനുമതിയില്ല.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>ചാർട്ട് ക്രമീകരണം</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>തുടങ്ങാവുന്നതോ നടന്നുകൊണ്ടിരിക്കുന്നതോ ആയ ടാസ്‌കുകളുണ്ടെങ്കിൽ, ജോലിയില്ലാത്ത ചുമതലക്കാരെ അറിയിക്കും.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>ക്രമീകരണം ലോഡ് ചെയ്യുന്നു.</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>ഈ സെർവറിൽ ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണം മാറ്റാനാവില്ല.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>ചാർട്ട് ഓർമ്മപ്പെടുത്തൽ (ഡിഫോൾട്ട്)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>വെവ്വേറെ സജ്ജമാക്കാത്ത ചാർട്ടുകൾ ഈ ക്രമീകരണം ഉപയോഗിക്കും.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>ഈ സെർവറിൽ ഡിഫോൾട്ട് ഓർമ്മപ്പെടുത്തൽ മാറ്റാനാവില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>സെർവറിന് പ്രതികരിക്കാനാവുന്നില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>സെർവറിൽ നിന്നുള്ള ക്രമീകരണം വായിക്കാനാവുന്നില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>സെർവറുമായി ബന്ധപ്പെടാനാവുന്നില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>സെർവറിന്റെ മറുപടി സമയത്ത് ലഭിച്ചില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>സെർവറിൽ നിന്ന് ക്രമീകരണം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} വീണ്ടും ശ്രമിക്കും.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>ക്രമീകരണം സേവ് ചെയ്യാനായില്ല.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>ക്രമീകരണം സേവ് ചെയ്യുന്നു.</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>ഓരോ മിനിറ്റിലും ഓർമ്മപ്പെടുത്തൽ</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>പട്ടികയിലേക്ക്</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>സ്ഥിരീകരിച്ചിട്ടില്ല</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>എല്ലാ ചാർട്ടുകളും</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>എല്ലാ ചാർട്ടുകളിലേക്കും മടങ്ങുക</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>തടസ്സങ്ങളുടെ പട്ടിക</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>ചുമതല</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>നീക്കുക, {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>കാരണം</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>തടഞ്ഞയാൾ</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>{0} തുറക്കുക</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, പൂർത്തി {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, പൂർത്തി {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>ഏകോപനം</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>പൂർത്തി {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>ഏകോപകനോട് സംസാരിക്കുക</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>ബാക്കി ഭാഗം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>അൽപ്പസമയം കഴിഞ്ഞ് വീണ്ടും ലോഡ് ചെയ്യും.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>ബന്ധം അടയ്ക്കുക</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>ബന്ധം</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>ചാർട്ട്</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>ഇല്ല</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0}・{1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, തയ്യാറാക്കുന്നത് {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>ഓർമിപ്പിക്കുക</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>പുതിയ ചാർട്ട്</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>സംഭാഷണം തുറക്കാനായില്ല. പ്രധാന വിൻഡോയിൽ നിന്ന് വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>ഒരു ദൗത്യവും ഇതുവരെ പൂർത്തിയായിട്ടില്ല.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>{0} എന്നതിലേക്ക് മടങ്ങുക</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>പിൻ ചെയ്തത്</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>തടസ്സമുണ്ട്</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. ഈ അംഗത്തിന്റെ ദൗത്യങ്ങൾ മാത്രം എടുത്തുകാണിക്കാൻ അമർത്തുക</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>തടസ്സം</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, ഏകോപകന്റെ ചാർട്ട്</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. പട്ടികയിലേക്ക് മടങ്ങുക</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>പൂർത്തി</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>നടക്കുന്നു</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0} എണ്ണം</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>ബന്ധങ്ങൾ തുറക്കുക, {0} എണ്ണം</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>ബന്ധങ്ങൾ തുറക്കുക</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>ബന്ധിപ്പിച്ച ദൗത്യങ്ങളില്ല.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>തയ്യാറാക്കുന്നത്</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>സംഭാഷണം തുറക്കുക</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>പട്ടികയിലില്ലാത്ത അംഗവുമായി സംഭാഷണം തുറക്കാനാവില്ല.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>ദൗത്യത്തിലേക്ക്</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>രൂപകൽപ്പനാ കുറിപ്പ്</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>പൂർത്തീകരണ വ്യവസ്ഥ</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>തീരുമാനം</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>തീരുമാനം തുറക്കുക</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ട്രീ</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>പഴയ രേഖകൾ {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>ഉപകരണം</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>നിരസിച്ചു</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>അനുവദിച്ചു</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>ഈ അനുമതിക്കായി സീറ്റ് ഇനി കാത്തിരിക്കുന്നില്ല.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>അനുവദിക്കുക</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>നിരസിക്കുക</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>മറ്റുള്ളവ (എഴുതി മറുപടി നൽകുക)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>മറുപടി: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>ഈ ചോദ്യത്തിന്റെ മറുപടിക്കായി സീറ്റ് ഇനി കാത്തിരിക്കുന്നില്ല.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>അയയ്ക്കുക</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · അനുമതി അഭ്യർഥന</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>മുഴുവൻ ലോഡ് ചെയ്യുക</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>മുഴുവൻ ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>പ്രവർത്തനഫലം സ്ഥിരീകരിക്കാനായില്ല. പുതുക്കി നിലവിലെ സ്ഥിതി പരിശോധിക്കുക.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>അപ്‌ഡേറ്റ് ലഭ്യമാണ്. അപ്‌ഡേറ്റ് തുറക്കുക</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>നിർത്തലിന്റെ ഫലം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>അയയ്ക്കൽ പരാജയം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>ചേർത്ത ചിത്രങ്ങൾ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>സ്വീകർത്താവ്</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>സന്ദേശം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>വിശദാംശ പാനൽ</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>കണക്ഷൻ പരാജയം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>പ്രവർത്തനം പരാജയപ്പെട്ടു</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>ചിത്രം ക്രമീകരിക്കുക</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>അംഗങ്ങളെയും റൂമുകളെയും തിരയുക</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>അക്കൗണ്ട് പരിധി</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>അംഗങ്ങളും റൂമുകളും</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>അംഗീകാരം കാത്ത്</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>സൈഡ്‌ബാറിന്റെ വീതി</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>തുടങ്ങാനാകാത്തതിന്റെ കാരണം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>സംഭാഷണം</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>പ്രോസസ്സ് ചെയ്യുന്നു</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുക</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>ഉപയോഗിക്കുക</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>റൂം സൃഷ്ടിക്കുക</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>കണ്ടെത്താനായില്ല</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>ടീമിനൊപ്പം ഒരേ ഡെസ്കിൽ.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>സംഭാഷണം തുടങ്ങാൻ ഇടതുവശത്ത് ഒരു അംഗത്തെയോ റൂമോ തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>തിരയുക  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>അയയ്ക്കുക  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>ആദ്യ സന്ദേശം അയച്ചുനോക്കൂ.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>സംഭാഷണം ലോഡ് ചെയ്യാനായില്ല</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>സന്ദേശം ടൈപ്പ് ചെയ്യുക…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>ചേർക്കുക</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>ചിത്രം ചേർക്കുക. ഇവിടെ വലിച്ചിടാം, അല്ലെങ്കിൽ സന്ദേശ ബോക്സിൽ ഒട്ടിക്കാം</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>അയയ്ക്കാൻ Enter · പുതിയ വരിക്ക് Shift+Enter</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>നിലവിലെ പ്രവർത്തനം നിർത്തുക</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>അയയ്ക്കുക (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>വിശദാംശ പാനൽ (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>സംഭാഷണം എക്‌സ്‌പോർട്ട് ചെയ്യുക</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>തിരച്ചിൽ മായ്ക്കുക</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>അംഗങ്ങളെയും റൂമുകളെയും തിരയുക (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>ഷെഡ്യൂൾ (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>ലക്ഷ്യങ്ങൾ (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>ബന്ധരേഖ (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>ചാർട്ട് (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>ക്രമീകരണങ്ങൾ (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>മറുപടി റദ്ദാക്കുക</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>സെർവർ മാറ്റണോ?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>നിലവിലെ സെർവറിൽ നിന്ന് ലോഗ് ഔട്ട് ചെയ്ത് സെർവർ വിലാസം നൽകുന്ന സ്ക്രീനിലേക്ക് മടങ്ങും.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>ഫയൽ ചേർക്കുക</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>എല്ലാ ഫയലുകളും|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>ഒട്ടിച്ച ചിത്രം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Approval Box സൈൻ ഇൻ</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>അറിയിപ്പ് രജിസ്ട്രേഷൻ</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>വെബ് ലോഗിൻ</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>BellTeam സബ്‌സ്‌ക്രിപ്ഷൻ പരിശോധന</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>സേവ് ചെയ്ത സെർവർ</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>JSON ഫയൽ|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>വിൻഡോയുടെ സ്ഥാനം സേവ് ചെയ്യാനായില്ല.{0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>നടപടി കഴിഞ്ഞ് സെർവർ മാറ്റുക.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>നടപടി കഴിഞ്ഞ് സംഭാഷണം തുറക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>ചാർട്ടിലെ അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>ബന്ധചിത്രത്തിലെ അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>ലോഗിൻ</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>ലോഗിൻ സ്ക്രീൻ തുറക്കാനായില്ല. സെർവറും WebView2 Runtime ഉം പരിശോധിക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>അറിയിപ്പ് വന്ന സെർവറിലേക്ക് കണക്റ്റ് ചെയ്ത ശേഷം അപ്‌ഡേറ്റ് സെന്റർ തുറക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>അറിയിപ്പ് വന്ന സെർവറിലേക്ക് കണക്റ്റ് ചെയ്ത ശേഷം സംഭാഷണം തുറക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>നടപടി കഴിഞ്ഞ് അറിയിപ്പ് തുറക്കുക.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>അറിയിപ്പിലെ സംഭാഷണം കണ്ടെത്താനായില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>പിൻ നില മാറ്റാനായില്ല.{0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>പുതിയ സന്ദേശങ്ങൾ</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>പുതിയതിലേക്ക്</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>അംഗത്തെ ചേർക്കുക</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>നടപടി കഴിഞ്ഞ് സ്ക്രീൻ മാറുക.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>അംഗങ്ങൾ തമ്മിലുള്ള ആശയവിനിമയം</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>റൂം സൃഷ്ടിക്കുക</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>റൂം തിരുത്തുക</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>സെർവർ സജ്ജീകരണ ഗൈഡ്</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>അപ്‌ഡേറ്റ്</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>യുടെ സന്ദേശഭാഗത്തിന് മറുപടി</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>യ്ക്ക് മറുപടി</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>{0} എന്ന പേരിൽ കാണുന്ന അംഗവുമായോ റൂമിലോ സംസാരിക്കാം</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>ലിങ്ക് തുറക്കാനായില്ല.{0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Markdown ഘടകം പ്രദർശിപ്പിക്കാൻ പിന്തുണയില്ല: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>മായ്ക്കുക</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>പേര്</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>അംഗം</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>ചിത്രം</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>ഉപകരണവും ഫോൾഡറും</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>പശ്ചാത്തലം, രൂപം, ബന്ധങ്ങൾ</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>സ്വഭാവവും ചിന്താരീതിയും</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>സംസാരശൈലി</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>ചുമതലകൾ</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>പ്രൊഫൈൽ</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>റൂമിന്റെ പേര്</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>വിളിപ്പേര്</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>ഉദാ: അടിസ്ഥാനസൗകര്യമൊരുക്കൽ</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>ഈ റൂമിൽ പങ്കിടുന്ന ജോലി</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>ഈ റൂമിലെ ചർച്ചാവിഷയങ്ങളും ജോലികളും</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>റൂം</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>പങ്കെടുക്കുന്ന അംഗങ്ങൾ</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>പേരോ പദവിയോ ഉപയോഗിച്ച് തിരയുക</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>പദവി</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>റൂം മായ്ക്കുക</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>ഉദാ: BellTeam Apple ആപ്പ്</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>തീം നിറം</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>പർപ്പിൾ</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>റോസ്</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>ഇൻഡിഗോ</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>ചെറിയ ചിത്രം മാറ്റുക</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>മോഡൽ ഓപ്ഷനുകൾ ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>അംഗത്തെ തിരുത്തുക</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>ഒഴിവാക്കുക ({0})</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>ചേർക്കുക ({0})</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (നിലവിലെ ക്രമീകരണം)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>മോഡൽ</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>ചിന്തയുടെ ആഴം</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>മോഡൽ ID</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>AI ക്രമീകരണം ലോക്ക് ചെയ്യുക</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>എല്ലാ അംഗങ്ങളിൽ നിന്നും തിരഞ്ഞെടുക്കുക ({0} പേർ)</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>കണ്ടെത്താനായില്ല</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>മായ്ച്ചതിന്റെ ഫലം കാണുക</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>അംഗത്തെ നീക്കുക</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>ചെറിയ ചിത്രം വീണ്ടും ക്രമീകരിക്കുക</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>വലിയ ചിത്രം മാറ്റുക</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>വലിയ ചിത്രം വീണ്ടും ക്രമീകരിക്കുക</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>ചെറിയ ചിത്രം തന്നെ വലിയ ചിത്രമായും ഉപയോഗിക്കുക</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>പങ്കെടുക്കുന്ന അംഗങ്ങൾ ({0} പേർ)</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>ഇതുവരെ ആരുമില്ല. താഴെ നിന്ന് ചേർക്കുക.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>CLI ഡിഫോൾട്ട്</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>മറ്റുള്ളവ</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>ഫാസ്റ്റ് മോഡ്</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>ക്രമീകരണങ്ങളിലെ ‘AI പ്രാമാണീകരണം’ വഴി ഇൻസ്റ്റാൾ ചെയ്യാം.</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>ലോക്ക്</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>ഹോം</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>മുകളിലേക്ക്</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>നിലവിലെ സ്ഥാനം</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>ഈ ഫോൾഡർ ഉപയോഗിക്കുക</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>ഫോൾഡറിന്റെ പേര്</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>സൃഷ്ടിക്കുക</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>പുതിയ ഫോൾഡർ</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>ഉപകരണങ്ങളുടെ പട്ടിക ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>ഉപകരണങ്ങൾ നിയന്ത്രിക്കുക</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>വീണ്ടും ലോഡ് ചെയ്യുക</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>ഫോൾഡർ</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>ഫോൾഡർ തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>പാത്ത് നൽകുക</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>മറ്റ് വഴികൾ</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>ഈ BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (രജിസ്ട്രേഷൻ കാണാനില്ല)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>ഈ BellTeam പതിപ്പിൽ ഉപകരണം രജിസ്റ്റർ ചെയ്യാനാവില്ല.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>ഈ BellTeam പതിപ്പിൽ അംഗത്തിന്റെ ഉപകരണം സജ്ജമാക്കാനാവില്ല.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>സേവ് ചെയ്ത «{0}» രജിസ്റ്റർ ചെയ്തിട്ടില്ല. മറ്റൊരു ഉപകരണം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ വീണ്ടും രജിസ്റ്റർ ചെയ്യുക.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>തിരഞ്ഞെടുത്തിട്ടില്ല</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>പതിവുപോലെ ഈ BellTeam-ൽ പ്രവർത്തിക്കും.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>തിരഞ്ഞെടുത്ത ഉപകരണത്തിലെ ഈ ഫോൾഡറിൽ സീറ്റ് തുടങ്ങും. ഉപകരണത്തിലെ പൂർണ്ണ പാത്ത് നൽകുക. അവിടെ BellTeam ഫയലുകൾ സൃഷ്ടിക്കില്ല.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>പ്രവർത്തനസ്ഥലം</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>ഉദ്ധരിച്ച് മറുപടി</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>പകർപ്പ്</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>{0} ചിത്രം</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>{0} എന്നയാൾക്ക് മറുപടി: {1}. അമർത്തിയാൽ യഥാർഥ സന്ദേശത്തിലേക്ക് പോകും.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>പകർത്തുക</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>ഈ സന്ദേശം പകർത്തുക</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>ഈ സന്ദേശം കൈമാറുക</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>മറുപടി</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>ഈ സന്ദേശത്തിന് മറുപടി നൽകുക</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>പ്രാമാണീകരണ നില വായിക്കാനായില്ല.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>പ്രാമാണീകരിച്ചു. സ്ഥിരീകരിച്ച് വഴികാട്ടിയുമായി സംഭാഷണം തുടങ്ങുക.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>പ്രാമാണീകരണത്തിന് വേണ്ട നടപടികൾ പരിശോധിക്കുക.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>പ്രാമാണീകരണം പരാജയപ്പെട്ടു. കാണിച്ച കാരണം പരിശോധിക്കുക.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>ഔദ്യോഗിക പ്രാമാണീകരണത്തിനായി കാത്തിരിക്കുന്നു.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam തുടങ്ങുക</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ആദ്യം ഉപയോഗിക്കാനുള്ള AI തിരഞ്ഞെടുത്ത് ഔദ്യോഗിക സൈറ്റിൽ പ്രാമാണീകരിക്കുക. തുടർന്ന് വഴികാട്ടിയുമായി സംസാരിച്ച് സജ്ജീകരിക്കാം.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>ഔദ്യോഗിക പ്രാമാണീകരണം</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>സ്ഥിരീകരിച്ച് തുടങ്ങുക</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>പ്രാമാണീകരണ നില പുതുക്കുക</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI മാറ്റുക</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>സെർവർ മാറ്റുക</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>പ്രാമാണീകരണ സ്ക്രീൻ പുതുക്കി. നില പരിശോധിച്ച ശേഷം തുടരുക.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>ഔദ്യോഗിക പ്രാമാണീകരണം പൂർത്തിയാക്കി വീണ്ടും പരിശോധിക്കുക.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>പേജ് തുറക്കാനായില്ല. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>1Password ബന്ധിപ്പിക്കാനുള്ള ക്രമീകരണം കാണാനില്ല.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>സേവന അക്കൗണ്ട് ടോക്കൺ</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>ഉണ്ടാക്കുന്ന വിധം</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>സേവ് ചെയ്ത ടോക്കൺ സ്ക്രീനിൽ കാണിക്കുകയോ സംഭാഷണത്തിലേക്ക് അയയ്ക്കുകയോ ചെയ്യില്ല.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>വീണ്ടും ലോഡ് ചെയ്യുക</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>ക്രമീകരണം ലോഡ് ചെയ്യാനായില്ല</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>ops_ എന്നു തുടങ്ങുന്ന ടോക്കൺ ഒട്ടിക്കുക</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>ബന്ധം പരിശോധിക്കുന്നു…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>സേവ് ചെയ്തു. സ്ക്രീൻ പുതുക്കാനായില്ല ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>സേവ് ചെയ്ത് പരിശോധിക്കുക</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>1Password ബന്ധിപ്പിക്കുക</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI നിയന്ത്രണങ്ങൾ</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>ചിന്തയുടെ ആഴം {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>വേഗം</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Bot സ്ക്രീൻ കാണുക</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>സംഭാഷണ സെഷൻ പുനരാരംഭിക്കുക</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>കൂടുതൽ വായിക്കുക</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>വലിയ ചിത്രത്തിന്റെ ഓപ്ഷനുകൾ</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>ചെറിയ ചിത്രത്തിന്റെ ഓപ്ഷനുകൾ</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>ഓൺലൈൻ</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>ഓഫ്‌ലൈൻ</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>«{0}» ചാർട്ട് തുറക്കുക</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>പുനരാരംഭിക്കുന്നു…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>വലിയ ചിത്രം ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>ചിത്രം സേവ് ചെയ്യുന്നു…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>{0} സേവ് ആയോ എന്ന് നോക്കുക</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>{0} തിരഞ്ഞെടുത്തത് ഒഴിവാക്കുക</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>അംഗത്തെയോ റൂമിനെയോ തിരഞ്ഞെടുത്താൽ വിശദാംശങ്ങൾ ഇവിടെ കാണാം.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>സംഭാഷണം പുനരാരംഭിച്ചു.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>അടുത്ത ചിത്രം (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>ചിത്രം {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>അടയ്ക്കുക (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>ചിത്രം സേവ് ചെയ്യുക</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>പങ്കിടുക</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>ചിത്രം പങ്കിടുക</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>മുൻചിത്രം</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>മുൻചിത്രം (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>അടുത്ത ചിത്രം</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യാനായില്ല</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>ചിത്രം (*{0})|*{1}|എല്ലാ ഫയലുകളും (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>സേവ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>പങ്കിടാനായില്ല. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>{0} ചിത്രം തുറക്കുക</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>ചിത്രം തുറക്കുക</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>ചിത്രം ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>പേരോ വോൾട്ടോ വച്ച് തിരയുക</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>നൽകുന്ന വിധം</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>രജിസ്ട്രേഷൻ ഫലം സ്ഥിരീകരിക്കാനായില്ല. അടച്ച് ഇപ്പോഴത്തെ നില പരിശോധിക്കുക.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · രഹസ്യവിവരം നൽകുക</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>മറുപടിയുടെ നില അജ്ഞാതം: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>സുരക്ഷിത ഫീൽഡ് തുറക്കുക</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>രജിസ്റ്റർ ചെയ്തു</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>നൽകൽ റദ്ദാക്കി</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>ഇൻപുട്ട് നില അജ്ഞാതം: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI-യെ അറിയിക്കാനായില്ല. പൂർത്തിയായ വിവരം ചാറ്റിൽ അറിയിക്കുക.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · തിരഞ്ഞെടുക്കാനുള്ളത്</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>നൽകാൻ വിസമ്മതിക്കുക</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>AI ഉണർത്താതെ സ്വയം പ്രവർത്തിക്കും</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>ഈ ഷെഡ്യൂൾ നീക്കണോ?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>ഇപ്പോൾ പ്രവർത്തിപ്പിക്കുക</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>{0} എന്നയാളുടെ ഷെഡ്യൂൾ {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>ചുമതലയുള്ളയാളെ തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>പ്രവർത്തിപ്പിക്കേണ്ട തീയതിയും സമയവും നൽകുക.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>ഞാ</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>തി</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>ചൊ</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>ബു</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>വ്യാ</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>വെ</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>ശ</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>ഒരിക്കൽ</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>മണിക്കൂറിൽ</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>ദിവസേന</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>ആഴ്ചതോറും</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>ദിവസങ്ങൾ ഇടവിട്ട്</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>മണിക്കൂറുകൾ ഇടവിട്ട്</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron പദപ്രയോഗം</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} മിനിറ്റ്</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>ഷെഡ്യൂൾ തിരുത്തുക</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>ഷെഡ്യൂൾ ചേർക്കുക</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>ടീമിനെ ഏൽപ്പിച്ച ജോലികളുടെ അടുത്ത ഘട്ടം.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>ഷെഡ്യൂളുകൾ ലോഡ് ചെയ്യാനായില്ല</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>വീണ്ടും ലോഡ് ചെയ്യുക.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>ഷെഡ്യൂളുകളില്ല</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>ചേർക്കാൻ മുകളിൽ വലത്തെ ＋ അമർത്തുക.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>അംഗം / റൂം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>ആവർത്തനം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>പ്രവർത്തന തീയതി</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>പ്രവർത്തന സമയം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>തീയതിയും സമയവും</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>ഓരോ മണിക്കൂറിലും ഏത് മിനിറ്റിൽ</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>സമയം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>{0} ദിവസം ഇടവിട്ട്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>തുടക്ക തീയതി</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>{0} മണിക്കൂർ ഇടവിട്ട്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>തുടക്കം {0} മണി</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>അവസാനം {0} മണി</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>പ്രവർത്തന മിനിറ്റ്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>ഷെഡ്യൂളിന്റെ പേര്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>ചെയ്യേണ്ടത്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>സമയക്രമം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>തരം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>AI-ക്കുള്ള നിർദേശം</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>കമാൻഡ്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>ആവശ്യപ്പെടേണ്ടത്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>പ്രവർത്തിപ്പിക്കേണ്ട കമാൻഡ്</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>കമാൻഡ് കാണുക, തിരുത്തുക</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>ഷെഡ്യൂൾ</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>കുറയ്ക്കുക</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>കൂട്ടുക</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (മണി)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (മിനിറ്റ്)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>അനുമതി ചോദിക്കുന്നു</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>അക്കം {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>{0} സ്ക്രീൻ</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>ഉറപ്പിക്കുക</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>നിർത്തുക</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>അക്കം</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>ഇടത്</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>മേൽ</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>താഴെ</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>വലത്</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>പ്രൊഫൈലിലേക്ക് മടങ്ങുക</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Bot സ്ക്രീൻ</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>ഫേഡ് ഇൻ മാത്രം</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>താഴെനിന്ന് ഒന്നൊന്നായി ഉയരും</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>ശ്രദ്ധ വേണം</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>നിങ്ങൾ</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>പരിധി {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>നീക്കുന്നു…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>സജീവമായി എണ്ണാത്ത പ്രോസസുകൾ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>«{0}» പട്ടികയിൽനിന്ന് നീക്കണോ? നീക്കിയാൽ, ഈ പ്രോസസ് പ്രവർത്തിക്കുന്ന സീറ്റുകൾ ജോലിയിലാണെന്ന് എണ്ണും.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>പട്ടിക ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>പുതിയ പട്ടിക ലോഡ് ചെയ്യാനായില്ല. പഴയ പട്ടിക കാണിക്കുന്നു.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} തനിയെ വീണ്ടും ലോഡ് ചെയ്യും.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>എണ്ണാത്ത പ്രോസസുകൾ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>അംഗീകാരം കാത്ത നിർദേശങ്ങൾ</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Approval Box-ൽ മറുപടി നൽകിയാൽ പട്ടിക പുതുക്കും.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>{0} മോഡൽ തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>പതിവ് AI-യുടെ നിബന്ധനകൾ മറ്റൊരു പാറ്റേണിന്റേതുമായി ഒത്തുപോകുന്നു.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>ഈ CLI-യിൽ തിരഞ്ഞെടുക്കാൻ മോഡലുകളില്ല.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (സേവ് ചെയ്തത്)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>നിശ്ചയിച്ചിട്ടില്ല</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>ഉപയോഗപരിധിയിലെ ബദൽ</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>എല്ലാ ചിന്താതലങ്ങളും</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>ബദലില്ല</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>പാറ്റേണുകളില്ല.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>മുകളിലേക്ക് നീക്കുക</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>താഴേക്ക് നീക്കുക</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>ഓരോ പാറ്റേണിനും മോഡൽ തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>പാറ്റേൺ {0}, {1} എന്നിവയിലെ പതിവ് AI-യുടെ നിബന്ധനകൾ ഒത്തുപോകുന്നു.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>ഈ ക്രമീകരണം ഉപയോഗിക്കാൻ ഉടമയായി ലോഗിൻ ചെയ്യുക.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>ഈ സെർവർ പതിപ്പിൽ ബദൽ ക്രമീകരിക്കാനാവില്ല.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>ക്രമീകരണങ്ങൾ ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും കണക്റ്റാകാൻ കാത്തിരിക്കുന്നു.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>പാറ്റേൺ തിരുത്തുക</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>പ്രയോഗിക്കുക</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>ബദൽ ചേർക്കുക</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>സെർവറിൽ ഇപ്പോൾ സൂക്ഷിച്ച പാറ്റേൺ</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>തിരുത്തുന്ന പാറ്റേൺ കാണുക</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>സെർവർ ക്രമീകരണങ്ങൾ ഉപയോഗിക്കുക</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>തിരുത്തിയ ക്രമീകരണങ്ങൾ പകരം എഴുതുക</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>പതിവ് AI ഉപയോഗപരിധിയിലെത്തിയാൽ, മുകളിൽനിന്ന് ഓരോ ബദലും ക്രമത്തിൽ പരീക്ഷിക്കും.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>ക്രമീകരണങ്ങൾ ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>പാറ്റേൺ  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>പാറ്റേൺ ചേർക്കുക</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>മറ്റൊരു സ്ക്രീനിൽ ക്രമീകരണം സേവ് ചെയ്തു. നിങ്ങളുടെ ഇൻപുട്ട് നിലനിൽക്കുന്നു.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>പതിവ് AI-യുടെ വ്യവസ്ഥകൾ തമ്മിൽ മുട്ടുന്നു. മോഡലോ ചിന്തയുടെ ആഴമോ മാറ്റുക.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>ചില പാറ്റേണുകൾ സേവ് ചെയ്യാനാവില്ല. ഓരോന്നിന്റെയും മോഡലും ചിന്തയുടെ ആഴവും പരിശോധിക്കുക.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>മോഡൽ ഓപ്ഷനുകൾ ലോഡ് ചെയ്യാനായില്ല.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>ഓപ്ഷനുകൾ വീണ്ടും ലോഡ് ചെയ്യുക</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>പതിവ് AI</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>പകരം {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>ആപ്പ് പതിപ്പ്</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>സ്വകാര്യതാ നയം</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>സഹായം</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>നിലവിലെ കണക്ഷൻ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>സെർവർ</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>കണക്ഷൻ മാറ്റണോ? ഈ ഉപകരണത്തിലെ അറിയിപ്പുകളും നിലയ്ക്കും. സെർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും നിലനിൽക്കും.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>കണക്ഷൻ മാറ്റുക</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>ലോഗിൻ രീതി</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>അതേ നെറ്റ്‌വർക്കിൽ നേരിട്ട്</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>മറ്റൊരു സെർവറിലേക്ക് മാറുക</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>സെർവർ തിരഞ്ഞെടുക്കുന്ന സ്ക്രീനിലേക്ക് മടങ്ങും. സെർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും നിലനിൽക്കും.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>ലോഗൗട്ട്</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>ഈ PC-യിലെ ക്രമീകരണം വായിക്കാനായില്ല. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>സംഭാഷണം തുറക്കുന്ന രീതി</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>ക്രമീകരണം സേവ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>സംഭാഷണം വീണ്ടും തുറക്കുമ്പോൾ മാറ്റം ബാധകമാകും.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>സജ്ജമാക്കാത്ത ഫീച്ചറുകൾ പ്രവർത്തിക്കില്ല. ഗൈഡുമായി സംസാരിച്ചും സജ്ജമാക്കാം.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>പരാജയം</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>സജീവം</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Claude അക്കൗണ്ട് പരിശോധിക്കാനായില്ല.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>അക്കൗണ്ട് പട്ടികയിൽ Claude ഇല്ല.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>ആദ്യ അക്കൗണ്ടിൽ നിന്ന് വേറിട്ട സംഭാഷണ ചരിത്രം</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>AI തരങ്ങൾ പരിശോധിക്കുന്നു.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>AI തരങ്ങൾ പരിശോധിക്കാനായില്ല.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>പട്ടിക പുതുക്കുക</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>ഈ സ്ക്രീനിൽ അറിയിപ്പുകൾ സജ്ജമാക്കാനാവില്ല.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>ആപ്പ് പ്രവർത്തിക്കുമ്പോൾ അംഗങ്ങളുടെ സന്ദേശങ്ങൾ ഈ PC-യിൽ അറിയിപ്പായി ലഭിക്കും.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>ഈ ഉപകരണത്തിലെ അറിയിപ്പുകൾ നിർത്തുക</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ സ്വീകരിക്കുക</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>രജിസ്റ്റർ ചെയ്യുന്നു…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>1Password ക്രമീകരണം ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>ഈ സെർവർ പതിപ്പിൽ 1Password ബന്ധിപ്പിക്കാനാവില്ല.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>ടീം നിയമങ്ങൾ</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>മുഴുവൻ വാചകവും മാറ്റും. നിങ്ങളെ സംബന്ധിച്ച് എല്ലാ അംഗങ്ങളും പാലിക്കേണ്ട നിർദേശങ്ങളാണിവ.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>നിയമങ്ങളുടെ പൂർണരൂപം</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>നിയമങ്ങൾ സേവ് ചെയ്യാനായില്ല. നിങ്ങളുടെ ഇൻപുട്ട് നിലനിൽക്കുന്നു. പ്രൊഫൈലിനെ ബാധിക്കില്ല.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>ലിങ്കുകൾ</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>പേര് നൽകുക.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>സേവ് ചെയ്യുന്നു…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>സേവ് ചെയ്തു</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>പ്രൊഫൈൽ സേവ് ചെയ്യാനായില്ല. നിങ്ങളുടെ ഇൻപുട്ട് നിലനിൽക്കുന്നു.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>X URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>GitHub URL</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>ലിങ്ക് ചേർക്കുക</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>ലിങ്ക് നീക്കുക</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>തിരുത്തുക</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>ഇതുവരെ നിയമങ്ങളില്ല. «തിരുത്തുക» വഴി ചേർക്കാം.</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>നിയമങ്ങൾ ലോഡ് ചെയ്യാനായില്ല. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>എല്ലാ AI-യും നിർത്തുക</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>കൂട്ടമായി നിർത്തിയതിന്റെ നില ലഭിച്ചില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും നോക്കുക.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>നില വീണ്ടും പരിശോധിക്കുക</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>പ്രവർത്തനം പൂർത്തിയാക്കാനായില്ല. അൽപ്പസമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>നില പുതുക്കാനായില്ല. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>ON ആക്കിയാൽ എല്ലാ അംഗങ്ങൾക്കും നിർത്താൻ നിർദേശം അയയ്ക്കും. പുതിയ അഭ്യർഥനകൾ സ്വീകരിക്കില്ല. സംഭാഷണങ്ങൾ വായിക്കാം.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>മോഡൽ ഓപ്ഷനുകൾ ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>സേവ് ചെയ്ത ഉടൻ സംഗ്രഹം തയ്യാറാകണമെന്നില്ല. നില അംഗപ്പട്ടികയിൽ നോക്കുക.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>സേവ് ചെയ്ത ക്രമീകരണം: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>ഈ സെർവർ പതിപ്പിൽ സജ്ജമാക്കാനാവില്ല.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>സേവ് ചെയ്തു.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>തിരഞ്ഞെടുക്കുക</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (നിലവിലെ പട്ടികയിലില്ല)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>CLI ഡിഫോൾട്ട് (ചിന്തയുടെ ആഴം വ്യക്തമാക്കിയിട്ടില്ല)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>വിലക്ക് നിയമങ്ങൾ</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>ടൂൾ ഉപയോഗിക്കുംമുമ്പ് AI ഈ നിയമങ്ങൾ പരിശോധിക്കും. സ്ഥിര നിയമങ്ങൾ വായിക്കാം. അധിക നിയമങ്ങൾ ഇവിടെ തിരുത്താം. സേവ് ചെയ്താൽ അടുത്ത ടൂൾ കോൾ മുതൽ ബാധകമാകും.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>വിലക്ക് നിയമങ്ങൾ ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>ഉടമയ്ക്ക് മാത്രമേ വിലക്ക് നിയമങ്ങൾ കാണാനാകൂ.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>ഈ സെർവർ ഇതുവരെ വിലക്ക് നിയമങ്ങളെ പിന്തുണയ്ക്കുന്നില്ല.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>വിലക്ക് നിയമ സേവനം ലഭ്യമല്ല. സെർവർ തയ്യാറാകാൻ കാത്തിരിക്കുന്നു.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>വിലക്ക് നിയമങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>സ്ഥിര നിയമങ്ങൾ (വായിക്കാൻ മാത്രം)  {0} എണ്ണം</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>അധിക നിയമങ്ങൾ</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>അധിക നിയമങ്ങൾ എഴുതുക. ഒഴിച്ചിട്ട് സേവ് ചെയ്താൽ എല്ലാ അധിക നിയമങ്ങളും മായും.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>സേവ് ചെയ്ത അധിക നിയമങ്ങൾ  {0} എണ്ണം: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>സേവ് ചെയ്ത അധിക നിയമങ്ങളില്ല.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>പരിശോധിക്കുക</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>പരിശോധിക്കുന്നു…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>പരിശോധന വിജയിച്ചു. ഇതുവരെ സേവ് ചെയ്തിട്ടില്ല.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>വരി {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>സേവ് ചെയ്തു. അടുത്ത ടൂൾ കോൾ മുതൽ ബാധകമാകും.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>പരിശോധന പരാജയപ്പെട്ടതിനാൽ സേവ് ചെയ്തില്ല.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>മറ്റൊരു സ്ക്രീനിൽ വിലക്ക് നിയമങ്ങൾ മാറ്റി. നിങ്ങളുടെ ഇൻപുട്ട് നിലനിൽക്കുന്നു.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>പുതിയത് ലോഡ് ചെയ്യുക</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>ഇത് ഉപയോഗിച്ച് മാറ്റിയെഴുതുക</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>സേവ് ചെയ്തെന്ന് ഉറപ്പാക്കാനായില്ല. നിങ്ങളുടെ ഇൻപുട്ട് നിലനിൽക്കുന്നു. വീണ്ടും സേവ് ചെയ്യുക.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>പരിഹാരം: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>തടയുക</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>മുന്നറിയിപ്പ്</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>രേഖ മാത്രം</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>അയയ്ക്കാനായില്ല: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>ഈ സ്ക്രീനിൽ തുറക്കാനാവില്ല.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>നിരക്കുകളും സെർവർ, AI കരാറുകളും</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>കണക്ഷൻ വിലാസം നൽകിയിട്ടില്ല. BellTeam തുറന്ന് വിലാസം ചേർത്ത ശേഷം വീണ്ടും പങ്കിടുക.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>പങ്കിടുന്നു…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>BellTeam-ലേക്ക് പങ്കിടുക</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>ബന്ധിപ്പിക്കുന്നു…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>പങ്കിടുന്ന ഉള്ളടക്കം</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>{0} എന്നതിൽ നിന്ന്</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 ചിത്രം</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>{0} ഫയലുകൾ ഒഴിവാക്കി. ചിത്രങ്ങളല്ലാത്ത ഫയലുകളും വലുപ്പമേറിയ ചിത്രങ്ങളും ഇപ്പോൾ അയയ്ക്കാനാവില്ല.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>സ്വീകർത്താവ്</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>നിലവിലെ വിൻഡോ തുറക്കാൻ ബന്ധിപ്പിക്കാനായില്ല. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+ഇത് സജ്ജീകരിക്കണം</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>പകർത്താനായില്ല. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>എപ്പോഴും നിങ്ങളുടെ ടീമിനൊപ്പം.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>ലോഗിൻ ചെയ്ത് തുടങ്ങുക</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Cloudflare Access വഴി സുരക്ഷിത കണക്ഷൻ</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ബ്രൗസർ തുറക്കാനായില്ല. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>ആപ്പിനൊപ്പമുള്ള {0} കണ്ടെത്താനായില്ല.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json ഫയലിൽ {0} ഇല്ല.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AI വഴി സജ്ജീകരിക്കുക</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>GitHub URL-ഉം അഭ്യർത്ഥനയും PC നിയന്ത്രിക്കാനാകുന്ന AI-ക്ക് നൽകുക.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL-ഉം അഭ്യർത്ഥനയും പകർത്തുക</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub ബ്രൗസറിൽ തുറക്കുക</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC ഗൈഡും വിതരണ ഫയലുകളും തുറക്കുക</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>ഗൈഡിന്റെ URL പകർത്തുക</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>തുടരുക</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>സ്വന്തം PC-യിലോ സെർവറിലോ BellTeam പ്രവർത്തിപ്പിച്ച് ഈ ആപ്പിൽ നിന്ന് ബന്ധിപ്പിക്കുക.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ആദ്യ ഉപയോഗം</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker സജ്ജീകരണം മുതൽ ആപ്പ് കണക്ഷൻ വരെ</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>സെർവർ തയ്യാറാണ്</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>അതേ ഉപകരണത്തിൽ http://localhost:18891 നൽകുക. iPhone, iPad എന്നിവയിൽ LAN-ലെ BellTeam URL നൽകുക. പുറത്തുനിന്നുള്ള കണക്ഷന് HTTPS ഉപയോഗിക്കുക.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam കണക്ഷൻ URL</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam-ലേക്ക് ബന്ധിപ്പിക്കാനായില്ല</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>സെർവർ പ്രവർത്തിക്കുന്നുണ്ടെന്നും ഈ ഉപകരണം അതേ നെറ്റ്‌വർക്കിലാണെന്നും ഉറപ്പാക്കി വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>കണക്ഷൻ വിലാസം {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>വീണ്ടും ശ്രമിക്കുക</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam തുറക്കുന്നു</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>‘{0}’ എന്നതിന്റെ {1} നീക്കണോ?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>കീ വീണ്ടും സജ്ജമാക്കും വരെ ഈ ഉപകരണവുമായി ബന്ധപ്പെടാനാവില്ല. പൂരിപ്പിക്കാനുള്ള ഫീൽഡും റദ്ദാകും.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>കീ വീണ്ടും സജ്ജമാക്കും വരെ sudo വേണ്ട ജോലികൾ നിൽക്കും. പൂരിപ്പിക്കാനുള്ള ഫീൽഡും റദ്ദാകും.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>‘{0}’ എന്നതിന്റെ രജിസ്ട്രേഷൻ നീക്കണോ?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>ഈ ഉപകരണം ഉപയോഗിക്കുന്ന അംഗങ്ങളുടെ ക്രമീകരണങ്ങളും എത്താത്ത സന്ദേശങ്ങളും നിലനിൽക്കും. അംഗങ്ങളുടെ ‘ഉപകരണവും ഫോൾഡറും’ പിന്നീട് വീണ്ടും തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>രജിസ്ട്രേഷൻ നീക്കുക</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>പരിശോധിച്ചിട്ടില്ല</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>മാറി</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>വിശ്വസനീയം</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>ഈ PC പരിശോധിക്കുക</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>ആ {0} ഉപകരണത്തിൽ BellTeam ആപ്പ് ഇല്ലെങ്കിലോ പരിശോധന പരാജയപ്പെട്ടാലോ, ഉപകരണത്തിൽ കണ്ട വിരലടയാളം നൽകി പരിശോധിക്കുക.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>ഹോസ്റ്റ് കീ പരിശോധിക്കുക</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>ബന്ധിപ്പിക്കുന്നത് ‘{0}’ തന്നെയാണെന്ന് വിരലടയാളം വഴി ഉറപ്പാക്കും. ആ ഉപകരണത്തിൽ താഴെയുള്ള കമാൻഡ് പ്രവർത്തിപ്പിച്ച് ‘SHA256:’ എന്ന് തുടങ്ങുന്ന വിരലടയാളം നൽകുക.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>പരിശോധനാവിധി</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>സെർവർ കണ്ട വിരലടയാളം</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>ഉപകരണത്തിൽ കണ്ട വിരലടയാളം</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam ഉപകരണത്തിന്റെ കീ വീണ്ടും വായിക്കും. നൽകിയ വിരലടയാളവുമായി പൊരുത്തപ്പെട്ടാൽ മാത്രം കീ വീണ്ടും വിശ്വസിക്കും. പൊരുത്തമില്ലെങ്കിൽ മാറ്റമൊന്നും വരില്ല.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>ആദ്യം SSH കീ സജ്ജമാക്കുക. അതില്ലാതെ BellTeam-ന് ഉപകരണത്തിന്റെ ഹോസ്റ്റ് കീ വായിക്കാനാവില്ല.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>സജ്ജം</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>നിർബന്ധം. ഇതില്ലാതെ ഉപകരണവുമായി ബന്ധപ്പെടാനാവില്ല.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>ഐച്ഛികം. സ്വന്തം ഉപകരണത്തിന് വേണ്ട.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>ഇൻപുട്ടിനായി കാത്തിരിക്കുന്നു. ഫീൽഡ് അടച്ചാൽ ‘{0}’ വഴി വീണ്ടും തുറക്കാം.</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>ഐച്ഛിക ഫീച്ചറുകൾ തുറക്കുക</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>ക്രമീകരണങ്ങൾ തുറക്കാനായില്ല. Windows-ൽ ‘ക്രമീകരണങ്ങൾ &gt; സിസ്റ്റം &gt; ഐച്ഛിക ഫീച്ചറുകൾ’ തുറക്കുക.</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>സെർവർ നിർദേശം: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>കണക്ഷൻ പരിശോധന: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>ഈ {0} ഉപകരണത്തിൽ കീ ചേർക്കുക</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>ഹോസ്റ്റ്</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>യൂസർ</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>പോർട്ട്</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>ഉടമ</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>വിലാസം</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>പരിശോധിക്കുന്നു…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>കണക്ഷൻ പരിശോധിക്കുക</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>SSH വഴി ഒരിക്കൽ ബന്ധിപ്പിച്ച് ഉടൻ അടയ്ക്കും. അംഗങ്ങളുടെ സീറ്റുകൾ തുടങ്ങില്ല.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>കണക്ഷൻ പരിശോധന</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>ഹോസ്റ്റ് കീ ഉപകരണത്തെ തിരിച്ചറിയുന്നു. ഉപകരണത്തിൽ കണ്ട വിരലടയാളവുമായി പൊരുത്തപ്പെട്ടാൽ മാത്രം കീ വിശ്വസിക്കും.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>കീ</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>കീ അതിനുള്ള ഫീൽഡിൽ മാത്രം നൽകുക. ആദ്യം 1Password റഫറൻസ് തിരഞ്ഞെടുക്കാം. കീയുടെ ഉള്ളടക്കവും റഫറൻസും ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>പരിശോധനാ സമയം</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code അപ്‌ഡേറ്റ്</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>ഉപകരണ രജിസ്ട്രേഷൻ നീക്കുക</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>ഉപകരണങ്ങളൊന്നുമില്ല. അംഗങ്ങളുടെ സീറ്റുകൾ പ്രവർത്തിപ്പിക്കാൻ Mac, Windows PC അല്ലെങ്കിൽ Linux മെഷീൻ രജിസ്റ്റർ ചെയ്യുക.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>രജിസ്റ്റർ ചെയ്ത ഉപകരണങ്ങൾ</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>BellTeam-ന് പുറത്തുള്ള Mac, Windows PC, Linux മെഷീനുകളിൽ അംഗങ്ങളുടെ സീറ്റുകൾ പ്രവർത്തിപ്പിക്കാൻ ഉപയോഗിക്കുക. കീകളുടെ നില മാത്രം കാണിക്കും.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>ഈ ഉപകരണത്തിന്റെ രജിസ്ട്രേഷൻ കണ്ടെത്താനായില്ല. പട്ടികയിലേക്ക് മടങ്ങി വീണ്ടും ലോഡ് ചെയ്യുക.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>ചുവപ്പിൽ കാണിച്ച ഫീൽഡുകൾ തിരുത്തുക.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>വിശ്വസിക്കുക</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>നൽകിയ വിരലടയാളവുമായി പൊരുത്തപ്പെടുന്നു</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>നൽകിയ വിരലടയാളവുമായി പൊരുത്തമില്ല</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}BellTeam-ന് SSH വഴി ബന്ധിപ്പിക്കാൻ ഇത് വേണം.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>ഇത് നിങ്ങളുടെ സ്വന്തം {0} ആണ്. അംഗങ്ങൾക്ക് നിങ്ങളുടെ Claude അക്കൗണ്ട് ഉപയോഗിക്കാം.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>ഇത് മറ്റൊരാളുടെ {0} ആണ്. ആ ഉപകരണത്തിലെ Claude ലോഗിൻ ഉപയോഗിക്കും. നിങ്ങളുടെ അക്കൗണ്ട് പങ്കിടില്ല.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>രജിസ്ട്രേഷനുശേഷം ഉപകരണ സ്ക്രീനിൽ SSH കീയും sudo കീയും സജ്ജമാക്കുക. കീയുടെ ഉള്ളടക്കം ഇവിടെ നൽകേണ്ടതില്ല.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>രജിസ്ട്രേഷനുശേഷം ഉപകരണ സ്ക്രീനിൽ SSH കീ സജ്ജമാക്കുക. Windows-ന് sudo കീ വേണ്ട. കീയുടെ ഉള്ളടക്കം ഇവിടെ നൽകേണ്ടതില്ല.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>ഉപകരണം തിരുത്തുക</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>ഈ PC ചേർക്കുക</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>SSH വിലാസം</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>ഉപകരണത്തിന്റെ OS തിരഞ്ഞെടുക്കുക. ഫോൾഡർ പാത്തിന്റെ രൂപവും കണക്ഷൻ നിർദേശങ്ങളും OS അനുസരിച്ച് മാറും.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>സ്വന്തം ഉപകരണം</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>ഉപകരണത്തിന്റെ ഉടമ</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>ഈ PC-യുടെ വിലാസവും യൂസർനാമവും നൽകുക. പിന്നീട് തിരുത്താം.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ഉപകരണ ID</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>ഉപകരണം</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>പേര് പിന്നീട് മാറ്റാനാവില്ല. ചെറിയ ഇംഗ്ലീഷ് അക്ഷരങ്ങളും അക്കങ്ങളും ഹൈഫനും ഉപയോഗിക്കുക.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>ഉപകരണ ID മാറ്റാനാവില്ല.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>ചില ഫീച്ചറുകൾ പരിശോധിക്കണം</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>പുതിയ മാറ്റങ്ങൾ</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>എന്ത് പുതുക്കണം?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>ഈ അപ്ഡേറ്റ് ഇപ്പോൾ പ്രയോഗിക്കാനാവില്ല. കുറച്ചുകഴിഞ്ഞ് പരിശോധിക്കുക.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>സംഭാഷണവും ജോലികളും താൽക്കാലികമായി നിൽക്കുമെന്ന് മനസ്സിലായി</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>അറിയിപ്പ്: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>അഭ്യർഥന ID: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / സ്വീകരണം: {1} / നിർവഹണം: {2} / പ്രവർത്തന പരിശോധന: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>ഈ അപ്ഡേറ്റ്</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>കഴിഞ്ഞ അപ്ഡേറ്റ്</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>പദ്ധതി ID: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>കാലാവധി: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>സൂക്ഷിച്ച ഫലം</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / സ്വീകരണം: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>വിവരം ലഭിച്ചില്ല: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>സെർവർ: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>സജീവ പതിപ്പ്: {0} / പുറത്തിറങ്ങിയ പതിപ്പ്: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>താരതമ്യം: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>പുതുക്കാനാവില്ല ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>ഉപയോഗിക്കാനാവില്ല{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>ഒടുവിലെ ജോലി: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>ജോലി രേഖ</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>നടപടി പൂർത്തിയായില്ല. «വിശദാംശങ്ങൾ» കാണുക.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>പുതുക്കുക</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>വീണ്ടും പുതുക്കുക</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>നില പരിശോധിക്കുക</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>വേറെ അപ്ഡേറ്റ്</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>ജോലി നില</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>നില: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ജോലി ID: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>ഫീച്ചർ</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>അപ്ഡേറ്റ് പദ്ധതി ലഭിച്ചില്ല. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>ഫീച്ചർ പ്രശ്നങ്ങൾ</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>പരിഹരിച്ചു</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>പ്രശ്നമുണ്ട്</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · ആവർത്തിച്ചുള്ള പുനരാരംഭം · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>പുനരാരംഭങ്ങൾ: {0} / കണക്കെടുത്ത സമയം (സെ): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>കണ്ടില്ല</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>ഒടുവിലെ എക്സിറ്റ് കോഡ്: {0} / സിഗ്നൽ: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>ഒടുവിലെ കാരണം: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>അപ്ഡേറ്റ് ഫലം സ്ഥിരീകരിക്കാനായില്ല. അതേ അഭ്യർഥന വീണ്ടും പരിശോധിക്കും. അപ്ഡേറ്റ് വീണ്ടും അയയ്ക്കില്ല. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, {1} മിനിറ്റായി ജോലിയിൽ</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, അഭ്യർഥന ലഭിച്ചയാൾ</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>{0} → {1}: അഭ്യർഥന</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>ഇപ്പോൾ അംഗങ്ങളാരും സജീവമല്ല</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>ചാറ്റ് തുറക്കുക</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>ബന്ധചിത്രം</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>ബന്ധചിത്രത്തിൽ പിശക്: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>ഈ സെർവറിൽ ബന്ധചിത്രം ഇനിയും ലഭ്യമല്ല</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുന്നു…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>ബന്ധചിത്രത്തിന്റെ മറുപടി വായിക്കാനായില്ല. വീണ്ടും ബന്ധിപ്പിക്കുന്നു…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>ചില വിവരങ്ങൾ ലഭിച്ചിട്ടില്ല</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>പ്രധാന ജാലകം തുറക്കാനായില്ല: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>സെർവറിൽ ചേരുക</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>സെർവർ കോഡ് നൽകി ചേരുക</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>കോഡ് (4-4-5 പ്രതീകങ്ങൾ)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>കോഡ് വഴി ചേരുക</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>സെർവർ മാറ്റുക</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>ഈ സെർവറിൽ സീറ്റ് നിയന്ത്രണ പിന്തുണ അറിയാനാവില്ല.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>സീറ്റ് നിയന്ത്രണ പിന്തുണ അറിയാനായില്ല. {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ഓഫ്</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>മോഡ് മാറ്റുക</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>സംഭാഷണ മോഡ് മാറ്റി സൂക്ഷിക്കുക</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok-ൽ Plan മോഡിന് പിന്തുണയില്ല.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>സ്ഥിരീകരണത്തോടെ</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>നിർവഹണ മോഡ് മാറ്റി സൂക്ഷിക്കുക</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>ഡിഫോൾട്ട് മോഡൽ</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>സൂക്ഷിക്കുന്ന മോഡൽ ക്രമീകരണങ്ങൾ തിരുത്തുക</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>സീറ്റ് നില</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>സീറ്റ് നിയന്ത്രണ പിന്തുണ പരിശോധിക്കുന്നു…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>സീറ്റ് നില പരിശോധിക്കുന്നു…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>AI തരം: {0} / നില: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>ഡിഫോൾട്ട്</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast ഓൺ</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast ഓഫ്</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>സൂക്ഷിച്ച ക്രമീകരണം: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>സൂക്ഷിച്ച മോഡ്: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>സജീവ മോഡൽ: {0} / ചിന്തയുടെ ആഴം: {1} / മോഡ്: {2} / അംഗീകാരം: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>സീറ്റിലെ MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>{0} — സീറ്റ് നില</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>MCP വീണ്ടും ബന്ധിപ്പിക്കുക</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>പുതുക്കുക</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>സ്വയമേവ അംഗീകാരം</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>മോഡൽ ക്രമീകരണം സൂക്ഷിച്ചു. നിലവിൽ പ്രയോഗിച്ച മൂല്യങ്ങൾ «സീറ്റ് നില»യിൽ കാണാം.</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>{0} — സൂക്ഷിച്ച ക്രമീകരണങ്ങൾ</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>നിയന്ത്രണ പിന്തുണ പുതുക്കുക</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>മോഡ് മാറ്റം സൂക്ഷിച്ചോ എന്ന് സ്ഥിരീകരിക്കാനായില്ല.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>ക്രമീകരണം സൂക്ഷിച്ചു. മാറ്റം സജീവ സീറ്റിലേക്ക് അയച്ചു. നിലവിൽ പ്രയോഗിച്ച മൂല്യങ്ങൾ «സീറ്റ് നില»യിൽ കാണാം.</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>ക്രമീകരണം സൂക്ഷിച്ചു. സജീവ സീറ്റിൽ മാറ്റം പ്രയോഗിച്ചോ എന്ന് സ്ഥിരീകരിച്ചിട്ടില്ല.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>ഈ സീറ്റിൽ {0} പിന്തുണയ്ക്കുന്നില്ല.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0} ഇപ്പോൾ ലഭ്യമല്ല.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>പരിധി നീക്കിയത് പ്രയോഗിക്കുക</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Claude-ലെ {0} വഴി നീക്കിയ ഉപയോഗപരിധി ({1}) BellTeam-ൽ പ്രയോഗിക്കണോ?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Antigravity-ൽ നീക്കിയ ഉപയോഗപരിധി ({0}) BellTeam-ൽ പ്രയോഗിക്കണോ?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>എല്ലാ മോഡലുകളും</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>ഈ പതിപ്പിൽ ഉപയോഗപരിധി നീക്കിയത് പ്രയോഗിക്കാനാവില്ല.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>ഉപയോഗപരിധികളൊന്നും നീക്കിയിട്ടില്ല. പട്ടിക പുതുക്കി.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>{0} പരിധികൾ നീക്കിയത് പ്രയോഗിച്ചു. നിലവിലെ പരിധി {1} ആണ്.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>ഉപയോഗപരിധി നീക്കിയത് പ്രാബല്യത്തിലാക്കാനായില്ല. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>പ്രാമാണീകരണം നീക്കുക</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Claude-ലെ {0}-ന്റെ പ്രാമാണീകരണം നീക്കണോ? പ്രവർത്തിക്കുന്ന സീറ്റുകൾ പുനരാരംഭിക്കും വരെ നിലവിലെ പ്രാമാണീകരണം ഉപയോഗിക്കും. വീണ്ടും ഉപയോഗിക്കാൻ ലോഗിൻ ചെയ്യുക.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Claude-ലെ {0}-ന്റെ പ്രാമാണീകരണം നീക്കി.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>ഈ പതിപ്പിൽ പ്രാമാണീകരണം നീക്കാനാവില്ല.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>പ്രാമാണീകരണം നീക്കാനായില്ല. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>മറുപടി കാക്കുന്നു</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>പ്രവർത്തിക്കുന്നു</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>നിർത്തി</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>ഉറപ്പാക്കാനായില്ല</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>നിർവഹണ ചരിത്രം വായിക്കുക</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>അംഗീകാരങ്ങൾ പരിശോധിച്ച് മറുപടി നൽകുക</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>ചോദ്യങ്ങൾക്കും അംഗീകാര കാർഡുകൾക്കും മറുപടി നൽകുക</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>നിർവഹണ മോഡ് മാറ്റുക</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>സീറ്റിന്റെ വിശദാംശങ്ങൾ നേടുക</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>സംഭാഷണം ചുരുക്കുക</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>അവലോകനം</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>MCP പ്രവർത്തനങ്ങൾ</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>മാറ്റം പഴയപടിയാക്കുക</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>സീറ്റിന്റെ പ്രവർത്തനനില</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>ഓരോ പ്രവർത്തനത്തിനുമുള്ള പിന്തുണ</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>ഈ അംഗത്തെ കണ്ടെത്താനായില്ല.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>സീറ്റിന്റെ വിശദാംശങ്ങൾ ഇപ്പോൾ പരിശോധിക്കാനാവില്ല.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>പിന്തുണയുണ്ട്</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>പിന്തുണയില്ല</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>പുരോഗമിക്കുന്നു</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>നിദ്രയിൽ</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>ഫയൽ മാറ്റങ്ങൾ</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>മാറ്റത്തിനു മുമ്പ്</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>മാറ്റത്തിനു ശേഷം</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>പ്രദർശനപരിധി കവിഞ്ഞതിനാൽ ഒരു ഭാഗം ഒഴിവാക്കി.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>എക്സിറ്റ് കോഡ് {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>റൂമിൽ മറുപടി നൽകുന്നയാളെ സ്വയം തിരഞ്ഞെടുക്കൽ</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>സെർവറിൽ നിന്ന് അറിയിപ്പയയ്ക്കൽ</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>ബാഹ്യ കണക്ഷൻ (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ചിന്ത കാണിക്കൽ</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>രോഗനിർണയവും പിശക് രേഖകളും</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>ഈ PC-യിൽ പ്രവർത്തിക്കുന്ന BellTeam കണ്ടെത്തി</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>ഈ PC-യിലെ BellTeam-ലേക്ക് ബന്ധിപ്പിക്കുക</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>ഡിഫോൾട്ട് സ്വീകർത്താവ്</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>സ്വീകർത്താവിനെ തിരഞ്ഞെടുക്കാതെ അയയ്ക്കുന്ന സന്ദേശങ്ങൾ ഈ അംഗത്തിന് ലഭിക്കും.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>സ്വീകർത്താവിനെ തിരഞ്ഞെടുക്കാതെ അയയ്ക്കുന്ന സന്ദേശങ്ങൾ ഈ അംഗത്തിന് ({0}) ലഭിക്കും.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>ആദ്യ അംഗം</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>മെമ്മറി നിയന്ത്രണം</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>സീറ്റുകളുടെ മെമ്മറി</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>മെമ്മറി ഉപയോഗം നിശ്ചിത ശതമാനം കടന്നാൽ, നിഷ്‌ക്രിയ സീറ്റുകൾ നേരത്തേ നിദ്രയിലാകും. ഓർമ്മപ്പെടുത്തലിനെ തുടർന്ന് സീറ്റുകൾ ഉണർത്തുന്നത് വൈകിപ്പിക്കും.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>സീറ്റുകളുടെ മെമ്മറി പരിധി (GB. ഒഴിച്ചിട്ടാൽ കണ്ടെയ്‌നർ പരിധി ബാധകം)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>നേരത്തേ നിദ്രയിലാക്കാനുള്ള ശതമാനം (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>ഓർമ്മപ്പെടുത്തലിനെ തുടർന്ന് ഉണർത്തുന്നത് വൈകിപ്പിക്കാനുള്ള ശതമാനം (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>സീറ്റുകൾ നിദ്രയിലാകാനുള്ള നിഷ്‌ക്രിയ സമയം (മിനിറ്റ്)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>സൂക്ഷിക്കുക</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>സൂക്ഷിക്കുന്നു…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>സൂക്ഷിച്ചു.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>ഒരു സംഖ്യ നൽകുക.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>ലോഡ് ചെയ്യുന്നു…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>ബന്ധം ലഭിക്കും വരെ ഇടവിട്ട് വീണ്ടും ലോഡ് ചെയ്യും.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>മെമ്മറി നിയന്ത്രണം ഉടമയുടെ ക്രമീകരണങ്ങളിൽ മാത്രമേ ലഭ്യമാകൂ.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>ഈ സെർവറിൽ മെമ്മറി നിയന്ത്രണം ലഭ്യമല്ല.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>മെമ്മറി നിയന്ത്രണ ക്രമീകരണങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>വീണ്ടും ലോഡ് ചെയ്യുക</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>മെമ്മറി ക്രമീകരണങ്ങൾ മറ്റൊരിടത്ത് മാറി. പുതിയ മൂല്യങ്ങൾ ലോഡ് ചെയ്യും.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>സൂക്ഷിച്ചോ എന്ന് ഉറപ്പാക്കാനായില്ല. പുതിയ മൂല്യങ്ങൾ ലോഡ് ചെയ്യും.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>സൂക്ഷിക്കാനായില്ല.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>കണ്ടെയ്‌നർ മെമ്മറി പരിധി</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>കണ്ടെയ്‌നറിന് ആകെ ഉപയോഗിക്കാവുന്ന മെമ്മറിയാണിത്. മാറ്റം പ്രയോഗിക്കുമ്പോൾ BellTeam പുനരാരംഭിക്കും.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>നിലവിലെ പരിധി</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>സെർവർ മെമ്മറി</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>പരിധിയില്ല</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>പുതിയ പരിധി (GB. ഒഴിച്ചിട്ടാൽ പരിധിയില്ല)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>ഈ സെർവറിൽ ക്രമീകരണങ്ങളിലൂടെ കണ്ടെയ്‌നർ മെമ്മറി പരിധി മാറ്റാനാവില്ല.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>BellTeam പുനരാരംഭിച്ച് പ്രയോഗിക്കുക</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam പുനരാരംഭിക്കും. പ്രവർത്തിക്കുന്ന സീറ്റുകൾ നിൽക്കും. പുനരാരംഭം പൂർത്തിയാകും വരെ ബന്ധം ലഭിക്കില്ല. തുടരണോ?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>പുനരാരംഭിച്ച് പ്രയോഗിക്കുക</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>റദ്ദാക്കുക</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>മാറ്റം പ്രയോഗിക്കാൻ തുടങ്ങാനായില്ല.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>മെമ്മറി പരിധി മാറ്റിത്തുടങ്ങിയിട്ടില്ല.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>ബന്ധം ലഭ്യമല്ല. പുനരാരംഭം പൂർത്തിയാകാൻ കാത്തിരിക്കുന്നു.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>കാരണം: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>സീറ്റുകളുടെ മെമ്മറിയും കണ്ടെയ്‌നർ മെമ്മറി പരിധിയും നിശ്ചയിക്കുക.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>നടപ്പാക്കുക</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>സൈൻ ഔട്ട് ചെയ്യണോ?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>ഈ PC-യിലെ BellTeam-ൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്യും. സെർവറും സംഭാഷണ രേഖകളും നിലനിൽക്കും. വീണ്ടും സൈൻ ഇൻ ചെയ്താൽ നിർത്തിയിടത്തുനിന്ന് തുടരാം.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>ലക്ഷ്യം റദ്ദാക്കണോ?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>ഈ ലക്ഷ്യം റദ്ദാക്കും. ഇതുവരെയുള്ള സംഭാഷണം നിലനിൽക്കും. ലക്ഷ്യത്തിന്റെ പുരോഗതി പിന്തുടരുന്നത് നിർത്തും.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>സംഭാഷണ സെഷൻ പുനരാരംഭിക്കണോ?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>ഈ അംഗത്തിന്റെ സംഭാഷണ സെഷൻ പുനരാരംഭിക്കും. സംഭാഷണ രേഖകൾ നിലനിൽക്കും. നടന്നുകൊണ്ടിരിക്കുന്ന ജോലി തടസ്സപ്പെടും.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>ഷെഡ്യൂൾ «{0}» ഇല്ലാതാക്കും. ഇതുവരെയുള്ള നിർവഹണ ഫലങ്ങൾ നിലനിൽക്കും. ഈ ഷെഡ്യൂൾ വീണ്ടെടുക്കാനാവില്ല.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>നടത്തിപ്പ്: kitepon.dev　ബന്ധപ്പെടുക: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>BellTeam ഉപയോഗിക്കാൻ നിങ്ങൾ സജ്ജമാക്കിയ Docker സെർവറും സ്വന്തം AI അക്കൗണ്ടും (Claude, Codex തുടങ്ങിയവ) വേണം. രജിസ്റ്റർ ചെയ്യുന്നതിനു മുമ്പ് ഇവ ഉണ്ടെന്ന് ഉറപ്പാക്കുക.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>App Store അല്ലെങ്കിൽ Google Play വഴിയാണ് വാങ്ങുന്നത്. വാങ്ങിയ സ്റ്റോറിലെ സബ്‌സ്‌ക്രിപ്‌ഷൻ ക്രമീകരണങ്ങളിൽ സ്വയമേവ പുതുക്കൽ പരിശോധിക്കാനും സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കാനും കഴിയും.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>രക്ഷിതാവിന്റെ ഉപകരണത്തിൽ ലഭിച്ച ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>ഒട്ടിച്ച് തുടരുക</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>പ്രവർത്തനം പൂർത്തിയായില്ല. കണക്ഷൻ പരിശോധിച്ച് അൽപ്പസമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ്</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ് തുറക്കാനായില്ല: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>വർക്ക്‌സ്‌പേസ് തുറക്കുന്നു…</value></data>
+</root>

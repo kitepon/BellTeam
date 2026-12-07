@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>Pentru autentificare externă, folosește o adresă HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Conectează-te prin Cloudflare Access. Conexiunea se stabilește automat după autentificare.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>Ecranul de autentificare nu s-a deschis. Verifică WebView2 Runtime și adresa, apoi redeschide-l.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Conexiunea după autentificare nu a putut fi verificată. Închide fereastra și verifică adresa.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Citire date de autentificare BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Datele de autentificare nu s-au deschis. Verifică WebView2 Runtime și adresa, apoi încearcă din nou.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Se deschide ecranul de autentificare…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Detaliile actualizării nu pot fi afișate.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Nicio imagine de afișat.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>今日の予定と優先事項を整理して、先に知らせてほしい。</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>Bilanțul săptămânii</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>進んだ仕事をまとめる</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>Rond</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>Ecran de programare neacceptat.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>Pagină neacceptată.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>Setările nu s-au deschis.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>Adaugă dispozitiv</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>Cheia poate lipsi de pe Mac. Alege „Instalează cheia pe acest Mac” și folosește parola de autentificare pe Mac.</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>Cheie gazdă</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>Salvat: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>Conversația indicată nu există.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>Salvare eșuată. Discul e plin.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>Conexiune întreruptă.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>Obiectivul nu a putut fi citit.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>Schițează noua funcție</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>Locul nu e pornit</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>Ecran de pornire neacceptat.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>Ecran de pornire neașteptat: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>Conexiunea pentru actualizări s-a întrerupt. Se reconectează.</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>Funcții extra</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>Nicio cerere secretă.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>Nu s-a primit instantaneul diagramei de relații.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>Ești în aceeași rețea, dar dispozitivul care afișează codul QR nu răspunde. Software-ul de securitate sau firewallul poate bloca legătura. Permite accesul la rețea pentru aplicația care afișează codul QR (pe Windows, setează rețeaua ca „Privată”). Apoi generează și scanează un cod QR nou.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Approval Box nu a putut fi citită.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>Conexiunea nu a intrat în așteptare.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>Lista diagramelor nu a putut fi citită.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>Lista blocajelor nu a putut fi citită.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>Sarcina din lista blocajelor nu s-a deschis.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>Ecran de editare neacceptat.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>Nu s-a primit instantaneul diagramei.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>Cererea de aprobare nu a putut fi citită.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>Setările de reamintire nu au putut fi citite.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>Argumente acceptate: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>Închiderea notificărilor nu s-a finalizat. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>Pagina de programări nu s-a deschis.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>Verificare matinală</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>Se trimite răspunsul…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>Trimite indicații</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>Atașează fișier</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>Când alegi o opțiune, se trimit și comentariul, și atașamentele.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>Elimină</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>Atașarea a eșuat. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>Max. 20 MB per fișier.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>Approval Box nu acceptă acest tip de fișier.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>Răspunde</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>Alege răspunsul</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Recomandat</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, recomandat</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Trimite indicații sau comentarii</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Retragere</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Răspuns</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} a retras cererea: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} a retras cererea.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Atașamente: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Copiat</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Copiază textul de reluare</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>Atașamente {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>Mărește {0}</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Se pare că Approval Box nu s-a deschis. Apasă „Redeschide”.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>Alege o cerere pentru a-i vedea detaliile.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>Reia</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>Pune în așteptare</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>Deschide chatul</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>Vezi în diagramă</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>Istoric</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>Modificat</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>Închide detaliile</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· Termen {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· Primită la {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>Cerere din afara BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>Sesiunea „{0}”</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Context</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>Recomandare de la {0}: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Anulează</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Reîncearcă</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Din exterior</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Deconectezi Approval Box? Se va opri sincronizarea cu diagrama.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>Deconectarea a eșuat. Așteaptă puțin și apasă din nou.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>Approval Box – {0}</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>Timpul de așteptare pentru permisiune a expirat. Reconectează-te.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>Diagrama este conectată. Deciziile sunt legate de sarcinile ei.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>Deconectează</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Conectează Approval Box</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>Înapoi</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>Diagrama nu e conectată. Conecteaz-o pentru a lega deciziile de sarcini.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>Starea conexiunii nu s-a încărcat. Așteaptă puțin și reîncarcă.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>Redeschide</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>Reconectează</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>Elimină</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>Legături cu sarcini</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>Diagrama „{0}”.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>Această decizie a fost o sarcină din diagramă.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>Această decizie este o sarcină din diagramă. Răspunsul o marchează ca finalizată.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>Pentru deciziile legate de o diagramă BellTeam, aici apar sarcinile dinainte și de după.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>Predecesor</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>Sarcina deciziei</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>Succesor</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>Deschide sarcina</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>Așteaptă răspuns</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>{1} decizii ascunse ({0}).</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>Vezi toate</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>Nicio decizie nu corespunde filtrului.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>Vezi rezolvate</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>Amânate {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>Decizii amânate</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>Decizii rezolvate</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>Urgență → termen → vechime</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, selectat</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>Sursă</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>Toate</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>Extern</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, deschide în diagramă</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>Închide</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>Rezolvate</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>Răspunsuri azi</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>Urgent</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>Reîncarcă</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>Legătură cu diagrama</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>Live</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>Reconectare</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, afișat</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>, afișează</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>Amânate</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Imaginea salvată nu s-a încărcat.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Alege un membru.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Imagini|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Alege {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>Imaginea nu s-a încărcat.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>Formatul imaginii nu corespunde.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Datele imaginii nu s-au încărcat.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>Imagine în așteptare</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Imagine mică actuală</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Imagine mare actuală</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Schimbă imaginea</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Ajustează</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Se verifică datele imaginii…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Verifică salvarea</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Renunță la selecție</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Reîncarcă datele imaginii</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Șterge imaginea mică</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Șterge imaginea mare (revine la cea mică)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Trage imaginea ca să încadrezi zona dorită.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Zoom</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Zoom avatar</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Poziția decupajului avatarului</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Elimină poza</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>Schimbă poza</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>Poza va fi eliminată la salvare.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Editorul de imagini nu se poate deschide.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Formatul avatarului nu corespunde.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Imaginea nu s-a încărcat.{0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Poza nu s-a încărcat.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Imaginea originală nu s-a salvat. Alege alta.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>Poza lui {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>Imaginea lui {0} nu s-a încărcat.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Notificări oprite.{0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Nu se pot verifica actualizările pentru notificări.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Actualizare disponibilă. Verifică în Update.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Notificarea Windows nu s-a afișat.{0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Setările notificărilor nu s-au modificat.{0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Notificări doar cât timp rulează aplicația.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Notificări oprite.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>AppUserModelID al comenzii rapide nu este un șir de caractere.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>Anulează</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Salvează</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Rezultatul nu s-a putut confirma. Verifică starea actuală.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Setările funcției suplimentare nu s-au încărcat. Verifică conexiunea și autentificarea.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Activează</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Completează câmpurile obligatorii înainte de activare. Valorile secrete nu se trimit în conversație.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Setările s-au salvat, dar nu s-au aplicat. Verifică-le și salvează din nou.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Setări</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Valoare salvată. Completați doar pentru a o schimba.</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Nesetat</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Șterge valoarea la salvare</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Setările au fost salvate, dar nu s-au aplicat. Închideți și verificați starea actuală.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>Mesaj de redirecționat</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(imagine)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>Destinatar</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>Comentariu (opțional)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>Comentariu</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>Se redirecționează…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>Redirecționează</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Editează</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Pauză</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Reia</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Anulează</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Momentan nu puteți seta obiectivul acestui membru.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>・</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Acțiuni indisponibile pentru obiectivul curent: {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Obiectivul lui {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>Detalii</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Ce modificați</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Nespecificat</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Dacă lăsați bugetul necompletat, se păstrează valoarea actuală.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ Dacă schimbați scopul, consumul se contorizează de la zero.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>Conversația s-a schimbat. Închideți editorul și redeschideți-l din obiectivul curent.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Scop</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Buget de tokenuri</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Salvați separat scopul și bugetul.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Ex.: Refaceți ecranul de conectare și obțineți aprobarea pe baza unei fotografii de pe un dispozitiv real.</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Descrieți într-o propoziție rezultatul final.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>Buget de tokenuri (opțional)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>Obiective</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Reîncarcă obiectivele</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Actualizează starea</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ Actualizează starea</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Setează obiectivul</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Obiectivele setate și ultima stare disponibilă.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Obiectivele nu s-au încărcat</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Reîncărcați și verificați.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Obiectivul curent nu poate fi verificat</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Actualizați starea și verificați.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Niciun obiectiv setat</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Răspunsul conține starea autentificării altei AI.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Răspunsul conține starea autentificării altui cont.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Reluați autentificarea AI?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Anulează</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Renunță la sesiunea curentă și începe</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Date de autentificare</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Trimite datele</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL-ul site-ului oficial nu poate fi verificat. Actualizați starea.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Ținta acțiunii nu poate fi verificată. Actualizați starea.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Cod de autentificare</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Se trimite…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Trimite codul</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Deschide site-ul oficial</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Site-ul oficial nu s-a deschis. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>Cod de utilizator</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0}Reluați autentificarea dacă o eroare de autentificare a oprit un membru sau dacă schimbați contul.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Autentifică</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Reautentifică</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Reautentificarea este indisponibilă cât timp această AI este autentificată.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Răspunsul conține starea instalării altei AI.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Se pornește…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Conex. {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Nu s-a putut citi răspunsul BellTeam privind setările mementourilor.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>Activ</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Inactiv</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>Nu aveți permisiunea de a vedea setările mementourilor.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>Setări diagramă</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>Anunță responsabilii disponibili când există sarcini care pot fi începute sau sunt în curs.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>Se încarcă setările.</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>Setările mementourilor nu pot fi schimbate pe acest server.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>Mementouri implicite pentru diagrame</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>Se aplică diagramelor fără setări proprii.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>Setarea implicită a mementourilor nu poate fi schimbată pe acest server.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>Serverul nu poate răspunde.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>Setările primite de la server nu pot fi citite.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>Conectarea la server a eșuat.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>Serverul nu a răspuns la timp.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>Setările nu s-au putut încărca de pe server.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} Se va reîncerca.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>Setările nu s-au salvat.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>Se salvează setările.</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>Memento la fiecare minut</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>Înapoi la listă</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>Neverificat</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>Toate diagramele</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>Înapoi la toate diagramele</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>Blocaje</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>Responsabil</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>Elimină, {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>Motiv</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>Blocat de</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>Deschide {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, finalizate {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, finalizate {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Coordonator</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Gata {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Scrie coordonatorului</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>Restul nu s-a încărcat.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>Reîncercăm în curând.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Închide conexiunile</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Conexiuni</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Plan</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Niciuna</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, în lucru la {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>Memento</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Plan nou</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Conversația nu s-a deschis. Reîncearcă din fereastra principală.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Încă nu s-a finalizat nicio sarcină.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Înapoi la {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>Fixate</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Cu blocaje</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Apasă pentru a evidenția doar sarcinile acestui membru</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>Blocat</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, planul coordonatorului</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. Înapoi la listă</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>Gata</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>În lucru</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>Deschide conexiunile ({0})</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>Deschide conexiunile</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>Nu sunt sarcini conectate.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>În lucru la</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Deschide chatul</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Poți discuta doar cu membrii din listă.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Mergi la sarcină</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Note de proiectare</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Criterii de finalizare</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decizii</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Deschide decizia</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Arbore</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Istoric {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Instrument</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Respins</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Aprobat</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>Postul nu mai așteaptă aprobarea.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Permite</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>Respinge</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Alt răspuns (text)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Răspuns: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>Postul nu mai așteaptă răspunsul.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>Trimite</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Alege o opțiune</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Cerere de permisiune</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Încarcă textul complet</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Textul complet nu s-a încărcat. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Rezultatul nu a putut fi confirmat. Reîncarcă starea pentru a-l verifica.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Actualizare disponibilă. Deschide actualizarea</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Rezultatul opririi</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Trimitere eșuată</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>Imagini atașate</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>Destinatar</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>Panou de detalii</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>Conectare eșuată</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>Acțiune eșuată</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>Ajustează imaginea</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>Caută membri și camere</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>Limita contului</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>Membri și camere</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>Așteaptă aprobarea</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Lățimea barei laterale</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivul eșecului la pornire</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Conversație</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>În procesare</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>Reconectează</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Folosește</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>Creează o cameră</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>Niciun rezultat</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>La același birou cu echipa.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>Alege un membru sau o cameră din stânga și începe conversația.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>Caută  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>Trimite  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>Trimite primul mesaj.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>Conversația nu s-a încărcat</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>Scrie un mesaj…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>Adaugă</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>Atașează o imagine, trage-o aici sau lipește-o în câmpul de mesaj</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter trimite · Shift+Enter pentru rând nou</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>Oprește acțiunea curentă</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>Trimite (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>Panou de detalii (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>Exportă conversația</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>Șterge căutarea</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>Caută membri și camere (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>Programări (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>Obiective (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>Graful relațiilor (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>Plan (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>Setări (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>Anulează răspunsul</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>Schimbi serverul?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>Te vei deconecta de la serverul curent și vei reveni la introducerea adresei.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>Atașează fișier</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>Toate fișierele|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>Imaginea lipită nu s-a putut încărca.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Autentificare în Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>Înregistrarea notificărilor</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Autentificare web</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>Verificarea abonamentului BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>Destinații salvate</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>Fișiere JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>Poziția ferestrei nu s-a putut salva. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>Așteaptă finalizarea operațiunii înainte de a schimba destinația.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>Așteaptă finalizarea operațiunii înainte de a deschide conversația.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>Conversația cu membrul din plan nu a fost găsită. Actualizează lista de membri și camere.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>Conversația cu membrul din diagrama relațiilor nu a fost găsită. Actualizează lista de membri și camere.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>Autentificare</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>Pagina de autentificare nu s-a putut deschide. Verifică destinația și WebView2 Runtime.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>Conectează-te la serverul notificării, apoi deschide centrul de actualizări.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>Conectează-te la serverul notificării, apoi deschide conversația.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>Așteaptă finalizarea operațiunii înainte de a deschide notificarea.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>Conversația din notificare nu a fost găsită. Actualizează lista de membri și camere.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>Fixarea nu s-a putut modifica. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>Mesaje noi</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>La final</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>Adaugă membru</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>Așteaptă finalizarea operațiunii înainte de a schimba ecranul.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>Mesaje între membri</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>Creează cameră</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>Editează camera</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>Ghid de instalare a serverului</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>Actualizare</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>: răspuns la fragment</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>: răspuns</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>Hai să vorbim cu {0}</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>Linkul nu s-a putut deschide. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Element Markdown neacceptat: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Șterge</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Nume</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Membri</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Imagine</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Dispozitiv și dosar</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Context, aspect și relații</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Personalitate și gândire</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Ton</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Responsabilități</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Profil</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Numele camerei</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Apelativ</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>Ex.: infrastructură</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>Activitatea comună din cameră</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>Subiecte și sarcini ale camerei</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>Cameră</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Membrii camerei</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Caută după nume sau rol</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Rol</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>Șterge camera</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Ex.: aplicația BellTeam pentru Apple</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Culoarea temei</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Mov</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Roz</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>Indigo</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Schimbă imaginea mică</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Modelele disponibile nu s-au putut încărca.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Editează membrul</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>Scoate {0}</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>Adaugă {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (actual)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Model</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Nivel de raționament</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID model</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Blochează setările AI</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>Alege dintre toți membrii ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>Niciun rezultat</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Verifică rezultatul ștergerii</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Șterge membrul</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Reajustează imaginea mică</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Schimbă imaginea mare</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Reajustează imaginea mare</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Revino la imaginea mică și în format mare</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>Membrii camerei ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>Încă nu sunt membri. Adaugă-i de mai jos.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Implicit în CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Altele</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>Mod rapid</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>Instalează din Setări, la „Autentificare AI”.</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>Blocare</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Acasă</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Sus</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Locația curentă</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Alege acest dosar</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Numele dosarului</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Creează</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Dosar nou</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Se încarcă dispozitivele…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Gestionează dispozitivele</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Reîncarcă</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Dosar</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Alege dosarul</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Introdu calea</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Alte opțiuni</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Acest BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (neînregistrat)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Această instanță BellTeam nu permite încă înregistrarea dispozitivelor.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Această instanță BellTeam nu permite încă alegerea dispozitivului pentru membri.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Dispozitivul salvat „{0}” nu mai figurează în registru. Alege alt dispozitiv sau înregistrează-l din nou.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Neselectat</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Rulează în această instanță BellTeam, ca până acum.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>Locul Botului pornește în acest dosar de pe dispozitivul ales. Indică o cale absolută de pe acel dispozitiv. BellTeam nu creează fișiere acolo.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Unde rulează</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>Răspunde cu citat</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Clonă</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>Imagini: {0}</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>Răspuns către {0}: {1}. Apasă pentru a merge la mesajul original.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Copiază</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>Copiază acest mesaj</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>Redirecționează acest mesaj</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Răspunde</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Răspunde la acest mesaj</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Starea autentificării nu a putut fi citită.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Ești autentificat. Confirmă și începe conversația cu ghidul.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>Verifică pașii necesari pentru autentificare.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Autentificarea a eșuat. Verifică motivul afișat.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>Se așteaptă finalizarea autentificării oficiale.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Începe cu BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Alege primul AI și autentifică-te pe site-ul oficial. Apoi continuă configurarea discutând cu ghidul.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autentificare oficială</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Confirmă și începe</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualizează starea</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Schimbă AI-ul</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>Schimbă serverul</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Ecranul de autentificare s-a actualizat. Verifică starea înainte de a continua.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Finalizează autentificarea oficială, apoi verifică din nou.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>Pagina nu s-a putut deschide. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Lipsesc setările integrării cu 1Password.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Tokenul contului de serviciu</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Cum îl creezi</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>După salvare, tokenul nu mai apare pe ecran și nu este trimis în conversație.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>Reîncarcă</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Setările nu s-au încărcat</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Lipește tokenul cu prefixul ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Se verifică integrarea…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Salvat. Afișajul nu s-a putut actualiza ({0}).</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Salvează și verifică</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>Integrare cu 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI și comenzi</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Raționament: {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Rapid</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Vezi ecranul Botului</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Repornește sesiunea</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>Citește mai mult</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Opțiuni imagine mare</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Opțiuni imagine mică</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Online</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Offline</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Deschide diagrama „{0}”</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Se repornește…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Imaginea mare nu s-a încărcat.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Se salvează imaginea…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Verifică salvarea ({0})</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Renunță la selecție ({0})</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Alege un membru sau o cameră pentru a vedea detaliile aici.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Conversația a fost repornită.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Următoarea (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Imaginea {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Închide (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Salvează imaginea</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Partajează</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Partajează imaginea</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Anterioară</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Anterioară (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Următoarea</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Imaginea nu se poate încărca</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Imagini (*{0})|*{1}|Toate fișierele (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>Salvarea a eșuat. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>Partajarea a eșuat. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Deschide imaginile ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Deschide imaginea</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Se încarcă imaginea…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtrează după nume sau seif</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Metodă de introducere</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Înregistrarea nu a putut fi confirmată. Închide fereastra și verifică starea actuală.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Introdu date secrete</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Stare necunoscută a răspunsului: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Deschide câmpul securizat</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Înregistrat</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Introducere anulată</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Stare necunoscută a introducerii: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>AI-ul nu a putut fi notificat. Anunță finalizarea în chat.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Alege o opțiune</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Refuză</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>Sarcină automată fără AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Ștergi această programare?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Rulează acum</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Programarea lui {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Alege responsabilul.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Introdu data și ora rulării.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Du</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>L</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Ma</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Mi</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>J</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>V</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>S</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>O singură dată</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Orar</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Zilnic</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Săptămânal</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>La câteva zile</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>La câteva ore</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>Expresie cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Editează programarea</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Adaugă programare</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>Ce urmează pentru echipă.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Eroare la încărcarea programărilor</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>Reîncarcă.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Nicio programare</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Adaugă cu ＋ din dreapta sus.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Membru / cameră</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>Repetare</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Data rulării</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Ora rulării</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Dată și oră</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>Minutul din oră</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>Oră</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>La {0} zile</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>Data de început</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>La {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>De la {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Până la {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>Minutul rulării</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Nume programare</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Acțiune</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>Când</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Tip</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>Instrucțiuni AI</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Comandă</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Ce îi ceri AI-ului</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Comandă de rulat</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>Vezi și editează comanda</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>Programări</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Scade</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Crește</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (h)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Se cere permisiunea</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Cifra {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Ecranul lui {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Anul.</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>OK</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Oprire</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Cifre</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Stg.</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Sus</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Jos</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Dr.</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Înapoi la profil</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Ecranul Botului</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Doar apariție treptată</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Urcă pe rând de jos</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Necesită atenție</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Tu</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>Domeniu {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>Se elimină…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>Procese care nu contează ca activitate</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>Elimini „{0}” din listă? Locurile unde rulează acest proces vor fi considerate ocupate.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>Lista nu s-a încărcat.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>Lista nouă nu s-a încărcat. Se afișează lista anterioară.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} Se reîncarcă automat.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>Procese excluse</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>Propuneri în așteptarea aprobării</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Lista se actualizează când răspunzi în Approval Box.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>Alege modelul pentru {0}.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>Condițiile pentru AI-ul principal se suprapun cu cele din altă regulă.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>Nu există modele disponibile pentru acest CLI.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (salvat)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>Nespecificat</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>Alternative la atingerea limitei de utilizare</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>Toate nivelurile de raționament</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>Nicio alternativă</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>Nicio regulă.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>Mută în sus</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>Mută în jos</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>Alege un model pentru fiecare regulă.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>Condițiile pentru AI-ul principal din regulile {0} și {1} se suprapun.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>Autentifică-te ca proprietar pentru a folosi această setare.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>Această versiune a serverului nu permite configurarea alternativelor.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>Setările nu s-au încărcat. Se așteaptă reconectarea.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>Editează regulile</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>Aplică</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>Adaugă o alternativă</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>Reguli salvate pe server</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>Vezi regulile în curs de editare</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>Folosește setările de pe server</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>Înlocuiește cu setările editate</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>Când AI-ul principal atinge limita de utilizare, alternativele sunt încercate în ordinea listei.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>Se încarcă setările…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>Configurații  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>Adaugă configurație</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>Setările au fost salvate în alt ecran. Textul introdus s-a păstrat.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>Condițiile pentru AI-ul principal se suprapun. Schimbă modelul sau nivelul de raționament.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>Unele configurații nu pot fi salvate. Verifică modelul și nivelul de raționament pentru fiecare.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>Modelele nu s-au încărcat.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>Reîncarcă lista</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>AI principal</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>Alternativa {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Versiune</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Politica de confidențialitate</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Asistență</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>Conexiune curentă</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>Server</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>Schimbi serverul? Notificările pe acest dispozitiv se opresc. Conversațiile și setările rămân pe server.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>Schimbă serverul</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>Autentificare</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>Direct, din aceeași rețea</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>Conectează-te la alt server</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>Revii la alegerea serverului. Conversațiile și setările rămân pe server.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>Deconectare</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Setările acestui PC nu s-au putut citi.{0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Deschiderea conversațiilor</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Setarea nu s-a putut salva.{0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Se aplică la redeschiderea conversației.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Funcțiile neconfigurate sunt inactive. Le poți configura și discutând cu ghidul.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>Eșec</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>Activ</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Contul Claude nu a putut fi verificat.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Claude lipsește din lista de conturi.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>Istoricul conversațiilor e separat de cel al primului cont</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Se verifică tipurile de AI.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Tipurile de AI nu au putut fi verificate.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Actualizează lista</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Notificările nu se pot configura aici.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Cât timp aplicația e activă, primești pe acest PC notificări despre mesajele membrilor.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Oprește notificările aici</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>Primește notificări aici</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Se înregistrează…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>Setările 1Password nu s-au putut încărca.{0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>Această versiune a serverului nu permite integrarea cu 1Password.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>Regulile echipei</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>Înlocuiești tot textul. Echipa urmează aceste reguli când lucrează cu tine.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>Textul regulilor</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>Regulile nu s-au salvat. Textul introdus s-a păstrat. Profilul nu a fost afectat.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Linkuri</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Introdu numele.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>Se salvează…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Salvat</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Profilul nu s-a salvat. Textul introdus s-a păstrat.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>Adaugă link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>Șterge linkul</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>Editează</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>Încă nu există reguli. Apasă „Editează” pentru a le adăuga.</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>Regulile nu s-au putut încărca.{0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Oprește toate AI-urile</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Starea opririi generale nu s-a încărcat. Verifică conexiunea și încearcă din nou.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Verifică din nou</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Operațiunea a eșuat. Încearcă din nou peste puțin timp.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Starea nu s-a putut actualiza.{0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Activarea trimite tuturor membrilor comanda de oprire și oprește primirea de cereri noi. Poți citi în continuare conversațiile.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>Se încarcă modelele…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>Rezumatul poate apărea mai târziu. Verifică starea lui în lista membrilor.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>Setare salvată: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>Această versiune a serverului nu permite configurarea.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>Salvat.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>Alege</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (lipsește din lista actuală)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>Implicit CLI (nivel nespecificat)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Reguli de blocare</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>AI-ul verifică aceste reguli înainte de a folosi un instrument. Poți citi regulile standard și edita aici regulile suplimentare. Modificările salvate se aplică de la următorul apel de instrument.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Se încarcă regulile…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Doar proprietarul poate vedea regulile de blocare.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Acest server nu acceptă încă reguli de blocare.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Serviciul de reguli e indisponibil. Se așteaptă să fie gata pe server.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Regulile de blocare nu se pot încărca: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Reguli standard (doar citire)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Reguli suplimentare</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Scrie regulile suplimentare. Dacă salvezi câmpul gol, le ștergi pe toate.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Reguli suplimentare salvate  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Nu există reguli suplimentare salvate.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Verifică</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Verificare reușită. Modificările nu sunt încă salvate.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Linia {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Salvat. Se aplică de la următorul apel de instrument.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Verificarea a eșuat. Modificările nu s-au salvat.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Regulile de blocare au fost modificate în alt ecran. Textul introdus s-a păstrat.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Încarcă ultima versiune</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Suprascrie cu acest text</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Salvarea nu a putut fi confirmată. Textul introdus s-a păstrat. Salvează din nou.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Remediu: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Blochează</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Avertizează</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Doar în jurnal</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Trimiterea a eșuat: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Nu se poate deschide aici.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Costuri și abonamente pentru server și AI</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>Lipsește destinația. Deschide BellTeam, setează destinația și încearcă din nou.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>Se trimite…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>Trimite în BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>Se conectează…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>Conținut</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>Din {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 imagine</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>Am exclus {0} fișiere. Momentan se pot trimite doar imagini care se încadrează în limita de mărime.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Destinație</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Conexiunea cu fereastra existentă a eșuat. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Vreau să configurez asta</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Copierea a eșuat. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Mereu cu echipa ta.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Autentifică-te</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Conexiune securizată prin Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Browserul nu s-a deschis. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Lipsește resursa integrată {0}.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Lipsește {0} din product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configurare cu AI</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Trimite URL-ul GitHub și cererea unui AI care poate opera PC-ul.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copiază URL-ul și cererea</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Deschide GitHub în browser</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Deschide ghidul și fișierele pentru PC</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>Copiază URL-ul ghidului</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continuă</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Rulează BellTeam pe PC-ul sau serverul tău și conectează-te din aplicație.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima utilizare</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De la instalarea Docker la conectarea aplicației</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Am deja un server</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Pe același dispozitiv, introduceți http://localhost:18891, iar pe iPhone sau iPad, URL-ul BellTeam din LAN. Pentru acces extern, folosiți HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Conexiune eșuată cu BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Verifică dacă serverul rulează și dacă dispozitivul e în aceeași rețea, apoi reîncearcă.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>Destinație: {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>Reîncearcă</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Se deschide BellTeam</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Elimini {1} de pe „{0}”?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Conexiunea la dispozitiv rămâne indisponibilă până reconfigurezi cheia. Se anulează și introducerea în așteptare.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Sarcinile cu sudo se opresc până reconfigurezi cheia. Se anulează și introducerea în așteptare.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Ștergi înregistrarea pentru „{0}”?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Setările membrilor care folosesc acest dispozitiv și mesajele nelivrate se păstrează. Alege din nou „Dispozitiv și dosar” pentru acești membri.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Șterge înregistrarea</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>Neverificat</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Schimbată</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>De încredere</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Verifică acest PC</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>Dacă BellTeam lipsește de pe {0} sau verificarea eșuează, introdu amprenta afișată pe dispozitiv.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>Verifică cheia gazdei</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Verifică prin amprentă că te conectezi la „{0}”. Rulează comanda de mai jos pe dispozitiv și introdu amprenta care începe cu „SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Verificare</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Amprentă văzută de server</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Amprentă de pe dispozitiv</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam recitește cheia și o acceptă doar dacă amprenta coincide. Altfel, nu schimbă nimic.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Configurează întâi cheia SSH. BellTeam are nevoie de ea ca să citească cheia gazdei.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Setată</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Necesară pentru conectare.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Opțională pe dispozitivul tău.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Se așteaptă datele. Dacă ai închis câmpul, redeschide-l cu „{0}”.</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>Deschide funcțiile opționale</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>Setările nu s-au deschis. În Windows, mergi la „Setări &gt; Sistem &gt; Caracteristici opționale”.</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Indicații de la server: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Conectivitate: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Adaugă cheia pe {0}</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>Gazdă</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Utilizator</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Port</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Proprietar</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Destinație</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Testează conexiunea</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Deschide o singură conexiune SSH și o închide imediat. Sesiunile membrilor nu pornesc.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Conectivitate</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>Cheia gazdei confirmă identitatea dispozitivului. E acceptată doar dacă amprenta coincide cu cea de pe dispozitiv.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Chei</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Introdu cheile doar în câmpurile dedicate. Poți alege întâi o referință 1Password. Cheile și referințele rămân ascunse aici și în conversații.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>Verificat la</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualizare Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>Elimină dispozitivul</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Niciun dispozitiv. Adaugă un Mac, un PC cu Windows sau un sistem Linux pentru sesiunile membrilor.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispozitive înregistrate</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Rulează sesiunile membrilor pe un Mac, un PC cu Windows sau un sistem Linux din afara BellTeam. Se afișează doar starea cheilor.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Dispozitivul nu apare în registru. Revino la listă și reîncarc-o.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Corectează câmpurile roșii.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Acceptă cheia</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>Amprenta introdusă coincide</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>Amprenta introdusă diferă</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}E necesar pentru conectarea BellTeam prin SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Dispozitivul ({0}) îți aparține. Membrii pot folosi contul tău Claude.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Dispozitivul ({0}) aparține altcuiva. Se folosește autentificarea Claude de pe el, iar contul tău rămâne privat.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>După înregistrare, setează cheile SSH și sudo din ecranul dispozitivului. Nu le introduce aici.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>După înregistrare, setează cheia SSH din ecranul dispozitivului. Windows nu folosește cheie sudo. Nu introduce cheia aici.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>Editează dispozitivul</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Adaugă acest PC</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Destinație SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Alege sistemul de operare. Formatul căilor și pașii de conectare depind de el.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>Dispozitivul meu</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>Proprietarul dispozitivului</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>Introdu adresa și utilizatorul acestui PC. Le poți modifica ulterior.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID dispozitiv</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>Dispozitiv</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>Nume permanent: litere latine mici, cifre și cratime.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>ID-ul dispozitivului e fix.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Unele funcții cer verificare</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Modificări</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Ce actualizezi?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Actualizarea nu se poate aplica acum. Verifică mai târziu.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Accept pauza temporară a conversațiilor și proceselor</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Anunț: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID cerere: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Acceptare: {1} / Rulare: {2} / Verificare: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Actualizarea curentă</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Actualizarea anterioară</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID plan: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Expiră la: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Rezultate păstrate</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Acceptare: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Eroare la citire: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>Activă: {0} / Publicată: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Comparație: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Actualizare: indisponibilă ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Utilizare: indisponibilă{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Ultimul job: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Istoric joburi</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Operațiunea nu s-a încheiat. Vezi „Detalii”.</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Actualizează</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Reîncearcă</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Verifică starea</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Altă actualizare</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Stare joburi</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Stare: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID job: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Funcții</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Nu s-a putut obține planul de actualizare. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Probleme la funcții</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Rezolvată</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Cu probleme</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Reporniri repetate · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Reporniri: {0} / Interval (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Neobservat</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Ultimul cod de ieșire: {0} / Semnal: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Ultimul motiv: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Rezultatul actualizării nu poate fi verificat. Verificăm din nou aceeași cerere, fără a retrimite actualizarea. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, lucrează de {1} min.</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, destinatarul cererii</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Cerere de la {0} către {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Niciun membru activ acum</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>Deschide chatul</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>Relații</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Eroare în graficul de relații: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Graficul de relații e încă indisponibil pe acest server</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Reconectare…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Răspunsul graficului nu a putut fi citit. Reconectare…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Unele date lipsesc</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Fereastra principală nu s-a putut deschide: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>Intră pe server</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>Intră cu un cod de server</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>Cod (4-4-5 caractere)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>Intră cu cod</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>Schimbă serverul</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>Acest server nu poate indica ce comenzi acceptă locurile.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>Nu s-a putut afla ce comenzi acceptă locurile. {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan oprit</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Schimbă modul</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Schimbă modul de dialog salvat</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok nu acceptă modul Plan.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Cu confirmare</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Schimbă modul de rulare salvat</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Model implicit</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>Editează setările salvate ale modelului</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>Starea locului</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>Se verifică comenzile acceptate…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>Se citește starea locului…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>Tip AI: {0} / Stare: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>Implicit</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast activ</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast inactiv</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>Setări salvate: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>Moduri salvate: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>Model activ: {0} / Nivel de raționament: {1} / Mod: {2} / Aprobare: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>MCP local al locului</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>Starea locului pentru {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>Reconectează MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>Actualizează</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>Aprobare automată</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>Setările modelului au fost salvate. Vezi valorile active în „Starea locului”.</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>Setări salvate pentru {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>Actualizează comenzile acceptate</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>Salvarea schimbării de mod nu a putut fi confirmată.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>Setările au fost salvate și trimise locului activ. Vezi valorile active în „Starea locului”.</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>Setările au fost salvate. Aplicarea lor la locul activ rămâne neconfirmată.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>Acest loc nu acceptă {0}.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0} este momentan indisponibil.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>Aplică resetarea limitelor</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Aplici în BellTeam resetarea limitelor ({1}) din {0} în Claude?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Aplici în BellTeam resetarea limitei ({0}) din Antigravity?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>Toate modelele</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>Această versiune nu poate aplica resetarea limitelor.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>Nicio limită resetată. Lista a fost actualizată.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>Resetări aplicate: {0}. Limita actuală: {1}.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>Nu s-a putut aplica deblocarea cotei.{0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Șterge autentificarea</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Ștergi autentificarea Claude pentru {0}? Locurile active o vor folosi până la repornire. Pentru a o folosi din nou, autentifică-te din nou.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Autentificarea Claude pentru {0} a fost ștearsă.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Această versiune nu permite ștergerea autentificării.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Nu s-a putut șterge autentificarea.{0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>Așteaptă răspuns</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>Activ</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>Oprit</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>Neverificabil</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>Citirea istoricului execuțiilor</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>Verificarea aprobărilor și răspunsul</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>Răspuns la carduri de întrebări și aprobări</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>Schimbarea modului de execuție</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>Obținerea detaliilor locului</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>Comprimarea conversației</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>Revizuire</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>Operațiuni MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>Anularea modificărilor</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>Starea locului</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>Disponibilitate pe operațiuni</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>Membrul nu a fost găsit.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>Detaliile locului nu sunt disponibile momentan.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>Compatibil</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>Incompatibil</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>Ocupat</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>În repaus</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Modificări de fișiere</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Înainte</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>După</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Textul depășește limita de afișare. O parte a fost omisă.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Cod de ieșire {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Alegere automată a respondentului în cameră</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Trimiterea notificărilor de server</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Conexiune externă (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Afișarea raționamentului AI</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>Diagnosticare și jurnal de erori</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>Am găsit BellTeam rulând pe acest PC</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>Conectează-te la BellTeam pe acest PC</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>Destinatar implicit</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>Mesajele fără destinatar selectat ajung la acest membru.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>Mesajele fără destinatar selectat ajung la acest membru ({0}).</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>Primul membru</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>Controlul memoriei</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>Memoria locurilor</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>Când utilizarea depășește pragurile, locurile inactive intră mai repede în repaus, iar reamintirile le trezesc mai târziu.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>Limita pentru locuri (GB. Gol = limita containerului)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>Prag de repaus anticipat (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>Prag de amânare a trezirii la reamintire (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>Inactivitate înainte de repaus (min)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>Salvează</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>Se salvează…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>Salvat.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>Introdu un număr.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>Se reîncearcă periodic până la conectare.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>Controlul memoriei este disponibil doar în setările proprietarului.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>Controlul memoriei nu este disponibil pe acest server.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>Setările de memorie nu s-au putut încărca.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>Reîncarcă</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>Setările de memorie au fost schimbate în altă parte. Se încarcă ultimele valori.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>Salvarea nu a putut fi confirmată. Se încarcă ultimele valori.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>Salvarea a eșuat.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>Limita de memorie a containerului</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>Memoria disponibilă întregului container. Aplicarea modificării repornește BellTeam.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>Limita actuală</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>Memoria serverului</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>Fără limită</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0}GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>Limită nouă (GB. Gol = fără limită)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>Pe acest server, limita de memorie a containerului nu se poate schimba din setări.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>Aplică și repornește BellTeam</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam va reporni. Locurile active se vor opri, iar conexiunea va reveni după repornire. Continui?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>Aplică și repornește</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>Anulează</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>Aplicarea nu a putut fi pornită.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>Modificarea limitei de memorie nu a început.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>Conexiune indisponibilă. Se așteaptă finalizarea repornirii.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>Cauză: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>Stabilește memoria locurilor și limita containerului.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>Execută</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>Te deconectezi?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>Te vei deconecta de la BellTeam pe acest PC. Serverul și istoricul conversațiilor se păstrează. După reconectare poți continua de unde ai rămas.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>Anulezi obiectivul?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>Obiectivul va fi anulat. Conversația se păstrează, iar urmărirea progresului se oprește.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>Repornești sesiunea de conversație?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>Sesiunea acestui membru va reporni. Istoricul conversației se păstrează, iar lucrul în curs se întrerupe.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Programarea „{0}” va fi ștearsă definitiv. Rezultatele execuțiilor anterioare se păstrează.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>Termeni de utilizare</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>Operator: kitepon.dev　Contact: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Pentru BellTeam ai nevoie de propriul server Docker și de un cont AI (Claude, Codex etc.). Verifică înainte de înregistrare.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>Cumperi din App Store sau Google Play. Poți verifica reînnoirea automată sau anula abonamentul din secțiunea de abonamente a magazinului de unde ai cumpărat.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>Lipește aici linkul primit pe dispozitivul părinte</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>Lipește și continuă</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Ceva nu a mers. Verifică conexiunea și încearcă din nou peste puțin timp.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Spațiu de lucru</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Spațiul de lucru nu s-a putut deschide: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>Se deschide spațiul de lucru…</value></data>
+</root>

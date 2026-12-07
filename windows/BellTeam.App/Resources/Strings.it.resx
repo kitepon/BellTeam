@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Satellite catalog: machine translation of the ja source by scripts/i18n/translate.mjs under docs/i18n-glossary.md. Edit the ja source, then regenerate. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="AccessLogin_AccessLoginView_1" xml:space="preserve"><value>Per l’accesso esterno usa un URL HTTPS.</value></data>
+  <data name="AccessLogin_AccessLoginView_2" xml:space="preserve"><value>Accedi con Cloudflare Access. La connessione è automatica.</value></data>
+  <data name="AccessLogin_AccessLoginView_3" xml:space="preserve"><value>Schermata di accesso non disponibile. Verifica WebView2 Runtime e l’URL, poi riaprila.</value></data>
+  <data name="AccessLogin_CheckAsync_1" xml:space="preserve"><value>Connessione non verificata dopo l’accesso. Chiudi e controlla l’URL.</value></data>
+  <data name="AccessLogin_WithBrowserAsync_1" xml:space="preserve"><value>Lettura dati di accesso a BellTeam</value></data>
+  <data name="AccessLogin_WithBrowserAsync_2" xml:space="preserve"><value>Impossibile aprire i dati di accesso. Verifica WebView2 Runtime e l’URL, poi riprova.</value></data>
+  <data name="AccessLogin_status_1" xml:space="preserve"><value>Apertura accesso…</value></data>
+  <data name="App_xaml_FindExpander_1" xml:space="preserve"><value>Impossibile mostrare i dettagli dell’aggiornamento.</value></data>
+  <data name="App_xaml_OnStartup_1" xml:space="preserve"><value>Nessuna immagine da mostrare.</value></data>
+  <data name="App_xaml_OnStartup_10" xml:space="preserve"><value>Organizza gli impegni e le priorità di oggi e avvisami in anticipo.</value></data>
+  <data name="App_xaml_OnStartup_11" xml:space="preserve"><value>Bilancio settimanale</value></data>
+  <data name="App_xaml_OnStartup_12" xml:space="preserve"><value>Riassumi il lavoro svolto</value></data>
+  <data name="App_xaml_OnStartup_13" xml:space="preserve"><value>Verifica</value></data>
+  <data name="App_xaml_OnStartup_14" xml:space="preserve"><value>Schermata di pianificazione non supportata.</value></data>
+  <data name="App_xaml_OnStartup_15" xml:space="preserve"><value>Pagina non supportata.</value></data>
+  <data name="App_xaml_OnStartup_16" xml:space="preserve"><value>Impossibile aprire le impostazioni.</value></data>
+  <data name="App_xaml_OnStartup_17" xml:space="preserve"><value>Aggiungi dispositivo</value></data>
+  <data name="App_xaml_OnStartup_18" xml:space="preserve"><value>La chiave potrebbe mancare sul Mac. Scegli «Installa la chiave su questo Mac» e usa la password di accesso al Mac</value></data>
+  <data name="App_xaml_OnStartup_19" xml:space="preserve"><value>Chiave host</value></data>
+  <data name="App_xaml_OnStartup_2" xml:space="preserve"><value>Salvato: {0}</value></data>
+  <data name="App_xaml_OnStartup_20" xml:space="preserve"><value>Conversazione non trovata.</value></data>
+  <data name="App_xaml_OnStartup_21" xml:space="preserve"><value>この画像も見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_22" xml:space="preserve"><value>続きはあとで確認するね。</value></data>
+  <data name="App_xaml_OnStartup_23" xml:space="preserve"><value>ありがとう、助かったよ。</value></data>
+  <data name="App_xaml_OnStartup_24" xml:space="preserve"><value>午後はBellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_25" xml:space="preserve"><value>これお願い</value></data>
+  <data name="App_xaml_OnStartup_26" xml:space="preserve"><value>ユキ</value></data>
+  <data name="App_xaml_OnStartup_27" xml:space="preserve"><value>BellTeamの確認です。</value></data>
+  <data name="App_xaml_OnStartup_28" xml:space="preserve"><value>この記事、明日の打ち合わせで見てほしい。</value></data>
+  <data name="App_xaml_OnStartup_29" xml:space="preserve"><value>確認お願いします</value></data>
+  <data name="App_xaml_OnStartup_3" xml:space="preserve"><value>Salvataggio fallito. Disco pieno.</value></data>
+  <data name="App_xaml_OnStartup_31" xml:space="preserve"><value>Connessione interrotta.</value></data>
+  <data name="App_xaml_OnStartup_33" xml:space="preserve"><value>Impossibile leggere l’obiettivo.</value></data>
+  <data name="App_xaml_OnStartup_34" xml:space="preserve"><value>Delinea la nuova funzione</value></data>
+  <data name="App_xaml_OnStartup_36" xml:space="preserve"><value>Postazione inattiva</value></data>
+  <data name="App_xaml_OnStartup_37" xml:space="preserve"><value>Schermata di avvio non supportata.</value></data>
+  <data name="App_xaml_OnStartup_38" xml:space="preserve"><value>Schermata di avvio inattesa: {0}</value></data>
+  <data name="App_xaml_OnStartup_39" xml:space="preserve"><value>Connessione agli aggiornamenti persa. Riconnessione…</value></data>
+  <data name="App_xaml_OnStartup_4" xml:space="preserve"><value>Funzioni extra</value></data>
+  <data name="App_xaml_OnStartup_41" xml:space="preserve"><value>Nessuna richiesta segreta.</value></data>
+  <data name="App_xaml_OnStartup_42" xml:space="preserve"><value>Snapshot del diagramma delle relazioni non ricevuto.</value></data>
+  <data name="App_xaml_OnStartup_43" xml:space="preserve"><value>Sei sulla stessa rete, ma il dispositivo che mostra il QR non risponde. Il firewall o il software di sicurezza potrebbe bloccare la connessione. Su quel dispositivo, consenti all’app che mostra il QR di comunicare (su Windows, imposta la rete in uso come «Privata»). Poi genera un nuovo QR e scansionalo.</value></data>
+  <data name="App_xaml_OnStartup_44" xml:space="preserve"><value>Impossibile leggere Approval Box.</value></data>
+  <data name="App_xaml_OnStartup_45" xml:space="preserve"><value>Attesa di connessione non avviata.</value></data>
+  <data name="App_xaml_OnStartup_46" xml:space="preserve"><value>Impossibile leggere l’elenco dei diagrammi.</value></data>
+  <data name="App_xaml_OnStartup_48" xml:space="preserve"><value>Impossibile leggere l’elenco delle attività bloccate.</value></data>
+  <data name="App_xaml_OnStartup_49" xml:space="preserve"><value>Impossibile aprire l’attività dall’elenco delle attività bloccate.</value></data>
+  <data name="App_xaml_OnStartup_5" xml:space="preserve"><value>Schermata di modifica non supportata.</value></data>
+  <data name="App_xaml_OnStartup_50" xml:space="preserve"><value>Snapshot del diagramma non ricevuto.</value></data>
+  <data name="App_xaml_OnStartup_53" xml:space="preserve"><value>Impossibile leggere la decisione.</value></data>
+  <data name="App_xaml_OnStartup_54" xml:space="preserve"><value>Impossibile leggere le impostazioni dei solleciti.</value></data>
+  <data name="App_xaml_OnStartup_56" xml:space="preserve"><value>Usa uno di questi argomenti: --install-shortcut, --smoke-test &lt;URL&gt; &lt;結果ファイル&gt;, --configure &lt;URL&gt;, --render-preview &lt;PNG&gt;, --render-approvals &lt;main|answer|external|unknown-member|held|done|filter|empty|unavailable|link|link-connected|link-waiting|link-denied|gone|unreadable|join|join-signing|join-waiting|join-not-answering|join-failed|join-other-account|join-removed|join-live|join-block&gt; &lt;PNG&gt;, --render-lattice &lt;list|list-many|list-nudge|list-back|list-empty|old-server|stops|stops-confirm|stops-refused|stops-open|stops-empty|stops-unread|stops-retry|stops-old|reminders|reminders-on|reminders-save-fails|reminders-old|single|chart|authored|tree|tree-detail|history|owner|owner-lanes|detail|external|external-detail|highlight|unverified|last-verified|unknown|degraded|reconnecting|unavailable|not-found&gt; &lt;PNG&gt;, --render-gallery &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-url &lt;URL&gt; [会話ID] &lt;PNG&gt;, --render-inspector &lt;member|member-small|restart-busy|restart-success|room|sheet-small|sheet-large|sheet-unsupported|pending|pending-sheet&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-screen &lt;keys|approval|digits|sent|empty|offline|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-conversation &lt;member|room|fork|secret|echo|states|stop|stop-notice|stop-member|draft|peer-sheet|stack|empty|failed&gt; &lt;URL&gt; &lt;会話ID&gt; &lt;PNG&gt;, --render-secret &lt;ssh-search|sudo-list|sudo-vault|reference|onetime|login|old&gt; &lt;URL&gt; &lt;PNG&gt;, --render-page &lt;settings|settings-lower|settings-&lt;profile|ai|features|notifications|connection|display|billing|update|about|stop&gt;|schedules|updates|updates-current|updates-narrow|updates-detail-narrow|update-sheet&gt; &lt;URL&gt; &lt;PNG&gt;, --render-terminals &lt;list|detail-auth-failed|detail-hostkey|detail-windows|detail-authorizing|keys|keys-pending|hostkey-sheet|editor-macos|editor-windows|editor-linux&gt; &lt;URL&gt; &lt;PNG&gt;, --render-startup &lt;opening|setup|guide|failure|login|account|onboarding-choose|onboarding-waiting|banner&gt; &lt;URL&gt; &lt;PNG&gt;, --render-editor &lt;member|settings|profile|feature|schedules|new-schedule|authentication&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;, --render-editors &lt;new-member|new-room|room|room-delete-alert|crop|member|member-delete-alert|member-delete-pending|member-delete-unconfirmed|folder-new|folder-new-windows|folder-new-missing|folder-new-typed|folder-picker|folder-picker-sub|folder-picker-created&gt; &lt;URL&gt; &lt;ID&gt; &lt;PNG&gt;.</value></data>
+  <data name="App_xaml_OnStartup_57" xml:space="preserve"><value>Impossibile chiudere il servizio notifiche. {0}</value></data>
+  <data name="App_xaml_OnStartup_6" xml:space="preserve"><value>ハル</value></data>
+  <data name="App_xaml_OnStartup_8" xml:space="preserve"><value>Impossibile aprire la pagina delle pianificazioni.</value></data>
+  <data name="App_xaml_OnStartup_9" xml:space="preserve"><value>Riepilogo del mattino</value></data>
+  <data name="ApprovalsHub_Paint_1" xml:space="preserve"><value>Approval Box</value></data>
+  <data name="ApprovalsWindow_AnswerArea_1" xml:space="preserve"><value>Invio risposta…</value></data>
+  <data name="ApprovalsWindow_AnswerArea_10" xml:space="preserve"><value>Invia istruzioni</value></data>
+  <data name="ApprovalsWindow_Attach_Add" xml:space="preserve"><value>Allega file</value></data>
+  <data name="ApprovalsWindow_Attach_Hint" xml:space="preserve"><value>Scegli un’opzione per inviare anche il commento e gli allegati.</value></data>
+  <data name="ApprovalsWindow_Attach_Remove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="ApprovalsWindow_Attach_Failed" xml:space="preserve"><value>Impossibile allegare il file. {0}</value></data>
+  <data name="ApprovalsWindow_Attach_TooLarge" xml:space="preserve"><value>Max 20 MB per file.</value></data>
+  <data name="ApprovalsWindow_Attach_Unsupported" xml:space="preserve"><value>Approval Box non accetta questo tipo di file.</value></data>
+  <data name="ApprovalsWindow_AnswerArea_3" xml:space="preserve"><value>Rispondi</value></data>
+  <data name="ApprovalsWindow_AnswerArea_4" xml:space="preserve"><value>Scegli la risposta</value></data>
+  <data name="ApprovalsWindow_AnswerArea_5" xml:space="preserve"><value>Consigliata</value></data>
+  <data name="ApprovalsWindow_AnswerArea_6" xml:space="preserve"><value>, consigliata</value></data>
+  <data name="ApprovalsWindow_AnswerArea_8" xml:space="preserve"><value>Rispondi con istruzioni o commenti</value></data>
+  <data name="ApprovalsWindow_Answered_1" xml:space="preserve"><value>Ritiro</value></data>
+  <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Risposta</value></data>
+  <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ha ritirato la richiesta: {1}</value></data>
+  <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} ha ritirato la richiesta.</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Allegati: {0}</value></data>
+  <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Copiato</value></data>
+  <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Copia testo di ripresa</value></data>
+  <data name="ApprovalsWindow_Attachments_1" xml:space="preserve"><value>Allegati {0}</value></data>
+  <data name="ApprovalsWindow_Attachments_2" xml:space="preserve"><value>Ingrandisci {0}</value></data>
+  <data name="ApprovalsWindow_Blocked__1" xml:space="preserve"><value>Approval Box non si è aperta. Premi «Riapri».</value></data>
+  <data name="ApprovalsWindow_DetailColumn_1" xml:space="preserve"><value>Seleziona una richiesta per vederne i dettagli.</value></data>
+  <data name="ApprovalsWindow_DetailColumn_10" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="ApprovalsWindow_DetailColumn_11" xml:space="preserve"><value>Sospendi</value></data>
+  <data name="ApprovalsWindow_Card_1" xml:space="preserve"><value>Apri chat</value></data>
+  <data name="ApprovalsWindow_DetailColumn_12" xml:space="preserve"><value>Vedi nel diagramma</value></data>
+  <data name="ApprovalsWindow_DetailColumn_13" xml:space="preserve"><value>Cronologia</value></data>
+  <data name="ApprovalsWindow_DetailColumn_14" xml:space="preserve"><value>Modificata</value></data>
+  <data name="ApprovalsWindow_DetailColumn_2" xml:space="preserve"><value>Chiudi dettagli</value></data>
+  <data name="ApprovalsWindow_DetailColumn_3" xml:space="preserve"><value>· {0}　</value></data>
+  <data name="ApprovalsWindow_DetailColumn_4" xml:space="preserve"><value>　· Scadenza {0}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_5" xml:space="preserve"><value>{0}· Ricevuta alle {1}{2}</value></data>
+  <data name="ApprovalsWindow_DetailColumn_6" xml:space="preserve"><value>Richiesta ricevuta da fuori BellTeam</value></data>
+  <data name="ApprovalsWindow_DetailColumn_7" xml:space="preserve"><value>Sessione «{0}»</value></data>
+  <data name="ApprovalsWindow_DetailColumn_8" xml:space="preserve"><value>Contesto</value></data>
+  <data name="ApprovalsWindow_DetailColumn_9" xml:space="preserve"><value>{0} consiglia: {1}</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_1" xml:space="preserve"><value>Annulla</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_2" xml:space="preserve"><value>legacy:やめる</value></data>
+  <data name="ApprovalsWindow_DeviceStrip_3" xml:space="preserve"><value>Riprova</value></data>
+  <data name="ApprovalsWindow_DoneRows_1" xml:space="preserve"><value>　</value></data>
+  <data name="ApprovalsWindow_DoneRows_2" xml:space="preserve"><value>Dall’esterno</value></data>
+  <data name="ApprovalsWindow_DoneRows_3" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ApprovalsWindow_DropAsk_1" xml:space="preserve"><value>Scollegare Approval Box? Il collegamento con il piano verrà interrotto.</value></data>
+  <data name="ApprovalsWindow_DropFailed_1" xml:space="preserve"><value>Impossibile scollegare. Attendi un po’ e riprova.</value></data>
+  <data name="ApprovalsWindow_JoinBlock_1" xml:space="preserve"><value>{0} di Approval Box</value></data>
+  <data name="ApprovalsWindow_Lapsed_1" xml:space="preserve"><value>Tempo scaduto per l’autorizzazione. Ricollega.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_1" xml:space="preserve"><value>Piano collegato. Le decisioni sono associate alle attività del piano.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_10" xml:space="preserve"><value>Scollega</value></data>
+  <data name="ApprovalsWindow_LinkPanel_11" xml:space="preserve"><value>Collega ad Approval Box</value></data>
+  <data name="ApprovalsWindow_LinkPanel_13" xml:space="preserve"><value>Indietro</value></data>
+  <data name="ApprovalsWindow_LinkPanel_2" xml:space="preserve"><value>Piano ancora scollegato. Collegalo per associare le decisioni alle attività.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_3" xml:space="preserve"><value>Stato del collegamento illeggibile. Attendi un po’ e ricarica.</value></data>
+  <data name="ApprovalsWindow_LinkPanel_5" xml:space="preserve"><value>Riapri</value></data>
+  <data name="ApprovalsWindow_LinkPanel_7" xml:space="preserve"><value>Ricollega</value></data>
+  <data name="ApprovalsWindow_LinkPanel_8" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="ApprovalsWindow_LinksColumn_1" xml:space="preserve"><value>Attività collegate</value></data>
+  <data name="ApprovalsWindow_LinksColumn_10" xml:space="preserve"><value>Piano «{0}».</value></data>
+  <data name="ApprovalsWindow_LinksColumn_2" xml:space="preserve"><value>Questa decisione era un’attività del piano.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_3" xml:space="preserve"><value>Questa decisione è un’attività del piano. Rispondi per completarla.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_4" xml:space="preserve"><value>Per le decisioni collegate a un piano BellTeam, qui vedi le attività precedenti e successive.</value></data>
+  <data name="ApprovalsWindow_LinksColumn_5" xml:space="preserve"><value>Precedenti</value></data>
+  <data name="ApprovalsWindow_LinksColumn_7" xml:space="preserve"><value>Attività della decisione</value></data>
+  <data name="ApprovalsWindow_LinksColumn_8" xml:space="preserve"><value>Successive</value></data>
+  <data name="ApprovalsWindow_LinksColumn_9" xml:space="preserve"><value>Apri attività nel piano</value></data>
+  <data name="ApprovalsWindow_ListColumn_1" xml:space="preserve"><value>In attesa di risposta</value></data>
+  <data name="ApprovalsWindow_ListColumn_11" xml:space="preserve"><value>Origine {0} · {1} da mostrare.</value></data>
+  <data name="ApprovalsWindow_ListColumn_12" xml:space="preserve"><value>Mostra tutto</value></data>
+  <data name="ApprovalsWindow_ListColumn_13" xml:space="preserve"><value>Nessuna decisione corrisponde ai filtri.</value></data>
+  <data name="ApprovalsWindow_ListColumn_14" xml:space="preserve"><value>Vedi concluse</value></data>
+  <data name="ApprovalsWindow_ListColumn_15" xml:space="preserve"><value>Sospese {0}</value></data>
+  <data name="ApprovalsWindow_ListColumn_2" xml:space="preserve"><value>In sospeso</value></data>
+  <data name="ApprovalsWindow_ListColumn_3" xml:space="preserve"><value>Decisioni concluse</value></data>
+  <data name="ApprovalsWindow_ListColumn_4" xml:space="preserve"><value>Urgenza → scadenza → più vecchie</value></data>
+  <data name="ApprovalsWindow_ListColumn_5" xml:space="preserve"><value>, filtro attivo</value></data>
+  <data name="ApprovalsWindow_ListColumn_6" xml:space="preserve"><value>{0} {1}{2}</value></data>
+  <data name="ApprovalsWindow_ListColumn_7" xml:space="preserve"><value>Origine</value></data>
+  <data name="ApprovalsWindow_ListColumn_8" xml:space="preserve"><value>Tutte</value></data>
+  <data name="ApprovalsWindow_ListColumn_9" xml:space="preserve"><value>Esterne</value></data>
+  <data name="ApprovalsWindow_Mini_1" xml:space="preserve"><value>{0}, apri nel piano</value></data>
+  <data name="ApprovalsWindow_NotUsable_1" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="ApprovalsWindow_Toolbar_10" xml:space="preserve"><value>Concluse</value></data>
+  <data name="ApprovalsWindow_Toolbar_11" xml:space="preserve"><value>Risposte di oggi</value></data>
+  <data name="ApprovalsWindow_Toolbar_13" xml:space="preserve"><value>Urgenti</value></data>
+  <data name="ApprovalsWindow_Toolbar_15" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="ApprovalsWindow_Toolbar_16" xml:space="preserve"><value>Collegamento al piano</value></data>
+  <data name="ApprovalsWindow_Toolbar_2" xml:space="preserve"><value>Live</value></data>
+  <data name="ApprovalsWindow_Toolbar_3" xml:space="preserve"><value>Riconnessione</value></data>
+  <data name="ApprovalsWindow_Toolbar_4" xml:space="preserve"><value>, vista attiva</value></data>
+  <data name="ApprovalsWindow_Toolbar_5" xml:space="preserve"><value>, mostra vista</value></data>
+  <data name="ApprovalsWindow_Toolbar_8" xml:space="preserve"><value>In attesa</value></data>
+  <data name="ApprovalsWindow_Toolbar_9" xml:space="preserve"><value>Sospese</value></data>
+  <data name="AvatarActions_AdjustAsync_1" xml:space="preserve"><value>Impossibile caricare l’immagine salvata.</value></data>
+  <data name="AvatarActions_AvatarActionsView_1" xml:space="preserve"><value>Scegli un membro.</value></data>
+  <data name="AvatarActions_ChangeAsync_1" xml:space="preserve"><value>Immagini|*.png;*.jpg;*.jpeg;*.webp;*.gif</value></data>
+  <data name="AvatarActions_ChangeAsync_2" xml:space="preserve"><value>Scegli {0}</value></data>
+  <data name="AvatarActions_ChangeAsync_3" xml:space="preserve"><value>Impossibile caricare l’immagine.</value></data>
+  <data name="AvatarActions_DecodeAsync_1" xml:space="preserve"><value>Il formato dell’immagine non corrisponde.</value></data>
+  <data name="AvatarActions_LoadSettingsAsync_1" xml:space="preserve"><value>Impossibile leggere i dati dell’immagine.
+{0}</value></data>
+  <data name="AvatarActions_PreviewBox_1" xml:space="preserve"><value>In attesa dell’immagine</value></data>
+  <data name="AvatarActions_PreviewBox_2" xml:space="preserve"><value>Immagine piccola attuale</value></data>
+  <data name="AvatarActions_PreviewBox_3" xml:space="preserve"><value>Immagine grande attuale</value></data>
+  <data name="AvatarActions_Rebuild_1" xml:space="preserve"><value>Cambia immagine</value></data>
+  <data name="AvatarActions_Rebuild_2" xml:space="preserve"><value>Regola immagine</value></data>
+  <data name="AvatarActions_Rebuild_3" xml:space="preserve"><value>Verifica immagine…</value></data>
+  <data name="AvatarActions_Rebuild_4" xml:space="preserve"><value>Verifica salvataggio</value></data>
+  <data name="AvatarActions_Rebuild_5" xml:space="preserve"><value>Scarta scelta</value></data>
+  <data name="AvatarActions_Rebuild_6" xml:space="preserve"><value>Ricarica dati immagine</value></data>
+  <data name="AvatarActions_Rebuild_7" xml:space="preserve"><value>Elimina immagine piccola</value></data>
+  <data name="AvatarActions_Rebuild_8" xml:space="preserve"><value>Elimina la grande (usa la piccola)</value></data>
+  <data name="AvatarEditor_AvatarCropView_1" xml:space="preserve"><value>Trascina l’immagine per inquadrare la parte che vuoi usare.</value></data>
+  <data name="AvatarEditor_AvatarCropView_2" xml:space="preserve"><value>Zoom</value></data>
+  <data name="AvatarEditor_AvatarCropView_3" xml:space="preserve"><value>Zoom dell’avatar</value></data>
+  <data name="AvatarEditor_AvatarCropView_4" xml:space="preserve"><value>Posizione del ritaglio dell’avatar</value></data>
+  <data name="AvatarEditor_AvatarPicker_1" xml:space="preserve"><value>Rimuovi foto</value></data>
+  <data name="AvatarEditor_AvatarPicker_1_2" xml:space="preserve"><value>Cambia foto</value></data>
+  <data name="AvatarEditor_AvatarPicker_2" xml:space="preserve"><value>La foto verrà rimossa al salvataggio.</value></data>
+  <data name="AvatarEditor_ChooseAsync_2" xml:space="preserve"><value>Impossibile aprire l’editor immagini.</value></data>
+  <data name="AvatarEditor_DecodeAsync_1" xml:space="preserve"><value>Il formato dell’avatar non corrisponde.</value></data>
+  <data name="AvatarEditor_LoadAsync_2" xml:space="preserve"><value>Impossibile caricare l’immagine. {0}</value></data>
+  <data name="AvatarEditor_TryUse_1" xml:space="preserve"><value>Impossibile caricare la foto.</value></data>
+  <data name="AvatarEditor_TryUse_2" xml:space="preserve"><value>Impossibile salvare l’originale. Scegli un’altra immagine.</value></data>
+  <data name="AvatarTile_LoadAsync_1" xml:space="preserve"><value>Foto di {0}</value></data>
+  <data name="AvatarTile_LoadAsync_4" xml:space="preserve"><value>Impossibile caricare l’immagine di {0}.</value></data>
+  <data name="DesktopNotifications_NotifyAsync_1" xml:space="preserve"><value>Notifiche interrotte. {0}</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_1" xml:space="preserve"><value>Impossibile verificare quali aggiornamenti notificare.</value></data>
+  <data name="DesktopNotifications_NotifyUpdatesAsync_2" xml:space="preserve"><value>Aggiornamento disponibile. Controlla in Update.</value></data>
+  <data name="DesktopNotifications_OnFailed_1" xml:space="preserve"><value>Impossibile mostrare la notifica di Windows. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_1" xml:space="preserve"><value>Impossibile modificare le impostazioni delle notifiche. {0}</value></data>
+  <data name="DesktopNotifications_SetEnabledAsync_2" xml:space="preserve"><value>
+Impossibile anche completare l’arresto delle notifiche. {0}</value></data>
+  <data name="DesktopNotifications_Status_1" xml:space="preserve"><value>Notifiche solo con l’app aperta.</value></data>
+  <data name="DesktopNotifications_Status_2" xml:space="preserve"><value>Notifiche disattivate.</value></data>
+  <data name="DesktopShortcut_Inspect_1" xml:space="preserve"><value>L’AppUserModelID del collegamento non è una stringa.</value></data>
+  <data name="EditorForm_CloseLabel_1" xml:space="preserve"><value>Annulla</value></data>
+  <data name="EditorForm_SaveLabel_1" xml:space="preserve"><value>Salva</value></data>
+  <data name="EditorWindow_RunAsync_1" xml:space="preserve"><value>Esito non verificato. Controlla lo stato attuale.
+{0}</value></data>
+  <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Impossibile leggere le impostazioni della funzione. Verifica connessione e autenticazione.</value></data>
+  <data name="FeatureEditor_InitializeAsync_2" xml:space="preserve"><value>Attiva</value></data>
+  <data name="FeatureEditor_InitializeAsync_3" xml:space="preserve"><value>Configura i campi obbligatori prima di attivare. I dati riservati restano fuori dalle conversazioni.</value></data>
+  <data name="FeatureEditor_InitializeAsync_4" xml:space="preserve"><value>Impostazioni salvate ma non applicate. Controllale e salva di nuovo.</value></data>
+  <data name="FeatureEditor_InitializeAsync_5" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="FeatureEditor_InitializeAsync_6" xml:space="preserve"><value>Già impostato. Compila solo per cambiarlo</value></data>
+  <data name="FeatureEditor_InitializeAsync_7" xml:space="preserve"><value>Non impostato</value></data>
+  <data name="FeatureEditor_InitializeAsync_8" xml:space="preserve"><value>Elimina il valore al salvataggio</value></data>
+  <data name="FeatureEditor_InitializeAsync_9" xml:space="preserve"><value>Impostazioni salvate ma non applicate. Chiudi e verifica lo stato.</value></data>
+  <data name="ForwardView_ForwardView_1" xml:space="preserve"><value>Messaggio da inoltrare</value></data>
+  <data name="ForwardView_ForwardView_2" xml:space="preserve"><value>(immagine)</value></data>
+  <data name="ForwardView_ForwardView_3" xml:space="preserve"><value>Destinatario</value></data>
+  <data name="ForwardView_ForwardView_5" xml:space="preserve"><value>Commento (facoltativo)</value></data>
+  <data name="ForwardView_ForwardView_6" xml:space="preserve"><value>Commento</value></data>
+  <data name="ForwardView_SaveLabel_1" xml:space="preserve"><value>Inoltro…</value></data>
+  <data name="ForwardView_SaveLabel_2" xml:space="preserve"><value>Inoltra</value></data>
+  <data name="GoalViews_Build_2" xml:space="preserve"><value>Modifica</value></data>
+  <data name="GoalViews_Build_3" xml:space="preserve"><value>Pausa</value></data>
+  <data name="GoalViews_Build_4" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="GoalViews_Build_5" xml:space="preserve"><value>Annulla</value></data>
+  <data name="GoalViews_Build_6" xml:space="preserve"><value>Per ora non puoi impostare obiettivi per questo membro.</value></data>
+  <data name="GoalViews_Build_7" xml:space="preserve"><value>·</value></data>
+  <data name="GoalViews_Build_8" xml:space="preserve"><value>Con l’obiettivo attuale non puoi usare {0}.</value></data>
+  <data name="GoalViews_Build_9" xml:space="preserve"><value>Obiettivo di {0}</value></data>
+  <data name="GoalViews_Details_1" xml:space="preserve"><value>Dettagli</value></data>
+  <data name="GoalViews_GoalEditorView_1" xml:space="preserve"><value>Cosa modificare</value></data>
+  <data name="GoalViews_GoalEditorView_11" xml:space="preserve"><value>Non specificato</value></data>
+  <data name="GoalViews_GoalEditorView_12" xml:space="preserve"><value>Lascia vuoto il budget per mantenere il valore attuale.</value></data>
+  <data name="GoalViews_GoalEditorView_13" xml:space="preserve"><value>ⓘ Se cambi lo scopo, il conteggio dei consumi riparte da zero.</value></data>
+  <data name="GoalViews_GoalEditorView_14" xml:space="preserve"><value>La conversazione è cambiata. Chiudi e riapri l’obiettivo attuale per modificarlo.</value></data>
+  <data name="GoalViews_GoalEditorView_2" xml:space="preserve"><value>Scopo</value></data>
+  <data name="GoalViews_GoalEditorView_3" xml:space="preserve"><value>Budget token</value></data>
+  <data name="GoalViews_GoalEditorView_4" xml:space="preserve"><value>Salva scopo e budget uno alla volta.</value></data>
+  <data name="GoalViews_GoalEditorView_7" xml:space="preserve"><value>Es. ottenere l’approvazione delle modifiche alla schermata di accesso con foto scattate su un dispositivo reale</value></data>
+  <data name="GoalViews_GoalEditorView_8" xml:space="preserve"><value>Descrivi in una frase il risultato da raggiungere.</value></data>
+  <data name="GoalViews_GoalEditorView_9" xml:space="preserve"><value>Budget token (facoltativo)</value></data>
+  <data name="GoalViews_GoalsWindow_1" xml:space="preserve"><value>Obiettivi</value></data>
+  <data name="GoalViews_Render_1" xml:space="preserve"><value>Aggiorna obiettivi</value></data>
+  <data name="GoalViews_Render_10" xml:space="preserve"><value>Aggiorna stato</value></data>
+  <data name="GoalViews_Render_11" xml:space="preserve"><value>↻ Aggiorna stato</value></data>
+  <data name="GoalViews_Render_2" xml:space="preserve"><value>Imposta obiettivo</value></data>
+  <data name="GoalViews_Render_4" xml:space="preserve"><value>Obiettivi impostati e ultimo stato rilevato.</value></data>
+  <data name="GoalViews_Render_5" xml:space="preserve"><value>Caricamento obiettivi non riuscito</value></data>
+  <data name="GoalViews_Render_6" xml:space="preserve"><value>Aggiorna per verificare.</value></data>
+  <data name="GoalViews_Render_7" xml:space="preserve"><value>Obiettivo attuale non verificabile</value></data>
+  <data name="GoalViews_Render_8" xml:space="preserve"><value>Aggiorna lo stato per verificare.</value></data>
+  <data name="GoalViews_Render_9" xml:space="preserve"><value>Nessun obiettivo impostato</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_1" xml:space="preserve"><value>Lo stato di autenticazione ricevuto riguarda un’altra AI.</value></data>
+  <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Lo stato di autenticazione ricevuto riguarda un altro account.</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Rifare l’autenticazione dell’AI?</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annulla</value></data>
+  <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Revoca e ricomincia</value></data>
+  <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_10" xml:space="preserve"><value>Dati per l’autenticazione</value></data>
+  <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Invia dati</value></data>
+  <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Impossibile verificare l’URL ufficiale. Aggiorna lo stato.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Destinazione dell’operazione non verificabile. Aggiorna lo stato.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Codice di autenticazione</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Invio…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Invia codice</value></data>
+  <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Apri sito ufficiale</value></data>
+  <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Impossibile aprire il sito ufficiale. {0}</value></data>
+  <data name="HarnessAuthenticationWindow_Render_19" xml:space="preserve"><value>Codice utente</value></data>
+  <data name="HarnessAuthenticationWindow_Render_2" xml:space="preserve"><value>{0} Ripeti l’autenticazione se un membro si blocca per un errore di accesso o se cambi account.</value></data>
+  <data name="HarnessAuthenticationWindow_Render_3" xml:space="preserve"><value>Verifica…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_4" xml:space="preserve"><value>Accedi</value></data>
+  <data name="HarnessAuthenticationWindow_Render_5" xml:space="preserve"><value>Accedi di nuovo</value></data>
+  <data name="HarnessAuthenticationWindow_Render_7" xml:space="preserve"><value>Questa AI non consente un nuovo accesso finché è autenticata.</value></data>
+  <data name="HarnessInstallRunner_Apply_1" xml:space="preserve"><value>Lo stato di installazione ricevuto riguarda un’altra AI.</value></data>
+  <data name="HarnessInstallRunner_PressLabel_1" xml:space="preserve"><value>Avvio…</value></data>
+  <data name="LatticeBoard_CardView_1" xml:space="preserve"><value>Connessioni {0}</value></data>
+  <data name="LatticeReminders_Confirm_1" xml:space="preserve"><value>Risposta di BellTeam sulle impostazioni dei promemoria illeggibile.</value></data>
+  <data name="LatticeReminders_Draw_1" xml:space="preserve"><value>On</value></data>
+  <data name="LatticeReminders_Draw_2" xml:space="preserve"><value>Off</value></data>
+  <data name="LatticeReminders_Forbidden_1" xml:space="preserve"><value>Permessi insufficienti per leggere le impostazioni dei promemoria.</value></data>
+  <data name="LatticeReminders_Heading_1" xml:space="preserve"><value>Impostazioni diagramma</value></data>
+  <data name="LatticeReminders_LatticeReminderSheet_2" xml:space="preserve"><value>Avvisa i responsabili liberi quando ci sono attività da avviare o già in corso.</value></data>
+  <data name="LatticeReminders_Loading_1" xml:space="preserve"><value>Caricamento impostazioni…</value></data>
+  <data name="LatticeReminders_OldServer_1" xml:space="preserve"><value>Su questo server non puoi modificare i promemoria.</value></data>
+  <data name="LatticeReminders_DefaultLabel_1" xml:space="preserve"><value>Promemoria dei diagrammi (predefiniti)</value></data>
+  <data name="LatticeReminders_DefaultNote_1" xml:space="preserve"><value>Vale per i diagrammi senza impostazioni proprie.</value></data>
+  <data name="LatticeReminders_OldServerDefault_1" xml:space="preserve"><value>Su questo server non puoi cambiare i promemoria predefiniti.</value></data>
+  <data name="LatticeReminders_ReadAsync_1" xml:space="preserve"><value>Il server non risponde.</value></data>
+  <data name="LatticeReminders_ReadAsync_2" xml:space="preserve"><value>Impostazioni ricevute dal server illeggibili.</value></data>
+  <data name="LatticeReminders_ReadAsync_3" xml:space="preserve"><value>Impossibile connettersi al server.</value></data>
+  <data name="LatticeReminders_ReadAsync_4" xml:space="preserve"><value>Tempo di risposta del server scaduto.</value></data>
+  <data name="LatticeReminders_ReadAsync_5" xml:space="preserve"><value>Impossibile caricare le impostazioni dal server.</value></data>
+  <data name="LatticeReminders_ReadAsync_6" xml:space="preserve"><value>{0} Nuovo tentativo in arrivo.</value></data>
+  <data name="LatticeReminders_SaveFailure_1" xml:space="preserve"><value>Salvataggio impostazioni non riuscito.</value></data>
+  <data name="LatticeReminders_Saving_1" xml:space="preserve"><value>Salvataggio impostazioni…</value></data>
+  <data name="LatticeReminders_SwitchLabel_1" xml:space="preserve"><value>Promemoria ogni minuto</value></data>
+  <data name="LatticeReminders_list_1" xml:space="preserve"><value>Torna all’elenco</value></data>
+  <data name="LatticeReminders_value_1" xml:space="preserve"><value>Da verificare</value></data>
+  <data name="LatticeStopsView_Render_1" xml:space="preserve"><value>Tutti i diagrammi</value></data>
+  <data name="LatticeStopsView_Render_2" xml:space="preserve"><value>Torna ai diagrammi</value></data>
+  <data name="LatticeStopsView_Render_4" xml:space="preserve"><value>Elenco blocchi</value></data>
+  <data name="LatticeStopsView_RowElement_1" xml:space="preserve"><value>Responsabile</value></data>
+  <data name="LatticeStopsView_RowElement_10" xml:space="preserve"><value>Rimuovi {0}</value></data>
+  <data name="LatticeStopsView_RowElement_2" xml:space="preserve"><value>Motivo</value></data>
+  <data name="LatticeStopsView_RowElement_3" xml:space="preserve"><value>Bloccato da</value></data>
+  <data name="LatticeStopsView_RowElement_4" xml:space="preserve"><value>Apri {0}</value></data>
+  <data name="LatticeTreeView_PhaseBox_1" xml:space="preserve"><value>{0}, {1}, completate {2}/{3}</value></data>
+  <data name="LatticeTreeView_RootBox_1" xml:space="preserve"><value>{0}, completate {1}/{2}</value></data>
+  <data name="LatticeViews_CoordinatorBadge_1" xml:space="preserve"><value>Coord.</value></data>
+  <data name="LatticeViews_LatticeRing_1" xml:space="preserve"><value>Completate {0}/{1}</value></data>
+  <data name="LatticeWindow_Banner_1" xml:space="preserve"><value>Parla col coordinatore</value></data>
+  <data name="LatticeWindow_HistoryFooter_1" xml:space="preserve"><value>Impossibile caricare il resto.</value></data>
+  <data name="LatticeWindow_HistoryFooter_3" xml:space="preserve"><value>Nuovo tentativo tra poco.</value></data>
+  <data name="LatticeWindow_LatticeChartPage_1" xml:space="preserve"><value>Chiudi connessioni</value></data>
+  <data name="LatticeWindow_LatticeChartPage_3" xml:space="preserve"><value>Connessioni</value></data>
+  <data name="LatticeWindow_LatticeWindow_1" xml:space="preserve"><value>Piano</value></data>
+  <data name="LatticeWindow_Links_1" xml:space="preserve"><value>Nessuna</value></data>
+  <data name="LatticeWindow_Links_2" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="LatticeWindow_Links_3" xml:space="preserve"><value>{0}, {1}, in lavorazione da {2}</value></data>
+  <data name="LatticeWindow_ListCard_2" xml:space="preserve"><value>Solleciti</value></data>
+  <data name="LatticeWindow_NewChartCard_1" xml:space="preserve"><value>Nuovo piano</value></data>
+  <data name="LatticeWindow_OpenChatAsync_1" xml:space="preserve"><value>Impossibile aprire la chat. Riprova dalla finestra principale.</value></data>
+  <data name="LatticeWindow_RenderHistory_1" xml:space="preserve"><value>Nessuna attività completata.</value></data>
+  <data name="LatticeWindow_RenderList_1" xml:space="preserve"><value>Torna a {0}</value></data>
+  <data name="LatticeWindow_RenderList_7" xml:space="preserve"><value>In evidenza</value></data>
+  <data name="LatticeWindow_RenderRail_3" xml:space="preserve"><value>Con blocchi</value></data>
+  <data name="LatticeWindow_RenderRail_5" xml:space="preserve"><value>, {0}</value></data>
+  <data name="LatticeWindow_RenderRail_6" xml:space="preserve"><value>{0}{1}. Seleziona per evidenziare solo le attività di questo membro</value></data>
+  <data name="LatticeWindow_RenderToolbar_10" xml:space="preserve"><value>Blocchi</value></data>
+  <data name="LatticeWindow_RenderToolbar_3" xml:space="preserve"><value>, piano del coordinatore</value></data>
+  <data name="LatticeWindow_RenderToolbar_4" xml:space="preserve"><value>{0}{1}. Torna all’elenco</value></data>
+  <data name="LatticeWindow_RenderToolbar_7" xml:space="preserve"><value>Completate</value></data>
+  <data name="LatticeWindow_RenderToolbar_8" xml:space="preserve"><value>In corso</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_1" xml:space="preserve"><value>{0}</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_2" xml:space="preserve"><value>Apri connessioni ({0})</value></data>
+  <data name="LatticeWindow_RenderWaitHandle_3" xml:space="preserve"><value>Apri connessioni</value></data>
+  <data name="LatticeWindow_RenderWaits_1" xml:space="preserve"><value>Nessuna attività collegata.</value></data>
+  <data name="LatticeWindow_RenderWaits_3" xml:space="preserve"><value>In lavorazione</value></data>
+  <data name="LatticeWindow_RenderWaits_4" xml:space="preserve"><value>Apri chat</value></data>
+  <data name="LatticeWindow_RenderWaits_5" xml:space="preserve"><value>Puoi aprire la chat solo con i membri in elenco.</value></data>
+  <data name="LatticeWindow_RenderWaits_6" xml:space="preserve"><value>Vai all’attività</value></data>
+  <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Note di progetto</value></data>
+  <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Criteri di completamento</value></data>
+  <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisione</value></data>
+  <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Apri decisione</value></data>
+  <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Albero</value></data>
+  <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Cronologia {0}</value></data>
+  <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Strumento</value></data>
+  <data name="MachineCards_DrawApproval_2" xml:space="preserve"><value>Negato</value></data>
+  <data name="MachineCards_DrawApproval_3" xml:space="preserve"><value>Consentito</value></data>
+  <data name="MachineCards_DrawApproval_4" xml:space="preserve"><value>La postazione ha smesso di attendere il permesso.</value></data>
+  <data name="MachineCards_DrawApproval_5" xml:space="preserve"><value>Consenti</value></data>
+  <data name="MachineCards_DrawApproval_6" xml:space="preserve"><value>Nega</value></data>
+  <data name="MachineCards_DrawChoices_1" xml:space="preserve"><value>Altro (testo libero)</value></data>
+  <data name="MachineCards_DrawQuestions_1" xml:space="preserve"><value>Risposta: {0}</value></data>
+  <data name="MachineCards_DrawQuestions_2" xml:space="preserve"><value>La postazione ha smesso di attendere la risposta.</value></data>
+  <data name="MachineCards_DrawQuestions_3" xml:space="preserve"><value>Invia</value></data>
+  <data name="MachineCards_Heading_1" xml:space="preserve"><value> · Scelta richiesta</value></data>
+  <data name="MachineCards_Heading_2" xml:space="preserve"><value> · Richiesta di permesso</value></data>
+  <data name="MachineCards_Opened_1" xml:space="preserve"><value>Carica testo completo</value></data>
+  <data name="MachineCards_Opened_2" xml:space="preserve"><value>Impossibile caricare il testo completo. {0}</value></data>
+  <data name="MachineCards_SendAsync_1" xml:space="preserve"><value>Esito non verificabile. Aggiorna lo stato per controllare.
+{0}</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1" xml:space="preserve"><value>Aggiornamento disponibile. Apri aggiornamento</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_10" xml:space="preserve"><value>Esito dell’arresto</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_11" xml:space="preserve"><value>Invio non riuscito</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_12" xml:space="preserve"><value>Immagini allegate</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_13" xml:space="preserve"><value>Destinatario</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_14" xml:space="preserve"><value>Messaggio</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_15" xml:space="preserve"><value>Pannello dettagli</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_16" xml:space="preserve"><value>Connessione non riuscita</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_17" xml:space="preserve"><value>Operazione non riuscita</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_18" xml:space="preserve"><value>Regola immagine</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_2" xml:space="preserve"><value>Cerca membri e stanze</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_3" xml:space="preserve"><value>Limite dell’account</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_4" xml:space="preserve"><value>Membri e stanze</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_5" xml:space="preserve"><value>In attesa di approvazione</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_6" xml:space="preserve"><value>Larghezza barra laterale</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_7" xml:space="preserve"><value>Motivo del mancato avvio</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_8" xml:space="preserve"><value>Chat</value></data>
+  <data name="MainWindow_AutomationProperties_Name_1_9" xml:space="preserve"><value>In elaborazione</value></data>
+  <data name="MainWindow_Content_1" xml:space="preserve"><value>Riconnetti</value></data>
+  <data name="MainWindow_Content_1_2" xml:space="preserve"><value>Usa</value></data>
+  <data name="MainWindow_Header_1" xml:space="preserve"><value>Crea stanza</value></data>
+  <data name="MainWindow_Text_1" xml:space="preserve"><value>Nessun risultato</value></data>
+  <data name="MainWindow_Text_1_2" xml:space="preserve"><value>Alla stessa scrivania del tuo team.</value></data>
+  <data name="MainWindow_Text_1_3" xml:space="preserve"><value>Scegli un membro o una stanza a sinistra per iniziare a chattare.</value></data>
+  <data name="MainWindow_Text_1_4" xml:space="preserve"><value>Cerca  Ctrl+K</value></data>
+  <data name="MainWindow_Text_1_5" xml:space="preserve"><value>Invia  Enter</value></data>
+  <data name="MainWindow_Text_1_6" xml:space="preserve"><value>Invia il tuo primo messaggio.</value></data>
+  <data name="MainWindow_Text_1_7" xml:space="preserve"><value>Impossibile caricare la chat</value></data>
+  <data name="MainWindow_Text_1_8" xml:space="preserve"><value>Scrivi un messaggio…</value></data>
+  <data name="MainWindow_ToolTip_1" xml:space="preserve"><value>Aggiungi</value></data>
+  <data name="MainWindow_ToolTip_1_10" xml:space="preserve"><value>Allega immagini. Trascinale qui o incollale nel campo di testo</value></data>
+  <data name="MainWindow_ToolTip_1_11" xml:space="preserve"><value>Enter per inviare · Shift+Enter per andare a capo</value></data>
+  <data name="MainWindow_ToolTip_1_12" xml:space="preserve"><value>Ferma l’azione in corso</value></data>
+  <data name="MainWindow_ToolTip_1_13" xml:space="preserve"><value>Invia (Enter)</value></data>
+  <data name="MainWindow_ToolTip_1_14" xml:space="preserve"><value>Pannello dettagli (Ctrl+Shift+I)</value></data>
+  <data name="MainWindow_ToolTip_1_15" xml:space="preserve"><value>Esporta chat</value></data>
+  <data name="MainWindow_ToolTip_1_2" xml:space="preserve"><value>Cancella ricerca</value></data>
+  <data name="MainWindow_ToolTip_1_3" xml:space="preserve"><value>Cerca membri e stanze (Ctrl+K)</value></data>
+  <data name="MainWindow_ToolTip_1_4" xml:space="preserve"><value>Attività pianificate (Ctrl+2)</value></data>
+  <data name="MainWindow_ToolTip_1_5" xml:space="preserve"><value>Obiettivi (Ctrl+3)</value></data>
+  <data name="MainWindow_ToolTip_1_6" xml:space="preserve"><value>Grafo delle relazioni (Ctrl+4)</value></data>
+  <data name="MainWindow_ToolTip_1_7" xml:space="preserve"><value>Piano (Ctrl+5)</value></data>
+  <data name="MainWindow_ToolTip_1_8" xml:space="preserve"><value>Impostazioni (Ctrl+,)</value></data>
+  <data name="MainWindow_ToolTip_1_9" xml:space="preserve"><value>Interrompi risposta</value></data>
+  <data name="MainWindow_xaml_AskServerChange_1" xml:space="preserve"><value>Cambiare server?</value></data>
+  <data name="MainWindow_xaml_AskServerChange_2" xml:space="preserve"><value>Ti disconnetterai dal server attuale e tornerai alla schermata per inserire l’indirizzo.</value></data>
+  <data name="MainWindow_xaml_Attach_Click_2" xml:space="preserve"><value>Allega file</value></data>
+  <data name="MainWindow_xaml_Attach_Click_3" xml:space="preserve"><value>Tutti i file|*.*</value></data>
+  <data name="MainWindow_xaml_Composer_Pasting_1" xml:space="preserve"><value>Impossibile leggere l’immagine incollata.</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_1" xml:space="preserve"><value>Accesso ad Approval Box</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_2" xml:space="preserve"><value>Registrazione notifiche</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_3" xml:space="preserve"><value>Accesso web</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_4" xml:space="preserve"><value>Verifica abbonamento BellTeam</value></data>
+  <data name="MainWindow_xaml_DeleteAccountAsync_5" xml:space="preserve"><value>Connessioni salvate</value></data>
+  <data name="MainWindow_xaml_Export_Click_1" xml:space="preserve"><value>File JSON|*.json</value></data>
+  <data name="MainWindow_xaml_MainWindow_1" xml:space="preserve"><value>Posizione finestra non salvata. {0}</value></data>
+  <data name="MainWindow_xaml_OpenConnectionSettings_1" xml:space="preserve"><value>Attendi la fine dell’operazione per cambiare server.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_1" xml:space="preserve"><value>Attendi la fine dell’operazione per aprire la chat.</value></data>
+  <data name="MainWindow_xaml_OpenFromLatticeAsync_2" xml:space="preserve"><value>Chat del membro del piano non trovata. Aggiorna l’elenco di membri e stanze.</value></data>
+  <data name="MainWindow_xaml_OpenFromWorkGraphAsync_2" xml:space="preserve"><value>Chat del membro del grafico delle relazioni non trovata. Aggiorna l’elenco di membri e stanze.</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_1" xml:space="preserve"><value>Accedi</value></data>
+  <data name="MainWindow_xaml_OpenLoginSheet_2" xml:space="preserve"><value>Impossibile aprire la schermata di accesso. Verifica il server e WebView2 Runtime.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_1" xml:space="preserve"><value>Connettiti al server della notifica e apri il centro aggiornamenti.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_2" xml:space="preserve"><value>Connettiti al server della notifica e apri la chat.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_3" xml:space="preserve"><value>Attendi la fine dell’operazione per aprire la notifica.</value></data>
+  <data name="MainWindow_xaml_OpenNotificationAsync_4" xml:space="preserve"><value>Chat della notifica non trovata. Aggiorna l’elenco di membri e stanze.</value></data>
+  <data name="MainWindow_xaml_Pin_Click_1" xml:space="preserve"><value>Impossibile cambiare il fissaggio. {0}</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_1" xml:space="preserve"><value>Nuovi messaggi</value></data>
+  <data name="MainWindow_xaml_ShowLatestButton_2" xml:space="preserve"><value>In fondo</value></data>
+  <data name="MainWindow_xaml_ShowMemberSheet_1" xml:space="preserve"><value>Aggiungi membro</value></data>
+  <data name="MainWindow_xaml_ShowPage_1" xml:space="preserve"><value>Attendi la fine dell’operazione per cambiare schermata.</value></data>
+  <data name="MainWindow_xaml_ShowPeerSheet_1" xml:space="preserve"><value>Messaggi tra membri</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_1" xml:space="preserve"><value>Crea stanza</value></data>
+  <data name="MainWindow_xaml_ShowRoomSheet_2" xml:space="preserve"><value>Modifica stanza</value></data>
+  <data name="MainWindow_xaml_ShowServerGuide_1" xml:space="preserve"><value>Guida al server</value></data>
+  <data name="MainWindow_xaml_ShowUpdateSheet_1" xml:space="preserve"><value>Aggiornamento</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_1" xml:space="preserve"><value>: risposta a un estratto</value></data>
+  <data name="MainWindow_xaml_UpdateQuoteBar_2" xml:space="preserve"><value>: risposta</value></data>
+  <data name="MainWindow_xaml_UpdateWelcome_1" xml:space="preserve"><value>Parla con {0}</value></data>
+  <data name="MarkdownView_RenderLink_1" xml:space="preserve"><value>Impossibile aprire il link. {0}</value></data>
+  <data name="MarkdownView_Render_1" xml:space="preserve"><value>Elemento Markdown non supportato: {0}</value></data>
+  <data name="MemberEditors_AskDelete_1" xml:space="preserve"><value>Elimina</value></data>
+  <data name="MemberEditors_Build_1" xml:space="preserve"><value>Nome</value></data>
+  <data name="MemberEditors_Build_11" xml:space="preserve"><value>Membri</value></data>
+  <data name="MemberEditors_Build_12" xml:space="preserve"><value>Immagine</value></data>
+  <data name="MemberEditors_Build_13" xml:space="preserve"><value>Dispositivo e cartella</value></data>
+  <data name="MemberEditors_Build_14" xml:space="preserve"><value>Storia, aspetto e relazioni</value></data>
+  <data name="MemberEditors_Build_15" xml:space="preserve"><value>Carattere e idee</value></data>
+  <data name="MemberEditors_Build_16" xml:space="preserve"><value>Tono</value></data>
+  <data name="MemberEditors_Build_17" xml:space="preserve"><value>Incarichi</value></data>
+  <data name="MemberEditors_Build_18" xml:space="preserve"><value>Profilo</value></data>
+  <data name="MemberEditors_Build_19" xml:space="preserve"><value>Nome stanza</value></data>
+  <data name="MemberEditors_Build_2" xml:space="preserve"><value>Soprannome</value></data>
+  <data name="MemberEditors_Build_20" xml:space="preserve"><value>Es. infrastruttura</value></data>
+  <data name="MemberEditors_Build_21" xml:space="preserve"><value>Lavoro condiviso nella stanza</value></data>
+  <data name="MemberEditors_Build_22" xml:space="preserve"><value>Argomenti e attività della stanza</value></data>
+  <data name="MemberEditors_Build_23" xml:space="preserve"><value>Stanza</value></data>
+  <data name="MemberEditors_Build_24" xml:space="preserve"><value>Partecipanti</value></data>
+  <data name="MemberEditors_Build_25" xml:space="preserve"><value>Cerca per nome o ruolo</value></data>
+  <data name="MemberEditors_Build_3" xml:space="preserve"><value>Ruolo</value></data>
+  <data name="MemberEditors_Build_30" xml:space="preserve"><value>Elimina stanza</value></data>
+  <data name="MemberEditors_Build_4" xml:space="preserve"><value>Es. app Apple di BellTeam</value></data>
+  <data name="MemberEditors_Build_5" xml:space="preserve"><value>Colore tema</value></data>
+  <data name="MemberEditors_Build_6" xml:space="preserve"><value>Viola</value></data>
+  <data name="MemberEditors_Build_7" xml:space="preserve"><value>Rosa</value></data>
+  <data name="MemberEditors_Build_8" xml:space="preserve"><value>Indaco</value></data>
+  <data name="MemberEditors_Build_9" xml:space="preserve"><value>Cambia miniatura</value></data>
+  <data name="MemberEditors_FastReasonText_1" xml:space="preserve"><value>Impossibile caricare i modelli disponibili.</value></data>
+  <data name="MemberEditors_MemberEditorWindow_1" xml:space="preserve"><value>Modifica membro</value></data>
+  <data name="MemberEditors_MemberRow_1" xml:space="preserve"><value>Rimuovi {0}</value></data>
+  <data name="MemberEditors_MemberRow_2" xml:space="preserve"><value>Aggiungi {0}</value></data>
+  <data name="MemberEditors_ModelPicker_1" xml:space="preserve"><value>{0} (attuale)</value></data>
+  <data name="MemberEditors_ModelPicker_2" xml:space="preserve"><value>Modello</value></data>
+  <data name="MemberEditors_ModelPicker_3" xml:space="preserve"><value>Livello di ragionamento</value></data>
+  <data name="MemberEditors_ModelPicker_4" xml:space="preserve"><value>ID modello</value></data>
+  <data name="MemberEditors_ModelPicker_7" xml:space="preserve"><value>Blocca impostazioni AI</value></data>
+  <data name="MemberEditors_RenderCandidates_1" xml:space="preserve"><value>Scegli tra tutti i membri ({0})</value></data>
+  <data name="MemberEditors_RenderCandidates_2" xml:space="preserve"><value>Nessun risultato</value></data>
+  <data name="MemberEditors_RenderDelete_1" xml:space="preserve"><value>Verifica eliminazione</value></data>
+  <data name="MemberEditors_RenderDelete_2" xml:space="preserve"><value>Elimina membro</value></data>
+  <data name="MemberEditors_RenderImages_1" xml:space="preserve"><value>Regola miniatura</value></data>
+  <data name="MemberEditors_RenderImages_2" xml:space="preserve"><value>Cambia immagine grande</value></data>
+  <data name="MemberEditors_RenderImages_4" xml:space="preserve"><value>Regola immagine grande</value></data>
+  <data name="MemberEditors_RenderImages_5" xml:space="preserve"><value>Ripristina la miniatura come immagine grande</value></data>
+  <data name="MemberEditors_RenderJoined_1" xml:space="preserve"><value>Partecipanti ({0})</value></data>
+  <data name="MemberEditors_RenderJoined_2" xml:space="preserve"><value>Nessun partecipante. Aggiungili qui sotto.</value></data>
+  <data name="MemberEditors_Render_1" xml:space="preserve"><value>Predefinito CLI</value></data>
+  <data name="MemberEditors_Render_2" xml:space="preserve"><value>Altro</value></data>
+  <data name="MemberEditors_fastRowParts_1" xml:space="preserve"><value>Modalità rapida</value></data>
+  <data name="MemberEditors_installHint_1" xml:space="preserve"><value>Si installa da «Autenticazione AI» nelle impostazioni.</value></data>
+  <data name="MemberEditors_lockRowParts_1" xml:space="preserve"><value>Blocca</value></data>
+  <data name="MemberFolderView_Listed_1" xml:space="preserve"><value>Home</value></data>
+  <data name="MemberFolderView_Listed_2" xml:space="preserve"><value>Su</value></data>
+  <data name="MemberFolderView_Listed_3" xml:space="preserve"><value>Posizione attuale</value></data>
+  <data name="MemberFolderView_Listed_4" xml:space="preserve"><value>Usa questa cartella</value></data>
+  <data name="MemberFolderView_Listed_6" xml:space="preserve"><value>Nome cartella</value></data>
+  <data name="MemberFolderView_Listed_7" xml:space="preserve"><value>Crea</value></data>
+  <data name="MemberFolderView_Listed_8" xml:space="preserve"><value>Nuova cartella</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_1" xml:space="preserve"><value>Caricamento dispositivi…</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_10" xml:space="preserve"><value>Gestisci dispositivi</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_2" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_4" xml:space="preserve"><value>Cartella</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_6" xml:space="preserve"><value>Scegli cartella</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_7" xml:space="preserve"><value>Inserisci percorso</value></data>
+  <data name="MemberFolderView_MemberTerminalSection_8" xml:space="preserve"><value>Altri metodi</value></data>
+  <data name="MemberFolderView_RefreshPicker_1" xml:space="preserve"><value>Questo BellTeam</value></data>
+  <data name="MemberFolderView_RefreshPicker_3" xml:space="preserve"><value>{0} (non registrato)</value></data>
+  <data name="MemberFolderView_Render_1" xml:space="preserve"><value>Questo BellTeam non supporta ancora la registrazione dei dispositivi.</value></data>
+  <data name="MemberFolderView_Render_2" xml:space="preserve"><value>Questo BellTeam non supporta ancora i dispositivi per membro.</value></data>
+  <data name="MemberFolderView_Render_3" xml:space="preserve"><value>Il dispositivo «{0}» non è più registrato. Scegline un altro o registralo di nuovo.</value></data>
+  <data name="MemberFolderView_Render_4" xml:space="preserve"><value>Nessuna</value></data>
+  <data name="MemberFolderView_Render_5" xml:space="preserve"><value>Funziona in questo BellTeam, come prima.</value></data>
+  <data name="MemberFolderView_Render_6" xml:space="preserve"><value>La postazione si avvia in questa cartella sul dispositivo scelto. Usa un percorso assoluto. BellTeam non vi crea file.</value></data>
+  <data name="MemberFolderView_picker_1" xml:space="preserve"><value>Esegui su</value></data>
+  <data name="MessageCard_BuildRow_2" xml:space="preserve"><value>Rispondi citando</value></data>
+  <data name="MessageCard_ForkBadge_1" xml:space="preserve"><value>Clone</value></data>
+  <data name="MessageCard_UpdateRow_1" xml:space="preserve"><value>Immagini: {0}</value></data>
+  <data name="MessageCard_UpdateRow_3" xml:space="preserve"><value>In risposta a {0}: {1}. Premi per aprire il messaggio originale.</value></data>
+  <data name="MessageCard_UpdateRow_4" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="MessageCard_copyButton_1" xml:space="preserve"><value>Copia</value></data>
+  <data name="MessageCard_copyButton_2" xml:space="preserve"><value>Copia il messaggio</value></data>
+  <data name="MessageCard_forwardButton_2" xml:space="preserve"><value>Inoltra il messaggio</value></data>
+  <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Rispondi</value></data>
+  <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Rispondi al messaggio</value></data>
+  <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Impossibile leggere lo stato dell’autenticazione.</value></data>
+  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Autenticazione riuscita. Conferma per avviare la chat con la guida.</value></data>
+  <data name="OnboardingView_Description_2" xml:space="preserve"><value>Controlla i passaggi per autenticarti.</value></data>
+  <data name="OnboardingView_Description_3" xml:space="preserve"><value>Autenticazione fallita. Controlla il motivo indicato.</value></data>
+  <data name="OnboardingView_Description_4" xml:space="preserve"><value>In attesa dell’autenticazione ufficiale.</value></data>
+  <data name="OnboardingView_Render_1" xml:space="preserve"><value>Inizia con BellTeam</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Scegli la prima AI e autenticati sul sito ufficiale. Poi configura BellTeam in chat con la guida.</value></data>
+  <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autenticazione ufficiale</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Verifica e inizia</value></data>
+  <data name="OnboardingView_Render_5" xml:space="preserve"><value>Aggiorna stato</value></data>
+  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Cambia AI</value></data>
+  <data name="OnboardingView_Render_7" xml:space="preserve"><value>Cambia server</value></data>
+  <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>La schermata di autenticazione è cambiata. Controlla lo stato prima di procedere.</value></data>
+  <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Completa l’autenticazione ufficiale e verifica di nuovo.</value></data>
+  <data name="OnePasswordView_LinkButton_1" xml:space="preserve"><value>Impossibile aprire la pagina. {0}</value></data>
+  <data name="OnePasswordView_LoadAsync_1" xml:space="preserve"><value>Configurazione di 1Password non trovata.</value></data>
+  <data name="OnePasswordView_OnePasswordView_1" xml:space="preserve"><value>Token account di servizio</value></data>
+  <data name="OnePasswordView_OnePasswordView_2" xml:space="preserve"><value>Come crearlo</value></data>
+  <data name="OnePasswordView_OnePasswordView_4" xml:space="preserve"><value>Una volta salvato, il token resta nascosto e non viene inviato in chat.</value></data>
+  <data name="OnePasswordView_OnePasswordView_6" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="OnePasswordView_OnePasswordView_7" xml:space="preserve"><value>Impossibile caricare le impostazioni</value></data>
+  <data name="OnePasswordView_Refresh_2" xml:space="preserve"><value>Incolla un token che inizia con ops_</value></data>
+  <data name="OnePasswordView_Refresh_3" xml:space="preserve"><value>Verifica in corso…</value></data>
+  <data name="OnePasswordView_SaveAsync_2" xml:space="preserve"><value>Salvato. Impossibile aggiornare la vista ({0})</value></data>
+  <data name="OnePasswordView_save_1" xml:space="preserve"><value>Salva e verifica</value></data>
+  <data name="OnePasswordView_toggleParts_1" xml:space="preserve"><value>Collega 1Password</value></data>
+  <data name="ProfileView_AiCard_1" xml:space="preserve"><value>AI e comandi</value></data>
+  <data name="ProfileView_AiCard_2" xml:space="preserve"><value>Ragionamento: {0}</value></data>
+  <data name="ProfileView_AiCard_3" xml:space="preserve"><value>Rapido</value></data>
+  <data name="ProfileView_AiCard_4" xml:space="preserve"><value>Schermata del Bot</value></data>
+  <data name="ProfileView_AiCard_5" xml:space="preserve"><value>Riavvia sessione chat</value></data>
+  <data name="ProfileView_DetailCard_2" xml:space="preserve"><value>Leggi di più</value></data>
+  <data name="ProfileView_Hero_1" xml:space="preserve"><value>Opzioni immagine grande</value></data>
+  <data name="ProfileView_Hero_2" xml:space="preserve"><value>Opzioni immagine piccola</value></data>
+  <data name="ProfileView_Hero_3" xml:space="preserve"><value>Online</value></data>
+  <data name="ProfileView_Hero_4" xml:space="preserve"><value>Offline</value></data>
+  <data name="ProfileView_RenderCharts_1" xml:space="preserve"><value>Apri diagramma «{0}»</value></data>
+  <data name="ProfileView_RenderRestart_1" xml:space="preserve"><value>Riavvio…</value></data>
+  <data name="ProfileView_RenderStatus_1" xml:space="preserve"><value>Impossibile caricare l’immagine grande.</value></data>
+  <data name="ProfileView_RenderStatus_2" xml:space="preserve"><value>Salvataggio immagine…</value></data>
+  <data name="ProfileView_RenderStatus_3" xml:space="preserve"><value>Verifica salvataggio di {0}</value></data>
+  <data name="ProfileView_RenderStatus_4" xml:space="preserve"><value>Scarta selezione di {0}</value></data>
+  <data name="ProfileView_Render_1" xml:space="preserve"><value>Scegli un membro o una stanza per vederne i dettagli.</value></data>
+  <data name="ProfileView_RestartAsync_1" xml:space="preserve"><value>Chat riavviata.</value></data>
+  <data name="RemoteImages_ImageGallery_10" xml:space="preserve"><value>Successiva (→)</value></data>
+  <data name="RemoteImages_ImageGallery_11" xml:space="preserve"><value>Immagine {0}</value></data>
+  <data name="RemoteImages_ImageGallery_2" xml:space="preserve"><value>Chiudi (Esc)</value></data>
+  <data name="RemoteImages_ImageGallery_4" xml:space="preserve"><value>Salva immagine</value></data>
+  <data name="RemoteImages_ImageGallery_5" xml:space="preserve"><value>Condividi</value></data>
+  <data name="RemoteImages_ImageGallery_6" xml:space="preserve"><value>Condividi immagine</value></data>
+  <data name="RemoteImages_ImageGallery_7" xml:space="preserve"><value>Precedente</value></data>
+  <data name="RemoteImages_ImageGallery_8" xml:space="preserve"><value>Precedente (←)</value></data>
+  <data name="RemoteImages_ImageGallery_9" xml:space="preserve"><value>Successiva</value></data>
+  <data name="RemoteImages_LoadAsync_1" xml:space="preserve"><value>Impossibile caricare l’immagine</value></data>
+  <data name="RemoteImages_RemoteImage_1" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="RemoteImages_SaveAsync_1" xml:space="preserve"><value>Immagini (*{0})|*{1}|Tutti i file (*.*)|*.*</value></data>
+  <data name="RemoteImages_SaveAsync_3" xml:space="preserve"><value>Impossibile salvare. {0}</value></data>
+  <data name="RemoteImages_ShareAsync_1" xml:space="preserve"><value>Impossibile condividere. {0}</value></data>
+  <data name="RemoteImages_Update_1" xml:space="preserve"><value>Apri immagini ({0})</value></data>
+  <data name="RemoteImages_Update_2" xml:space="preserve"><value>Apri immagine</value></data>
+  <data name="RemoteImages_status_1" xml:space="preserve"><value>Caricamento immagine…</value></data>
+  <data name="RequestCards_RefreshKeys_1" xml:space="preserve"><value>({0})</value></data>
+  <data name="RequestCards_SecretInputWindow_1" xml:space="preserve"><value>Filtra per nome o cassaforte</value></data>
+  <data name="RequestCards_SecretInputWindow_2" xml:space="preserve"><value>op://保管庫/アイテム/フィールド</value></data>
+  <data name="RequestCards_SecretInputWindow_3" xml:space="preserve"><value>Metodo di inserimento</value></data>
+  <data name="RequestCards_SubmitAsync_1" xml:space="preserve"><value>Impossibile verificare la registrazione. Chiudi e controlla lo stato aggiornato.</value></data>
+  <data name="RequestCards_Update_1" xml:space="preserve"><value>{0} · Inserisci dati riservati</value></data>
+  <data name="RequestCards_Update_10" xml:space="preserve"><value>Stato risposta sconosciuto: {0}</value></data>
+  <data name="RequestCards_Update_2" xml:space="preserve"><value>Apri campo sicuro</value></data>
+  <data name="RequestCards_Update_3" xml:space="preserve"><value>Registrato</value></data>
+  <data name="RequestCards_Update_4" xml:space="preserve"><value>Inserimento annullato</value></data>
+  <data name="RequestCards_Update_5" xml:space="preserve"><value>Stato inserimento sconosciuto: {0}</value></data>
+  <data name="RequestCards_Update_6" xml:space="preserve"><value>Impossibile avvisare l’AI. Comunica in chat che hai finito.</value></data>
+  <data name="RequestCards_Update_7" xml:space="preserve"><value>{0} · Scelta richiesta</value></data>
+  <data name="RequestCards_decline_1" xml:space="preserve"><value>Rifiuta</value></data>
+  <data name="ScheduleEditors_ActionLine_1" xml:space="preserve"><value>Attività automatica senza avviare l’AI</value></data>
+  <data name="ScheduleEditors_AskDelete_1" xml:space="preserve"><value>Eliminare questa pianificazione?</value></data>
+  <data name="ScheduleEditors_BuildCard_1" xml:space="preserve"><value>Esegui ora</value></data>
+  <data name="ScheduleEditors_BuildCard_4" xml:space="preserve"><value>Pianificazione di {0}: {1}</value></data>
+  <data name="ScheduleEditors_Collect_1" xml:space="preserve"><value>Scegli un responsabile.</value></data>
+  <data name="ScheduleEditors_Collect_2" xml:space="preserve"><value>Inserisci data e ora di esecuzione.</value></data>
+  <data name="ScheduleEditors_DayNames_1" xml:space="preserve"><value>Dom</value></data>
+  <data name="ScheduleEditors_DayNames_2" xml:space="preserve"><value>Lu</value></data>
+  <data name="ScheduleEditors_DayNames_3" xml:space="preserve"><value>Ma</value></data>
+  <data name="ScheduleEditors_DayNames_4" xml:space="preserve"><value>Me</value></data>
+  <data name="ScheduleEditors_DayNames_5" xml:space="preserve"><value>Gi</value></data>
+  <data name="ScheduleEditors_DayNames_6" xml:space="preserve"><value>Ve</value></data>
+  <data name="ScheduleEditors_DayNames_7" xml:space="preserve"><value>Sa</value></data>
+  <data name="ScheduleEditors_Frequencies_1" xml:space="preserve"><value>Una volta</value></data>
+  <data name="ScheduleEditors_Frequencies_2" xml:space="preserve"><value>Ogni ora</value></data>
+  <data name="ScheduleEditors_Frequencies_3" xml:space="preserve"><value>Ogni giorno</value></data>
+  <data name="ScheduleEditors_Frequencies_4" xml:space="preserve"><value>Ogni settimana</value></data>
+  <data name="ScheduleEditors_Frequencies_5" xml:space="preserve"><value>Ogni tot giorni</value></data>
+  <data name="ScheduleEditors_Frequencies_6" xml:space="preserve"><value>Ogni tot ore</value></data>
+  <data name="ScheduleEditors_Frequencies_7" xml:space="preserve"><value>cron</value></data>
+  <data name="ScheduleEditors_MinuteBox_1" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ScheduleEditors_OpenEditor_2" xml:space="preserve"><value>Modifica attività</value></data>
+  <data name="ScheduleEditors_Render_1" xml:space="preserve"><value>Aggiungi attività</value></data>
+  <data name="ScheduleEditors_Render_3" xml:space="preserve"><value>I prossimi impegni del team.</value></data>
+  <data name="ScheduleEditors_Render_5" xml:space="preserve"><value>Impossibile caricare l’agenda</value></data>
+  <data name="ScheduleEditors_Render_6" xml:space="preserve"><value>Ricarica la pagina.</value></data>
+  <data name="ScheduleEditors_Render_7" xml:space="preserve"><value>Nessuna attività in agenda</value></data>
+  <data name="ScheduleEditors_Render_8" xml:space="preserve"><value>Usa il + in alto a destra.</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_1" xml:space="preserve"><value>Membri e stanze</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_11" xml:space="preserve"><value>Ripeti</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_13" xml:space="preserve"><value>Giorno</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_14" xml:space="preserve"><value>Ora di avvio</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_15" xml:space="preserve"><value>Data e ora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_16" xml:space="preserve"><value>Minuto dell’ora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_18" xml:space="preserve"><value>Ora</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_20" xml:space="preserve"><value>Ogni {0} gg</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_21" xml:space="preserve"><value>Data di inizio</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_25" xml:space="preserve"><value>Ogni {0} h</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_26" xml:space="preserve"><value>Dalle {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_27" xml:space="preserve"><value>Alle {0}</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_28" xml:space="preserve"><value>Minuto di avvio</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_3" xml:space="preserve"><value>Nome attività</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_32" xml:space="preserve"><value>Azione</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_33" xml:space="preserve"><value>Quando</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_4" xml:space="preserve"><value>Tipo</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_5" xml:space="preserve"><value>Istruzione all’IA</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_6" xml:space="preserve"><value>Comando</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_7" xml:space="preserve"><value>Richiesta</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_8" xml:space="preserve"><value>Comando da eseguire</value></data>
+  <data name="ScheduleEditors_ScheduleEditorView_9" xml:space="preserve"><value>Mostra e modifica il comando</value></data>
+  <data name="ScheduleEditors_SchedulesWindow_1" xml:space="preserve"><value>Agenda</value></data>
+  <data name="ScheduleEditors_Stepper_1" xml:space="preserve"><value>Diminuisci</value></data>
+  <data name="ScheduleEditors_Stepper_2" xml:space="preserve"><value>Aumenta</value></data>
+  <data name="ScheduleEditors_TimeBox_1" xml:space="preserve"><value>{0} (ora)</value></data>
+  <data name="ScheduleEditors_TimeBox_2" xml:space="preserve"><value>{0} (min)</value></data>
+  <data name="ScreenView_Banner_1" xml:space="preserve"><value>Permesso richiesto</value></data>
+  <data name="ScreenView_Digit_1" xml:space="preserve"><value>Cifra {0}</value></data>
+  <data name="ScreenView_Refresh_1" xml:space="preserve"><value>Schermo di {0}</value></data>
+  <data name="ScreenView_RenderBar_1" xml:space="preserve"><value>Annulla</value></data>
+  <data name="ScreenView_RenderBar_2" xml:space="preserve"><value>OK</value></data>
+  <data name="ScreenView_RenderBar_3" xml:space="preserve"><value>Stop</value></data>
+  <data name="ScreenView_RenderBar_4" xml:space="preserve"><value>Cifre</value></data>
+  <data name="ScreenView_RenderBar_5" xml:space="preserve"><value>Sx</value></data>
+  <data name="ScreenView_RenderBar_6" xml:space="preserve"><value>Su</value></data>
+  <data name="ScreenView_RenderBar_7" xml:space="preserve"><value>Giù</value></data>
+  <data name="ScreenView_RenderBar_8" xml:space="preserve"><value>Dx</value></data>
+  <data name="ScreenView_ScreenView_1" xml:space="preserve"><value>Torna al profilo</value></data>
+  <data name="ScreenView_ScreenView_2" xml:space="preserve"><value>Schermo del Bot</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_1" xml:space="preserve"><value>Solo dissolvenza in entrata</value></data>
+  <data name="SettingsEditors_DisplayChoiceText_2" xml:space="preserve"><value>Salgono dal basso in sequenza</value></data>
+  <data name="SettingsEditors_RefreshRows_1" xml:space="preserve"><value>Da risolvere</value></data>
+  <data name="SettingsEditors_profileName_1" xml:space="preserve"><value>Tu</value></data>
+  <data name="SettingsExclusions_ExclusionRow_1" xml:space="preserve"><value>Ambito {0}</value></data>
+  <data name="SettingsExclusions_ExclusionRow_2" xml:space="preserve"><value>Rimozione…</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_1" xml:space="preserve"><value>Processi esclusi dal conteggio</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_2" xml:space="preserve"><value>Rimuovere «{0}» dall’elenco? Le postazioni che eseguono questo processo saranno conteggiate come occupate.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_3" xml:space="preserve"><value>Impossibile caricare l’elenco.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_4" xml:space="preserve"><value>Impossibile aggiornare l’elenco. È visibile la versione precedente.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_5" xml:space="preserve"><value>{0} Nuovo tentativo automatico.</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_6" xml:space="preserve"><value>Processi esclusi</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_7" xml:space="preserve"><value>Proposte in attesa di approvazione</value></data>
+  <data name="SettingsExclusions_ExclusionsPageAsync_8" xml:space="preserve"><value>Rispondi in Approval Box per aggiornare l’elenco.</value></data>
+  <data name="SettingsFallback_EditProblem_1" xml:space="preserve"><value>Seleziona il modello per {0}.</value></data>
+  <data name="SettingsFallback_EditProblem_2" xml:space="preserve"><value>I criteri per l’IA principale si sovrappongono a quelli di un’altra configurazione.</value></data>
+  <data name="SettingsFallback_EditStep_3" xml:space="preserve"><value>Nessun modello disponibile per questa CLI.</value></data>
+  <data name="SettingsFallback_EditStep_7" xml:space="preserve"><value>{0} (salvato)</value></data>
+  <data name="SettingsFallback_EditStep_9" xml:space="preserve"><value>Non specificato</value></data>
+  <data name="SettingsFallback_FallbackTitle_1" xml:space="preserve"><value>Fallback al raggiungimento dei limiti</value></data>
+  <data name="SettingsFallback_PatternCard_1" xml:space="preserve"><value>Tutti i livelli di ragionamento</value></data>
+  <data name="SettingsFallback_PatternCard_2" xml:space="preserve"><value>Nessuna alternativa</value></data>
+  <data name="SettingsFallback_PatternList_1" xml:space="preserve"><value>Nessuna configurazione.</value></data>
+  <data name="SettingsFallback_PatternList_3" xml:space="preserve"><value>Sposta su</value></data>
+  <data name="SettingsFallback_PatternList_4" xml:space="preserve"><value>Sposta giù</value></data>
+  <data name="SettingsFallback_PatternProblem_1" xml:space="preserve"><value>Seleziona un modello per ogni configurazione.</value></data>
+  <data name="SettingsFallback_PatternProblem_2" xml:space="preserve"><value>I criteri per l’IA principale delle configurazioni {0} e {1} si sovrappongono.</value></data>
+  <data name="SettingsFallback_ReadAsync_1" xml:space="preserve"><value>Accedi come proprietario per usare questa impostazione.</value></data>
+  <data name="SettingsFallback_ReadAsync_2" xml:space="preserve"><value>Questa versione del server non consente di configurare il fallback.</value></data>
+  <data name="SettingsFallback_ReadAsync_3" xml:space="preserve"><value>Impossibile caricare le impostazioni. In attesa di riconnessione.
+{0}</value></data>
+  <data name="SettingsFallback_RenderEdit_1" xml:space="preserve"><value>Modifica configurazione</value></data>
+  <data name="SettingsFallback_RenderEdit_2" xml:space="preserve"><value>Applica</value></data>
+  <data name="SettingsFallback_RenderEdit_3" xml:space="preserve"><value>Aggiungi alternativa</value></data>
+  <data name="SettingsFallback_RenderReview_1" xml:space="preserve"><value>Configurazioni salvate sul server</value></data>
+  <data name="SettingsFallback_RenderReview_2" xml:space="preserve"><value>Mostra configurazioni in modifica</value></data>
+  <data name="SettingsFallback_RenderReview_3" xml:space="preserve"><value>Usa le impostazioni del server</value></data>
+  <data name="SettingsFallback_RenderReview_4" xml:space="preserve"><value>Sovrascrivi con le modifiche</value></data>
+  <data name="SettingsFallback_Render_2" xml:space="preserve"><value>Quando l’IA principale raggiunge un limite di utilizzo, le alternative vengono provate dall’alto verso il basso.</value></data>
+  <data name="SettingsFallback_Render_3" xml:space="preserve"><value>Caricamento impostazioni…</value></data>
+  <data name="SettingsFallback_Render_6" xml:space="preserve"><value>Schema  {0} / {1}</value></data>
+  <data name="SettingsFallback_Render_7" xml:space="preserve"><value>Aggiungi schema</value></data>
+  <data name="SettingsFallback_SaveAsync_1" xml:space="preserve"><value>Impostazioni salvate in un’altra schermata. I dati inseriti restano qui.</value></data>
+  <data name="SettingsFallback_SaveAsync_2" xml:space="preserve"><value>I criteri dell’AI abituale si sovrappongono. Cambia il modello o il livello di ragionamento.</value></data>
+  <data name="SettingsFallback_SaveAsync_3" xml:space="preserve"><value>Alcuni schemi non si possono salvare. Verifica il modello e il livello di ragionamento di ciascuno.</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_1" xml:space="preserve"><value>Impossibile caricare i modelli disponibili.
+{0}</value></data>
+  <data name="SettingsFallback_ShowCatalogStatus_2" xml:space="preserve"><value>Ricarica modelli</value></data>
+  <data name="SettingsFallback_StepTitle_1" xml:space="preserve"><value>AI abituale</value></data>
+  <data name="SettingsFallback_StepTitle_2" xml:space="preserve"><value>Alternativa {0}</value></data>
+  <data name="SettingsPages_AboutPage_1" xml:space="preserve"><value>Versione app</value></data>
+  <data name="SettingsPages_BillingPage_1" xml:space="preserve"><value>Informativa privacy</value></data>
+  <data name="SettingsPages_BillingPage_2" xml:space="preserve"><value>Supporto</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_1" xml:space="preserve"><value>Connessione attuale</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2" xml:space="preserve"><value>Server</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_2_2" xml:space="preserve"><value>Cambiare server? Le notifiche su questo dispositivo si interromperanno. Conversazioni e impostazioni resteranno sul server.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_3" xml:space="preserve"><value>Cambia server</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_4" xml:space="preserve"><value>Metodo di accesso</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_5" xml:space="preserve"><value>Diretto sulla stessa rete</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_6" xml:space="preserve"><value>Collegati a un altro server</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_7" xml:space="preserve"><value>Tornerai alla scelta del server. Conversazioni e impostazioni resteranno sul server.</value></data>
+  <data name="SettingsPages_ConnectionPageAsync_8" xml:space="preserve"><value>Esci</value></data>
+  <data name="SettingsPages_DisplayPage_1" xml:space="preserve"><value>Impossibile leggere le impostazioni del PC. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_2" xml:space="preserve"><value>Apertura conversazioni</value></data>
+  <data name="SettingsPages_DisplayPage_5" xml:space="preserve"><value>Impossibile salvare l’impostazione. {0}</value></data>
+  <data name="SettingsPages_DisplayPage_7" xml:space="preserve"><value>Si applica alla riapertura della conversazione.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_1" xml:space="preserve"><value>Le funzioni da configurare sono disattivate. Puoi configurarle anche parlando con la guida.</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_3" xml:space="preserve"><value>Errore</value></data>
+  <data name="SettingsPages_FeaturesPageAsync_4" xml:space="preserve"><value>In uso</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_2" xml:space="preserve"><value>Impossibile verificare l’account Claude.
+{0}</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_3" xml:space="preserve"><value>Claude non compare nell’elenco degli account.</value></data>
+  <data name="SettingsPages_LoadClaudeAsync_4" xml:space="preserve"><value>La cronologia delle conversazioni è separata da quella del primo account</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_1" xml:space="preserve"><value>Verifica dei tipi di AI in corso.</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_2" xml:space="preserve"><value>Impossibile verificare i tipi di AI.
+{0}</value></data>
+  <data name="SettingsPages_LoadHarnessesAsync_3" xml:space="preserve"><value>Aggiorna elenco</value></data>
+  <data name="SettingsPages_NotificationsPage_1" xml:space="preserve"><value>Le notifiche non si possono configurare qui.</value></data>
+  <data name="SettingsPages_NotificationsPage_2" xml:space="preserve"><value>Quando l’app è attiva, questo PC ti avvisa dei messaggi dei membri.</value></data>
+  <data name="SettingsPages_NotificationsPage_3" xml:space="preserve"><value>Disattiva notifiche qui</value></data>
+  <data name="SettingsPages_NotificationsPage_4" xml:space="preserve"><value>Attiva notifiche qui</value></data>
+  <data name="SettingsPages_NotificationsPage_5" xml:space="preserve"><value>Registrazione…</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_1" xml:space="preserve"><value>Impossibile caricare le impostazioni di 1Password. {0}</value></data>
+  <data name="SettingsPages_OnePasswordPageAsync_2" xml:space="preserve"><value>Questa versione del server non supporta 1Password.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_1" xml:space="preserve"><value>Regole del team</value></data>
+  <data name="SettingsPages_OpenRulesEditor_2" xml:space="preserve"><value>Sostituisci l’intero testo. Sono le istruzioni che tutti i membri devono seguire quando interagiscono con te.</value></data>
+  <data name="SettingsPages_OpenRulesEditor_3" xml:space="preserve"><value>Testo delle regole</value></data>
+  <data name="SettingsPages_OpenRulesEditor_7" xml:space="preserve"><value>Impossibile salvare le regole. Il testo inserito è ancora qui. Il profilo resta invariato.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_10" xml:space="preserve"><value>Link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_12" xml:space="preserve"><value>Inserisci un nome.</value></data>
+  <data name="SettingsPages_ProfilePageAsync_13" xml:space="preserve"><value>Salvataggio…</value></data>
+  <data name="SettingsPages_ProfilePageAsync_14" xml:space="preserve"><value>Salvato</value></data>
+  <data name="SettingsPages_ProfilePageAsync_15" xml:space="preserve"><value>Impossibile salvare il profilo. I dati inseriti restano qui.
+{0}</value></data>
+  <data name="SettingsPages_ProfilePageAsync_5" xml:space="preserve"><value>URL di X</value></data>
+  <data name="SettingsPages_ProfilePageAsync_6" xml:space="preserve"><value>URL di GitHub</value></data>
+  <data name="SettingsPages_ProfilePageAsync_7" xml:space="preserve"><value>Aggiungi link</value></data>
+  <data name="SettingsPages_ProfilePageAsync_9" xml:space="preserve"><value>Rimuovi link</value></data>
+  <data name="SettingsPages_RulesPageAsync_1" xml:space="preserve"><value>Modifica</value></data>
+  <data name="SettingsPages_RulesPageAsync_3" xml:space="preserve"><value>Non ci sono ancora regole. Per aggiungerle, scegli «Modifica».</value></data>
+  <data name="SettingsPages_RulesPageAsync_4" xml:space="preserve"><value>Impossibile caricare le regole. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_1" xml:space="preserve"><value>Ferma tutte le AI</value></data>
+  <data name="SettingsPages_StopPageAsync_4" xml:space="preserve"><value>Impossibile leggere lo stato del blocco generale. Controlla la connessione e riprova.</value></data>
+  <data name="SettingsPages_StopPageAsync_5" xml:space="preserve"><value>Ricontrolla stato</value></data>
+  <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>Operazione non riuscita. Attendi un momento e riprova.</value></data>
+  <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Impossibile aggiornare lo stato. {0}</value></data>
+  <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Su ON, tutti i membri ricevono l’ordine di fermarsi e smettono di accettare nuove richieste. Puoi ancora leggere le conversazioni.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_1" xml:space="preserve"><value>Caricamento modelli…</value></data>
+  <data name="SettingsPages_SummaryPageAsync_10" xml:space="preserve"><value>Dopo il salvataggio, il riepilogo può richiedere tempo. Controlla lo stato nell’elenco dei membri.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_11" xml:space="preserve"><value>Impostazioni salvate: {0}</value></data>
+  <data name="SettingsPages_SummaryPageAsync_15" xml:space="preserve"><value>Impostazione non disponibile in questa versione del server.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_16" xml:space="preserve"><value>Salvato.</value></data>
+  <data name="SettingsPages_SummaryPageAsync_2" xml:space="preserve"><value>Seleziona</value></data>
+  <data name="SettingsPages_SummaryPageAsync_4" xml:space="preserve"><value>{0} (fuori elenco)</value></data>
+  <data name="SettingsPages_SummaryPageAsync_6" xml:space="preserve"><value>Predefinito CLI (livello di ragionamento non specificato)</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Divieti</value></data>
+  <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>L’AI verifica queste regole prima di usare gli strumenti. Le regole standard sono in sola lettura, quelle aggiuntive si modificano qui. Una volta salvate, valgono dal prossimo uso di uno strumento.</value></data>
+  <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Caricamento divieti…</value></data>
+  <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Solo il proprietario può vedere i divieti.</value></data>
+  <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>Questo server non supporta ancora i divieti.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Il servizio dei divieti è indisponibile. In attesa che il server sia pronto.</value></data>
+  <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Impossibile caricare i divieti: {0}</value></data>
+  <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Regole standard (sola lettura)  {0}</value></data>
+  <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Regole aggiuntive</value></data>
+  <data name="SettingsRatchetRules_Placeholder" xml:space="preserve"><value>Scrivi le regole aggiuntive. Salva il campo vuoto per eliminarle tutte.</value></data>
+  <data name="SettingsRatchetRules_CustomNow" xml:space="preserve"><value>Regole aggiuntive salvate  {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_CustomNone" xml:space="preserve"><value>Nessuna regola aggiuntiva salvata.</value></data>
+  <data name="SettingsRatchetRules_Validate" xml:space="preserve"><value>Verifica</value></data>
+  <data name="SettingsRatchetRules_Checking" xml:space="preserve"><value>Verifica…</value></data>
+  <data name="SettingsRatchetRules_CheckOk" xml:space="preserve"><value>Verifica superata. Modifiche ancora da salvare.</value></data>
+  <data name="SettingsRatchetRules_ErrorLine" xml:space="preserve"><value>Riga {0}: {1}</value></data>
+  <data name="SettingsRatchetRules_Saved" xml:space="preserve"><value>Salvato. Le regole valgono dal prossimo uso di uno strumento.</value></data>
+  <data name="SettingsRatchetRules_Invalid" xml:space="preserve"><value>Salvataggio annullato perché la verifica non è riuscita.</value></data>
+  <data name="SettingsRatchetRules_Conflict" xml:space="preserve"><value>Divieti modificati in un’altra schermata. Il testo inserito è ancora qui.</value></data>
+  <data name="SettingsRatchetRules_Reload" xml:space="preserve"><value>Carica ultima versione</value></data>
+  <data name="SettingsRatchetRules_Overwrite" xml:space="preserve"><value>Sovrascrivi con queste regole</value></data>
+  <data name="SettingsRatchetRules_NotSaved" xml:space="preserve"><value>Impossibile confermare il salvataggio. Il testo inserito è ancora qui. Riprova a salvare.</value></data>
+  <data name="SettingsRatchetRules_Fix" xml:space="preserve"><value>Rimedio: {0}</value></data>
+  <data name="SettingsRatchetRules_LevelEnforce" xml:space="preserve"><value>Blocca</value></data>
+  <data name="SettingsRatchetRules_LevelWarn" xml:space="preserve"><value>Avvisa</value></data>
+  <data name="SettingsRatchetRules_LevelShadow" xml:space="preserve"><value>Solo registro</value></data>
+  <data name="SettingsRatchetRules_Request" xml:space="preserve"><value>Invio non riuscito: {0}</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Impossibile aprire da qui.</value></data>
+  <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Costi e contratti di server e AI</value></data>
+  <data name="ShareWindow_ConnectAsync_1" xml:space="preserve"><value>Nessun server configurato. Impostalo in BellTeam, poi riprova a condividere.</value></data>
+  <data name="ShareWindow_SendAsync_1" xml:space="preserve"><value>Invio…</value></data>
+  <data name="ShareWindow_ShareWindow_1" xml:space="preserve"><value>Condividi su BellTeam</value></data>
+  <data name="ShareWindow_ShareWindow_12" xml:space="preserve"><value>Connessione…</value></data>
+  <data name="ShareWindow_ShareWindow_2" xml:space="preserve"><value>Da condividere</value></data>
+  <data name="ShareWindow_ShareWindow_3" xml:space="preserve"><value>Da {0}</value></data>
+  <data name="ShareWindow_ShareWindow_4" xml:space="preserve"><value>1 immagine</value></data>
+  <data name="ShareWindow_ShareWindow_6" xml:space="preserve"><value>Esclusi {0} file per ora non inviabili: non sono immagini o sono troppo grandi.</value></data>
+  <data name="ShareWindow_ShareWindow_7" xml:space="preserve"><value>Destinatario</value></data>
+  <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Connessione alla finestra esistente non riuscita. {0}</value></data>
+  <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
+Vorrei configurarlo</value></data>
+  <data name="StartupViews_Copy_1" xml:space="preserve"><value>Copia non riuscita. {0}</value></data>
+  <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Sempre con il tuo team.</value></data>
+  <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Accedi per iniziare</value></data>
+  <data name="StartupViews_LoginView_4" xml:space="preserve"><value>Connessione sicura con Cloudflare Access</value></data>
+  <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Impossibile aprire il browser. {0}</value></data>
+  <data name="StartupViews_Open_1" xml:space="preserve"><value>Risorsa integrata {0} non trovata.</value></data>
+  <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} manca in product.json.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Affida la configurazione all'IA</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Passa l'URL di GitHub e la richiesta a un'IA che può usare il PC.</value></data>
+  <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copia URL e richiesta</value></data>
+  <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Apri GitHub nel browser</value></data>
+  <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Apri guida per PC e file di installazione</value></data>
+  <data name="StartupViews_ServerGuideView_6" xml:space="preserve"><value>Copia l'URL della guida</value></data>
+  <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continua</value></data>
+  <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Avvia BellTeam sul tuo PC o server e collegati da questa app.</value></data>
+  <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima configurazione</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Da Docker alla connessione con l'app</value></data>
+  <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server già pronto</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Sullo stesso dispositivo usa http://localhost:18891, su iPhone o iPad l'URL di BellTeam in LAN. Per l'accesso esterno usa HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL di BellTeam</value></data>
+  <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam non raggiungibile</value></data>
+  <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Controlla che il server sia attivo e che il dispositivo sia sulla stessa rete, poi riprova.</value></data>
+  <data name="StartupViews_StartupFailureView_3" xml:space="preserve"><value>Server {0}</value></data>
+  <data name="StartupViews_StartupFailureView_4" xml:space="preserve"><value>Riprova</value></data>
+  <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Apertura di BellTeam…</value></data>
+  <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Rimuovere {1} da «{0}»?</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Per riconnetterti, dovrai configurare di nuovo la chiave. L'inserimento in sospeso verrà annullato.</value></data>
+  <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Le operazioni con sudo si fermano finché non riconfiguri la chiave. L'inserimento in sospeso verrà annullato.</value></data>
+  <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Rimuovere la registrazione di «{0}»?</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Le impostazioni dei membri e i messaggi non consegnati restano. Seleziona di nuovo «Dispositivo e cartella» per i membri interessati.</value></data>
+  <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Rimuovi registrazione</value></data>
+  <data name="TerminalsView_Head_1" xml:space="preserve"><value>Da verificare</value></data>
+  <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Cambiata</value></data>
+  <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Attendibile</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>Verifica questo PC</value></data>
+  <data name="TerminalsView_HostKeyGroup_8" xml:space="preserve"><value>Se l'app BellTeam manca su {0} o la verifica non riesce, inserisci l'impronta letta sul dispositivo.</value></data>
+  <data name="TerminalsView_HostKeyGroup_9" xml:space="preserve"><value>Verifica chiave host</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Verifica che l'host sia «{0}». Esegui il comando sul dispositivo e inserisci l'impronta che inizia con «SHA256:».</value></data>
+  <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>Come verificare</value></data>
+  <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Impronta rilevata dal server</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Impronta letta sul dispositivo</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam rilegge la chiave del dispositivo e la considera di nuovo attendibile solo se le impronte coincidono. Altrimenti lascia tutto com'è.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Configura prima la chiave SSH. Serve a BellTeam per leggere la chiave host del dispositivo.</value></data>
+  <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Impostata</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Obbligatoria per collegarsi al dispositivo.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Facoltativa. Sul tuo dispositivo non serve.</value></data>
+  <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>In attesa di inserimento. Se chiudi il campo, riaprilo con «{0}».</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_1" xml:space="preserve"><value>Apri funzionalità facoltative</value></data>
+  <data name="TerminalsView_OptionalFeaturesButton_2" xml:space="preserve"><value>Impossibile aprire le impostazioni. In Windows vai a «Impostazioni &gt; Sistema &gt; Funzionalità facoltative».</value></data>
+  <data name="TerminalsView_ReachabilityGroup_2" xml:space="preserve"><value>Indicazioni del server: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_4" xml:space="preserve"><value>Raggiungibilità: {0}</value></data>
+  <data name="TerminalsView_ReachabilityGroup_5" xml:space="preserve"><value>Installa la chiave su {0}</value></data>
+  <data name="TerminalsView_Render_10" xml:space="preserve"><value>Host</value></data>
+  <data name="TerminalsView_Render_11" xml:space="preserve"><value>Utente</value></data>
+  <data name="TerminalsView_Render_12" xml:space="preserve"><value>Porta</value></data>
+  <data name="TerminalsView_Render_13" xml:space="preserve"><value>Proprietario</value></data>
+  <data name="TerminalsView_Render_14" xml:space="preserve"><value>Destinazione</value></data>
+  <data name="TerminalsView_Render_16" xml:space="preserve"><value>Verifica…</value></data>
+  <data name="TerminalsView_Render_17" xml:space="preserve"><value>Verifica connessione</value></data>
+  <data name="TerminalsView_Render_19" xml:space="preserve"><value>Una sola connessione SSH, chiusa subito. Le postazioni dei membri restano spente.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Raggiungibilità</value></data>
+  <data name="TerminalsView_Render_22" xml:space="preserve"><value>La chiave host identifica il dispositivo. È attendibile solo se l'impronta coincide con quella letta sul dispositivo.</value></data>
+  <data name="TerminalsView_Render_23" xml:space="preserve"><value>Chiavi</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Inserisci le chiavi solo nei campi dedicati. Puoi prima scegliere un riferimento 1Password. Chiavi e riferimenti restano nascosti qui e nelle conversazioni.</value></data>
+  <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ultima verifica</value></data>
+  <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aggiornamento di Claude Code</value></data>
+  <data name="TerminalsView_Render_27" xml:space="preserve"><value>Rimuovi dispositivo</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>Nessun dispositivo registrato. Registra un Mac, un PC Windows o un computer Linux per avviare le postazioni dei membri.</value></data>
+  <data name="TerminalsView_Render_6" xml:space="preserve"><value>Dispositivi registrati</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Avvia le postazioni dei membri su Mac, PC Windows o computer Linux esterni a BellTeam. Delle chiavi si mostra solo lo stato.</value></data>
+  <data name="TerminalsView_Render_9" xml:space="preserve"><value>Registrazione non trovata. Torna all'elenco e ricaricalo.</value></data>
+  <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Correggi i campi in rosso.</value></data>
+  <data name="TerminalsView_SaveLabel_1" xml:space="preserve"><value>Considera attendibile</value></data>
+  <data name="TerminalsView_Show_1" xml:space="preserve"><value>L'impronta inserita coincide</value></data>
+  <data name="TerminalsView_Show_2" xml:space="preserve"><value>L'impronta inserita non coincide</value></data>
+  <data name="TerminalsView_Sync_1" xml:space="preserve"><value>{0}Serve a BellTeam per collegarsi via SSH.</value></data>
+  <data name="TerminalsView_Sync_2" xml:space="preserve"><value>Il dispositivo {0} è tuo. I membri possono usare il tuo account Claude.</value></data>
+  <data name="TerminalsView_Sync_3" xml:space="preserve"><value>Il dispositivo {0} è di un'altra persona. Si usa l'accesso a Claude già presente sul dispositivo. Il tuo account resta privato.</value></data>
+  <data name="TerminalsView_Sync_4" xml:space="preserve"><value>Dopo la registrazione, imposta le chiavi SSH e sudo nella schermata del dispositivo. Lascia fuori da qui il contenuto delle chiavi.</value></data>
+  <data name="TerminalsView_Sync_5" xml:space="preserve"><value>Dopo la registrazione, imposta la chiave SSH nella schermata del dispositivo. Windows non usa chiavi sudo. Non inserire qui il contenuto della chiave.</value></data>
+  <data name="TerminalsView_TerminalDetailView_3" xml:space="preserve"><value>Modifica dispositivo</value></data>
+  <data name="TerminalsView_TerminalEditorView_1" xml:space="preserve"><value>Aggiungi questo PC</value></data>
+  <data name="TerminalsView_TerminalEditorView_12" xml:space="preserve"><value>Destinazione SSH</value></data>
+  <data name="TerminalsView_TerminalEditorView_13" xml:space="preserve"><value>Scegli il sistema operativo. Il formato dei percorsi e le istruzioni di connessione dipendono dal sistema.</value></data>
+  <data name="TerminalsView_TerminalEditorView_14" xml:space="preserve"><value>Dispositivo mio</value></data>
+  <data name="TerminalsView_TerminalEditorView_15" xml:space="preserve"><value>Proprietario del dispositivo</value></data>
+  <data name="TerminalsView_TerminalEditorView_2" xml:space="preserve"><value>Inserisci indirizzo e nome utente di questo PC. Puoi modificarli in seguito.</value></data>
+  <data name="TerminalsView_TerminalEditorView_3" xml:space="preserve"><value>ID dispositivo</value></data>
+  <data name="TerminalsView_TerminalEditorView_4" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="TerminalsView_TerminalEditorView_5" xml:space="preserve"><value>Il nome è definitivo. Usa lettere a–z, cifre e trattini.</value></data>
+  <data name="TerminalsView_TerminalEditorView_8" xml:space="preserve"><value>L’ID del dispositivo è fisso.</value></data>
+  <data name="UpdateContent_AttentionBanner_1" xml:space="preserve"><value>Alcune funzioni da verificare</value></data>
+  <data name="UpdateContent_ChangeList_1" xml:space="preserve"><value>Novità</value></data>
+  <data name="UpdateContent_Chooser_1" xml:space="preserve"><value>Cosa vuoi aggiornare?</value></data>
+  <data name="UpdateContent_Confirmation_2" xml:space="preserve"><value>Aggiornamento al momento non applicabile. Ricontrolla più tardi.</value></data>
+  <data name="UpdateContent_Confirmation_3" xml:space="preserve"><value>Confermo la pausa temporanea di chat e attività</value></data>
+  <data name="UpdateContent_Details_1" xml:space="preserve"><value>Avviso: {0}</value></data>
+  <data name="UpdateContent_Details_10" xml:space="preserve"><value>ID richiesta: {0}</value></data>
+  <data name="UpdateContent_Details_11" xml:space="preserve"><value>{0} / Accettazione: {1} / Esecuzione: {2} / Verifica operativa: {3}</value></data>
+  <data name="UpdateContent_Details_12" xml:space="preserve"><value>Aggiornamento attuale</value></data>
+  <data name="UpdateContent_Details_13" xml:space="preserve"><value>Aggiornamento precedente</value></data>
+  <data name="UpdateContent_Details_14" xml:space="preserve"><value>ID piano: {0}</value></data>
+  <data name="UpdateContent_Details_15" xml:space="preserve"><value>Scadenza: {0}</value></data>
+  <data name="UpdateContent_Details_16" xml:space="preserve"><value>Esiti registrati</value></data>
+  <data name="UpdateContent_Details_19" xml:space="preserve"><value>{0} / Accettazione: {1}</value></data>
+  <data name="UpdateContent_Details_2" xml:space="preserve"><value>Errore di lettura: {0}</value></data>
+  <data name="UpdateContent_Details_3" xml:space="preserve"><value>Server: {0}{1}</value></data>
+  <data name="UpdateContent_Details_4" xml:space="preserve"><value>In uso: {0} / Pubblicata: {1}</value></data>
+  <data name="UpdateContent_Details_5" xml:space="preserve"><value>Confronto: {0}{1}</value></data>
+  <data name="UpdateContent_Details_6" xml:space="preserve"><value>Aggiornamento impossibile ({0})</value></data>
+  <data name="UpdateContent_Details_7" xml:space="preserve"><value>Non utilizzabile{0}</value></data>
+  <data name="UpdateContent_Details_8" xml:space="preserve"><value>Ultimo job: {0} / {1} / {2} / {3} / {4}</value></data>
+  <data name="UpdateContent_Details_9" xml:space="preserve"><value>Registro job</value></data>
+  <data name="UpdateContent_HeroCard_1" xml:space="preserve"><value>Operazione non completata. Vedi «Dettagli».</value></data>
+  <data name="UpdateContent_HeroCard_2" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="UpdateContent_HeroCard_3" xml:space="preserve"><value>Riprova aggiornamento</value></data>
+  <data name="UpdateContent_HeroCard_4" xml:space="preserve"><value>Verifica stato</value></data>
+  <data name="UpdateContent_HeroCard_5" xml:space="preserve"><value>Altro aggiornamento</value></data>
+  <data name="UpdateContent_JobList_1" xml:space="preserve"><value>Stato job</value></data>
+  <data name="UpdateContent_JobRows_1" xml:space="preserve"><value>Stato: {0}</value></data>
+  <data name="UpdateContent_JobRows_2" xml:space="preserve"><value>ID job: {0}</value></data>
+  <data name="UpdateContent_PartList_1" xml:space="preserve"><value>Funzioni</value></data>
+  <data name="UpdateContent_PlanAsync_1" xml:space="preserve"><value>Impossibile caricare il piano di aggiornamento. {0}</value></data>
+  <data name="UpdateContent_ProblemList_1" xml:space="preserve"><value>Problemi delle funzioni</value></data>
+  <data name="UpdateContent_ProblemList_2" xml:space="preserve"><value>Risolto</value></data>
+  <data name="UpdateContent_ProblemList_3" xml:space="preserve"><value>Con problemi</value></data>
+  <data name="UpdateContent_ProblemList_4" xml:space="preserve"><value>{0} · Riavvii ripetuti · {1}</value></data>
+  <data name="UpdateContent_ProblemList_5" xml:space="preserve"><value>Riavvii: {0} / Intervallo (s): {1}</value></data>
+  <data name="UpdateContent_ProblemList_6" xml:space="preserve"><value>Non rilevato</value></data>
+  <data name="UpdateContent_ProblemList_8" xml:space="preserve"><value>Ultimo codice di uscita: {0} / Segnale: {1}</value></data>
+  <data name="UpdateContent_ProblemList_9" xml:space="preserve"><value>Ultimo motivo: {0}</value></data>
+  <data name="UpdateContent_RequeryAsync_1" xml:space="preserve"><value>Esito non verificabile. Ricontrollo la stessa richiesta senza reinviare l’aggiornamento. {0}</value></data>
+  <data name="WorkGraphView_Describe_1" xml:space="preserve"><value>{0}, al lavoro da {1} min</value></data>
+  <data name="WorkGraphView_Describe_2" xml:space="preserve"><value>{0}, destinatario della richiesta</value></data>
+  <data name="WorkGraphView_Describe_3" xml:space="preserve"><value>Richiesta da {0} a {1}</value></data>
+  <data name="WorkGraphView_DrawEmpty_1" xml:space="preserve"><value>Nessun membro attivo</value></data>
+  <data name="WorkGraphView_GetHelpTextCore_1" xml:space="preserve"><value>Apri chat</value></data>
+  <data name="WorkGraphView_GetNameCore_1" xml:space="preserve"><value>Grafo</value></data>
+  <data name="WorkGraphView_RunAsync_1" xml:space="preserve"><value>Errore nel grafo: {0}</value></data>
+  <data name="WorkGraphView_UpdateStatus_1" xml:space="preserve"><value>Grafo non ancora disponibile su questo server</value></data>
+  <data name="WorkGraphView_UpdateStatus_2" xml:space="preserve"><value>Riconnessione…</value></data>
+  <data name="WorkGraphView_UpdateStatus_3" xml:space="preserve"><value>Risposta del grafo illeggibile. Riconnessione…</value></data>
+  <data name="WorkGraphView_UpdateStatus_4" xml:space="preserve"><value>Alcuni dati non disponibili</value></data>
+  <data name="WorkGraphWindow_OpenAsync_1" xml:space="preserve"><value>Impossibile aprire la finestra principale: {0}</value></data>
+  <data name="StartupViews_ServerCodeView_1" xml:space="preserve"><value>Accedi al server</value></data>
+  <data name="StartupViews_ServerCodeView_2" xml:space="preserve"><value>Accedi con il codice del server</value></data>
+  <data name="StartupViews_ServerCodeView_3" xml:space="preserve"><value>Codice (4-4-5 caratteri)</value></data>
+  <data name="StartupViews_ServerCodeView_4" xml:space="preserve"><value>Accedi con codice</value></data>
+  <data name="StartupViews_ServerCodeView_5" xml:space="preserve"><value>Cambia server</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_1" xml:space="preserve"><value>Impossibile verificare i comandi supportati da questo server per le postazioni.</value></data>
+  <data name="SeatControlBar_ReadCapabilitiesAsync_2" xml:space="preserve"><value>Impossibile verificare i comandi supportati per le postazioni. {0}</value></data>
+  <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan disattivato</value></data>
+  <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Cambia modalità</value></data>
+  <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Cambia la modalità di interazione da salvare</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok non supporta la modalità Plan.</value></data>
+  <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Con conferma</value></data>
+  <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Cambia la modalità di esecuzione da salvare</value></data>
+  <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Modello predefinito</value></data>
+  <data name="SeatControlBar_Refresh_7" xml:space="preserve"><value>Modifica le impostazioni del modello da salvare</value></data>
+  <data name="SeatControlBar_Refresh_8" xml:space="preserve"><value>Stato postazione</value></data>
+  <data name="SeatControlBar_Refresh_9" xml:space="preserve"><value>Verifica dei comandi supportati…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_1" xml:space="preserve"><value>Caricamento stato postazione…</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_10" xml:space="preserve"><value>Tipo di IA: {0} / Stato: {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_11" xml:space="preserve"><value>Predefinito</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_12" xml:space="preserve"><value>Fast attivo</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_13" xml:space="preserve"><value>Fast disattivato</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_14" xml:space="preserve"><value>Impostazioni salvate: {0} / {1} / {2}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_17" xml:space="preserve"><value>Modalità salvate: {0} · {1}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_18" xml:space="preserve"><value>Modello in uso: {0} / Livello di ragionamento: {1} / Modalità: {2} / Approvazione: {3}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_19" xml:space="preserve"><value>MCP locali della postazione</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_2" xml:space="preserve"><value>Stato postazione di {0}</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_21" xml:space="preserve"><value>Riconnetti MCP</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_22" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="SeatControlBar_RenderInspectPanelAsync_6" xml:space="preserve"><value>Approvazione automatica</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_4" xml:space="preserve"><value>Impostazioni del modello salvate. Vedi i valori in uso in «Stato postazione».</value></data>
+  <data name="SeatControlBar_RenderModelPanelAsync_5" xml:space="preserve"><value>Impostazioni salvate di {0}</value></data>
+  <data name="SeatControlBar_SeatControlBar_1" xml:space="preserve"><value>Aggiorna i comandi supportati</value></data>
+  <data name="SeatControlBar_SetModesAsync_1" xml:space="preserve"><value>Impossibile verificare il salvataggio delle modalità.</value></data>
+  <data name="SeatControlBar_SetModesAsync_2" xml:space="preserve"><value>Impostazioni salvate e inviate alla postazione attiva. Vedi i valori in uso in «Stato postazione».</value></data>
+  <data name="SeatControlBar_SetModesAsync_3" xml:space="preserve"><value>Impostazioni salvate. Applicazione alla postazione attiva da verificare.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_1" xml:space="preserve"><value>{0}: funzione non supportata su questa postazione.</value></data>
+  <data name="SeatControlBar_UnavailableLabel_2" xml:space="preserve"><value>{0}: al momento non disponibile.</value></data>
+  <data name="ClaudeReset_Action" xml:space="preserve"><value>Sincronizza sblocchi</value></data>
+  <data name="ClaudeReset_Confirm" xml:space="preserve"><value>Vuoi sincronizzare in BellTeam le quote sbloccate in {0} di Claude ({1})?</value></data>
+  <data name="AntigravityReset_Confirm" xml:space="preserve"><value>Vuoi sincronizzare in BellTeam i limiti sbloccati in Antigravity ({0})?</value></data>
+  <data name="ClaudeReset_AllModels" xml:space="preserve"><value>Tutti i modelli</value></data>
+  <data name="ClaudeReset_Unavailable" xml:space="preserve"><value>Questa versione non può sincronizzare gli sblocchi delle quote.</value></data>
+  <data name="ClaudeReset_Unchanged" xml:space="preserve"><value>Nessuna quota sbloccata. Elenco aggiornato.</value></data>
+  <data name="ClaudeReset_Updated" xml:space="preserve"><value>Sblocchi sincronizzati: {0}. Limite attuale: {1}.</value></data>
+  <data name="ClaudeReset_Failed" xml:space="preserve"><value>Impossibile applicare la rimozione del limite di utilizzo. {0}</value></data>
+  <data name="ClaudeLogin_Remove" xml:space="preserve"><value>Rimuovi credenziali</value></data>
+  <data name="ClaudeLogin_RemoveConfirm" xml:space="preserve"><value>Rimuovere le credenziali di Claude per {0}? Le postazioni attive continueranno a usarle fino al riavvio. Per usare di nuovo Claude, accedi di nuovo.</value></data>
+  <data name="ClaudeLogin_Removed" xml:space="preserve"><value>Credenziali di Claude per {0} rimosse.</value></data>
+  <data name="ClaudeLogin_RemoveUnavailable" xml:space="preserve"><value>Questa versione di BellTeam non consente di rimuovere le credenziali.</value></data>
+  <data name="ClaudeLogin_RemoveFailed" xml:space="preserve"><value>Impossibile rimuovere le credenziali. {0}</value></data>
+  <data name="SeatDetails_Liveness_2" xml:space="preserve"><value>Attesa risposta</value></data>
+  <data name="SeatDetails_Liveness_3" xml:space="preserve"><value>Attiva</value></data>
+  <data name="SeatDetails_Liveness_5" xml:space="preserve"><value>Ferma</value></data>
+  <data name="SeatDetails_Liveness_6" xml:space="preserve"><value>Non verificabile</value></data>
+  <data name="SeatDetails_OperationLabels_1" xml:space="preserve"><value>Lettura della cronologia di esecuzione</value></data>
+  <data name="SeatDetails_OperationLabels_2" xml:space="preserve"><value>Verifica e risposta alle approvazioni</value></data>
+  <data name="SeatDetails_OperationLabels_3" xml:space="preserve"><value>Risposta alle schede di domanda e approvazione</value></data>
+  <data name="SeatDetails_OperationLabels_4" xml:space="preserve"><value>Cambio modalità di esecuzione</value></data>
+  <data name="SeatDetails_OperationLabels_5" xml:space="preserve"><value>Lettura dei dettagli della postazione</value></data>
+  <data name="SeatDetails_OperationLabels_6" xml:space="preserve"><value>Compressione della conversazione</value></data>
+  <data name="SeatDetails_OperationLabels_7" xml:space="preserve"><value>Revisione</value></data>
+  <data name="SeatDetails_OperationLabels_8" xml:space="preserve"><value>Operazioni MCP</value></data>
+  <data name="SeatDetails_OperationLabels_9" xml:space="preserve"><value>Annulla modifiche</value></data>
+  <data name="SeatDetails_ShowResult_1" xml:space="preserve"><value>Stato della postazione</value></data>
+  <data name="SeatDetails_ShowResult_2" xml:space="preserve"><value>Supporto per operazione</value></data>
+  <data name="SeatDetails_ShowResult_4" xml:space="preserve"><value>Membro non trovato.</value></data>
+  <data name="SeatDetails_ShowResult_5" xml:space="preserve"><value>Dettagli della postazione al momento non disponibili.</value></data>
+  <data name="SeatDetails_Status_1" xml:space="preserve"><value>Supportata</value></data>
+  <data name="SeatDetails_Status_2" xml:space="preserve"><value>Non supportata</value></data>
+  <data name="SeatDetails_Busy" xml:space="preserve"><value>Occupata</value></data>
+  <data name="SeatDetails_Hibernated" xml:space="preserve"><value>Sospesa</value></data>
+  <data name="MachineTool_Changes" xml:space="preserve"><value>Modifiche ai file</value></data>
+  <data name="MachineTool_Before" xml:space="preserve"><value>Prima</value></data>
+  <data name="MachineTool_After" xml:space="preserve"><value>Dopo</value></data>
+  <data name="MachineTool_Truncated" xml:space="preserve"><value>Testo troppo lungo per essere mostrato per intero. Una parte è stata omessa.</value></data>
+  <data name="MachineTool_ExitCode" xml:space="preserve"><value>Codice di uscita {0}</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Scelta automatica di chi risponde nella stanza</value></data>
+  <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Invio di notifiche dal server</value></data>
+  <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Connessione esterna (Cloudflare Access)</value></data>
+  <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Mostra il ragionamento dell’AI</value></data>
+  <data name="SettingsPages_Heading_Diagnostics" xml:space="preserve"><value>Diagnostica e registro errori</value></data>
+  <data name="StartupViews_ServerSetupView_LocalFound" xml:space="preserve"><value>Trovato BellTeam in esecuzione su questo PC</value></data>
+  <data name="StartupViews_ServerSetupView_LocalConnect" xml:space="preserve"><value>Connetti a BellTeam su questo PC</value></data>
+  <data name="MemberEditors_Build_DefaultBot_1" xml:space="preserve"><value>Destinatario predefinito</value></data>
+  <data name="MemberEditors_Build_DefaultBot_2" xml:space="preserve"><value>I messaggi inviati senza scegliere un destinatario arrivano a questo membro.</value></data>
+  <data name="MemberEditors_Build_DefaultBot_4" xml:space="preserve"><value>I messaggi inviati senza scegliere un destinatario arrivano a questo membro ({0}).</value></data>
+  <data name="MemberEditors_Build_DefaultBot_3" xml:space="preserve"><value>Primo membro</value></data>
+  <data name="SettingsMemory_Title" xml:space="preserve"><value>Gestione memoria</value></data>
+  <data name="SettingsMemory_Budget_Heading" xml:space="preserve"><value>Memoria delle postazioni</value></data>
+  <data name="SettingsMemory_Budget_Footer" xml:space="preserve"><value>Superate le soglie di utilizzo, le postazioni inattive vengono sospese prima e la riattivazione tramite sollecito viene rinviata.</value></data>
+  <data name="SettingsMemory_Limit_Hint" xml:space="preserve"><value>Limite di memoria per le postazioni (GB. Se vuoto, vale il limite del container)</value></data>
+  <data name="SettingsMemory_Soft_Hint" xml:space="preserve"><value>Soglia di sospensione anticipata (%)</value></data>
+  <data name="SettingsMemory_Hold_Hint" xml:space="preserve"><value>Soglia per rinviare il risveglio su sollecito (%)</value></data>
+  <data name="SettingsMemory_Idle_Hint" xml:space="preserve"><value>Inattività prima della sospensione (min)</value></data>
+  <data name="SettingsMemory_Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="SettingsMemory_Saving" xml:space="preserve"><value>Salvataggio…</value></data>
+  <data name="SettingsMemory_Saved" xml:space="preserve"><value>Salvato.</value></data>
+  <data name="SettingsMemory_NumberInvalid" xml:space="preserve"><value>Inserisci un numero.</value></data>
+  <data name="SettingsMemory_Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="SettingsMemory_Retrying" xml:space="preserve"><value>Nuovi tentativi a intervalli fino alla connessione.</value></data>
+  <data name="SettingsMemory_Owner" xml:space="preserve"><value>Solo il proprietario può gestire la memoria dalle sue impostazioni.</value></data>
+  <data name="SettingsMemory_Unavailable" xml:space="preserve"><value>Gestione memoria non disponibile su questo server.</value></data>
+  <data name="SettingsMemory_ReadFailed" xml:space="preserve"><value>Impossibile caricare le impostazioni di memoria.</value></data>
+  <data name="SettingsMemory_Reload" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="SettingsMemory_Conflict" xml:space="preserve"><value>Impostazioni di memoria modificate altrove. Caricamento dei valori aggiornati.</value></data>
+  <data name="SettingsMemory_SaveUnconfirmed" xml:space="preserve"><value>Impossibile confermare il salvataggio. Caricamento dei valori aggiornati.</value></data>
+  <data name="SettingsMemory_SaveFailed" xml:space="preserve"><value>Impossibile salvare.</value></data>
+  <data name="SettingsMemory_Container_Heading" xml:space="preserve"><value>Limite di memoria del container</value></data>
+  <data name="SettingsMemory_Container_Footer" xml:space="preserve"><value>Memoria disponibile per l’intero container. BellTeam si riavvia per applicare la modifica.</value></data>
+  <data name="SettingsMemory_Container_Current" xml:space="preserve"><value>Limite attuale</value></data>
+  <data name="SettingsMemory_Container_Host" xml:space="preserve"><value>Memoria del server</value></data>
+  <data name="SettingsMemory_NoLimit" xml:space="preserve"><value>Senza limite</value></data>
+  <data name="SettingsMemory_Gb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="SettingsMemory_Container_Hint" xml:space="preserve"><value>Nuovo limite (GB. Lascia vuoto per nessun limite)</value></data>
+  <data name="SettingsMemory_Container_Unsupported" xml:space="preserve"><value>Su questo server il limite di memoria del container non è modificabile dalle impostazioni.</value></data>
+  <data name="SettingsMemory_Apply" xml:space="preserve"><value>Riavvia BellTeam e applica</value></data>
+  <data name="SettingsMemory_Confirm" xml:space="preserve"><value>BellTeam si riavvierà. Le postazioni attive si fermeranno e la connessione sarà interrotta fino al termine del riavvio. Continuare?</value></data>
+  <data name="SettingsMemory_ConfirmYes" xml:space="preserve"><value>Riavvia e applica</value></data>
+  <data name="SettingsMemory_ConfirmNo" xml:space="preserve"><value>Annulla</value></data>
+  <data name="SettingsMemory_ApplyFailed" xml:space="preserve"><value>Impossibile avviare l’applicazione della modifica.</value></data>
+  <data name="SettingsMemory_NotStarted" xml:space="preserve"><value>La modifica del limite di memoria non è stata avviata.</value></data>
+  <data name="SettingsMemory_Waiting" xml:space="preserve"><value>Connessione non disponibile. In attesa della fine del riavvio.</value></data>
+  <data name="SettingsMemory_Cause" xml:space="preserve"><value>Causa: {0}</value></data>
+  <data name="SettingsMemory_Detail" xml:space="preserve"><value>Imposta i limiti di memoria per le postazioni e per il container.</value></data>
+  <data name="Audit_Yes" xml:space="preserve"><value>Esegui</value></data>
+  <data name="Audit_SignOutTitle" xml:space="preserve"><value>Disconnettersi?</value></data>
+  <data name="Audit_SignOutMessage" xml:space="preserve"><value>Ti disconnetterai da BellTeam su questo PC. Il server e la cronologia delle conversazioni verranno conservati. Accedi di nuovo per riprendere.</value></data>
+  <data name="Audit_GoalClearTitle" xml:space="preserve"><value>Annullare l’obiettivo?</value></data>
+  <data name="Audit_GoalClearMessage" xml:space="preserve"><value>L’obiettivo verrà annullato. La cronologia della conversazione verrà conservata e il monitoraggio dei progressi terminerà.</value></data>
+  <data name="Audit_RestartTitle" xml:space="preserve"><value>Riavviare la sessione di conversazione?</value></data>
+  <data name="Audit_RestartMessage" xml:space="preserve"><value>La sessione di conversazione di questo membro verrà riavviata. La cronologia verrà conservata e le attività in corso saranno interrotte.</value></data>
+  <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>La pianificazione «{0}» sarà eliminata definitivamente. I risultati delle esecuzioni verranno conservati.</value></data>
+  <data name="Audit_Terms" xml:space="preserve"><value>Termini di servizio</value></data>
+  <data name="Audit_Operator" xml:space="preserve"><value>Gestore: kitepon.dev　Contatti: contact@kitepon.dev</value></data>
+  <data name="Audit_FirstScreenNeeds" xml:space="preserve"><value>Prima di registrarti, assicurati di avere un tuo server Docker e un account per il servizio AI che usi (Claude, Codex, ecc.). Ti serviranno per usare BellTeam.</value></data>
+  <data name="Audit_RenewalNote" xml:space="preserve"><value>Acquista su App Store o Google Play. Per verificare il rinnovo automatico o annullare l’abbonamento, vai alla gestione degli abbonamenti nello store in cui hai acquistato.</value></data>
+  <data name="Audit_PasteHint" xml:space="preserve"><value>Incolla qui il link ricevuto sul dispositivo principale</value></data>
+  <data name="Audit_PasteGo" xml:space="preserve"><value>Incolla e continua</value></data>
+  <data name="Audit_GenericError" xml:space="preserve"><value>Operazione non riuscita. Controlla la connessione, attendi un momento e riprova.</value></data>
+  <data name="Workspace_Title" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Workspace_Failed" xml:space="preserve"><value>Impossibile aprire il Workspace: {0}</value></data>
+  <data name="Workspace_Opening" xml:space="preserve"><value>Apertura del Workspace…</value></data>
+</root>
