@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-07T05:34:20Z",
-  "expiresAt": "2026-12-14T05:34:20Z",
+  "publishedAt": "2026-12-07T06:35:59Z",
+  "expiresAt": "2026-12-14T06:35:59Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
-      "versionId": "b9db2819224222f3019e028c12ffadd053402c6bce9e542053e6d3890897db47",
+      "sourceCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13",
+      "versionId": "a7e50e0bf0e7793c33db96707482efa23b50adbab950b8ec4e19739677042957",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-amd64.tar.gz",
-          "bytes": 4790762,
-          "sha256": "b9db2819224222f3019e028c12ffadd053402c6bce9e542053e6d3890897db47"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T063550Z/web-gateway-f49ba860db8ee88f4ed5da34739cb7c55627fc13-linux-amd64.tar.gz",
+          "bytes": 4792665,
+          "sha256": "a7e50e0bf0e7793c33db96707482efa23b50adbab950b8ec4e19739677042957"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10970,
-          "sha256": "218db56f8b8fde614cc99c50f2f0da9b1ae9ef853fdbb79ecd00ec35f8e4f87d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T063550Z/web-gateway-f49ba860db8ee88f4ed5da34739cb7c55627fc13-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "860ffb55a560b99cd33c81cf0dabf0cf628f753e7f047b79018a9017e5822ef2"
         },
-        "signerCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18"
+        "signerCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルに、WebRTCの映像の受信と、受信できないときのJPEGへの切り替えを配信します。"
+        "ワークスペースのパネルが大きさに合わせてブラウザの画面を変え、Botに戻ったときにタブを戻します。最初の画面のちらつきも直します。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
-      "versionId": "daf8cb73308bcf7259295b8fc6a5df6a0b09aa7cf8bc2718d54a1fc237ac549d",
+      "sourceCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13",
+      "versionId": "87c1ea707ee06fab9241348c0d340b5a5dbafc4d1f37c353d97e7cdb0abce609",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-arm64.tar.gz",
-          "bytes": 4790762,
-          "sha256": "daf8cb73308bcf7259295b8fc6a5df6a0b09aa7cf8bc2718d54a1fc237ac549d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T063550Z/web-gateway-f49ba860db8ee88f4ed5da34739cb7c55627fc13-linux-arm64.tar.gz",
+          "bytes": 4792665,
+          "sha256": "87c1ea707ee06fab9241348c0d340b5a5dbafc4d1f37c353d97e7cdb0abce609"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T053411Z/web-gateway-753ac920cea0e10c23f477fd27ca85f56f8a7d18-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11068,
-          "sha256": "aa74294f8c6ef5bf79131750e2daad78cfbc49cb4b45ae723292a0b6cf4e6e53"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261207T063550Z/web-gateway-f49ba860db8ee88f4ed5da34739cb7c55627fc13-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11158,
+          "sha256": "4df23f53a2b53fbc4c2d04ff05ed1ef1bb4f4bfeea723f97c86d95129846c555"
         },
-        "signerCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18"
+        "signerCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "ワークスペースのパネルに、WebRTCの映像の受信と、受信できないときのJPEGへの切り替えを配信します。"
+        "ワークスペースのパネルが大きさに合わせてブラウザの画面を変え、Botに戻ったときにタブを戻します。最初の画面のちらつきも直します。"
       ]
     },
     {
@@ -703,15 +703,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
-      "versionId": "sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343",
+      "sourceCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13",
+      "versionId": "sha256:54ec31b076b0bb2a673b087917411f33b8a342e0318cb41b7923164bc55db975",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:54ec31b076b0bb2a673b087917411f33b8a342e0318cb41b7923164bc55db975"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -720,20 +720,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの映像をWebRTCでも送れるようにします。初期状態ではオフで、これまでと同じ動きです。"
+        "ブラウザの画面の大きさを、パネルの大きさに合わせて動かせるようにします。Botに戻ったとき、開いていたブラウザのタブを戻します。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "753ac920cea0e10c23f477fd27ca85f56f8a7d18",
-      "versionId": "sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343",
+      "sourceCommit": "f49ba860db8ee88f4ed5da34739cb7c55627fc13",
+      "versionId": "sha256:54ec31b076b0bb2a673b087917411f33b8a342e0318cb41b7923164bc55db975",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6989d32e354dab06a6438648c155cef5df606343fe8fedaa39083f493acbe343"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:54ec31b076b0bb2a673b087917411f33b8a342e0318cb41b7923164bc55db975"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -742,7 +742,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ブラウザの映像をWebRTCでも送れるようにします。初期状態ではオフで、これまでと同じ動きです。"
+        "ブラウザの画面の大きさを、パネルの大きさに合わせて動かせるようにします。Botに戻ったとき、開いていたブラウザのタブを戻します。"
       ]
     },
     {
