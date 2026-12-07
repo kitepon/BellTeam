@@ -163,7 +163,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .rtc-video { display: none; background: #000; }
 .browser-stage.rtc-on .rtc-video { display: block; }
 .browser-stage.rtc-on #browserCanvas { display: none; }
-.browser-canvas { max-width: 100%; max-height: 100%; border: 1px solid var(--border); cursor: crosshair; touch-action: none; }
+.browser-canvas { max-width: 100%; max-height: 100%; border: 0; cursor: crosshair; touch-action: none; }
 .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
 .modal-backdrop.open { display: flex; }
 .modal { width: min(640px, 94vw); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 48px var(--shadow); }
@@ -212,7 +212,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
     </header>
 
     <div class="main">
-      <aside class="sidebar" id="sidebar">
+      <aside class="sidebar hidden" id="sidebar">
         <div class="side-header">
           <button id="upDirBtn" title="上へ">←</button>
           <span id="curDirName" class="cur-dir"></span>
