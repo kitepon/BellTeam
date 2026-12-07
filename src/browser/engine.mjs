@@ -54,7 +54,7 @@ export function createBrowserService({
       activeTargetId: session.activeTargetId,
       currentUrl: session.allowedTargets.get(session.activeTargetId)?.url ?? session.currentUrl,
       handoffReason: session.handoffReason,
-      viewport: { width: 1280, height: 800 },
+      viewport: session.viewport,
       tabs: [...session.allowedTargets.values()],
       ...rtcFields(session),
     }
@@ -81,7 +81,7 @@ export function createBrowserService({
     const id = session.activeTargetId
     if (session.renderMode !== 'video' || !id || session.subscribers.size === 0) return
     const needed = [...session.subscribers].some(sub => !subscriberHasPeer(session, sub))
-    if (needed && !session.screencasting) { session.screencasting = true; void quiet(session.driver.startScreencast(id)) }
+    if (needed && !session.screencasting) { session.screencasting = true; void quiet(session.driver.startScreencast(id, session.viewport)) }
     else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
   }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
@@ -89,10 +89,11 @@ export function createBrowserService({
   function startStream(session) {
     const id = session.activeTargetId
     if (!id || session.subscribers.size === 0) return
+    if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
       void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
       requestSnapshot(session, 0)
-    } else { session.screencasting = true; void quiet(session.driver.startScreencast(id)) }
+    } else { session.screencasting = true; void quiet(session.driver.startScreencast(id, session.viewport)) }
   }
 
   function stopStreams(session, targetId) {
@@ -118,6 +119,27 @@ export function createBrowserService({
     session.renderReason = reason
     for (const sub of session.subscribers) sub.send(modeMessage(session))
     if (changed) switchStream(session, session.activeTargetId)
+  }
+
+  // Debounced and deduplicated resize: the last size wins when several panels are attached.
+  function requestResize(session, rawWidth, rawHeight) {
+    if (typeof session.driver.setViewport !== 'function' || !Number.isFinite(rawWidth) || !Number.isFinite(rawHeight)) return
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)))
+    session.viewportWanted = { width: clamp(rawWidth, 360, 1920), height: clamp(rawHeight, 400, 1600) }
+    clearTimeout(session.viewportTimer)
+    session.viewportTimer = setTimeout(() => { session.viewportTimer = null; void applyResize(session) }, 200)
+  }
+
+  async function applyResize(session) {
+    const next = session.viewportWanted
+    const id = session.activeTargetId
+    if (!next || !id || (session.viewportSet && next.width === session.viewport.width && next.height === session.viewport.height)) return
+    try { await session.driver.setViewport(id, next) } catch { return }
+    session.viewport = next
+    session.viewportSet = true
+    broadcastState(session)
+    if (session.renderMode === 'dom') requestSnapshot(session, 0)
+    else if (session.screencasting) { await quiet(session.driver.stopScreencast(id)); await quiet(session.driver.startScreencast(id, next)) }
   }
 
   function requestSnapshot(session, delay = 150) {
@@ -357,6 +379,8 @@ export function createBrowserService({
         subscribers: new Set(),
         lastFrame: null,
         pinned: 'auto',
+        viewport: { width: 1280, height: 800 },
+        viewportSet: false, viewportTimer: null, viewportWanted: null,
         peers: new Map(),
         screencasting: false,
         renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
@@ -503,6 +527,8 @@ export function createBrowserService({
             closePeer(session, msg.peerId)
             syncScreencast(session)
             if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+          } else if (msg.type === 'resize') {
+            requestResize(session, msg.width, msg.height)
           } else if (msg.type === 'domFallback') {
             if (session.pinned === 'auto' && session.renderMode === 'dom' && FALLBACK_REASONS.includes(msg.reason)) {
               session.fallbackUrl = session.currentUrl
