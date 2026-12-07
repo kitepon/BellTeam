@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { createCdpSidecarDriver, createExternalChromeOpsDriver } from './drivers.mjs'
 import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
+import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 
@@ -151,6 +152,11 @@ export function createBrowserService({
 
   async function sendSnapshot(session) {
     const targetId = session.activeTargetId
+    // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
+    if (session.pinned === 'auto' && isAuthUrl(session.currentUrl)) {
+      session.fallbackUrl = session.currentUrl
+      return setMode(session, 'video', LOGIN_PAGE_REASON)
+    }
     session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
@@ -175,7 +181,7 @@ export function createBrowserService({
 
   // Automatic fallback is per navigation: a new URL gets another DOM try (a pinned or unsupported mode never retries).
   function retryDomOnNavigation(session) {
-    if (session.pinned === 'auto' && session.renderMode === 'video' && supportsDom(session) && session.fallbackUrl && session.currentUrl !== session.fallbackUrl) {
+    if (session.pinned === 'auto' && session.renderMode === 'video' && supportsDom(session) && session.fallbackUrl && session.currentUrl !== session.fallbackUrl && !isAuthUrl(session.currentUrl)) {
       session.fallbackUrl = null
       setMode(session, 'dom', 'default')
     }

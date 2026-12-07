@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { seatCommandSpec } from '../seat-command.mjs'
 import { DOM_CAPTURE_EXPRESSION, DOM_WATCHER_SOURCE, domFocusExpression, domSetValueExpression, domTargetExpression, domWatchExpression } from './dom-mirror.mjs'
+import { PASSKEY_SHIM_SOURCE } from './login.mjs'
 import { browserError } from './settings.mjs'
 import { WEBRTC_BINDING, WEBRTC_HOST_SOURCE, WEBRTC_WORLD, webrtcCall } from './webrtc.mjs'
 import { connectWebSocketClient } from './ws-protocol.mjs'
@@ -83,6 +84,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
     targetSessions.set(targetId, sessionId)
     await sendCdp('Page.enable', {}, sessionId)
     await sendCdp('Runtime.enable', {}, sessionId)
+    await sendCdp('Page.addScriptToEvaluateOnNewDocument', { source: PASSKEY_SHIM_SOURCE }, sessionId)
+    await sendCdp('Runtime.evaluate', { expression: PASSKEY_SHIM_SOURCE }, sessionId).catch(() => {})
     return sessionId
   }
 
@@ -114,8 +117,10 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
     },
 
     async createTab(url) {
-      const { targetId } = await sendCdp('Target.createTarget', { url })
-      await ensureAttached(targetId)
+      // Open blank, install the pre-load shims, then navigate: a first page that loads before the shim would still hang on passkeys.
+      const { targetId } = await sendCdp('Target.createTarget', { url: 'about:blank' })
+      const sid = await ensureAttached(targetId)
+      await sendCdp('Page.navigate', { url }, sid)
       return { targetId, url, title: url }
     },
 
