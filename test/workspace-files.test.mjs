@@ -383,14 +383,15 @@ test('エクスプローラは/srv/bellteam/botsより上を一覧しない（AP
   assert.match(WORKSPACE_PANEL_JS, /const ABOVE_BOT_LIST = \['\/', '\/srv', '\/srv\/bellteam'\]/)
 })
 
-test('初期画面はウェルカム: ヒーロー・3枚のカード・ヒント、絵文字なしのSVGアイコン、ツリーは閉じて始まる', async () => {
+test('初期画面はウェルカム: ヒーローと見出しだけ・3枚の1行カード・サブタイトルもヒントも無し、絵文字なしのSVGアイコン、ツリーは閉じて始まる', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
   const pane = /<div class="pane active" id="pane-empty">[\s\S]*?<\/div>\n        <\/div>/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   assert.match(pane, /<h1>ワークスペース<\/h1>/)
-  assert.match(pane, /Botと一緒に作業する場所だよ。使いたい機能を選んで開けるよ。/)
+  assert.doesNotMatch(pane, /Botと一緒に|class="sub"|class="hint"|チャット内の/)
   assert.deepEqual([...pane.matchAll(/data-welcome="(\w+)"/g)].map(m => m[1]), ['files', 'browser', 'diff'])
-  for (const t of ['ファイルを見る', '内蔵ブラウザ', 'Diff', 'Botの計画書やコードを開いて読んだり編集できるよ', 'AIが操作できるよ', '追加や削除された行を色分け表示', 'チャット内の 計画書.md をタップしてもここからすぐ開けるよ']) assert.ok(pane.includes(t), t)
+  const lines = [...pane.matchAll(/<strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)].map(m => m[1] + ' ' + m[2])
+  assert.deepEqual(lines, ['ファイルを見る 資料やコードを開いて編集', '内蔵ブラウザ AIが操作できるよ', 'Diff 差分が見れるよ'])
   assert.equal(pane.match(/<svg /g).length, 4) // hero + 3 cards
   assert.doesNotMatch(pane, /[\u{1F300}-\u{1FAFF}]/u)
   assert.match(WORKSPACE_PANEL_CSS, /--hero-a: #6147D4; --hero-b: #7C63E6; --bd-violet-bg: #EEEAFF; --bd-violet: #6147D4; --bd-mint-bg: #E3F7F3; --bd-mint: #1E9480; --bd-warm-bg: #FFF1E6; --bd-warm: #D96B27/)
