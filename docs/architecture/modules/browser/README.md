@@ -84,6 +84,18 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 
 `Page.startScreencast` は Chromium が再描画するまで最初のフレームを出さず、静止ページでは長く空白のままになる。そこで `engine.mjs` の `beginScreencast` は、Screencast を始める全ての場面（DOM→映像の切替、映像モードでの最初の接続、映像中のリサイズの撮り直し）で、同時に `driver.screenshot(targetId, { quality: 80 })` を1枚撮り、`frame` として配り `lastFrame` に残す（WebRTC 中の購読者には送らない）。撮っている間にモード・タブ・Screencast が変わった時、または本物の Screencast のフレームが先に届いた時（`frameSeq` が進んだ時）は、その1枚を捨てる。`screenshot` を持たないドライバーでは何もしない。
 
+## 固まり・操作の失敗・ハンドオフ後の画面（Play Console 事案）
+
+| 症状 | 原因 | 直し |
+| --- | --- | --- |
+| `browser_navigate` も続く `browser_snapshot` も60秒で時間切れ | タブに JS ダイアログ（Play Console の「このページを離れますか」＝`beforeunload` 等）が開くと、そのタブへの CDP 呼び出しが全部止まる。サイドカーのドライバーは CDP に時間切れを持たず、ダイアログも誰も閉じなかった | `Page.javascriptDialogOpening` を受けたら自動で答える（`beforeunload`・`alert` は accept、`confirm`・`prompt` は dismiss）。CDP 呼び出しは20秒で `BROWSER_CDP_TIMEOUT`（504）になり、ツール側の60秒を待たずに読める失敗になる |
+| `browser_interact` が何も起きないのに `{ok:true}` | click は `text` を見ておらず、`:has-text()` などの不正な CSS は `querySelector` が例外を出すが、ページ内の例外（`exceptionDetails`）を見ていなかった | `interact.mjs` が click 先をページ側で解く（`selector`＝CSS／`text=表示文字`／`CSS:has-text("文字")`、`text`＝表示文字・aria-label）。見えている要素の中心を本物のマウスで押す。見つからない・不正・見えないは `BROWSER_INTERACT_NOT_FOUND` / `_INVALID_SELECTOR` / `_NOT_VISIBLE`、ページ内の例外は `BROWSER_INTERACT_FAILED`、指定なしは `BROWSER_INTERACT_NO_TARGET`。`ok` は本当に操作した時だけ |
+| `browser_snapshot` の操作要素が80件で打ち切られ、主要ボタンが入らない | 隠れた要素も数えて先頭80件を切っていた | 見えている要素を先に並べる。`maxInteractive`（〜300）・`maxText` を受け、`totalInteractive` で総数を返す |
+| `browser_screenshot` が `{mime, bytes}` だけ | データを本文に入れていなかった | `seat-mcp` が読む `Symbol.for('bellteam.mcp.image')` で画像ブロックを付ける（本文は従来どおり mime と bytes） |
+| ハンドオフ完了後も同じセッションがログイン画面のまま | 推定（再現はできていない）: オーナーが同じプロファイルの別のタブ／別セッションでログインすると、Bot のタブは古いログイン画面のまま。パネルは一覧の先頭のセッションへつなぐので、並行セッションがあると別のセッションで操作されやすい | `/api/browser/sessions` はハンドオフ待ちのセッションを先頭にする。`handoff-complete` の時にタブがまだ認証ページなら再読込して、cookie を反映する |
+
+Play Console の「読み込んでいます」が `snapshot.text` の先頭に残る件は、ページ側の表示がそのまま出ているもので、今回は直していない。
+
 ## Chromium サイドカー（任意の配布、モリー）
 
 内蔵ブラウザの `builtin` は、別コンテナ `bellteam-browser`（Xvfb ＋ GUI Chromium）へ `POST /v1/profiles/ensure` して、そのプロファイルの CDP 入口を得る。入れない設置では `BROWSER_SIDECAR_UNAVAILABLE`（503）を返し、他の機能は変わらない。

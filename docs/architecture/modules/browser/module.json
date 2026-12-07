@@ -50,6 +50,7 @@
     "src/browser/dom-mirror.mjs",
     "src/browser/webrtc.mjs",
     "src/browser/login.mjs",
+    "src/browser/interact.mjs",
     "src/browser/engine.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",

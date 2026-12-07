@@ -1,5 +1,8 @@
 import { objectSchema } from '../mcp-schema.mjs'
 
+// Same symbol seat-mcp reads to attach an image block to a tool result (Symbol.for, so no import from the members module).
+const MCP_IMAGE = Symbol.for('bellteam.mcp.image')
+
 export const browserTools = Object.freeze([
   {
     name: 'browser_open',
@@ -20,15 +23,17 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_snapshot',
-    description: '現在のページのURL・タイトル・本文抜粋・操作可能な要素一覧（ボタン・リンク・入力欄）を取得する。',
+    description: '現在のページのURL・タイトル・本文抜粋・操作可能な要素一覧（ボタン・リンク・入力欄。見えている要素が先）を取得する。要素は既定80件まで（maxInteractive で300件まで）、totalInteractive が総数。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
+      maxInteractive: { type: 'integer', minimum: 1, maximum: 300 },
+      maxText: { type: 'integer', minimum: 200, maximum: 50000 },
     }, ['sessionId']),
     annotations: { readOnlyHint: true },
   },
   {
     name: 'browser_interact',
-    description: 'ブラウザセッション内の要素をクリック・文字入力・キー押下・スクロールする。',
+    description: 'ブラウザセッション内の要素をクリック・文字入力・キー押下・スクロールする。click は selector（CSS、text=表示文字、CSS:has-text("文字")）か text（表示文字・aria-label）か x,y で指定する。見つからない・見えない時はエラーを返す（ok は本当に操作した時だけ）。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       action: { type: 'string', enum: ['click', 'type', 'press', 'scroll'] },
@@ -42,7 +47,7 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_screenshot',
-    description: '現在のブラウザ画面のJPEGスクリーンショット（base64）を取得する。',
+    description: '現在のブラウザ画面のJPEGスクリーンショットを画像として取得する（結果の本文には mime と bytes）。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
     }, ['sessionId']),
@@ -73,12 +78,15 @@ export async function callBrowserTool({ name, args, from, browser }) {
     case 'browser_navigate':
       return browser.navigate({ actorKind: 'bot', botId: from, sessionId: args.sessionId, url: args.url })
     case 'browser_snapshot':
-      return browser.snapshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId })
+      return browser.snapshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId, maxInteractive: args.maxInteractive, maxText: args.maxText })
     case 'browser_interact':
       return browser.interact({ actorKind: 'bot', botId: from, ...args })
     case 'browser_screenshot': {
       const shot = await browser.screenshot({ actorKind: 'bot', botId: from, sessionId: args.sessionId })
-      return { sessionId: args.sessionId, mime: shot.mime, bytes: Math.floor((shot.base64?.length ?? 0) * 0.75) }
+      return {
+        sessionId: args.sessionId, mime: shot.mime, bytes: Math.floor((shot.base64?.length ?? 0) * 0.75),
+        ...(shot.base64 ? { [MCP_IMAGE]: { data: shot.base64, mimeType: shot.mime || 'image/jpeg' } } : {}),
+      }
     }
     case 'browser_handoff_to_owner':
       return browser.handoffToOwner({ botId: from, sessionId: args.sessionId, reason: args.reason })
