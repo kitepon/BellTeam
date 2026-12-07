@@ -241,10 +241,12 @@ struct SettingsIconTile: View {
     let symbol: String
     let tint: Color
     var side: CGFloat = 30
+    /// When set, the tile fades from `tint` (top) to this color (bottom) instead of the system gradient.
+    var end: Color? = nil
 
     var body: some View {
         RoundedRectangle(cornerRadius: side * 0.24, style: .continuous)
-            .fill(tint.gradient)
+            .fill(end.map { AnyShapeStyle(LinearGradient(colors: [tint, $0], startPoint: .top, endPoint: .bottom)) } ?? AnyShapeStyle(tint.gradient))
             .frame(width: side, height: side)
             .overlay(Image(systemName: symbol).font(.system(size: side * 0.52, weight: .semibold)).foregroundStyle(.white))
             .accessibilityHidden(true)
