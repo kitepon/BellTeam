@@ -106,7 +106,7 @@ function showActive() {
   const tab = activeTab()
   if (state.activeSpecial) setMode(state.activeSpecial)
   else if (tab) {
-    if (!tab.view) tab.view = isHtmlTab(tab) ? 'preview' : 'code'
+    if (!tab.view) tab.view = isPreviewable(tab) ? 'preview' : 'code' // html/htm and md open rendered; a line jump or the pill switches to code
     if (tab.view === 'preview' && isPreviewable(tab)) setMode('preview')
     else { setMode('editor'); renderEditor() }
   } else {

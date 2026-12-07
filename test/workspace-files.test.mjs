@@ -397,3 +397,11 @@ test('初期画面はウェルカム: ヒーロー・3枚のカード・ヒン�
   assert.match(WORKSPACE_PANEL_CSS, /@media \(min-width: 900px\) \{ \.welcome-cards \{ grid-template-columns: repeat\(3, 1fr\)/)
   assert.match(WORKSPACE_PANEL_JS, /setMode\('empty'\)\n    \$\('sidebar'\)\.classList\.add\('hidden'\)/)
 })
+
+test('mdファイルは既定でプレビュー、行ジャンプはコード表示', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(js, /if \(!tab\.view\) tab\.view = isPreviewable\(tab\) \? 'preview' : 'code'/)
+  assert.match(js, /if \(jumpLine\) tab\.view = 'code'/)
+  const { isPreviewable } = new Function(/function isPreviewable[^\n]*\n/.exec(js)[0] + '; return { isPreviewable }')()
+  assert.ok(isPreviewable({ path: '/a/plan.md' }) && isPreviewable({ path: 'x.HTML' }) && !isPreviewable({ path: 'x.mjs' }))
+})
