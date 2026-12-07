@@ -305,11 +305,12 @@ public sealed class ProfileView : StackPanel
         }
     }
 
-    // Mac BotProfileAISection look: icon and tint per AI; an unknown harness gets a chip icon in violet.
+    // Store-safe original badge per AI (Owner option A): own colour and motif, no third-party logos; an unknown harness gets a chip icon in violet.
     private static (string Glyph, Color Tint, bool Symbol) HarnessLook(string harness) => harness switch
     {
-        "claude" => ("\u2726", Color.FromRgb(0xFF, 0x95, 0x00), true), "codex" => ("\uE943", Color.FromRgb(0x58, 0x56, 0xD6), false), "grok" => ("\uE945", Color.FromRgb(0x8E, 0x8E, 0x93), false),
-        "cursor" => ("\uE962", Color.FromRgb(0x30, 0xB0, 0xC7), false), "antigravity" => ("\uE950", Color.FromRgb(0x61, 0x47, 0xD4), false), _ => ("\uE950", Color.FromRgb(0x61, 0x47, 0xD4), false)
+        "claude" => ("\uE706", Color.FromRgb(0xD9, 0x77, 0x57), false), "codex" => ("\uE943", Color.FromRgb(0x10, 0xA3, 0x7F), false), "grok" => ("\uE945", Color.FromRgb(0x1F, 0x29, 0x37), false),
+        "cursor" => ("\uE962", Color.FromRgb(0x0E, 0xA5, 0xE9), false), "antigravity" => ("\uE74A", Color.FromRgb(0x61, 0x47, 0xD4), false), "gemini" => ("\u25C6", Color.FromRgb(0x3B, 0x82, 0xF6), true),
+        _ => ("\uE950", Color.FromRgb(0x61, 0x47, 0xD4), false)
     };
 
     // Mac BotProfileAISection.onRestart: one POST that the server answers after the new seat is up (180 s). Meanwhile the button reads 「再起動しています…」 and is off;
