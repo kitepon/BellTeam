@@ -20,6 +20,7 @@ stateDiagram-v2
   Diff --> Empty: x on the last tab
   FileTab --> FileTab: x on one of several tabs (activates the last remaining tab)
   Empty --> Empty: + / ファイルを選ぶ (shows the tree)
+  note right of Empty: tree fills the width; in a room it starts at the member list
 ```
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
@@ -29,5 +30,8 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 | No dead screen | Every close goes through `showActive()`; with no tab it shows `pane-empty` and un-hides the tree. |
 | `≡` and `+` always reachable | They are `flex-shrink: 0` siblings of the tab strip; only the strip scrolls (`overflow-x` on top, `overflow-y` in the right rail). |
 | Narrow width | Picking a file hides the tree drawer (`openFile`, width ≤ 820px), so the content gets the full width. |
+| Empty = full-width tree | With no tab, `.app.is-empty` makes the tree 100% width and hides the content pane (the pane returns when the tree is hidden with `≡`). |
+| Room panel has no member bar | A room opens on a member list (`atMembers`): each member is a folder; entering one sets `botId`, `←` at that member's root returns to the list. Every file tab carries its own `botId`, so members' tabs share the one strip/rail. |
+| Active tab visible | `renderTabs` calls `scrollIntoView({ block: 'nearest', inline: 'nearest' })` on the active chip (bar and rail). |
 | One live browser socket | Unchanged: only the selected browser session holds the WebSocket (`connectBrowserSession`). |
 | Rail is presentation only | `rail=right` changes CSS layout (`.rail-right`), not state or API; the horizontal bar stays the default. |

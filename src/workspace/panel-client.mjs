@@ -4,7 +4,7 @@ const state = {
   bots: [],
   botId: boot.initialBotId || '',
   roomId: boot.initialRoomId || '',
-  stash: {}, // botId -> { tabs, activeTabPath, currentDir } so a room member's open files survive switching
+  atMembers: false, // room panel: the tree shows the member list (each member is a folder) instead of a directory
   currentDir: boot.initialPath || '',
   mode: 'editor',
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
@@ -83,6 +83,7 @@ function showActive() {
     setMode('empty')
     $('sidebar').classList.remove('hidden')
   }
+  document.querySelector('.app').classList.toggle('is-empty', !state.activeSpecial && !tab)
   renderTabs()
   syncPills()
   syncInstructBar()
@@ -122,7 +123,6 @@ function closeSpecial(kind) {
 }
 
 function renderTabs() {
-  if (state.roomId) renderRoomMembers()
   const box = $('openTabs')
   box.innerHTML = ''
   const chip = (icon, label, active, onPick, onClose) => {
@@ -152,6 +152,7 @@ function renderTabs() {
   const SPECIAL = { browser: 'ブラウザ', diff: '変更差分' }
   for (const kind of state.special)
     chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], state.activeSpecial === kind, () => { state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
+  box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
 function updateEditorHighlight() {
@@ -191,10 +192,12 @@ function renderEditor() {
 }
 
 async function openFile(path, jumpLine = null) {
+  // shortcut: a tab is keyed by path only; the same absolute path on two members' remote hosts would share one tab. Upgrade to botId+path if that happens.
   let tab = state.tabs.find(t => t.path === path)
   if (!tab) {
     const data = await api('/api/workspace/content?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(path))
     tab = {
+      botId: state.botId,
       path: data.path,
       content: data.content ?? '',
       savedContent: data.content ?? '',
@@ -227,7 +230,7 @@ async function saveActiveFile(force = false) {
   try {
     const res = await api('/api/workspace/content', {
       method: 'PUT',
-      body: JSON.stringify({ botId: state.botId, path: tab.path, content: tab.content, expectedEtag: tab.etag, force }),
+      body: JSON.stringify({ botId: tab.botId, path: tab.path, content: tab.content, expectedEtag: tab.etag, force }),
     })
     tab.etag = res.etag
     tab.savedContent = tab.content
@@ -245,11 +248,32 @@ async function saveActiveFile(force = false) {
   }
 }
 
+const MEMBERS = '@members'
+
+function renderMemberTree() {
+  state.atMembers = true
+  $('curDirName').textContent = 'メンバー'
+  $('curDirName').title = ''
+  const tree = $('fileTree')
+  tree.innerHTML = ''
+  for (const b of state.bots) {
+    const row = document.createElement('div')
+    row.className = 'tree-row'
+    row.textContent = '📁 ' + b.name + (b.position ? ' (' + b.position + ')' : '')
+    row.onclick = () => { state.botId = b.id; void loadTree('') }
+    tree.appendChild(row)
+  }
+}
+
 async function loadTree(dirPath) {
+  if (dirPath === MEMBERS) return renderMemberTree()
+  state.atMembers = false
   const q = '/api/workspace/tree?botId=' + encodeURIComponent(state.botId) + (dirPath ? '&path=' + encodeURIComponent(dirPath) : '')
   const data = await api(q)
   state.currentDir = data.path
-  $('dirInput').value = data.path
+  state.botRoot = data.quickRoots?.[0]?.path || ''
+  $('curDirName').textContent = data.path === '/' ? '/' : data.path.replace(/\\/+$/, '').split('/').pop()
+  $('curDirName').title = data.path
   const rootsBox = $('quickRoots')
   rootsBox.innerHTML = ''
   for (const r of (data.quickRoots || [])) {
@@ -320,7 +344,7 @@ async function refreshPreview() {
   try {
     const res = await api('/api/workspace/preview-token', {
       method: 'POST',
-      body: JSON.stringify({ botId: state.botId, entryPath: tab.path }),
+      body: JSON.stringify({ botId: tab.botId, entryPath: tab.path }),
     })
     frame.src = res.previewUrl
   } catch (err) {
@@ -534,13 +558,15 @@ function wireEvents() {
     b.onclick = () => { const tab = activeTab(); if (tab) { tab.view = b.dataset.view; showActive() } }
   })
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
-  $('botSelect').onchange = e => void switchBot(e.target.value)
-  $('goDirBtn').onclick = () => void loadTree($('dirInput').value.trim())
+  $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }
+  $('sideMore').addEventListener('click', e => { if (e.target.closest('button')) $('sideMore').open = false })
   $('upDirBtn').onclick = () => {
+    if (state.atMembers) return
+    if (state.roomId && state.currentDir.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '')) return void loadTree(MEMBERS)
     const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
     void loadTree(parent)
   }
-  $('refreshTreeBtn').onclick = () => void loadTree(state.currentDir)
+  $('refreshTreeBtn').onclick = () => void loadTree(state.atMembers ? MEMBERS : state.currentDir)
   $('newFileBtn').onclick = async () => {
     const name = prompt('新規ファイル名:')
     if (!name) return
@@ -592,7 +618,7 @@ function wireEvents() {
     if (!tab) return
     const next = prompt('新しいパス:', tab.path)
     if (!next || next === tab.path) return
-    await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: state.botId, action: 'rename', path: tab.path, newPath: next }) })
+    await api('/api/workspace/entry', { method: 'POST', body: JSON.stringify({ botId: tab.botId, action: 'rename', path: tab.path, newPath: next }) })
     tab.path = next
     state.activeTabPath = next
     showActive(); await loadTree(state.currentDir)
@@ -600,7 +626,7 @@ function wireEvents() {
   $('deleteFileBtn').onclick = async () => {
     const tab = activeTab()
     if (!tab || !confirm(tab.path + ' を削除しますか？')) return
-    await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: state.botId, path: tab.path }) })
+    await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: tab.botId, path: tab.path }) })
     state.tabs = state.tabs.filter(t => t.path !== tab.path)
     state.activeTabPath = state.tabs.at(-1)?.path || ''
     showActive(); await loadTree(state.currentDir)
@@ -613,7 +639,7 @@ function wireEvents() {
     await api('/api/workspace/instruct', {
       method: 'POST',
       body: JSON.stringify({
-        botId: state.botId,
+        botId: tab.botId,
         path: tab.path,
         startLine: sel?.startLine ?? null,
         endLine: sel?.endLine ?? null,
@@ -718,34 +744,6 @@ function wireEvents() {
   })
 }
 
-async function switchBot(id) {
-  if (id === state.botId) return
-  state.stash[state.botId] = { tabs: state.tabs, activeTabPath: state.activeTabPath, currentDir: state.currentDir }
-  const saved = state.stash[id]
-  state.botId = id
-  state.tabs = saved?.tabs || []
-  state.activeTabPath = saved?.activeTabPath || ''
-  $('botSelect').value = id
-  renderRoomMembers()
-  showActive()
-  await loadTree(saved?.currentDir || '')
-}
-
-function renderRoomMembers() {
-  const box = $('roomMembers')
-  if (!state.roomId) return
-  box.style.display = 'flex'
-  box.innerHTML = ''
-  for (const b of state.bots) {
-    const open = b.id === state.botId ? state.tabs.length : (state.stash[b.id]?.tabs.length || 0)
-    const btn = document.createElement('button')
-    btn.className = b.id === state.botId ? 'active' : ''
-    btn.textContent = b.name + (open ? ' · ' + open : '')
-    btn.onclick = () => void switchBot(b.id)
-    box.appendChild(btn)
-  }
-}
-
 async function init() {
   wireEvents()
   const { bots } = state.roomId
@@ -764,8 +762,7 @@ async function init() {
   sel.value = state.botId
   // The Bot picker is only for a panel opened with no Bot and no room; 1:1 and room panels already know who they are about.
   sel.style.display = state.roomId || boot.initialBotId ? 'none' : ''
-  renderRoomMembers()
-  await loadTree(state.currentDir)
+  await loadTree(state.roomId && !boot.initialPath ? MEMBERS : state.currentDir)
   showActive()
 }
 

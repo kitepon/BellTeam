@@ -37,7 +37,6 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .sidebar { width: 270px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .sidebar.hidden { display: none; }
 .side-header { padding: 6px 8px; border-bottom: 1px solid var(--border); display: flex; gap: 4px; align-items: center; }
-.path-input { flex: 1; font-family: var(--font-mono); font-size: 11px; min-width: 0; }
 .tree { flex: 1; overflow-y: auto; padding: 4px 0; font-family: var(--font-mono); font-size: 12px; }
 .tree-row { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree-row:hover { background: var(--panel-alt); }
@@ -60,9 +59,6 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .pill { display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
 .pill button { border: none; background: transparent; border-radius: 999px; padding: 2px 10px; color: var(--muted); }
 .pill button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
-.room-members { display: flex; gap: 4px; overflow-x: auto; padding: 3px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
-.room-members button { padding: 1px 8px; font-size: 11px; border-radius: 999px; }
-.room-members button.active { border-color: var(--accent); color: var(--accent); }
 .more { position: relative; }
 .more summary { cursor: pointer; list-style: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
 .more > div { position: absolute; right: 0; top: 28px; z-index: 40; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); }
@@ -76,8 +72,10 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .rail-right .tab-chip span.t { display: block; max-width: 40px; font-size: 9px; line-height: 1.2; }
 .rail-right .tab-chip .x { position: absolute; top: 0; right: 0; padding: 0 4px; font-size: 11px; line-height: 14px; }
 .rail-right .popover { right: 56px; top: auto; bottom: 8px; }
-.rail-right .room-members { grid-column: 1; grid-row: 1; }
 .rail-right .main { grid-column: 1; grid-row: 2; }
+.cur-dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.more .roots { flex-direction: column; align-items: stretch; border: none; padding: 4px 0 0; }
+.more > div button { text-align: left; white-space: nowrap; }
 .tab-chip .ic { font-size: 13px; line-height: 1; }
 .empty { margin: auto; padding: 24px; text-align: center; color: var(--muted); line-height: 1.8; }
 .banner { padding: 8px 12px; background: var(--warn-bg); border-bottom: 1px solid var(--yellow); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -120,6 +118,9 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .modal-item { padding: 7px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
 .modal-item:hover { background: var(--accent-bg); }
 .toast { position: fixed; right: 14px; bottom: 14px; background: var(--panel-alt); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 8px; display: none; z-index: 80; }
+/* no tab open: the tree is the screen, full width */
+.app.is-empty .sidebar:not(.hidden) { position: static; width: 100%; max-width: none; box-shadow: none; border-right: none; flex: 1; }
+.app.is-empty .sidebar:not(.hidden) ~ .workspace-body { display: none; }
 @media (max-width: 520px) {
   .topbar { gap: 4px; padding: 4px 6px; }
   .mode-tabs button { padding: 4px 7px; }
@@ -154,23 +155,21 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
         <button data-add="diff">± 変更差分 (Git Diff) を見る</button>
       </div>
     </header>
-    <div id="roomMembers" class="room-members" style="display:none"></div>
 
     <div class="main">
       <aside class="sidebar" id="sidebar">
         <div class="side-header">
-          <input id="dirInput" class="path-input" placeholder="/srv/bellteam/bots/..." />
-          <button id="goDirBtn">開く</button>
+          <button id="upDirBtn" title="上へ">←</button>
+          <span id="curDirName" class="cur-dir"></span>
+          <button id="refreshTreeBtn" title="更新">↻</button>
+          <details class="more" id="sideMore"><summary>…</summary><div>
+            <button id="newFileBtn">+ ファイル</button>
+            <button id="newFolderBtn">+ フォルダ</button>
+            <button id="quickOpenBtn" title="Cmd/Ctrl+P">🔎 ファイルジャンプ</button>
+            <button id="globalSearchBtn" title="ripgrep">全文検索</button>
+            <div class="roots" id="quickRoots"></div>
+          </div></details>
         </div>
-        <div class="side-header">
-          <button id="upDirBtn">↑ 上へ</button>
-          <button id="newFileBtn">+ File</button>
-          <button id="newFolderBtn">+ Dir</button>
-          <button id="refreshTreeBtn">↻</button>
-          <button id="quickOpenBtn" title="Cmd/Ctrl+P ファイルジャンプ">🔎</button>
-          <button id="globalSearchBtn" title="ripgrep 全文検索">全文検索</button>
-        </div>
-        <div class="roots" id="quickRoots"></div>
         <div class="tree" id="fileTree"></div>
       </aside>
 
