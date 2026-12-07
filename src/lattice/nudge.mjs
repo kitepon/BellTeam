@@ -4,7 +4,10 @@
 const LIMIT = 4000
 const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
-  + 'If a task cannot move, link what it waits on as common rules SECTION waiting says (前工程, 他条件に接続, ブロック only as the last resort); never leave it stalled.\n'
+  // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
+  + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply "waiting". '
+  + 'Fix the chart now: link what it waits on as common rules SECTION waiting says (前工程, 他条件に接続, or a schedule connection; ブロック only as the last resort), '
+  + 'then run `todo retract` if it is in-progress so it returns to pending and this nudge stops.\n'
 
 // Task a145 (Owner 2026-11-15 「こんなに工程があるのに、動いてるやつが少ない…催促で動くんじゃないんだっけ」): Lattice takes any lane id,
 // so a card whose lane is no roster Bot and not the Owner reaches nobody; the chart's creator is asked to give it to a member.
