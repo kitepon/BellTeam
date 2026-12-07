@@ -30,5 +30,7 @@ export function isAuthUrl(url) {
   try {
     const u = new URL(url)
     return AUTH_HOSTS.has(u.hostname) || (u.hostname === 'github.com' && /^\/login(\/|$)/u.test(u.pathname))
+      // appstoreconnect.apple.com/login embeds idmsa.apple.com in a cross-origin iframe, so DOM would start blank.
+      || (u.hostname === 'appstoreconnect.apple.com' && /^\/login(\/|$)/u.test(u.pathname))
   } catch { return false }
 }

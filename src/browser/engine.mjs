@@ -82,7 +82,7 @@ export function createBrowserService({
     const id = session.activeTargetId
     if (session.renderMode !== 'video' || !id || session.subscribers.size === 0) return
     const needed = [...session.subscribers].some(sub => !subscriberHasPeer(session, sub))
-    if (needed && !session.screencasting) { session.screencasting = true; void quiet(session.driver.startScreencast(id, session.viewport)) }
+    if (needed && !session.screencasting) { beginScreencast(session) }
     else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
   }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
@@ -94,7 +94,32 @@ export function createBrowserService({
     if (session.renderMode === 'dom') {
       void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
       requestSnapshot(session, 0)
-    } else { session.screencasting = true; void quiet(session.driver.startScreencast(id, session.viewport)) }
+    } else beginScreencast(session)
+  }
+
+  // Page.startScreencast only emits after Chromium repaints, so a static page stays blank: take one screenshot right away.
+  function beginScreencast(session) {
+    session.screencasting = true
+    void quiet(session.driver.startScreencast(session.activeTargetId, session.viewport))
+    void sendFirstFrame(session)
+  }
+
+  async function sendFirstFrame(session) {
+    const id = session.activeTargetId
+    const seq = session.frameSeq
+    if (!id || typeof session.driver.screenshot !== 'function') return
+    try {
+      const shot = await session.driver.screenshot(id, { quality: 80 })
+      // Stale guard: mode/tab/screencast changed, or a real screencast frame already arrived.
+      if (!shot?.base64 || session.renderMode !== 'video' || session.activeTargetId !== id || !session.screencasting || session.frameSeq !== seq) return
+      publishFrame(session, { type: 'frame', targetId: id, mime: shot.mime || 'image/jpeg', data: shot.base64 })
+    } catch {}
+  }
+
+  function publishFrame(session, frame) {
+    session.frameSeq++
+    session.lastFrame = frame
+    for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sub.send(frame)
   }
 
   function stopStreams(session, targetId) {
@@ -140,7 +165,7 @@ export function createBrowserService({
     session.viewportSet = true
     broadcastState(session)
     if (session.renderMode === 'dom') requestSnapshot(session, 0)
-    else if (session.screencasting) { await quiet(session.driver.stopScreencast(id)); await quiet(session.driver.startScreencast(id, next)) }
+    else if (session.screencasting) { await quiet(session.driver.stopScreencast(id)); session.lastFrame = null; beginScreencast(session) }
   }
 
   function requestSnapshot(session, delay = 150) {
@@ -271,8 +296,7 @@ export function createBrowserService({
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.activeTargetId === event.targetId && session.renderMode === 'video') {
           // Kept so a device attaching later to a static page sees the page at once instead of a blank until it changes.
-          session.lastFrame = { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data }
-          for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sub.send(session.lastFrame)
+          publishFrame(session, { type: 'frame', targetId: event.targetId, mime: event.mime || 'image/jpeg', data: event.data })
         }
       }
     }
@@ -389,6 +413,7 @@ export function createBrowserService({
         viewportSet: false, viewportTimer: null, viewportWanted: null,
         peers: new Map(),
         screencasting: false,
+        frameSeq: 0,
         renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
         renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
         lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,

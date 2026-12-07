@@ -248,9 +248,9 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot }) {
       if (contextId) await sendCdp('Runtime.evaluate', { expression: webrtcCall('close', peerId), contextId }, targetSessions.get(targetId)).catch(() => {})
     },
 
-    async screenshot(targetId) {
+    async screenshot(targetId, { quality = 75 } = {}) {
       const sid = await ensureAttached(targetId)
-      const { data } = await sendCdp('Page.captureScreenshot', { format: 'jpeg', quality: 75 }, sid)
+      const { data } = await sendCdp('Page.captureScreenshot', { format: 'jpeg', quality }, sid)
       return { mime: 'image/jpeg', base64: data }
     },
 
