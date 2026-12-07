@@ -9,6 +9,11 @@ import { promisify } from 'node:util'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { createWorkspaceService } from '../src/workspace/http-api.mjs'
 import { WORKSPACE_PANEL_CSS } from '../src/workspace/panel-html.mjs'
+import { JA } from '../src/workspace/i18n-ja.mjs'
+import { format } from '../src/workspace/i18n.mjs'
+
+// Stand-in for the panel's t() when a test evals a function out of WORKSPACE_PANEL_JS.
+const tFn = (key, params) => format(JA[key] ?? key, params)
 
 const execFile = promisify(execFileCb)
 
@@ -418,8 +423,8 @@ test('CSV/TSVはRFC4180どおり解釈し、表は上限で切り、HTMLは無�
   assert.deepEqual(parse('', ','), [])
   assert.deepEqual(parse('a,"', ','), [['a', '']]) // an unterminated quote keeps what it has
   // table rendering (needs escapeHtml from the same source)
-  const full = new Function(
-    /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')()
+  const full = new Function('t',
+    /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')(tFn)
   const html = full('n,v\n<img src=x onerror=1>,2\n', ',')
   assert.match(html, /<th>n<\/th><th>v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
   const big = full('h\n' + Array.from({ length: 2500 }, (_, i) => i).join('\n'), ',')
@@ -479,7 +484,7 @@ test('下部の変更ファイルドック: Diffタブ・0件・非git・折り�
   assert.match(js, /const show = files\.length > 0 && curSpecial\(\) !== 'diff'/)
   assert.match(js, /state\.diffData\?\.isGitRepo \? state\.diffData\.files : \[\]/)
   assert.match(js, /row\.onclick = \(\) => \{ state\.selectedDiffFile = f\.relPath; addSpecial\('diff'\) \}/)
-  for (const trigger of ['void refreshChanges()\n  const tree', "toast('保存しました')\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
+  for (const trigger of ['void refreshChanges()\n  const tree', "toast(t('toast.saved'))\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
   assert.match(js, /const data = await refreshChanges\(\)/) // Diff tab load and discard (which calls loadDiff) share the refresh
 })
 
@@ -530,7 +535,7 @@ test('WebRTC受信: メッセージ名・3秒監視・フォールバック理�
   for (const reason of ['ice_timeout', 'ice_failed', 'unsupported']) assert.ok(js.includes("'" + reason + "'"), reason)
   assert.match(js, /pc\.addTransceiver\('video', \{ direction: 'recvonly' \}\)/)
   assert.match(js, /new RTCPeerConnection\(\{ iceServers: rtc\.iceServers \}\)/)
-  assert.match(js, /btn\.textContent = rtc\.live \? '映像 \(WebRTC\)' : rtc\.autoLabel \? '映像 \(自動\)' : '映像'/)
+  assert.match(js, /btn\.textContent = rtc\.live \? t\('browser\.videoWebrtc'\) : rtc\.autoLabel \? t\('browser\.videoAuto'\) : t\('browser\.video'\)/)
   assert.match(js, /bindLive\(canvas\)\n  bindLive\(\$\('rtcVideo'\)\)/) // same input path for canvas and video
   // peerId rule from the server contract (8-64 of [A-Za-z0-9-]): a UUID and the fallback id both satisfy it
   const { isPeerId } = await import('../src/browser/webrtc.mjs')
@@ -559,7 +564,7 @@ test('フォルダのリンク: 読めるフォルダはエクスプローラを
   assert.match(js, /if \(boot\.initialPath && !opened && treeOk\) \$\('sidebar'\)\.classList\.remove\('hidden'\)/)
   assert.match(js, /if \(boot\.initialPath && !opened\) toast\(openFailureMessage\(/) // a file that opened never toasts about its folder
   const src = /function openFailureMessage[\s\S]*?\n\}\n/.exec(js)[0]
-  const msg = new Function(src + '; return openFailureMessage')()
+  const msg = new Function('t', src + '; return openFailureMessage')(tFn)
   assert.equal(msg({ status: 403, data: { error: 'WORKSPACE_PERMISSION_DENIED' } }), 'このフォルダは権限がないため開けません')
   assert.equal(msg({ status: 403, data: { error: 'WORKSPACE_PATH_ABOVE_ROOT' } }), 'このフォルダはここからは開けません')
   assert.equal(msg({ status: 404, data: { error: 'WORKSPACE_NOT_FOUND' } }), 'パスが見つかりません')
@@ -592,7 +597,7 @@ test('ブラウザのログイン方式UI: PATCH+revision、開く時に選択�
   assert.match(/<div id="browserEmptyHint"[\s\S]*?class="profile-select"/.exec(body)[0], /./)
   assert.deepEqual([...body.matchAll(/data-open="(\w+)"/g)].map(m => m[1]).sort(), ['google', 'google', 'url', 'url'])
   // the three modes in the UI are exactly the server's
-  const labels = new Function('return ' + /const PROFILE_LABELS = (\{[^}]*\})/.exec(js)[1])()
+  const labels = new Function('t', 'return ' + /const PROFILE_LABELS = (\{[^}]*\})/.exec(js)[1])(tFn)
   assert.deepEqual(Object.keys(labels).sort(), [...BROWSER_PROFILE_MODES].sort())
   assert.deepEqual(Object.values(labels), ['共有（全Bot共通）', 'オーナー専用', 'Botごと'])
   assert.match(js, /api\('\/api\/settings\/browser', \{ method: 'PATCH', body: JSON\.stringify\(\{ expectedRevision: profile\.revision, profileMode: mode \}\) \}\)/)

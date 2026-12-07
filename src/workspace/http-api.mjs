@@ -178,6 +178,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           initialRoomId: url.searchParams.get('roomId') ?? '',
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
           tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
+          acceptLanguage: request.headers['accept-language'],
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
       }

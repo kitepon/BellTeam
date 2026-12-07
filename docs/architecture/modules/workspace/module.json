@@ -49,6 +49,8 @@
     "src/workspace/fs-backend.mjs",
     "src/workspace/panel-html.mjs",
     "src/workspace/panel-client.mjs",
+    "src/workspace/i18n.mjs",
+    "src/workspace/i18n-ja.mjs",
     "src/workspace/http-api.mjs",
     "src/workspace/path-input.mjs"
   ]
