@@ -207,7 +207,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     {
         if (terminalId is null || exitCancelled || !SessionOpen) return;
         exitCancelled = true; Started = false;
-        _ = api.CancelAsync(harness.Id, CancellationToken.None).ContinueWith(task => _ = task.Exception, TaskScheduler.Default);
+        _ = api.CancelAsync(harness.Id, CancellationToken.None, terminalId: terminalId).ContinueWith(task => _ = task.Exception, TaskScheduler.Default);
     }
     // The terminal's own refusals (409 relogin unsupported / target changed, 503 unavailable) carry the server's localized sentence: shown as given. A changed target forgot the session there.
     private string? Refusal(Exception error)
