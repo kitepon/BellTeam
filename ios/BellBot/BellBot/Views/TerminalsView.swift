@@ -623,7 +623,7 @@ struct TerminalEditor: View {
                 }
                 Section {
                     field(String(localized: "ホスト"), .host, prompt: "192.168.1.12", text: $draft.host)
-                    field(String(localized: "ユーザー"), .user, prompt: "kite", text: $draft.user)
+                    field(String(localized: "ユーザー"), .user, prompt: "alice", text: $draft.user)
                     field(String(localized: "ポート"), .port, prompt: "22", text: $draft.port, numeric: true)
                     Picker("OS", selection: $draft.os) {
                         ForEach(TerminalOS.allCases) { Text($0.label).tag($0.rawValue) }
@@ -908,7 +908,7 @@ struct MemberTerminalSection: View {
     }
 
     private func pathField(prompt: String) -> some View {
-        TextField(prompt, text: $projectRoot, prompt: Text(terminalOS == TerminalOS.windows.rawValue ? #"C:\Users\kite\work\app"# : "/Users/kite/work/app"))
+        TextField(prompt, text: $projectRoot, prompt: Text(terminalOS == TerminalOS.windows.rawValue ? #"C:\Users\alice\work\app"# : "/Users/alice/work/app"))
             .multilineTextAlignment(.trailing)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

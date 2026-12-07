@@ -302,7 +302,7 @@ struct TerminalDraft: Equatable {
             result[.host] = String(localized: "ホストはIPアドレスかホスト名だけを入れます（例 192.168.1.12）。user@・ポート・パスは含めません。")
         }
         if user.wholeMatch(of: /(?i)[a-z_][a-z0-9_.-]*[$]?/) == nil {
-            result[.user] = String(localized: "ユーザーは端末にログインする名前です（例 kite）。")
+            result[.user] = String(localized: "ユーザーは端末にログインする名前です（例 alice）。")
         }
         if Self.portNumber(port) == nil { result[.port] = String(localized: "ポートは1から65535の数字です（ふつうは22）。") }
         return result
@@ -732,8 +732,8 @@ enum TerminalErrorText {
         switch code {
         case "BOT_TERMINAL_ID_INVALID": String(localized: "端末の指定が正しくありません。一覧から端末を選び直してください。")
         case "BOT_PROJECT_ROOT_INVALID" where os == TerminalOS.windows.rawValue:
-            String(localized: "フォルダはドライブから始まる端末上の絶対パスにします（例 C:\\Users\\kite\\work\\app）。区切りは「\\」だけで、「/」「.」「..」や空の区切り、末尾の「\\」は使えません。")
-        case "BOT_PROJECT_ROOT_INVALID": String(localized: "フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/kite/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。")
+            String(localized: "フォルダはドライブから始まる端末上の絶対パスにします（例 C:\\Users\\alice\\work\\app）。区切りは「\\」だけで、「/」「.」「..」や空の区切り、末尾の「\\」は使えません。")
+        case "BOT_PROJECT_ROOT_INVALID": String(localized: "フォルダは「/」で始まる端末上の絶対パスにします（例 /Users/alice/work/app）。「.」「..」や空の区切り、末尾の「/」は使えません。")
         case "BOT_REMOTE_BINDING_INVALID": String(localized: "端末とフォルダは両方を指定します。BellTeamの中で動かす時は、両方を空にします。")
         default: nil
         }
