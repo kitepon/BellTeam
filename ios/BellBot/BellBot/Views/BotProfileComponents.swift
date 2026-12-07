@@ -506,14 +506,17 @@ struct BotProfileAISection: View {
     let bot: Bot
 
     /// Name, icon and color per AI; an unknown harness shows its own id with a generic icon.
-    private var look: (name: String, symbol: String, tint: Color) {
+    /// Original per-AI badges (no third-party logos): a color pair and an SF Symbol each.
+    private var look: (name: String, symbol: String, tint: Color, end: Color) {
+        func rgb(_ hex: UInt32) -> Color { Color(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255) }
         switch bot.harness {
-        case "claude": ("Claude", "sparkle", .orange)
-        case "codex": ("Codex", "chevron.left.forwardslash.chevron.right", .indigo)
-        case "grok": ("Grok", "bolt.fill", .gray)
-        case "cursor": ("Cursor", "cursorarrow.rays", .teal)
-        case "antigravity": ("Antigravity", "cpu", BellTheme.violet)
-        default: (bot.harness, "cpu", BellTheme.violet)
+        case "claude": return ("Claude", "sun.max.fill", rgb(0xD97757), rgb(0xC25E3E))
+        case "codex": return ("Codex", "chevron.left.forwardslash.chevron.right", rgb(0x10A37F), rgb(0x0D8A6B))
+        case "gemini": return ("Gemini", "diamond.fill", rgb(0x3B82F6), rgb(0x2563EB))
+        case "grok": return ("Grok", "bolt.fill", rgb(0x1F2937), rgb(0x111827))
+        case "cursor": return ("Cursor", "cursorarrow.rays", rgb(0x0EA5E9), rgb(0x0284C7))
+        case "antigravity": return ("Antigravity", "arrow.up.circle.fill", rgb(0x6147D4), rgb(0x4338CA))
+        default: return (bot.harness, "cpu", rgb(0x6147D4), rgb(0x6147D4))
         }
     }
     private var summary: String {
@@ -540,7 +543,7 @@ struct BotProfileAISection: View {
             Text("AIと操作").font(BellTheme.secondaryFont.weight(.bold))
                 .foregroundStyle(BellTheme.muted)
             HStack(spacing: 12) {
-                SettingsIconTile(symbol: look.symbol, tint: look.tint, side: 40)
+                SettingsIconTile(symbol: look.symbol, tint: look.tint, side: 40, end: look.end)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(look.name).font(.headline).foregroundStyle(BellTheme.ink)
                     Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
