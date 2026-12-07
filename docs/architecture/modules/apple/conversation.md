@@ -363,7 +363,7 @@ flowchart LR
   Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
 ```
 
-- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、フォルダボタン（ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。`DesktopInspector` 上端の分節ピッカーで プロフィール／ワークスペース／画面（メンバーのみ）を切り替え、ワークスペースの「閉じる」はプロフィールへ戻る。会話を替えると `workspaceRequest` は nil に戻る。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で会話と半分ずつにする。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
+- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、フォルダボタン（ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。プロフィール／ワークスペース／画面（メンバーのみ）の分節ピッカーは `DesktopWorkspaceView` のツールバー（`folder`・`sidebar.right` と同じ上段の行）に置き、ワークスペースの「閉じる」はプロフィールへ戻る。会話を替えると `workspaceRequest` は nil に戻る。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
 
 ### iPad 幅広ワークスペースの状態遷移（S2）
 
@@ -384,7 +384,8 @@ stateDiagram-v2
   S2 --> S1: 会話を替える・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
 ```
 
-- 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間も `detailOnly` のナビゲーション左上に `sidebar.left` が出続け、押すと `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
+- 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、`DesktopWorkspaceView` が自前の `sidebar.left`（`conversation-sidebar`）を左上に置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
+- iPad の右ペインを `GeometryReader` で測って幅を決めてはならない：幅が動くたびに `ConversationView` が作り直され、長い会話（1000 行超）の `machineFolded` が毎回走って scene-update watchdog（0x8BADF00D）になった（build 240、iPad13,16 の実クラッシュで確認）。
 - Mac Catalyst は `wideWorkspace` が常に偽で、左一覧を畳まない。
 - `rail=right` は `WorkspacePanelView(rail:)` がパネル URL のクエリへ足す（iPad のみ。サーバー側が無視しても害は無い）。
 - 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。保存する状態は増やさない。

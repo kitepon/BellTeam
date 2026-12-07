@@ -62,6 +62,65 @@ final class TabletWorkspaceUITests: XCTestCase {
         app.terminate()
     }
 
+    func testWorkspaceWideSplitSidebarRoundTripAndRotation() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview"]
+        app.launch(); defer { app.terminate() }
+        let first = app.buttons["conversation-bot-one"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        let input = app.textViews["message-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+
+        app.buttons["conversation-workspace"].tap()
+        let pane = app.descendants(matching: .any)["conversation-workspace-pane"].firstMatch
+        XCTAssertTrue(pane.waitForExistence(timeout: 10), "S2: the workspace opens in the right pane")
+        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertFalse(first.isHittable, "S2: the member list is collapsed")
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(input.frame.maxX / window.width, 0.5, accuracy: 0.12, "S2: chat and workspace split about half and half")
+        XCTAssertTrue(app.segmentedControls["inspector-panel-picker"].exists || app.buttons["ワークスペース"].exists)
+        attach(app, name: "iPad幅広ワークスペース")
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(pane.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.state, .runningForeground)
+        XCUIDevice.shared.orientation = .landscapeLeft
+
+        app.buttons["conversation-sidebar"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "S2 -> S0: sidebar.left reopens the member list")
+        XCTAssertFalse(pane.waitForExistence(timeout: 2), "S2 -> S0: the workspace closes")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    func testWorkspaceOnLongConversationDoesNotHang() throws {
+        guard let server = ProcessInfo.processInfo.environment["BELLTEAM_SCROLL_FIXTURE_URL"], let base = URL(string: server) else { throw XCTSkip("会話スクロール用のHTTP fixtureが必要です。") }
+        _ = try Data(contentsOf: URL(string: base.absoluteString + "/test/reset?total=1000&failBefore=0")!)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server]
+        app.launch(); defer { app.terminate() }
+        let member = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ユキ")).firstMatch
+        XCTAssertTrue(member.waitForExistence(timeout: 10))
+        member.tap()
+        XCTAssertTrue(app.textViews["message-input"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 3)
+        app.buttons["conversation-workspace"].tap()
+        let pane = app.descendants(matching: .any)["conversation-workspace-pane"].firstMatch
+        XCTAssertTrue(pane.waitForExistence(timeout: 20), "S2 opens on a 1000-message conversation")
+        Thread.sleep(forTimeInterval: 5)
+        XCTAssertEqual(app.state, .runningForeground)
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 5)
+        XCTAssertEqual(app.state, .runningForeground)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        attach(app, name: "S2 toolbar")
+        app.buttons["conversation-sidebar"].tap()
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     func testLandscapeInspectorKeepsComposerAboveKeyboard() {
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = XCUIApplication()
