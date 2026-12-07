@@ -44,6 +44,13 @@ public sealed class WorkspacePanelTests
     }
 
     [Theory]
+    [InlineData("file:///srv/x/a.md", "/srv/x/a.md")]
+    [InlineData("file:///srv/x/a%20b.md#L10-L20", "/srv/x/a b.md")]
+    [InlineData("https://host/a/b", null)]
+    public void AFileLinkNamesTheServerPathWithoutItsFragment(string address, string? expected)
+        => Assert.Equal(expected, MarkdownView.FilePath(new Uri(address)));
+
+    [Theory]
     [InlineData("see /srv/bellteam/bots now", "/srv/bellteam/bots")]
     [InlineData("file /srv/x/a.md.", "/srv/x/a.md")]
     [InlineData("/tmp alone", null)]
