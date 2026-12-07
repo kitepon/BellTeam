@@ -48,3 +48,11 @@ flowchart LR
   parse -->|relative| root["Bot projectRoot (escape = 400)"]
   parse --> open["/panel/open?path&line"] --> panel["panel init: openFile(path, line) + tree of its folder"]
 ```
+
+## Bot folders by name
+
+`GET /api/workspace/tree` (`labelBotFolders` in `http-api.mjs`): when the listed folder is `.../bots`, each `bot-<id>` directory that is a registered Bot gets `label` = the Bot's name and the list is sorted by that name (directories first); the entry's `name` and `path` stay the real ones, so opening works as before. Inside `.../bots/bot-<id>` the response carries `label` for the header. Unregistered ids keep the raw name. The panel shows `label || name` (real name as tooltip). Display only: no other API takes the label.
+
+## Explorer ceiling
+
+The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/tree` answers `403 WORKSPACE_PATH_ABOVE_ROOT` for `/`, `/srv` and `/srv/bellteam` (`ABOVE_BOT_LIST`), the panel hides `←` when the parent would be one of them (so also at `/home`), and the quick roots are Bot Root / shared / home / Bots (no `/`). Opening a file by path (`?path=/home/bell/.gemini/...`, chat links) is not a listing and is unchanged; the tree then shows that file's folder.

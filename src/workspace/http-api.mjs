@@ -33,6 +33,25 @@ function sendPreviewCorsHeaders(extra = {}) {
   }
 }
 
+// The explorer may not walk up past the Bot list: these ancestors of /srv/bellteam/bots (and /) are never listed. Direct file opens by path are unaffected.
+// shortcut: fixed path of the container layout; a remote seat with another root layout is only clamped at '/'.
+export const ABOVE_BOT_LIST = new Set(['/', '/srv', '/srv/bellteam'])
+
+const BOT_DIR = /^bot-[\w-]+$/u
+
+// Under .../bots, a folder named bot-<id> is shown by the Bot's name. The path is untouched; unknown ids keep the raw name.
+export function labelBotFolders(tree, bots) {
+  const name = id => BOT_DIR.test(id) ? bots?.get?.(id)?.name : undefined
+  const inBots = /\/bots\/?$/u.test(tree.path)
+  const items = tree.items.map(it => {
+    const label = inBots && it.type !== 'file' ? name(it.name) : undefined
+    return label ? { ...it, label } : it
+  })
+  if (inBots) items.sort((a, b) => (a.type === 'file') - (b.type === 'file') || Boolean(b.label) - Boolean(a.label) || (a.label ?? a.name).localeCompare(b.label ?? b.name, 'ja'))
+  const own = name(tree.path.replace(/\/+$/u, '').split('/').pop())
+  return { ...tree, items, ...(own && /\/bots\/[^/]+\/?$/u.test(tree.path) ? { label: own } : {}) }
+}
+
 export function createWorkspaceService({ bots, rooms = () => null, seatRun = null, terminals = () => null, messenger = null, conversationAssembly = null, now } = {}) {
   const sessions = createPanelSessionStore({ now })
   const previews = createPreviewTokenStore({ now })
@@ -197,6 +216,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
         const defaultRoot = workspace.backend.botDefaultRoot(bot)
         const targetPath = parseWorkspacePathInput(url.searchParams.get('path'), defaultRoot).path || defaultRoot
+        if (ABOVE_BOT_LIST.has(targetPath.replace(/\/+$/u, '') || '/')) return json(response, 403, { error: 'WORKSPACE_PATH_ABOVE_ROOT', message: 'The explorer stops at /srv/bellteam/bots' })
         const depth = Number(url.searchParams.get('depth') || 1)
         const showHidden = url.searchParams.get('showHidden') !== 'false'
         const tree = await workspace.backend.execute(bot, 'tree', { path: targetPath, depth, showHidden })
@@ -204,9 +224,9 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           { label: 'Bot Root', path: defaultRoot },
           { label: 'shared', path: '/srv/bellteam/shared' },
           { label: 'home', path: '/home/bell' },
-          { label: '/', path: '/' },
+          { label: 'Bots', path: '/srv/bellteam/bots' },
         ]
-        return json(response, 200, { ...tree, botId: bot.id, quickRoots })
+        return json(response, 200, { ...labelBotFolders(tree, workspace.bots), botId: bot.id, quickRoots })
       }
 
       if (url.pathname === '/api/workspace/content') {
